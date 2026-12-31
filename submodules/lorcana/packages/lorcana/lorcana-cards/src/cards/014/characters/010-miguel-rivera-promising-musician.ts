@@ -29,9 +29,13 @@ export const miguelRiveraPromisingMusician: CharacterCard = {
   willpower: 4,
   lore: 1,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_26d4ad823d3a451b9fe28ef0931f810e",
+    tcgPlayer: "722360",
+  },
   text: [
     {
-      title: "Crowd Pleaser",
+      title: "CROWD PLEASER",
       description: "Whenever this character sings a song, gain 1 lore.",
     },
   ],

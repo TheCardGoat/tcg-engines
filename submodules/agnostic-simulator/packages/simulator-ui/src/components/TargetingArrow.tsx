@@ -1,7 +1,13 @@
 import { memo } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
-export type TargetingArrowVariant = "candidate" | "attack" | "redirect" | "effect" | "history";
+export type TargetingArrowVariant =
+  | "candidate"
+  | "attack"
+  | "redirect"
+  | "effect"
+  | "chain"
+  | "history";
 
 interface TargetingArrowProps {
   x1: number;
@@ -34,16 +40,26 @@ export const TargetingArrow = memo(function TargetingArrow({
     ? `M ${x1} ${y1} Q ${controlX} ${controlY} ${x2} ${y2}`
     : `M ${x1} ${y1} L ${x2} ${y2}`;
 
-  const arrowHeadSize = variant === "candidate" ? 9 : variant === "history" ? 11 : 13;
-  const strokeWidth = variant === "candidate" ? 2.5 : variant === "history" ? 3 : 4;
+  const arrowHeadSize =
+    variant === "chain"
+      ? 7
+      : variant === "candidate"
+        ? 9
+        : variant === "history"
+          ? 11
+          : variant === "effect"
+            ? 19
+            : 13;
+  const strokeWidth =
+    variant === "chain" ? 2 : variant === "candidate" ? 2.5 : variant === "history" ? 3 : 4;
   const opacity = variant === "history" ? 0.42 : 0.94;
   const dashPattern =
     variant === "history"
       ? "5 7"
       : variant === "attack"
         ? "11 7"
-        : variant === "effect"
-          ? "6 5"
+        : variant === "effect" || variant === "chain"
+          ? undefined
           : "8 6";
   const dashOffset = variant === "attack" ? -36 : variant === "effect" ? -32 : -28;
   const shouldAnimate = animated && !prefersReducedMotion && variant !== "history";

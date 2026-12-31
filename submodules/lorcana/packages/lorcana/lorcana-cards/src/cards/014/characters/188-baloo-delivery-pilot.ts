@@ -29,9 +29,13 @@ export const balooDeliveryPilot: CharacterCard = {
   willpower: 4,
   lore: 2,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_f7b4682264424b64b6876e1d1146fb94",
+    tcgPlayer: "722538",
+  },
   text: [
     {
-      title: "Payment Up Front",
+      title: "PAYMENT UP FRONT",
       description: "This character can't quest or challenge unless you got an ink drop this turn.",
     },
   ],

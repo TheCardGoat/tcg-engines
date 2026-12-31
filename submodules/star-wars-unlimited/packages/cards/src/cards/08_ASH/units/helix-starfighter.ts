@@ -39,6 +39,22 @@ export const swuHelixStarfighter = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010221_EN_Helix_Starfighter_b63bb2814a.png",
     },
+    {
+      id: "7988004086",
+      artId: "swu-db:7988004086",
+      setCode: "ASH",
+      collectorNumber: "485",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/485.png",
+    },
+    {
+      id: "9039705801",
+      artId: "swu-db:9039705801",
+      setCode: "ASH",
+      collectorNumber: "723",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/723.png",
+    },
   ],
   abilities: [
     ability.whenPlayed({

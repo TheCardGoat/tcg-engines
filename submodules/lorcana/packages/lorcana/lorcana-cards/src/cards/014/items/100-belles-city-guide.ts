@@ -25,6 +25,16 @@ export const bellesCityGuide: ItemCard = {
   rarity: "rare",
   cost: 2,
   inkable: false,
+  externalIds: {
+    lorcast: "crd_c524540122624322a6cae1066e4296a9",
+    tcgPlayer: "722450",
+  },
+  text: [
+    {
+      title: "INSIDER INFO",
+      description: "{E} — If you played an action this turn, gain 1 lore.",
+    },
+  ],
   abilities: [
     {
       id: "h3H-1",
@@ -47,12 +57,6 @@ export const bellesCityGuide: ItemCard = {
         },
       },
       text: "Insider Info {E} — If you played an action this turn, gain 1 lore.",
-    },
-  ],
-  text: [
-    {
-      title: "Insider Info",
-      description: "{E} — If you played an action this turn, gain 1 lore.",
     },
   ],
   i18n: bellesCityGuideI18n,

@@ -40,6 +40,22 @@ export const swu8d8DaimyosMajordomo = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010118_EN_8_D8_57addbfb63.png",
     },
+    {
+      id: "1005177840",
+      artId: "swu-db:1005177840",
+      setCode: "ASH",
+      collectorNumber: "382",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/382.png",
+    },
+    {
+      id: "8547819841",
+      artId: "swu-db:8547819841",
+      setCode: "ASH",
+      collectorNumber: "620",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/620.png",
+    },
   ],
   abilities: [
     {

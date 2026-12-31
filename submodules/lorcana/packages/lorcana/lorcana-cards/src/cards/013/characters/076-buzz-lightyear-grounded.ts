@@ -35,8 +35,8 @@ export const buzzLightyearGrounded: CharacterCard = {
   },
   text: [
     {
-      title: "NOT",
-      description: "A FLYING TOY This character can't gain Evasive.",
+      title: "NOT A FLYING TOY",
+      description: "This character can't gain Evasive.",
     },
   ],
   classifications: ["Storyborn", "Hero", "Toy", "Captain"],

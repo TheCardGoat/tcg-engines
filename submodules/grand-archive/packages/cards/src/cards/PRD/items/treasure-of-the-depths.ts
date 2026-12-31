@@ -38,59 +38,56 @@ export const treasureOfTheDepths: GrandArchiveCard<GrandArchiveAbilityDefinition
             },
           },
           effect: {
-            kind: "conditional",
-            condition: {
-              kind: "all",
-              conditions: [
-                {
-                  kind: "compare",
-                  comparison: {
-                    left: {
-                      kind: "count",
-                      collection: {
-                        zones: ["graveyard"],
-                        player: "controller",
-                        filter: {
-                          kind: "element",
-                          oneOf: ["WATER"],
-                        },
-                      },
-                    },
-                    operator: "gte",
-                    right: 3,
-                  },
-                },
-                {
-                  kind: "compare",
-                  comparison: {
-                    left: {
-                      kind: "counter-count",
-                      subject: {
-                        kind: "source",
-                      },
-                      counter: {
-                        named: "refinement",
-                      },
-                    },
-                    operator: "lt",
-                    right: 3,
-                  },
-                },
-              ],
+            kind: "add-counter",
+            subject: {
+              kind: "source",
             },
-            then: {
-              kind: "add-counter",
-              subject: {
-                kind: "source",
-              },
-              counter: {
-                named: "refinement",
-              },
-              amount: 1,
+            counter: {
+              named: "refinement",
             },
+            amount: 1,
           },
           label: {
             name: "Deluge 3",
+          },
+          interveningCondition: {
+            kind: "all",
+            conditions: [
+              {
+                kind: "compare",
+                comparison: {
+                  left: {
+                    kind: "count",
+                    collection: {
+                      zones: ["graveyard"],
+                      player: "controller",
+                      filter: {
+                        kind: "element",
+                        oneOf: ["WATER"],
+                      },
+                    },
+                  },
+                  operator: "gte",
+                  right: 3,
+                },
+              },
+              {
+                kind: "compare",
+                comparison: {
+                  left: {
+                    kind: "counter-count",
+                    subject: {
+                      kind: "source",
+                    },
+                    counter: {
+                      named: "refinement",
+                    },
+                  },
+                  operator: "lt",
+                  right: 3,
+                },
+              },
+            ],
           },
         },
         {

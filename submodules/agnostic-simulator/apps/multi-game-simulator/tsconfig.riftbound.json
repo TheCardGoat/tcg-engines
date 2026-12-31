@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "src/games/riftbound/**/*.ts",
+    "src/games/riftbound/**/*.tsx",
+    "riftbound-fixture-preview/**/*.tsx",
+    "vite.riftbound-fixtures.config.ts",
+    "riftbound-bot-preview/**/*.tsx",
+    "vite.riftbound-bots.config.ts",
+    "riftbound-baron-preview/**/*.tsx",
+    "vite.riftbound-baron.config.ts"
+  ]
+}

@@ -3,6 +3,7 @@ import { mkdir, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import type { RiftboundRawSnapshot } from "@tcg/riftbound-types";
+import { galleryBaseCode, legacy } from "../../gallery.ts";
 
 export const RIOT_CARD_GALLERY_BASE_URL = "https://playriftbound.com";
 export const RIOT_CONTENT_API_PATH = "/riftbound/content/v1/contents";
@@ -22,6 +23,8 @@ export class RiftboundScrapeError extends Error {
   }
 }
 
+class IncompleteGallery extends RiftboundScrapeError {}
+
 export class RiotContentApiError extends RiftboundScrapeError {
   constructor(
     message: string,
@@ -36,6 +39,7 @@ export class RiotContentApiError extends RiftboundScrapeError {
 export interface ScrapeOptions {
   fetchImpl?: typeof fetch;
   now?: () => Date;
+  sleep?: (milliseconds: number) => Promise<void>;
 }
 
 export interface RiotContentApiOptions extends ScrapeOptions {
@@ -44,7 +48,6 @@ export interface RiotContentApiOptions extends ScrapeOptions {
   locale?: string;
   timeoutMs?: number;
   maxAttempts?: number;
-  sleep?: (milliseconds: number) => Promise<void>;
 }
 
 function isRecord(value: unknown): value is JsonRecord {
@@ -105,7 +108,28 @@ function extractSingleNextDataJson(html: string): unknown {
   }
 }
 
-export function extractGalleryPayloadFromHtml(html: string): unknown {
+export function requiredGalleryPrintings(catalog: unknown): Set<string> {
+  const known = new Set<string>();
+  for (const card of requireArray(requireRecord(catalog, "catalog").cards, "cards")) {
+    const printings = requireArray(requireRecord(card, "card").printings, "printings");
+    if (!printings.length) throw new RiftboundScrapeError("Card has no baseline printings");
+    for (const printing of printings) {
+      const id = requireRecord(printing, "printing").upstreamPrintingId;
+      if (typeof id !== "string" || !id.trim() || known.has(id))
+        throw new RiftboundScrapeError("Invalid or repeated baseline printing");
+      known.add(id);
+    }
+  }
+  if (!known.size) throw new RiftboundScrapeError("Empty baseline catalog");
+  return known;
+}
+
+export function extractGalleryPayloadFromHtml(
+  html: string,
+  required?: ReadonlySet<string>,
+  fetchedAt?: Date,
+  stagePreviews = false,
+): unknown {
   const nextData = requireRecord(extractSingleNextDataJson(html), "__NEXT_DATA__");
   const props = requireRecord(nextData.props, "__NEXT_DATA__.props");
   const pageProps = requireRecord(props.pageProps, "__NEXT_DATA__.props.pageProps");
@@ -141,9 +165,70 @@ export function extractGalleryPayloadFromHtml(html: string): unknown {
       `Card Gallery payload embeds ${cards.length} cards but reports only ${reportedTotal}.`,
     );
   }
-  assertGalleryBaseNumbersCovered(sets, cards);
+  // An alternate can satisfy the same base collector number while the
+  // gallery omits a normal printing and repeats a different card.
+  const seen = new Set<string>();
+  for (const card of cards) {
+    if (!isRecord(card) || typeof card.id !== "string" || !card.id.trim()) {
+      throw new RiftboundScrapeError("Card Gallery record lacks an ID.");
+    }
+    if (seen.has(card.id))
+      throw new IncompleteGallery("Duplicate Card Gallery printing " + card.id);
+    seen.add(card.id);
+  }
+  // Keep the entire response in the checksum. Before Pre-Rift the monthly
+  // review can isolate Legacy, but never hide a previously accepted printing.
+  const seenSets = new Set<string>();
+  const announcedSets: JsonRecord[] = [];
+  const cardSets = sets.filter((set) => {
+    if (!isRecord(set) || typeof set.id !== "string" || !set.id.trim() || seenSets.has(set.id))
+      throw new RiftboundScrapeError("Invalid or repeated gallery set ID.");
+    seenSets.add(set.id);
+    if (
+      required?.size &&
+      fetchedAt &&
+      fetchedAt.getTime() < Date.parse(legacy.preRift) &&
+      set.id === legacy.id &&
+      set.name === legacy.name &&
+      set.collectorNumberMax === legacy.collectorNumberMax &&
+      (stagePreviews || !cards.some((card) => isRecord(card) && galleryCardSetId(card) === set.id))
+    ) {
+      announcedSets.push(set);
+      return false;
+    }
+    return true;
+  });
+  const previews: JsonRecord[] = [];
+  const released: JsonRecord[] = [];
+  for (const card of cards) {
+    const id = isRecord(card) ? galleryCardSetId(card) : undefined;
+    if (!isRecord(card) || !id || !seenSets.has(id))
+      throw new RiftboundScrapeError("Gallery card has an undeclared set.");
+    if (announcedSets.some((set) => set.id === id)) {
+      if (typeof card.id !== "string" || required?.has(card.id))
+        throw new RiftboundScrapeError("Cannot stage a baseline printing as a preview.");
+      previews.push(card);
+    } else released.push(card);
+  }
+  assertGalleryBaseNumbersCovered(cardSets, released);
+  if (required) {
+    const removed = Array.from(required).filter((id) => !seen.has(id));
+    if (removed.length)
+      throw new IncompleteGallery(
+        "Gallery dropped " +
+          removed.length +
+          " known printings including " +
+          removed.slice(0, 8).join(", "),
+      );
+  }
 
-  return { sets, cards, reportedTotal };
+  return {
+    sets: cardSets,
+    cards: released,
+    reportedTotal,
+    ...(announcedSets.length ? { announcedSets } : {}),
+    ...(previews.length ? { previewCards: previews } : {}),
+  };
 }
 
 function galleryCardSetId(card: JsonRecord): string | undefined {
@@ -167,16 +252,16 @@ function assertGalleryBaseNumbersCovered(
   sets: readonly unknown[],
   cards: readonly unknown[],
 ): void {
-  const embedded = new Map<string, Set<number>>();
+  const embedded = new Map<string, Map<string, number>>();
   for (const card of cards) {
     if (!isRecord(card)) continue;
     const setId = galleryCardSetId(card);
     const collectorNumber = card.collectorNumber;
-    if (setId === undefined) continue;
+    if (setId === undefined || typeof card.publicCode !== "string") continue;
     if (typeof collectorNumber !== "number" || !Number.isInteger(collectorNumber)) continue;
     let numbers = embedded.get(setId);
-    if (!numbers) embedded.set(setId, (numbers = new Set<number>()));
-    numbers.add(collectorNumber);
+    if (!numbers) embedded.set(setId, (numbers = new Map()));
+    numbers.set(card.publicCode, collectorNumber);
   }
   for (const set of sets) {
     if (!isRecord(set)) continue;
@@ -193,10 +278,10 @@ function assertGalleryBaseNumbersCovered(
     const numbers = embedded.get(setId);
     const missing: number[] = [];
     for (let n = 1; n <= collectorNumberMax; n += 1) {
-      if (!numbers?.has(n)) missing.push(n);
+      if (numbers?.get(galleryBaseCode(setId, n, collectorNumberMax)) !== n) missing.push(n);
     }
     if (missing.length > 0) {
-      throw new RiftboundScrapeError(
+      throw new IncompleteGallery(
         `Card Gallery payload is incomplete: set ${setId} is missing base collector numbers ${missing.join(", ")}.`,
       );
     }
@@ -205,31 +290,58 @@ function assertGalleryBaseNumbersCovered(
 
 export async function scrapeRiotCardGallery(
   locale = "en-US",
-  options: ScrapeOptions = {},
+  options: ScrapeOptions & {
+    required?: ReadonlySet<string>;
+    stagePreviews?: boolean;
+    onRetry?: (error: string, delayMs: number) => void;
+  } = {},
 ): Promise<RiftboundRawSnapshot> {
   const canonicalLocale = normalizeLocale(locale);
   const sourceUrl = `${RIOT_CARD_GALLERY_BASE_URL}/${galleryPathLocale(canonicalLocale)}/card-gallery/`;
   const fetchImpl = options.fetchImpl ?? fetch;
-  const response = await fetchImpl(sourceUrl, {
-    headers: { accept: "text/html,application/xhtml+xml" },
-    redirect: "follow",
-  });
-  if (!response.ok) {
-    throw new RiftboundScrapeError(
-      `Official Card Gallery request failed with HTTP ${response.status}.`,
-    );
-  }
+  // The published page occasionally repeats a Spiritforged printing in place
+  // of another. Never merge versions. Retry the whole document on that specific
+  // data loss, then stop with the original error if no complete page appears.
+  const delays = [20_000, 60_000, 90_000, 120_000];
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const response = await fetchImpl(sourceUrl, {
+        headers: {
+          accept: "text/html,application/xhtml+xml",
+          ...(attempt ? { "cache-control": "no-cache" } : {}),
+        },
+        signal: AbortSignal.timeout(30000),
+        redirect: "follow",
+      });
+      if (!response.ok) {
+        throw new RiftboundScrapeError(
+          `Official Card Gallery request failed with HTTP ${response.status}.`,
+        );
+      }
 
-  const payload = extractGalleryPayloadFromHtml(await response.text());
-  return {
-    schemaVersion: 1,
-    source: "riot-card-gallery",
-    sourceUrl,
-    locale: canonicalLocale,
-    fetchedAt: (options.now?.() ?? new Date()).toISOString(),
-    sha256: sha256ForPayload(payload),
-    payload,
-  };
+      const now = options.now?.() ?? new Date();
+      const payload = extractGalleryPayloadFromHtml(
+        await response.text(),
+        options.required,
+        now,
+        options.stagePreviews,
+      );
+      return {
+        schemaVersion: 1,
+        source: "riot-card-gallery",
+        sourceUrl,
+        locale: canonicalLocale,
+        fetchedAt: now.toISOString(),
+        sha256: sha256ForPayload(payload),
+        payload,
+      };
+    } catch (error) {
+      const delay = delays[attempt];
+      if (!(error instanceof IncompleteGallery) || delay === undefined) throw error;
+      options.onRetry?.(error.message, delay);
+      await (options.sleep ?? defaultSleep)(delay);
+    }
+  }
 }
 
 function retryDelayMilliseconds(response: Response, attempt: number): number {

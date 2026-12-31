@@ -17,11 +17,8 @@ export const revoltingGesture = definePitchFamily(fabPitchFamilies["revolting-ge
         },
         duration: "this-turn",
         appliesTo: {
-          next: {
-            typeBox: {
-              subtypes: ["Attack"],
-            },
-          },
+          next: {},
+          events: ["attack"],
         },
       },
     },

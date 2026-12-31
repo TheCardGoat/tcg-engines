@@ -4,7 +4,6 @@ official_source:
   url: "https://rules.gatcg.com/game-mechanics/game-mechanics-types-of-effects/types-of-effects-replacement-effects"
   relation: "current_index"
 ---
-
 # Types of Effects - Replacement Effects
 
 #### General Rules:
@@ -18,7 +17,7 @@ official_source:
    1. Damage prevention is a common type of replacement effect that will also use the word “prevent.” Effects using this word are almost always replacement effects.
    2. Replacement effects may still be generated as a result of a triggered ability. Vice versa, triggered abilities may become triggered as a result of an alternative outcome from the result of a prior replacement effect.
 5. Replacement effects can also be continuous effects.
-6. [Damage prevention effects](/game-mechanics/game-mechanics-damage-prevention.md) are often a type of replacement effect.
+6. [Damage prevention effects](https://rules.gatcg.com/game-mechanics/game-mechanics-damage-prevention.md) are often a type of replacement effect.
 7. Some cards allow a player to replace a method of playing a card with another effect (such as Preserve, which replaces a materialization by returning the Preserved card from the material deck to the hand).&#x20;
    1. Situations in which a card (face-up or face-down) can be legally played in the manner being replaced do not require revealing that card. However, certain situations may result in attempting to replace a playing method that is not publicly known, typically caused by cards being set face-down in a zone with private or hidden characteristics. In those cases, the player replacing the play method with an effect must reveal the intended card and its intended play method before it can be replaced.
 

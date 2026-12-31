@@ -103,6 +103,7 @@ function combatFacts(attack: FabRulesBaseObject["ref"] | null): FabRulesFacts {
           chainLinkNumber: 1,
           resolvedAttacks: [],
           didHit: false,
+          linkDidHit: false,
           defending: [],
           defendedFromHand: false,
           playedCardOrActivatedAbilityThisReactionStep: false,

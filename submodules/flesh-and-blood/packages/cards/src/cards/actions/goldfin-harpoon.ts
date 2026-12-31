@@ -16,12 +16,11 @@ export const goldfinHarpoon = definePitchFamily(fabPitchFamilies["goldfin-harpoo
           subject: "self",
         },
         modification: {
-          type: "banish",
+          type: "remove-from-game",
           target: {
             selector: "self",
           },
         },
-        duration: "while-in-arena",
       },
     },
   }),

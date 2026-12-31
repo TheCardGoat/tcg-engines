@@ -173,6 +173,21 @@ function authoritativeGame(gameId: string, winnerId: "player-1" | "player-2", da
 }
 
 describe("FAB post-game summary", () => {
+  it.each([0, 1, 2, 7, 18])("plots each turn once when the game ends on turn %i", (turnNumber) => {
+    const { lifeByTurn } = createFabPostGameSummary({
+      presentation: { ...terminalPresentation(), turnNumber },
+      viewerId: "player-1",
+      participantLabel: (id) => id,
+      sessionFormatLabel: "Practice",
+    });
+    expect(lifeByTurn.turns).toHaveLength(Math.min(8, turnNumber + 1));
+    expect(new Set(lifeByTurn.turns).size).toBe(lifeByTurn.turns.length);
+    expect(lifeByTurn.turns[0]).toBe(0);
+    expect(lifeByTurn.turns.at(-1)).toBe(turnNumber);
+    expect(lifeByTurn.viewer.at(-1)).toBe(14);
+    expect(lifeByTurn.opponent.at(-1)).toBe(0);
+  });
+
   it("keeps terminal facts live and marks unavailable analytics as mock data", () => {
     const summary = buildSummary();
 
@@ -186,6 +201,24 @@ describe("FAB post-game summary", () => {
     expect(summary.comparison.every((entry) => entry.source === "mock")).toBe(true);
     expect(summary.match.source).toBe("mock");
     expect(summary.hasMockData).toBe(true);
+  });
+
+  it.each([
+    { turnNumber: 0, turns: [0] },
+    { turnNumber: 1, turns: [0, 1] },
+    { turnNumber: 2, turns: [0, 1, 2] },
+  ])("plots each turn once when the game ends on turn $turnNumber", ({ turnNumber, turns }) => {
+    const { lifeByTurn } = createFabPostGameSummary({
+      presentation: { ...terminalPresentation(), turnNumber },
+      viewerId: "player-1",
+      participantLabel: (playerId) => playerId,
+      sessionFormatLabel: "Classic Constructed",
+    });
+    expect(lifeByTurn.turns).toEqual(turns);
+    expect(lifeByTurn.viewer).toHaveLength(turns.length);
+    expect(lifeByTurn.opponent).toHaveLength(turns.length);
+    expect(lifeByTurn.viewer.at(-1)).toBe(14);
+    expect(lifeByTurn.opponent.at(-1)).toBe(0);
   });
 
   it("accepts backend analytics without changing the component-facing model", () => {

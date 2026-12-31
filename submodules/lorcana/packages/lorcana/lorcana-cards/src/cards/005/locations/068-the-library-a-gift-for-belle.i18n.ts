@@ -6,8 +6,8 @@ export const theLibraryAGiftForBelleI18n: Record<Languages, I18nProperties> = {
     version: "A Gift for Belle",
     text: [
       {
-        title: "LOST IN",
-        description: "A BOOK Whenever a character is banished while here, you may draw a card.",
+        title: "LOST IN A BOOK",
+        description: "Whenever a character is banished while here, you may draw a card.",
       },
     ],
   },

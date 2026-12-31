@@ -1,5 +1,78 @@
 import { test, expect, type Page, type Locator } from "@playwright/test";
 
+async function confirmPracticeDeck(page: Page, deckCapture?: string) {
+  const turn = page.getByRole("button", { name: "Go first" });
+  const equipment = page.getByRole("button", { name: "Lock equipment" });
+  await expect(turn.or(equipment).first()).toBeVisible({ timeout: 30_000 });
+  if (await turn.isVisible()) await turn.click();
+  await expect(page.getByLabel("Starting deck choices")).toHaveCount(0);
+  await equipment.click();
+  await expect(page.getByLabel("Opponent’s equipment")).toBeVisible();
+  if (deckCapture) {
+    const deck = page.getByLabel("Starting deck choices");
+    await expect(page.getByTestId("fab-pregame-sideboard")).toHaveAttribute(
+      "data-presentation-state",
+      "ready",
+      { timeout: 30000 },
+    );
+    const faces = deck.locator(".fab-sideboard-card-face");
+    await expect(faces.first()).toBeVisible();
+    // Exercise lazy loading through the last row, then return to the opening view.
+    await faces.last().scrollIntoViewIfNeeded();
+    await expect
+      .poll(
+        () =>
+          faces.evaluateAll((nodes) =>
+            nodes
+              .filter((node) => {
+                const image = node.querySelector("img");
+                return (
+                  !image ||
+                  !image.complete ||
+                  image.naturalWidth === 0 ||
+                  node.querySelector(".fab-card-preview-fallback")
+                );
+              })
+              .map((node) => node.getAttribute("aria-label")),
+          ),
+        { timeout: 30000, message: "Each deck choice needs a decoded card image" },
+      )
+      .toEqual([]);
+    await faces.first().scrollIntoViewIfNeeded();
+    await expect(page.locator("html:active-view-transition")).toHaveCount(0);
+    await page.screenshot({ path: deckCapture, fullPage: true });
+  }
+  await page.getByRole("button", { name: "Confirm deck" }).click();
+  await expect(page.getByTestId("fab-pregame-sideboard")).toHaveCount(0);
+  await expect(page.locator("html:active-view-transition")).toHaveCount(0);
+}
+
+// End-turn handoff can include optional Arsenal, chain and defense decisions.
+async function passPracticeDecisions(page: Page, allowEndTurn: boolean) {
+  const endTurn = page.getByTestId("fab-action-end-turn");
+  const pass = page.getByRole("button", { name: /^Pass/ }).last();
+  const closeChain = page.getByRole("button", { name: /^Close (combat )?chain$/ }).last();
+  const chooseNone = page.getByRole("button", { name: "Choose none" });
+  const defenseAction = page.getByTestId("fab-action-pass-priority");
+  if (
+    (await defenseAction.isVisible().catch(() => false)) &&
+    (await defenseAction.isEnabled()) &&
+    /Declare defense|Are you sure\?/.test((await defenseAction.textContent()) ?? "")
+  ) {
+    await defenseAction.click();
+  } else if ((await chooseNone.isVisible().catch(() => false)) && (await chooseNone.isEnabled())) {
+    await chooseNone.click();
+  } else if (await endTurn.isVisible()) {
+    // The bot may finish between polls. A test waiting for the human's
+    // main phase must not click through that phase when it appears.
+    if (allowEndTurn && (await endTurn.isEnabled())) await endTurn.click();
+  } else if ((await closeChain.isVisible().catch(() => false)) && (await closeChain.isEnabled())) {
+    await closeChain.click();
+  } else if ((await pass.isVisible().catch(() => false)) && (await pass.isEnabled())) {
+    await pass.click();
+  }
+}
+
 async function handCardCount(hand: Locator): Promise<number> {
   // CardFan mounts both desktop and mobile fans; count unique entity ids.
   return hand.locator("[data-entity-id]").evaluateAll((els) => {
@@ -47,9 +120,13 @@ async function expectInViewport(locator: Locator, label: string) {
 async function expectFabVisualReady(page: Page) {
   const root = page.locator(".fab-simulator-root");
   await expect(root).toHaveAttribute("data-fab-hydrated", "true", { timeout: 30_000 });
-  await expect(root).toHaveAttribute("data-fab-presentation-state", "ready", {
-    timeout: 30_000,
-  });
+  await expect(page.getByTestId("fab-tabletop")).toHaveAttribute(
+    "data-fab-presentation-state",
+    "ready",
+    {
+      timeout: 30_000,
+    },
+  );
   await expect
     .poll(() => page.locator('[data-fab-image-state="loading"]:visible').count(), {
       timeout: 30_000,
@@ -71,6 +148,7 @@ async function desktopTableGeometry(page: Page) {
     return {
       rows: getComputedStyle(board).gridTemplateRows,
       topHand: requiredRect('.fab-tabletop-hand[data-side="top"]'),
+      effectsRail: requiredRect('[data-testid="fab-board"] > .fab-active-effects-rail'),
       bottomHand: requiredRect('[data-testid="fab-desktop-hand-area"]'),
     };
   });
@@ -81,7 +159,7 @@ function expectStableDesktopTableGeometry(
   baseline: Awaited<ReturnType<typeof desktopTableGeometry>>,
 ) {
   expect(actual.rows).toBe(baseline.rows);
-  for (const landmark of ["topHand", "bottomHand"] as const) {
+  for (const landmark of ["topHand", "effectsRail", "bottomHand"] as const) {
     expect(actual[landmark].top).toBeCloseTo(baseline[landmark].top, 1);
     expect(actual[landmark].bottom).toBeCloseTo(baseline[landmark].bottom, 1);
     expect(actual[landmark].height).toBeCloseTo(baseline[landmark].height, 1);
@@ -90,7 +168,7 @@ function expectStableDesktopTableGeometry(
 
 async function advanceFabCombatToTerminal(page: Page) {
   for (let index = 0; index < 30; index += 1) {
-    if (await page.getByTestId("fab-practice-terminal").count()) return;
+    if (await page.getByTestId("fab-post-game-summary").isVisible()) return;
     const pass = page.getByRole("button", { name: /^Pass/ }).last();
     if (
       (await pass.isVisible().catch(() => false)) &&
@@ -104,12 +182,20 @@ async function advanceFabCombatToTerminal(page: Page) {
 }
 
 async function expectVisibleFabWin(page: Page) {
-  const terminal = page.getByTestId("fab-practice-terminal");
+  const terminal = page.getByRole("dialog", { name: "Victory" });
   await expect(terminal).toBeVisible();
-  await expect(page.getByTestId("fab-practice-winner")).toHaveText("You");
-  await expect(page.getByTestId("fab-practice-loser")).toHaveText("Practice bot");
-  await expect(page.getByTestId("fab-practice-new-game")).toBeVisible();
-  await expect(page.getByTestId("fab-practice-new-game")).toBeEnabled();
+  await expect(terminal.getByRole("heading", { name: "Victory" })).toBeVisible();
+  const winner = terminal.locator('[data-side="viewer"][data-result="win"]');
+  const loser = terminal.locator('[data-side="opponent"][data-result="loss"]');
+  await expect(winner.locator("small")).toHaveText("You");
+  await expect(winner.getByText("20 life", { exact: true })).toBeVisible();
+  await expect(loser.getByText("Practice bot", { exact: true })).toBeVisible();
+  await expect(loser.getByText("0 life", { exact: true })).toBeVisible();
+  const chart = terminal.getByRole("img", { name: "Life totals by turn" });
+  await expect(chart.locator("text").filter({ hasText: /^T1$/ })).toHaveCount(1);
+  const newGame = terminal.getByTestId("fab-practice-new-game");
+  await expect(newGame).toBeVisible();
+  await expect(newGame).toBeEnabled();
   await expect(page.getByTestId("fab-practice-setup")).toHaveCount(0);
 }
 
@@ -117,6 +203,8 @@ test.describe("Flesh and Blood board", () => {
   test("sidebar preview waits for hydrated, decoded card art before visual capture", async ({
     page,
   }) => {
+    // Allow time for the first cold simulator bundle as well as hydration and decoding.
+    test.setTimeout(75_000);
     await page.setViewportSize({ width: 955, height: 964 });
     await page.goto("/flesh-and-blood/simulator/tests/sidebar-preview");
     await expectFabVisualReady(page);
@@ -162,14 +250,20 @@ test.describe("Flesh and Blood board", () => {
     await expect(page.getByTestId("fab-player-top")).toBeVisible();
     await expect(page.getByTestId("fab-player-bottom")).toBeVisible();
     await expect(page.getByTestId("fab-combat-chain")).toHaveAttribute("data-chain-state", "empty");
-    await expect(page.getByTestId("fab-chain-summary")).toContainText(/closed/i);
+    const closedChain = page.getByTestId("fab-combat-chain");
+    await expect(closedChain).toHaveAttribute("data-chain-mode", "closed");
+    await expect(closedChain).toHaveAttribute("aria-hidden", "true");
+    await expect(closedChain.getByRole("button", { includeHidden: true })).toHaveCount(0);
+    await expect(page.getByTestId("fab-chain-summary")).toHaveCount(0);
 
     await expectInViewport(page.getByTestId("fab-hand-bottom"), "bottom hand");
     await expectInViewport(page.getByTestId("fab-hand-top"), "top hand");
 
-    const pilesBox = await page
-      .locator('[data-testid="fab-player-bottom"] [data-zone-group="piles"]')
-      .boundingBox();
+    const piles = page.getByTestId("fab-player-bottom").locator(".fab-layout-piles");
+    await expectInViewport(piles, "bottom piles");
+    await expect(piles.locator('[data-zone="deck"]')).toBeVisible();
+    await expect(piles.locator('[data-zone="pitch"]')).toBeVisible();
+    const pilesBox = await piles.boundingBox();
     expect(pilesBox, "bottom piles present").not.toBeNull();
     expect(pilesBox!.height, "bottom piles height capped").toBeLessThanOrEqual(140);
 
@@ -190,8 +284,14 @@ test.describe("Flesh and Blood board", () => {
     await expect(page.getByTestId("fab-chain-attacker")).toContainText(/Alpha Rampage/i);
     await expect(page.getByTestId("fab-chain-equation")).toBeVisible();
     await expect(page.getByTestId("fab-chain-step")).toContainText(/Defend/i);
-    await expect(page.getByTestId("fab-legal-moves")).toBeVisible();
     await expect(page.getByTestId("fab-match-actions")).toBeVisible();
+    await page.getByRole("tab", { name: "Now" }).click();
+    await expect(page.getByRole("tabpanel", { name: "Now" })).toContainText("Your priority");
+    await expect(page.getByTestId("fab-practice-now")).toBeVisible();
+    await expect(page.getByTestId("fab-legal-moves")).toBeAttached();
+    const action = page.getByRole("region", { name: "Current action", exact: true });
+    await expect(action).toContainText("You have no available responses.");
+    await expect(action.getByRole("button", { name: "Pass priority" })).toBeEnabled();
 
     await expectInViewport(page.getByTestId("fab-hand-bottom"), "bottom hand on combat");
   });
@@ -226,6 +326,7 @@ test.describe("Flesh and Blood board", () => {
     await page.goto("/flesh-and-blood/simulator/tests/opening");
     await expect(page.getByTestId("fab-board")).toBeVisible({ timeout: 30_000 });
     const baseline = await desktopTableGeometry(page);
+    expect(baseline.effectsRail.height).toBeGreaterThan(0);
 
     await page.goto("/flesh-and-blood/simulator/tests/combat-stack-responses");
     await expect(page.getByTestId("fab-board")).toBeVisible({ timeout: 30_000 });
@@ -308,7 +409,6 @@ test.describe("Flesh and Blood board", () => {
             ":scope > .fab-trigger-order-panel",
             ":scope > .fab-pitch-order-panel",
             ":scope > .fab-desktop-combat-workspace",
-            ":scope > .fab-active-effects-rail",
           ].join(", "),
         ).length,
         workspaceCenterX: workspaceRect.left + workspaceRect.width / 2,
@@ -347,7 +447,6 @@ test.describe("Flesh and Blood board", () => {
             ":scope > .fab-trigger-order-panel",
             ":scope > .fab-pitch-order-panel",
             ":scope > .fab-desktop-combat-workspace",
-            ":scope > .fab-active-effects-rail",
           ].join(", "),
         ).length,
         overlayCenterX: overlayRect.left + overlayRect.width / 2,
@@ -381,12 +480,96 @@ test.describe("Flesh and Blood board", () => {
     await expect(decisions).toContainText("Accepted");
   });
 
+  test("conceals the opponent's cloaked equipment from setup through the first turn", async ({
+    page,
+  }) => {
+    const { encodeDeckDocumentToUrlParam } = await import("@tcg/game-page-contract");
+    const { fleshAndBloodPreconstructedDecks } =
+      await import("@tcg/flesh-and-blood-cards/preconstructed-decks");
+    const { fleshAndBloodCardData } = await import("@tcg/flesh-and-blood-cards/catalog-data");
+    const deck = fleshAndBloodPreconstructedDecks.find(
+      (entry) => entry.name === "Enigma Silver Age Deck",
+    );
+    if (!deck) throw new Error("Missing Enigma precon");
+    const reference = (slug: string, quantity: number) => {
+      const row = fleshAndBloodCardData.cards.find((entry) => entry.slug === slug);
+      if (!row) throw new Error("Missing Enigma card " + slug);
+      return { card: { canonicalId: row.canonicalId, quantity } };
+    };
+    const encoded = encodeDeckDocumentToUrlParam({
+      schemaVersion: 2,
+      game: "flesh-and-blood",
+      formatId: "silverAge",
+      name: deck.name,
+      sections: {
+        hero: [reference(deck.hero.cardIdentifier, 1)],
+        cardPool: deck.cards.map((entry) =>
+          reference(entry.cardIdentifier, entry.quantity + entry.inventoryQuantity),
+        ),
+      },
+    });
+    if (!encoded.ok) throw new Error("Cannot encode Enigma deck");
+    const params = new URLSearchParams({
+      deck: encoded.value,
+      opponentDeck: encoded.value,
+      seed: "verify-equipped-enigma",
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/flesh-and-blood/simulator/play/practice?" + params.toString());
+    const turn = page.getByRole("button", { name: "Go first" });
+    const lock = page.getByRole("button", { name: "Lock equipment" });
+    await expect(turn.or(lock).first()).toBeVisible({ timeout: 30000 });
+    if (await turn.isVisible()) await turn.click();
+    await expect(page.getByLabel("Opponent’s equipment")).toHaveCount(0);
+    await lock.click();
+    const opponent = page.getByLabel("Opponent’s equipment");
+    const back = opponent.getByAltText("Face-down arms equipment");
+    await expect(back).toBeVisible();
+    await expect(back).toHaveJSProperty("complete", true);
+    await expect
+      .poll(() => back.evaluate((img) => img instanceof HTMLImageElement && img.naturalWidth > 0))
+      .toBe(true);
+    await expect(opponent.getByRole("button", { name: /Uphold Tradition/ })).toHaveCount(0);
+    await expect(
+      page.getByLabel("Your equipment").getByRole("button", { name: /Uphold Tradition/ }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Confirm deck" }).click();
+    await expect(page.getByTestId("fab-board")).toBeVisible({ timeout: 30000 });
+    const top = page.getByTestId("fab-player-top");
+    await expect(top).toBeVisible();
+    await expect(top.locator(".fab-equipment-slot").getByText("Uphold Tradition")).toHaveCount(0);
+    await expect(top.locator(".fab-equipment-slot img[src*='card-back']")).toBeVisible();
+  });
+
+  test("offers historical lists by name and explains why random practice skips them", async ({
+    page,
+  }) => {
+    await page.goto("/flesh-and-blood/simulator/play/practice");
+    await expect(page.getByTestId("fab-practice-setup")).toBeVisible({ timeout: 30_000 });
+    const player = page.getByTestId("fab-practice-your-deck");
+    const opponent = page.getByTestId("fab-practice-bot-deck");
+    for (const select of [player, opponent]) {
+      await expect(select.locator("option:checked")).toHaveCount(1);
+      await expect(select.locator("option:checked")).not.toContainText("Historical");
+    }
+    await player.selectOption("cc-edinburgh-5th-jarl");
+    await expect(player.locator("option:checked")).toContainText("Historical");
+    await expect(page.getByTestId("fab-practice-your-deck-meta")).toContainText("Ripple Away");
+    await opponent.selectOption("sa-edinburgh-1st-briar");
+    await expect(opponent.locator("option:checked")).toContainText("Historical");
+    await opponent.selectOption("cc-guilherme-coutinho-rhinar");
+    await expect(opponent.locator("option:checked")).not.toContainText("Historical");
+    await page.getByTestId("fab-practice-start").click();
+    await confirmPracticeDeck(page);
+    await expect(page.getByTestId("fab-board")).toBeVisible({ timeout: 30_000 });
+  });
+
   test("practice setup starts match on the real play path", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/flesh-and-blood/simulator/play/practice");
     await expect(page.getByTestId("fab-practice-setup")).toBeVisible({ timeout: 30_000 });
     await page.getByTestId("fab-practice-start").click();
-    await page.getByRole("button", { name: "Confirm selection" }).click();
+    await confirmPracticeDeck(page);
     await expect(page.getByTestId("fab-practice-page")).toBeVisible({ timeout: 30_000 });
     await expect(page.getByTestId("fab-board")).toBeVisible();
     await expect(page.getByTestId("fab-match-actions")).toBeVisible();
@@ -414,7 +597,7 @@ test.describe("Flesh and Blood board", () => {
     await page.setViewportSize({ width: 412, height: 915 });
     await page.goto("/flesh-and-blood/simulator/play/practice");
     await page.getByTestId("fab-practice-start").click();
-    await page.getByRole("button", { name: "Confirm selection" }).click();
+    await confirmPracticeDeck(page);
 
     await expect(page.getByTestId("fab-board")).toHaveAttribute("data-layout", "portrait-mobile");
     await expect(page.getByTestId("fab-mobile-top-rail")).toBeVisible();
@@ -453,6 +636,42 @@ test.describe("Flesh and Blood board", () => {
     expect(boardMetrics.arenaHeight).toBeGreaterThan(220);
   });
 
+  test("landscape equipment locks before deck selection and survives refresh", async ({ page }) => {
+    await page.setViewportSize({ width: 812, height: 375 });
+    await page.goto("/flesh-and-blood/simulator/play/practice");
+    await page.getByTestId("fab-practice-your-deck").selectOption("cc-las-vegas-5th-teklovossen");
+    await page.getByTestId("fab-practice-bot-deck").selectOption("cc-guilherme-coutinho-rhinar");
+    await page.getByTestId("fab-practice-seed").fill("arena-presentation");
+    await page.getByTestId("fab-practice-start").click();
+    const turn = page.getByRole("button", { name: "Go first" });
+    const lock = page.getByRole("button", { name: "Lock equipment" });
+    await expect(turn.or(lock).first()).toBeVisible();
+    if (await turn.isVisible()) await turn.click();
+    const arena = page.getByLabel("Arena card choices");
+    await expect(arena).toBeVisible();
+    expect(await arena.evaluate((el) => el.clientHeight)).toBeGreaterThan(140);
+    await expect(page.getByLabel("Opponent’s equipment")).toHaveCount(0);
+    await expect(arena.getByRole("button", { name: /Arcbane Grasp/ })).toHaveCount(0);
+    await arena.getByRole("button", { name: "Unequip Teklo Leveler" }).click();
+    await lock.click();
+    await expect(page.getByLabel("Opponent’s equipment").getByRole("button").first()).toBeVisible();
+    await expect(
+      page.getByLabel("Your equipment").getByRole("button", { name: /Teklo Leveler/ }),
+    ).toHaveCount(0);
+    await page.reload();
+    const deck = page.getByLabel("Starting deck choices");
+    await expect(deck).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByLabel("Your equipment").getByRole("button").first()).toBeVisible();
+    await expect(
+      page.getByLabel("Your equipment").getByRole("button", { name: /Teklo Leveler/ }),
+    ).toHaveCount(0);
+    await expect(arena).toHaveCount(0);
+    expect(await deck.evaluate((el) => el.clientHeight)).toBeGreaterThan(140);
+    await deck.getByRole("button", { name: /Remove one Arcbane Grasp/ }).click();
+    await page.getByRole("button", { name: "Confirm deck" }).click();
+    await expect(page.getByTestId("fab-board")).toBeVisible();
+  });
+
   test("active bot match survives a multi-turn route remount without returning to setup", async ({
     page,
   }) => {
@@ -463,7 +682,7 @@ test.describe("Flesh and Blood board", () => {
     await page.getByTestId("fab-practice-bot-strategy").selectOption("never-defend");
     await page.getByTestId("fab-practice-seed").fill("engineering-handoff-active-bot-1");
     await page.getByTestId("fab-practice-start").click();
-    await page.getByRole("button", { name: "Confirm selection" }).click();
+    await confirmPracticeDeck(page);
 
     const playSurface = page.getByTestId("fab-practice-page");
     await expect(playSurface).toBeVisible();
@@ -473,24 +692,31 @@ test.describe("Flesh and Blood board", () => {
     );
     await page.getByRole("tab", { name: "Now" }).click();
     const endTurn = page.getByTestId("fab-action-end-turn");
-    await expect(endTurn).toBeVisible();
+    // The bot may win the opening choice. Resolve the visible defense or
+    // Arsenal decisions until the practice player is in a main phase.
+    const waitForHumanTurn = () =>
+      expect
+        .poll(
+          async () => {
+            if ((await endTurn.isVisible()) && (await endTurn.isEnabled())) return true;
+            await passPracticeDecisions(page, false);
+            return false;
+          },
+          { timeout: 25_000, intervals: [200, 350, 500] },
+        )
+        .toBe(true);
+    const currentTurn = async () => Number(await playSurface.getAttribute("data-turn-number"));
+    await waitForHumanTurn();
+    const first = await currentTurn();
     await endTurn.click();
     await expect(endTurn).toBeHidden();
-    for (let index = 0; index < 50; index += 1) {
-      if (await endTurn.isVisible().catch(() => false)) break;
-      const pass = page.getByRole("button", { name: /^Pass/ }).last();
-      if (
-        (await pass.isVisible().catch(() => false)) &&
-        (await pass.isEnabled().catch(() => false))
-      ) {
-        await pass.click();
-      }
-      await page.waitForTimeout(550);
-    }
-    await expect(endTurn).toBeVisible();
+    await waitForHumanTurn();
+    const next = await currentTurn();
+    expect(next).toBeGreaterThan(first);
 
     await page.reload();
     await expect(playSurface).toBeVisible({ timeout: 30_000 });
+    await expect(playSurface).toHaveAttribute("data-turn-number", String(next));
     await expect(playSurface).toHaveAttribute(
       "data-practice-seed",
       "engineering-handoff-active-bot-1",
@@ -506,6 +732,11 @@ test.describe("Flesh and Blood board", () => {
     const runtimeErrors: string[] = [];
     const failedRequests: string[] = [];
     page.on("pageerror", (error) => runtimeErrors.push(error.message));
+    page.on("console", (message) => {
+      if (/missing-spatial-visual|fab\.presentation\.missing_descriptor/.test(message.text())) {
+        runtimeErrors.push(message.text());
+      }
+    });
     page.on("requestfailed", (request) => failedRequests.push(request.url()));
 
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -515,7 +746,7 @@ test.describe("Flesh and Blood board", () => {
     await page.getByTestId("fab-practice-bot-strategy").selectOption("hero-profile");
     await page.getByTestId("fab-practice-seed").fill("full-practice-browser-validation-1");
     await page.getByTestId("fab-practice-start").click();
-    await page.getByRole("button", { name: "Confirm selection" }).click();
+    await confirmPracticeDeck(page, testInfo.outputPath("practice-deck.png"));
     await expect(page.getByTestId("fab-practice-page")).toBeVisible({ timeout: 30_000 });
     await expectFabVisualReady(page);
 
@@ -542,32 +773,7 @@ test.describe("Flesh and Blood board", () => {
         await nowTab.click();
       }
 
-      const endTurn = page.getByTestId("fab-action-end-turn");
-      const pass = page.getByRole("button", { name: /^Pass/ }).last();
-      const closeChain = page.getByRole("button", { name: /^Close (combat )?chain$/ }).last();
-      const chooseNone = page.getByRole("button", { name: "Choose none" });
-      const defenseAction = page.getByTestId("fab-action-pass-priority");
-      if (
-        (await defenseAction.isVisible().catch(() => false)) &&
-        (await defenseAction.isEnabled()) &&
-        /Declare defense|Are you sure\?/.test((await defenseAction.textContent()) ?? "")
-      ) {
-        await defenseAction.click();
-      } else if (
-        (await chooseNone.isVisible().catch(() => false)) &&
-        (await chooseNone.isEnabled())
-      ) {
-        await chooseNone.click();
-      } else if ((await endTurn.isVisible().catch(() => false)) && (await endTurn.isEnabled())) {
-        await endTurn.click();
-      } else if (
-        (await closeChain.isVisible().catch(() => false)) &&
-        (await closeChain.isEnabled())
-      ) {
-        await closeChain.click();
-      } else if ((await pass.isVisible().catch(() => false)) && (await pass.isEnabled())) {
-        await pass.click();
-      }
+      await passPracticeDecisions(page, true);
       await page.waitForTimeout(300);
     }
 

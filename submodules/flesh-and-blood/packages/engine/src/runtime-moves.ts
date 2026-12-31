@@ -32,6 +32,10 @@ export function enumerateFabMoves(
       moves.push("set-automation-preferences");
     return moves;
   }
+  // CR 4.2.1, 4.4.1: only the action phase opens priority. Internal passes
+  // resolve start and end layers. Actual choices are handled above.
+  if (state.phase !== "action") return moves;
+
   // Scoped auto-pass arms ride the same settings move but are not
   // priority-gated. Non-holder eligibility is deliberately narrow — the
   // seat may always disarm, the defender may arm from the defense
@@ -66,7 +70,6 @@ export function enumerateFabMoves(
     }
     return moves;
   }
-  if (state.phase !== "action") return moves;
 
   if (combat?.open) {
     if (combat.step === "defend" && combat.defenseDeclarationPending) {

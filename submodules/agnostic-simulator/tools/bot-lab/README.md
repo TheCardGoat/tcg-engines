@@ -19,7 +19,9 @@ pnpm bot-lab promote --game cyberpunk --report /tmp/cyberpunk-report.json --dry-
 
 `evaluate` always runs baseline and candidate together on strategy-independent seeds. It swaps
 seats, applies the shared hard-failure taxonomy, and expands an inconclusive run in batches up to
-the manifest cap. Public and oracle strategies cannot be compared for promotion.
+the manifest cap. Public and oracle strategies cannot be compared for promotion;
+`evaluate --cross-policy` runs such a comparison for diagnosis only, with the verdict forced to
+`inconclusive` and the reason recorded.
 
 `promote` refuses stale, internally inconsistent, test-only, or non-promotable reports. Production
 promotion requires at least 200 paired blocks. Without `--dry-run`, it updates the game's canonical
@@ -31,12 +33,26 @@ promotion record is the committed source of truth used by production registries.
 ## Cyberpunk decks
 
 The Cyberpunk adapter evaluates over the authored archetype pool from
-`submodules/cyberpunk/tools/ai-runner/src/authored-decks.ts`: fifteen hand-built
+`submodules/cyberpunk/tools/ai-runner/src/authored-decks.ts`: eighteen hand-built
 40-card decks (3 legends outside the main deck, 3-copy cap, per-color legend
 RAM budget) resolved and validated against the real card catalog at
 construction. Deck ids are prefixed `authored-`. Editing the pool changes
 promotion pairings, and reports that reference removed deck ids can no longer
 replay.
+
+## Cyberpunk learned policy
+
+A candidate manifest can carry an OpenSpiel checkpoint instead of greedy weights:
+`changes.learnedPolicy` holds the `LearnedPolicySpec` that the engine's
+`decodeLearnedPolicy` accepts (base64 float32 weights, `obsSize`, `hidden`, optional
+`numActions`, `actionEncodingVersion`, `ordinaryActionTemperature`, `mulliganTemperature`).
+`submodules/cyberpunk/tools/openspiel/python/export_spec.py --checkpoint <checkpoint.npz> --out <spec.json>` writes it.
+The adapter mounts it as an unregistered strategy with no deck-profile binding: every action and
+every pending choice is decided by the policy, as in training. The manifest's `informationPolicy`
+must be `public`, because the policy reads only the acting seat's view; the adapter rejects any
+other label for an unregistered candidate, weighted greedy included. A learned candidate is
+never production-eligible — nothing in production can deliver weights to the registry yet — so
+measuring one against `expert-oracle` takes `evaluate --cross-policy`.
 
 ## Choombattler Expert reference
 
@@ -67,14 +83,27 @@ the recorded adapter and source hashes.
 See the [adapter repair report](../../../cyberpunk/reports/expert-oracle/adapter-omissions-2026-10-07.md)
 for focused tests and the same-seed reference comparison.
 
-Run from `submodules/agnostic-simulator/tools/bot-lab`. Download the audited worker
-and current public catalog outside the checkout:
+Run from `submodules/agnostic-simulator/tools/bot-lab` in Bash. Keep both
+fixtures outside the checkout. The worker URL and SHA-256 come from the adapter.
+If the upstream site has removed that build, restore a saved copy with the same
+hash as `$fixture_dir/worker.js`. Stop if the hash check fails.
 
-```sh
+```bash
 fixture_dir=/tmp/choombattler-reference
 mkdir -p "$fixture_dir"
-curl --fail --location https://choombattler.com/assets/bot.worker-DCis42UZ.js \
-  --output "$fixture_dir/worker.js"
+if [ ! -s "$fixture_dir/worker.js" ]; then
+  worker_url=$(bun -e 'import { REFERENCE_URL } from "./src/adapters/cyberpunk-reference/runtime.ts"; console.log(REFERENCE_URL)')
+  curl --fail --location "$worker_url" --output "$fixture_dir/worker.js.tmp" &&
+    mv "$fixture_dir/worker.js.tmp" "$fixture_dir/worker.js"
+fi
+bun -e 'import { REFERENCE_SHA256, sha256 } from "./src/adapters/cyberpunk-reference/runtime.ts";
+  const worker = await Bun.file(process.argv[1]).text();
+  if (sha256(worker) !== REFERENCE_SHA256) throw new Error("Worker hash mismatch")' "$fixture_dir/worker.js"
+```
+
+After the hash check passes, fetch the catalog and run the reference checks.
+
+```bash
 curl --fail --location \
   'https://api.choombattler.com/trpc/cards.list?input=%7B%22json%22%3Anull%7D' \
   --output "$fixture_dir/catalog-response.json"
@@ -174,12 +203,27 @@ the default, commit code, or promote a strategy.
 
 ## Alpha Clash
 
-The `meta` suite preserves two published winning lists: Clarity Hyper Aggro
+The catalog stores all eight lists linked by the Season 3 recap plus the Makati
+winner. Imported pages are dated snapshots; some links changed after the event.
+The `season3` suite uses admitted recap lists (all eight after the 12 October card
+implementation), with mirrors and every cross match. All card behavior debt
+for these lists is resolved. The exact Kilimanjaro snapshot runs with its two
+Endless Cycle cards. Bot lab checks executable card support, not constructed
+deck validation. Use `examples/alpha-clash-season3-calibration-plan.json` to
+build a manifest for this suite.
+
+The existing `meta` suite preserves two published winning lists: Clarity Hyper Aggro
 (50 main / 10 side) and The Absence from Makati (60 main / 15 side). It includes
 both mirrors and the cross match; the shared scheduler swaps strategy seats
 and deck assignments. Sideboards are stored and audited but are not used in
 matches. Source links and exact quantities are in
-`src/adapters/alpha-clash/decks.ts`.
+`../../packages/alpha-clash/alpha-clash-server-adapter/src/practice-decks.ts`.
+
+Local Alpha Clash practice imports the same decks and heuristic through
+`@tcg/alpha-clash-server-adapter/practice`. Open
+`/alpha-clash/simulator/play/practice` to select decks and use the retained
+`meta-v1` baseline. See [local practice](../../docs/alpha-clash-local-practice.md)
+for launch parameters and validation limits.
 
 ```sh
 pnpm bot-lab doctor --game alpha-clash
@@ -205,12 +249,33 @@ Use `examples/alpha-clash-iteration-plan.json` to compare `meta-v3` with
 versioned candidate manifest; it does not run an optimizer. Engine, policy,
 evaluation core, catalog, and deck changes invalidate manifests.
 
+`expert-oracle` uses the Alpha Clash engine's full-information turn search. It is
+also selectable in local practice. Its settings are versioned in source; the
+meta heuristic override fields do not apply. The full 384-game Season 3 run
+uses all 36 matchups and three fresh seed blocks. From this package run
+`bun reports/alpha-clash/2026-10-12/season3-expert-v2/run.ts`; the runner saves
+per-match journals and rejects source/catalog drift on resume. Adapter v4 uses
+the same native shuffle across each swapped-controller pair.
+
+Expert version 2 repairs the War/Valen mirror search failures with timing-aware
+proposals, reusable legality probes, per-attacker coverage, resolved next-turn
+replies, and early resource value. The node budget remains 768. The v2 report
+also includes 48 archived v1 mirror controls on the same fresh shuffles; run
+`bun reports/alpha-clash/2026-10-12/season3-expert-v2/controls-v1.ts` after the
+main runner has written its schedule. See the report's investigation for the
+original native loss traces and development checks.
+The additional War/Valen check uses ten new seed blocks per deck for both bot
+versions: `bun reports/alpha-clash/2026-10-12/season3-expert-v2/confirm-mirrors.ts`.
+After all runs, regenerate the review with
+`python3 reports/alpha-clash/2026-10-12/season3-expert-v2/review.py`.
+
 All Alpha Clash lab strategies are marked oracle and are not eligible for
 production promotion. A report verdict of `promote` means the statistical
 lab gate passed; it does not change the simulator's policy.
 
 Admission rejects missing definitions and nested `kind: "unparsed"` behavior.
-Both main decks and sideboards now pass. Matches use main decks only.
+All nine stored lists pass. Constructed restrictions do not block bot lab;
+there are no missing or unparsed card behavior blockers in the stored lists. Matches use main decks only.
 See [`../../docs/alpha-clash-bot-lab.md`](../../docs/alpha-clash-bot-lab.md)
 for sources, rule coverage, saved results, and replay commands.
 

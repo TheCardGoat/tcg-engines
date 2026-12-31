@@ -31,6 +31,7 @@ export const shereKhanOpportunisticTycoon: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_365b2a72c6484d8e8bc2337b8f5b8d80",
+    tcgPlayer: "722431",
   },
   text: [
     {

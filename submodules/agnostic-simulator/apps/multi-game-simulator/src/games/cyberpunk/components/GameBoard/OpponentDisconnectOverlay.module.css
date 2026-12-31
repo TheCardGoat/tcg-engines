@@ -8,7 +8,7 @@
   justify-content: center;
   pointer-events: none;
   background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.55) 100%);
-  animation: overlay-fade-in 0.4s ease-out both;
+  animation: overlay-fade-in var(--tcg-motion-panel, 0.4s) ease-out both;
 }
 
 @keyframes overlay-fade-in {
@@ -71,7 +71,7 @@
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.1);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--tcg-motion-control, 0.15s) ease;
 }
 
 .minimize:hover {
@@ -102,8 +102,8 @@
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
-  transition: all 0.15s ease;
-  animation: pill-fade-in 0.25s ease-out both;
+  transition: all var(--tcg-motion-control, 0.15s) ease;
+  animation: pill-fade-in var(--tcg-motion-panel, 0.25s) ease-out both;
 }
 
 .pill:hover {
@@ -116,8 +116,8 @@
   border-color: rgba(255, 61, 138, 0.55);
   color: #ff9ebf;
   animation:
-    pill-fade-in 0.25s ease-out both,
-    pulse-glow 2s ease-in-out infinite;
+    pill-fade-in var(--tcg-motion-panel, 0.25s) ease-out both,
+    pulse-glow 2s ease-in-out var(--tcg-motion-repeat, infinite);
 }
 
 .pillIcon {
@@ -170,7 +170,7 @@
 .ringProgress {
   transition:
     stroke-dashoffset 1s linear,
-    stroke 0.3s ease;
+    stroke var(--tcg-motion-reposition, 0.3s) ease;
 }
 
 .ringValue {
@@ -189,7 +189,7 @@
 
 .ringValueReady {
   color: #ff9ebf;
-  animation: pulse-glow 2s ease-in-out infinite;
+  animation: pulse-glow 2s ease-in-out var(--tcg-motion-repeat, infinite);
 }
 
 @keyframes pulse-glow {
@@ -216,7 +216,7 @@
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: rgba(245, 230, 66, 0.85);
-  animation: reconnect-pulse 2.5s ease-in-out infinite;
+  animation: reconnect-pulse 2.5s ease-in-out var(--tcg-motion-repeat, infinite);
 }
 
 .timeoutIcon {
@@ -287,7 +287,7 @@
   letter-spacing: 0.03em;
   border-radius: 8px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all var(--tcg-motion-panel, 0.2s) ease;
   border: 1px solid transparent;
 }
 
@@ -296,7 +296,7 @@
   background: rgba(255, 61, 138, 0.8);
   border-color: rgba(255, 61, 138, 0.5);
   box-shadow: 0 0 12px rgba(255, 61, 138, 0.25);
-  animation: claim-btn-glow 2.5s ease-in-out infinite;
+  animation: claim-btn-glow 2.5s ease-in-out var(--tcg-motion-repeat, infinite);
 }
 
 .claimButton:hover {

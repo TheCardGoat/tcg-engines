@@ -26,7 +26,8 @@ export const mistHunter = definePitchFamily(fabPitchFamilies["mist-hunter"], {
             kind: "any",
           },
           observes: {
-            kind: "none",
+            kind: "source",
+            selector: "object",
           },
         },
       },
@@ -76,13 +77,14 @@ export const mistHunter = definePitchFamily(fabPitchFamilies["mist-hunter"], {
           steps: [
             {
               type: "search",
+              chooser: "controller",
               zones: ["deck"],
               player: "attack-target",
               filter: {
                 name: "Inner Chi",
               },
               count: {
-                type: "all",
+                type: "any-number",
               },
               to: {
                 zone: "banished",

@@ -16,17 +16,16 @@
     }
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun check --no-script",
     "format": "bun x oxfmt --write ./src",
     "lint": "bun x oxlint --fix ./src",
-    "check-types": "tsc --noEmit",
+    "check-types": "bun check --no-script",
     "test": "bun test --pass-with-no-tests"
   },
   "dependencies": {
     "@tcg/agent-core": "link:../../agent-core",
     "@tcg/protocol": "link:../../protocol",
-    "@tcg/shared": "link:../../shared",
-    "zod": "^4.4.2"
+    "@tcg/shared": "link:../../shared"
   },
   "devDependencies": {
     "@tcg/typescript-config": "link:../../typescript-config",

@@ -59,43 +59,30 @@ export const guidedStarlight: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
               amount: 3,
             },
             otherwise: {
-              kind: "create-delayed-trigger",
-              trigger: {
-                kind: "event",
-                event: {
-                  name: "attack-declared",
-                  subject: {
-                    kind: "event-object",
-                    controller: "controller",
-                    filter: {
-                      kind: "type",
-                      oneOf: ["CHAMPION"],
-                    },
-                  },
+              kind: "continuous",
+              subjects: {
+                kind: "attacks-by",
+                attacker: {
+                  kind: "champion",
+                  player: "controller",
                 },
               },
-              limit: 1,
-              expires: {
-                kind: "this-turn",
+              affectedSet: "dynamic",
+              duration: {
+                kind: "next-attack-this-turn",
+                attacker: {
+                  kind: "champion",
+                  player: "controller",
+                },
               },
-              effect: {
-                kind: "continuous",
-                subjects: {
-                  kind: "current-attack",
-                },
-                affectedSet: "locked",
-                duration: {
-                  kind: "this-attack",
-                },
-                layer: {
-                  layer: "D",
-                  modifies: "ability",
-                },
-                change: {
-                  kind: "grant-keyword",
-                  keyword: {
-                    name: "unblockable",
-                  },
+              layer: {
+                layer: "D",
+                modifies: "ability",
+              },
+              change: {
+                kind: "grant-keyword",
+                keyword: {
+                  name: "unblockable",
                 },
               },
             },

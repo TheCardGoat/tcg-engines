@@ -83,7 +83,7 @@ export interface ProvisionalRules {
 
 export const NARUTO_RULES_SOURCE: RuleSourceReference = {
   url: "https://www.naruto-cardgame.com/en/welcome/",
-  accessedOn: "2026-08-02",
+  accessedOn: "2026-12-20",
   reviewedContentSha256: "57a0c49dd8b06f9f98067121da7209edbebf4ef0eaeb2ddcaba729ee177c5ec0",
   scope:
     "Current welcome-page statements only: five named card types, a stated 51-card deck whose composition is unspecified, five Chakra cards, one Summon card, Character selection based on Leader color, EX conditions, resting the Summon card to deploy, face-down Chakra support activation, and leader-life-zero victory.",

@@ -10,6 +10,7 @@ export const swuThermalOscillator = {
   id: "4301437393",
   rarity: "rare",
   aspects: ["aggression"],
+  traits: ["starkiller base"],
   types: ["base"],
   setId: {
     set: "JTL",

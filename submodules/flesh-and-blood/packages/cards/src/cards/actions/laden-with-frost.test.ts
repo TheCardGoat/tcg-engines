@@ -43,25 +43,32 @@ describe("Laden with Frost (PEN211) AAA", () => {
     expectCombat(game).toHaveAttackPower(7);
   });
 
-  it("happy: pitching an Ice card creates a Frostbite under the targeted hero", () => {
-    const game = FabTestEngine.start(
-      {
-        hero: oldhimGrandfatherOfEternity,
-        hand: [ladenWithFrostRed, frostFangBlue],
-        resourcePoints: 0,
-        actionPoints: 1,
-        deck: 6,
-      },
-      { hero: dash, hand: [], deck: 6 },
-      FAB_MANUAL_HARNESS,
-    );
-    const Oldhim = game.as(oldhimGrandfatherOfEternity);
-    const Dash = game.as(dash);
+  it.each([false, true])(
+    "Ice Bond creates a Frostbite only under the targeted hero (self=$0)",
+    (self) => {
+      const game = FabTestEngine.start(
+        {
+          hero: oldhimGrandfatherOfEternity,
+          hand: [ladenWithFrostRed, frostFangBlue],
+          resourcePoints: 0,
+          actionPoints: 1,
+          deck: 6,
+        },
+        { hero: dash, hand: [], deck: 6 },
+        FAB_MANUAL_HARNESS,
+      );
+      const Oldhim = game.as(oldhimGrandfatherOfEternity);
+      const Dash = game.as(dash);
 
-    Oldhim.play(ladenWithFrostRed, { pitch: [frostFangBlue] });
-    game.helpers.resolveUntilIdle({ entityTargets: "minimum" });
-    expectFabPlayer(Dash).toHaveTokenCount("frostbite", 1);
-  });
+      Oldhim.play(ladenWithFrostRed, {
+        target: self ? Oldhim.id : Dash.id,
+        pitch: [frostFangBlue],
+      });
+      game.helpers.resolveUntilIdle({ entityTargets: "minimum" });
+      expectFabPlayer(Dash).toHaveTokenCount("frostbite", self ? 0 : 1);
+      expectFabPlayer(Oldhim).toHaveTokenCount("frostbite", self ? 1 : 0);
+    },
+  );
 
   it("timing: still defends for its printed 2{d}", () => {
     const game = FabTestEngine.start(

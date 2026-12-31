@@ -5,7 +5,7 @@ export const goldCoinI18n: Record<Languages, I18nProperties> = {
     name: "Gold Coin",
     text: [
       {
-        title: "GLITTERING ACCESS",
+        title: "SPARKLY ACCESS",
         description:
           "{E}, 1 {I}, Banish this item — Ready chosen character of yours. They can't quest for the rest of this turn.",
       },

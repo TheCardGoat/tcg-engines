@@ -4,7 +4,6 @@ official_source:
   url: "https://rules.gatcg.com/game-mechanics/game-mechanics-abilities/abilities-restriction-abilities"
   relation: "current_index"
 ---
-
 # Abilities - Restriction Abilities
 
 #### General Rules:
@@ -57,6 +56,6 @@ For example, a restriction of 2+ requires the champion’s LV to be 2 or higher.
 
 #### Sheen X+ Restrictions
 
-1. A card or ability might specify that an effect can only happen if at least X sheen counters are on that player's Fractured Memories [Mastery](/game-mechanics/game-mechanics-mastery.md).
+1. A card or ability might specify that an effect can only happen if at least X sheen counters are on that player's Fractured Memories [Mastery](https://rules.gatcg.com/game-mechanics/game-mechanics-mastery.md).
 
 <br>

@@ -116,11 +116,19 @@ export const fracturedCrown: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
                         zones: ["graveyard"],
                         player: "controller",
                         filter: {
-                          kind: "type",
-                          oneOf: ["ALLY"],
+                          kind: "all",
+                          filters: [
+                            {
+                              kind: "type",
+                              oneOf: ["ALLY"],
+                            },
+                            {
+                              kind: "supertype",
+                              oneOf: ["UNIQUE"],
+                            },
+                          ],
                         },
                       },
-                      distinctBy: "name",
                     },
                   ],
                 },

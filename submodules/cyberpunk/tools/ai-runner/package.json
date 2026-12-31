@@ -6,7 +6,8 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "cli": "node --experimental-transform-types ./src/cli.ts"
+    "cli": "node --experimental-transform-types ./src/cli.ts",
+    "meta-deck-search": "bun ./src/meta-deck-cli.ts"
   },
   "dependencies": {
     "@tcg/cyberpunk-cards": "workspace:*",

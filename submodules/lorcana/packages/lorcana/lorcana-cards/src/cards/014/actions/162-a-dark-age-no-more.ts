@@ -27,6 +27,7 @@ export const aDarkAgeNoMore: ActionCard = {
   inkable: false,
   externalIds: {
     lorcast: "crd_c5aa84b2f0d743aeb84d5df0c62eca5a",
+    tcgPlayer: "722512",
   },
   text: "Put the top card of your deck into your inkwell facedown and exerted. Get 1 ink drop. (You may remove an ink drop to pay 1 {I}.)",
   abilities: [

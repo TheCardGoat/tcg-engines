@@ -6,11 +6,24 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./dist/index.mjs",
-    "./package.json": "./package.json"
+    "./gameplay": {
+      "types": "./src/gameplay/index.ts",
+      "default": "./dist/gameplay/index.mjs"
+    },
+    "./package.json": "./package.json",
+    "./display-text": {
+      "types": "./src/display-text.ts",
+      "default": "./dist/display-text.mjs"
+    },
+    "./rules-text": {
+      "types": "./src/rules-text.ts",
+      "default": "./dist/rules-text.mjs"
+    },
+    "./rules-text.css": "./src/rules-text.css"
   },
   "scripts": {
     "build": "vp pack",
-    "check-types": "tsc -p tsconfig.json --noEmit",
+    "check-types": "bun check --no-script",
     "test": "vp test run"
   },
   "dependencies": {

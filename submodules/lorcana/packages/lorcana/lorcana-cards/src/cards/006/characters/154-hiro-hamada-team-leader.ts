@@ -39,9 +39,9 @@ export const hiroHamadaTeamLeader: CharacterCard = {
       description: "Your other Inventor characters gain Resist +1.",
     },
     {
-      title: "SHAPE THE FUTURE 2",
+      title: "SHAPE THE FUTURE",
       description:
-        "{I} — Look at the top card of your deck. Put it on either the top or the bottom of your deck.",
+        "2 {I} — Look at the top card of your deck. Put it on either the top or the bottom of your deck.",
     },
   ],
   classifications: ["Storyborn", "Hero", "Inventor"],
@@ -91,6 +91,7 @@ export const hiroHamadaTeamLeader: CharacterCard = {
         type: "scry",
       },
       id: "1yr-2",
+      name: "SHAPE THE FUTURE",
       text: "SHAPE THE FUTURE 2 {I} - Look at the top card of your deck. Put it on either the top or the bottom of your deck.",
       type: "activated",
     },

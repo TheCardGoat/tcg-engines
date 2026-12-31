@@ -40,6 +40,22 @@ export const swuLukesJediLightsaberConstructedByHand = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010066_EN_Luke_s_Jedi_Lightsaber_3b2e25ccae.png",
     },
+    {
+      id: "2263262344",
+      artId: "swu-db:2263262344",
+      setCode: "ASH",
+      collectorNumber: "330",
+      rarity: "special",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/330.png",
+    },
+    {
+      id: "6133719639",
+      artId: "swu-db:6133719639",
+      setCode: "ASH",
+      collectorNumber: "568",
+      rarity: "special",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/568.png",
+    },
   ],
   abilities: [
     {

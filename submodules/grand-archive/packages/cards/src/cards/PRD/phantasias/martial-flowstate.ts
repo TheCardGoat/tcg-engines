@@ -55,34 +55,50 @@ export const martialFlowstate: GrandArchiveCard<GrandArchiveAbilityDefinition, "
             },
           ],
           effect: {
-            kind: "choose",
-            selection: {
-              id: "sacrificed-object",
-              kind: "choice",
-              declared: "resolution",
-              chooser: "controller",
-              count: {
-                kind: "exactly",
-                amount: 1,
-              },
-              candidates: {
-                kind: "object",
-                zones: ["field"],
-                relationship: "controlled-by",
-                player: "controller",
-                filter: {
-                  kind: "type",
-                  oneOf: ["CHAMPION"],
+            kind: "sequence",
+            effects: [
+              {
+                kind: "sacrifice",
+                subject: {
+                  kind: "source",
                 },
               },
-            },
-            effect: {
-              kind: "sacrifice",
-              subject: {
-                kind: "bound",
-                binding: "sacrificed-object",
+              {
+                kind: "draw",
+                player: "controller",
+                amount: 1,
+                to: "memory",
               },
-            },
+              {
+                kind: "continuous",
+                subjects: {
+                  kind: "attacks-by",
+                  attacker: {
+                    kind: "champion",
+                    player: "controller",
+                  },
+                },
+                affectedSet: "dynamic",
+                duration: {
+                  kind: "next-attack-this-turn",
+                  attacker: {
+                    kind: "champion",
+                    player: "controller",
+                  },
+                },
+                layer: {
+                  layer: "E",
+                  modifies: "stat",
+                  sublayer: "modifier",
+                },
+                change: {
+                  kind: "numeric",
+                  property: "power",
+                  operation: "add",
+                  amount: 2,
+                },
+              },
+            ],
           },
         },
         {

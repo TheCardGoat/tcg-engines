@@ -1,3 +1,23 @@
+import { grandArchiveMayActivateCompiledCard } from "../game/object-state.ts";
+import { grandArchivePregameFieldStarts } from "../procedures/game-flow/pregame.ts";
+import {
+  grandArchiveSelectionOptions,
+  permutations,
+} from "../procedures/activation/selection-groups.ts";
+import { grandArchiveActivationPayments } from "../procedures/activation/effect-play-eligibility.ts";
+import { contributionOptions } from "../procedures/activation/payment-contributions.ts";
+import {
+  grandArchiveModeOptions,
+  grandArchiveTargetOptions,
+  grandArchiveVariableOptions,
+} from "../procedures/activation/announcement-options.ts";
+import {
+  grandArchivePlayerMastery,
+  grandArchiveActiveMasteryAbilities,
+  grandArchiveMasteryAbilityActivationCount,
+  grandArchiveMasterySourceSubtypes,
+} from "../game/mastery.ts";
+import type { GrandArchiveMasteryState } from "../game/model.ts";
 import type {
   GrandArchiveActivatedAbility,
   GrandArchiveActivationState,
@@ -15,14 +35,22 @@ import type {
 } from "@tcg/grand-archive-types";
 import {
   collectGrandArchiveModeTargets,
+  grandArchiveMaterializationPayments,
+  type GrandArchiveMaterializationContext,
+  listGrandArchiveCardAttackUnits,
+  grandArchiveCardActivationKeywordInstances,
+  grandArchiveCardActivationElementCosts,
+  grandArchiveTargetingContext,
+  grandArchiveTriggerAnnouncementContext,
   declareGrandArchiveModes,
   declareGrandArchiveResolutionChoice,
-  declareGrandArchiveTargets,
+  grandArchiveCharacteristicChoices,
+  potentialGrandArchiveTargetIds as potentialTargetIds,
   getGrandArchiveAnnouncementModes,
-  ruleGrantsPermissionToPlayer,
   type GrandArchiveAnnouncementModes,
   type GrandArchiveDeclaredModes,
   isGrandArchiveTargetCandidate,
+  grandArchiveSelectionCountBounds,
 } from "../procedures/activation/activation.ts";
 import {
   flattenGrandArchiveAbilities,
@@ -31,7 +59,15 @@ import {
   grandArchiveObjectFace,
 } from "../game/card-runtime.ts";
 import { grandArchiveObjectCurrentCharacteristics } from "../rules/state/continuous.ts";
-import { payGrandArchiveAbilityCost } from "../procedures/activation/costs.ts";
+import {
+  listGrandArchiveReservePaymentSources,
+  grandArchiveReserveAndSelectionExamples,
+} from "../procedures/activation/costs.ts";
+import {
+  declaredMemoryObjects,
+  eligibleMemorySources,
+  type GrandArchiveMemorySources,
+} from "../procedures/activation/memory-payment.ts";
 import type {
   GrandArchiveAethercallingLoad,
   GrandArchiveCommand,
@@ -45,8 +81,7 @@ import type {
 import {
   evaluateGrandArchiveAmount,
   evaluateGrandArchiveCondition,
-  matchesGrandArchiveCardFilter,
-  resolveGrandArchivePlayers,
+  grandArchiveDefinitionMatchesCardFilter,
   type GrandArchiveEvaluationContext,
 } from "../procedures/effects/evaluation.ts";
 import type {
@@ -59,7 +94,7 @@ import type { GrandArchiveDecision, GrandArchiveMatchState } from "../game/model
 import {
   evaluateGrandArchiveActiveKeywordAmount,
   grandArchiveObjectActiveAbilities,
-  grandArchiveObjectActiveKeywordInstances,
+  type GrandArchiveActiveKeywordInstance,
   grandArchiveObjectActiveKeywords,
   grandArchiveObjectHasActiveKeyword,
 } from "../rules/abilities/intrinsic-keywords.ts";
@@ -67,12 +102,19 @@ import { grandArchiveLinkTargetDeclaration } from "../game/link.ts";
 import { composeGrandArchiveCardResolution } from "../procedures/activation/play-restrictions.ts";
 import {
   collectGrandArchiveActionRules,
+  ruleGrantsPermissionToPlayer,
   collectGrandArchivePaymentContributionRules,
+  collectGrandArchiveCostRules,
   grandArchiveGrantedKeywordsForAction,
   type GrandArchiveRuleRequest,
 } from "../rules/state/rule-modifications.ts";
 import { GrandArchiveMatchRuntime } from "../procedures/game-flow/runtime.ts";
 import { grandArchivePlayerZoneObjectIds } from "../game/zone-ownership.ts";
+import {
+  grandArchiveAttackDeclarationOptions,
+  grandArchiveAttackPaymentOptions,
+} from "../procedures/combat/attack-options.ts";
+import { unmetGrandArchiveAttackRequirements } from "../procedures/combat/required-attacks.ts";
 
 export interface GrandArchiveLegalCommand {
   /** Player for whom this command was proven legal. */
@@ -95,6 +137,249 @@ export interface ListGrandArchiveLegalCommandsOptions {
    * Defaults to 20; callers may raise it while direct player commands remain unbounded.
    */
   readonly maximumChosenVariableValue?: number;
+}
+
+export interface GrandArchiveDeclarationVariableConstraint {
+  readonly symbol: "X" | "Y" | "Z";
+  /** Constant bounds only. Context-dependent bounds are checked on submission. */
+  readonly minimum?: number;
+  readonly maximum?: number;
+}
+
+function declarationContext(
+  program: GrandArchiveMatchProgram,
+  state: GrandArchiveMatchState,
+  playerId: GrandArchivePlayerId,
+  command: GrandArchiveCommand,
+) {
+  if (
+    command.move !== "activate-card" &&
+    command.move !== "activate-ability" &&
+    command.move !== "materialize" &&
+    command.move !== "bestow-boon"
+  )
+    return undefined;
+  const sourceId = command.move === "activate-ability" ? command.sourceId : command.cardId;
+  const source = sourceId ? state.objects[sourceId] : undefined;
+  const mastery =
+    command.move === "activate-ability" && command.masteryName !== undefined
+      ? grandArchivePlayerMastery(state, playerId, command.masteryName)
+      : undefined;
+  if (!source && !mastery) return undefined;
+  const activeAbilities = source
+    ? grandArchiveObjectActiveAbilities(program, state, source)
+    : grandArchiveActiveMasteryAbilities(program, state, playerId);
+  const ability =
+    command.move === "activate-ability"
+      ? activeAbilities.find(
+          (candidate): candidate is GrandArchiveActivatedAbility =>
+            candidate.kind === "activated" && candidate.id === command.abilityId,
+        )
+      : undefined;
+  const executionObject =
+    source && ability ? grandArchiveAbilityExecutionObject(state, source, ability) : source;
+  if (!executionObject && !mastery) return undefined;
+  const evaluation: GrandArchiveEvaluationContext = {
+    program,
+    state,
+    controllerId: playerId,
+    ...(executionObject
+      ? { sourceId: executionObject.id, abilityBearerId: executionObject.id }
+      : {}),
+    ...(source && command.move !== "activate-ability" ? { candidateId: source.id } : {}),
+    abilityId: ability?.id,
+    bindings: {
+      ...(mastery
+        ? {
+            masterySourcePlayer: [playerId],
+            masterySourceName: mastery.name,
+            masterySourceTimestamp: mastery.timestamp,
+          }
+        : {}),
+      ...command.targets,
+    },
+    variables: command.variables ?? {},
+  };
+  const face = source ? grandArchiveObjectFace(program, source) : undefined;
+  const resolution =
+    command.move === "activate-ability" || !face
+      ? undefined
+      : composeGrandArchiveCardResolution(face, evaluation);
+  const descriptor = ability ?? resolution;
+  const cascadeMode = ability?.cascade?.modes.find((mode) =>
+    mode.counts.includes(
+      (mastery
+        ? grandArchiveMasteryAbilityActivationCount(state, playerId, mastery, ability.id)
+        : (executionObject?.cascadeCounts[ability.id] ?? 0)) + 1,
+    ),
+  );
+  const modeDeclaration =
+    descriptor && getGrandArchiveAnnouncementModes(descriptor.modes, descriptor.effect, evaluation);
+  const selectedModes =
+    modeDeclaration?.modes.filter((mode) => command.modeIds?.includes(mode.id)) ?? [];
+  return {
+    source,
+    executionObject,
+    mastery,
+    evaluation,
+    face,
+    activeAbilities,
+    descriptor,
+    cascadeMode,
+    selectedModes,
+  };
+}
+
+/** Describes chosen numbers without applying the automation search ceiling.
+ * This is a form constraint, not a cost quote or a proof that a new command is legal. */
+export function describeGrandArchiveDeclarationVariables(
+  program: GrandArchiveMatchProgram,
+  state: GrandArchiveMatchState,
+  playerId: GrandArchivePlayerId,
+  command: GrandArchiveCommand,
+): readonly GrandArchiveDeclarationVariableConstraint[] {
+  if (
+    command.move !== "activate-card" &&
+    command.move !== "activate-ability" &&
+    command.move !== "materialize" &&
+    command.move !== "bestow-boon"
+  )
+    return [];
+  if (Object.keys(command.variables ?? {}).length === 0) return [];
+  const context = declarationContext(program, state, playerId, command);
+  if (!context) return [];
+  const { descriptor, cascadeMode, selectedModes, face, activeAbilities } = context;
+  const declarations = [
+    ...(descriptor?.variables ?? []),
+    ...(cascadeMode?.variables ?? []),
+    ...selectedModes.flatMap((mode) => mode.variables ?? []),
+    ...(command.move === "activate-ability"
+      ? []
+      : [
+          ...(face ? variableCostDeclaration(face) : []),
+          ...activeAbilities.flatMap((candidate) =>
+            candidate.kind === "static" && candidate.staticKind === "intrinsic"
+              ? (candidate.variables ?? [])
+              : [],
+          ),
+        ]),
+  ];
+  return (["X", "Y", "Z"] as const).flatMap((symbol) => {
+    if (command.variables?.[symbol] === undefined) return [];
+    const chosen = declarations.filter(
+      (declaration): declaration is Extract<GrandArchiveVariableDeclaration, { kind: "chosen" }> =>
+        declaration.kind === "chosen" && declaration.symbol === symbol,
+    );
+    const minima = chosen.flatMap((declaration) =>
+      typeof declaration.minimum === "number" ? [declaration.minimum] : [],
+    );
+    const maxima = chosen.flatMap((declaration) =>
+      typeof declaration.maximum === "number" ? [declaration.maximum] : [],
+    );
+    return [
+      {
+        symbol,
+        ...(minima.length ? { minimum: Math.max(...minima) } : {}),
+        ...(maxima.length ? { maximum: Math.min(...maxima) } : {}),
+      },
+    ];
+  });
+}
+
+export interface GrandArchiveDeclarationTargetConstraint {
+  readonly binding: string;
+  readonly candidateIds: readonly GrandArchiveTargetId[];
+  readonly minimum: number;
+  readonly maximum: number;
+  readonly ordered: boolean;
+}
+
+function usesDeclarationBinding(value: unknown): boolean {
+  if (!value || typeof value !== "object") return false;
+  if ("binding" in value && typeof value.binding === "string") return true;
+  if (
+    "kind" in value &&
+    ["bound", "binding", "binding-count", "binding-remainder", "stack-source", "variable"].includes(
+      String(value.kind),
+    )
+  )
+    return true;
+  return Object.values(value).some(usesDeclarationBinding);
+}
+
+function independentTargetConstraints(
+  declarations: readonly GrandArchiveTargetDeclaration[],
+  evaluation: GrandArchiveEvaluationContext,
+): readonly GrandArchiveDeclarationTargetConstraint[] | null {
+  const choices = declarations.filter((target) => target.method !== "random");
+  if (
+    choices.some(
+      (target) =>
+        target.chooser !== "controller" ||
+        target.allowRepeated ||
+        target.distributedAmount !== undefined ||
+        usesDeclarationBinding(target),
+    )
+  )
+    return null;
+  return choices.map((target) => {
+    const candidateIds = potentialTargetIds(evaluation.state).filter((id) =>
+      isGrandArchiveTargetCandidate(id, target, evaluation),
+    );
+    const bounds = selectionBounds(target.count, evaluation, candidateIds.length);
+    return {
+      binding: target.id,
+      candidateIds,
+      minimum: bounds.minimum,
+      maximum: bounds.maximum,
+      ordered: target.ordered === true,
+    };
+  });
+}
+
+/** Complete identity choices for targets whose constraints do not depend on another declaration.
+ * Null means a dependent/unsupported form, never an empty candidate set. Final legality,
+ * including aggregate and cross-target restrictions, remains the command validator's job. */
+export function describeGrandArchiveIndependentDeclarationTargets(
+  program: GrandArchiveMatchProgram,
+  state: GrandArchiveMatchState,
+  playerId: GrandArchivePlayerId,
+  command: GrandArchiveCommand,
+): readonly GrandArchiveDeclarationTargetConstraint[] | null {
+  // These announcements can enable different resolution paragraphs or mode/target
+  // schemas. Do not advertise a context-free form based on a single bot seed.
+  if (
+    ("variables" in command && Object.keys(command.variables ?? {}).length > 0) ||
+    (command.move === "activate-card" &&
+      (command.revealForImbue === true || (command.prepareAbilityIndexes?.length ?? 0) > 0))
+  )
+    return null;
+  const context = declarationContext(program, state, playerId, command);
+  if (!context) return null;
+  const { descriptor, source, executionObject, mastery, evaluation, cascadeMode, selectedModes } =
+    context;
+  const modes = cascadeMode ? [cascadeMode] : selectedModes;
+  const link =
+    source && command.move !== "activate-ability"
+      ? grandArchiveLinkTargetDeclaration(program, state, source)
+      : undefined;
+  const declarations = [
+    ...collectGrandArchiveModeTargets(descriptor?.targets, modes),
+    ...(link ? [link] : []),
+  ].filter((target) => target.method !== "random");
+  const targeting = grandArchiveTargetingContext(
+    command.move === "activate-ability"
+      ? "activated-ability"
+      : command.move === "materialize"
+        ? "materialization"
+        : "card-activation",
+    executionObject
+      ? grandArchiveObjectCurrentCharacteristics(program, state, executionObject).subtypes
+      : grandArchiveMasterySourceSubtypes(program, mastery),
+    [descriptor?.effect, ...modes.map((mode) => mode.effect)],
+  );
+  const nativeEvaluation = { ...evaluation, targeting };
+  return independentTargetConstraints(declarations, nativeEvaluation);
 }
 
 export interface GrandArchiveDecisionAnswerCandidate {
@@ -140,14 +425,6 @@ function objectLabel(
   } catch {
     return shortId(objectId);
   }
-}
-
-function potentialTargetIds(state: GrandArchiveMatchState): readonly GrandArchiveTargetId[] {
-  return [
-    ...Object.values(state.objects).map((object) => object.id),
-    ...Object.values(state.players).map((player) => player.id),
-    ...state.stack.map((item) => item.id),
-  ];
 }
 
 function selectionBounds(
@@ -196,47 +473,12 @@ function combinations<T>(
   maximum: number,
   limit: number,
 ): readonly (readonly T[])[] {
-  const out: T[][] = [];
-  const selected: T[] = [];
-  const visit = (start: number, requiredSize: number): void => {
-    if (out.length >= limit) return;
-    if (selected.length === requiredSize) {
-      out.push([...selected]);
-      return;
-    }
-    const stillNeeded = requiredSize - selected.length;
-    for (let index = start; index < values.length && out.length < limit; index += 1) {
-      if (values.length - index < stillNeeded) break;
-      selected.push(values[index]!);
-      visit(index + 1, requiredSize);
-      selected.pop();
-    }
-  };
-  for (let size = minimum; size <= maximum && out.length < limit; size += 1) {
-    visit(0, size);
+  const out: (readonly T[])[] = [];
+  if (limit <= 0) return out;
+  for (const selection of grandArchiveSelectionOptions(values, Math.max(minimum, 0), maximum)) {
+    out.push(selection);
+    if (out.length >= limit) break;
   }
-  return out;
-}
-
-function permutations<T>(values: readonly T[], limit: number): readonly (readonly T[])[] {
-  const out: T[][] = [];
-  const remaining = [...values];
-  const selected: T[] = [];
-  const visit = (): void => {
-    if (out.length >= limit) return;
-    if (remaining.length === 0) {
-      out.push([...selected]);
-      return;
-    }
-    for (let index = 0; index < remaining.length && out.length < limit; index += 1) {
-      const [value] = remaining.splice(index, 1);
-      selected.push(value!);
-      visit();
-      selected.pop();
-      remaining.splice(index, 0, value!);
-    }
-  };
-  visit();
   return out;
 }
 
@@ -249,44 +491,28 @@ function cartesian<T>(groups: readonly (readonly T[])[], limit: number): readonl
   return result;
 }
 
+function takeOptions<T>(options: Iterable<T>, limit: number): T[] {
+  const result: T[] = [];
+  if (limit <= 0) return result;
+  for (const option of options) {
+    result.push(option);
+    if (result.length >= limit) break;
+  }
+  return result;
+}
+
 function targetAssignments(
   declarations: readonly GrandArchiveTargetDeclaration[],
   evaluation: GrandArchiveEvaluationContext,
   limit: number,
 ): readonly Readonly<Record<string, readonly GrandArchiveTargetId[]>>[] {
-  let assignments: readonly Readonly<Record<string, readonly GrandArchiveTargetId[]>>[] = [{}];
-  for (const [declarationIndex, declaration] of declarations.entries()) {
-    if (declaration.method === "random") continue;
-    const next: Readonly<Record<string, readonly GrandArchiveTargetId[]>>[] = [];
-    for (const assignment of assignments) {
-      const contextual = {
-        ...evaluation,
-        bindings: { ...evaluation.bindings, ...assignment },
-      };
-      const eligible = potentialTargetIds(evaluation.state).filter((targetId) =>
-        isGrandArchiveTargetCandidate(targetId, declaration, contextual),
-      );
-      const bounds = selectionBounds(declaration.count, contextual, eligible.length);
-      for (const chosen of combinations(eligible, bounds.minimum, bounds.maximum, limit)) {
-        const candidate = { ...assignment, [declaration.id]: chosen };
-        try {
-          declareGrandArchiveTargets(
-            declarations.slice(0, declarationIndex + 1),
-            candidate,
-            evaluation,
-          );
-          next.push(candidate);
-        } catch {
-          // Aggregate and relationship constraints reject this subset.
-        }
-        if (next.length >= limit) break;
-      }
-      if (next.length >= limit) break;
-    }
-    assignments = next;
-    if (assignments.length === 0) return [];
-  }
-  return assignments;
+  return takeOptions(
+    grandArchiveTargetOptions(
+      declarations.filter((declaration) => declaration.method !== "random"),
+      evaluation,
+    ),
+    limit,
+  );
 }
 
 function repeatedSelections<T>(
@@ -319,34 +545,14 @@ function declaredModeCandidates(
   evaluation: GrandArchiveEvaluationContext,
   limit: number,
 ): readonly GrandArchiveDeclaredModes[] {
-  if (!declaration) return [declareGrandArchiveModes(undefined, undefined, evaluation)];
-  if (declaration.random) {
+  if (declaration?.random) {
     try {
-      return [declareGrandArchiveModes(declaration, undefined, evaluation)];
+      return [declareGrandArchiveModes(declaration, undefined, evaluation, "inspect")];
     } catch {
       return [];
     }
   }
-  const eligible = declaration.modes.filter(
-    (mode) => !mode.condition || evaluateGrandArchiveCondition(mode.condition, evaluation),
-  );
-  const bounds = selectionBounds(declaration.choose, evaluation, eligible.length);
-  const modeIds = eligible.map((mode) => mode.id);
-  const raw: (readonly string[])[] = [];
-  for (let amount = bounds.minimum; amount <= bounds.maximum && raw.length < limit; amount += 1) {
-    raw.push(
-      ...(declaration.allowRepeat
-        ? repeatedSelections(modeIds, amount, limit - raw.length)
-        : combinations(modeIds, amount, amount, limit - raw.length)),
-    );
-  }
-  return raw.flatMap((ids): readonly GrandArchiveDeclaredModes[] => {
-    try {
-      return [declareGrandArchiveModes(declaration, ids, evaluation)];
-    } catch {
-      return [];
-    }
-  });
+  return takeOptions(grandArchiveModeOptions(declaration, evaluation), limit);
 }
 
 function chosenVariableAssignments(
@@ -356,37 +562,10 @@ function chosenVariableAssignments(
   maximumChosenVariableValue: number,
   limit: number,
 ): readonly Readonly<Partial<Record<"X" | "Y" | "Z", number>>>[] {
-  let assignments: readonly Readonly<Partial<Record<"X" | "Y" | "Z", number>>>[] = [initial];
-  for (const declaration of declarations ?? []) {
-    if (declaration.kind !== "chosen") continue;
-    const next: Readonly<Partial<Record<"X" | "Y" | "Z", number>>>[] = [];
-    for (const assignment of assignments) {
-      const contextual = {
-        ...evaluation,
-        variables: { ...evaluation.variables, ...assignment },
-      };
-      const minimum = evaluateGrandArchiveAmount(declaration.minimum, contextual);
-      const declaredMaximum = declaration.maximum
-        ? evaluateGrandArchiveAmount(declaration.maximum, contextual)
-        : maximumChosenVariableValue;
-      const maximum = Math.min(declaredMaximum, maximumChosenVariableValue);
-      const existing = assignment[declaration.symbol];
-      if (existing !== undefined) {
-        if (Number.isSafeInteger(existing) && existing >= minimum && existing <= declaredMaximum) {
-          next.push(assignment);
-        }
-        continue;
-      }
-      for (let value = minimum; value <= maximum && next.length < limit; value += 1) {
-        if (!Number.isSafeInteger(value)) break;
-        next.push({ ...assignment, [declaration.symbol]: value });
-      }
-      if (next.length >= limit) break;
-    }
-    assignments = next;
-    if (assignments.length === 0) return [];
-  }
-  return assignments;
+  return takeOptions(
+    grandArchiveVariableOptions(declarations, evaluation, initial, maximumChosenVariableValue),
+    limit,
+  );
 }
 
 interface GrandArchiveAnnouncementDescriptor {
@@ -406,9 +585,11 @@ function announcementCandidates(
   program: GrandArchiveMatchProgram,
   state: GrandArchiveMatchState,
   playerId: GrandArchivePlayerId,
-  sourceId: GrandArchiveObjectId,
+  sourceId: GrandArchiveObjectId | undefined,
   describe: (evaluation: GrandArchiveEvaluationContext) => GrandArchiveAnnouncementDescriptor,
   options: {
+    readonly bindings?: GrandArchiveEvaluationContext["bindings"];
+    readonly abilityId?: GrandArchiveEvaluationContext["abilityId"];
     readonly cardTargetSourceId?: GrandArchiveObjectId;
     readonly forcedVariables?: readonly GrandArchiveVariableDeclaration[];
     readonly announcementActivationStates?: readonly GrandArchiveActivationState[];
@@ -422,7 +603,8 @@ function announcementCandidates(
     controllerId: playerId,
     sourceId,
     abilityBearerId: sourceId,
-    bindings: {},
+    bindings: options.bindings ?? {},
+    abilityId: options.abilityId,
     ...(options.announcementActivationStates
       ? { announcementActivationStates: options.announcementActivationStates }
       : {}),
@@ -496,7 +678,9 @@ function resolutionEvaluation(
   return {
     program,
     state,
-    controllerId: resolution.controllerId,
+    // Simultaneous choices use each participating player's own evaluation
+    // context, which may differ from both the caster and the chooser.
+    controllerId: resolution.pendingChoice?.controllerId ?? resolution.controllerId,
     ...(resolution.sourceId
       ? {
           sourceId: resolution.sourceId,
@@ -513,31 +697,6 @@ function resolutionEvaluation(
     resolvingStackItemId: resolution.stackItemId,
     resolutionStartedEventHistoryIndex: resolution.startedEventHistoryIndex,
   };
-}
-
-function characteristicCandidates(
-  program: GrandArchiveMatchProgram,
-  characteristic: Extract<
-    GrandArchiveResolutionChoice["candidates"],
-    { readonly kind: "characteristic" }
-  >["characteristic"],
-): readonly string[] {
-  const values = new Set<string>();
-  for (const card of Object.values(program.cardsById)) {
-    const faces =
-      card.layout.kind === "single-faced"
-        ? [card.layout.face]
-        : [card.layout.defaultFace, card.layout.flipFace];
-    for (const face of faces) {
-      if (characteristic === "card-name") values.add(face.name);
-      else if (characteristic === "type") face.typeLine.types.forEach((value) => values.add(value));
-      else if (characteristic === "class")
-        face.typeLine.classes.forEach((value) => values.add(value));
-      else if (characteristic === "element") face.elements.forEach((value) => values.add(value));
-      else face.typeLine.subtypes.forEach((value) => values.add(value));
-    }
-  }
-  return [...values].sort();
 }
 
 function resolutionChoiceAnswers(
@@ -580,9 +739,10 @@ function resolutionChoiceAnswers(
   }
   if (choice.kind === "number") {
     const minimum = evaluateGrandArchiveAmount(choice.minimum, evaluation);
-    const declaredMaximum = choice.maximum
-      ? evaluateGrandArchiveAmount(choice.maximum, evaluation)
-      : maximumChosenVariableValue;
+    const declaredMaximum =
+      choice.maximum !== undefined
+        ? evaluateGrandArchiveAmount(choice.maximum, evaluation)
+        : maximumChosenVariableValue;
     const maximum = Math.min(declaredMaximum, maximumChosenVariableValue);
     if (!Number.isSafeInteger(minimum) || !Number.isSafeInteger(maximum) || maximum < minimum) {
       return [];
@@ -592,11 +752,28 @@ function resolutionChoiceAnswers(
       (_, index) => minimum + index,
     );
   }
-  if (choice.kind === "option") return choice.options;
+  if (choice.kind === "option") {
+    const bounds = selectionBounds(
+      selection.count,
+      evaluation,
+      selection.allowRepeated ? maximumChosenVariableValue : choice.options.length,
+    );
+    const answers: readonly (readonly string[])[] = selection.allowRepeated
+      ? (() => {
+          const repeated: string[][] = [];
+          // This is the bounded bot inventory; the player's option form uses canonical bounds.
+          const maximum = Math.min(bounds.maximum, maximumChosenVariableValue);
+          for (let size = bounds.minimum; size <= maximum && repeated.length < limit; size++)
+            repeated.push(...repeatedSelections(choice.options, size, limit - repeated.length));
+          return repeated;
+        })()
+      : combinations(choice.options, bounds.minimum, bounds.maximum, limit);
+    return answers.map((ids) => (ids.length === 1 ? ids[0] : ids));
+  }
   const values =
     choice.kind === "catalog-card"
       ? Object.keys(program.cardsById)
-      : characteristicCandidates(program, choice.characteristic);
+      : [...grandArchiveCharacteristicChoices(choice, evaluation)].sort();
   const bounds = selectionBounds(selection.count, evaluation, values.length);
   return combinations(values, bounds.minimum, bounds.maximum, limit).filter((answer) => {
     try {
@@ -611,7 +788,28 @@ function resolutionChoiceAnswers(
 export type GrandArchiveStructuredDecision =
   | { readonly kind: "semantic" }
   | {
+      readonly kind: "trigger-announcement";
+      readonly targets: readonly GrandArchiveDeclarationTargetConstraint[];
+      readonly variables: readonly GrandArchiveDeclarationVariableConstraint[];
+      readonly modes?: {
+        readonly options: readonly { readonly id: string; readonly text: string }[];
+        readonly minimum: number;
+        readonly maximum: number;
+      };
+    }
+  | {
+      readonly kind: "number";
+      readonly minimum: number;
+      readonly maximum?: number;
+    }
+  | {
       readonly kind: "boolean";
+    }
+  | {
+      readonly kind: "repeated-selection";
+      readonly candidateIds: readonly string[];
+      readonly minimum: number;
+      readonly maximum: number;
     }
   | {
       readonly kind: "identity-selection";
@@ -656,6 +854,89 @@ export function describeGrandArchiveStructuredDecision(
   decision: GrandArchiveDecision,
 ): GrandArchiveStructuredDecision {
   switch (decision.kind) {
+    case "announce-triggered-ability": {
+      const pending = state.pendingTriggers.find(
+        (trigger) => trigger.id === decision.pendingTriggerId,
+      );
+      if (!pending) return { kind: "semantic" };
+      const { evaluation, sourceSubtypes, modeDeclaration, cascade, cascadeModes } =
+        grandArchiveTriggerAnnouncementContext(program, state, pending);
+      const chosen = (pending.ability.variables ?? []).filter(
+        (variable) => variable.kind === "chosen",
+      );
+      // Mode-dependent and mutually dependent declarations need a draft-aware schema.
+      if (modeDeclaration) {
+        if (
+          cascade ||
+          chosen.length > 0 ||
+          (pending.ability.targets?.length ?? 0) > 0 ||
+          modeDeclaration.allowRepeat ||
+          modeDeclaration.random ||
+          usesDeclarationBinding(modeDeclaration.choose) ||
+          modeDeclaration.modes.some(
+            (mode) =>
+              (mode.targets?.length ?? 0) > 0 ||
+              (mode.variables?.length ?? 0) > 0 ||
+              usesDeclarationBinding(mode.condition),
+          )
+        )
+          return { kind: "semantic" };
+        const eligible = modeDeclaration.modes.filter(
+          (mode) => !mode.condition || evaluateGrandArchiveCondition(mode.condition, evaluation),
+        );
+        const bounds = selectionBounds(modeDeclaration.choose, evaluation, eligible.length);
+        return {
+          kind: "trigger-announcement",
+          targets: [],
+          variables: [],
+          modes: {
+            options: eligible.map((mode) => ({ id: mode.id, text: mode.text })),
+            minimum: bounds.minimum,
+            maximum: bounds.maximum,
+          },
+        };
+      }
+      if (
+        chosen.some(
+          (variable) =>
+            usesDeclarationBinding(variable.minimum) || usesDeclarationBinding(variable.maximum),
+        )
+      )
+        return { kind: "semantic" };
+      const variables = (["X", "Y", "Z"] as const).flatMap((symbol) => {
+        const declarations = chosen.filter((variable) => variable.symbol === symbol);
+        if (declarations.length === 0) return [];
+        const maxima = declarations.flatMap((variable) =>
+          variable.maximum !== undefined
+            ? [evaluateGrandArchiveAmount(variable.maximum, evaluation)]
+            : [],
+        );
+        return [
+          {
+            symbol,
+            minimum: Math.max(
+              ...declarations.map((variable) =>
+                evaluateGrandArchiveAmount(variable.minimum, evaluation),
+              ),
+            ),
+            ...(maxima.length ? { maximum: Math.min(...maxima) } : {}),
+          },
+        ];
+      });
+      const targeting = grandArchiveTargetingContext(
+        "triggered-ability",
+        sourceSubtypes,
+        [pending.ability.effect, ...cascadeModes.map((mode) => mode.effect)],
+        "resolutionAs" in pending.ability && pending.ability.resolutionAs === "spell",
+      );
+      const targets = independentTargetConstraints(
+        collectGrandArchiveModeTargets(cascade ? undefined : pending.ability.targets, cascadeModes),
+        { ...evaluation, targeting },
+      );
+      return targets === null || (targets.length === 0 && variables.length === 0)
+        ? { kind: "semantic" }
+        : { kind: "trigger-announcement", targets, variables };
+    }
     case "choose-replacement":
       return decision.mode === "order"
         ? {
@@ -697,6 +978,16 @@ export function describeGrandArchiveStructuredDecision(
       return { kind: "ordering", candidateIds: decision.retaliatorIds };
     case "order-triggered-abilities":
       return { kind: "ordering", candidateIds: decision.pendingTriggerIds };
+    case "share-reserve":
+      return {
+        kind: "identity-selection",
+        candidateIds: decision.candidateIds,
+        minimum: decision.playerId === decision.controllerId ? decision.remaining : 0,
+        maximum: Math.min(decision.remaining, decision.candidateIds.length),
+        ordered: false,
+      };
+    case "pay-delegated-attack":
+      return { kind: "semantic" };
     case "choose-delegated-defender":
       return {
         kind: "identity-selection",
@@ -773,7 +1064,6 @@ export function describeGrandArchiveStructuredDecision(
     case "resolve-effect-choice": {
       const selection = decision.selection;
       if (
-        selection.allowRepeated ||
         selection.aggregateConstraint ||
         selection.extreme ||
         selection.allShareCharacteristic ||
@@ -784,6 +1074,46 @@ export function describeGrandArchiveStructuredDecision(
       const evaluation = resolutionEvaluation(program, state);
       if (!evaluation) return { kind: "semantic" };
       const choice = selection.candidates;
+      if (choice.kind === "number") {
+        return {
+          kind: "number",
+          minimum: evaluateGrandArchiveAmount(choice.minimum, evaluation),
+          ...(choice.maximum !== undefined
+            ? { maximum: evaluateGrandArchiveAmount(choice.maximum, evaluation) }
+            : {}),
+        };
+      }
+      if (selection.allowRepeated) {
+        const declaration: GrandArchiveTargetDeclaration = {
+          ...selection,
+          kind: "target",
+          declared: "announcement",
+        };
+        const candidateIds =
+          choice.kind === "catalog-card"
+            ? Object.keys(program.cardsById).filter(
+                (id) =>
+                  program.cardsById[id]?.definitionKind === "card" &&
+                  grandArchiveDefinitionMatchesCardFilter(id, choice.filter, evaluation),
+              )
+            : choice.kind === "card" ||
+                choice.kind === "object" ||
+                choice.kind === "union" ||
+                choice.kind === "stack-item" ||
+                choice.kind === "player"
+              ? potentialTargetIds(state).filter((id) =>
+                  isGrandArchiveTargetCandidate(id, declaration, evaluation),
+                )
+              : undefined;
+        if (!candidateIds || selection.count.kind === "all") return { kind: "semantic" };
+        const bounds = grandArchiveSelectionCountBounds(selection, evaluation);
+        return {
+          kind: "repeated-selection",
+          candidateIds,
+          minimum: decision.mayFailToFind ? 0 : bounds.minimum,
+          maximum: bounds.maximum,
+        };
+      }
       if (
         choice.kind === "card" ||
         choice.kind === "object" ||
@@ -809,18 +1139,18 @@ export function describeGrandArchiveStructuredDecision(
         };
       }
       if (choice.kind === "option") {
+        const bounds = selectionBounds(selection.count, evaluation, choice.options.length);
         return {
           kind: "option-selection",
           optionIds: choice.options,
-          minimum: 1,
-          maximum: 1,
+          minimum: bounds.minimum,
+          maximum: bounds.maximum,
         };
       }
       return { kind: "semantic" };
     }
     case "resolve-critical":
     case "declare-resolved-attack":
-    case "announce-triggered-ability":
     case "retarget-stack-item":
     case "remode-stack-item":
     case "resolve-effect-payment":
@@ -1024,48 +1354,9 @@ function paymentContributionDeclarationCandidates(
   if (rules.length === 0) return [[]];
   let combinations: readonly (readonly GrandArchivePaymentContributionDeclaration[])[] = [[]];
   for (const rule of rules) {
-    const declarations: GrandArchivePaymentContributionDeclaration[] = [];
-    if (rule.effect.cost) {
-      const contributionCost = rule.effect.cost;
-      for (const payment of paymentCandidates(
-        request.evaluation.state,
-        rule.evaluation.controllerId,
-        contributionCost,
-        rule.evaluation.sourceId,
-        limit,
-      )) {
-        try {
-          const result = payGrandArchiveAbilityCost(contributionCost, payment, rule.evaluation);
-          if (result.paidUnits === 0) continue;
-        } catch {
-          continue;
-        }
-        declarations.push({ ruleId: rule.id, ...payment });
-        if (declarations.length >= limit) break;
-      }
-    } else {
-      const fromZone = rule.effect.fromZone;
-      const paymentOwner = rule.effect.paymentOwner;
-      const paymentSourceFilter = rule.effect.paymentSourceFilter;
-      if (!fromZone || !paymentOwner || !paymentSourceFilter) continue;
-      const owners = resolveGrandArchivePlayers(paymentOwner, rule.evaluation);
-      const eligible = Object.values(request.evaluation.state.objects).flatMap((object) =>
-        object.zone === fromZone &&
-        owners.includes(object.ownerId) &&
-        matchesGrandArchiveCardFilter(object, paymentSourceFilter, {
-          ...rule.evaluation,
-          candidateId: object.id,
-        })
-          ? [object.id]
-          : [],
-      );
-      declarations.push(
-        ...combinationsOfPaymentSources(eligible, limit).map((paymentSourceIds) => ({
-          ruleId: rule.id,
-          paymentSourceIds,
-        })),
-      );
-    }
+    const declarations = contributionOptions(rule, Math.max(256, limit)).choices.map(
+      (option) => option.declaration,
+    );
     const choices: readonly (GrandArchivePaymentContributionDeclaration | undefined)[] = [
       undefined,
       ...declarations,
@@ -1081,13 +1372,6 @@ function paymentContributionDeclarationCandidates(
     combinations = next;
   }
   return combinations;
-}
-
-function combinationsOfPaymentSources(
-  objectIds: readonly GrandArchiveObjectId[],
-  limit: number,
-): readonly (readonly GrandArchiveObjectId[])[] {
-  return combinations(objectIds, 1, objectIds.length, limit);
 }
 
 function combineCandidateCosts(
@@ -1113,11 +1397,47 @@ function printedCandidateCost(
   return combineCandidateCosts(printed, additionalCost);
 }
 
+// A materialization can be affordable solely through keyword payments. Try a
+// representative of each size first so single-source subsets cannot exhaust
+// the enumeration budget before a complete payment is considered.
+function memoryPaymentCandidates(
+  program: GrandArchiveMatchProgram,
+  state: GrandArchiveMatchState,
+  playerId: GrandArchivePlayerId,
+  sourceId: GrandArchiveObjectId | undefined,
+  limit: number,
+): readonly GrandArchiveMemorySources[] {
+  const eligible = eligibleMemorySources(program, state, playerId);
+  const ids = declaredMemoryObjects(eligible).filter((id) => id !== sourceId);
+  const active = new Set(eligible.activeMemoryObjectIds);
+  const choices: GrandArchiveMemorySources[] = [{}];
+  const seen = new Set<string>();
+  const add = (choice: readonly GrandArchiveObjectId[]) => {
+    if (choices.length >= limit || !choice.length) return;
+    const key = JSON.stringify(choice);
+    if (seen.has(key)) return;
+    seen.add(key);
+    const floatingMemoryCardIds = choice.filter((id) => !active.has(id));
+    const activeMemoryObjectIds = choice.filter((id) => active.has(id));
+    choices.push({
+      ...(activeMemoryObjectIds.length ? { activeMemoryObjectIds } : {}),
+      ...(floatingMemoryCardIds.length ? { floatingMemoryCardIds } : {}),
+    });
+  };
+  for (let i = 1; i <= ids.length && choices.length < limit; i++) {
+    add(ids.slice(0, i));
+    if (active.size > 0 && active.size < ids.length && active.size >= i)
+      add(eligible.activeMemoryObjectIds.slice(0, i));
+  }
+  for (const subset of combinations(ids, 1, ids.length, limit)) add(subset);
+  return choices;
+}
+
 function paymentDeclarationCandidates(
   state: GrandArchiveMatchState,
   playerId: GrandArchivePlayerId,
   cost: GrandArchiveAbilityCost | undefined,
-  sourceId: GrandArchiveObjectId,
+  sourceId: GrandArchiveObjectId | undefined,
   limit: number,
 ): readonly Readonly<Record<string, unknown>>[] {
   return cost ? paymentCandidates(state, playerId, cost, sourceId, limit) : [{}];
@@ -1140,6 +1460,7 @@ function cardAnnouncementCandidates(
   limit: number,
   activationCostOverride?: GrandArchiveAbilityCost | null,
   announcementActivationStates?: readonly GrandArchiveActivationState[],
+  materialization?: GrandArchiveMaterializationContext | "natural",
 ): readonly {
   readonly announcement: GrandArchiveAnnouncementCandidate;
   readonly payment: Readonly<Record<string, unknown>>;
@@ -1180,23 +1501,117 @@ function cardAnnouncementCandidates(
     ...(announcementActivationStates ? { announcementActivationStates } : {}),
   };
   const resolution = composeGrandArchiveCardResolution(face, initialEvaluation);
-  const payments = paymentDeclarationCandidates(
-    state,
-    playerId,
-    combineCandidateCosts(
-      activationCostOverride === undefined
-        ? printedCandidateCost(face, undefined)
-        : (activationCostOverride ?? undefined),
-      resolution?.additionalCost,
-    ),
-    sourceId,
-    limit,
+  let baseCost =
+    activationCostOverride === undefined
+      ? printedCandidateCost(face, undefined)
+      : (activationCostOverride ?? undefined);
+  let additionalElementCost: GrandArchiveAbilityCost | undefined;
+  const printedEffects = flattenGrandArchiveAbilities(face.abilities).flatMap((ability) =>
+    ability.kind === "static" && ability.staticKind === "effects" ? ability.effects : [],
   );
+  // Only a paid reserve waiver needs a second numeric price. A selected
+  // card, if required, is an additional payment alongside the reserve cost.
+  // The actual price (including any discounts) is checked at admission.
+  if (
+    !materialization &&
+    baseCost?.kind === "pay-reserve" &&
+    printedEffects.some(
+      (effect) =>
+        effect.kind === "rule-modification" &&
+        effect.action === "ignore-element-requirement" &&
+        effect.cost,
+    )
+  ) {
+    const elementCosts = grandArchiveCardActivationElementCosts(source, initialEvaluation);
+    additionalElementCost = elementCosts?.additionalCost;
+    const waiver = elementCosts?.optionalIncrease;
+    if (waiver !== undefined)
+      baseCost = {
+        kind: "one-of",
+        costs: [
+          baseCost,
+          {
+            kind: "pay-reserve",
+            amount: {
+              kind: "calculate",
+              operator: "add",
+              operands: [baseCost.amount, waiver],
+            },
+          },
+        ],
+      };
+  }
+  const candidateCost = combineCandidateCosts(baseCost, resolution?.additionalCost);
+  // Try a payment per eligible card before the generic search exhausts
+  // its budget. The normal admission path validates the actual price.
+  const optionalElement = additionalElementCost?.kind === "optional";
+  const combined = combineCandidateCosts(
+    candidateCost,
+    additionalElementCost?.kind === "optional" ? additionalElementCost.cost : additionalElementCost,
+  );
+  const examples = grandArchiveReserveAndSelectionExamples(combined, initialEvaluation, limit);
+  const replacements =
+    !materialization &&
+    activationCostOverride === undefined &&
+    printedEffects.some(
+      (effect) =>
+        effect.kind === "rule-modification" &&
+        effect.action === "pay-cost" &&
+        effect.mode === "replace-cost",
+    )
+      ? collectGrandArchiveCostRules({
+          action: "pay-cost",
+          activationKind: "card",
+          costComponent: "activation",
+          playerId,
+          candidateId: sourceId,
+          fromZone: source.zone,
+          activationOrigin: source,
+          evaluation: initialEvaluation,
+        }).filter((rule) => rule.effect.mode === "replace-cost")
+      : [];
+  const alternatePayments = replacements.flatMap(({ effect }, index) =>
+    grandArchiveReserveAndSelectionExamples(effect.cost, initialEvaluation, limit).map(
+      (payment) => ({
+        ...payment,
+        costOptionIndex: index + 1,
+      }),
+    ),
+  );
+  const payments = [
+    ...examples.map((payment) => ({
+      ...payment,
+      ...(optionalElement ? { payOptionalCost: true } : {}),
+    })),
+    ...alternatePayments,
+    ...paymentDeclarationCandidates(state, playerId, candidateCost, sourceId, limit),
+  ];
   const out: {
     readonly announcement: GrandArchiveAnnouncementCandidate;
     readonly payment: Readonly<Record<string, unknown>>;
   }[] = [];
-  for (const announcement of announcements) {
+  const quoted = new Set<string>();
+  if (materialization) {
+    for (const announcement of announcements) {
+      const examples = grandArchiveMaterializationPayments(
+        program,
+        state,
+        playerId,
+        { move: "materialize", cardId: sourceId, ...announcement },
+        materialization === "natural" ? undefined : materialization,
+      );
+      for (const payment of examples ?? []) {
+        quoted.add(JSON.stringify([announcement, payment]));
+        out.push({ announcement, payment });
+        if (out.length >= limit) return out;
+      }
+    }
+  }
+  const memoryPayments =
+    activationCostOverride === undefined && face.cost.kind === "memory"
+      ? memoryPaymentCandidates(program, state, playerId, sourceId, limit)
+      : [{}];
+  const contributionSetsByAnnouncement = announcements.map((announcement) => {
     const contributionEvaluation: GrandArchiveEvaluationContext = {
       ...initialEvaluation,
       bindings: announcement.targets ?? {},
@@ -1213,16 +1628,53 @@ function cardAnnouncementCandidates(
       },
       limit,
     );
-    for (const payment of payments) {
-      for (const paymentContributions of contributionSets) {
-        out.push({
-          announcement,
-          payment: {
-            ...payment,
-            ...(paymentContributions.length > 0 ? { paymentContributions } : {}),
-          },
-        });
+    return contributionSets;
+  });
+  // The cross product starts with underpayments. A large number of counter
+  // allocations could exhaust the budget before we even try one reserve card.
+  // Seed the same fixed-cost quote used for effect-granted activation. The
+  // runtime must still accept each complete command before it becomes legal.
+  if (
+    !materialization &&
+    baseCost?.kind === "pay-reserve" &&
+    activationCostOverride === undefined &&
+    !announcementActivationStates?.length
+  ) {
+    for (const [index, announcement] of announcements.entries()) {
+      if (
+        contributionSetsByAnnouncement[index]!.length === 1 &&
+        typeof baseCost.amount === "number" &&
+        baseCost.amount < limit
+      )
+        continue;
+      const examples = grandArchiveActivationPayments(
+        program,
+        state,
+        playerId,
+        { move: "activate-card", cardId: sourceId, ...announcement },
+        limit - out.length,
+      );
+      for (const payment of examples ?? []) {
+        quoted.add(JSON.stringify([announcement, payment]));
+        out.push({ announcement, payment });
         if (out.length >= limit) return out;
+      }
+    }
+  }
+  for (const payment of payments) {
+    for (const [index, announcement] of announcements.entries()) {
+      const contributionSets = contributionSetsByAnnouncement[index]!;
+      for (const memoryPayment of memoryPayments) {
+        for (const paymentContributions of contributionSets) {
+          const combined = {
+            ...payment,
+            ...memoryPayment,
+            ...(paymentContributions.length > 0 ? { paymentContributions } : {}),
+          };
+          if (quoted.size && quoted.has(JSON.stringify([announcement, combined]))) continue;
+          out.push({ announcement, payment: combined });
+          if (out.length >= limit) return out;
+        }
       }
     }
   }
@@ -1244,6 +1696,7 @@ interface GrandArchiveCardActivationCandidate {
   readonly revealForImbue?: boolean;
   readonly kindleCardIds?: readonly GrandArchiveObjectId[];
   readonly floatingMemoryCardIds?: readonly GrandArchiveObjectId[];
+  readonly activeMemoryObjectIds?: readonly GrandArchiveObjectId[];
   readonly paymentContributions?: readonly GrandArchivePaymentContributionDeclaration[];
   readonly costSelections?: readonly (readonly GrandArchiveObjectId[])[];
   readonly costOptionIndex?: number;
@@ -1297,12 +1750,12 @@ function optionalCardActivationFields(
   announcement: GrandArchiveAnnouncementCandidate,
   activationMethod: GrandArchiveCardActivationCandidate["activationMethod"],
   limit: number,
+  keywordInstances: readonly GrandArchiveActiveKeywordInstance[],
   revealForImbueDeclaration?: true,
 ): readonly GrandArchiveCardActivationCandidate[] {
   const source = state.objects[sourceId];
   if (!source) return [];
   const face = grandArchiveObjectFace(program, source);
-  const keywordInstances = grandArchiveObjectActiveKeywordInstances(program, state, source);
   const prepareChoices = prepareAbilityIndexChoices(
     keywordInstances.filter((instance) => instance.keyword.name === "prepare").length,
     limit,
@@ -1358,36 +1811,18 @@ function optionalCardActivationFields(
           ),
         ]
       : [undefined];
-  const floatingCards =
-    activationMethod === undefined && face.cost.kind === "memory"
-      ? state.zones[playerId].graveyard.filter((objectId) => {
-          const object = state.objects[objectId];
-          return (
-            object &&
-            object.id !== sourceId &&
-            grandArchiveObjectHasActiveKeyword(program, state, object, "floating-memory")
-          );
-        })
-      : [];
-  const floatingChoices: readonly (readonly GrandArchiveObjectId[] | undefined)[] =
-    floatingCards.length > 0
-      ? [undefined, ...combinations(floatingCards, 1, floatingCards.length, limit)]
-      : [undefined];
   const out: GrandArchiveCardActivationCandidate[] = [];
   for (const prepareAbilityIndexes of prepareChoices) {
     for (const revealForImbue of imbueChoices) {
       for (const kindleCardIds of kindleChoices) {
-        for (const floatingMemoryCardIds of floatingChoices) {
-          out.push({
-            ...announcement,
-            ...(activationMethod ? { activationMethod } : {}),
-            ...(prepareAbilityIndexes ? { prepareAbilityIndexes } : {}),
-            ...(revealForImbue !== undefined ? { revealForImbue } : {}),
-            ...(kindleCardIds ? { kindleCardIds } : {}),
-            ...(floatingMemoryCardIds ? { floatingMemoryCardIds } : {}),
-          });
-          if (out.length >= limit) return out;
-        }
+        out.push({
+          ...announcement,
+          ...(activationMethod ? { activationMethod } : {}),
+          ...(prepareAbilityIndexes ? { prepareAbilityIndexes } : {}),
+          ...(revealForImbue !== undefined ? { revealForImbue } : {}),
+          ...(kindleCardIds ? { kindleCardIds } : {}),
+        });
+        if (out.length >= limit) return out;
       }
     }
   }
@@ -1404,7 +1839,13 @@ function cardActivationCandidates(
 ): readonly GrandArchiveCardActivationCandidate[] {
   const source = state.objects[sourceId];
   if (!source) return [];
-  const keywords = grandArchiveObjectActiveKeywords(program, state, source);
+  const keywordInstances = grandArchiveCardActivationKeywordInstances(
+    program,
+    state,
+    playerId,
+    source,
+  );
+  const keywords = keywordInstances.map((instance) => instance.keyword);
   const methods: {
     readonly activationMethod?: "brew" | "ephemerate";
     readonly costOverride?: GrandArchiveAbilityCost | null;
@@ -1417,7 +1858,10 @@ function cardActivationCandidates(
       methods.push({ activationMethod: "brew", costOverride: null, brewKeyword: keyword });
     }
   }
-  const out: GrandArchiveCardActivationCandidate[] = [];
+  const groups: GrandArchiveCardActivationCandidate[][] = [];
+  const prepareStates = keywords.some((keyword) => keyword.name === "prepare")
+    ? [false, true]
+    : [false];
   for (const method of methods) {
     const imbueDeclarations: readonly (true | undefined)[] = keywords.some(
       (keyword) => keyword.name === "imbue",
@@ -1425,52 +1869,64 @@ function cardActivationCandidates(
       ? [undefined, true]
       : [undefined];
     for (const revealForImbue of imbueDeclarations) {
-      const bases = cardAnnouncementCandidates(
-        program,
-        state,
-        playerId,
-        sourceId,
-        maximumChosenVariableValue,
-        limit,
-        method.costOverride,
-        revealForImbue ? ["imbued"] : undefined,
-      );
-      for (const base of bases) {
-        const evaluation: GrandArchiveEvaluationContext = {
-          program,
-          state,
-          controllerId: playerId,
-          sourceId,
-          abilityBearerId: sourceId,
-          bindings: base.announcement.targets ?? {},
-          variables: base.announcement.variables ?? {},
-        };
-        const ingredientSets = method.brewKeyword
-          ? brewIngredientCandidates(method.brewKeyword, evaluation, state, playerId, limit)
-          : [undefined];
-        for (const optional of optionalCardActivationFields(
+      for (const prepared of prepareStates) {
+        const out: GrandArchiveCardActivationCandidate[] = [];
+        groups.push(out);
+        const activationStates: GrandArchiveActivationState[] = [
+          ...(prepared ? ["prepared" as const] : []),
+          ...(revealForImbue ? ["imbued" as const] : []),
+          ...(method.activationMethod === "brew" ? ["brewed" as const] : []),
+        ];
+        const bases = cardAnnouncementCandidates(
           program,
           state,
           playerId,
           sourceId,
-          base.announcement,
-          method.activationMethod,
+          maximumChosenVariableValue,
           limit,
-          revealForImbue,
-        )) {
-          for (const brewIngredientIds of ingredientSets) {
-            out.push({
-              ...optional,
-              ...base.payment,
-              ...(brewIngredientIds ? { brewIngredientIds } : {}),
-            });
-            if (out.length >= limit) return out;
+          method.costOverride,
+          activationStates,
+        );
+        basesLoop: for (const base of bases) {
+          const evaluation: GrandArchiveEvaluationContext = {
+            program,
+            state,
+            controllerId: playerId,
+            sourceId,
+            abilityBearerId: sourceId,
+            bindings: base.announcement.targets ?? {},
+            variables: base.announcement.variables ?? {},
+            announcementActivationStates: activationStates,
+          };
+          const ingredientSets = method.brewKeyword
+            ? brewIngredientCandidates(method.brewKeyword, evaluation, state, playerId, limit)
+            : [undefined];
+          for (const optional of optionalCardActivationFields(
+            program,
+            state,
+            playerId,
+            sourceId,
+            base.announcement,
+            method.activationMethod,
+            limit,
+            keywordInstances,
+            revealForImbue,
+          )) {
+            if (Boolean(optional.prepareAbilityIndexes?.length) !== prepared) continue;
+            for (const brewIngredientIds of ingredientSets) {
+              out.push({
+                ...optional,
+                ...base.payment,
+                ...(brewIngredientIds ? { brewIngredientIds } : {}),
+              });
+              if (out.length >= limit) break basesLoop;
+            }
           }
         }
       }
     }
   }
-  return out;
+  return interleaveBounded(groups, limit);
 }
 
 function cardHasPotentialActivationOrigin(
@@ -1483,6 +1939,7 @@ function cardHasPotentialActivationOrigin(
   const source = state.objects[sourceId];
   if (!source) return false;
   if (source.controllerId === playerId && source.zone === "hand") return true;
+  if (grandArchiveMayActivateCompiledCard(source, playerId)) return true;
   if (
     source.controllerId === playerId &&
     source.zone === "graveyard" &&
@@ -1546,7 +2003,7 @@ function activatedAbilityAnnouncementCandidates(
   program: GrandArchiveMatchProgram,
   state: GrandArchiveMatchState,
   playerId: GrandArchivePlayerId,
-  sourceId: GrandArchiveObjectId,
+  sourceIdentity: GrandArchiveObjectId | { readonly mastery: GrandArchiveMasteryState },
   ability: GrandArchiveActivatedAbility,
   maximumChosenVariableValue: number,
   limit: number,
@@ -1554,15 +2011,29 @@ function activatedAbilityAnnouncementCandidates(
   readonly announcement: GrandArchiveAnnouncementCandidate;
   readonly payment: Readonly<Record<string, unknown>>;
 }[] {
-  const source = state.objects[sourceId];
-  if (!source) return [];
-  if (!grandArchiveAbilityIsFunctional(grandArchiveObjectFace(program, source), ability, source)) {
+  const source = typeof sourceIdentity === "string" ? state.objects[sourceIdentity] : undefined;
+  const mastery = typeof sourceIdentity === "string" ? undefined : sourceIdentity.mastery;
+  if (!source && !mastery) return [];
+  if (
+    source &&
+    !grandArchiveAbilityIsFunctional(grandArchiveObjectFace(program, source), ability, source)
+  )
     return [];
-  }
-  const executionObject = grandArchiveAbilityExecutionObject(state, source, ability);
-  if (!executionObject) return [];
+  const executionObject = source
+    ? grandArchiveAbilityExecutionObject(state, source, ability)
+    : undefined;
+  if (!executionObject && !mastery) return [];
+  const sourceBindings: GrandArchiveEvaluationContext["bindings"] = mastery
+    ? {
+        masterySourcePlayer: [playerId],
+        masterySourceName: mastery.name,
+        masterySourceTimestamp: mastery.timestamp,
+      }
+    : {};
   const cascadeCount = ability.cascade
-    ? (executionObject.cascadeCounts[ability.id] ?? 0) + 1
+    ? (mastery
+        ? grandArchiveMasteryAbilityActivationCount(state, playerId, mastery, ability.id)
+        : (executionObject?.cascadeCounts[ability.id] ?? 0)) + 1
     : undefined;
   const cascadeMode =
     ability.cascade && cascadeCount !== undefined
@@ -1572,7 +2043,7 @@ function activatedAbilityAnnouncementCandidates(
     program,
     state,
     playerId,
-    executionObject.id,
+    executionObject?.id,
     () =>
       ability.cascade
         ? {
@@ -1586,23 +2057,28 @@ function activatedAbilityAnnouncementCandidates(
             effect: ability.effect,
             targets: ability.targets,
           },
-    { maximumChosenVariableValue, limit },
+    { maximumChosenVariableValue, limit, bindings: sourceBindings, abilityId: ability.id },
   );
-  const payments = paymentDeclarationCandidates(
-    state,
-    playerId,
-    ability.cost,
-    executionObject.id,
-    limit,
-  );
+  const payments =
+    ability.cost?.kind === "pay-memory"
+      ? memoryPaymentCandidates(program, state, playerId, undefined, limit).map((selection) =>
+          declaredMemoryObjects(selection).length
+            ? {
+                costSelections: [
+                  { kind: "memory-payment" as const, floatingMemoryCardIds: [], ...selection },
+                ],
+              }
+            : {},
+        )
+      : paymentDeclarationCandidates(state, playerId, ability.cost, executionObject?.id, limit);
   const initialEvaluation: GrandArchiveEvaluationContext = {
     program,
     state,
     controllerId: playerId,
-    sourceId: executionObject.id,
-    abilityBearerId: executionObject.id,
+    sourceId: executionObject?.id,
+    abilityBearerId: executionObject?.id,
     abilityId: ability.id,
-    bindings: {},
+    bindings: sourceBindings,
   };
   const abilityIdentity = {
     ...(ability.keyword || ability.label
@@ -1610,6 +2086,12 @@ function activatedAbilityAnnouncementCandidates(
       : {}),
     ...(ability.label ? { label: ability.label.name } : {}),
   };
+  const ruleSource = executionObject
+    ? { candidateId: executionObject.id, fromZone: executionObject.zone }
+    : mastery
+      ? { masterySource: { playerId, name: mastery.name } }
+      : undefined;
+  if (!ruleSource) return [];
   const out: {
     readonly announcement: GrandArchiveAnnouncementCandidate;
     readonly payment: Readonly<Record<string, unknown>>;
@@ -1617,7 +2099,7 @@ function activatedAbilityAnnouncementCandidates(
   for (const announcement of announcements) {
     const contributionEvaluation: GrandArchiveEvaluationContext = {
       ...initialEvaluation,
-      bindings: announcement.targets ?? {},
+      bindings: { ...sourceBindings, ...announcement.targets },
       variables: announcement.variables ?? {},
     };
     const contributionSets = paymentContributionDeclarationCandidates(
@@ -1625,8 +2107,7 @@ function activatedAbilityAnnouncementCandidates(
         action: "pay-cost",
         activationKind: "ability",
         playerId,
-        candidateId: executionObject.id,
-        fromZone: executionObject.zone,
+        ...ruleSource,
         abilityIdentity,
         evaluation: contributionEvaluation,
       },
@@ -1795,11 +2276,15 @@ function glimpseAnswerCandidates(
     for (const keyword of starcallingKeywords(program, state, decision.playerId, cardId)) {
       const card = state.objects[cardId];
       if (!card) continue;
-      const imbueDeclarations: readonly (true | undefined)[] = grandArchiveObjectActiveKeywords(
+      const keywordInstances = grandArchiveCardActivationKeywordInstances(
         program,
         state,
+        decision.playerId,
         card,
-      ).some((activeKeyword) => activeKeyword.name === "imbue")
+      );
+      const imbueDeclarations: readonly (true | undefined)[] = keywordInstances.some(
+        (instance) => instance.keyword.name === "imbue",
+      )
         ? [undefined, true]
         : [undefined];
       for (const revealForImbue of imbueDeclarations) {
@@ -1822,6 +2307,7 @@ function glimpseAnswerCandidates(
             base.announcement,
             "starcalling",
             limit,
+            keywordInstances,
             revealForImbue,
           );
           for (const optional of optionals) {
@@ -1922,68 +2408,71 @@ function decisionAnswerCandidates(
                 .join(" + ")}`,
       );
     case "declare-resolved-attack": {
-      const ordinaryTargetSets = combinations(
-        decision.targetCandidates,
-        Math.min(1, decision.targetCandidates.length),
-        decision.targetCandidates.length,
-        limit,
-      );
-      const additionalTargetSets = combinations(
-        decision.targetCandidates,
-        0,
-        decision.targetCandidates.length,
-        limit,
-      );
+      const out: GrandArchiveDecisionAnswerCandidate[] = [];
       const weaponSets = combinations(
         decision.weaponCandidates,
         0,
-        decision.weaponCandidates.length,
+        Math.min(1, decision.weaponCandidates.length),
         limit,
       );
-      const out: GrandArchiveDecisionAnswerCandidate[] = [];
       for (const attackerId of decision.attackerCandidates) {
         for (const weaponIds of weaponSets) {
-          const hasCleave = [attackerId, decision.intentId, ...weaponIds].some((objectId) => {
-            const object = state.objects[objectId];
-            return (
-              object !== undefined &&
-              grandArchiveObjectHasActiveKeyword(program, state, object, "cleave")
-            );
-          });
-          if (!hasCleave) {
-            for (const targetIds of ordinaryTargetSets) {
-              for (const delegatePlayerId of [undefined, ...decision.cleavePlayerCandidates]) {
-                out.push({
-                  answer: {
-                    attackerId,
-                    targetIds,
-                    ...(weaponIds.length > 0 ? { weaponIds } : {}),
-                    ...(delegatePlayerId ? { delegatePlayerId } : {}),
-                  },
-                  label: `Attack with ${objectLabel(program, state, attackerId)}`,
-                });
-                if (out.length >= limit) return out;
-              }
-            }
-          } else {
-            for (const cleavePlayerId of decision.cleavePlayerCandidates) {
-              for (const targetIds of additionalTargetSets) {
-                out.push({
-                  answer: {
-                    attackerId,
-                    targetIds,
-                    ...(weaponIds.length > 0 ? { weaponIds } : {}),
-                    cleavePlayerId,
-                  },
-                  label: `Cleave with ${objectLabel(program, state, attackerId)}`,
-                });
-                if (out.length >= limit) return out;
-              }
-            }
+          const participants = { attackerId, ...(weaponIds.length ? { weaponIds } : {}) };
+          for (const { selection, payment } of grandArchiveAttackDeclarationOptions(
+            program,
+            state,
+            decision.playerId,
+            { ...participants, attackCardId: decision.intentId },
+            decision.targetCandidates,
+            decision.cleavePlayerCandidates,
+            "resolved",
+            limit,
+          )) {
+            out.push({
+              answer: { ...participants, ...selection, ...payment },
+              label: `${selection.cleavePlayerId ? "Cleave" : "Attack"} with ${objectLabel(program, state, attackerId)}`,
+            });
+            if (out.length >= limit) return out;
           }
         }
       }
       return out;
+    }
+    case "share-reserve":
+      return candidates(
+        combinations(
+          decision.candidateIds,
+          decision.playerId === decision.controllerId ? decision.remaining : 0,
+          Math.min(decision.remaining, decision.candidateIds.length),
+          limit,
+        ),
+        (answer) =>
+          Array.isArray(answer) && answer.length
+            ? `Pay ${answer.length} reserve for ${decision.cardName}`
+            : "Decline reserve payment",
+      );
+    case "pay-delegated-attack": {
+      const command: Extract<GrandArchiveCommand, { move: "declare-attack" }> = {
+        move: "declare-attack",
+        attackerId: decision.attackerId,
+        targetIds: decision.targetIds,
+        weaponIds: decision.weaponIds,
+        ...(decision.attackCardId ? { attackCardId: decision.attackCardId } : {}),
+      };
+      const payments = grandArchiveAttackPaymentOptions(
+        program,
+        state,
+        decision.playerId,
+        command,
+        {
+          delegationResolved: true,
+          ...(decision.resolvedAttack ? { resolvedAttack: true } : {}),
+        },
+        limit,
+      );
+      return candidates([...payments, "decline"], (answer) =>
+        answer === "decline" ? "Decline attack payment" : "Pay to attack the chosen defender",
+      );
     }
     case "choose-delegated-defender":
       return candidates(
@@ -2103,26 +2592,21 @@ function decisionAnswerCandidates(
         () => "Choose new modes for the copy",
       );
     case "resolve-effect-payment": {
-      const directReservePayments = [
-        ...state.zones[decision.playerId].hand.flatMap((cardId) =>
-          cardId === state.resolution?.sourceId
-            ? []
-            : [{ reservePayment: [{ kind: "card" as const, cardId }] }],
-        ),
-        ...grandArchivePlayerZoneObjectIds(state, decision.playerId, "field").map((objectId) => ({
-          reservePayment: [{ kind: "reservable" as const, objectId }],
-        })),
-      ];
-      const payments = paymentCandidates(
-        state,
-        decision.playerId,
-        decision.cost,
-        state.resolution?.sourceId,
-        limit,
-      );
-      return candidates(
-        [...(decision.mayDecline ? [false] : []), ...directReservePayments, ...payments],
-        (answer) => (answer === false ? "Decline payment" : "Pay the effect cost"),
+      // Resolution fixes the cost before asking each payer. Invalid single
+      // cards must not exhaust the candidate budget for a multi-card cost.
+      const { cost, playerId } = decision;
+      const sourceId = state.resolution?.sourceId;
+      const payments =
+        cost.kind === "pay-reserve" && typeof cost.amount === "number"
+          ? combinations(
+              listGrandArchiveReservePaymentSources(program, state, playerId, sourceId),
+              cost.amount,
+              cost.amount,
+              limit,
+            ).map((reservePayment) => ({ reservePayment }))
+          : paymentCandidates(state, playerId, cost, sourceId, limit);
+      return candidates([...(decision.mayDecline ? [false] : []), ...payments], (answer) =>
+        answer === false ? "Decline payment" : "Pay the effect cost",
       );
     }
     case "resolve-level-up":
@@ -2184,18 +2668,6 @@ function decisionAnswerCandidates(
         : [];
     }
     case "announce-effect-attack": {
-      const ordinaryTargetSets = combinations(
-        decision.targetCandidates,
-        Math.min(1, decision.targetCandidates.length),
-        decision.targetCandidates.length,
-        limit,
-      );
-      const additionalTargetSets = combinations(
-        decision.targetCandidates,
-        0,
-        decision.targetCandidates.length,
-        limit,
-      );
       const weaponSets = combinations(
         decision.weaponCandidates,
         0,
@@ -2211,54 +2683,32 @@ function decisionAnswerCandidates(
             limit,
           )
         : [{}];
-      const stackItem = state.stack.find((item) => item.id === decision.stackItemId);
-      const attackCardId =
-        stackItem && "cardId" in stackItem
-          ? stackItem.cardId
-          : stackItem && "sourceId" in stackItem
-            ? stackItem.sourceId
-            : undefined;
       const out: GrandArchiveDecisionAnswerCandidate[] = [];
       for (const weaponIds of weaponSets) {
-        for (const effectCostPayment of paymentOptions) {
-          const hasCleave = [decision.attackerId, attackCardId, ...weaponIds].some((objectId) => {
-            if (!objectId) return false;
-            const object = state.objects[objectId];
-            return (
-              object !== undefined &&
-              grandArchiveObjectHasActiveKeyword(program, state, object, "cleave")
-            );
-          });
-          if (!hasCleave) {
-            for (const targetIds of ordinaryTargetSets) {
-              for (const delegatePlayerId of [undefined, ...decision.cleavePlayerCandidates]) {
-                out.push({
-                  answer: {
-                    targetIds,
-                    ...(weaponIds.length > 0 ? { weaponIds } : {}),
-                    ...(Object.keys(effectCostPayment).length > 0 ? { effectCostPayment } : {}),
-                    ...(delegatePlayerId ? { delegatePlayerId } : {}),
-                  },
-                  label: "Declare the effect-created attack",
-                });
-                if (out.length >= limit) return out;
-              }
-            }
-          } else {
-            for (const cleavePlayerId of decision.cleavePlayerCandidates) {
-              for (const targetIds of additionalTargetSets) {
-                out.push({
-                  answer: {
-                    targetIds,
-                    ...(weaponIds.length > 0 ? { weaponIds } : {}),
-                    ...(Object.keys(effectCostPayment).length > 0 ? { effectCostPayment } : {}),
-                    cleavePlayerId,
-                  },
-                  label: "Declare the effect-created Cleave attack",
-                });
-                if (out.length >= limit) return out;
-              }
-            }
+        const weapons = weaponIds.length ? { weaponIds } : {};
+        for (const { selection, payment } of grandArchiveAttackDeclarationOptions(
+          program,
+          state,
+          decision.playerId,
+          { attackerId: decision.attackerId, ...weapons },
+          decision.targetCandidates,
+          decision.cleavePlayerCandidates,
+          "effect",
+          limit,
+        )) {
+          for (const effectCostPayment of paymentOptions) {
+            out.push({
+              answer: {
+                ...selection,
+                ...weapons,
+                ...(Object.keys(payment).length ? { attackCostPayment: payment } : {}),
+                ...(Object.keys(effectCostPayment).length > 0 ? { effectCostPayment } : {}),
+              },
+              label: selection.cleavePlayerId
+                ? "Declare the effect-created Cleave attack"
+                : "Declare the effect-created attack",
+            });
+            if (out.length >= limit) return out;
           }
         }
       }
@@ -2273,15 +2723,29 @@ function decisionAnswerCandidates(
         maximumChosenVariableValue,
         limit,
         decision.payCosts ? undefined : null,
+        undefined,
+        {
+          kind: "effect",
+          payCosts: decision.payCosts,
+          ignoreElementRequirements: decision.ignoreElementRequirements,
+          costModifiers: decision.costModifiers,
+        },
       ).map((candidate) => ({
         answer: { ...candidate.announcement, ...candidate.payment },
         label: "Materialize the selected card",
       }));
-      return decision.attemptBinding || decision.mayDecline
+      return decision.mayDecline
         ? [{ answer: false, label: "Do not materialize" }, ...announcements].slice(0, limit)
         : announcements;
     }
     case "announce-effect-activation": {
+      const attackerIds = listGrandArchiveCardAttackUnits(
+        program,
+        state,
+        decision.playerId,
+        decision.cardId,
+        decision.payCosts,
+      ) ?? [undefined];
       const announcements = cardAnnouncementCandidates(
         program,
         state,
@@ -2290,10 +2754,20 @@ function decisionAnswerCandidates(
         maximumChosenVariableValue,
         limit,
         decision.payCosts ? undefined : null,
-      ).map((candidate) => ({
-        answer: { ...candidate.announcement, ...candidate.payment },
-        label: "Activate the selected card",
-      }));
+      )
+        .flatMap((candidate) =>
+          attackerIds.map((attackAttackerId) => ({
+            answer: {
+              ...candidate.announcement,
+              ...candidate.payment,
+              ...(attackAttackerId ? { attackAttackerId } : {}),
+            },
+            label: attackAttackerId
+              ? `Activate the selected card using ${objectLabel(program, state, attackAttackerId)}`
+              : "Activate the selected card",
+          })),
+        )
+        .slice(0, limit);
       return decision.mayDecline
         ? [{ answer: false, label: "Do not activate" }, ...announcements].slice(0, limit)
         : announcements;
@@ -2329,6 +2803,11 @@ export function listGrandArchiveLegalMoves(
   }
   if (state.status === "pregame") {
     const pregame = state.pregame;
+    if (
+      pregame?.stage === "pre-shuffle" &&
+      state.turnOrder[pregame.currentPlayerIndex] === playerId
+    )
+      return ["start-pregame-card", "complete-pregame-actions", "concede"];
     if (
       pregame?.stage === "player-actions" &&
       state.turnOrder[pregame.currentPlayerIndex] === playerId
@@ -2457,24 +2936,21 @@ export function listGrandArchiveLegalCommands(
     push({ move: "skip-materialization" }, "Skip materialization");
   }
   if (moveNames.includes("complete-pregame-actions")) {
-    push({ move: "complete-pregame-actions" }, "Complete pre-game actions");
+    push(
+      { move: "complete-pregame-actions" },
+      state.pregame?.stage === "pre-shuffle"
+        ? "Finish pre-shuffle actions"
+        : "Complete pre-game actions",
+    );
   }
   if (moveNames.includes("start-pregame-card")) {
-    for (const cardId of state.zones[playerId]["material-deck"]) {
-      const object = state.objects[cardId];
-      if (!object) continue;
-      const face = grandArchiveObjectFace(program, object);
-      const mayStartOnField = flattenGrandArchiveAbilities(face.abilities).some(
-        (ability) =>
-          ability.kind === "game-setup" &&
-          ability.rule.kind === "optional-start-on-field" &&
-          ability.rule.from === "material-deck" &&
-          ability.rule.condition === "source-in-starting-deck",
-      );
-      if (!mayStartOnField) continue;
+    for (const { cardId, revealId } of grandArchivePregameFieldStarts(program, state, playerId)) {
+      const reveal = revealId
+        ? `Reveal ${objectLabel(program, state, revealId)} and start`
+        : "Start";
       push(
-        { move: "start-pregame-card", cardId: object.id },
-        `Start ${objectLabel(program, state, object.id)}`,
+        { move: "start-pregame-card", cardId },
+        `${reveal} ${objectLabel(program, state, cardId)}`,
       );
     }
   }
@@ -2487,6 +2963,9 @@ export function listGrandArchiveLegalCommands(
         cardId,
         maximumChosenVariableValue,
         limit,
+        undefined,
+        undefined,
+        "natural",
       )) {
         const command = {
           move: "materialize" as const,
@@ -2549,6 +3028,32 @@ export function listGrandArchiveLegalCommands(
     }
   }
   if (moveNames.includes("activate-ability")) {
+    const mastery = grandArchivePlayerMastery(state, playerId);
+    if (mastery) {
+      for (const ability of grandArchiveActiveMasteryAbilities(program, state, playerId)) {
+        if (ability.kind !== "activated") continue;
+        for (const candidate of activatedAbilityAnnouncementCandidates(
+          program,
+          state,
+          playerId,
+          { mastery },
+          ability,
+          maximumChosenVariableValue,
+          limit,
+        )) {
+          pushActivation(
+            {
+              move: "activate-ability",
+              masteryName: mastery.name,
+              abilityId: ability.id,
+              ...candidate.announcement,
+              ...candidate.payment,
+            },
+            `Activate ${mastery.name} — ${ability.text}`,
+          );
+        }
+      }
+    }
     for (const object of Object.values(state.objects)) {
       for (const ability of grandArchiveObjectActiveAbilities(program, state, object)) {
         if (ability.kind !== "activated") continue;
@@ -2608,57 +3113,64 @@ export function listGrandArchiveLegalCommands(
   }
   if (moveNames.includes("declare-attack")) {
     const attackers = grandArchivePlayerZoneObjectIds(state, playerId, "field");
-    const targets = Object.values(state.objects).filter(
-      (object) => object.zone === "field" && object.controllerId !== playerId,
+    const targets = Object.values(state.objects)
+      .filter((object) => object.zone === "field" && object.controllerId !== playerId)
+      .map(({ id }) => id);
+    const weapons = Object.values(state.objects)
+      .filter(
+        (object) =>
+          object.zone === "field" &&
+          object.controllerId === playerId &&
+          (object.counters.durability ?? 0) > 0 &&
+          grandArchiveObjectCurrentCharacteristics(program, state, object).types.includes("WEAPON"),
+      )
+      .map(({ id }) => id);
+    const weaponSets = combinations(weapons, 0, weapons.length, limit);
+    const opponents = state.turnOrder.filter(
+      (id) => id !== playerId && state.players[id]?.lost === false,
     );
-    const weapons = Object.values(state.objects).filter(
-      (object) => object.zone === "field" && object.controllerId === playerId,
-    );
-    const targetSets = combinations(
-      targets.map((target) => target.id),
-      0,
-      targets.length,
-      limit,
-    );
-    const weaponSets = combinations(
-      weapons.map((weapon) => weapon.id),
-      0,
-      weapons.length,
-      limit,
-    );
-    const playerDeclarations: readonly (
-      | Readonly<Record<never, never>>
-      | { readonly cleavePlayerId: GrandArchivePlayerId }
-      | { readonly delegatePlayerId: GrandArchivePlayerId }
-    )[] = [
-      {},
-      ...state.turnOrder
-        .filter((candidate) => candidate !== playerId && state.players[candidate]?.lost === false)
-        .flatMap((candidate) => [{ cleavePlayerId: candidate }, { delegatePlayerId: candidate }]),
-    ];
-    const attackCardIds: readonly (GrandArchiveObjectId | undefined)[] = [
-      undefined,
-      ...state.zones[playerId].intent,
-    ];
     for (const attackerId of attackers) {
-      for (const targetIds of targetSets) {
-        for (const weaponIds of weaponSets) {
-          for (const attackCardId of attackCardIds) {
-            for (const playerDeclaration of playerDeclarations) {
-              push(
-                {
-                  move: "declare-attack",
-                  attackerId,
-                  targetIds,
-                  ...(attackCardId ? { attackCardId } : {}),
-                  ...(weaponIds.length > 0 ? { weaponIds } : {}),
-                  ...playerDeclaration,
-                },
-                `Attack with ${objectLabel(program, state, attackerId)}`,
-              );
-              if (out.length >= limit) return out;
-            }
+      const label = `Attack with ${objectLabel(program, state, attackerId)}`;
+      const attackCardIds = [
+        undefined,
+        ...state.zones[playerId].intent.filter((id) => state.objects[id]?.hostId === attackerId),
+      ];
+      const start = out.length;
+      for (const weaponIds of weaponSets) {
+        for (const attackCardId of attackCardIds) {
+          if (attackCardId && weaponIds.length > 1) continue;
+          const participants = {
+            attackerId,
+            ...(attackCardId ? { attackCardId } : {}),
+            ...(weaponIds.length ? { weaponIds } : {}),
+          };
+          for (const { selection, payment } of grandArchiveAttackDeclarationOptions(
+            program,
+            state,
+            playerId,
+            participants,
+            targets,
+            opponents,
+            "ordinary",
+            limit,
+          )) {
+            push({ move: "declare-attack", ...participants, ...selection, ...payment }, label);
+            if (out.length >= limit) return out;
           }
+        }
+      }
+      // A mandatory attack can count an attempted declaration even when the
+      // attacker cannot legally participate. Preserve a concrete attempt.
+      if (out.length === start) {
+        for (const required of unmetGrandArchiveAttackRequirements(
+          program,
+          state,
+          attackerId,
+          playerId,
+        )) {
+          const targetId = required[0] ?? targets[0];
+          if (targetId) push({ move: "declare-attack", attackerId, targetIds: [targetId] }, label);
+          if (out.length >= limit) return out;
         }
       }
     }

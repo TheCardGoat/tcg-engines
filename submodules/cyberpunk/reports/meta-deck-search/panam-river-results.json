@@ -1,0 +1,192 @@
+{
+  "manifest": "panam-river-manifest.json",
+  "revision": "7d85db6d0b",
+  "runtime": "Bun 1.4.2",
+  "seed": "meta-nov13/panam-river-overwatch",
+  "pilot": "tactical",
+  "games": 288,
+  "format": "Each position is a seed index, starting at zero. W=win, L=loss, X=invalid.",
+  "ranks": [
+    {
+      "id": "authored-rry-detonate-gear-curve",
+      "score": 0.6527777777777778,
+      "worst": 0.5,
+      "invalid": 0,
+      "matchup": [
+        {
+          "rival": "authored-rry-detonate-gear-curve",
+          "wins": 24,
+          "games": 48,
+          "invalid": 0,
+          "winsFirst": 15,
+          "winsSecond": 9
+        },
+        {
+          "rival": "meta-4b2g-towerfall-control",
+          "wins": 42,
+          "games": 48,
+          "invalid": 0,
+          "winsFirst": 23,
+          "winsSecond": 19
+        },
+        {
+          "rival": "meta-4r2g-smasher-steel-dragon",
+          "wins": 28,
+          "games": 48,
+          "invalid": 0,
+          "winsFirst": 18,
+          "winsSecond": 10
+        }
+      ]
+    },
+    {
+      "id": "panam-river-overwatch",
+      "score": 0.3611111111111111,
+      "worst": 0.1875,
+      "invalid": 0,
+      "matchup": [
+        {
+          "rival": "authored-rry-detonate-gear-curve",
+          "wins": 9,
+          "games": 48,
+          "invalid": 0,
+          "winsFirst": 6,
+          "winsSecond": 3
+        },
+        {
+          "rival": "meta-4b2g-towerfall-control",
+          "wins": 27,
+          "games": 48,
+          "invalid": 0,
+          "winsFirst": 13,
+          "winsSecond": 14
+        },
+        {
+          "rival": "meta-4r2g-smasher-steel-dragon",
+          "wins": 16,
+          "games": 48,
+          "invalid": 0,
+          "winsFirst": 10,
+          "winsSecond": 6
+        }
+      ]
+    }
+  ],
+  "overall": {
+    "lift": -0.2916666666666667,
+    "low": -0.3819444444444444,
+    "high": -0.19444444444444445
+  },
+  "matchups": [
+    {
+      "rival": "authored-rry-detonate-gear-curve",
+      "variant": {
+        "rival": "authored-rry-detonate-gear-curve",
+        "wins": 9,
+        "games": 48,
+        "invalid": 0,
+        "winsFirst": 6,
+        "winsSecond": 3
+      },
+      "stock": {
+        "rival": "authored-rry-detonate-gear-curve",
+        "wins": 24,
+        "games": 48,
+        "invalid": 0,
+        "winsFirst": 15,
+        "winsSecond": 9
+      },
+      "lift": -0.3125,
+      "low": -0.4166666666666667,
+      "high": -0.1875
+    },
+    {
+      "rival": "meta-4b2g-towerfall-control",
+      "variant": {
+        "rival": "meta-4b2g-towerfall-control",
+        "wins": 27,
+        "games": 48,
+        "invalid": 0,
+        "winsFirst": 13,
+        "winsSecond": 14
+      },
+      "stock": {
+        "rival": "meta-4b2g-towerfall-control",
+        "wins": 42,
+        "games": 48,
+        "invalid": 0,
+        "winsFirst": 23,
+        "winsSecond": 19
+      },
+      "lift": -0.3125,
+      "low": -0.4791666666666667,
+      "high": -0.14583333333333334
+    },
+    {
+      "rival": "meta-4r2g-smasher-steel-dragon",
+      "variant": {
+        "rival": "meta-4r2g-smasher-steel-dragon",
+        "wins": 16,
+        "games": 48,
+        "invalid": 0,
+        "winsFirst": 10,
+        "winsSecond": 6
+      },
+      "stock": {
+        "rival": "meta-4r2g-smasher-steel-dragon",
+        "wins": 28,
+        "games": 48,
+        "invalid": 0,
+        "winsFirst": 18,
+        "winsSecond": 10
+      },
+      "lift": -0.25,
+      "low": -0.4375,
+      "high": -0.0625
+    }
+  ],
+  "cells": [
+    {
+      "candidate": "panam-river-overwatch",
+      "rival": "authored-rry-detonate-gear-curve",
+      "first": "LLLLWWLLLWLLLLLLLLWWWLLL",
+      "second": "LWLLLLLLLLLLWLLLLLLLWLLL",
+      "failures": []
+    },
+    {
+      "candidate": "panam-river-overwatch",
+      "rival": "meta-4b2g-towerfall-control",
+      "first": "LLLWWWLLWLLLWWLWWWLLWWWW",
+      "second": "WLWLWWWWLLLWWWWWLLWLLLWW",
+      "failures": []
+    },
+    {
+      "candidate": "panam-river-overwatch",
+      "rival": "meta-4r2g-smasher-steel-dragon",
+      "first": "LLLLLWLWWLLWWWWLWLLWLWLL",
+      "second": "WLWLLLLWLLWLLLLLWLLLLLLW",
+      "failures": []
+    },
+    {
+      "candidate": "authored-rry-detonate-gear-curve",
+      "rival": "authored-rry-detonate-gear-curve",
+      "first": "LLWLLWWLWLWWWWLLWWLWWWWW",
+      "second": "WWLWWLLWLWLLLLWWLLWLLLLL",
+      "failures": []
+    },
+    {
+      "candidate": "authored-rry-detonate-gear-curve",
+      "rival": "meta-4b2g-towerfall-control",
+      "first": "WWWWWWWWWWWWWWWWWWWLWWWW",
+      "second": "WWWWWWWLLWWWLWWWWWWWWWLL",
+      "failures": []
+    },
+    {
+      "candidate": "authored-rry-detonate-gear-curve",
+      "rival": "meta-4r2g-smasher-steel-dragon",
+      "first": "WWLWWWWWLWWWLWWWWWWLLWWL",
+      "second": "WLLLLWLWLLWLLWLLLWWLWLWW",
+      "failures": []
+    }
+  ]
+}

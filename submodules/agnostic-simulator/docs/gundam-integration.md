@@ -114,10 +114,8 @@ Important entrypoints:
   submissions.
 - `runtime-fingerprint.ts`: engine/card compatibility identity.
 
-Platform applications dynamically register this adapter. If Gundam works in a
-local fixture but not in matchmaking or live play, verify registration in
-`../../platform/apps/general-api/src/server-adapters.ts` and
-`../../platform/apps/game-server/src/server-adapters.ts`.
+The host registers this adapter for matchmaking and live play. If only local
+fixtures work, check that the host loads the same adapter for both operations.
 
 ## Browser Integration
 
@@ -334,7 +332,6 @@ owning game's constraints.
 9. `apps/multi-game-simulator/src/games/gundam/pages/VsAi.page.tsx`
 10. `apps/multi-game-simulator/src/games/gundam/pages/LiveMatch.page.tsx`
 11. `apps/multi-game-simulator/src/games/gundam/src/engine/live/remoteAdapter.ts`
-12. `../../platform/apps/game-server/src/server-adapters.ts`
 
 ## Running and Proving Changes
 

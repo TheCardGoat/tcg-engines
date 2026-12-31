@@ -109,7 +109,7 @@ describe("silken-form (DRO007)", () => {
 
     expect(Bravo.zone("graveyard")).toContain(silkenForm.canonicalId);
     expect(Bravo.zone("arms")).not.toContain(silkenForm.canonicalId);
-    // Ash identity rewritten to Aether Ashwing; same arena seat.
+    // The new Ashwing hosts the original Ash (CR 8.5.36c).
     expect(Bravo.zone("arena")).toContain("token:aether-ashwing");
     expect(Bravo.zone("arena")).not.toContain("token:ash");
 

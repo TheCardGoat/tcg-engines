@@ -40,6 +40,22 @@ export const swuPeliMottoYouBringTheCash = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010212_EN_Peli_Motto_498815d53b.png",
     },
+    {
+      id: "8379023518",
+      artId: "swu-db:8379023518",
+      setCode: "ASH",
+      collectorNumber: "476",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/476.png",
+    },
+    {
+      id: "9725338422",
+      artId: "swu-db:9725338422",
+      setCode: "ASH",
+      collectorNumber: "714",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/714.png",
+    },
   ],
   abilities: [
     {

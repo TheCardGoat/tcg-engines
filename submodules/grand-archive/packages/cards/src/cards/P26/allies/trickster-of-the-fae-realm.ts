@@ -72,9 +72,7 @@ export const tricksterOfTheFaeRealm: GrandArchiveCard<GrandArchiveAbilityDefinit
             effects: [
               {
                 kind: "look-at",
-                player: {
-                  binding: "target-opponent",
-                },
+                player: "controller",
                 selection: {
                   id: "looked-cards",
                   kind: "choice",
@@ -156,8 +154,14 @@ export const tricksterOfTheFaeRealm: GrandArchiveCard<GrandArchiveAbilityDefinit
           effect: {
             kind: "move",
             subject: {
-              kind: "tracked",
-              key: "banished-cards",
+              kind: "each",
+              collection: {
+                zones: ["banishment"],
+                host: {
+                  kind: "source",
+                },
+                relationship: "banished-by",
+              },
             },
             from: "banishment",
             destination: {

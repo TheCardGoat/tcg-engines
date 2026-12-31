@@ -23,6 +23,7 @@ function heroMetatype(value: FabMetatype): boolean {
       return true;
     case "High Seas":
     case "Omens of the Third Age":
+    case "Outbreak":
     case "Rosetta":
     case "Token":
       return false;

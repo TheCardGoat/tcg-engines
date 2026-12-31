@@ -12,7 +12,6 @@ import {
   enqueueObserverTriggers,
   enqueueOwnCardTriggers,
 } from "../pending-effects.ts";
-import { TOKEN_PRINTINGS } from "@tcg/gundam-token-data";
 import { buildTokenUnitDefinition } from "../token-definition.ts";
 import { enqueueBaseSectionExcessManagement } from "../../rules/base-section-excess.ts";
 import { enqueueBattleAreaExcessManagement } from "../../rules/battle-area-excess.ts";
@@ -143,6 +142,7 @@ export function handleReturnToDeckAction(
   position: "top" | "bottom",
   ctx: EffectExecutionContext,
   shuffle = false,
+  outermost: "unit" | "pilot" = "pilot",
 ): void {
   const affectedOwners = new Set<string>();
   const moved = new Set<string>();
@@ -155,7 +155,17 @@ export function handleReturnToDeckAction(
       if (!ownerId) continue;
       affectedOwners.add(ownerId);
       const from = ctx.framework.cards.getZone(returningId)?.split(":")[0] ?? "battleArea";
-      const options = position === "bottom" ? { index: 0 } : undefined;
+      // Always move and log the Unit first. Only the private deck insertion
+      // index changes, so neither the log nor the animation reveals the order.
+      const placeInside = outermost === "unit" && returningId !== id;
+      const options =
+        position === "bottom"
+          ? { index: placeInside ? 1 : 0 }
+          : placeInside
+            ? {
+                index: ctx.framework.zones.getCards({ zone: "deck", playerId: ownerId }).length - 1,
+              }
+            : undefined;
       ctx.framework.zones.moveCard(returningId, { zone: "deck", playerId: ownerId }, options);
       cleanupReturnedCard(returningId, ctx);
       moved.add(returningId);
@@ -214,7 +224,9 @@ function clearPilotAssignmentReferences(cardId: string, ctx: EffectExecutionCont
 export function handleDeployAction(
   targetIds: readonly CardInstanceId[],
   ctx: EffectExecutionContext,
+  deployState?: "rested",
 ): void {
+  const exhausted = deployState === "rested";
   for (const cardId of targetIds) {
     const ownerId = ctx.framework.cards.getOwner(cardId as string) as string | undefined;
     if (!ownerId) continue;
@@ -224,8 +236,8 @@ export function handleDeployAction(
     const fromZone = ctx.framework.cards.getZone(cardId as string)?.split(":")[0];
     ctx.framework.zones.moveCard(cardId as string, { zone, playerId: ownerId });
     ctx.G.turnMetadata.deployedThisTurn.push(cardId as string);
-    ctx.G.exhausted[cardId as string] = false;
-    ctx.framework.cards.patchMeta(cardId as string, { exhausted: false, deployedThisTurn: true });
+    ctx.G.exhausted[cardId as string] = exhausted;
+    ctx.framework.cards.patchMeta(cardId as string, { exhausted, deployedThisTurn: true });
     // Placement event — synchronous zone-change signal. The completion
     // event (UNIT_DEPLOYED / BASE_DEPLOYED) is deferred to the
     // completion fence below so it fires AFTER any deploy-triggered
@@ -235,12 +247,14 @@ export function handleDeployAction(
       kind: isBase ? "BASE_PLACED" : "UNIT_PLACED",
       payload: { cardId, playerId: ownerId },
     });
-    emitGundamLog(ctx.framework, {
-      type: "gundam.effect.movedToZone",
-      values: { cardId: cardId as string, from: "hand", to: zone },
-      visibility: { mode: "PUBLIC" },
-      category: "action",
-    });
+    if (fromZone) {
+      emitGundamLog(ctx.framework, {
+        type: "gundam.effect.movedToZone",
+        values: { cardId, from: fromZone, to: zone },
+        visibility: { mode: "PUBLIC" },
+        category: "action",
+      });
+    }
     if (isBase) {
       enqueueBaseSectionExcessManagement(ctx.G, ownerId, cardId as string, ctx.framework);
     } else {
@@ -360,18 +374,7 @@ export function handleDeployTokenAction(
     ctx.G.eventCounters.token = tokenIndex;
     const tokenId = `token_${tokenSpec.name.toLowerCase().replace(/\s+/g, "_")}_${tokenIndex}`;
 
-    // Build the registered definition from the inline TokenSpec so
-    // gameplay-relevant fields (ap/hp/traits/keywordEffects) always come
-    // from the source card's TokenSpec, not silently from a substituted
-    // catalog entry. When the TokenSpec names a printed token card, we
-    // inherit `cardNumber` (so the simulator's CDN image pipeline resolves
-    // real artwork at `/cards/t/<T-NNN>.webp`), `color` (for its frame), and
-    // printed `effect` as display-only inspect text. Gameplay fields still
-    // come from TokenSpec, so a catalog drift cannot alter token semantics.
-    const printed = tokenSpec.printedCardNumber
-      ? TOKEN_PRINTINGS[tokenSpec.printedCardNumber]
-      : undefined;
-    const definition = buildTokenUnitDefinition(tokenSpec, tokenId, printed);
+    const definition = buildTokenUnitDefinition(tokenSpec, tokenId);
 
     ctx.framework.cards.registerDefinition(tokenId, definition, ctx.sourcePlayerId as PlayerId);
 

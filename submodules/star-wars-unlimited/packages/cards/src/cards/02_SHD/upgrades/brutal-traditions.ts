@@ -68,6 +68,7 @@ export const swuBrutalTraditions = {
   abilities: [
     ability.action({
       text: "Action: If an enemy unit was defeated this phase, play this upgrade from your discard pile (paying its cost).",
+      from: "discard",
       conditions: [
         {
           type: "unitsDefeatedThisPhase",

@@ -11,8 +11,11 @@ Use this skill when the unit of work is **a specific card**. For cross-cutting e
 
 ## Required Memory Step
 
-1. Read [`memory/schema.md`](./memory/schema.md). It is the canonical schema shared across all Lorcana skills.
-2. Read the **Guardrails** and **Promoted Rules** sections of [`memory/bank.md`](./memory/bank.md).
+The private checkout includes the skill memory files. In the public mirror,
+skip the memory reads and updates. All other steps still apply.
+
+1. Read `memory/schema.md`. It is the canonical schema shared across all Lorcana skills.
+2. Read the **Guardrails** and **Promoted Rules** sections of `memory/bank.md`.
 3. Apply guardrails before editing. After substantive work, follow the schema's Memory Update Protocol.
 
 ## Scope and Boundaries
@@ -169,5 +172,5 @@ See [`PROMPTS.md`](./PROMPTS.md).
 - [`PATTERNS.md`](./PATTERNS.md) — DSL/effect/target shape reference (single source of truth for this skill).
 - [`COMMON_ISSUES.md`](./COMMON_ISSUES.md) — failure-mode taxonomy used by Triage.
 - [`PROMPTS.md`](./PROMPTS.md) — reusable request templates.
-- [`memory/schema.md`](./memory/schema.md) — canonical memory schema (referenced by sibling skills).
-- [`memory/bank.md`](./memory/bank.md) — live tiered memory store.
+- `memory/schema.md` — canonical memory schema (referenced by sibling skills).
+- `memory/bank.md` — live tiered memory store.

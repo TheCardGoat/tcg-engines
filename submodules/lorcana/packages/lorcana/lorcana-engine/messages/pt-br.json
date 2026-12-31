@@ -76,7 +76,7 @@
   "lorcana.outcome.loreLost": "{playerId} perdeu {amount} lore.",
   "lorcana.outcome.inkDropsGained": "{playerId} ganhou {amount} gota(s) de tinta.",
   "lorcana.outcome.inkDropsRemoved": "{playerId} removeu {amount} gota(s) de tinta.",
-  "lorcana.outcome.triggeredAbilitySkipped": "{abilityName} em {sourceCardId} foi ignorada: sem alvos válidos.",
+  "lorcana.outcome.triggeredAbilitySkipped": "{playerId} não tinha alvos válidos para a habilidade {abilityName} de {sourceCardId}, por isso ela foi ignorada.",
   "lorcana.outcome.cardExerted": "{cardId} foi virado.",
   "lorcana.outcome.inkwellCardsExerted": "{playerId} virou {amount} carta(s) no tinteiro.",
   "lorcana.outcome.cardReadied": "{cardId} foi desvirado.",
@@ -93,6 +93,6 @@
   "lorcana.private.setup.mulligan.detail": "Mulliganed {mulliganed}. Comprou {drawn}.",
   "lorcana.private.effect.lookAtInkwell.detail": "Viu {cardIds}.",
   "lorcana.private.effect.resolve.scrySelection.detail": "Terminou de ordenar as cartas de {sourceCardId}: {selection}.",
-  "lorcana.outcome.revealedCardToHand": "{revealedCardId} revelado e colocado na mão de {targetPlayerId}.",
+  "lorcana.outcome.revealedCardToHand": "Por efeito de {playerId}, {targetPlayerId} revelou a carta {revealedCardId} e a colocou na própria mão.",
   "lorcana.effect.resolve.optionalSelection.freePlay.named": "Resolveu {abilityName} de {sourceCardId}, jogando {targets} de graça."
 }

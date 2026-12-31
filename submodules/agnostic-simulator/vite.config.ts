@@ -1,14 +1,7 @@
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-  staged: {
-    "*": "vp check --fix",
-  },
   fmt: {},
-  lint: {
-    ignorePatterns: ["**/*.test.ts"],
-    options: { typeAware: true, typeCheck: true },
-  },
   run: {
     cache: true,
     tasks: {
@@ -17,7 +10,9 @@ export default defineConfig({
         cache: false,
       },
       "ci:full": {
-        command: "vp run ci:check && vp run -r build",
+        // The app builds Lorcana fixtures first. A recursive build also launches
+        // the fixture package in parallel and races on the same SvelteKit output.
+        command: "vp run ci:check && pnpm run build",
         cache: false,
       },
     },

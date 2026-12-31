@@ -103,10 +103,9 @@ Validation:
   gate is therefore not green. The owning engine suite was run independently
   because the recursive gate stops when the cards package fails.
 
-Local evidence is copied into
-[`packages/engine/reports/bot-strategy-2026-09-12`](../packages/engine/reports/bot-strategy-2026-09-12/)
-(an ignored report directory), including the paired results and baseline-failure
-logs. Raw transcripts and the frozen baseline remain in the temporary directory
+The original run stored paired results and baseline failure logs in
+`packages/engine/reports/bot-strategy-2026-09-12/`. Git ignores this local
+report directory. Raw transcripts and the frozen baseline remain in the temporary directory
 above. No browser or hosted validation was performed for these engine-only changes.
 
 ## Remaining strategy work

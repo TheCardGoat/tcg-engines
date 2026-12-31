@@ -8,6 +8,7 @@ export const swuNevarroCity = {
   id: "5662039114",
   rarity: "common",
   aspects: ["command"],
+  traits: ["nevarro"],
   types: ["base"],
   setId: {
     set: "SHD",

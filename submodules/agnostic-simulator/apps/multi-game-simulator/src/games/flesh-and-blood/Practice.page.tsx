@@ -1,3 +1,8 @@
+import { createModuleWorker } from "../../simulator/bot/module-worker";
+import demoBotWorkerUrl from "./bot-decision.worker.ts?worker&url";
+import { useBackgroundBot } from "../../simulator/bot/use-background-bot";
+import { decideFabBot } from "./bot-decision";
+const createBotWorker = () => createModuleWorker(demoBotWorkerUrl);
 import {
   captureFabZoneLocations,
   fabLatestAnnouncementTransition,
@@ -34,14 +39,14 @@ import {
   DEFAULT_FAB_AUTOMATED_ACTION_STRATEGY_ID,
   createFabMatchContext,
   getSafeFabAutomatedActionStrategyOption,
-  chooseAutomatedAction,
   decodeFabCommand,
+  createDefaultFabPregameSelection,
+  presentFabEquipment,
   botEligibleFabCommands,
   listLegalCommands,
   seatMustAct,
   submitAutomatedAction,
   seedFromString,
-  nextRandom,
   type FabCommandExecutionContext,
   type FabLegalCommand,
   FabMatchRuntime,
@@ -65,6 +70,8 @@ import {
   projectFabInteraction,
 } from "@tcg/flesh-and-blood-server-adapter/interaction";
 import type { InteractionSubmission } from "@tcg/protocol";
+import { cardMotionMs, type AnimationSpeed } from "@tcg/simulator-runtime/animation";
+import { useSimulatorMotion } from "../../simulator/settings/useSimulatorMotion";
 import { safeStringify } from "@tcg/simulator-runtime/debug";
 import {
   AiControlPanel,
@@ -296,6 +303,11 @@ interface PracticeSessionConfig {
   readonly mode?: PracticeMode;
 }
 
+function practiceEquipment(seat: ResolvedPracticeSeat) {
+  const { equipment } = createDefaultFabPregameSelection(seat.cardPool);
+  return { equipment: presentFabEquipment(seat.cardPool, equipment) };
+}
+
 function practiceBotParticipant(deckId: string, seed: string) {
   const bot = practiceDependencies().resolvePracticeDeckSelection(deckId, seed);
   return {
@@ -303,6 +315,8 @@ function practiceBotParticipant(deckId: string, seed: string) {
     subscriptionTier: "Practice",
     // A hero is public during pregame. Resolve the exact bot seat here rather
     // than leaving its identity as a placeholder until the local match starts.
+    presented: practiceEquipment(bot),
+    heroId: bot.cardPool.heroId,
     heroName: fabPregameDefinitionName(
       bot.cardPool.cardDefinitions[bot.cardPool.heroId],
       bot.cardPool.heroId,
@@ -342,8 +356,10 @@ function supportsViewTransitions(value: Document): boolean {
 export function transitionFabPracticeState(
   kind: FabPracticeTransitionKind,
   update: () => void,
+  speed: AnimationSpeed,
 ): void {
   if (
+    speed === "off" ||
     typeof document === "undefined" ||
     !supportsViewTransitions(document) ||
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -358,7 +374,7 @@ export function transitionFabPracticeState(
         ? "translate3d(0, 12px, 0) scale(0.985)"
         : "translate3d(0, 8px, 0) scale(0.99)";
     const animation = animateView(() => flushSync(update), {
-      duration: 0.42,
+      duration: cardMotionMs("transfer", speed) / 1000,
       ease: [0.16, 1, 0.3, 1],
     })
       .old(
@@ -366,14 +382,18 @@ export function transitionFabPracticeState(
           opacity: [1, 0],
           transform: ["translate3d(0, 0, 0) scale(1)", "translate3d(0, -6px, 0) scale(0.99)"],
         },
-        { duration: 0.18, ease: [0.55, 0.06, 0.68, 0.19] },
+        { duration: cardMotionMs("layout", speed) / 1000, ease: [0.55, 0.06, 0.68, 0.19] },
       )
       .new(
         {
           opacity: [0, 1],
           transform: [incomingTransform, "translate3d(0, 0, 0) scale(1)"],
         },
-        { delay: 0.05, duration: 0.34, ease: [0.16, 1, 0.3, 1] },
+        {
+          delay: cardMotionMs("settle", speed) / 1000,
+          duration: cardMotionMs("reposition", speed) / 1000,
+          ease: [0.16, 1, 0.3, 1],
+        },
       );
     void Promise.resolve(animation).catch(() => undefined);
   } catch {
@@ -400,15 +420,6 @@ type FabActionFlow =
   | { readonly kind: "intents" }
   | { readonly kind: "cards"; readonly intent: FabActionIntent }
   | { readonly kind: "commands"; readonly intent: FabActionIntent; readonly cardKey: string };
-
-function createSeededRandom(seed: string): () => number {
-  let rng = seedFromString(seed);
-  return () => {
-    const result = nextRandom(rng);
-    rng = result.state;
-    return result.value;
-  };
-}
 
 function projectSession(
   runtime: FabMatchRuntime,
@@ -746,6 +757,7 @@ export function FabSideboardingMockPage({
           mmr: 1842,
           subscriptionTier: playerTier,
           profileHref: "https://tcg.online/profile/wazar",
+          heroId: player.cardPool.heroId,
           heroName: fabPregameDefinitionName(
             player.cardPool.cardDefinitions[player.cardPool.heroId],
             player.cardPool.heroId,
@@ -756,6 +768,7 @@ export function FabSideboardingMockPage({
           mmr: 1907,
           subscriptionTier: opponentTier,
           profileHref: "https://tcg.online/profile/stormrider",
+          heroId: opponent.cardPool.heroId,
           heroName: opponentHero?.name ?? "Rhinar, Reckless Rampage",
         }}
         deadline={Date.now() + 3 * 60 * 1000}
@@ -812,7 +825,7 @@ function resolveMockOpponentDeckId(selector: string | null, playerHeroId: string
   }
 
   const decksForOtherHeroes = practiceDependencies().FAB_PRACTICE_DECK_OPTIONS.filter((option) => {
-    if (option.formatGroup !== "classic-constructed") return false;
+    if (option.formatGroup !== "classic-constructed" || option.historical) return false;
     const seat = practiceDependencies().resolvePracticeDeckSelection(
       option.id,
       "sideboarding-player-selector",
@@ -824,7 +837,9 @@ function resolveMockOpponentDeckId(selector: string | null, playerHeroId: string
 }
 
 function InteractivePracticeFlow() {
+  const { speed } = useSimulatorMotion();
   const searchParams = useSearchParams()[0];
+  const isDemo = searchParams.get("demo") === "1";
   const practiceMode = practiceModeFromSearch(searchParams);
   const importedDeck = useMemo(
     () => practiceDependencies().resolveFabPracticeDeckPayload(searchParams),
@@ -841,6 +856,31 @@ function InteractivePracticeFlow() {
   // "hold" can never lose the race with match start.
   const fabAutomationSettings = useFabAutomationSettings();
   useEffect(() => {
+    if (isDemo) {
+      const config = {
+        playerDeckId: practiceDependencies().pickRandomClassicConstructedDeckId(),
+        botDeckId: practiceDependencies().pickRandomClassicConstructedDeckId(),
+        botStrategyId: DEFAULT_FAB_AUTOMATED_ACTION_STRATEGY_ID,
+        seed: crypto.randomUUID(),
+        mode: "bot" as const,
+      };
+      const match = practiceDependencies().createFabLocalPracticeMatch({
+        player1DeckId: config.playerDeckId,
+        player2DeckId: config.botDeckId,
+        seed: config.seed,
+        firstPlayerId: HUMAN_DEFAULT,
+        automation: {
+          automationPreferences: {
+            [HUMAN_DEFAULT]: { priorityMode: "auto-pass", autoOrderTriggers: true },
+            [BOT_DEFAULT]: { priorityMode: "auto-pass", autoOrderTriggers: true },
+          },
+          optionalTriggerDeclines: {},
+        },
+      });
+      setPhase({ kind: "match", config, match, history: EMPTY_FAB_PRACTICE_HISTORY });
+      setRestoring(false);
+      return;
+    }
     if (!importedDeck) {
       const restored = restoreFabPracticeSession(
         practiceDependencies().createFabLocalPracticeMatch,
@@ -870,13 +910,17 @@ function InteractivePracticeFlow() {
       }
     }
     setRestoring(false);
-  }, [importedDeck]);
+  }, [importedDeck, isDemo]);
   const returnToSetup = useCallback(() => {
+    if (isDemo) {
+      window.location.assign("/flesh-and-blood/matchmaking");
+      return;
+    }
     persistFabPracticePreparation(null);
     clearFabPracticeSession();
     setRestoreError(null);
     setPhase({ kind: "setup" });
-  }, []);
+  }, [isDemo]);
 
   if (restoring) {
     return (
@@ -935,9 +979,13 @@ function InteractivePracticeFlow() {
               config.seed,
             );
             persistFabPracticePreparation(config);
-            transitionFabPracticeState("setup-to-sideboard", () => {
-              setPhase({ kind: "sideboard", config, player });
-            });
+            transitionFabPracticeState(
+              "setup-to-sideboard",
+              () => {
+                setPhase({ kind: "sideboard", config, player });
+              },
+              speed,
+            );
           }}
         />
       </>
@@ -952,6 +1000,7 @@ function InteractivePracticeFlow() {
         pool={phase.player.cardPool}
         player={{
           label: "You",
+          heroId: phase.player.cardPool.heroId,
           heroName: fabPregameDefinitionName(
             phase.player.cardPool.cardDefinitions[phase.player.cardPool.heroId],
             phase.player.cardPool.heroId,
@@ -979,14 +1028,18 @@ function InteractivePracticeFlow() {
           });
           persistFabPracticeSession(match, phase.config);
           persistFabPracticePreparation(null);
-          transitionFabPracticeState("sideboard-to-match", () => {
-            setPhase({
-              kind: "match",
-              config: phase.config,
-              match,
-              history: EMPTY_FAB_PRACTICE_HISTORY,
-            });
-          });
+          transitionFabPracticeState(
+            "sideboard-to-match",
+            () => {
+              setPhase({
+                kind: "match",
+                config: phase.config,
+                match,
+                history: EMPTY_FAB_PRACTICE_HISTORY,
+              });
+            },
+            speed,
+          );
         }}
       />
     );
@@ -1006,6 +1059,7 @@ function InteractivePracticeFlow() {
       sessionKey={`fab-practice:${phase.config.seed}`}
       statusLabel={null}
       practiceConfig={phase.config}
+      practiceSessionStorageKey={isDemo ? "fab-practice:demo:v1" : undefined}
       initialHistory={phase.history}
       onExit={returnToSetup}
     />
@@ -1029,6 +1083,8 @@ function ImportedPracticeFlow({
       imported.opponent
         ? {
             label: imported.opponent.label,
+            presented: practiceEquipment(imported.opponent),
+            heroId: imported.opponent.cardPool.heroId,
             heroName: fabPregameDefinitionName(
               imported.opponent.cardPool.cardDefinitions[imported.opponent.cardPool.heroId],
               imported.opponent.cardPool.heroId,
@@ -1061,6 +1117,7 @@ function ImportedPracticeFlow({
       pool={imported.player.cardPool}
       player={{
         label: "You",
+        heroId: imported.player.cardPool.heroId,
         heroName: fabPregameDefinitionName(
           imported.player.cardPool.cardDefinitions[imported.player.cardPool.heroId],
           imported.player.cardPool.heroId,
@@ -1672,7 +1729,7 @@ function ReadyLocalEngineMatch({
     [match.runtime, match.seed, sessionKey],
   );
   useRegisterSimulatorDebugExportSource(debugHistory);
-  const randomRef = useRef(createSeededRandom(`${match.seed}:bot`));
+  const randomRef = useRef(seedFromString(`${match.seed}:bot`));
   const [activeBotStrategyId, setActiveBotStrategyId] = useState<string | null>(botStrategyId);
   const [botPacing, setBotPacing] = useState<SimulatorBotPacing>("auto");
   const [botSpeed, setBotSpeed] = useState<SimulatorBotSpeed>("balanced");
@@ -1826,7 +1883,7 @@ function ReadyLocalEngineMatch({
   const [transitionNotice, setTransitionNotice] = useState<string | null>(null);
   const [summaryOpen, setSummaryOpen] = useState(true);
   const runtimePresentationDefinitions = useMemo(
-    () => definitionsForFabMatchPresentation(runtime.getState()),
+    () => fixturePresentationDefinitions(definitionsForFabMatchPresentation(runtime.getState())),
     [engineVersion, runtime],
   );
   const runtimePresentationLoad = useFabCardPresentation(
@@ -2334,215 +2391,225 @@ function ReadyLocalEngineMatch({
     });
   }, [botError, botId, controlledPlayerId, engineVersion, runtime, strategy]);
 
-  const runBotStep = useCallback(() => {
-    if (
-      botStepInFlightRef.current ||
-      !strategy ||
-      controlledPlayerId === botId ||
-      runtime.hasGameEnded() ||
-      botError
-    ) {
-      return false;
-    }
-    const legal = botEligibleFabCommands(
-      listLegalCommands(runtime, botId, { includeConcede: true }),
-    );
-    if (
-      !shouldScheduleFabPracticeBot({
-        botId,
-        decisionActorId: runtime.getState().decision?.actorId,
-        seatMustAct: seatMustAct(runtime, botId),
-        legalCommands: legal,
-      })
-    ) {
-      return false;
-    }
-
-    const previousLocations = captureFabZoneLocations(runtime.getState());
-    botStepInFlightRef.current = true;
-    setPending(true);
-    let presentationUpdated = false;
-    try {
-      const decisionBefore = practiceDecisionSnapshot(runtime.waitState());
-      const choice = chooseAutomatedAction(runtime, botId, strategy, {
-        random: randomRef.current,
-      });
-      if (!choice) {
-        if (seatMustAct(runtime, botId)) {
-          const execution = botExecutionContext(runtime);
-          const submitted = submitAutomatedAction(
-            runtime,
-            botId,
-            {
-              move: "concede",
-              payload: {},
-              label: "Concede",
-            },
-            legal,
-            execution,
-          );
-          if (!submitted.advanced) {
-            setBotError(submitted.error ?? "Bot could not play, pass, or concede.");
-          } else {
-            if (fabPracticeUndoBlockedByBarrier(submitted.undoBarrier)) setUndoCheckpoint(null);
-            const snapshot = submitted.snapshot ?? runtime.snapshot();
-            const commandId = `practice:bot:${runtime.getStateID()}:${++animationCommandIdRef.current}`;
-            debugHistory.record({
-              stateAfter: snapshot,
-              stateVersion: runtime.getStateID(),
-              turnNumber: runtime.getState().turnNumber,
-              actorId: botId,
-              moveId: submitted.command.move,
-              commandId: execution.commandId,
-              input: submitted.command.payload,
-              processedCommand: submitted.command,
-              timestamp: execution.timestamp,
-              domainEvents: submitted.committedEvents,
-            });
-            let willAnimate = false;
-            runFabPracticePostCommandWork({
-              commandId,
-              stage: "animation",
-              work: () => {
-                willAnimate = enqueueEngineAnimation({
-                  previousLocations,
-                  commandId,
-                  events: submitted.committedEvents,
-                  version: runtime.getStateID(),
-                });
-                presentationUpdated = true;
-              },
-            });
-            const telemetryEntry = buildTelemetryEntry({
-              source: "bot",
-              actorId: botId,
-              command: submitted.command,
-              playerLog: submitted.playerLog,
-              moveLogs: submitted.moveLogs,
-              decisionBefore,
-            });
-            deferCommandWork(
-              {
-                correlationId: commandId,
-                snapshot,
-                commitAnalytics: () =>
-                  recordAnalyticsBatch({
-                    commandId: execution.commandId,
-                    stateVersion: runtime.getStateID(),
-                    timestamp: execution.timestamp,
-                    events: submitted.committedEvents,
-                  }),
-                commitTelemetry: () => commitTelemetry(telemetryEntry),
-              },
-              willAnimate,
-            );
-          }
-        }
+  const commitBotChoice = useCallback(
+    (choice: ReturnType<typeof decideFabBot>["choice"]) => {
+      if (
+        botStepInFlightRef.current ||
+        !strategy ||
+        controlledPlayerId === botId ||
+        runtime.hasGameEnded() ||
+        botError
+      ) {
+        return false;
+      }
+      const legal = botEligibleFabCommands(
+        listLegalCommands(runtime, botId, { includeConcede: true }),
+      );
+      if (
+        !shouldScheduleFabPracticeBot({
+          botId,
+          decisionActorId: runtime.getState().decision?.actorId,
+          seatMustAct: seatMustAct(runtime, botId),
+          legalCommands: legal,
+        })
+      ) {
         return false;
       }
 
-      const execution = botExecutionContext(runtime);
-      const submitted = submitAutomatedAction(runtime, botId, choice, legal, execution);
-      if (!submitted.advanced) {
-        setBotError(submitted.error ?? `Bot stalled on ${choice.move}.`);
-      } else {
-        if (fabPracticeUndoBlockedByBarrier(submitted.undoBarrier)) setUndoCheckpoint(null);
-        const snapshot = submitted.snapshot ?? runtime.snapshot();
-        const commandId = `practice:bot:${runtime.getStateID()}:${++animationCommandIdRef.current}`;
-        debugHistory.record({
-          stateAfter: snapshot,
-          stateVersion: runtime.getStateID(),
-          turnNumber: runtime.getState().turnNumber,
-          actorId: botId,
-          moveId: submitted.command.move,
-          commandId: execution.commandId,
-          input: submitted.command.payload,
-          processedCommand: submitted.command,
-          timestamp: execution.timestamp,
-          domainEvents: submitted.committedEvents,
-        });
-        let willAnimate = false;
-        runFabPracticePostCommandWork({
-          commandId,
-          stage: "animation",
-          work: () => {
-            willAnimate = enqueueEngineAnimation({
-              previousLocations,
-              commandId,
-              events: submitted.committedEvents,
-              version: runtime.getStateID(),
-            });
-            presentationUpdated = true;
-          },
-        });
-        const telemetryEntry = buildTelemetryEntry({
-          source: "bot",
-          actorId: botId,
-          command: submitted.command,
-          playerLog: submitted.playerLog,
-          moveLogs: submitted.moveLogs,
-          decisionBefore,
-        });
-        deferCommandWork(
-          {
-            correlationId: commandId,
-            snapshot,
-            commitAnalytics: () =>
-              recordAnalyticsBatch({
-                commandId: execution.commandId,
+      const previousLocations = captureFabZoneLocations(runtime.getState());
+      botStepInFlightRef.current = true;
+      setPending(true);
+      let presentationUpdated = false;
+      try {
+        const decisionBefore = practiceDecisionSnapshot(runtime.waitState());
+        if (!choice) {
+          if (seatMustAct(runtime, botId)) {
+            const execution = botExecutionContext(runtime);
+            const submitted = submitAutomatedAction(
+              runtime,
+              botId,
+              {
+                move: "concede",
+                payload: {},
+                label: "Concede",
+              },
+              legal,
+              execution,
+            );
+            if (!submitted.advanced) {
+              setBotError(submitted.error ?? "Bot could not play, pass, or concede.");
+            } else {
+              if (fabPracticeUndoBlockedByBarrier(submitted.undoBarrier)) setUndoCheckpoint(null);
+              const snapshot = submitted.snapshot ?? runtime.snapshot();
+              const commandId = `practice:bot:${runtime.getStateID()}:${++animationCommandIdRef.current}`;
+              debugHistory.record({
+                stateAfter: snapshot,
                 stateVersion: runtime.getStateID(),
+                turnNumber: runtime.getState().turnNumber,
+                actorId: botId,
+                moveId: submitted.command.move,
+                commandId: execution.commandId,
+                input: submitted.command.payload,
+                processedCommand: submitted.command,
                 timestamp: execution.timestamp,
+                domainEvents: submitted.committedEvents,
+              });
+              let willAnimate = false;
+              runFabPracticePostCommandWork({
+                commandId,
+                stage: "animation",
+                work: () => {
+                  willAnimate = enqueueEngineAnimation({
+                    previousLocations,
+                    commandId,
+                    events: submitted.committedEvents,
+                    version: runtime.getStateID(),
+                  });
+                  presentationUpdated = true;
+                },
+              });
+              const telemetryEntry = buildTelemetryEntry({
+                source: "bot",
+                actorId: botId,
+                command: submitted.command,
+                playerLog: submitted.playerLog,
+                moveLogs: submitted.moveLogs,
+                decisionBefore,
+              });
+              deferCommandWork(
+                {
+                  correlationId: commandId,
+                  snapshot,
+                  commitAnalytics: () =>
+                    recordAnalyticsBatch({
+                      commandId: execution.commandId,
+                      stateVersion: runtime.getStateID(),
+                      timestamp: execution.timestamp,
+                      events: submitted.committedEvents,
+                    }),
+                  commitTelemetry: () => commitTelemetry(telemetryEntry),
+                },
+                willAnimate,
+              );
+            }
+          }
+          return false;
+        }
+
+        const execution = botExecutionContext(runtime);
+        const submitted = submitAutomatedAction(runtime, botId, choice, legal, execution);
+        if (!submitted.advanced) {
+          setBotError(submitted.error ?? `Bot stalled on ${choice.move}.`);
+        } else {
+          if (fabPracticeUndoBlockedByBarrier(submitted.undoBarrier)) setUndoCheckpoint(null);
+          const snapshot = submitted.snapshot ?? runtime.snapshot();
+          const commandId = `practice:bot:${runtime.getStateID()}:${++animationCommandIdRef.current}`;
+          debugHistory.record({
+            stateAfter: snapshot,
+            stateVersion: runtime.getStateID(),
+            turnNumber: runtime.getState().turnNumber,
+            actorId: botId,
+            moveId: submitted.command.move,
+            commandId: execution.commandId,
+            input: submitted.command.payload,
+            processedCommand: submitted.command,
+            timestamp: execution.timestamp,
+            domainEvents: submitted.committedEvents,
+          });
+          let willAnimate = false;
+          runFabPracticePostCommandWork({
+            commandId,
+            stage: "animation",
+            work: () => {
+              willAnimate = enqueueEngineAnimation({
+                previousLocations,
+                commandId,
                 events: submitted.committedEvents,
-              }),
-            commitTelemetry: () => commitTelemetry(telemetryEntry),
-          },
-          willAnimate,
-        );
+                version: runtime.getStateID(),
+              });
+              presentationUpdated = true;
+            },
+          });
+          const telemetryEntry = buildTelemetryEntry({
+            source: "bot",
+            actorId: botId,
+            command: submitted.command,
+            playerLog: submitted.playerLog,
+            moveLogs: submitted.moveLogs,
+            decisionBefore,
+          });
+          deferCommandWork(
+            {
+              correlationId: commandId,
+              snapshot,
+              commitAnalytics: () =>
+                recordAnalyticsBatch({
+                  commandId: execution.commandId,
+                  stateVersion: runtime.getStateID(),
+                  timestamp: execution.timestamp,
+                  events: submitted.committedEvents,
+                }),
+              commitTelemetry: () => commitTelemetry(telemetryEntry),
+            },
+            willAnimate,
+          );
+        }
+        return submitted.advanced;
+      } finally {
+        if (!presentationUpdated) {
+          runFabPracticePostCommandWork({
+            commandId: `practice:bot:refresh:${runtime.getStateID()}`,
+            stage: "presentation",
+            work: refresh,
+          });
+        }
+        setPending(false);
+        botStepInFlightRef.current = false;
       }
-      return submitted.advanced;
-    } finally {
-      if (!presentationUpdated) {
-        runFabPracticePostCommandWork({
-          commandId: `practice:bot:refresh:${runtime.getStateID()}`,
-          stage: "presentation",
-          work: refresh,
-        });
-      }
-      setPending(false);
-      botStepInFlightRef.current = false;
-    }
-  }, [
-    botError,
-    botId,
-    buildTelemetryEntry,
-    commitTelemetry,
-    controlledPlayerId,
-    deferCommandWork,
-    debugHistory,
-    enqueueEngineAnimation,
-    recordAnalyticsBatch,
-    refresh,
-    runtime,
-    strategy,
-  ]);
+    },
+    [
+      botError,
+      botId,
+      buildTelemetryEntry,
+      commitTelemetry,
+      controlledPlayerId,
+      deferCommandWork,
+      debugHistory,
+      enqueueEngineAnimation,
+      recordAnalyticsBatch,
+      refresh,
+      runtime,
+      strategy,
+    ],
+  );
 
-  // Local bot loop (no server). Step pacing uses the same one-command
-  // executor through the quick control and expanded configuration panel.
-  // The think-timer wait must not hold the match controls locked: bot steps
-  // re-read legal commands at execution time and every command is validated
-  // atomically by the runtime, so acting during the wait is safe — the effect
-  // re-runs on the new state version and re-delays the pending step.
-  useEffect(() => {
-    if (botPacing !== "auto" || !botAutomationReady) return;
-
-    const timer = window.setTimeout(() => {
-      runBotStep();
-    }, SIMULATOR_BOT_SPEED_MS[botSpeed]);
-
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [botAutomationReady, botPacing, botSpeed, engineVersion, runBotStep]);
+  const runBotStep = useBackgroundBot({
+    identity: runtime.getState(),
+    getIdentity: () => runtime.getState(),
+    workerKey: runtime,
+    scope: `${activeBotStrategyId}:${controlledPlayerId}:${botPacing}`,
+    enabled: botAutomationReady,
+    auto: botPacing === "auto",
+    delayMs: SIMULATOR_BOT_SPEED_MS[botSpeed],
+    createWorker: createBotWorker,
+    context: () =>
+      createFabMatchContext(
+        runtime.getState().cardDefinitions,
+        runtime.getState().publicCardIdentities,
+      ),
+    input: () => ({
+      snapshot: runtime.snapshot(),
+      player: botId,
+      strategyId: activeBotStrategyId ?? DEFAULT_FAB_AUTOMATED_ACTION_STRATEGY_ID,
+      rngState: randomRef.current,
+    }),
+    decide: decideFabBot,
+    onError: setBotError,
+    commit: ({ choice, rngState }) => {
+      randomRef.current = rngState;
+      commitBotChoice(choice);
+    },
+  });
 
   const humanLegal = useMemo(() => {
     if (runtime.hasGameEnded()) return [] as FabLegalCommand[];

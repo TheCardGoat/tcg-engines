@@ -33,6 +33,9 @@ describe("Mutiny on the Swiftwater (SEA178) AAA", () => {
     expectCombat(game).toHaveKeyword("go-again");
     game.closeCombat();
     expectFabPlayer(Puffin).toHaveAP(1);
+    Puffin.endTurn();
+    game.untilIdle();
+    expect(Puffin.cardsIn("arena", gold)).toHaveLength(1);
   });
 
   it("boundary: equal Gold does not steal and the next attack has no go again", () => {

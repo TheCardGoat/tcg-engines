@@ -1150,7 +1150,7 @@ export const resolveBag: LorcanaMoveDefinition<"resolveBag"> = {
     // non-explicit-decline as acceptance. The player chose to call resolveBag
     // (rather than decline), so absence of resolveOptional = implicit accept.
     // Only explicit resolveOptional: false declines the optional.
-    // Exception: if the optional has zero valid candidates AND no targets were
+    // Exception: if a required choice has zero valid candidates AND no targets were
     // submitted, force decline — the player cannot meaningfully accept, and
     // validate() lets this through specifically so we can drain here.
     //
@@ -1192,6 +1192,7 @@ export const resolveBag: LorcanaMoveDefinition<"resolveBag"> = {
           bagEffect.resolutionInput?.eventSnapshot,
         ) ||
         (effectRequirements.requiresExplicitTargetSelection &&
+          !effectRequirements.allowsExplicitEmptyTargetSelection &&
           executeRawTargets !== undefined &&
           executeTargetCount === 0 &&
           executeCandidateCount === 0)
@@ -1368,11 +1369,16 @@ export const resolveBag: LorcanaMoveDefinition<"resolveBag"> = {
           // with bagId only); top-level effect was a sequence; the pending effect
           // is an optional-selection.
           const pendingEffect = result.pendingEffect;
-          pendingEffect.bagUsage = {
+          const usage = {
             id: bagEffect.id,
             abilityKey: bagEffect.abilityKey,
             trigger: bagEffect.trigger,
           };
+          const parentFrame = pendingEffect.parentPlayContinuations?.find(
+            (frame) => frame.cardPlayed.cardId === bagEffect.cardPlayed.cardId,
+          );
+          if (parentFrame) parentFrame.bagUsage = usage;
+          else pendingEffect.bagUsage = usage;
           const callerParams = ctx.args.params;
           const isAutoDrain = !callerParams || Object.keys(callerParams).length === 0;
           const wasSequence =

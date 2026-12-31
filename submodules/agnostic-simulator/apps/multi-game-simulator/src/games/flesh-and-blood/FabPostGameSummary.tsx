@@ -1,19 +1,10 @@
 import { FabCombatValuePanel, FabCombatValueHighlights } from "./FabCombatValuePanel";
 import * as HoverCard from "@radix-ui/react-hover-card";
 import type { SimulatorEntity } from "@tcg/simulator-contract";
-import { FabCardPreviewSurface } from "./FabCardPreview";
+import { FabCardFace, FabCardPreviewSurface } from "./FabCardPreview";
 import { useFabCardArt } from "./FabPresentationCatalog";
 import { Menu, Tooltip } from "@mantine/core";
-import {
-  BarChart3,
-  ChevronDown,
-  ChevronRight,
-  Eye,
-  Home,
-  Info,
-  Sparkles,
-  Swords,
-} from "lucide-react";
+import { ChevronDown, ChevronRight, Eye, Home, Info, Sparkles, Swords } from "lucide-react";
 import { motion } from "motion/react";
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
@@ -582,11 +573,7 @@ function SummaryCardIdentity({ card }: { readonly card: FabCardSummary }) {
             onClick={() => setOpen(true)}
           >
             <span className="fab-summary-card-art">
-              {imageUrl ? (
-                <img src={imageUrl} alt="" />
-              ) : (
-                <BarChart3 aria-hidden="true" size={20} />
-              )}
+              <FabCardFace embedded entity={entity} density="mini" fill />
             </span>
             <strong className="fab-summary-card-name">{card.name}</strong>
           </button>

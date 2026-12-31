@@ -6,8 +6,13 @@ import {
   expectFabPlayer,
 } from "@tcg/flesh-and-blood-engine/testing";
 import { dash } from "../heroes/dash.ts";
-import { briar } from "../heroes/briar.ts";
-import { singeingFlowstrideRed } from "./singeing-flowstride.ts";
+import { bravo } from "../heroes/bravo.ts";
+import { zapRed } from "./zap.ts";
+import {
+  singeingFlowstrideYellow,
+  singeingFlowstrideBlue,
+  singeingFlowstrideRed,
+} from "./singeing-flowstride.ts";
 
 /**
  * Singeing Flowstride Red (OMN071) — Lightning Runeblade Attack.
@@ -18,10 +23,33 @@ import { singeingFlowstrideRed } from "./singeing-flowstride.ts";
  */
 
 describe("Singeing Flowstride (OMN071) AAA", () => {
+  it.each([
+    [singeingFlowstrideRed, 4],
+    [singeingFlowstrideYellow, 3],
+    [singeingFlowstrideBlue, 2],
+  ] as const)(
+    "creates a Lightning Flow after another source has dealt damage (%#)",
+    (card, power) => {
+      const game = FabTestEngine.start(
+        { hero: bravo, hand: [zapRed, card], resourcePoints: 1, actionPoints: 2, deck: 6 },
+        { hero: dash, hand: [], life: 20, deck: 6 },
+        FAB_MANUAL_HARNESS,
+      );
+      const Bravo = game.as(bravo);
+      const Dash = game.as(dash);
+      Bravo.play(zapRed, { target: Dash.id });
+      game.untilIdle();
+      Bravo.playAttack(card);
+      game.closeCombat({ ordering: "listed" });
+      expectFabPlayer(Dash).toHaveLife(17 - power);
+      expectFabPlayer(Bravo).toHaveTokenCount("lightning-flow", 1);
+    },
+  );
+
   it("happy: an unblocked swing lands its printed damage", () => {
     const game = FabTestEngine.start(
       {
-        hero: briar,
+        hero: bravo,
         hand: [singeingFlowstrideRed],
         resourcePoints: 1,
         actionPoints: 1,
@@ -30,14 +58,15 @@ describe("Singeing Flowstride (OMN071) AAA", () => {
       { hero: dash, hand: [], deck: 6 },
       FAB_MANUAL_HARNESS,
     );
-    const Briar = game.as(briar);
+    const Bravo = game.as(bravo);
     const Dash = game.as(dash);
 
-    Briar.playAttack(singeingFlowstrideRed);
+    Bravo.playAttack(singeingFlowstrideRed);
     Dash.defendWith();
     game.helpers.resolveUntilIdle({ ordering: "listed" });
 
     expectFabPlayer(Dash).toHaveLife(16); // 20 - 4
-    expectFabCard(Briar, singeingFlowstrideRed).toBeIn("graveyard");
+    expectFabPlayer(Bravo).toHaveTokenCount("lightning-flow", 1);
+    expectFabCard(Bravo, singeingFlowstrideRed).toBeIn("graveyard");
   });
 });

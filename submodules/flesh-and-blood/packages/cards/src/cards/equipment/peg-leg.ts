@@ -35,11 +35,8 @@ export const pegLeg = defineCard(fabCardIdentitiesByCanonicalId["wcP88wJc6CFbLQp
         },
         duration: "this-turn",
         appliesTo: {
-          next: {
-            typeBox: {
-              subtypes: ["Attack"],
-            },
-          },
+          next: {},
+          events: ["attack"],
         },
       },
     },

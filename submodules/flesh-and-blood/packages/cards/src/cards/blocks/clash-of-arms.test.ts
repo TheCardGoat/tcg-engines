@@ -75,6 +75,6 @@ describe("Clash of Arms (MPG049) AAA", () => {
     game.passBoth();
 
     expectFabPlayer(game.as(bravo)).toHaveLife(20);
-    expectFabCard(game.as(bravo), goliathGauntlet).toHaveDefense(-1);
+    expectFabCard(game.as(bravo), goliathGauntlet).toHaveDefenseCounters(-1).toHaveDefense(0);
   });
 });

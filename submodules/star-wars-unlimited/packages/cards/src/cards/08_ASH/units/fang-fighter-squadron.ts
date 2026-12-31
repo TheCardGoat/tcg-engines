@@ -40,6 +40,22 @@ export const swuFangFighterSquadron = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010130_EN_Fang_Fighter_Squadron_556b1b1e7c.png",
     },
+    {
+      id: "5216999039",
+      artId: "swu-db:5216999039",
+      setCode: "ASH",
+      collectorNumber: "632",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/632.png",
+    },
+    {
+      id: "7439008077",
+      artId: "swu-db:7439008077",
+      setCode: "ASH",
+      collectorNumber: "394",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/394.png",
+    },
   ],
   abilities: [
     {

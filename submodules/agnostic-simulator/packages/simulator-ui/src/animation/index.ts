@@ -11,7 +11,6 @@ export {
 export {
   SimulatorEntityVisual,
   SimulatorEntityVisualProvider,
-  DefaultSimulatorEntityVisual,
 } from "./components/SimulatorEntityVisual";
 export type {
   SimulatorEntityVisualProps,

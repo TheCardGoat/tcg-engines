@@ -6,6 +6,8 @@ import {
   expectFabPlayer,
   seedResourcePoints,
 } from "@tcg/flesh-and-blood-engine/testing";
+import { glisteningSteelbladeYellow } from "../actions/glistening-steelblade.ts";
+import { nimblismBlue } from "../actions/nimblism.ts";
 import { dorinthea } from "../heroes/dorinthea.ts";
 import { dash } from "../heroes/dash.ts";
 import { cintariSaber } from "../weapons/cintari-saber.ts";
@@ -89,7 +91,14 @@ describe("Minerva Themis (BOL002) AAA", () => {
         arsenal: [{ card: minervaThemis, state: { namedCounters: { lesson: 2 } } }],
         weapon1: [cintariSaber],
         hand: [],
-        deck: 6,
+        deck: [
+          glisteningSteelbladeYellow,
+          nimblismBlue,
+          nimblismBlue,
+          nimblismBlue,
+          nimblismBlue,
+          nimblismBlue,
+        ],
       },
       { hero: dash, hand: [], life: 20, deck: 6 },
     );
@@ -104,8 +113,15 @@ describe("Minerva Themis (BOL002) AAA", () => {
     Dori.activateAttack(cintariSaber);
     game.advanceUntil({ stopAt: "defend" });
     game.as(dash).defendWith();
-    game.helpers.closeCombat({ optionals: "decline", ordering: "listed" });
+    game.helpers.closeCombat({
+      optionals: "decline",
+      ordering: "listed",
+      entityTargets: "maximum",
+    });
 
     expect(Dori.cardsIn("banished", minervaThemis)).toHaveLength(1);
+    expectFabCard(Dori, glisteningSteelbladeYellow).toBeIn("arsenal").toBeFaceUp();
+    expect(Dori.zone("deck")).not.toContain(glisteningSteelbladeYellow.canonicalId);
+    expect(game.committedEvents().filter((e) => e.name === "shuffle-zone")).toHaveLength(1);
   });
 });

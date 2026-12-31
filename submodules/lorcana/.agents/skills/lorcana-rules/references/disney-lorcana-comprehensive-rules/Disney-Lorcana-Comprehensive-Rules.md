@@ -1,16 +1,18 @@
 ---
 official_source:
   publisher: "Ravensburger"
-  url: "https://files.disneylorcana.com/Comprehensive-Rules_2.2.0-EN.pdf"
+  url: "https://files.disneylorcana.com/CRUpdate_EN_Oct-2026.pdf"
   relation: "current_index"
-  copy_version: "2.0.1"
+  copy_version: "2.3.0"
+  retrieved_at: "2026-12-16"
+  sha256: "8b7a458169978a13b688493d4b24d713bdc8baee32ce5e774b0515079a0b91fe"
 ---
 
 # COMPREHENSIVE RULES
 
-Version 2.0.1.
+Rules index for version 2.3.0, effective October 16, 2026.
 
-Effective February 5, 2026
+This working reference combines the older 2.0.1 transcription with local summaries of reviewed changes. Check the [current publisher PDF](https://files.disneylorcana.com/CRUpdate_EN_Oct-2026.pdf) for exact wording and examples. The earlier bundled PDF is historical.
 
 ## A NOTE FOR NEW PLAYERS
 
@@ -40,6 +42,7 @@ The Comprehensive Rules is a living document. Go to the Disney Lorcana Resources
 1.10. Materials  
 1.11. Lore  
 1.12. Drawing
+1.13. Counters
 
 ### 2. GAMEPLAY
 
@@ -111,6 +114,7 @@ The Comprehensive Rules is a living document. Go to the Disney Lorcana Resources
 8.13. Support  
 8.14. Vanish  
 8.15. Ward
+8.16. Adventurous
 
 ### 9. MULTIPLAYER
 
@@ -253,17 +257,31 @@ Example B: A player has a Pride Lands – Pride Rock and a Flounder – Voice of
 
 #### 1.9. Damage
 
-1.9.1. Damage on a character or location is represented by damage counters. Each damage counter normally represents 1 damage; any damage counter intended to represent more than 1 damage counts as a separate damage counter for each 1 damage it represents. Damage can be dealt, put, removed, moved, or taken.
+1.9.1. Count one damage counter per point of damage, including when a marker represents multiple points.
 
-1.9.1.1. Deal/Dealt – Placing a number of damage counters on a character or location during a challenge (see 4.6) or as a result of resolving an effect that deals/dealt damage.  
-1.9.1.2. Put – Placing a number of damage counters on a character or location as a result of an effect that puts damage on them.  
-1.9.1.3. Remove/Removed – Taking a number of damage counters off a character or location as a result of an effect that removes/removed damage from them.  
-1.9.1.4. Move – Taking off a number of damage counters from one character or location and placing them on another character or location as a result of an effect that moved damage to them.  
-1.9.1.5. Take – A character or location takes damage whenever damage is dealt to, put on, or moved to that character or location.
+1.9.2. Distinguish the following operations on characters and locations.
 
-1.9.2. Some card text refers to a character or location that “is damaged,” “was damaged,” “is dealt damage,” or “was dealt damage.” These references mean the same as “takes damage” for cards printed with that text.
+1.9.2.1. Deal damage in a challenge or when an effect instructs a player to deal damage.
 
-1.9.3. When a character or location with damage leaves play for any reason, all damage counters on that character or location cease to exist.
+1.9.2.2. Put counters directly when an effect specifies this operation.
+
+1.9.2.3. Remove counters from the object as instructed.
+
+1.9.2.4. Move counters by removing them from one object and putting them on another. The same effect cannot move them back to their source.
+
+1.9.3. An object takes damage whenever counters are placed on it, including by putting or moving them.
+
+1.9.4. Use this sequence for damage dealt by challenges or effects.
+
+1.9.4.1. Start with the character’s Strength in a challenge or the amount in the resolving effect.
+
+1.9.4.2. Apply the damage modifiers in any order.
+
+1.9.4.3. Place counters for the resulting amount. All damage from that challenge or effect occurs simultaneously.
+
+1.9.5. If modifiers reduce a hit to zero, the source still deals damage. The recipient takes none. Evaluate triggers for each side independently.
+
+1.9.6. Discard all damage counters when their character or location leaves play.
 
 #### 1.10. Materials
 
@@ -272,6 +290,8 @@ Example B: A player has a Pride Lands – Pride Rock and a Flounder – Voice of
 1.10.1.1. In the Constructed format, each player’s deck must contain at least 60 cards, can’t contain more than two ink types, can’t contain more than 4 cards with the same full name, and can’t contain any banned cards.
 
 1.10.1.2. In the Limited format, each player’s deck must contain at least 35 cards for Draft or 40 cards for Sealed, may contain any number of ink types, and may contain any number of cards with the same full name.
+
+1.10.1.3. A card can change deck construction outside the game only if that card is itself eligible for the deck.
 
 1.10.2. Each player needs a method to track their lore totals. A player may use any reasonable method to do so that’s comfortable for and accessible to them. The lore-tracking method a player uses must always reflect the player’s current lore total during the game. Such methods can include, but aren’t limited to, pen and paper, lore trackers, and the Disney Lorcana Trading Card Game Companion app. Specific formats may identify what methods for tracking lore totals are allowed.  
 1.10.3. Each player needs a method to track damage counters on characters or locations. A player may use any reasonable method to do so that’s comfortable for and accessible to them. The damage-tracking method a player uses must clearly represent the amount of damage on each of their characters or locations to all players.
@@ -287,6 +307,18 @@ Example B: A player has a Pride Lands – Pride Rock and a Flounder – Voice of
 1.12.1. To draw a card, a player places the top card of their deck into their hand. A player can draw cards only from their own deck.  
 1.12.2. Cards are drawn one at a time. If an effect instructs a player to draw more than one card, they draw the number of individual cards in succession.  
 1.12.3. If an effect instructs a player to “put” a card into their hand, this isn’t considered “drawing” a card, even though the mechanics are similar.
+
+#### 1.13. Counters
+
+1.13.1. Counters come from outside the game as needed, in any quantity.
+
+1.13.1.1. Damage counters belong on characters or locations in play. See 1.9.
+
+1.13.1.2. Effects can add ink drops to the inkwell. Remove any number to pay an equal amount of an ink cost. An ink drop is separate from ink and does not increase the count of ink cards.
+
+1.13.2. A counter disappears when it leaves its zone.
+
+1.13.3. Mark quantities and counter types clearly. Use separate markers for each type. Standard cards cannot serve as counters. Keep damage markers within the card and the text box readable.
 
 #### 2. GAMEPLAY
 
@@ -415,21 +447,23 @@ Example: Fishbone Quill is an item that has the ability Go Ahead and Sign, which
 
 4.3.1. The active player can play a card from their hand by announcing the card and paying its cost.
 
-4.3.2. The process for playing a card listed in sections 4.3.2.1 through 4.3.2.4 applies to all cards that can be played. Cards can normally be played only from a player’s hand. Only the active player can play a card during their turn.
+4.3.2. The process for playing a card listed in sections 4.3.2.1 through 4.3.2.4 applies to all cards that can be played. Cards can normally be played only from a player’s hand. Only the active player can play a card during their turn. If that card changes zones in the process, play it from the new zone.
 
-4.3.2.1. First, the active player announces the card they intend to play and reveals it from their hand.  
+4.3.2.1. Announce the card and reveal it from its current zone.
 4.3.2.2. Second, the player announces how they intend to play the card, whether for its ink cost or an alternate cost. If multiple alternate costs could apply, the player chooses one and ignores the others. If the card is played for the alternate cost of “for free,” that alternate cost is immediately chosen, and the player ignores all costs to play the card and skips directly to 4.3.3 (see 1.5.5).  
 4.3.2.3. Third, the player determines the total cost needed to play the card. The total cost is the ink cost or alternate cost plus any payment modifiers. The resulting cost is the total cost.
 
-4.3.2.4. Fourth, the player pays the total cost. If the total cost includes any ink, the player must exert a number of ready ink cards equal to the ink cost. If any other costs are included, the player pays those costs as instructed by the card text. Costs can be paid in any order but must be paid in full.
+4.3.2.4. Pay the full cost in any order. For its ink component, exert ready ink cards, remove ink drops, or combine both methods. Pay all other costs as instructed.
 
-4.3.3. Once the total card cost is paid, the card enters play based on its type and is now considered “played.”
+4.3.3. Payment makes the card played. Apply modifiers to its entry under 6.7.9, then let it enter according to its type.
 
-4.3.3.1. If the card is a character, item, or location, the card enters the Play zone. If it’s a character card being played using its Shift ability, it must be put on top of the card referenced in the alternate cost to play it. This marks the end of the process.  
+4.3.3.1. A character, item or location enters the Play zone. With Shift, put it on the card or cards used for that alternate cost.
 4.3.3.2. If the card is an action, the card enters the Play zone and its effect resolves immediately. Then, the card moves to the player’s discard pile. This marks the end of the process.
 
 4.3.4. Once all steps in 4.3.2 and 4.3.3 are completed, triggered abilities that were added to the bag can now resolve.  
 4.3.4.1. If a card being played has a triggered ability that reads, “When [The Player] play(s) this [Card Type],” the triggered condition is met during step 4.3.3 as the card comes into play and is added to the bag. This is an exception to section 1.6.1.
+
+4.3.4.2. A card in play can see another card played on top of it as it enters and trigger at 4.3.3. This is an exception to 1.6.1.
 
 4.3.5. Effects that change how a player pays the cost of a card (e.g., Singer) don’t change the ink cost of the card.  
 4.3.6. Payment modifiers that apply to “the next [Card Type] you play” always apply to the next card of that type you play within the specified duration, even if you pay an alternate cost to play that card. If the payment modifier applies to a card with a specific classification, it applies to the next card with that classification, even if other cards of the same type are played before it. Some cards have a self-referential payment modifier that functions while the card is in a non-Play zone, meaning it applies to the card it’s listed on only when that card is played. A modifier that isn’t self-referential functions only while the card it’s listed on is in play.
@@ -450,7 +484,7 @@ Example C: Lefou – Bumbler has an ability called Loyal that reads, “If you h
 
 4.4.3.2. Second, the player announces how they intend to activate the ability, whether for its ink cost or an alternate cost. If multiple alternate costs could apply to the activated ability, the player chooses one and ignores the others for the purposes of activating the ability. If the ability can be activated “for free,” ignore all costs except for {E} to activate the ability and skip directly to section 4.4.4.  
 4.4.3.3. Third, the player determines the total cost needed to activate the ability. The total cost is the ink cost or alternate cost plus any payment modifiers. The resulting cost is the total cost.  
-4.4.3.4. Fourth, the player pays the total cost. If the total cost includes any ink, the player must exert a number of ready ink cards equal to the ink cost. If any other costs are included, the player pays those costs as instructed by the card text. Costs can be paid in any order but must be paid in full.
+4.4.3.4. Pay the full cost in any order. For its ink component, exert ready ink cards, remove ink drops, or combine both methods. Pay all other costs as instructed.
 
 4.4.4. Once the total cost is paid, the ability is activated. The active player resolves the effect immediately. This marks the end of the process.  
 4.4.5. Once all steps in sections 4.4.3 and 4.4.4 are completed, triggered abilities added to the bag can now resolve.
@@ -478,7 +512,7 @@ Example C: Lefou – Bumbler has an ability called Loyal that reads, “If you h
 4.6.4.1. First, the player declares one of their characters is challenging a character. A character must have been in play at the beginning of the Set step of their player’s turn and ready in order to challenge (see 3.2.2.1).  
 4.6.4.2. Second, the player chooses an exerted opposing character to be challenged.  
 4.6.4.3. Third, the players check for challenging restrictions (e.g. Evasive).  
-4.6.4.4. Fourth, the challenging player exerts the challenging character.  
+4.6.4.4. Exert the challenger. If the character readies during this challenge, it stays the challenger.
 4.6.4.5. Fifth, the challenge occurs, and any “while challenging” effects start to apply. This marks the end of the process.
 
 4.6.5. Any “challenges” or “is challenged” triggered abilities are added to the bag and resolve from the bag along with any other triggered abilities that were added to the bag during the Challenge Declaration process. Once all effects in the bag have resolved, the challenge moves to the Challenge Damage step.  
@@ -514,15 +548,23 @@ Example C: The active player declares Rafiki – Mystical Fighter is challenging
 
 #### 4.7. Move a Character
 
-4.7.1. A player can move only their characters. A player can move characters only to their locations. A player can’t move opposing characters, and they can’t move their characters to opposing locations.  
-4.7.2. Players can’t move a character from a location unless that character is being moved to another location.  
-4.7.3. To move a character to a location, the active player follows the process listed below in order.
+4.7.1. Choose a character and destination location that you control.
 
-4.7.3.1. First, the player chooses one of their characters and one of their locations and declares that the character is moving to that location.  
-4.7.3.2. Second, the player pays the chosen location’s move cost. If the character can move “for free,” the player ignores all costs to move the character and skips directly to 4.7.3.3.  
-4.7.3.3. Third, once the cost is paid, the chosen character moves to the chosen location. This marks the end of the process.
+4.7.2. If the character is already there, no move occurs.
 
-4.7.4. Triggered abilities that were added to the bag during the process can now resolve. Once all effects have been resolved, the move is complete.
+4.7.3. Use this sequence for a move.
+
+4.7.3.1. Announce both choices and the move.
+
+4.7.3.2. Use the location’s move cost or one alternate cost. A free move has an alternate cost of zero.
+
+4.7.3.3. Apply modifiers to the selected cost.
+
+4.7.3.4. Pay the full total, including any additional costs. Exert ready ink cards, remove ink drops or combine both to pay for ink.
+
+4.7.4. Move the character after payment.
+
+4.7.5. Resolve abilities queued in the bag during the move to complete it.
 
 ### 5. CARDS AND CARD TYPES
 
@@ -538,7 +580,8 @@ Example C: The active player declares Rafiki – Mystical Fighter is challenging
 5.1.1.4. Undamaged – A card that has no damage is considered to be undamaged.  
 5.1.1.5. Under – A card that has one or more cards on top of it is considered to be under the top card in a stack (see 5.1.7). A player can’t choose any card that’s under the top card (see 5.1.6) in a stack. A card that’s under another card and in the Play zone isn’t considered to be in play. Any player can look at a faceup card that’s under another card at any time. No player can look at the front of a facedown card that’s under another card at any time, not even their own.  
 5.1.1.6. On Top – A card that has one or more cards under it is considered to be on top of all cards under it. A card that’s on top of one or more cards doesn’t gain the text of any card under it. The card that’s on top of all other cards in a stack is called the top card.  
-5.1.1.7. In a stack - When a card is on top of or under one or more other cards in play, it and all cards under or on top of it are considered to be in a stack. These cards are considered to be in a stack only while in play. If the top card in a stack leaves play, all cards in the stack move to the same zone as the top card, and these cards are no longer considered to be in a stack.  
+5.1.1.7. In a stack - When a card is on top of or under one or more other cards in play, it and all cards under or on top of it are considered to be in a stack. These cards are considered to be in a stack only while in play. If the top card in a stack leaves play, all cards in the stack move to the same zone as the top card, and these cards are no longer considered to be in a stack. All underlying cards take the top card’s states in the new zone.
+
 5.1.1.8. In Play – A card that’s faceup in the Play zone with no cards on top of it is considered to be in play. If a card is facedown, under another card, or in any zone other than the Play zone, it’s not considered to be in play.
 
 5.1.1.9. Faceup – A card in the play area with its back (i.e., the side with the Illuminary icon) facing down toward the play surface and its front (i.e., the side with the card’s cost and classifications) facing up toward the players is considered to be faceup. If a card is put under another card faceup or has another card put on top of it while faceup, it’s still considered to be faceup. A card that’s faceup is publicly known to all players. Any player can look at a faceup card at any time, even if the faceup card is under another card.  
@@ -693,6 +736,10 @@ The same character can't be chosen twice. The card's player could also choose 0 
 Example B: The Queen - Commanding Presence has an ability called Who Is the Fairest? that reads, "Whenever this character questions, chosen opposing character gets \(-4\) this turn and chosen character gets \(+4\) this turn." The same character can be chosen for both the \(-4\) and the \(+4\) modifiers since the ability has two separate instances of the word "chosen."
 
 6.1.4. If an effect contains the word "may," the player whose ability generated the effect can choose whether they want it to happen as the effect resolves. If the player chooses not to have it happen, that effect resolves with no effect, and no part of the "you may" sentence is performed. If an ability or action has multiple effects separated by periods, and one of them contains the word "may," the choice applies only to that specific effect; the others resolve as normal.  
+6.1.4.1. Treat an unaffordable optional payment as declined.
+
+6.1.4.2. Decide each “may” independently. Each choice controls only its own optional instructions.
+
 6.1.5. Some effects are considered sequential effects. These effects require a player to make a decision or pay a cost in order to resolve them. These are normally written as "[A] to [B], "[A] or [B]," or "[A]. If you do, [B]." Note that both [A] and [B] can have multiple parts.
 
 6.1.5.1. If the effect is "[A] to [B]" or "[A]. If you do, [B]," [A] is required as a part of the resolving effect. [A] can include paying \(\mathbf{O}\) , and that ink is paid as the effect is resolving. If [A] can't be completely performed, the effect can't continue in sequence.  
@@ -782,6 +829,12 @@ Example B: Thebes – The Big Olive is a location that has an ability called If 
 
 Example: The song Look at This Family has an effect that reads, "Look at the top 5 cards of your deck. You may reveal up to 2 character cards and put them into your hand. Put the rest on the bottom of your deck in any order." The cards the player chooses to reveal can only come from the top 5 cards the player looked at. The player can't choose to reveal any cards from any other group of cards.
 
+6.1.14.3. When an effect reveals cards and then gives an instruction involving those cards, use only its revealed cards.
+
+6.1.15. A dependent effect checks a condition before applying.
+
+6.1.16. With “unless”, apply the effect while the condition is false. With “if”, apply it while the condition is true, in either word order. See 6.2.4 for secondary conditions of triggers.
+
 # 6.2. Triggered Abilities
 
 6.2.1. Triggered abilities occur when their trigger condition is met. They trigger only once per trigger condition met.  
@@ -841,17 +894,7 @@ Example: Kida - Protector of Atlantis has an ability called Perhaps We Can Save 
 
 Example: A player has Weight Set and Grumpy - Bad-Tempered in play. Weight Set has an ability called Training that reads, "Whenever you play a character with 4 or more, you may pay 1 to draw a card." Grumpy has an ability called There's Trouble A-Brewin' that reads, "Your other Seven Dwarfs characters get +1." The player plays Happy - Good-Natured, which has 3. Happy comes into play with the static ability from Grumpy applying to him and has a value of 4. Because Happy is played with 4, the triggered ability on Weight Set occurs.
 
-6.4.3. For some static abilities, determining whether their effect applies depends on checking to see if a condition within the text of the ability is true or false. These abilities are known as conditional static abilities. To determine if a conditional static ability is active, identify the word that ties the effect and the condition together, check to see whether that condition is true or false with regard to the game state, and decide if the effect applies based on the result of that check and the rules described in section 6.4.4.  
-6.4.4. Conditional static abilities tie their condition and effect together with the word "unless" or the word "if." Some conditions tied to their effects by the word "if" are part of a triggered ability and require a separate process to resolve (see 6.2.4).  
-6.4.4.1. Some conditional static abilities are written as "[Effect] unless [Condition]." For these abilities, while the checked condition is true, the effect doesn't apply. While the checked condition is false, the effect applies.  
-6.4.4.2. Some conditional static abilities are written as "If [Condition], [Effect]." For these abilities, while the checked condition is true, the effect applies. While the checked condition is false, the effect doesn't apply.  
-6.4.4.3. Some conditional static abilities are written as "[Effect] if [Condition]." For these abilities, while the checked condition is true, the effect applies. While the checked condition is false, the effect doesn't apply.
-
-Example A: Bashful - Hopeless Romantic has an ability called Oh, Gosh! that reads, "This character can't quest unless you have another Seven Dwarfs character in play." The effect, "This character can't quest," applies and remains active for as long as the condition, "you have another Seven Dwarfs character in play," is false. Once the player has another Seven Dwarfs character in play, the condition is true, and the effect no longer applies.
-
-Example B: Lefou - Opportunistic Flunky has an ability called I Learned from the Best that reads, "During your turn, you may play this character for free if an opposing character was banished in a challenge this turn." During your turn, the effect "you may play this character for free" applies for as long as the condition "an opposing character was banished in a challenge this turn" is true. If an opposing character hasn't been banished in a challenge during your turn, the condition is false, and the effect doesn't apply.
-
-6.4.5. Effects that "skip" a step or phase of the game are static effects. "Skip [Step/Phase]" means, "This [Step/Phase] doesn't happen." If the effect skips a step or phase, no part of that step or phase happens. Any abilities or effects that would occur because of that step or phase don't happen. If an effect would skip a step or phase but that step or phase has already started, then it's not skipped and continues as normal.
+6.4.3. Effects that "skip" a step or phase of the game are static effects. "Skip [Step/Phase]" means, "This [Step/Phase] doesn't happen." If the effect skips a step or phase, no part of that step or phase happens. Any abilities or effects that would occur because of that step or phase don't happen. If an effect would skip a step or phase but that step or phase has already started, then it's not skipped and continues as normal.
 
 Example: Arthur - Determined Squire has an ability called No More Books that reads, "Skip your turn's Draw step." If a player would start their Draw step with Arthur in play, they skip their Draw step and move immediately to the Main Phase of their turn. However, if a player finds a way to play Arthur during their Draw step, the current Draw step isn't skipped and proceeds normally.
 
@@ -922,30 +965,40 @@ Example: The active player has an Elisa Maza - Transformed Gargoyle in play with
 
 6.7.1. To resolve a played card, the player takes the following actions immediately after the card is considered to have been "played" (see 4.3.3), dependent on the type of card being resolved.
 
-6.7.1. If the card is a character, item, or location, it enters the Play zone (see 4.3.3.1). If a character is being played using its Shift ability, it must be put on top of the card indicated in section 8.10, "Shift."
+6.7.1.1. If the card is a character, item, or location, it enters the Play zone (see 4.3.3.1). If a character is being played using its Shift ability, it must be put on top of the card indicated in section 8.10, "Shift."
 
 6.7.1.2. If the card is an action, it enters the Play zone, and its generated effect resolves immediately. Once the effect is completely resolved, the action is put into the player's discard pile (see 4.3.3.2).  
-6.7.2. To resolve an effect, the player takes the following steps, in order, while following all instructions in the resolving effect's text and taking into account anything that could modify any step below during the process.  
-6.7.2.1. First, if an effect uses "for each" to define a single number, that number is counted as described in section 6.1.8. Then, if the effect includes a secondary "if" condition, check if the condition is true or false (see 6.2.4). If that condition is false, the effect resolves with no effect. Otherwise, proceed to the next step.  
-6.7.2.2. Second, check to see if any replacement effects would apply to the resolving effect (see section 6.5, "Replacement Effects"). These effects happen before the resolving effect's instructions are followed. If there are multiple replacement effects that apply to the resolving effect, follow the rules in section 6.5.6. Once there are no replacement effects to apply, proceed to the next step.  
-6.7.2.3. Third, if the resolving effect deals damage to a character or location, calculate the total damage dealt by identifying the amount of damage dealt in the effect's text and applying any damage modifiers to it. The resulting number is the final amount of damage dealt by the resolving effect. Then, proceed to the next step. If the resolving effect doesn't deal damage, ignore this step and proceed to the next one.  
-6.7.2.4. Fourth, the player performs the instructions of the resolving effect's text and makes any choices required by the effect in full and in the order written. If the effect tells the player to do something, the player does as much as possible, even if some part of that effect can't be done. If the instructions include damage that was calculated in the previous step, all damage is dealt simultaneously.  
-6.7.3. Triggered abilities that occur during the process of resolving a card or an effect are added to the bag, but these won't resolve until after the card or the effect is resolved. If those triggered abilities occur during the process of resolving multiple effects from the same action or ability, they won't resolve until all effects from the action or ability are resolved (see 6.1.2).  
-6.7.4. A game state check occurs after every effect resolves (see 1.8.1).  
-6.7.5. If multiple players would act at the same time because of a resolving effect, the active player performs their part of the effect first, then all other players do so in turn order (see 2.1.3). Each part is considered a part of the same resolution, and the effect isn't fully resolved until all players have performed all instructions.
+6.7.2. Follow the effect in order. Apply modifiers and pay ink at the step that requires it.
 
-Example: Donald Duck - Perfect Gentleman has an ability called Allow Me that reads, "At the start of your turn, each player may draw a card." While the triggered ability is resolving, the active player resolves their part of the effect first and draws a card. Then, in turn order, each other player resolves their part of the effect and draws a card. Once all players have finished resolving their respective parts of the effect, the effect has fully resolved and the game continues. A game state check occurs only after the effect has fully resolved.
+6.7.2.1. Count any single “for each” number. Make choices needed for the secondary condition, check it and stop if it fails.
 
-6.7.6. If an ability or effect needs to reference a card's characteristic from when it was in play but that card isn't in play anymore, the ability or effect references the last known value for that characteristic from before the card left play.  
-6.7.7. If an action or ability instructs a player to play a card as a part of resolving that action or ability, the card is played while the action or ability is resolving. Any effects that occur as a result of playing that card are generated or added to the bag, but they wait to resolve until the action or ability that instructed the player to play that card finishes resolving. This also applies to the effects of the card the player was instructed to play by the initial action or ability, even if that card is moved to a different zone.
+6.7.2.2. Make damage choices and calculate the amounts under 1.9.4.
 
-Example: A player has a location named Sleepy Hollow – The Bridge in their discard pile and a Jim Hawkins – Space Traveler in play. Jim Hawkins has an ability called Take the Helm that reads, “Whenever you play a location, this character may move there for free.” The player plays the action Get to Safety!, which reads, “Play a location with cost 3 or less from your discard for free. Then, if you have a location named Sleepy Hollow in play, draw a card.” As the action’s effect resolves, the player plays Sleepy Hollow from their discard and puts it into play. Jim Hawkins’s triggered ability Take the Helm occurs and is added to the bag, but it doesn’t resolve yet. Get to Safety! continues resolving, and the player draws a card because Sleepy Hollow is now in play. After the action is finished resolving, the player can resolve triggered abilities like Take the Helm from the bag.
+6.7.2.3. Follow the instructions in order, make remaining choices, and do as much as possible. Deal damage simultaneously where applicable. Apply replacements when the event would occur.
 
-6.7.7.1. An effect generated from an action played this way resolves after the card that instructed the player to play the action finishes resolving but before any triggered abilities can be resolved from the bag.
+6.7.3. Validate choices and selections against all relevant requirements and limiters.
 
-6.7.8. Some effects modify how a card enters play. These effects resolve along with the card being played.
+6.7.3.1. Pay all required ink costs for that choice.
 
-Example: Mother Gothel – Withered and Wicked has an ability called What Have You Done?! that reads, “This character enters play with 3 damage.” The effect resolves as Mother Gothel is put into play. There’s no moment within the game in which Mother Gothel enters play with no damage on her.
+6.7.3.2. Confirm that the selection meets the requirements of both the effect and the selected object.
+
+6.7.3.3. Check all limiters. Repeat an illegal selection.
+
+6.7.4. Add triggers to the bag as they occur. Wait until the entire action or ability finishes before resolving them.
+
+6.7.5. Perform the game state check after all effects of that action or ability.
+
+6.7.6. When players act together, the active player acts first. Others follow in turn order within the same resolution.
+
+6.7.6.1. Complete each part for all players in that order before starting the next part.
+
+6.7.7. When a card has left play, use its last known in-play characteristics if an effect needs them.
+
+6.7.8. A card played during another resolution is played then. Its effects wait for the instructing action or ability to finish, even if the new card changes zones.
+
+6.7.8.1. Resolve an action played this way before resolving triggers from the bag.
+
+6.7.9. Modify entry before the card arrives in play. Apply the entering card’s own entry effects first and other effects second.
 
 # 7. ZONES
 
@@ -1034,7 +1087,7 @@ Example B: The active player quests with a character. Three triggered effects ar
 # 8.1. General
 
 8.1.1. Keywords are abilities or combinations of abilities represented by short names and provide those abilities to the card based on that name. Keywords are usually followed by reminder text describing what they do. This reminder text, enclosed in parentheses and set in italics, isn't rules text but only a memory aid. The current list of keywords is: Alert, Bodyguard, Boost, Challenger, Evasive, Reckless, Resist, Rush, Shift, Singer, Sing Together, Support, Vanish, Ward.  
-8.1.2. Some abilities stack, or combine; these abilities are followed by \(+[\mathsf{N}]\) . A keyword ability that doesn't have a \(+[\mathsf{N}]\) doesn't stack with other effects that provide that keyword. If a card with a keyword that doesn't stack would get that same keyword from an ability or action, it won't get that keyword.
+8.1.2. Stack keyword values marked +N. For duplicate keywords without +N, keep the longer duration and end the other instance.
 
 Example: If you have a character with Support and an effect gives that character Support, only the first instance of the keyword applies. However, if the keywords were Resist +1 and Resist +2, the abilities would stack, and that character would have Resist +3.
 
@@ -1052,7 +1105,7 @@ Example: If you have a character with Support and an effect gives that character
 
 # 8.4. Boost
 
-8.4.1. The Boost keyword represents an activated ability with a specified duration. Boost N means "Once during your turn, you may pay N to put the top card of your deck facedown under this card."  
+8.4.1. Boost N is a sequential effect. Once on your turn at activated-ability timing, you may pay N ink and put the top card of your deck facedown under this card.
 8.4.2. No player can look at the front of a card that has been put facedown under another card at any time, not even their own.  
 8.4.3. If a card is under another card, it's not considered to be in play. Putting a card under another card with Boost doesn't count as playing that card.
 
@@ -1075,7 +1128,7 @@ Example: If you have a character with Support and an effect gives that character
 # 8.8. Resist
 
 8.8.1. The Resist keyword represents a static ability that modifies the amount of damage dealt to the card with the keyword. Resist +N means "Damage that would be dealt to this character or location is reduced by N." Resist is a damage reduction (see 4.6.6.1). Because this is a +N ability, this stacks with other Resist effects.  
-8.8.2. If damage dealt to this character or location is reduced to 0, no damage is considered to have been dealt.  
+8.8.2. If reduction leaves zero damage, the recipient takes none. See 1.9.5 for the source.
 8.8.3. Damage put or moved onto a character with Resist isn't affected by the ability.
 
 # 8.9. Rush
@@ -1091,13 +1144,27 @@ Shift cost instead of their ink cost. If you do, put this card on top of another
 8.10.2. If a shifted character is put on top of an exerted character, the shifted character enters play exerted.  
 8.10.3. If an effect on a shifted character causes it to enter play exerted, it becomes exerted as it enters play, even if the character it was on top of is ready.  
 8.10.4. If a shifted character is put on top of a dry character, the shifted character enters play dry. If a shifted character is put on top of a drying character, the shifted character enters play drying.  
+8.10.4.1. Over a non-character, enter dry only if the underlying card has been in play since the start of its player’s turn.
+
+8.10.4.2. For Duo or Combo Shift on two characters, enter drying if either is drying and exerted if either is exerted.
+
 8.10.5. A player can use a shifted character to perform all turn actions of the character it was put on top of. The shifted character doesn't gain the text of the character it's put on top of (e.g., an activated ability), but it does keep any effects that apply to that character when the shifted character enters play. A player can exert a shifted character to sing a song if the character it was put on top of was dry when the shifted character entered play.  
-8.10.6. A shifted character retains whatever damage is on the character it's put on top of.  
+8.10.6. Keep damage from all underlying characters.
 8.10.7. When a shifted character leaves play, all cards in its stack (i.e., all cards under it) move to the same zone as the shifted character card does, and the cards are no longer considered to be in a stack (see 5.1.1.7).  
-8.10.8. The Shift keyword has two variants: [Classification] Shift and Universal Shift. These variant keywords are Shift abilities and follow all rules for the Shift keyword with the following exceptions.
+8.10.8. The six variants follow normal Shift rules with the following exceptions.
 
 8.10.8.1. [Classification] Shift means "If you have a character in play with the [Classification] specified by this ability, you may play this character by paying their Shift cost instead of their ink cost. If you do, put this card on top of another character you have in play with the specified classification."  
 8.10.8.2. Universal Shift means, "If you have a character in play, you may play this character by paying their Shift cost instead of their ink cost. If you do, put this card on top of another character you have in play."
+
+8.10.8.3. Duo Shift uses two characters, one matching each name. Put them beneath the new character in either order.
+
+8.10.8.4. Combo Shift can use a single matching character or the two characters required for Duo Shift.
+
+8.10.8.5. Temporary Shift creates a delayed trigger. At the end of your turn, remove all damage and return only the shifted card to your hand.
+
+8.10.8.6. Potato Shift uses your Potato item. Apply 8.10.4.1 to determine drying.
+
+8.10.9. A combined variant must meet every component condition.
 
 ## 8.11. Singer
 
@@ -1123,6 +1190,16 @@ Shift cost instead of their ink cost. If you do, put this card on top of another
 
 8.15.1. The Ward keyword represents a static ability. Ward means "Your opponents can't choose this card when resolving an effect."  
 8.15.2. Effects that don't require the player to choose still affect a character with Ward.
+
+## 8.16. Adventurous
+
+8.16.1. This keyword supplies two static abilities.
+
+8.16.2. The character cannot challenge.
+
+8.16.3. Its player cannot declare the end of the turn while this character is ready and able to quest.
+
+8.16.4. The character can still exert to sing or use an ability if eligible.
 
 # 9. MULTIPLAYER
 

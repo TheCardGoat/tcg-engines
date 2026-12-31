@@ -1,14 +1,10 @@
 import type { FabMatchState } from "../../state.ts";
-import type { FabObjectSnapshot } from "../../rules/events.ts";
 import type { ProposedEvent } from "../../rules/events.ts";
 import { executeFabEventTransaction } from "../../kernel/transaction/index.ts";
 import { type FabEventTransactionOptions } from "../../kernel/process-runner/index.ts";
 import { snapshotObject } from "../../rules/snapshots.ts";
 import { buildFabRulesView } from "../../rules/state-rules-view.ts";
-import {
-  heroPlayerForAttackTarget,
-  snapshotDeclaredAttackTarget,
-} from "../../rules/combat-target.ts";
+import { snapshotDeclaredAttackTarget } from "../../rules/combat-target.ts";
 import { fabAllDefenders, fabCombatDamageResolved } from "../../game/combat.ts";
 import { exactAttackBinding } from "../../rules/exact-attack.ts";
 
@@ -58,66 +54,34 @@ export function resolveFabCombatDamage(
       error: "The active combat link is not evaluable.",
       errorCode: "combat_not_evaluable",
     };
-  const damage = Math.max(0, combat.attackPower - combat.defense);
+  // CR 7.5.2b-c. The attacker orders the targets. Only the attacked
+  // hero may receive defenders in the two-player format (CR 7.3.2a).
+  const attackPower = Math.max(0, combat.attackPower);
+  const outcomes = [link.attackTargetRef, ...(link.additionalAttackTargetRefs ?? [])].map(
+    (target) => {
+      const recipient = snapshotDeclaredAttackTarget(current, target);
+      const totalDefense = target.kind === "hero" ? Math.max(0, combat.defense) : 0;
+      return {
+        target,
+        recipient,
+        totalDefense,
+        damage: recipient ? Math.max(0, attackPower - totalDefense) : 0,
+      };
+    },
+  );
+  const primary = outcomes[0]!;
+
   const defendedBy = [...fabAllDefenders(link)];
   const defenders = defendedBy.map((instanceId) => {
     const object = snapshotObject(current, instanceId, link.defendingPlayerId, "combatChain");
     return {
       object,
-      defense: Math.max(0, view.object(object.ref)?.current.numeric.defense ?? 0),
+      defense:
+        object.visibility === "public"
+          ? Math.max(0, view.object(object.ref)?.current.numeric.defense ?? 0)
+          : 0,
     };
   });
-  const declaredTarget = attackTargetForDamage(current, link);
-  // A non-hero target that ceased to exist after declaration is not redirected
-  // to its controller. This covers Spectra/Usurp and any other attacked object
-  // through the declared object reference (CR 1.4.5, 7.2.2c).
-  if (declaredTarget === null) {
-    const result = executeFabEventTransaction(
-      current,
-      (processId) => {
-        const base = {
-          processId,
-          cause: {
-            kind: "rule" as const,
-            rule: "combat-damage",
-            controllerId: link.attackingPlayerId,
-          },
-          controllerId: link.attackingPlayerId,
-          source: attack,
-          bindings: { attack: attackBinding },
-        };
-        const events: ProposedEvent[] = [
-          {
-            ...base,
-            name: "resolve-combat-damage",
-            affected: [attack],
-            data: {
-              attack,
-              target: link.attackTargetRef,
-              attackingPlayerId: link.attackingPlayerId,
-              defendingPlayerId: link.defendingPlayerId,
-              attackPower: Math.max(0, combat.attackPower),
-              totalDefense: Math.max(0, combat.defense),
-              damage: 0,
-              outcomes: [
-                {
-                  target: link.attackTargetRef,
-                  damage: 0,
-                  totalDefense: Math.max(0, combat.defense),
-                },
-              ],
-              defendedBy,
-              defenders,
-            },
-          },
-        ];
-        return events;
-      },
-      options,
-    );
-    return { accepted: true, state: result.state };
-  }
-  const target = declaredTarget;
   for (const wager of link.wagers) {
     if (wager.prize?.kind === "create-token") {
       for (const canonicalId of wager.prize.canonicalIds) {
@@ -147,11 +111,8 @@ export function resolveFabCombatDamage(
         bindings: { attack: attackBinding },
       };
       const events: ProposedEvent[] = [];
-      const targetWasMarked =
-        "kind" in target &&
-        target.kind === "hero" &&
-        current.players[target.playerId]?.marked === true;
-      if (damage > 0) {
+      for (const { recipient: target, damage } of outcomes) {
+        if (!target || !damage) continue;
         events.push({
           ...base,
           name: "deal-damage",
@@ -159,60 +120,33 @@ export function resolveFabCombatDamage(
           data: { source: attack, target, amount: damage, damageType: "physical" },
         });
       }
-      // Additional heroes (Bolfar multi-target): full attack power, no shared
-      // primary defense. Each is a concurrent attack-target for damage/hit.
-      const attackPower = Math.max(0, combat.attackPower);
-      const additionalOutcomes: Array<{
-        target: (typeof link)["attackTargetRef"];
-        damage: number;
-        totalDefense: number;
-      }> = [];
-      for (const additional of link.additionalAttackTargetRefs ?? []) {
-        const additionalPlayerId = heroPlayerForAttackTarget(current, additional);
-        if (!additionalPlayerId) continue;
-        if (attackPower <= 0) continue;
-        const additionalTarget = {
-          kind: "hero" as const,
-          playerId: additionalPlayerId,
-        };
-        events.push({
-          ...base,
-          name: "deal-damage",
-          affected: [],
-          data: {
-            source: attack,
-            target: additionalTarget,
-            amount: attackPower,
-            damageType: "physical",
-          },
-        });
-        additionalOutcomes.push({ target: additional, damage: attackPower, totalDefense: 0 });
-      }
       events.push({
         ...base,
         name: "resolve-combat-damage",
         affected: [attack],
         data: {
           attack,
-          target: link.attackTargetRef,
+          target: primary.target,
           attackingPlayerId: link.attackingPlayerId,
           defendingPlayerId: link.defendingPlayerId,
           attackPower,
           totalDefense: Math.max(0, combat.defense),
-          damage,
-          outcomes: [
-            {
-              target: link.attackTargetRef,
-              damage,
-              totalDefense: Math.max(0, combat.defense),
-            },
-            ...additionalOutcomes,
-          ],
+          damage: primary.damage,
+          outcomes: outcomes.map(({ target, totalDefense, damage }) => ({
+            target,
+            totalDefense,
+            damage,
+          })),
           defendedBy,
           defenders,
         },
       });
-      if (damage > 0) {
+      // The transaction kernel reconciles each hit against the damage
+      // committed for its exact recipient after replacement and prevention.
+      for (const { recipient: target, damage } of outcomes) {
+        if (!target || !damage) continue;
+        const targetWasMarked =
+          "playerId" in target && current.players[target.playerId]?.marked === true;
         events.push({
           ...base,
           name: "hit",
@@ -228,11 +162,13 @@ export function resolveFabCombatDamage(
           },
         });
       }
-      // CR 8.5.46: determine every wager's provisional winner as the chain
-      // link resolves. Publish the loser's outcome before winner/prize effects
-      // so CR 6.5 outcome replacements can replace it atomically.
+      // CR 8.5.46 (2026-10-30): settle wagers during damage so win
+      // triggers, including a cheer, can resolve before link resolution.
+      // Loss is proposed first for outcome replacements (CR 6.5).
       for (const wager of link.wagers) {
-        const winnerId = damage > 0 ? link.attackingPlayerId : link.defendingPlayerId;
+        const winnerId = outcomes.some((outcome) => outcome.damage > 0)
+          ? link.attackingPlayerId
+          : link.defendingPlayerId;
         const loserId =
           winnerId === link.attackingPlayerId ? link.defendingPlayerId : link.attackingPlayerId;
         events.push({
@@ -257,40 +193,9 @@ export function resolveFabCombatDamage(
           },
         });
       }
-      // Hit events for additional heroes that took damage.
-      if (attackPower > 0) {
-        for (const additional of link.additionalAttackTargetRefs ?? []) {
-          const additionalPlayerId = heroPlayerForAttackTarget(current, additional);
-          if (!additionalPlayerId) continue;
-          events.push({
-            ...base,
-            name: "hit",
-            affected: [attack],
-            data: {
-              actorId: link.attackingPlayerId,
-              object: attack,
-              target: { kind: "hero", playerId: additionalPlayerId },
-              damage: attackPower,
-              attackingPlayerId: link.attackingPlayerId,
-              defendingPlayerId: additionalPlayerId,
-              ...(current.players[additionalPlayerId]?.marked === true
-                ? { targetWasMarked: true }
-                : {}),
-            },
-          });
-        }
-      }
       return events;
     },
     options,
   );
   return { accepted: true, state: result.state };
-}
-
-function attackTargetForDamage(
-  state: FabMatchState,
-  link: NonNullable<FabMatchState["combat"]>["activeLink"] & {},
-): FabObjectSnapshot | { readonly kind: "hero"; readonly playerId: string } | null {
-  const declared = snapshotDeclaredAttackTarget(state, link.attackTargetRef);
-  return declared;
 }

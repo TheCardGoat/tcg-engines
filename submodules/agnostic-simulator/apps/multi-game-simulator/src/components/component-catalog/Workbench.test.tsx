@@ -21,6 +21,9 @@ describe("live card controls", () => {
   test("changes live face, rotation, targeting and selection; reset restores the card", () => {
     render(
       <Workbench
+        visualRenderer={({ entity, density }) => (
+          <CardFace entity={entity} density={density} as="div" />
+        )}
         game="sample"
         category="Cards"
         source="test renderer"
@@ -51,6 +54,9 @@ describe("live card controls", () => {
   test("limits controls to states the renderer supports", () => {
     render(
       <Workbench
+        visualRenderer={({ entity, density }) => (
+          <CardFace entity={entity} density={density} as="div" />
+        )}
         game="sample"
         category="Cards"
         source="test"

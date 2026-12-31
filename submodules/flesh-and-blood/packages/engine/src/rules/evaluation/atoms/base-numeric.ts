@@ -9,6 +9,8 @@ import {
   type MutableObject,
 } from "../atom-support.ts";
 
+import { scaleNumeric } from "./numeric.ts";
+
 export function applyBaseNumericAtom(
   entry: FabActiveContinuousAtom,
   subject: MutableObject,
@@ -30,6 +32,15 @@ export function applyBaseNumericAtom(
   else if (atom.operation === "add-property" && subject.baseNumeric[atom.property] === undefined)
     subject.baseNumeric[atom.property] = amount;
   else if (atom.operation === "set") subject.baseNumeric[atom.property] = amount;
+  else if (atom.operation === "multiply" || atom.operation === "divide") {
+    const value = scaleNumeric(
+      subject.baseNumeric[atom.property],
+      atom.operation,
+      amount,
+      atom.rounding,
+    );
+    if (value !== undefined) subject.baseNumeric[atom.property] = value;
+  }
   subject.properties.numeric = { ...subject.baseNumeric };
   record(
     subject,

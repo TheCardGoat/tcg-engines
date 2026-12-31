@@ -35,7 +35,7 @@ export const jimHawkinsStubbornCabinBoy: CharacterCard = {
   },
   text: [
     {
-      title: "COME HERE, COME HERE, COME HERE!",
+      title: "COME ON, COME ON, COME ON!",
       description:
         "During your turn, whenever a card is put into your inkwell, this character gets Challenger +2 this turn.",
     },
@@ -51,8 +51,8 @@ export const jimHawkinsStubbornCabinBoy: CharacterCard = {
         value: 2,
       },
       id: "tx8-1",
-      name: "COME HERE, COME HERE, COME HERE!",
-      text: "COME HERE, COME HERE, COME HERE! During your turn, whenever a card is put into your inkwell, this character gets Challenger +2 this turn.",
+      name: "COME ON, COME ON, COME ON!",
+      text: "COME ON, COME ON, COME ON! During your turn, whenever a card is put into your inkwell, this character gets Challenger +2 this turn.",
       trigger: {
         event: "ink",
         on: "CONTROLLER",

@@ -10,12 +10,12 @@ export const developYourBrainI18n: Record<Languages, I18nProperties> = {
     text: "Schaue dir die obersten 2 Karten deines Decks an. Nimm 1 davon auf deine Hand und lege die andere unter dein Deck.",
   },
   fr: {
-    name: "DÉVELOPPE TON CERVEAU",
-    text: "Regardez les 2 premières cartes de votre pioche. Ajoutez-en une à votre main et remettez l'autre sous votre pioche.",
+    name: "Développe ton Cerveau",
+    text: "Regardez les 2 cartes du dessus de votre pioche. Ajoutez-en une à votre main et placez l'autre sous votre pioche.",
   },
   it: {
-    name: "Develop Your Brain",
-    text: "Look at the top 2 cards of your deck. Put one into your hand and the other on the bottom of the deck.",
+    name: "Sviluppa il Cervello",
+    text: "Guarda le prime 2 carte del tuo mazzo. Aggiungine una alla tua mano e metti l'altra in fondo al tuo mazzo.",
   },
   es: {
     name: "Desarrolla tu cerebro",

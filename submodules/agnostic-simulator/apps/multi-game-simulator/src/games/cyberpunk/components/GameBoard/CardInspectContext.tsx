@@ -5,17 +5,20 @@ import {
   useEffect,
   useMemo,
   useState,
-  type CSSProperties,
   type ReactNode,
 } from "react";
-import { IconX } from "@tabler/icons-react";
-import type { SimulatorEntity } from "@tcg/simulator-contract";
-import { CardInspectionDialog, ViewerSafeCardImage } from "@tcg/simulator-ui";
+import {
+  CyberpunkCardFace,
+  cyberpunkCardEntity,
+  type CardPreviewDetails,
+} from "./CyberpunkCardFace";
+import { CardInspectionDialog, CardInspectionLayout } from "@tcg/simulator-ui";
 import classes from "./CardInspect.module.css";
 
 export interface InspectCard {
-  imageUrl: string;
+  imageUrl?: string;
   name?: string;
+  details?: CardPreviewDetails;
   face: "public" | "hidden";
 }
 
@@ -30,10 +33,7 @@ const ACCENT_HEX: Record<CardColor, string> = {
 const INSPECT_TIMEOUT_MS = 15_000;
 const INSPECT_TIMEOUT_SECONDS = INSPECT_TIMEOUT_MS / 1000;
 
-interface InspectState {
-  imageUrl: string;
-  face: "public" | "hidden";
-  name?: string;
+interface InspectState extends InspectCard {
   zone?: string;
   color?: CardColor;
   attachments?: InspectCard[];
@@ -69,10 +69,7 @@ export function CardInspectProvider({ children }: { children: ReactNode }) {
     [closeInspect],
   );
   const cards = state
-    ? [
-        { imageUrl: state.imageUrl, name: state.name, face: state.face },
-        ...(state.attachments ?? []).filter((attachment) => attachment.face === "public"),
-      ]
+    ? [state, ...(state.attachments ?? []).filter((attachment) => attachment.face === "public")]
     : [];
   const selectedCard = cards[selectedIndex] ?? cards[0];
   const inspectSessionKey = state
@@ -81,7 +78,7 @@ export function CardInspectProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setSelectedIndex(0);
-  }, [state?.imageUrl]);
+  }, [inspectSessionKey]);
 
   useEffect(() => {
     if (!inspectSessionKey) {
@@ -111,97 +108,68 @@ export function CardInspectProvider({ children }: { children: ReactNode }) {
       <CardInspectionDialog
         opened={!!state}
         onClose={() => setState(null)}
-        fullScreen
-        size="auto"
-        padding={0}
-        withCloseButton={false}
-        overlayProps={{ backgroundOpacity: 0.85, blur: 4 }}
-        classNames={{ content: classes.content, body: classes.body }}
+        title={selectedCard?.name ?? "Card inspection"}
+        presentation="immersive"
+        accent={state?.color ? ACCENT_HEX[state.color] : "#f5e642"}
+        closeButtonProps={{ "aria-label": "Close inspect" }}
+        closeAdornment={
+          <span
+            className={classes.countdown}
+            data-testid="card-inspect-countdown"
+            aria-label={`Closes in ${remainingSeconds} seconds`}
+          >
+            {remainingSeconds}
+          </span>
+        }
       >
         {state && selectedCard ? (
-          <div className={classes.stage} data-testid="card-inspect-stage">
-            <div
-              className={classes.dismissLayer}
-              data-testid="card-inspect-dismiss-layer"
-              onPointerDown={closeInspect}
-              aria-hidden="true"
-            />
-            <div
-              className={classes.shell}
-              data-testid="card-inspect-modal"
-              onPointerDown={(event) => event.stopPropagation()}
-              style={
-                {
-                  "--accent": state.color ? ACCENT_HEX[state.color] : "#f5e642", // card color accent
-                } as CSSProperties
-              }
-            >
+          <CardInspectionLayout
+            artwork={
               <div className={classes.image} data-testid="card-inspect-image">
-                <ViewerSafeCardImage
-                  entity={inspectEntity(selectedCard)}
-                  alt={selectedCard.name ?? ""}
+                <CyberpunkCardFace
+                  entity={cyberpunkCardEntity(selectedCard)}
+                  details={selectedCard.details}
                 />
               </div>
-              {(state.name ?? state.zone) && (
-                <div className={classes.meta}>
-                  {selectedCard.name ? (
-                    <span className={classes.name}>{selectedCard.name}</span>
-                  ) : null}
-                  {state.zone ? <span className={classes.zone}>{state.zone}</span> : null}
-                </div>
-              )}
-              {cards.length > 1 ? (
-                <div className={classes.gallery} aria-label="Attached card gallery">
-                  {cards.map((card, index) => (
-                    <button
-                      key={`${card.imageUrl}-${index}`}
-                      type="button"
-                      className={classes.thumbnail}
-                      data-active={index === selectedIndex ? "true" : "false"}
-                      onClick={() => setSelectedIndex(index)}
-                      aria-label={
-                        index === 0 ? "View main card" : `View attached gear ${card.name ?? index}`
-                      }
-                    >
-                      <ViewerSafeCardImage entity={inspectEntity(card)} alt={card.name ?? ""} />
-                      <span>{index === 0 ? "Main card" : (card.name ?? `Gear ${index}`)}</span>
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-              <button
-                type="button"
-                aria-label="Close inspect"
-                className={classes.close}
-                data-countdown={remainingSeconds}
-                onClick={closeInspect}
-              >
-                <IconX size={18} stroke={2.5} aria-hidden="true" />
-                <span className={classes.countdown} data-testid="card-inspect-countdown">
-                  {remainingSeconds}
-                </span>
-              </button>
-            </div>
-          </div>
+            }
+          >
+            {(state.name ?? state.zone) && (
+              <div className={classes.meta}>
+                {selectedCard.name ? (
+                  <span className={classes.name}>{selectedCard.name}</span>
+                ) : null}
+                {state.zone ? <span className={classes.zone}>{state.zone}</span> : null}
+              </div>
+            )}
+            {cards.length > 1 ? (
+              <div className={classes.gallery} aria-label="Attached card gallery">
+                {cards.map((card, index) => (
+                  <button
+                    key={`${card.imageUrl}-${index}`}
+                    type="button"
+                    className={classes.thumbnail}
+                    data-active={index === selectedIndex ? "true" : "false"}
+                    onClick={() => setSelectedIndex(index)}
+                    aria-label={
+                      index === 0 ? "View main card" : `View attached gear ${card.name ?? index}`
+                    }
+                  >
+                    <div className={classes.thumbnailFace}>
+                      <CyberpunkCardFace
+                        entity={cyberpunkCardEntity(card)}
+                        details={card.details}
+                      />
+                    </div>
+                    <span>{index === 0 ? "Main card" : (card.name ?? `Gear ${index}`)}</span>
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </CardInspectionLayout>
         ) : null}
       </CardInspectionDialog>
     </CardInspectContext.Provider>
   );
-}
-
-function inspectEntity(card: InspectCard): SimulatorEntity {
-  return {
-    id: card.face === "public" ? card.name || "inspect-card" : "hidden-card",
-    title: card.face === "public" ? card.name || "Card" : "Hidden card",
-    subtitle: "Card inspection",
-    kind: "card",
-    ownerId: "viewer",
-    face: card.face,
-    states: [],
-    stats: [],
-    traits: [],
-    imageUrl: card.imageUrl,
-  };
 }
 
 export function useCardInspect(): CardInspectContextValue {

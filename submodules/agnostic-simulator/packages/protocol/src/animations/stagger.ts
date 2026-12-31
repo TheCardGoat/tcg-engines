@@ -1,4 +1,6 @@
-export const DEFAULT_CONSECUTIVE_STAGGER_MS = 65;
+import { CARD_MOTION } from "./timing.js";
+
+export const DEFAULT_CONSECUTIVE_STAGGER_MS = CARD_MOTION.stagger;
 
 /**
  * Return a stable delay for the current item within its consecutive key run.
@@ -8,7 +10,7 @@ export function consecutiveAnimationStaggerMs<T>(
   items: readonly T[],
   index: number,
   keyOf: (item: T) => string | null,
-  intervalMs = DEFAULT_CONSECUTIVE_STAGGER_MS,
+  intervalMs: number = DEFAULT_CONSECUTIVE_STAGGER_MS,
 ): number {
   const current = items[index];
   if (current === undefined) return 0;

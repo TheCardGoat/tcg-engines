@@ -40,6 +40,22 @@ export const swuSnubFighterSquadron = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010194_EN_Snub_Fighter_Squadron_2cf5818328.png",
     },
+    {
+      id: "8769920250",
+      artId: "swu-db:8769920250",
+      setCode: "ASH",
+      collectorNumber: "458",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/458.png",
+    },
+    {
+      id: "9985077724",
+      artId: "swu-db:9985077724",
+      setCode: "ASH",
+      collectorNumber: "696",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/696.png",
+    },
   ],
   abilities: [
     {

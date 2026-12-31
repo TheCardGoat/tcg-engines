@@ -18,10 +18,12 @@ function musicBackend(): MusicBackend {
   return {
     now: 0,
     unlock: vi.fn(async () => {}),
-    load: vi.fn(async (): Promise<MusicClip> => ({
-      duration: 10,
-      start: () => ({ fadeIn: vi.fn(), fadeOutAndStop: vi.fn() }),
-    })),
+    load: vi.fn(
+      async (): Promise<MusicClip> => ({
+        duration: 10,
+        start: () => ({ fadeIn: vi.fn(), fadeOutAndStop: vi.fn() }),
+      }),
+    ),
     setVolume: vi.fn(),
     dispose: vi.fn(),
   };

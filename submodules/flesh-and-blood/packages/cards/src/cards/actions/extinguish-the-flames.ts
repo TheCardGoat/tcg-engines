@@ -30,7 +30,8 @@ export const extinguishTheFlames = definePitchFamily(fabPitchFamilies["extinguis
             kind: "any",
           },
           observes: {
-            kind: "none",
+            kind: "source",
+            selector: "object",
           },
         },
       },

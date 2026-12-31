@@ -27,7 +27,7 @@ export const theMobSongI18n: Record<Languages, I18nProperties> = {
     ],
   },
   fr: {
-    name: "Tous avec moi !",
+    name: "Tous avec moi !",
     text: [
       {
         title:

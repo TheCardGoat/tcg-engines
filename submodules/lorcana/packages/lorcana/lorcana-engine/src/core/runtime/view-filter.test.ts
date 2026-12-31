@@ -156,4 +156,44 @@ describe("filterMatchView", () => {
     expect(playerTwo.ctx.zones.private?.zoneCards["inkwell:p1"]?.[0]).toBe("p1-ink-ready");
     expect(playerTwo.ctx.zones.private?.cardIndex["p1-ink-ready"]).toBeDefined();
   });
+
+  it("never shows the random seed, which would predict every later shuffle", () => {
+    const state = createState();
+    state.ctx.random.seed = "seed-only-the-server-may-read";
+    state.ctx.random.draws = 7;
+    const zoneRegistry = buildZoneRegistry(zoneDefinitions, state.ctx.playerIds);
+
+    for (const roleCtx of [
+      { role: "player", playerID: PLAYER_ONE } as const,
+      { role: "player", playerID: PLAYER_TWO } as const,
+      { role: "spectator" } as const,
+      { role: "judge" } as const,
+    ]) {
+      const view = filterMatchView(state, roleCtx, zoneRegistry);
+
+      expect(view.ctx.random).toEqual({ draws: 7 });
+      expect(JSON.stringify(view)).not.toContain(state.ctx.random.seed);
+    }
+  });
+
+  it("reports a view that carries the random seed or state", () => {
+    const state = createState();
+    const zoneRegistry = buildZoneRegistry(zoneDefinitions, state.ctx.playerIds);
+    const roleCtx = { role: "player", playerID: PLAYER_ONE } as const;
+    const view = filterMatchView(state, roleCtx, zoneRegistry);
+
+    expect(verifyNoSecretLeakage(state, view, roleCtx, zoneRegistry)).toEqual({ valid: true });
+
+    const seeded = { ...view, ctx: { ...view.ctx, random: { draws: 0, seed: "leak" } } };
+    expect(verifyNoSecretLeakage(state, seeded, roleCtx, zoneRegistry)).toEqual({
+      valid: false,
+      violations: ["RNG state leaked in filtered view"],
+    });
+
+    const withState = { ...view, ctx: { ...view.ctx, random: { draws: 0, state: {} } } };
+    expect(verifyNoSecretLeakage(state, withState, roleCtx, zoneRegistry)).toEqual({
+      valid: false,
+      violations: ["RNG state leaked in filtered view"],
+    });
+  });
 });

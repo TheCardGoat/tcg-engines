@@ -1,4 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { equippedIds } from "./pregame-equipment";
+import {
+  createDefaultFabPregameSelection,
+  resolveFabEquipmentSelection,
+  type FabPregameSelection,
+} from "@tcg/flesh-and-blood-engine/simulator";
 import { Button, Group, Modal, Paper, Stack, Text } from "@mantine/core";
 import {
   PREGAME_TURN_ORDER_TIMEOUT_MS,
@@ -233,6 +239,20 @@ export function FabPracticePreparation({
     }
     return value;
   });
+  const arenaKey = `${storageKey}:arena`;
+  const [presented, setPresented] = useState<FabPregameSelection["equipment"] | undefined>(() => {
+    if (turnOrder.stage !== "chosen") return;
+    try {
+      const equipment = equippedIds.safeParse(
+        JSON.parse(sessionStorage.getItem(arenaKey) ?? "null"),
+      );
+      if (!equipment.success) return;
+      const resolved = resolveFabEquipmentSelection(props.pool, equipment.data);
+      if (resolved.status === "accepted") return resolved.equipment;
+    } catch {
+      /* Optional practice storage. */
+    }
+  });
   const orderRef = useRef(turnOrder);
   const commitChoice = useCallback(
     (first: boolean, source: "player" | "timeout") => {
@@ -268,6 +288,7 @@ export function FabPracticePreparation({
   const clearPreparation = () => {
     try {
       sessionStorage.removeItem(storageKey);
+      sessionStorage.removeItem(arenaKey);
       sessionStorage.removeItem(`${storageKey}:choice-deadline`);
     } catch {
       /* optional persistence */
@@ -276,6 +297,17 @@ export function FabPracticePreparation({
   return (
     <FabPregameSideboard
       {...props}
+      key={presented ? "deck" : "arena"}
+      selectionStage={presented ? "final" : "initial"}
+      opponentFirst={turnOrder.stage === "chosen" && turnOrder.firstPlayerId !== "player-1"}
+      initialSelection={
+        presented
+          ? {
+              ...(props.initialSelection ?? createDefaultFabPregameSelection(props.pool)),
+              equipment: presented,
+            }
+          : props.initialSelection
+      }
       onLeave={() => {
         clearPreparation();
         props.onLeave();
@@ -300,6 +332,17 @@ export function FabPracticePreparation({
       }
       onConfirm={(selection) => {
         if (orderRef.current.stage !== "chosen") return;
+        if (!presented) {
+          const result = resolveFabEquipmentSelection(props.pool, selection.equipment);
+          if (result.status !== "accepted") return;
+          setPresented(result.equipment);
+          try {
+            sessionStorage.setItem(arenaKey, JSON.stringify(result.equipment));
+          } catch {
+            /* Optional practice storage. */
+          }
+          return;
+        }
         onConfirm(selection, orderRef.current.firstPlayerId);
         clearPreparation();
       }}

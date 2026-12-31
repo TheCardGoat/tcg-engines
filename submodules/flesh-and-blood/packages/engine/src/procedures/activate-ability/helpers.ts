@@ -4,31 +4,21 @@ import { FAB_ZONE_KINDS, type FabMatchState, type FabZoneKind } from "../../stat
 import type { FabProcessId } from "../../rules/events.ts";
 import type { FabActivateProcedure, FabRulesProcess } from "../../rules/process.ts";
 import { snapshotObject } from "../../rules/snapshots.ts";
-import { buildFabRulesView } from "../../rules/state-rules-view.ts";
+import { quotePaymentPitches } from "../../kernel/replacements/collect.ts";
 import type { FabRulesSnapshot } from "../../kernel/transaction-kernel.ts";
 import type { FabActivationProcedureResult } from "./types.ts";
 import { reverseFabRulesAction, type FabRulesActionReversalReason } from "../reversal.ts";
-import { fabActiveAttackIdentity } from "../../game/combat.ts";
+import { abilityLimitKey } from "../../rules/ability-limits.ts";
 import type { FabTargetRef } from "../../rules/targets.ts";
 
-export function activationPaymentCandidates(
+export function activationPaymentQuote(
   state: FabRulesSnapshot,
   actorId: string,
   alreadyPitched: readonly string[],
   asset: "resources" | "chi",
-): { instanceId: string; value: number }[] {
-  const view = buildFabRulesView(state);
-  return state.containers.zonesByPlayerId[actorId]!.hand.flatMap((instanceId) => {
-    const object = state.objects[instanceId];
-    const evaluated = object
-      ? view.object({ instanceId: object.instanceId, incarnation: object.incarnation })
-      : null;
-    const value = evaluated?.current.numeric.pitch ?? 0;
-    const isChi = evaluated?.current.typeBox.subtypes.includes("Chi") ?? false;
-    return !alreadyPitched.includes(instanceId) && value > 0 && (asset === "chi" ? isChi : !isChi)
-      ? [{ instanceId, value }]
-      : [];
-  });
+  selected: readonly string[] = [],
+) {
+  return quotePaymentPitches(state, actorId, alreadyPitched, asset, undefined, selected);
 }
 
 export function snapshotKnownObject(state: FabMatchState, instanceId: string) {
@@ -147,24 +137,6 @@ export function actorMayActivateAbility(
   return controllerId === actorId;
 }
 
-export function activationLimitKey(
-  state: FabRulesSnapshot,
-  actorId: string,
-  instanceId: string,
-  abilityId: string,
-  per: NonNullable<FabActivatedAbility["limit"]>["per"],
-): string {
-  const window =
-    per === "turn"
-      ? `turn-${state.turnNumber}`
-      : per === "game"
-        ? "game"
-        : per === "attack"
-          ? `attack-${fabActiveAttackIdentity(state.combat?.activeLink?.activeAttack) ?? "none"}`
-          : `combat-${state.combat?.chainLinkNumber ?? 0}`;
-  return `${actorId}:${instanceId}:${abilityId}:${per}:${window}`;
-}
-
 export function effectiveActivationLimit(input: {
   readonly state: FabRulesSnapshot;
   readonly actorId: string;
@@ -222,7 +194,7 @@ export function activationLimitUsageKey(input: {
   if (modified)
     return turnActivationUsageKey(input.state, input.actorId, input.instanceId, input.ability.id);
   return input.ability.limit
-    ? activationLimitKey(
+    ? abilityLimitKey(
         input.state,
         input.actorId,
         input.instanceId,
@@ -238,7 +210,7 @@ export function turnActivationUsageKey(
   instanceId: string,
   abilityId: string,
 ): string {
-  return activationLimitKey(state, actorId, instanceId, abilityId, "turn");
+  return abilityLimitKey(state, actorId, instanceId, abilityId, "turn");
 }
 
 /** CR 5.2.3d-e: source-level grants share their allowance across the exact

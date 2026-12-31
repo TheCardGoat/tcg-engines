@@ -35,8 +35,8 @@ export const paradiseFallsExoticDestination: LocationCard = {
   },
   text: [
     {
-      title: "QUITE",
-      description: "A SIGHT While you have a character here, this location gets +3 {L}.",
+      title: "QUITE A SIGHT",
+      description: "While you have a character here, this location gets +3 {L}.",
     },
   ],
   abilities: [

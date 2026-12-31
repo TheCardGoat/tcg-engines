@@ -7,6 +7,7 @@ import { presentRuntime } from "./projection";
 import { FleshAndBloodTabletop } from "./FleshAndBloodTabletop";
 import { useFabCardPresentation } from "./useFabCardPresentation";
 import { useFabCardArt } from "./FabPresentationCatalog";
+import { definitionsForFabMatchPresentation } from "./cardArt";
 
 /** Deterministic hosted-clock display fixture; no live match is changed. */
 export function FabMatchClockFixture() {
@@ -22,7 +23,7 @@ export function FabMatchClockFixture() {
   );
   const [claimed, setClaimed] = useState(false);
   const definitions = useMemo(
-    () => Object.values(match.runtime.getState().cardDefinitions),
+    () => definitionsForFabMatchPresentation(match.runtime.getState()),
     [match],
   );
   useFabCardPresentation(definitions, "match-clocks");

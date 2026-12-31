@@ -13,8 +13,8 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "check-types": "tsc --noEmit",
+    "typecheck": "bun check --no-script",
+    "check-types": "bun check --no-script",
     "format": "bun x oxfmt --write ./src",
     "lint": "bun x oxlint --fix ./src"
   },

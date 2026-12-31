@@ -1,0 +1,893 @@
+[
+  {
+    "id": "ST11-001",
+    "code": "ST11-001",
+    "name": "Char's Z'Gok",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "Blue",
+    "ap": 3,
+    "hp": 3,
+    "effect": "【During Pair】While 2 or more other friendly (Marine) Units are in play, enemy Units can't choose this Unit as their attack target.\n【Deploy】If another friendly (Marine) Unit is in play, choose 1 enemy Unit that is Lv.2 or lower. Return it to the bottom of its owner's deck.",
+    "zone": "Earth",
+    "trait": "(Zeon) (Marine)",
+    "link": "[Char Aznable]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-001.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-001.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-001_p1",
+    "code": "ST11-001",
+    "name": "Char's Z'Gok",
+    "rarity": "LR +",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "Blue",
+    "ap": 3,
+    "hp": 3,
+    "effect": "【During Pair】While 2 or more other friendly (Marine) Units are in play, enemy Units can't choose this Unit as their attack target.\n【Deploy】If another friendly (Marine) Unit is in play, choose 1 enemy Unit that is Lv.2 or lower. Return it to the bottom of its owner's deck.",
+    "zone": "Earth",
+    "trait": "(Zeon) (Marine)",
+    "link": "[Char Aznable]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-001_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-001_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-002",
+    "code": "ST11-002",
+    "name": "Acguy",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Blue",
+    "ap": 3,
+    "hp": 1,
+    "effect": "During your opponent's turn, while this Unit is rested, friendly (Marine) Units with 2 or less HP can't receive enemy effect damage.",
+    "zone": "Earth",
+    "trait": "(Zeon) (Marine)",
+    "link": "(Zeon) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-002.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-002.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-002_p1",
+    "code": "ST11-002",
+    "name": "Acguy",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Blue",
+    "ap": 3,
+    "hp": 1,
+    "effect": "During your opponent's turn, while this Unit is rested, friendly (Marine) Units with 2 or less HP can't receive enemy effect damage.",
+    "zone": "Earth",
+    "trait": "(Zeon) (Marine)",
+    "link": "(Zeon) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-002_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-002_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-003",
+    "code": "ST11-003",
+    "name": "Zock",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Blue",
+    "ap": 3,
+    "hp": 3,
+    "effect": "While another friendly (Marine) Unit is in play, this Unit gains <Blocker>.\n\n(Rest this Unit to change the attack target to it.)",
+    "zone": "Earth",
+    "trait": "(Zeon) (Marine)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-003.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-003.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-003_p1",
+    "code": "ST11-003",
+    "name": "Zock",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Blue",
+    "ap": 3,
+    "hp": 3,
+    "effect": "While another friendly (Marine) Unit is in play, this Unit gains <Blocker>.\n\n(Rest this Unit to change the attack target to it.)",
+    "zone": "Earth",
+    "trait": "(Zeon) (Marine)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-003_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-003_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-004",
+    "code": "ST11-004",
+    "name": "ZnO",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 3,
+    "color": "Blue",
+    "ap": 3,
+    "hp": 2,
+    "effect": "【Deploy】Deploy 1 rested [GOOhN]((ZAFT) (Marine)･AP1･HP1) Unit token.",
+    "zone": "Earth",
+    "trait": "(ZAFT) (Marine)",
+    "link": "[Marco Morassim]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-004.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-004.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-004_p1",
+    "code": "ST11-004",
+    "name": "ZnO",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 3,
+    "color": "Blue",
+    "ap": 3,
+    "hp": 2,
+    "effect": "【Deploy】Deploy 1 rested [GOOhN]((ZAFT) (Marine)･AP1･HP1) Unit token.",
+    "zone": "Earth",
+    "trait": "(ZAFT) (Marine)",
+    "link": "[Marco Morassim]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-004_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-004_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-005",
+    "code": "ST11-005",
+    "name": "Ash",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 4,
+    "color": "Blue",
+    "ap": 4,
+    "hp": 4,
+    "effect": "<Repair 2> (At the end of your turn, this Unit recovers the specified number of HP.)",
+    "zone": "Earth",
+    "trait": "(ZAFT) (Marine)",
+    "link": "(ZAFT) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-005.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-005.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-005_p1",
+    "code": "ST11-005",
+    "name": "Ash",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 4,
+    "color": "Blue",
+    "ap": 4,
+    "hp": 4,
+    "effect": "<Repair 2> (At the end of your turn, this Unit recovers the specified number of HP.)",
+    "zone": "Earth",
+    "trait": "(ZAFT) (Marine)",
+    "link": "(ZAFT) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-005_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-005_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-006",
+    "code": "ST11-006",
+    "name": "Shamblo",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 5,
+    "color": "Purple",
+    "ap": 4,
+    "hp": 5,
+    "effect": "If another friendly (Marine) Unit is in play at the start of your opponent's turn, during this turn, when a friendly shield area card receives enemy effect damage, reduce it by 5.\n【Deploy】Choose 1 (Marine) Unit card from your trash. Add it to your hand.",
+    "zone": "Earth",
+    "trait": "(Zeon) (Marine)",
+    "link": "[Loni Garvey]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-006.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-006.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-006_p1",
+    "code": "ST11-006",
+    "name": "Shamblo",
+    "rarity": "LR +",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 5,
+    "color": "Purple",
+    "ap": 4,
+    "hp": 5,
+    "effect": "If another friendly (Marine) Unit is in play at the start of your opponent's turn, during this turn, when a friendly shield area card receives enemy effect damage, reduce it by 5.\n【Deploy】Choose 1 (Marine) Unit card from your trash. Add it to your hand.",
+    "zone": "Earth",
+    "trait": "(Zeon) (Marine)",
+    "link": "[Loni Garvey]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-006_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-006_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-007",
+    "code": "ST11-007",
+    "name": "Gundam Leopard",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Purple",
+    "ap": 4,
+    "hp": 3,
+    "effect": "-",
+    "zone": "Earth",
+    "trait": "(Vulture) (Marine)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-007.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-007.webp?261016"
+    },
+    "sourceTitle": "After War Gundam X",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-007_p1",
+    "code": "ST11-007",
+    "name": "Gundam Leopard",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Purple",
+    "ap": 4,
+    "hp": 3,
+    "effect": "-",
+    "zone": "Earth",
+    "trait": "(Vulture) (Marine)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-007_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-007_p1.webp?261016"
+    },
+    "sourceTitle": "After War Gundam X",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-008",
+    "code": "ST11-008",
+    "name": "Daughseat",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "2",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 2,
+    "hp": 2,
+    "effect": "-",
+    "zone": "Earth",
+    "trait": "(Vulture) (Marine)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-008.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-008.webp?261016"
+    },
+    "sourceTitle": "After War Gundam X",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-008_p1",
+    "code": "ST11-008",
+    "name": "Daughseat",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "2",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 2,
+    "hp": 2,
+    "effect": "-",
+    "zone": "Earth",
+    "trait": "(Vulture) (Marine)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-008_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-008_p1.webp?261016"
+    },
+    "sourceTitle": "After War Gundam X",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-009",
+    "code": "ST11-009",
+    "name": "Kapool",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "1",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 1,
+    "hp": 1,
+    "effect": "【Destroyed】If it is your opponent's turn and a friendly (Marine) Unit is in play, draw 1.",
+    "zone": "Space Earth",
+    "trait": "(Militia) (Marine)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-009.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-009.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-009_p1",
+    "code": "ST11-009",
+    "name": "Kapool",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "1",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 1,
+    "hp": 1,
+    "effect": "【Destroyed】If it is your opponent's turn and a friendly (Marine) Unit is in play, draw 1.",
+    "zone": "Space Earth",
+    "trait": "(Militia) (Marine)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-009_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-009_p1.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-010",
+    "code": "ST11-010",
+    "name": "Abyss Gundam",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "Purple",
+    "ap": 4,
+    "hp": 3,
+    "effect": "<Blocker> (Rest this Unit to change the attack target to it.)",
+    "zone": "Space Earth",
+    "trait": "(Earth Alliance) (Phantom Pain) (Marine)",
+    "link": "[Auel Neider]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-010.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-010.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-010_p1",
+    "code": "ST11-010",
+    "name": "Abyss Gundam",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "Purple",
+    "ap": 4,
+    "hp": 3,
+    "effect": "<Blocker> (Rest this Unit to change the attack target to it.)",
+    "zone": "Space Earth",
+    "trait": "(Earth Alliance) (Phantom Pain) (Marine)",
+    "link": "[Auel Neider]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-010_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-010_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-011",
+    "code": "ST11-011",
+    "name": "Char Aznable",
+    "rarity": "C",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Blue",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【When Paired】All friendly (Marine) Units get AP+1 during this turn.",
+    "zone": "-",
+    "trait": "(Zeon) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-011.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-011.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-011_p1",
+    "code": "ST11-011",
+    "name": "Char Aznable",
+    "rarity": "C +",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Blue",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【When Paired】All friendly (Marine) Units get AP+1 during this turn.",
+    "zone": "-",
+    "trait": "(Zeon) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-011_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-011_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-012",
+    "code": "ST11-012",
+    "name": "Loni Garvey",
+    "rarity": "C",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【When Paired】Choose 1 friendly (Marine) Unit. During this turn, when it receives battle damage from an enemy Unit, reduce it by 2.",
+    "zone": "-",
+    "trait": "(Zeon) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-012.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-012.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-012_p1",
+    "code": "ST11-012",
+    "name": "Loni Garvey",
+    "rarity": "C +",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【When Paired】Choose 1 friendly (Marine) Unit. During this turn, when it receives battle damage from an enemy Unit, reduce it by 2.",
+    "zone": "-",
+    "trait": "(Zeon) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-012_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-012_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-013",
+    "code": "ST11-013",
+    "name": "Poorly Planned Offensive",
+    "rarity": "C",
+    "cardType": "COMMAND",
+    "level": "4",
+    "cost": 2,
+    "color": "Blue",
+    "ap": null,
+    "hp": null,
+    "effect": "【Burst】Choose 1 rested enemy Unit with 3 or less HP. Return it to its owner's hand.\n【Main】/【Action】Choose 1 rested enemy Unit with 3 or less HP. Return it to its owner's hand. If you do, draw 1.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-013.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-013.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-013_p1",
+    "code": "ST11-013",
+    "name": "Poorly Planned Offensive",
+    "rarity": "C +",
+    "cardType": "COMMAND",
+    "level": "4",
+    "cost": 2,
+    "color": "Blue",
+    "ap": null,
+    "hp": null,
+    "effect": "【Burst】Choose 1 rested enemy Unit with 3 or less HP. Return it to its owner's hand.\n【Main】/【Action】Choose 1 rested enemy Unit with 3 or less HP. Return it to its owner's hand. If you do, draw 1.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-013_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-013_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-014",
+    "code": "ST11-014",
+    "name": "The Orca of Red Sea",
+    "rarity": "C",
+    "cardType": "COMMAND",
+    "level": "3",
+    "cost": 1,
+    "color": "Blue",
+    "ap": 1,
+    "hp": 1,
+    "effect": "【Action】Choose 1 friendly (Marine) Unit. Enemy Units can't choose it as their attack target this turn.\n【Pilot】[Marco Morassim]",
+    "zone": "-",
+    "trait": "(ZAFT) (Coordinator)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-014.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-014.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-014_p1",
+    "code": "ST11-014",
+    "name": "The Orca of Red Sea",
+    "rarity": "C +",
+    "cardType": "COMMAND",
+    "level": "3",
+    "cost": 1,
+    "color": "Blue",
+    "ap": 1,
+    "hp": 1,
+    "effect": "【Action】Choose 1 friendly (Marine) Unit. Enemy Units can't choose it as their attack target this turn.\n【Pilot】[Marco Morassim]",
+    "zone": "-",
+    "trait": "(ZAFT) (Coordinator)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-014_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-014_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-015",
+    "code": "ST11-015",
+    "name": "A Twinkle from the Abyss",
+    "rarity": "C",
+    "cardType": "COMMAND",
+    "level": "5",
+    "cost": 2,
+    "color": "Purple",
+    "ap": null,
+    "hp": null,
+    "effect": "【Main】Choose 1 (Marine) Unit card that is Lv.4 or lower from your trash. Deploy it rested.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-015.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-015.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-015_p1",
+    "code": "ST11-015",
+    "name": "A Twinkle from the Abyss",
+    "rarity": "C +",
+    "cardType": "COMMAND",
+    "level": "5",
+    "cost": 2,
+    "color": "Purple",
+    "ap": null,
+    "hp": null,
+    "effect": "【Main】Choose 1 (Marine) Unit card that is Lv.4 or lower from your trash. Deploy it rested.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-015_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-015_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-016",
+    "code": "ST11-016",
+    "name": "Mad Angler",
+    "rarity": "C",
+    "cardType": "BASE",
+    "level": "3",
+    "cost": 1,
+    "color": "Blue",
+    "ap": null,
+    "hp": 5,
+    "effect": "【Burst】Deploy this card.\n【Deploy】Add 1 of your Shields to your hand. Then, if 4 or more enemy Units are in play, choose 1 rested enemy Unit. Deal 2 damage to it.",
+    "zone": "Earth",
+    "trait": "(Zeon) (Warship) (Marine)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-016.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-016.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "ST11-016_p1",
+    "code": "ST11-016",
+    "name": "Mad Angler",
+    "rarity": "C +",
+    "cardType": "BASE",
+    "level": "3",
+    "cost": 1,
+    "color": "Blue",
+    "ap": null,
+    "hp": 5,
+    "effect": "【Burst】Deploy this card.\n【Deploy】Add 1 of your Shields to your hand. Then, if 4 or more enemy Units are in play, choose 1 rested enemy Unit. Deal 2 damage to it.",
+    "zone": "Earth",
+    "trait": "(Zeon) (Warship) (Marine)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-016_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-016_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  },
+  {
+    "id": "T-028",
+    "code": "T-028",
+    "name": "GOOhN",
+    "rarity": "C",
+    "cardType": "UNIT TOKEN",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": 1,
+    "hp": 1,
+    "effect": "-",
+    "zone": "-",
+    "trait": "(ZAFT) (Marine)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/T-028.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/T-028.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED",
+    "getIt": "Aquatic Assault [ST11]",
+    "set": {
+      "id": "t",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011"
+    }
+  }
+]

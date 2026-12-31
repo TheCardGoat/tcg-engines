@@ -753,7 +753,11 @@ function actionFromChoice(
             choice.payload.targetKind === "gig" ? "die" : "card",
             canDecline ? { ...inputBounds, min: 0 } : inputBounds,
             playCardTargetCandidates(choice.payload, ids, choice.payload.targetKind === "gig"),
-            { ordered: choice.payload.pairConstraint !== undefined },
+            {
+              ordered:
+                choice.payload.pairConstraint !== undefined ||
+                choice.payload.targetPurpose === "deckOrder",
+            },
           ),
           ...(canDecline
             ? [

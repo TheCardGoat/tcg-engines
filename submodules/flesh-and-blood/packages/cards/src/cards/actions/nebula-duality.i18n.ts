@@ -4,8 +4,8 @@ import { nebulaDuality } from "./nebula-duality.ts";
 export const nebulaDualityI18n = defineFamilyI18n(nebulaDuality, {
   en: {
     name: "Nebula Duality",
-    text: (_parameter, color) =>
-      `Deal ${color === "red" ? 1 : color === "yellow" ? 2 : 3} arcane damage to any target.\nInstant - {r}, discard this: Deal 1 arcane damage to target hero. Create a Lightning Flow token.`,
+    text: (amount) =>
+      `Deal ${amount} arcane damage to any target.\nInstant - {r}, discard this: Deal 1 arcane damage to target hero. Create a Lightning Flow token.`,
     typeText: "Lightning Wizard Action",
   },
 });

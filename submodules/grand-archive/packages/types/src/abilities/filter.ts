@@ -42,16 +42,10 @@ export type GrandArchiveCardFilter =
   | { readonly kind: "has-keyword"; readonly keyword: GrandArchiveKeywordName }
   | {
       readonly kind: "has-link-keyword";
-      readonly target:
-        | "ally"
-        | "unit"
-        | "champion"
-        | "non-champion-object"
-        | "item-or-weapon"
-        | "regalia"
-        | "polearm-weapon"
-        | "sword-weapon"
-        | "warrior-weapon";
+      readonly target: Extract<
+        import("./keyword.ts").GrandArchiveKeyword,
+        { name: "link" }
+      >["target"];
     }
   | {
       readonly kind: "attacking-subject";
@@ -62,6 +56,7 @@ export type GrandArchiveCardFilter =
   | { readonly kind: "token"; readonly value: boolean }
   | { readonly kind: "entered-field-this-turn" }
   | { readonly kind: "leveled-up-this-turn" }
+  | { readonly kind: "linked-to"; readonly subject: import("./selection.ts").GrandArchiveSubject }
   | { readonly kind: "linked"; readonly value: boolean }
   | {
       readonly kind: "same-characteristic";

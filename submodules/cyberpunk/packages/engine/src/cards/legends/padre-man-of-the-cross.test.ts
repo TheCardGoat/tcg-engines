@@ -210,8 +210,12 @@ describe("Padre: Man of the Cross", () => {
       {
         legendArea: [{ card: padre, faceDown: false, spent: false }],
         gigArea: [
-          { dieType: "d20", faceValue: 10 },
+          { dieType: "d4", faceValue: 1 },
           { dieType: "d6", faceValue: 3 },
+          { dieType: "d8", faceValue: 4 },
+          { dieType: "d10", faceValue: 5 },
+          { dieType: "d12", faceValue: 6 },
+          { dieType: "d20", faceValue: 10 },
         ],
       },
       { gigArea: [{ dieType: "d4", faceValue: 2 }] },
@@ -269,7 +273,7 @@ describe("Padre: Man of the Cross", () => {
     expect(engine.getGigDice(P2)[0]?.faceValue).toBe(3);
     expect(engine.getCard(padre, "legendArea", P1).meta.spent).toBe(true);
     expect(engine.getEvents("actionLog")).toContainEqual(
-      expect.objectContaining({ messageKey: "trigger.copyGigValueFailed" }),
+      expect.objectContaining({ messageKey: "trigger.copyGigValue" }),
     );
   });
 });

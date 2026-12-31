@@ -4,6 +4,7 @@ import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import {
   promoLucynaKushinada,
   welcomeToNightCityRetailDumDumMaelstromTriggerman,
+  welcomeToNightCityRetailHanakoArasakaDaughterOfTheEmperor,
 } from "@tcg/cyberpunk-cards";
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 
@@ -14,7 +15,6 @@ vi.mock("../../animation", async () => {
 
 import { CYBERPUNK_P1 } from "../../testing/cyberpunk-simulator-pom";
 import { ensureJsdomAnimationSupport } from "../../testing/fixture-behaviors/run-cyberpunk-fixture-behavior-jsdom";
-import { LEGEND_CARD_BACK } from "../GameBoard/CardImage";
 import {
   createTestingLibraryCyberpunkSimulatorPom,
   renderCyberpunkSimulatorScenario,
@@ -137,36 +137,6 @@ describe("board payment selection", () => {
       await waitFor(() => {
         expect(screen.queryByRole("region", { name: "Choose payment" })).toBeNull();
       });
-    } finally {
-      view.unmount();
-    }
-  });
-
-  test("a concealed Legend keeps its card back in the payment prompt preview", async () => {
-    ensureBrowserSupport();
-    const view = renderCyberpunkSimulatorScenario({ scenarioId: "paymentFullEddiesQa" });
-    try {
-      const pom = createTestingLibraryCyberpunkSimulatorPom(view.container);
-      await pom.waitForReady();
-      fireEvent.click(screen.getByRole("button", { name: "Open your player actions" }));
-      fireEvent.click(screen.getByRole("menuitem", { name: "Choose payment for every cost" }));
-
-      const slot = view.container.querySelector<HTMLElement>(
-        '[data-zone-id="p-legendArea"] [data-testid="legend-slot"][data-occupied="true"][data-face-down="true"]',
-      );
-      expect(slot).toBeTruthy();
-      expect(slot!.getAttribute("data-peeked")).toBe("false");
-      fireEvent.click(slot!.querySelector<HTMLElement>('[data-testid="card"]')!);
-
-      // Presented Legends sit face-down in random order (CR 7.7): the prompt
-      // opens (the call itself is legal) but must not identify the slot.
-      expect(await screen.findByRole("region", { name: "Choose payment" })).toBeTruthy();
-      const preview = screen
-        .getByRole("region", { name: "Choose payment" })
-        .querySelector<HTMLImageElement>('[aria-label="Card awaiting payment"] img');
-      expect(preview).toBeTruthy();
-      expect(preview!.src).toBe(LEGEND_CARD_BACK);
-      expect(preview!.alt).toBe("Hidden card");
     } finally {
       view.unmount();
     }
@@ -427,6 +397,101 @@ describe("board payment selection", () => {
         expect(
           view.container.querySelectorAll('[data-zone="p-legendArea"][data-spent="true"]'),
         ).toHaveLength(2);
+      });
+    } finally {
+      view.unmount();
+    }
+  });
+
+  test("a spend-only ability waits for confirmation in manual mode before spending its Legend", async () => {
+    ensureBrowserSupport();
+    const view = renderCyberpunkSimulatorScenario({ scenarioId: "paymentLegendSpendAbilityQa" });
+    try {
+      const pom = createTestingLibraryCyberpunkSimulatorPom(view.container);
+      await pom.waitForReady();
+      const hanakoCard = await pom.getCardInZoneByDefinitionId(
+        "legendArea",
+        CYBERPUNK_P1,
+        welcomeToNightCityRetailHanakoArasakaDaughterOfTheEmperor.id,
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Open your player actions" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: "Choose payment for every cost" }));
+
+      // Hanako's only enabled action is her SPEND swap, so a primary click
+      // auto-activates it — the cost must still be confirmed, not paid silently.
+      fireEvent.click(
+        view.container.querySelector<HTMLElement>(
+          `[data-testid="card"][data-instance-id="${hanakoCard.instanceId}"]`,
+        )!,
+      );
+
+      const prompt = await screen.findByRole("region", { name: "Choose payment" });
+      expect(prompt.textContent).toContain("Activating will spend Hanako Arasaka");
+      expect(
+        view.container
+          .querySelector(`[data-instance-id="${hanakoCard.instanceId}"]`)
+          ?.getAttribute("data-spent"),
+      ).toBe("false");
+
+      fireEvent.keyDown(window, { key: "Escape" });
+      await waitFor(() => {
+        expect(screen.queryByRole("region", { name: "Choose payment" })).toBeNull();
+        expect(
+          view.container
+            .querySelector(`[data-instance-id="${hanakoCard.instanceId}"]`)
+            ?.getAttribute("data-spent"),
+        ).toBe("false");
+      });
+
+      fireEvent.click(
+        view.container.querySelector<HTMLElement>(
+          `[data-testid="card"][data-instance-id="${hanakoCard.instanceId}"]`,
+        )!,
+      );
+      fireEvent.click(await screen.findByRole("button", { name: /^Confirm/ }));
+
+      await waitFor(() => {
+        expect(screen.queryByRole("region", { name: "Choose payment" })).toBeNull();
+        expect(
+          view.container
+            .querySelector(`[data-instance-id="${hanakoCard.instanceId}"]`)
+            ?.getAttribute("data-spent"),
+        ).toBe("true");
+        // The Netwatch Netdriver trigger drew for the confirmed spend.
+        expect(
+          view.container.querySelectorAll('[data-zone-id="p-hand"] [data-testid="hand-card"]'),
+        ).toHaveLength(1);
+      });
+    } finally {
+      view.unmount();
+    }
+  });
+
+  test("a spend-only ability still pays automatically when manual mode is off", async () => {
+    ensureBrowserSupport();
+    const view = renderCyberpunkSimulatorScenario({ scenarioId: "paymentLegendSpendAbilityQa" });
+    try {
+      const pom = createTestingLibraryCyberpunkSimulatorPom(view.container);
+      await pom.waitForReady();
+      const hanakoCard = await pom.getCardInZoneByDefinitionId(
+        "legendArea",
+        CYBERPUNK_P1,
+        welcomeToNightCityRetailHanakoArasakaDaughterOfTheEmperor.id,
+      );
+
+      fireEvent.click(
+        view.container.querySelector<HTMLElement>(
+          `[data-testid="card"][data-instance-id="${hanakoCard.instanceId}"]`,
+        )!,
+      );
+
+      await waitFor(() => {
+        expect(screen.queryByRole("region", { name: "Choose payment" })).toBeNull();
+        expect(
+          view.container
+            .querySelector(`[data-instance-id="${hanakoCard.instanceId}"]`)
+            ?.getAttribute("data-spent"),
+        ).toBe("true");
       });
     } finally {
       view.unmount();

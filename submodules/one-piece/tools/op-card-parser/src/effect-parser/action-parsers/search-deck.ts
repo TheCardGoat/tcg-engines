@@ -1,3 +1,4 @@
+import { cardAttribute } from "../../normalizer.ts";
 import { ordinaryTraitMatch } from "../target-parser.ts";
 import type { Action, TargetFilter } from "@tcg/op-types";
 import { parseComparison } from "../helpers.ts";
@@ -201,7 +202,9 @@ function parsePlayDescription(text: string): TargetFilter[] | null {
   // Extract attribute prefix: "(Special) attribute Character card" → AttributeFilter
   const attrMatch = /^\(([^)]+)\)\s+attribute\s+/i.exec(rest);
   if (attrMatch) {
-    filters.push({ filter: "attribute", value: attrMatch[1]!.toLowerCase() as any });
+    const attribute = cardAttribute(attrMatch[1]!);
+    if (!attribute) throw new Error(`Unknown attribute in search: ${attrMatch[1]}`);
+    filters.push({ filter: "attribute", value: attribute });
     rest = rest.slice(attrMatch[0].length);
   }
 
@@ -429,9 +432,9 @@ export function parseSearchAction(
     }
   }
 
-  // Pattern 1: "reveal up to N / a total of N <desc> and add it/them to your hand [and|. Then,] <remainder>"
+  // P-160 and P-162 separate the filter and add-to-hand action with a comma.
   const revealPattern =
-    /^reveal\s+(?:up\s+to|a\s+total\s+of(?:\s+up\s+to)?)\s+(\d+)\s+(.+?)\s+and\s+add\s+(?:it|them)\s+to\s+your\s+hand/i;
+    /^reveal\s+(?:up\s+to|a\s+total\s+of(?:\s+up\s+to)?)\s+(\d+)\s+(.+?)(?:,\s*|\s+and\s+)add\s+(?:it|them)\s+to\s+your\s+hand/i;
   const revealMatch = revealPattern.exec(afterLook);
   if (revealMatch) {
     const afterReveal = afterLook.slice(revealMatch[0].length);

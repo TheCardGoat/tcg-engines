@@ -16,6 +16,8 @@
  * waiting for the event reducer to mutate state.
  */
 import type { FabEffect } from "@tcg/flesh-and-blood-types";
+import { satisfiesContractHero } from "../contract-progress.ts";
+import { proposeCreateToken } from "./effects/create-token.ts";
 import { proposeNegate } from "./effects/negate.ts";
 import type { FabObjectSnapshot, ProposedEvent } from "../events.ts";
 import { fabActiveAttackIdentity, type FabClashId, type FabWagerPrize } from "../../game/combat.ts";
@@ -287,6 +289,8 @@ function proposeContract(
     return unsupported(effect, "contract-watch form is not yet canonical");
   }
   const { layer, processId } = ctx;
+  if (!satisfiesContractHero(ctx.state, layer.controllerId, effect))
+    return { supported: true, events: [] };
   const task = effect.task;
   return {
     supported: true,
@@ -363,6 +367,39 @@ function proposeTransform(
   const intoDefinition = intoDefinitionId
     ? (state.cardDefinitions[intoDefinitionId] ?? null)
     : null;
+  if (intoDefinitionId?.startsWith("token:")) {
+    // CR 8.5.36c. Each separate transformation creates a token first.
+    // Use real create proposals so the token enters the arena, counters and
+    // triggers are observed, and a later effect can refer to the new host.
+    const creation = proposeCreateToken(ctx, {
+      type: "create-token",
+      token: intoDefinitionId,
+      controller: "controller",
+      count: targets.length,
+    });
+    if (!creation.supported) return creation;
+    const hosts = creation.events.filter((event) => event.name === "create");
+    if (hosts.length !== targets.length)
+      return unsupported(effect, "missing token transformation destination");
+    events.push(...creation.events);
+    for (const [index, material] of targets.entries()) {
+      const host = hosts[index]!.data.object;
+      events.push({
+        ...baseEvent(layer, processId),
+        name: "transform",
+        affected: [material],
+        bindings: { transformed: host },
+        data: {
+          object: material,
+          previous: material,
+          into,
+          intoObject: host,
+          destination: { kind: "created-token", object: host },
+        },
+      });
+    }
+    return { supported: true, events };
+  }
   for (const targetObject of targets) {
     const targetCanonicalId = targetObject.canonicalId;
     if (!targetCanonicalId) continue;
@@ -377,6 +414,11 @@ function proposeTransform(
               : targetDefinition.layout.back.faceId,
           )
         : null;
+    if (into === "traverse" && !traverseActiveFace) continue;
+    const destinationIsFront =
+      traverseActiveFace?.kind === "paired" &&
+      targetDefinition?.layout.kind === "twin" &&
+      traverseActiveFace.activeFaceIds.includes(targetDefinition.layout.front.faceId);
     const intoObject =
       traverseActiveFace && targetDefinition
         ? createSyntheticFabObjectSnapshot({
@@ -414,7 +456,15 @@ function proposeTransform(
       ...baseEvent(layer, processId),
       name: "transform",
       affected: [targetObject],
-      bindings: { transformed: targetObject },
+      bindings: {
+        transformed: targetObject,
+        ...(traverseActiveFace
+          ? {
+              traversedToFront: destinationIsFront ? 1 : 0,
+              traversedToBack: destinationIsFront ? 0 : 1,
+            }
+          : {}),
+      },
       data: {
         object: targetObject,
         previous: targetObject,

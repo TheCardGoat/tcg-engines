@@ -45,6 +45,22 @@ export const swuGrandInquisitorHuntingTheJedi = {
       imageUrl:
         "https://cdn.starwarsunlimited.com/SWH_01_011_Grand_Inquisitor_Leader_0a32464fea.png",
     },
+    {
+      id: "1882478690",
+      artId: "swu-db:1882478690",
+      setCode: "SOR",
+      collectorNumber: "277",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/277.png",
+    },
+    {
+      id: "4990055330",
+      artId: "swu-db:4990055330",
+      setCode: "SOR",
+      collectorNumber: "261",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/261.png",
+    },
   ],
   abilities: [
     {

@@ -34,12 +34,12 @@
   background: linear-gradient(90deg, rgb(245 230 66 / 5%), transparent 42%);
   padding: 0;
   overflow: visible;
-  transition: background 0.15s;
+  transition: background var(--tcg-motion-control, 0.15s);
 }
 
 .dropSlot.dropOver {
   background: rgb(245 230 66 / 8%);
-  animation: zone-pulse 1.4s ease-in-out infinite;
+  animation: zone-pulse 1.4s ease-in-out var(--tcg-motion-repeat, infinite);
 }
 
 .zone[data-drop-ready="sell"] {
@@ -64,10 +64,10 @@
     0 0 12px rgb(74 217 255 / 9%);
   transform: scale(0.985);
   transition:
-    transform 140ms ease,
-    border-color 140ms ease,
-    background 140ms ease,
-    box-shadow 140ms ease;
+    transform var(--tcg-motion-control, 140ms) ease,
+    border-color var(--tcg-motion-control, 140ms) ease,
+    background var(--tcg-motion-control, 140ms) ease,
+    box-shadow var(--tcg-motion-control, 140ms) ease;
 }
 
 .zone[data-drop-ready="sell"] .counter::after {
@@ -219,7 +219,7 @@
   min-width: auto;
   max-height: 100%;
   aspect-ratio: 5 / 7;
-  transition: opacity 0.15s ease;
+  transition: opacity var(--tcg-motion-control, 0.15s) ease;
 }
 
 .card > * {
@@ -237,8 +237,8 @@
   background: #07090c;
   overflow: hidden;
   transition:
-    transform 0.15s ease,
-    filter 0.15s ease;
+    transform var(--tcg-motion-control, 0.15s) ease,
+    filter var(--tcg-motion-control, 0.15s) ease;
 }
 
 .paymentButton {
@@ -305,7 +305,7 @@
   box-shadow:
     0 0 0 1px rgb(74 217 255 / 22%),
     0 0 14px rgb(74 217 255 / 28%);
-  animation: revealed-glow 1.8s ease-in-out infinite;
+  animation: revealed-glow 1.8s ease-in-out var(--tcg-motion-repeat, infinite);
 }
 
 @keyframes revealed-glow {

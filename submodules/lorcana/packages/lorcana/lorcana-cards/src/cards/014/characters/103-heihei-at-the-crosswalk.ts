@@ -31,6 +31,7 @@ export const heiheiAtTheCrosswalk: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_b65c67bf9f794aceb5e22dd51c6f1736",
+    tcgPlayer: "722453",
   },
   text: [
     {

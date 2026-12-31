@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Button, Text } from "@mantine/core";
-import { useSearchParams } from "react-router-dom";
 import type { CyberpunkTestEngine } from "@tcg/cyberpunk-engine";
 import { useEngine } from "../engine";
 import { useCyberpunkUiV2 } from "../components/BoardV2/version";
@@ -18,7 +17,6 @@ import { CreatorMenuContext } from "./creator/CreatorContext";
 import classes from "./creator/creator.module.css";
 
 export function CreatorPage() {
-  const [params, setParams] = useSearchParams();
   const [setup, setSetup] = useState<CreatorSetup>(() => {
     try {
       const saved = localStorage.getItem(CREATOR_STORAGE_KEY);
@@ -46,12 +44,6 @@ export function CreatorPage() {
     try {
       buildCreatorEngine(setup);
       const snapshot = setupSchema.parse(setup);
-      // V2 is the default presentation for new creator sessions.
-      if (!params.has("ui")) {
-        const next = new URLSearchParams(params);
-        next.set("ui", "v2");
-        setParams(next, { replace: true });
-      }
       setSession((old) => ({ build: () => buildCreatorEngine(snapshot), id: (old?.id ?? 0) + 1 }));
       setEditing(false);
       setError(null);

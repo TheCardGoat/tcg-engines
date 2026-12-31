@@ -24,7 +24,11 @@ export const kayoBerserkerRunt = defineCard(
                 relationship: {
                   kind: "any",
                 },
-                filter: attackActionFilter({ power: { op: "gte", value: 6 } }),
+                filter: attackActionFilter({
+                  numeric: [
+                    { property: "power", basis: "base", comparison: { op: "gte", value: 6 } },
+                  ],
+                }),
                 bindAs: "it",
               },
             },
@@ -48,7 +52,7 @@ export const kayoBerserkerRunt = defineCard(
                   then: {
                     type: "modify-numeric",
                     property: "power",
-                    op: "divide",
+                    op: "divide-base",
                     amount: 2,
                     rounding: "down",
                     target: {
@@ -71,7 +75,7 @@ export const kayoBerserkerRunt = defineCard(
                   then: {
                     type: "modify-numeric",
                     property: "power",
-                    op: "multiply",
+                    op: "multiply-base",
                     amount: 2,
                     target: {
                       selector: "binding",

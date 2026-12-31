@@ -10,7 +10,7 @@ export const winnieThePoohHunnyWizardEnchantedI18n: Record<Languages, I18nProper
     version: "Honigzauberer",
   },
   fr: {
-    name: "Winnie l'Ourson",
+    name: "Winnie l'ourson",
     version: "Magicien mellifique",
   },
   it: {

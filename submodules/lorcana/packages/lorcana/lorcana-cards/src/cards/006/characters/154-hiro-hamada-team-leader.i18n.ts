@@ -10,9 +10,9 @@ export const hiroHamadaTeamLeaderI18n: Record<Languages, I18nProperties> = {
         description: "Your other Inventor characters gain Resist +1.",
       },
       {
-        title: "SHAPE THE FUTURE 2",
+        title: "SHAPE THE FUTURE",
         description:
-          "{I} — Look at the top card of your deck. Put it on either the top or the bottom of your deck.",
+          "2 {I} — Look at the top card of your deck. Put it on either the top or the bottom of your deck.",
       },
     ],
   },

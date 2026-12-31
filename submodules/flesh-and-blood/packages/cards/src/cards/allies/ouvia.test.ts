@@ -35,8 +35,6 @@ describe("Ouvia (UPR014) AAA", () => {
     const Dash = game.as(dash);
 
     Dash.endTurn();
-    Dromai.pass();
-    Dash.pass();
 
     const transform = Dromai.expectDecision("entity-target");
     expect(transform.label).toContain("Ouvia");
@@ -57,8 +55,6 @@ describe("Ouvia (UPR014) AAA", () => {
     const Dash = game.as(dash);
 
     Dash.endTurn();
-    Dromai.pass();
-    Dash.pass();
 
     const transform = Dromai.expectDecision("entity-target");
     expect(transform.candidates).toHaveLength(2);

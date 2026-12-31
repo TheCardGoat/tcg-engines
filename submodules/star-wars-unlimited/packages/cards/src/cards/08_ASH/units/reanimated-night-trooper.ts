@@ -40,6 +40,22 @@ export const swuReanimatedNightTrooper = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010045_EN_Reanimated_Night_Trooper_5a83653903.png",
     },
+    {
+      id: "4799786800",
+      artId: "swu-db:4799786800",
+      setCode: "ASH",
+      collectorNumber: "547",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/547.png",
+    },
+    {
+      id: "9294511205",
+      artId: "swu-db:9294511205",
+      setCode: "ASH",
+      collectorNumber: "309",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/309.png",
+    },
   ],
   abilities: [
     ability.triggered(

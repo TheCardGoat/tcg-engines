@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
+import { auditPrintedValues } from "./audit-printed-values.mjs";
 import { canonicalBaseSlug, classifyDirectory } from "./canonical-card-model.mjs";
 import { buildExpectedCanonicalManifest } from "./generate-canonical-card-manifest.mjs";
 
@@ -59,6 +60,7 @@ export function auditCardCatalogSync({
   manifest,
   cardsRoot,
   runtimeRegistry,
+  i18n,
   resolvePrinting,
 }) {
   const layers = {
@@ -196,6 +198,25 @@ export function auditCardCatalogSync({
       );
       continue;
     }
+    if (
+      runtimeCard.base?.costXMultiplier !== card.costXMultiplier ||
+      runtimeCard.base?.numeric?.cost !== card.cost
+    ) {
+      addIssue(
+        layers.exports.issues,
+        "runtime-cost-mismatch",
+        `Runtime resource cost differs from the catalog for ${card.slug}`,
+        {
+          canonicalId: card.canonicalId,
+          slug: card.slug,
+          catalogCost: card.cost,
+          runtimeCost: runtimeCard.base?.numeric?.cost,
+          catalogMultiplier: card.costXMultiplier,
+          runtimeMultiplier: runtimeCard.base?.costXMultiplier,
+        },
+      );
+      continue;
+    }
     runtimeAvailableCanonicalIds.add(card.canonicalId);
     layers.exports.availableCards += 1;
   }
@@ -263,6 +284,12 @@ export function auditCardCatalogSync({
     }
   }
 
+  layers.printedValues = auditPrintedValues(
+    catalog.cards,
+    expectedModuleByCanonicalId,
+    runtimeRegistry,
+    i18n,
+  );
   const ok = Object.values(layers).every((layer) => layer.issues.length === 0);
   return { ok, layers };
 }
@@ -276,6 +303,12 @@ export function catalogSyncReport(result, { summaryOnly = false } = {}) {
         present: result.layers.modules.presentUnits,
         expected: result.layers.modules.expectedUnits,
         issues: result.layers.modules.issues.length,
+      },
+      printedValues: {
+        status: result.layers.printedValues.issues.length === 0 ? "pass" : "fail",
+        checkedCards: result.layers.printedValues.checkedCards,
+        comparedPairs: result.layers.printedValues.comparedPairs,
+        issues: result.layers.printedValues.issues.length,
       },
       exports: {
         status: result.layers.exports.issues.length === 0 ? "pass" : "fail",
@@ -302,12 +335,15 @@ export function catalogSyncReport(result, { summaryOnly = false } = {}) {
 }
 
 async function main() {
-  const [{ fleshAndBloodCatalog }, { STRUCTURED_CARDS_BY_CANONICAL_ID }, { getFleshAndBloodCard }] =
-    await Promise.all([
-      import("../src/generated/flesh-and-blood-catalog.ts"),
-      import("../src/generated/card-registry.generated.ts"),
-      import("../src/catalog.ts"),
-    ]);
+  const [
+    { fleshAndBloodCatalog },
+    { STRUCTURED_CARDS_BY_CANONICAL_ID, CARD_I18N_BY_CANONICAL_ID },
+    { getFleshAndBloodCard },
+  ] = await Promise.all([
+    import("../src/generated/flesh-and-blood-catalog.ts"),
+    import("../src/generated/card-registry.generated.ts"),
+    import("../src/catalog.ts"),
+  ]);
   const sourceCardData = JSON.parse(
     readFileSync(path.join(SRC_ROOT, "generated", "flesh-and-blood-card-data.json"), "utf8"),
   );
@@ -328,6 +364,7 @@ async function main() {
     manifest,
     cardsRoot: CARDS_ROOT,
     runtimeRegistry: STRUCTURED_CARDS_BY_CANONICAL_ID,
+    i18n: CARD_I18N_BY_CANONICAL_ID,
     resolvePrinting: getFleshAndBloodCard,
   });
   const report = catalogSyncReport(result, {

@@ -111,20 +111,7 @@ export const welcomeToNightCityRetailAltCunninghamSoulkillerArchitect = defineCy
               selector: "bound",
               id: "selectedProgram",
             },
-          },
-          {
-            effect: "delayed",
-            timing: "afterTriggerResolution",
-            effects: [
-              {
-                effect: "moveCard",
-                target: {
-                  selector: "bound",
-                  id: "selectedProgram",
-                },
-                destination: "deckBottom",
-              },
-            ],
+            afterResolve: "deckBottom",
           },
         ],
       },

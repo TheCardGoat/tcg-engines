@@ -42,7 +42,7 @@ import {
 import { evaluateCondition, evaluateTargetFilter } from "../../../runtime/target-dsl.ts";
 import { emitGundamLog } from "../../logging.ts";
 import { enqueueObserverTriggers } from "../../effects/pending-effects.ts";
-import { handleUnitDefeated } from "../../effects/handlers/combat.ts";
+import { handleUnitDefeated, isDestructionPreventedFor } from "../../effects/handlers/combat.ts";
 import { handleReturnToDeckAction } from "../../effects/handlers/movement.ts";
 import { rejectWithKey } from "./validation-error.ts";
 
@@ -226,6 +226,44 @@ export function payCardCostWithDetails(
 }
 
 /**
+ * Use the same payable set for availability, the move picker, validation and
+ * execution. Offer all copies, leading with one of each name so the first
+ * legal payment also works for the engine's deterministic candidate picker.
+ */
+export function destructionPayment(
+  cost: NonNullable<EffectCost["destroyUnits"]>,
+  sourceCardId: string,
+  playerId: string,
+  G: ReadonlyGundamG,
+  framework: FrameworkReadAPI,
+  targets: readonly string[] = [],
+) {
+  const ctx = buildTargetResolutionContext(G, playerId, framework, { sourceCardId });
+  const candidates = evaluateTargetFilter(cost.filter, gatherAllCardsForTargeting(ctx), ctx);
+  const keys = new Map<string, string>();
+  const first = new Map<string, string>();
+  const others: string[] = [];
+  for (const id of candidates) {
+    const card = framework.cards.get(id);
+    if (!card || isDestructionPreventedFor(id, playerId, G, framework)) continue;
+    const key = cost.uniqueNames ? ctx.getCardName(card) : id;
+    keys.set(id, key);
+    if (first.has(key)) others.push(id);
+    else first.set(key, id);
+  }
+  const selected = targets.filter((id) => keys.has(id));
+  const distinct = new Set(selected.map((id) => keys.get(id)));
+  return {
+    payable: first.size >= cost.count,
+    candidateIds: [...first.values(), ...others].filter(
+      (id) => selected.includes(id) || !distinct.has(keys.get(id)),
+    ),
+    selected,
+    complete: selected.length === cost.count && distinct.size === cost.count,
+  };
+}
+
+/**
  * Pay every component of an {@link EffectCost}.
  *
  * Single entry point for all cost payment during a move — play-from-hand,
@@ -380,6 +418,21 @@ export function payCost(
       sourceCardId,
       framework,
     });
+  }
+
+  if (cost.destroyUnits) {
+    const payment = destructionPayment(
+      cost.destroyUnits,
+      sourceCardId,
+      playerId,
+      G,
+      framework,
+      chosenCostIds,
+    );
+    if (!payment.complete) throw new Error("Missing validated destruction cost");
+    for (const id of payment.selected) {
+      handleUnitDefeated(id, { G, sourcePlayerId: playerId, sourceCardId, framework });
+    }
   }
 
   // `destroySelf` MUST run last. Printed costs like "Destroy this Unit：

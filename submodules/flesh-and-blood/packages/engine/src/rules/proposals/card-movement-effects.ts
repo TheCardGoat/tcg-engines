@@ -1,4 +1,5 @@
 import type { FabEffect, FabZone } from "@tcg/flesh-and-blood-types";
+import { chooseNumberBindingKey } from "./effects/choose-number.ts";
 import { nextRandom } from "../../random.ts";
 import { fabObjectInstanceId } from "../../game/identity.ts";
 import {
@@ -6,7 +7,7 @@ import {
   isEquipRestricted,
   pairsPartnerMissing,
 } from "../equip-restrictions.ts";
-import { isFabZonePublic } from "../public-zone.ts";
+import { arsenalCapacity } from "../arsenal-capacity.ts";
 import {
   buildFabRulesView,
   effectivePlayerIntellect,
@@ -181,6 +182,32 @@ export function proposeCardMovementEffect(
             top,
             bottom,
           },
+        },
+      ],
+    };
+  }
+
+  if (effect.type === "cut") {
+    const playerId = libraryPlayerId(state, layer.controllerId, "deck");
+    const deck = state.containers.zonesByPlayerId[playerId]?.deck ?? [];
+    if (deck.length < 2) return { supported: true, events: [] };
+    const count =
+      deck.length === 2
+        ? 1
+        : Number(effectOptions[chooseNumberBindingKey(effectPath, layer.controllerId)]);
+    if (!Number.isInteger(count) || count < 1 || count >= deck.length) {
+      return unsupported(effect, "cut must leave at least one card in each packet");
+    }
+    // CR 8.5.59. Keep card IDs out of the journal. Opt would show them
+    // to the controller and would incorrectly trigger abilities that see Opt.
+    return {
+      supported: true,
+      events: [
+        {
+          ...baseEvent(layer, processId),
+          name: "cut",
+          affected: [],
+          data: { playerId: layer.controllerId, count },
         },
       ],
     };
@@ -402,66 +429,12 @@ export function proposeCardMovementEffect(
         ? [object]
         : [];
     });
-    if (found.length === 0) {
-      const emptySearchEvents = (): ProposedEvent[] =>
-        playerIds.map((playerId) => ({
-          ...baseEvent(layer, processId),
-          name: "search" as const,
-          affected: [],
-          data: { playerId, found: [] as const },
-        }));
-      // Author-declared mayFail searches may resolve empty (backward compatible
-      // with cards like Call to the Grave). The CR 8.5.19 visibility-aware
-      // legality below governs searches that are not declared mayFail.
-      if (effect.mayFail === true) return { supported: true, events: emptySearchEvents() };
-      // CR 8.5.19: a non-mayFail search that produced nothing either failed
-      // outright (empty zone, 8.5.19d) or the player chose to fail. The latter
-      // is legal only when the filter is specified and no PUBLIC card matches
-      // (8.5.19a); it is illegal when no filter is specified on a non-empty
-      // zone (8.5.19c) or when a public match exists (8.5.19b).
-      const filterSpecified =
-        effect.filter !== undefined &&
-        Object.entries(effect.filter).some(
-          ([, value]) => value !== undefined && !(Array.isArray(value) && value.length === 0),
-        );
-      let anyCardInZone = false;
-      let publicMatch = false;
-      for (const zoneName of effect.zones) {
-        const engineZone = zoneName === "deck" ? "deck" : canonicalEngineZone(zoneName as never);
-        if (!engineZone) continue;
-        const zonePublic = isFabZonePublic(zoneName);
-        for (const playerId of playerIds) {
-          const zone = state.containers.zonesByPlayerId[playerId]?.[engineZone] ?? [];
-          if (zone.length > 0) anyCardInZone = true;
-          if (zonePublic) {
-            for (const instanceId of zone) {
-              const object = findObject(state, instanceId);
-              if (
-                object &&
-                matchesFabSnapshotFilter(
-                  state,
-                  object,
-                  effect.filter,
-                  layer.bindings,
-                  layer.controllerId,
-                )
-              ) {
-                publicMatch = true;
-              }
-            }
-          }
-        }
-      }
-      // 8.5.19d: an empty zone makes the search effect fail (resolve empty).
-      if (!anyCardInZone) return { supported: true, events: emptySearchEvents() };
-      // 8.5.19b: cannot fail if a PUBLIC card matches; 8.5.19c: cannot fail if
-      // no filter is specified on a non-empty zone. Otherwise (8.5.19a: filter
-      // specified, no public match) the player may fail.
-      const cannotFail = publicMatch || !filterSpecified;
-      if (cannotFail) return unsupported(effect, "search selection is no longer legal");
-      return { supported: true, events: emptySearchEvents() };
-    }
-    if (found.length > count || (found.length !== selected.length && effect.mayFail !== true)) {
+    if (
+      found.length !== selected.length ||
+      found.length > count ||
+      new Set(found.map((object) => object.instanceId)).size !== found.length ||
+      (!resolved.upTo && found.length < count && found.length < resolved.available)
+    ) {
       return unsupported(effect, "search selection is no longer legal");
     }
     const events: ProposedEvent[] = [];
@@ -475,20 +448,38 @@ export function proposeCardMovementEffect(
       "outputBinding" in effect && typeof effect.outputBinding === "string"
         ? effect.outputBinding
         : null;
-    for (const playerId of playerIds) {
-      const playerFound = found.filter((object) => object.controllerId === playerId);
+    // Choosing from a prior look is not a new search (Reel In, Dig for Souls).
+    // Only a search of zones produces the CR 8.5.19 event.
+    if (!effect.fromBinding) {
       events.push({
         ...baseEvent(layer, processId),
         name: "search",
-        affected: playerFound,
+        affected: found,
         bindings: stagedBindings,
-        data: { playerId, found: playerFound },
+        data: { playerId: resolved.actorId, found },
       });
     }
-    const searchDeck = effect.zones.includes("deck") || Boolean(effect.fromBinding);
+    // CR 8.5.17. A search alone does not make the chosen cards public.
+    if (effect.reveal) {
+      for (const object of found) {
+        stagedBindings = {
+          ...stagedBindings,
+          "revealed-this-way": found,
+          ...(object.controllerId ? { "target-controller": object.controllerId } : {}),
+        };
+        events.push({
+          ...baseEvent(layer, processId),
+          name: "reveal",
+          affected: [object],
+          bindings: stagedBindings,
+          data: { playerId: snapshotPlayerId(object), object },
+        });
+      }
+    }
     const destIsDeck = effect.to.zone === "deck";
     const emitShuffle = (): void => {
-      if (!searchDeck) return;
+      // CR 8.5.20a applies even if the search failed or the deck is empty.
+      if (!effect.shuffle || !effect.zones.includes("deck")) return;
       for (const playerId of playerIds) {
         events.push({
           ...baseEvent(layer, processId),
@@ -542,7 +533,7 @@ export function proposeCardMovementEffect(
             : destinationRefForFabMove(state, object, effect.to.zone, resetOffset),
           from: sourceZone,
           to: effect.to.zone,
-          reason: "search",
+          reason: effect.to.zone === "banished" ? "banish" : "search",
           ...(position ? { position } : {}),
           ...(faceDown !== undefined ? { faceDown } : {}),
         },
@@ -705,6 +696,9 @@ export function proposeCardMovementEffect(
         }
         // CR 8.5.41c: non-weapon seats are single-occupancy — fail if occupied.
         if (nonWeaponEquipmentSeatOccupied(state, equipperId, destination)) {
+          // A resolving card with no legal seat fails to equip. It must
+          // finish resolving and leave the stack normally (CR 8.5.41e).
+          if (from === "stack") continue;
           return unsupported(effect, "equipment seat is already occupied");
         }
       }
@@ -1153,6 +1147,22 @@ export function proposeCardMovementEffect(
       if (excludeIds.size > 0) {
         moving = moving.filter((object) => !excludeIds.has(object.instanceId));
       }
+    }
+    // CR 3.3, 8.5.23. Check the recipient, including an opponent or a
+    // "for each hero" binding. Each moved card fills one available zone.
+    if (effect.to.zone === "arsenal") {
+      const room = new Map<string, number>();
+      moving = moving.filter((object) => {
+        const playerId = effect.to.player === "owner" ? object.ownerId : snapshotPlayerId(object);
+        if (object.zone === "arsenal" && object.zoneRef.playerId === playerId) return true;
+        const remaining =
+          room.get(playerId) ??
+          arsenalCapacity(state, playerId) -
+            (state.containers.zonesByPlayerId[playerId]?.arsenal.length ?? 0);
+        if (remaining <= 0) return false;
+        room.set(playerId, remaining - 1);
+        return true;
+      });
     }
     if (moving.length === 0) return { supported: true, events: [] };
     let position = effect.to.position;

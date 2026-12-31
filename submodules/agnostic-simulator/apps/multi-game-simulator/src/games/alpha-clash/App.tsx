@@ -1,9 +1,10 @@
+import { AlphaClashEntityVisual } from "./AlphaClashCardFace";
 import { selectionVariables } from "@tcg/simulator-presentation/selection";
 import "@mantine/core/styles.css";
 
 import { useEffect, type ReactNode } from "react";
 import { MantineProvider } from "@mantine/core";
-import { DefaultSimulatorEntityVisual, SimulatorEntityVisualProvider } from "@tcg/simulator-ui";
+import { SimulatorEntityVisualProvider } from "@tcg/simulator-ui";
 
 export interface AlphaClashSimulatorProvidersProps {
   children: ReactNode;
@@ -19,7 +20,7 @@ export function AlphaClashSimulatorProviders({ children }: AlphaClashSimulatorPr
 
   return (
     <MantineProvider defaultColorScheme="light">
-      <SimulatorEntityVisualProvider renderer={DefaultSimulatorEntityVisual}>
+      <SimulatorEntityVisualProvider renderer={AlphaClashEntityVisual}>
         <div className="alpha-clash-root" style={selectionVariables}>
           {children}
         </div>

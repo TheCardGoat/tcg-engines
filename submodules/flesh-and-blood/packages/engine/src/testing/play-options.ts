@@ -32,11 +32,7 @@ interface FabBasePlayFields {
    * When omitted, the engine selects the sole legal opposing hero.
    */
   readonly target?: string | FabPlayerHandle;
-  /**
-   * Optional additional opposing hero (player id or handle) when an
-   * additional-hero attack-target grant is active. Product scope is 1v1
-   * (no second opposing seat); keep the knob for card-text completeness only.
-   */
+  /** A second legal target. Declaring it also declares the optional cost for it. */
   readonly additionalTarget?: string | FabPlayerHandle;
   /** Cards to pitch as part of paying the resource cost. */
   readonly pitch?: FabCardRef | readonly FabCardRef[];
@@ -164,7 +160,7 @@ export interface FabModeSelection {
 }
 
 /** Modal plays: select mode(s) by name, id, or index. */
-export type FabModalPlayOptions = FabMechanicShape<"mode" | "modeIds" | "modeIndexes">;
+export type FabModalPlayOptions = FabMechanicShape<"mode" | "modeIds" | "modeIndexes" | "xValue">;
 
 /** Modal plays that also pay the HNT Assassin discard AR cost (+ power boost). */
 export type FabModalAssassinPlayOptions = FabMechanicShape<

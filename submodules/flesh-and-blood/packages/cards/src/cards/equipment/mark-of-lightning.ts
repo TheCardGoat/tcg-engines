@@ -25,6 +25,7 @@ export const markOfLightning = defineCard(fabCardIdentitiesByCanonicalId["FRDf9r
         kind: "event-and-state",
         event: {
           name: "defend",
+          grouping: "individual",
           actor: {
             kind: "player",
             player: "opponent",

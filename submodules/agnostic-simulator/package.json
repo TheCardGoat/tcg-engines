@@ -4,15 +4,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "ready": "pnpm run check && vp run -r test && vp run -r build",
+    "ready": "pnpm run check && vp run -r test && pnpm run build",
     "dev": "pnpm --dir apps/multi-game-simulator exec vp dev --host 127.0.0.1 --port 5193",
     "prepare": "vp config",
-    "build": "vp run -r build",
-    "check": "vp fmt --check --ignore-path .oxfmtignore apps/*/src packages/*/src packages/*/*/src && vp lint apps/*/src packages/*/src packages/*/*/src --ignore-pattern '**/*.test.ts' --ignore-pattern '**/*.svelte' --no-error-on-unmatched-pattern && vp run -r check-types",
+    "build": "vp run --filter '!agnostic-simulator' --filter '!@tcg/lorcana-fixture-tools' build",
+    "check": "pnpm run check:spell-matrix && bun fmt --no-script --check --ignore-path .oxfmtignore apps/*/src packages/*/src packages/*/*/src && bun lint --no-script apps/*/src packages/*/src packages/*/*/src --ignore-pattern '**/*.test.ts' --ignore-pattern '**/*.svelte' --no-error-on-unmatched-pattern && vp run -r check-types",
     "test": "vp run -r test",
     "ci-check": "vp run ci:check",
     "ci-check-full": "vp run ci:full",
-    "check:fix": "vp fmt --ignore-path .oxfmtignore apps/*/src packages/*/src packages/*/*/src && vp lint --fix apps/*/src packages/*/src packages/*/*/src"
+    "check:fix": "bun fmt --no-script --ignore-path .oxfmtignore apps/*/src packages/*/src packages/*/*/src && bun lint --no-script --fix apps/*/src packages/*/src packages/*/*/src",
+    "check:spell-matrix": "node --test scripts/spell-inventory.test.ts && node scripts/check-riftbound-spell-matrix.ts"
   },
   "devDependencies": {
     "@types/bun": "^1.3.9",
@@ -20,11 +21,12 @@
     "@typescript/native": "catalog:",
     "@typescript/native-preview": "catalog:",
     "bun-types": "catalog:",
+    "jsdom": "catalog:",
     "typescript": "catalog:",
     "vite-plus": "catalog:"
   },
   "engines": {
-    "node": ">=22.18.0"
+    "node": ">=22.18.0 <26"
   },
   "packageManager": "pnpm@11.22.0"
 }

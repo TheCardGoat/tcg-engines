@@ -129,7 +129,8 @@ export const illusoryArmsmaster: GrandArchiveCard<GrandArchiveAbilityDefinition,
               {
                 kind: "add-counter",
                 subject: {
-                  kind: "event-subject",
+                  kind: "bound",
+                  binding: "target-1",
                 },
                 counter: "durability",
                 amount: 2,

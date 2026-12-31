@@ -4,84 +4,55 @@ import {
   FabTestEngine,
   expectFabCard,
   expectFabPlayer,
-  fabToken,
 } from "@tcg/flesh-and-blood-engine/testing";
 import { dash } from "../heroes/dash.ts";
 import { dromaiAshArtist } from "../heroes/dromai-ash-artist.ts";
-import { invokeOuviaRed } from "./invoke-ouvia.ts";
+import { ash } from "../tokens/ash.ts";
+import { invokeThemaiRed } from "./invoke-themai.ts";
 
-/**
- * Invoke Ouvia (UPR014) — Draconic Illusionist Instant.
- *
- * Printed: Legendary\nTransform target ash you control into Ouvia. Go again
- */
-
-const source = fabToken("ash");
-
-describe("Invoke Ouvia (UPR014) AAA", () => {
-  it("happy: transforms the token into Ouvia and refunds an action point (go again)", () => {
+describe("Invoke Themai", () => {
+  function setup(ownMaterial = true) {
     const game = FabTestEngine.start(
       {
         hero: dromaiAshArtist,
-        hand: [invokeOuviaRed],
-        arena: [source],
+        hand: [invokeThemaiRed],
+        arena: ownMaterial ? [ash] : [],
         resourcePoints: 2,
-        actionPoints: 2,
-        deck: 4,
+        actionPoints: 1,
+        deck: 6,
       },
-      { hero: dash, hand: [], deck: 4 },
+      { hero: dash, arena: ownMaterial ? [] : [ash], hand: [], deck: 6 },
       FAB_MANUAL_HARNESS,
     );
-    const Seat = game.as(dromaiAshArtist);
+    return { game, player: game.as(dromaiAshArtist) };
+  }
 
-    Seat.play(invokeOuviaRed);
+  it("transforms the material into Themai and returns an action point", () => {
+    const { game, player } = setup();
+    const material = player.ref(ash);
+    player.play(invokeThemaiRed);
     game.passBoth();
 
-    expect(Seat.zone("arena")).toContain(invokeOuviaRed.canonicalId);
-    expect(Seat.zone("arena")).not.toContain("token:ash");
-    // 2 - 1 (play) + 1 (go again) = 2.
-    expectFabPlayer(Seat).toHaveAP(2);
+    expectFabCard(player, invokeThemaiRed).toBeIn("arena").toHaveName("Themai").toHavePower(3);
+    expectFabCard(player, material).toBeUnder(invokeThemaiRed);
+    expectFabPlayer(player).toHaveAP(1).toHaveResourceCount(0);
   });
 
-  it("boundary: with no ash under your control the Invoke cannot be played", () => {
-    const game = FabTestEngine.start(
-      {
-        hero: dromaiAshArtist,
-        hand: [invokeOuviaRed],
-        resourcePoints: 2,
-        actionPoints: 2,
-        deck: 4,
-      },
-      { hero: dash, hand: [], deck: 4 },
-      FAB_MANUAL_HARNESS,
-    );
-    const Seat = game.as(dromaiAshArtist);
+  it("cannot use the opponent's material even with the full cost available", () => {
+    const { game, player } = setup(false);
+    expect(() => player.play(invokeThemaiRed)).toThrow();
 
-    expect(() => Seat.play(invokeOuviaRed)).toThrow();
-    expectFabCard(Seat, invokeOuviaRed).toBeIn("hand");
+    expectFabCard(player, invokeThemaiRed).toBeIn("hand");
+    expectFabCard(game.as(dash), ash).toBeIn("arena");
+    expectFabPlayer(player).toHaveAP(1).toHaveResourceCount(2);
   });
 
-  it("timing: the transformed token never reaches a public zone", () => {
-    const game = FabTestEngine.start(
-      {
-        hero: dromaiAshArtist,
-        hand: [invokeOuviaRed],
-        arena: [source],
-        resourcePoints: 2,
-        actionPoints: 2,
-        deck: 4,
-      },
-      { hero: dash, hand: [], deck: 4 },
-      FAB_MANUAL_HARNESS,
-    );
-    const Seat = game.as(dromaiAshArtist);
+  it("uses the front face and leaves the material in place until resolution", () => {
+    const { player } = setup();
+    player.play(invokeThemaiRed);
 
-    Seat.play(invokeOuviaRed);
-    game.passBoth();
-    game.helpers.untilIdle();
-
-    expect(Seat.zone("graveyard")).not.toContain("token:ash");
-    expect(Seat.zone("banished")).not.toContain("token:ash");
-    expect(Seat.zone("arena")).toHaveLength(1); // only the flipped Ouvia
+    expectFabCard(player, invokeThemaiRed).toBeIn("stack").toHaveName("Invoke Themai");
+    expectFabCard(player, ash).toBeIn("arena");
+    expectFabPlayer(player).toHaveAP(0);
   });
 });

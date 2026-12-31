@@ -49,6 +49,7 @@ export const fractalReplication = definePitchFamily(fabPitchFamilies["fractal-re
             declared: "at-resolution",
             zones: ["combat-chain"],
             filter: {
+              hasStatus: "other-than-source",
               typeBox: {
                 supertypes: ["Illusionist"],
                 types: ["Action"],

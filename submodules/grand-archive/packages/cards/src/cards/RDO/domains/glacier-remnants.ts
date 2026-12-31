@@ -53,12 +53,22 @@ export const glacierRemnants: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
             kind: "sequence",
             effects: [
               {
-                kind: "remove-counter",
-                subject: {
-                  kind: "source",
+                kind: "remove-counters-from-collection",
+                collection: {
+                  zones: ["field"],
+                  filter: {
+                    kind: "not",
+                    filter: {
+                      kind: "not-source",
+                    },
+                  },
                 },
                 counter: "durability",
-                amount: 2,
+                count: {
+                  kind: "up-to",
+                  amount: 2,
+                },
+                chooser: "controller",
                 bindResultAs: "removed-counters",
               },
               {

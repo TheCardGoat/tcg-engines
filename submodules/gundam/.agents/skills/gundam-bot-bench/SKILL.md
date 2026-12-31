@@ -9,6 +9,9 @@ The bench is a behavioral sensor, not a substitute for focused tests. Read
 `tools/bot-bench/README.md`, the CLI help in `scripts/bench.ts`, and the current
 strategy registry before choosing arguments.
 
+For a new product, use [release matches](../../../tools/bot-bench/README.md#release-matches)
+to compare both seats and detect rejected moves even when a fallback succeeds.
+
 ## Reproducible Run
 
 From `submodules/gundam/tools/bot-bench`:

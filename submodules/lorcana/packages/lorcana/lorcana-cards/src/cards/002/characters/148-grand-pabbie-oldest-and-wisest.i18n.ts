@@ -30,18 +30,18 @@ export const grandPabbieOldestAndWisestI18n: Record<Languages, I18nProperties> =
       {
         title: "Savoir ancien",
         description:
-          "Chaque fois que vous retirez au moins 1 jeton Dommage de l'un de vos personnages, gagnez 2 éclats de Lore.",
+          "Chaque fois que vous retirez 1 dommage ou plus de l'un de vos personnages, gagnez 2 éclats de Lore.",
       },
     ],
   },
   it: {
-    name: "Grand Pabbie",
-    version: "Oldest and Wisest",
+    name: "Granpapà",
+    version: "Il Più Vecchio e il Più Saggio",
     text: [
       {
-        title: "Ancient Insight",
+        title: "Conoscenze Antiche",
         description:
-          "Whenever you remove 1 or more damage from one of your characters, gain 2 lore.",
+          "Ogni volta che rimuovi 1 o più danni da uno dei tuoi personaggi, ottieni 2 leggenda.",
       },
     ],
   },

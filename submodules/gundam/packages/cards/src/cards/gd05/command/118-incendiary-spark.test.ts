@@ -1,3 +1,4 @@
+import { passTurnThroughPublicMoves } from "../../../test-helpers/legal-gameplay-test-helpers.ts";
 import { describe, expect, it } from "vite-plus/test";
 import {
   GundamTestEngine,
@@ -107,7 +108,7 @@ describe("Incendiary Spark (GD05-118)", () => {
 
     expectSuccess(p1.playCommand(gd05IncendiarySpark118, { targets: [enemyId] }));
     expect(p2.getVisibleCard(enemyId)?.effectiveAp).toBe(2);
-    engine.endTurn();
+    passTurnThroughPublicMoves(engine, PLAYER_ONE);
 
     expect(p2.getVisibleCard(enemyId)?.effectiveAp).toBe(4);
   });

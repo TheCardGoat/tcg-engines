@@ -40,7 +40,7 @@ export const mushuStealthyDragonD23: CharacterCard = {
       title: "Evasive",
     },
     {
-      title: "Tip the Scales",
+      title: "TIP THE SCALES",
       description:
         "Whenever this character quests, if an opponent has more cards in their hand than you, you may draw a card.",
     },

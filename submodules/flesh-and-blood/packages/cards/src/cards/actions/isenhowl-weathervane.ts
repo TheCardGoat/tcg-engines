@@ -1,10 +1,11 @@
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/isenhowl-weathervane.generated.ts";
 import { goAgain } from "../shared/keywords.ts";
 
 export const isenhowlWeathervane = definePitchFamily(fabPitchFamilies["isenhowl-weathervane"], {
   keywords: [goAgain],
-  abilities: (_parameter, { pitch }) => ({
+  parameters: pitchMap({ red: 4, yellow: 3, blue: 2 }),
+  abilities: (amount) => ({
     delayedTriggerFuseThisTurnCreateTokenFrostbite: {
       kind: "resolution",
       effect: {
@@ -17,18 +18,8 @@ export const isenhowlWeathervane = definePitchFamily(fabPitchFamilies["isenhowl-
               kind: "player",
               player: "ability-controller",
             },
-            observes: {
-              kind: "event-object",
-              selector: "fused-card",
-              relationship: {
-                kind: "any",
-              },
-              filter: {
-                typeBox: {
-                  supertypes: ["Ice"],
-                },
-              },
-            },
+            observes: { kind: "none" },
+            fusedSupertype: "Ice",
           },
         },
         policy: {
@@ -42,8 +33,9 @@ export const isenhowlWeathervane = definePitchFamily(fabPitchFamilies["isenhowl-
             type: "create-token",
             token: "frostbite",
             creator: "effect-controller",
-            controller: "any",
-            count: 5 - Number(pitch),
+            controller: "target-controller",
+            target: { selector: "any-hero" },
+            count: amount,
           },
         },
       },

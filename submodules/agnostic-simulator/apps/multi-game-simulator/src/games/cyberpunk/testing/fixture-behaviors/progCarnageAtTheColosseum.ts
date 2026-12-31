@@ -38,7 +38,7 @@ export const progCarnageAtTheColosseumBehavior: CyberpunkFixtureBehavior = {
 
     await pom.expectHandSize(CYBERPUNK_P1, 0);
     await pom.expectEddies(CYBERPUNK_P1, 0);
-    await pom.expectTrashSize(CYBERPUNK_P1, 1);
+    await pom.expectTrashSize(CYBERPUNK_P1, 0);
     await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseTarget");
 
     const eligible = await pom.getEligibleTargetIds(CYBERPUNK_P1);
@@ -61,5 +61,7 @@ export const progCarnageAtTheColosseumBehavior: CyberpunkFixtureBehavior = {
       welcomeToNightCityRetailMoxInciters.id,
     );
     await pom.getCardInZoneByInstanceId("field", CYBERPUNK_P2, minotaur.instanceId);
+    await pom.expectTrashSize(CYBERPUNK_P1, 1);
+    await pom.getCardInZoneByInstanceId("trash", CYBERPUNK_P1, program.instanceId);
   },
 };

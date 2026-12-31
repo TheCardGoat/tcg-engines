@@ -1,6 +1,6 @@
 {
   "source": "https://www.gundam-gcg.com/en/cards/",
-  "scrapedAt": "2026-07-26T07:42:33.107Z",
+  "scrapedAt": "2026-12-16T18:20:47.623Z",
   "sets": [
     {
       "id": "gd01",
@@ -31,6 +31,12 @@
       "name": "Freedom Ascension [GD05]",
       "packageId": "616105",
       "count": 197
+    },
+    {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106",
+      "count": 189
     },
     {
       "id": "st01",
@@ -93,6 +99,30 @@
       "count": 35
     },
     {
+      "id": "st11",
+      "name": "Aquatic Assault [ST11]",
+      "packageId": "616011",
+      "count": 33
+    },
+    {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012",
+      "count": 32
+    },
+    {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013",
+      "count": 33
+    },
+    {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014",
+      "count": 32
+    },
+    {
       "id": "eb01",
       "name": "Eternal Nexus [EB01]",
       "packageId": "616201",
@@ -108,7 +138,7 @@
       "id": "other-product-card",
       "name": "Other Product Card",
       "packageId": "616701",
-      "count": 54
+      "count": 64
     },
     {
       "id": "edition-beta",
@@ -126,7 +156,7 @@
       "id": "promotion-card",
       "name": "Promotion card",
       "packageId": "616901",
-      "count": 179
+      "count": 292
     }
   ]
 }

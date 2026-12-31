@@ -41,6 +41,22 @@ export const swuMandalorianFlagshipCapturedFromTheEmpire = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010113_EN_Mandalorian_Flagship_29112feeda.png",
     },
+    {
+      id: "0519407307",
+      artId: "swu-db:0519407307",
+      setCode: "ASH",
+      collectorNumber: "615",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/615.png",
+    },
+    {
+      id: "6628558409",
+      artId: "swu-db:6628558409",
+      setCode: "ASH",
+      collectorNumber: "377",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/377.png",
+    },
   ],
   abilities: [
     {

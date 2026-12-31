@@ -39,6 +39,22 @@ export const swuLothalEwing = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010057_EN_Lothal_E_Wing_ac1c386a25.png",
     },
+    {
+      id: "1321908712",
+      artId: "swu-db:1321908712",
+      setCode: "ASH",
+      collectorNumber: "559",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/559.png",
+    },
+    {
+      id: "8230722913",
+      artId: "swu-db:8230722913",
+      setCode: "ASH",
+      collectorNumber: "321",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/321.png",
+    },
   ],
   abilities: [
     {

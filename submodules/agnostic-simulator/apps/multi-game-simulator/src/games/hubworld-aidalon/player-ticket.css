@@ -1,0 +1,244 @@
+/* Each seat uses the same illustrated holder. All ink, portraits and controls are live. */
+.hwa-arena {
+  --player-ticket-width: min(28vw, 39vh, 376px);
+}
+.hwa-hud {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  width: min(22vw, 29vh, 250px);
+  /* Priority changes the ink only. Keep the same bezel and counter anchors. */
+  aspect-ratio: 1610 / 977;
+  container-type: inline-size;
+  background:
+    var(--skyrail-ticket-priority, none) center / contain no-repeat,
+    linear-gradient(#f7dfb0 0 65%, #432237 65%) center / 94% 85% no-repeat;
+  filter: drop-shadow(0 2px 2px #24182aba);
+  color: #2d172a;
+}
+.hwa-hud:first-child {
+  top: 0;
+}
+.hwa-hud:last-child {
+  bottom: 0;
+  width: var(--player-ticket-width);
+}
+
+/* Position the live ink and portrait inside the ruling and brass bezel of each plate. */
+.hwa-hud .hwa-seeker {
+  position: absolute;
+  inset: 0 0 38%;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+}
+.hwa-portrait {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #563746;
+  left: 6.05%;
+  top: 2.45cqw;
+  width: 25.55%;
+  height: 26.65cqw;
+}
+.hwa-portrait img {
+  position: absolute;
+  width: 169%;
+  max-width: none;
+  height: auto;
+  left: -14%;
+  top: -1%;
+}
+.hwa-seeker-ticket {
+  position: absolute;
+  left: 34.6%;
+  right: 3.2%;
+  top: 7.3cqw;
+  height: 16.9cqw;
+}
+.hwa-seeker-ticket small,
+.hwa-seeker-ticket strong,
+.hwa-priority {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.hwa-seeker-ticket small {
+  top: 0;
+  left: 9%;
+  height: 42%;
+  color: #573046;
+  font:
+    800 clamp(9px, 3.8cqw, 14px)/1 system-ui,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+.hwa-seeker-ticket strong {
+  bottom: 0;
+  height: 54%;
+  font: bold clamp(11px, 6.1cqw, 26px)/1 var(--rail-serif);
+}
+.hwa-hud strong[data-long-name] {
+  font-size: clamp(10px, 5cqw, 21px);
+}
+.hwa-priority {
+  left: 18%;
+  right: 5%;
+  top: 26.9cqw;
+  height: 10.4cqw;
+  justify-content: center;
+  color: #382138;
+  font: bold clamp(12px, 6.5cqw, 27px)/1 var(--rail-serif);
+}
+.hwa-hud-tokens {
+  position: absolute;
+  inset: 65% 3.5% 15.5% 4.5%;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+.hwa-token {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  gap: 0 0.7cqw;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #ffedc5;
+  font-variant-numeric: tabular-nums;
+}
+.hwa-token + .hwa-token {
+  border-left: 1px solid #ac818175;
+}
+.hwa-token b {
+  font:
+    700 clamp(12px, 5.1cqw, 21px)/1 system-ui,
+    sans-serif;
+}
+.hwa-token small {
+  grid-column: 1 / -1;
+  font:
+    600 clamp(10px, 3.6cqw, 13px)/1.12 "Barlow",
+    system-ui,
+    sans-serif;
+  text-align: center;
+}
+.hwa-token svg,
+.hwa-symbol {
+  width: 4.7cqw;
+  height: 4.7cqw;
+}
+.hwa-symbol {
+  /* Action, Shard and Heat, from the publisher's HWA Icons glyphs E038, E034 and E031. */
+  background: currentColor;
+  mask: var(--skyrail-symbols) left center / 300% 100% no-repeat;
+}
+.hwa-symbol[data-symbol="shard"] {
+  mask-position: center;
+}
+.hwa-symbol[data-symbol="heat"] {
+  mask-position: right;
+}
+
+.hwa-hud button.hwa-token:enabled:hover,
+.hwa-hud .hwa-token[data-legal] {
+  background: #ffd27324;
+  box-shadow: inset 0 -2px #f4c368;
+}
+.hwa-seeker:hover .hwa-portrait,
+.hwa-seeker[data-legal] .hwa-portrait {
+  box-shadow:
+    0 0 0 2px #ffcf69,
+    0 0 7px #c88730;
+}
+.hwa-hud button:focus-visible {
+  outline-offset: 0;
+}
+
+@container (max-width: 235px) {
+  .hwa-token {
+    column-gap: 0.6cqw;
+  }
+  .hwa-token svg,
+  .hwa-symbol {
+    width: 4.7cqw;
+    height: 4.7cqw;
+  }
+  .hwa-token b {
+    font-size: clamp(10px, 5.3cqw, 13px);
+  }
+  .hwa-token small {
+    font-family: "Arial Narrow", "Barlow Condensed", Arial, sans-serif;
+    font-size: clamp(8px, 4.7cqw, 11px);
+    justify-self: center;
+  }
+}
+/* The upper ticket has five public counters and can use larger numerals. */
+.hwa-hud:first-child .hwa-token b {
+  font-size: clamp(11px, 6.6cqw, 18px);
+}
+.hwa-hud:first-child .hwa-token svg,
+.hwa-hud:first-child .hwa-symbol {
+  width: 6cqw;
+  height: 6cqw;
+}
+@media (min-width: 701px) and (min-height: 541px) {
+  .hwa-arena .hwa-hand {
+    /* Center the fan and reserve equal clearance for the ticket and the pass control. */
+    inset-inline: max(var(--player-ticket-width), 16%);
+    width: auto;
+    bottom: -1%;
+    height: 34%;
+  }
+}
+@media (max-width: 700px) {
+  /* Put both passes on the station header so the cards retain their full touch area. */
+  .hwa-arena {
+    --player-ticket-width: min(54vw, 260px);
+    --tickets-baseline: calc(33px + var(--player-ticket-width) * 977 / 1610);
+  }
+  .hwa-hud:first-child,
+  .hwa-hud:last-child {
+    top: auto;
+    bottom: calc(100% - var(--tickets-baseline));
+  }
+  .hwa-hud:first-child {
+    width: min(44vw, 215px);
+  }
+  .hwa-hud:last-child {
+    left: auto;
+    right: 0;
+  }
+  .hwa-arena .hwa-board-box {
+    top: calc(var(--tickets-baseline) + 32px);
+    height: calc(74% - var(--tickets-baseline) - 36px);
+  }
+}
+@media (min-width: 701px) and (max-height: 540px) and (orientation: landscape) {
+  .hwa-hud:first-child {
+    width: min(19vw, 40vh);
+  }
+  .hwa-hud:first-child .hwa-hud-tokens {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.24fr);
+  }
+  .hwa-hud:first-child strong[data-long-name] {
+    font-size: clamp(9px, 6.3cqw, 12px);
+  }
+  .hwa-hud:last-child {
+    width: clamp(205px, 25vw, 240px);
+  }
+  .hwa-arena .hwa-hand {
+    left: max(26%, 211px);
+    width: calc(61% - max(26%, 211px));
+  }
+}

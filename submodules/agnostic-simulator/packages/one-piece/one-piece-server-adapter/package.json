@@ -14,13 +14,19 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
-    "./deck-interchange": "./src/deck-interchange.ts"
+    "./animation": "./src/animation.ts",
+    "./deck-interchange": "./src/deck-interchange.ts",
+    "./interaction-protocol": "./src/interaction-protocol.ts",
+    "./api": {
+      "types": "./src/api.ts",
+      "default": "./src/api.ts"
+    }
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun check --no-script",
     "format": "bun x oxfmt --write ./src",
     "lint": "bun x oxlint --fix ./src",
-    "check-types": "tsc --noEmit",
+    "check-types": "bun check --no-script",
     "test": "vp test run --configLoader runner --passWithNoTests"
   },
   "dependencies": {

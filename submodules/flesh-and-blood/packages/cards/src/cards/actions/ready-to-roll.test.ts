@@ -6,7 +6,7 @@ import {
 } from "@tcg/flesh-and-blood-engine/testing";
 import { dash } from "../heroes/dash.ts";
 import { kayo } from "../heroes/kayo.ts";
-import { highRollerBlue } from "./high-roller.ts";
+import { scabskinLeathers } from "../equipment/scabskin-leathers.ts";
 import { readyToRollBlue } from "./ready-to-roll.ts";
 
 describe("Ready to Roll (EVR003) AAA", () => {
@@ -14,7 +14,8 @@ describe("Ready to Roll (EVR003) AAA", () => {
     const game = FabTestEngine.start(
       {
         hero: kayo,
-        hand: [readyToRollBlue, highRollerBlue],
+        legs: [scabskinLeathers],
+        hand: [readyToRollBlue],
         actionPoints: 1,
         deck: 6,
       },
@@ -25,7 +26,7 @@ describe("Ready to Roll (EVR003) AAA", () => {
 
     Kayo.play(readyToRollBlue);
     game.untilIdle();
-    Kayo.play(highRollerBlue);
+    Kayo.must.activate(scabskinLeathers);
     game.untilIdle({ entityTargets: "minimum" });
 
     const faces = game.lastDieFaces();
@@ -34,11 +35,12 @@ describe("Ready to Roll (EVR003) AAA", () => {
     expectFabCard(Kayo, readyToRollBlue).toBeIn("graveyard");
   });
 
-  it("boundary: without Ready to Roll a High Roller is a single die", () => {
+  it("boundary: without Ready to Roll Scabskin Leathers rolls a single die", () => {
     const game = FabTestEngine.start(
       {
         hero: kayo,
-        hand: [highRollerBlue],
+        legs: [scabskinLeathers],
+        hand: [],
         actionPoints: 1,
         deck: 6,
       },
@@ -47,7 +49,7 @@ describe("Ready to Roll (EVR003) AAA", () => {
     );
     const Kayo = game.as(kayo);
 
-    Kayo.play(highRollerBlue);
+    Kayo.must.activate(scabskinLeathers);
     game.untilIdle({ entityTargets: "minimum" });
 
     expect(game.lastDieFaces()).toHaveLength(1);
@@ -58,7 +60,8 @@ describe("Ready to Roll (EVR003) AAA", () => {
     const game = FabTestEngine.start(
       {
         hero: kayo,
-        hand: [readyToRollBlue, highRollerBlue],
+        legs: [scabskinLeathers],
+        hand: [readyToRollBlue],
         actionPoints: 1,
         deck: 6,
       },
@@ -73,7 +76,7 @@ describe("Ready to Roll (EVR003) AAA", () => {
     game.as(dash).endTurn();
     game.untilIdle();
 
-    Kayo.play(highRollerBlue);
+    Kayo.must.activate(scabskinLeathers);
     game.untilIdle({ entityTargets: "minimum" });
 
     expect(game.lastDieFaces()).toHaveLength(1);

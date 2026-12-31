@@ -54,6 +54,7 @@ export type FleshAndBloodCardSource = {
   readonly color?: string;
   readonly pitch?: string;
   readonly cost?: number;
+  readonly costXMultiplier?: number;
   readonly power?: number;
   readonly defense?: number;
   readonly health?: number;

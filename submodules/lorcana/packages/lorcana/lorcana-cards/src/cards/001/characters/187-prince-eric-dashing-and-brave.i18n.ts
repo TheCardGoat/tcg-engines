@@ -12,14 +12,14 @@ export const princeEricDashingAndBraveI18n: Record<Languages, I18nProperties> = 
     text: "<Herausfordern> +2 (Während dieser Charakter herausfordert, erhält er +2 {S}.)",
   },
   fr: {
-    name: "PRINCE ERIC",
+    name: "Prince Eric",
     version: "Fougueux et courageux",
     text: "<Offensif> +2",
   },
   it: {
-    name: "Prince Eric",
-    version: "Dashing and Brave",
-    text: "<Challenger> +2 (While challenging, this character gets +2 {S}.)",
+    name: "Principe Eric",
+    version: "Affascinante e Coraggioso",
+    text: "<Sfidante> +2",
   },
   es: {
     name: "Príncipe eric",

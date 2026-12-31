@@ -278,8 +278,14 @@ function validateEffectTargets(
 
     for (const filter of actionFilters) {
       const candidates = evaluateTargetFilter(filter, gather, tgtCtx);
-      const { min, max } = getFilterCountBounds(filter);
+      const { min, max } = getFilterCountBounds(filter, tgtCtx);
       const gatesPlay = isFirstSegmentGate && isActivationGateFilter(filter);
+      if (gatesPlay && max < min) {
+        return {
+          errorCode: "NO_LEGAL_TARGETS",
+          error: "The current target limit is below the required minimum.",
+        };
+      }
 
       if (chosenSet === undefined) {
         // Auto-target path: only first-segment public chooses block play.

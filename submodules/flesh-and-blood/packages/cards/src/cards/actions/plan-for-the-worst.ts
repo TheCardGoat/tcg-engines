@@ -84,6 +84,7 @@ export const planForTheWorst = definePitchFamily(fabPitchFamilies["plan-for-the-
         steps: [
           {
             type: "search",
+            reveal: true,
             zones: ["deck"],
             filter: {
               typeBox: {

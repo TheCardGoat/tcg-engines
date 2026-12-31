@@ -37,7 +37,8 @@ export const mickeyMouseMinnieMouseAdventuringDuoEnchantedI18n: Record<Languages
       version: "Duo d'aventuriers",
       text: [
         {
-          title: "<Alter Duo> 0 {I}",
+          title:
+            "<Alter Duo> 0 {I} (Vous pouvez payer 0 {I} pour jouer ce personnage sur deux de vos personnages, l'un nommé Mickey Mouse et l'autre nommé Minnie.)",
         },
         {
           title: "Penser à vous",
@@ -62,17 +63,17 @@ export const mickeyMouseMinnieMouseAdventuringDuoEnchantedI18n: Record<Languages
       ],
     },
     es: {
-      name: "Mickey Mouse & Minnie Mouse",
-      version: "Adventuring Duo",
+      name: "Mickey Mouse y Minnie Mouse",
+      version: "Dúo aventurero",
       text: [
         {
           title:
-            "<Duo Shift> 0 {I} (You may pay 0 {I} to play this on top of two of your characters, one named Mickey Mouse and one named Minnie Mouse.)",
+            "<Duo Shift> 0 {I} (Puedes pagar 0 {I} para jugar esto encima de dos de tus personajes, uno llamado Mickey Mouse y otro llamado Minnie Mouse).",
         },
         {
-          title: "Thinking of You",
+          title: "Pensando en ti",
           description:
-            "If this character would be banished, put them into your inkwell facedown and exerted instead.",
+            "Si este personaje fuera a ser desterrado, colócalo en tu tintero boca abajo y ejercítalo en su lugar.",
         },
       ],
     },

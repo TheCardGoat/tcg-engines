@@ -7,7 +7,7 @@ export const jukeboxI18n: Record<Languages, I18nProperties> = {
       {
         title: "ON REPEAT",
         description:
-          "Once during your turn, whenever you play a song, if it has the same name as another card in your discard, you may ready chosen character. If you do, they can't quest for the rest of this turn.",
+          "Once during your turn, whenever you play a song, if it has the same name as a card in your discard, you may ready chosen character. If you do, they can't quest for the rest of this turn.",
       },
     ],
   },
@@ -47,7 +47,7 @@ export const jukeboxI18n: Record<Languages, I18nProperties> = {
       {
         title: "ON REPEAT",
         description:
-          "Once during your turn, whenever you play a song, if it has the same name as another card in your discard, you may ready chosen character. If you do, they can't quest for the rest of this turn.",
+          "Once during your turn, whenever you play a song, if it has the same name as a card in your discard, you may ready chosen character. If you do, they can't quest for the rest of this turn.",
       },
     ],
   },

@@ -41,6 +41,21 @@ export const unreachablePlayOriginEffect: FabEffect = {
   fromZones: ["soul"],
 };
 
+const connectedEffect: FabEffect = { type: "gain-action-points", amount: 1 };
+
+export const paidAdditionalCost: FabPlayModification = {
+  role: "additional-cost",
+  cost: { class: "asset", type: "resources", amount: 1 },
+  then: connectedEffect,
+};
+
+// @ts-expect-error a permission has no cost receipt to run a connected effect
+export const ignoredPermissionEffect: FabPlayModification = {
+  role: "permission",
+  fromZones: ["banished"],
+  then: connectedEffect,
+};
+
 export const unreachableStaticPlayOrigin: FabPlayModification = {
   role: "permission",
   // @ts-expect-error static play permissions use the same reachable origin contract

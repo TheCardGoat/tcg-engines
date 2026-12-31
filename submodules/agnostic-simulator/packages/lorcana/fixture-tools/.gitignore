@@ -1,0 +1,6 @@
+/build/
+/build-dev/
+/.svelte-kit/
+/src/lib/paraglide/
+/playwright-report/
+/test-results/

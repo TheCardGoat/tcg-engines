@@ -97,39 +97,39 @@ export const gatherSlimes: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
                 },
               },
               {
-                kind: "choose",
-                selection: {
-                  id: "selected-referenced-card",
-                  kind: "choice",
-                  declared: "resolution",
-                  chooser: "controller",
-                  count: {
-                    kind: "exactly",
-                    amount: 1,
-                  },
-                  unique: true,
-                  candidates: {
-                    kind: "card",
-                    binding: "referenced-cards",
-                    filter: {
-                      kind: "all",
-                      filters: [
-                        {
-                          kind: "type",
-                          oneOf: ["ALLY"],
+                kind: "sequence",
+                effects: [
+                  {
+                    kind: "choose",
+                    selection: {
+                      id: "selected-referenced-card",
+                      kind: "choice",
+                      declared: "resolution",
+                      chooser: "controller",
+                      count: {
+                        kind: "exactly",
+                        amount: 1,
+                      },
+                      unique: true,
+                      candidates: {
+                        kind: "card",
+                        binding: "referenced-cards",
+                        filter: {
+                          kind: "all",
+                          filters: [
+                            {
+                              kind: "type",
+                              oneOf: ["ALLY"],
+                            },
+                            {
+                              kind: "subtype",
+                              oneOf: ["SLIME"],
+                            },
+                          ],
                         },
-                        {
-                          kind: "subtype",
-                          oneOf: ["SLIME"],
-                        },
-                      ],
+                      },
                     },
-                  },
-                },
-                effect: {
-                  kind: "sequence",
-                  effects: [
-                    {
+                    effect: {
                       kind: "move",
                       subject: {
                         kind: "bound",
@@ -139,23 +139,23 @@ export const gatherSlimes: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
                         zone: "hand",
                       },
                     },
-                    {
-                      kind: "move",
-                      subject: {
-                        kind: "binding-remainder",
-                        binding: "referenced-cards",
-                        excluding: "selected-referenced-card",
-                      },
-                      destination: {
-                        zone: "main-deck",
-                        placement: {
-                          kind: "bottom",
-                          orderChosenBy: "controller",
-                        },
+                  },
+                  {
+                    kind: "move",
+                    subject: {
+                      kind: "binding-remainder",
+                      binding: "referenced-cards",
+                      excluding: "selected-referenced-card",
+                    },
+                    destination: {
+                      zone: "main-deck",
+                      placement: {
+                        kind: "bottom",
+                        orderChosenBy: "controller",
                       },
                     },
-                  ],
-                },
+                  },
+                ],
               },
             ],
           },

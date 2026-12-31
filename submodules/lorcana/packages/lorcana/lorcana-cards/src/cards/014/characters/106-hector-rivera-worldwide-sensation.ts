@@ -1,5 +1,8 @@
-import type { CharacterCard, ScryEffect } from "@tcg/lorcana-types";
+import type { CharacterCard } from "@tcg/lorcana-types";
 import { hctorRiveraWorldwideSensationI18n } from "./106-hector-rivera-worldwide-sensation.i18n";
+
+import type { ScryEffect } from "@tcg/lorcana-types";
+
 import { shift } from "../../../helpers/abilities/shift";
 
 const bigHitScry: ScryEffect = {
@@ -50,12 +53,16 @@ export const hctorRiveraWorldwideSensation: CharacterCard = {
   willpower: 5,
   lore: 2,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_e0931f5fb3664ed59dc5c600e2e27845",
+    tcgPlayer: "722456",
+  },
   text: [
     {
       title: "Shift 4 {I}",
     },
     {
-      title: "Big Hit",
+      title: "BIG HIT",
       description:
         "Whenever this character quests and whenever he sings a song for the first time each turn, look at the top 3 cards of your deck. You may reveal a song card and put it into your hand. Put the rest into your discard.",
     },

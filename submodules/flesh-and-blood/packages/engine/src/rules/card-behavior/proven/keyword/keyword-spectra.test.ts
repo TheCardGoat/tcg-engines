@@ -127,8 +127,5 @@ describe("keyword: spectra", () => {
     expect(Dash.life()).toBe(20);
   });
 
-  // Follow-up (not faked here): a negative case where a SECOND surviving
-  // DECLARED target keeps the chain open. The engine's only multi-target path
-  // is an additional-hero grant (e.g. Bolfar), which is not available with
-  // these fixtures, so we do not fabricate it. See task-1.3-report.md.
+  // SEA098 covers Spectra alongside a surviving hero in both target orders.
 });

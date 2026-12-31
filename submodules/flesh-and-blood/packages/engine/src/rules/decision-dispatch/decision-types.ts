@@ -10,6 +10,12 @@ export type FabAtResolutionObjectTarget = Omit<
 
 export type FabUnansweredLayerDecision =
   | {
+      readonly kind: "order-subjects";
+      readonly path: readonly number[];
+      readonly actorId: string;
+      readonly entries: readonly import("../process.ts").FabOrderingEntry[];
+    }
+  | {
       readonly kind: "repeat-start" | "repeat-commit";
       readonly path: readonly number[];
       readonly repeatPath: readonly number[];
@@ -81,6 +87,7 @@ export type FabUnansweredLayerDecision =
     }
   | {
       readonly kind: "choose-number";
+      readonly purpose?: "cut";
       readonly path: readonly number[];
       readonly effect: Extract<FabEffect, { type: "choose-number" }>;
       readonly actorId: string;

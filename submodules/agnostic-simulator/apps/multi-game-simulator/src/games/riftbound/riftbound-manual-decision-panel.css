@@ -1,0 +1,154 @@
+.riftbound-manual-decision-panel {
+  position: fixed;
+  z-index: 240;
+  top: 8px;
+  right: 8px;
+  width: min(340px, calc(100vw - 16px));
+  height: calc(100dvh - 16px);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid #66818f;
+  border-radius: 10px;
+  background: #14242e;
+  color: #edf3f5;
+  box-shadow: 0 8px 28px #0005;
+  animation: riftbound-manual-panel-fade var(--tcg-motion-panel, 140ms) ease-out;
+}
+.riftbound-manual-decision-panel[data-placement="sidebar"] {
+  left: 8px;
+  right: auto;
+  width: calc(clamp(12.5rem, 20vw, 16rem) - 16px);
+}
+.riftbound-manual-decision-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid #ffffff24;
+}
+.riftbound-manual-decision-header h2 {
+  font-size: 14px;
+  line-height: 1.3;
+  margin: 0;
+}
+.riftbound-manual-decision-header button {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 6px;
+  background: #ffffff12;
+  color: inherit;
+  font-size: 24px;
+  cursor: pointer;
+}
+.riftbound-manual-decision-header button:focus-visible {
+  outline: 2px solid #b9dff4;
+  outline-offset: 2px;
+}
+.riftbound-manual-decision-content {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 10px;
+}
+.riftbound-manual-decision-panel .mantine-Button-label {
+  white-space: normal;
+}
+.riftbound-manual-decision-panel .mantine-Button-root {
+  height: auto;
+  min-height: 36px;
+}
+.riftbound-manual-decision-panel .mantine-Tabs-list {
+  flex-wrap: wrap;
+}
+.riftbound-manual-decision-panel .mantine-Group-root {
+  gap: 6px;
+}
+.riftbound-manual-decision-panel[data-placement="bottom"] {
+  top: auto;
+  bottom: 8px;
+  left: 8px;
+  right: 8px;
+  width: auto;
+  height: min(46dvh, 420px);
+}
+@media (max-width: 600px), (max-height: 480px) {
+  .riftbound-manual-decision-panel[data-placement] {
+    top: auto;
+    bottom: 8px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    height: min(46dvh, 420px);
+  }
+  .riftbound-manual-decision-header button {
+    width: 40px;
+    height: 40px;
+  }
+}
+@keyframes riftbound-manual-panel-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .riftbound-manual-decision-panel {
+    animation: none;
+  }
+}
+
+.riftbound-manual-decision-content {
+  overflow-wrap: anywhere;
+}
+.riftbound-manual-decision-content fieldset {
+  min-inline-size: 0;
+}
+.riftbound-manual-decision-content .mantine-Group-root > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.riftbound-manual-decision-content .mantine-Button-root {
+  max-width: 100%;
+}
+
+.riftbound-manual-card-options {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 5px;
+  max-width: 100%;
+  scroll-snap-type: x proximity;
+}
+.riftbound-manual-decision-panel .riftbound-prompt-card {
+  appearance: none;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  position: relative;
+  scroll-snap-align: start;
+  flex: 0 0 58px;
+}
+.riftbound-manual-decision-panel .riftbound-prompt-card:disabled {
+  opacity: 0.5;
+}
+.riftbound-manual-decision-panel .riftbound-prompt-card[aria-pressed="true"]::after {
+  content: "✓";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: bold 24px/1 system-ui;
+  color: white;
+  border: 2px solid #78f7d8;
+  background: #001b1888;
+  border-radius: 6px;
+}

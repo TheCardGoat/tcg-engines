@@ -1,14 +1,14 @@
+import { defOf } from "@tcg/cyberpunk-engine";
 import { omitUnmountedEntityStateChanges, projectV2CardOrientation } from "./v2-card-orientation";
 import { EffectConnectionsContext } from "@tcg/simulator-ui";
-import { useSearchParams } from "react-router";
+import { useCyberpunkUiV2 } from "../components/BoardV2/uiVersion";
 import { ProgramDataStreams } from "./DataStreamTargeting";
-import type { AnimationPlanV2, SimulatorAudioCueId } from "@tcg/protocol";
+import type { AnimationPlanV2 } from "@tcg/protocol";
 import type { DieType } from "@tcg/cyberpunk-types";
 import { logHandDebug, summarizeHandState } from "../engine/live/handVisibilityDiagnostics";
 import type { SimulatorEntity } from "@tcg/simulator-contract";
-import type { SimulatorExternalCommandGate } from "@tcg/simulator-runtime/animation";
+import { CARD_MOTION, type SimulatorExternalCommandGate } from "@tcg/simulator-runtime/animation";
 import {
-  AnimationInteractionBoundary,
   createSimulatorAnimationScope,
   projectSimulatorEntityForFace,
   useAnimationRuntime,
@@ -19,18 +19,19 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   type ReactNode,
 } from "react";
 
 import { useSimulatorAudio } from "../../../simulator/audio";
-import { useSimulatorSettings } from "../../../simulator/settings";
+import { useSimulatorMotion } from "../../../simulator/settings/useSimulatorMotion";
 import { useSimulatorAuth } from "../../../simulator/providers";
 import { Card } from "../components/GameBoard/Card";
+import { CyberpunkCardVisual } from "../components/GameBoard/CyberpunkCardFace";
 import { CardBackProvider, LEGEND_CARD_BACK } from "../components/GameBoard/CardImage";
 import { useCyberpunkBoardRuntime } from "../components/BoardRuntimeContext";
-import { useCardPreview } from "../components/CardPreview/CardPreviewContext";
 import { DieDisplay } from "../components/GameBoard/DieDisplay";
 import {
   PLAYER_SIDE_TO_ID,
@@ -58,13 +59,17 @@ import {
 } from "./CyberpunkThreeCardTransferLayer";
 import { CyberpunkThreeFeedbackLayer } from "./CyberpunkThreeFeedbackLayer";
 import { CyberpunkCardEffectFxLayer } from "./CyberpunkCardEffectFxLayer";
-import { omitCyberpunkOwnedAudioCues } from "./effect-fx";
-import { enhanceCyberpunkCardTransferTiming } from "./three-card-transfer-plan";
-import { CyberpunkAnimationActivityProvider } from "./CyberpunkAnimationActivityContext";
+import { instantCyberpunkWipeAudio, omitCyberpunkOwnedAudioCues } from "./effect-fx";
+import { addCyberpunkContactCues } from "./three-card-transfer-plan";
+import { CyberpunkPresentationPendingProvider } from "./CyberpunkPresentationPendingContext";
+import { isCyberpunkPresentationPending } from "./input-readiness";
 import { CyberpunkDeckRevealMotion } from "./CyberpunkDeckRevealMotion";
 
 type CyberpunkMatchState = ReturnType<typeof useEngine>["matchState"];
-type CyberpunkRawEngineEventEntry = ReturnType<typeof useEngine>["rawEngineEvents"][number];
+
+const SPATIAL_TRANSFER_KINDS = ["card", "unit", "leader", "die"] as const;
+const SPATIAL_STATE_CHANGE_KINDS = ["card", "unit", "leader"] as const;
+const SUPPRESSED_OVERLAYS = ["valueDelta", "phaseChange"] as const;
 
 const CyberpunkAnimation = createSimulatorAnimationScope<CyberpunkMatchState>();
 
@@ -89,12 +94,11 @@ export function CyberpunkSharedAnimationLayer({
   commandGate: SimulatorExternalCommandGate;
 }) {
   const { humanSide, matchState } = useEngine();
-  const [params] = useSearchParams();
-  const isV2 = params.get("ui") === "v2";
+  const isV2 = useCyberpunkUiV2();
   const visual = useCyberpunkVisualSelection();
   const auth = useSimulatorAuth();
   const boardRuntime = useCyberpunkBoardRuntime();
-  const cardBackUrls = {
+  const resolvedCardBackUrls = {
     player: resolveCyberpunkSeatVisuals({
       side: "player",
       humanSide,
@@ -114,17 +118,18 @@ export function CyberpunkSharedAnimationLayer({
       localSubscriptionTier: auth.subscriptionTier,
     }).cardBackUrl,
   };
-  const {
-    settings: { animationSpeed },
-  } = useSimulatorSettings();
+  const cardBackUrls = useMemo(
+    () => resolvedCardBackUrls,
+    [resolvedCardBackUrls.player, resolvedCardBackUrls.opponent],
+  );
+  const { speed: animationSpeed, reducedMotion: instant } = useSimulatorMotion();
   const { cancelScheduledCues, scheduleAnimationSteps } = useSimulatorAudio();
-  // Defeat exits carry `card.destroy`; the cyberpunk FX soundscape replaces
-  // that generic blip with its own synthesized sounds, so the shared scheduler
-  // must never play both.
+  // The FX layer groups defeat sounds for board wipes. Only schedule
+  // them here when instant playback skips that layer.
   const scheduleFxAwareAudio = useCallback(
     (steps: Parameters<typeof scheduleAnimationSteps>[0]) =>
-      scheduleAnimationSteps(omitCyberpunkOwnedAudioCues(steps)),
-    [scheduleAnimationSteps],
+      scheduleAnimationSteps(omitCyberpunkOwnedAudioCues(steps, instant)),
+    [scheduleAnimationSteps, instant],
   );
   const viewerSeatId = String(PLAYER_SIDE_TO_ID[humanSide]);
   const threeCardTransfersEnabled = useMemo(supportsCyberpunkThreeCardTransfers, []);
@@ -175,23 +180,23 @@ export function CyberpunkSharedAnimationLayer({
           spatialTransferRenderer={
             threeCardTransfersEnabled ? CyberpunkThreeCardTransferLayer : undefined
           }
-          spatialTransferKinds={
-            threeCardTransfersEnabled ? ["card", "unit", "leader", "die"] : undefined
-          }
+          spatialTransferKinds={threeCardTransfersEnabled ? SPATIAL_TRANSFER_KINDS : undefined}
           spatialStateChangeRenderer={
             threeCardTransfersEnabled ? CyberpunkThreeCardStateChangeLayer : undefined
           }
           spatialStateChangeKinds={
-            threeCardTransfersEnabled ? ["card", "unit", "leader"] : undefined
+            threeCardTransfersEnabled ? SPATIAL_STATE_CHANGE_KINDS : undefined
           }
-          suppressedOverlayStepTypes={["valueDelta", "phaseChange"]}
+          suppressedOverlayStepTypes={SUPPRESSED_OVERLAYS}
           viewerSeatId={viewerSeatId}
           animationSpeed={animationSpeed}
+          layoutDurationMs={CARD_MOTION.settle}
           onScheduleAudio={scheduleFxAwareAudio}
           onCancelAudio={cancelScheduledCues}
         >
           <CyberpunkAnimationBridge
             commandGate={commandGate}
+            instant={instant}
             enhancedCardMotion={threeCardTransfersEnabled}
             v2={isV2}
           >
@@ -207,11 +212,13 @@ function CyberpunkAnimationBridge({
   children,
   commandGate,
   enhancedCardMotion,
+  instant,
   v2,
 }: {
   readonly children: ReactNode;
   readonly commandGate: SimulatorExternalCommandGate;
   readonly enhancedCardMotion: boolean;
+  readonly instant: boolean;
   readonly v2: boolean;
 }) {
   const { humanSide, matchState, rawEngineEvents } = useEngine();
@@ -219,8 +226,7 @@ function CyberpunkAnimationBridge({
   const snapshot = CyberpunkAnimation.useState();
   const status = CyberpunkAnimation.useStatus();
   const animationRuntime = useAnimationRuntime();
-  const { playCue } = useSimulatorAudio();
-  const { hide: hideCardPreview } = useCardPreview();
+
   const processedRawEntryIdsRef = useRef<Set<number> | null>(null);
   const viewerSeatId = String(PLAYER_SIDE_TO_ID[humanSide]);
 
@@ -242,11 +248,17 @@ function CyberpunkAnimationBridge({
     });
   }, [matchState, humanSide, snapshot, status.isAnimating, rawEngineEvents]);
 
-  useEffect(() => {
-    commandGate.setBlocked(status.isAnimating);
-    if (status.isAnimating) hideCardPreview();
-    return () => commandGate.setBlocked(false);
-  }, [commandGate, hideCardPreview, status.isAnimating]);
+  const presentationPending = isCyberpunkPresentationPending(
+    snapshot.presentationVersion,
+    matchState.ctx.stateID,
+  );
+  // startActive publishes the committed board before running the visual clock.
+  // Only stale presentation needs a command gate; running/reflowing effects do
+  // not. Layout timing keeps dispatch and the painted board on the same version.
+  useLayoutEffect(() => {
+    commandGate.setBlocked(presentationPending);
+  }, [commandGate, presentationPending]);
+  useLayoutEffect(() => () => commandGate.setBlocked(false), [commandGate]);
 
   useEffect(() => {
     const currentIds = new Set(rawEngineEvents.map((entry) => entry.id));
@@ -280,18 +292,24 @@ function CyberpunkAnimationBridge({
     for (const entry of rawEngineEvents) {
       if (processed.has(entry.id)) continue;
       processed.add(entry.id);
-      for (const cue of cyberpunkImmediateSystemAudioCues(entry, viewerSeatId)) playCue(cue);
+
       const toState = entry.afterState ?? matchState;
       const plans = entry.animationPlan
         ? [projectCyberpunkAuthoritativeAnimationPlan(entry.animationPlan, viewerSeatId, toState)]
         : cyberpunkAnimationScriptToAnimationPlans(entry.animationScript, {
             viewerSeatId,
             idPrefix: String(entry.id),
+            events: entry.events,
             state: toState,
           });
-      const plan = plans[0]
-        ? enhanceCyberpunkCardTransferTiming(plans[0], enhancedCardMotion)
-        : null;
+      const timedPlan = plans[0] ? addCyberpunkContactCues(plans[0]) : null;
+      const plan =
+        timedPlan && instant
+          ? instantCyberpunkWipeAudio(timedPlan, (id) => {
+              const card = toState.G.cardIndex[id];
+              return card ? defOf(card) : undefined;
+            })
+          : timedPlan;
       enqueue({
         state: toState,
         version: entry.stateID,
@@ -330,10 +348,9 @@ function CyberpunkAnimationBridge({
     }
   }, [
     enqueue,
-    enhancedCardMotion,
+    instant,
     v2,
     matchState,
-    playCue,
     rawEngineEvents,
     replaceFromSync,
     snapshot.authoritativeVersion,
@@ -347,14 +364,18 @@ function CyberpunkAnimationBridge({
   );
 
   return (
-    <CyberpunkAnimationActivityProvider active={status.isAnimating}>
+    <CyberpunkPresentationPendingProvider pending={presentationPending}>
       <ResolvingProgramVisualsContext.Provider value={resolvingVisuals}>
-        <AnimationInteractionBoundary active={status.isAnimating}>
+        <div
+          data-cyberpunk-input-ready={!presentationPending}
+          data-cyberpunk-animation-phase={status.phase ?? "idle"}
+          data-cyberpunk-presentation-version={snapshot.presentationVersion}
+        >
           <EnginePresentationStateProvider
             state={snapshot.presentationState ?? snapshot.authoritativeState!}
           >
-            <CyberpunkThreeFeedbackLayer enablePhaseSweep={enhancedCardMotion} />
-            <CyberpunkCardEffectFxLayer />
+            {!instant && <CyberpunkThreeFeedbackLayer enablePhaseSweep={enhancedCardMotion} />}
+            {!instant && <CyberpunkCardEffectFxLayer />}
             <CyberpunkDeckRevealMotion
               plan={animationRuntime.compiledPlan}
               phase={status.phase}
@@ -362,9 +383,9 @@ function CyberpunkAnimationBridge({
             />
             {children}
           </EnginePresentationStateProvider>
-        </AnimationInteractionBoundary>
+        </div>
       </ResolvingProgramVisualsContext.Provider>
-    </CyberpunkAnimationActivityProvider>
+    </CyberpunkPresentationPendingProvider>
   );
 }
 
@@ -373,6 +394,7 @@ function CyberpunkEntityVisual({
   density,
   className,
   presentation,
+  faceProps,
 }: SimulatorEntityVisualProps) {
   // Gig dice must fly as dice: without this the transfer clone renders the
   // generic Card shell, whose imageless fallback is the card back.
@@ -396,6 +418,16 @@ function CyberpunkEntityVisual({
           />
         </div>
       </div>
+    );
+  }
+  if (faceProps) {
+    return (
+      <CyberpunkCardVisual
+        entity={entity}
+        density={density}
+        className={className}
+        faceProps={faceProps}
+      />
     );
   }
   const printedCost = numericStat(entity, "Cost");
@@ -432,6 +464,10 @@ function CyberpunkEntityVisual({
         effectiveRules={effectiveRules}
         hasSellTag={entity.decorations?.some((item) => item.id === "sell-tag")}
         classifications={entity.traits}
+        rulesText={entity.details?.rules
+          .map((rule) => rule.text || rule.label)
+          .filter(Boolean)
+          .join("\n")}
         cost={printedCost}
         effectiveCost={effectiveCost}
         power={printedPower}
@@ -495,20 +531,6 @@ function resolvingProgramVisuals(plan: AnimationPlanV2 | null): ResolvingProgram
     });
   }
   return [...visuals.values()];
-}
-
-export function cyberpunkImmediateSystemAudioCues(
-  entry: CyberpunkRawEngineEventEntry,
-  viewerSeatId: string,
-): SimulatorAudioCueId[] {
-  const cues = new Set<SimulatorAudioCueId>();
-  for (const event of entry.events) {
-    if (event.type === "turnStarted") cues.add("turn.change");
-    else if (event.type === "gameEnded") {
-      cues.add(event.winnerId === viewerSeatId ? "game.win" : "game.loss");
-    }
-  }
-  return [...cues];
 }
 
 function cyberpunkAnimationZoneResolver(ref: { kind: "zone"; id: string; ownerId?: string }) {

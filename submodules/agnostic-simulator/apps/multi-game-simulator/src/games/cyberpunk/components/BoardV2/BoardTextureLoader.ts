@@ -1,32 +1,13 @@
-import { Texture, TextureLoader } from "three";
+import { loadSceneTexture } from "@tcg/simulator-presentation/three";
+import { cardArtworkRequest } from "@tcg/simulator-ui";
 
-/**
- * V1 can leave a non-CORS image response in the browser's immutable cache.
- * WebGL needs an anonymous CORS response, even for that same public image.
- * Revalidate once after an image error; keep CORS enforced and propagate failure.
- */
-export class BoardTextureLoader extends TextureLoader {
-  override load(
-    url: string,
-    onLoad?: (texture: Texture) => void,
-    onProgress?: (event: ProgressEvent) => void,
-    onError?: (error: unknown) => void,
-  ): Texture {
-    const texture = super.load(url, onLoad, onProgress, () => {
-      fetch(url, { mode: "cors", credentials: "omit", cache: "reload" })
-        .then((response) => {
-          if (!response.ok) throw new Error(`Card artwork returned HTTP ${response.status}`);
-          return response.blob();
-        })
-        .then((blob) => createImageBitmap(blob, { imageOrientation: "flipY" }))
-        .then((bitmap) => {
-          texture.image = bitmap;
-          texture.flipY = false;
-          texture.needsUpdate = true;
-          onLoad?.(texture);
-        })
-        .catch((error: unknown) => onError?.(error));
-    });
-    return texture;
+/** Revalidate a stale non-CORS response once. Never retry after the face leaves play. */
+export async function loadBoardTexture(url: string, signal: AbortSignal, retry = false) {
+  const { src } = cardArtworkRequest(url);
+  try {
+    return await loadSceneTexture(src, signal, retry);
+  } catch (error) {
+    if (retry || signal.aborted) throw error;
+    return loadSceneTexture(src, signal, true);
   }
 }

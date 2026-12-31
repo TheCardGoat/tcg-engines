@@ -53,6 +53,14 @@ export const swuNoGoodToMeDead = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//0132449en_No_Good_To_Me_Dead_HYP_Foil_48084e83f9.png",
     },
+    {
+      id: "8926618985",
+      artId: "swu-db:8926618985",
+      setCode: "SOR",
+      collectorNumber: "449",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/449.png",
+    },
   ],
   abilities: [
     {

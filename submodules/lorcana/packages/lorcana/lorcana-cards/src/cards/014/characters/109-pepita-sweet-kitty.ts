@@ -30,6 +30,10 @@ export const pepitaSweetKitty: CharacterCard = {
   lore: 1,
   inkable: true,
   vanilla: true,
+  externalIds: {
+    lorcast: "crd_625616c56d9e4a39904e8c6620b27ad5",
+    tcgPlayer: "722459",
+  },
   classifications: ["Storyborn", "Ally"],
   i18n: pepitaSweetKittyI18n,
 };

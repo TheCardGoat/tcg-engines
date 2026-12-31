@@ -35,9 +35,9 @@ export const mowgliManCub: CharacterCard = {
   },
   text: [
     {
-      title: "HAVE",
+      title: "HAVE A BETTER LOOK",
       description:
-        "A BETTER LOOK When you play this character, chosen opponent reveals their hand and discards a non-character card of their choice.",
+        "When you play this character, chosen opponent reveals their hand and discards a non-character card of their choice.",
     },
   ],
   classifications: ["Storyborn", "Hero"],

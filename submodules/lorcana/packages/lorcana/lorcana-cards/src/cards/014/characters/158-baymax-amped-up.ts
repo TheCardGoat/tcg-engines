@@ -29,13 +29,17 @@ export const baymaxAmpedUp: CharacterCard = {
   willpower: 8,
   lore: 2,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_fd8709ece8b04d599379c9d168510c43",
+    tcgPlayer: "722508",
+  },
   text: [
     {
       title:
         "Shift Remove 2 ink drops (You may remove 2 ink drops to play this on top of one of your characters named Baymax.)",
     },
     {
-      title: "Supercharge",
+      title: "SUPERCHARGE",
       description:
         "If you would get an ink drop, you may put the top card of your deck into your inkwell facedown and exerted instead.",
     },

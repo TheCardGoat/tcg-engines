@@ -58,7 +58,11 @@ import { DIE_MAX_VALUES } from "@tcg/cyberpunk-types";
 import { defOf } from "../../state/lookups.ts";
 import { listLegalGearAttachHosts } from "../../state/gear-attachment.ts";
 import { SeededRNG } from "../../state/rng.ts";
-import { bottomDeckCardsSimultaneously } from "../bottom-deck.ts";
+import {
+  bottomDeckCardsSimultaneously,
+  deckOrderBatches,
+  topDeckCardsSimultaneously,
+} from "../bottom-deck.ts";
 import { privateField } from "../../logging/private-field.ts";
 import { formatStolenGigSummary } from "../../logging/stolen-gig-summary.ts";
 import { computeEffectiveCost } from "../../moves/compute-effective-cost.ts";
@@ -156,7 +160,8 @@ function handleReturnToHand(
   const targets = resolveTarget(effect.target, ctx);
   for (const id of targets) {
     const card = ctx.state.G.cardIndex[id];
-    if (!card) continue;
+    // An earlier pending effect can remove the Unit before its return resolves.
+    if (!card || (effect.target.selector === "self" && card.zone !== "field")) continue;
     if (card.meta.attachedToId) {
       ops.card.detachGear(id as CardInstanceId);
     } else {
@@ -1257,6 +1262,7 @@ function handleMoveCard(
       payload: {
         cardIds: targets as CardInstanceId[],
         destination: effect.destination,
+        order: effect.order,
         boundTargets: ctx.boundTargets,
         sourceCardId: ctx.sourceCardId,
         sourcePlayerId: ctx.sourcePlayerId,
@@ -1270,12 +1276,39 @@ function handleMoveCard(
     return { status: "suspended", pendingChoice: effect };
   }
 
-  if (effect.destination === "deckBottom") {
+  if (effect.destination === "deckTop" && effect.order === "playerChoice") {
+    const batches = deckOrderBatches(targets as CardInstanceId[], ctx.state);
+    const first = batches[0];
+    if (!first) return { status: "noAction" };
+    ops.game.setPendingChoice({
+      type: "chooseTarget",
+      chooserId: first.ownerId,
+      effectId: ctx.state.G.turnMetadata.currentTrigger?.id ?? "",
+      payload: {
+        type: "effectTarget",
+        targetKind: "card",
+        targetPurpose: "deckOrder",
+        eligibleIds: first.cardIds.map(String),
+        min: first.cardIds.length,
+        max: first.cardIds.length,
+        sourceCardId: ctx.sourceCardId,
+        sourcePlayerId: ctx.sourcePlayerId,
+        abilityIndex: ctx.abilityIndex,
+        contextTargets: ctx.contextTargets,
+        boundTargets: ctx.boundTargets,
+        deckOrder: { batches, ordered: [], index: 0 },
+      },
+    });
+    return { status: "suspended", pendingChoice: effect };
+  }
+
+  if (effect.destination === "deckBottom" || effect.destination === "deckTop") {
     const ids: CardInstanceId[] = [];
     for (const id of targets) {
       if (ctx.state.G.cardIndex[id]) ids.push(id as CardInstanceId);
     }
-    bottomDeckCardsSimultaneously(ids, ctx.state, ops);
+    if (effect.destination === "deckTop") topDeckCardsSimultaneously(ids, ctx.state, ops);
+    else bottomDeckCardsSimultaneously(ids, ctx.state, ops);
     return { status: "resolved" };
   }
 
@@ -1448,6 +1481,7 @@ function handlePlayCard(
           payload: {
             cardIds: [cardId],
             free: effect.free,
+            afterResolve: effect.afterResolve,
             attachTo: effect.attachTo,
             boundTargets: ctx.boundTargets,
             sourceCardId: ctx.sourceCardId,
@@ -1471,6 +1505,7 @@ function handlePlayCard(
         payload: {
           cardIds: [cardId],
           free: effect.free,
+          afterResolve: effect.afterResolve,
           attachTo: effect.attachTo,
           resolvedAttachToId,
           boundTargets: ctx.boundTargets,
@@ -1490,6 +1525,7 @@ function handlePlayCard(
       playerId: ctx.sourcePlayerId,
       cardId,
       free: effect.free,
+      afterResolve: effect.afterResolve,
       resolvedAttachToId,
     });
     return { status: "resolved" };
@@ -1517,6 +1553,7 @@ function handlePlayCard(
     payload: {
       cardIds: playableTargets,
       free: effect.free,
+      afterResolve: effect.afterResolve,
       attachTo: effect.attachTo,
       resolvedAttachToId,
       boundTargets: ctx.boundTargets,
@@ -1789,55 +1826,30 @@ function handleSellFromDeck(
   }
 
   const count = Math.min(effect.amount, player.zones.deck.length);
-  const soldCardIds: string[] = [];
-  const soldCardNames: string[] = [];
+  let soldCount = 0;
   for (let index = 0; index < count; index += 1) {
     const cardId = player.zones.deck[0];
     if (!cardId) break;
-    const card = ctx.state.G.cardIndex[cardId as string];
-    if (card) {
-      soldCardIds.push(cardId as string);
-      soldCardNames.push(defOf(card).displayName);
-      // Selling from the deck is still a public reveal before the card enters
-      // the face-down Eddie area. This event also drives the deck-to-Eddies
-      // transfer animation and anchors the reveal to the physical card.
-      ops.event.emit({
-        type: "cardsRevealed",
-        cardIds: [cardId as CardInstanceId],
-        playerId: ctx.sourcePlayerId,
-        audience: "public",
-        fromZone: "deck",
-        ownerId: playerId,
-        sourceCardId: ctx.sourceCardId,
-      });
-    }
+    // CR 11.12.1 no longer reveals cards sold by an effect. Both players see
+    // a face-down transfer from the deck; the card's identity stays hidden.
     ops.zone.moveCard(cardId, "eddieArea", playerId);
-    // Match the online Sell presentation used by the main-phase action: the
-    // card is rules-face-down but remains readable through turn cleanup.
-    ops.card.setMeta(cardId, { faceDown: true, revealed: true, spent: false });
+    ops.card.setMeta(cardId, { faceDown: true, revealed: false, spent: false });
     ops.game.gainEddies(playerId, 1);
+    soldCount += 1;
   }
-  if (soldCardIds.length > 0) {
-    // CR 11.9.2.2 — an effect that says to Sell counts as the Sell A Card action.
-    ops.game.markSoldThisTurn(playerId);
+  if (soldCount > 0) {
+    // CR 11.12.2.2: only the player's Sell for Turn action consumes its limit.
     const sourceCard = ctx.state.G.cardIndex[ctx.sourceCardId as string];
     ops.event.emit({
       type: "actionLog",
       messageKey: "effect.sellFromDeck.resolved",
       params: {
         sourceCardName: sourceCard ? defOf(sourceCard).displayName : "Unknown card",
-        soldCount: soldCardIds.length,
-        // CR 11.9.1 requires every sold card to be revealed to the Rival before
-        // it is placed face-down in the Eddie area. Preserve that public
-        // knowledge in the action log without leaving the Eddie face-up.
-        soldCardIds: soldCardIds.join(", "),
-        soldCardNames: soldCardNames.join(", "),
-        soldCardIdsList: soldCardIds,
-        soldCardNamesList: soldCardNames,
+        soldCount,
       },
       playerId: ctx.sourcePlayerId,
       category: "effect",
-      cardIds: [ctx.sourceCardId as string, ...soldCardIds],
+      cardIds: [ctx.sourceCardId as string],
     });
   }
 
@@ -2026,14 +2038,9 @@ function handleCopyGigValue(
     const previousValue = targetDie.faceValue;
     const maxVal = DIE_MAX_VALUES[targetDie.dieType];
     const targetDieType = targetDie.dieType.toUpperCase();
-    const canSetValue = sourceDie.faceValue <= maxVal && sourceDie.faceValue !== previousValue;
-    if (canSetValue) {
-      ops.gig.setGigValue(
-        id as GigDieId,
-        sourceDie.faceValue,
-        ctx.sourcePlayerId,
-        ctx.sourcePlayerId,
-      );
+    const canSetValue = sourceDie.faceValue <= maxVal;
+    if (canSetValue && sourceDie.faceValue !== previousValue) {
+      ops.gig.setGigValue(id as GigDieId, sourceDie.faceValue, ctx.sourcePlayerId);
     }
     ops.event.emit({
       type: "actionLog",

@@ -1,5 +1,5 @@
 /** Public practice metadata only; deck construction stays in the simulator. */
-import { AUTOMATED_ACTION_STRATEGIES } from "@tcg/cyberpunk-engine";
+import { AUTOMATED_ACTION_STRATEGY_METADATA } from "@tcg/cyberpunk-engine/practice-catalog";
 import { authoredBotLabDeckSpecs, recommendedBotLabDeckIds } from "@tcg/cyberpunk-utils";
 
 /**
@@ -23,7 +23,7 @@ export function getCyberpunkPracticeCatalog() {
     // Spread: the JSON contract is a plain array; the lab-owned source stays
     // a readonly tuple so typos and reordered ranks fail typecheck upstream.
     recommendedDeckIds: [...recommendedBotLabDeckIds],
-    strategies: AUTOMATED_ACTION_STRATEGIES.filter(
+    strategies: AUTOMATED_ACTION_STRATEGY_METADATA.filter(
       (strategy) => !strategy.testOnly || PRACTICE_TEST_STRATEGY_IDS.has(strategy.id),
     ).map(({ id, label, description }) => ({ id, label, description })),
   };

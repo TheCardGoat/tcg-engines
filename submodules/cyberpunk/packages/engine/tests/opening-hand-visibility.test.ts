@@ -1,3 +1,4 @@
+import { apply } from "mutative";
 import { describe, expect, it } from "vite-plus/test";
 import { applyOpeningHand } from "../src/state/initial-state.ts";
 import { CyberpunkTestEngine, P1, P2 } from "../src/testing/index.ts";
@@ -28,6 +29,39 @@ function handAndDeckSizes(engine: CyberpunkTestEngine): { hands: number[]; decks
 }
 
 describe("opening hand visibility around the first-player choice", () => {
+  it("preserves deck order and reversible patches when a draw stops at a hidden card", () => {
+    const engine = CyberpunkTestEngine.createWithFixture(
+      {},
+      {},
+      { skipSetup: false, autoChooseFirstPlayer: false, seed: "opening-draw-order" },
+    );
+    const initial = engine.getState();
+    const hidden = initial.G.players[P1]!.zones.deck[3]!;
+    initial.G.cardIndex[hidden]!.definitionId = "viewer:unknown-card";
+    const before = structuredClone(initial);
+
+    const result = engine.resolveFirstPlayer(true);
+
+    // CR 7.9.1 and 11.8.2.1. Draw from the top in order, one card at a time.
+    for (const id of [P1, P2]) {
+      const deck = before.G.players[id]!.zones.deck;
+      const drawn = id === P1 ? 3 : 6;
+      const zones = result.state.G.players[id]!.zones;
+      expect(zones.hand).toEqual(deck.slice(0, drawn));
+      expect(zones.deck).toEqual(deck.slice(drawn));
+      const deckChanges = result.patches.filter(
+        ({ path }) => path[2] === id && path[3] === "zones" && path[4] === "deck",
+      );
+      expect(deckChanges).toEqual([
+        { op: "replace", path: ["G", "players", id, "zones", "deck"], value: zones.deck },
+      ]);
+    }
+    expect(result.state.G.cardIndex[hidden]).toEqual(before.G.cardIndex[hidden]);
+    expect(initial).toEqual(before);
+    expect(apply(before, result.patches)).toEqual(result.state);
+    expect(apply(result.state, result.inversePatches)).toEqual(before);
+  });
+
   it("leaves both hands empty until the choice, then reveals six real cards after going first", () => {
     const engine = CyberpunkTestEngine.createWithFixture(
       {},

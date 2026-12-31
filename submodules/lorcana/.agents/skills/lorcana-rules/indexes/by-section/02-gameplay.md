@@ -1,6 +1,6 @@
 # Section 2: Gameplay
 
-**Comprehensive Rules Version 2.0.1** - Rule References 2.1-2.4
+**[Comprehensive Rules 2.3.0](https://files.disneylorcana.com/CRUpdate_EN_Oct-2026.pdf) index** - Rule References 2.1-2.4
 
 ## Overview
 
@@ -91,7 +91,7 @@ The In-Game Stage is when players take turns.
 
 - Game continues until a player wins
 - Players take turns following turn structure (Section 3)
-- Game state checks happen after each effect resolves
+- Game state checks happen after all effects of an action or ability resolve
 
 ### 2.3.2 Ending the Game
 
@@ -103,7 +103,7 @@ The In-Game Stage is when players take turns.
 
 **Loss Condition:**
 
-- Player who tried to draw from empty deck loses at end of their turn (1.11.3)
+- The active player loses if their deck is empty at the end of their turn (1.8.1.2)
 
 ---
 
@@ -142,7 +142,7 @@ The Cleanup Stage begins when a player wins the game.
 | Stage       | Steps                                                                                                                                                           | Key Points                                                        |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
 | **Setup**   | 1. Randomize decks<br>2. Determine starting player<br>3. Set aside "first to" trackers<br>4. Draw 7 cards<br>5. (Optional) Alter starting hand<br>6. Begin game | Starting player skips first draw<br>Alter hand only once per game |
-| **In-Game** | Players take turns<br>Win: 20+ lore<br>Lose: Tried to draw from empty deck                                                                                      | Game state check after each effect                                |
+| **In-Game** | Players take turns<br>Win: 20+ lore<br>Lose: Own turn ends with empty deck                                                                                      | Game state check after the complete action or ability                                |
 | **Cleanup** | Determine winner (active player wins ties)<br>End all "this turn" effects                                                                                       | Game ends immediately when winner determined                      |
 
 ---

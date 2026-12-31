@@ -8,6 +8,7 @@ export const swuMountTantiss = {
   id: "2376813177",
   rarity: "common",
   aspects: ["cunning"],
+  traits: ["wayland"],
   types: ["base"],
   setId: {
     set: "SEC",

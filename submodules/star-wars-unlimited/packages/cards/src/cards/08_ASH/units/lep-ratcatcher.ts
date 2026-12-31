@@ -37,6 +37,22 @@ export const swuLepRatcatcher = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010259_EN_LEP_Ratcatcher_3b36b65f72.png",
     },
+    {
+      id: "3780454344",
+      artId: "swu-db:3780454344",
+      setCode: "ASH",
+      collectorNumber: "523",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/523.png",
+    },
+    {
+      id: "4633621857",
+      artId: "swu-db:4633621857",
+      setCode: "ASH",
+      collectorNumber: "761",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/761.png",
+    },
   ],
   abilities: [
     {

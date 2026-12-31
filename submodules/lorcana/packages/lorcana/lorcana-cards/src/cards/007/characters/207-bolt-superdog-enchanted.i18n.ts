@@ -59,20 +59,20 @@ export const boltSuperdogEnchantedI18n: Record<Languages, I18nProperties> = {
   },
   it: {
     name: "Bolt",
-    version: "Superdog",
+    version: "Supercane",
     text: [
       {
         title:
-          "<Shift> 3 (You may pay 3 {I} to play this on top of one of your characters named Bolt.)",
+          "<Trasformazione> 3 (Puoi pagare 3 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Bolt.)",
       },
       {
-        title: "Mark of Power",
+        title: "Simbolo di Potere",
         description:
-          "Whenever you ready this character, gain 1 lore for each other undamaged character you have in play.",
+          "Ogni volta che prepari questo personaggio, ottieni 1 leggenda per ogni altro personaggio non danneggiato che hai in gioco.",
       },
       {
-        title: "Bolt Stare",
-        description: "{E} — Banish chosen Illusion character.",
+        title: "Bolt, Punta",
+        description: "{E} — Esilia un personaggio Illusione a tua scelta.",
       },
     ],
   },

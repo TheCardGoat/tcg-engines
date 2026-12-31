@@ -10,7 +10,7 @@ export const celebrantBroadsword = defineCard(
         kind: "activated",
         limit: { count: 1, per: "turn" },
         abilityType: "attack",
-        cost: { class: "asset", type: "resources", amount: 1 },
+        cost: { class: "asset", type: "resources", amount: 2 },
         effect: { type: "attack-with", target: { selector: "self" } },
       },
       cheeredTurnAttacksGetGoAgain: {

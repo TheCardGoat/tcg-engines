@@ -14,3 +14,4 @@ export { spyglassHat } from "./168-spyglass-hat";
 export { upgradedChemPurse } from "./169-upgraded-chem-purse";
 export { hyperiaCityExpress } from "./201-hyperia-city-express";
 export { piratePlane } from "./202-pirate-plane";
+export { ancestralGuitarEpic } from "./207-ancestral-guitar-epic";

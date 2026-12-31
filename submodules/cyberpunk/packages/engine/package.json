@@ -23,7 +23,19 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./priority": {
+      "types": "./src/state/turn-info.ts",
+      "default": "./src/state/turn-info.ts"
+    },
+    "./runtime-metadata": {
+      "types": "./src/runtime-metadata.ts",
+      "default": "./src/runtime-metadata.ts"
+    },
+    "./practice-catalog": {
+      "types": "./src/automation/strategy-metadata.ts",
+      "default": "./src/automation/strategy-metadata.ts"
+    }
   },
   "publishConfig": {
     "main": "./dist/index.mjs",
@@ -47,6 +59,7 @@
     "@tcg/cyberpunk-cards": "workspace:*",
     "@tcg/cyberpunk-types": "workspace:*",
     "@tcg/engine-core": "link:../../../agnostic-simulator/packages/engine-core",
+    "@tcg/protocol": "link:../../../agnostic-simulator/packages/protocol",
     "mutative": "catalog:"
   },
   "devDependencies": {

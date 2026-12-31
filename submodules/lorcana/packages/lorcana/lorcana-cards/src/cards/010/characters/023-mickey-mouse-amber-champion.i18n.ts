@@ -17,17 +17,17 @@ export const mickeyMouseAmberChampionI18n: Record<Languages, I18nProperties> = {
     ],
   },
   de: {
-    name: "Mickey Mouse",
-    version: "Amber Champion",
+    name: "Micky Maus",
+    version: "Bernstein-Champion",
     text: [
       {
-        title: "Leading the Way",
-        description: "Your other Amber characters get +2 {W}.",
+        title: "Weist den Weg",
+        description: "Deine anderen Bernstein-Charaktere erhalten +2 {W}.",
       },
       {
-        title: "Friendly Chorus",
+        title: "Freundschaftlicher Chor",
         description:
-          "While you have 2 or more other Amber characters in play, this character gains <Singer> 8. (They count as cost 8 to sing songs.)",
+          "Solange du mindestens 2 weitere Bernstein-Charaktere im Spiel hast, erhält dieser Charakter <Singen> 8. (Die Kosten dieses Charakters gelten als 8 für das Singen von Liedern.)",
       },
     ],
   },
@@ -47,17 +47,17 @@ export const mickeyMouseAmberChampionI18n: Record<Languages, I18nProperties> = {
     ],
   },
   it: {
-    name: "Mickey Mouse",
-    version: "Amber Champion",
+    name: "Topolino",
+    version: "Campione d'Ambra",
     text: [
       {
-        title: "Leading the Way",
-        description: "Your other Amber characters get +2 {W}.",
+        title: "Fare Strada",
+        description: "I tuoi altri personaggi Ambra ricevono +2 {W}.",
       },
       {
-        title: "Friendly Chorus",
+        title: "Coro Amichevole",
         description:
-          "While you have 2 or more other Amber characters in play, this character gains <Singer> 8. (They count as cost 8 to sing songs.)",
+          "Mentre hai in gioco 2 o più altri personaggi Ambra, questo personaggio ottiene <Melodioso> 8. (Conta come di costo 8 per cantare le canzoni.)",
       },
     ],
   },

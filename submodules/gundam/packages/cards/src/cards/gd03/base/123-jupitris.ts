@@ -43,51 +43,49 @@ export const gd03Jupitris123: BaseCard = {
   effects: [
     {
       type: "triggered",
-      activation: {
-        timing: ["burst"],
-      },
-      directives: [
-        {
-          action: {
-            action: "deploySelf",
-          },
-        },
-      ],
+      activation: { timing: ["burst"] },
+      directives: [{ action: { action: "deploySelf" } }],
       sourceText: "【Burst】Deploy this card.",
     },
     {
       type: "triggered",
-      activation: {
-        timing: ["deploy"],
-      },
+      activation: { timing: ["deploy"] },
       directives: [
         {
           action: {
-            action: "addShieldToHand",
-            count: 1,
-          },
-        },
-        {
-          condition: {
-            type: "unitCount",
-            owner: "friendly",
-            comparison: "gte",
-            count: 1,
-            hasTrait: "jupitris",
-          },
-          thenDirectives: [
-            {
-              action: {
-                action: "rest",
-                target: {
-                  owner: "opponent",
-                  cardType: "unit",
-                  count: 1,
-                  attributeFilters: [{ attribute: "level", comparison: "lte", value: 3 }],
+            action: "resolveThenQueue",
+            first: { action: "addShieldToHand", count: 1 },
+            followUp: {
+              type: "triggered",
+              activation: { timing: [] },
+              directives: [
+                {
+                  condition: {
+                    type: "unitCount",
+                    owner: "friendly",
+                    comparison: "gte",
+                    count: 1,
+                    hasTrait: "jupitris",
+                  },
+                  thenDirectives: [
+                    {
+                      action: {
+                        action: "rest",
+                        target: {
+                          owner: "opponent",
+                          cardType: "unit",
+                          count: 1,
+                          attributeFilters: [{ attribute: "level", comparison: "lte", value: 3 }],
+                        },
+                      },
+                    },
+                  ],
                 },
-              },
+              ],
+              sourceText:
+                "if a friendly (Jupitris) Unit is in play, choose 1 enemy Unit that is Lv.3 or lower. Rest it.",
             },
-          ],
+          },
         },
       ],
       sourceText:

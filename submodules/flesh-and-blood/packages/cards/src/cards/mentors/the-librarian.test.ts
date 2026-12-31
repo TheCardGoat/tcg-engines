@@ -25,10 +25,10 @@ const steelbladeDeck = [
 ] as const;
 
 describe("The Librarian (PSM002) AAA", () => {
-  it("happy: mentor has Illusionist/Mentor types and d3", () => {
+  it("happy: mentor has Illusionist/Mentor types and 2 defense on PSM002 and FAB043", () => {
     expect(theLibrarian.base.typeBox.supertypes).toContain("Illusionist");
     expect(theLibrarian.base.typeBox.types).toContain("Mentor");
-    expect(theLibrarian.base.numeric.defense).toBe(3);
+    expect(theLibrarian.base.numeric.defense).toBe(2);
   });
 
   it("boundary: declining the start-of-turn face-up leaves the mentor face-down in arsenal", () => {
@@ -127,7 +127,8 @@ describe("The Librarian (PSM002) AAA", () => {
 
     expect(Prism.zone("arena")).toContain("token:spectral-shield");
     expectFabCard(Prism, theLibrarian).toBeBanished();
-    expectFabCard(Prism, heraldOfJudgmentYellow).toBeIn("arsenal");
+    expectFabCard(Prism, heraldOfJudgmentYellow).toBeIn("arsenal").toBeFaceUp();
+    expect(game.committedEvents().filter((e) => e.name === "shuffle-zone")).toHaveLength(1);
     expect(Prism.zone("deck")).not.toContain(heraldOfJudgmentYellow.canonicalId);
   });
 });

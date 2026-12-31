@@ -19,7 +19,7 @@ const mockOther = createMockCharacter({
 });
 
 describe("Mickey Mouse - Night Watch", () => {
-  describe("SUPPORT - Your Pluto characters get Resist +1.", () => {
+  describe("BACKUP - Your Pluto characters get Resist +1.", () => {
     it("Pluto characters gain Resist +1", () => {
       const testEngine = LorcanaMultiplayerTestEngine.createWithFixture({
         play: [mickeyMouseNightWatch, mockPluto],

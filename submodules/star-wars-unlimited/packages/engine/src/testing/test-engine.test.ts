@@ -183,7 +183,7 @@ describe("SwuTestEngine fixture DSL", () => {
   it("executes played triggers from typed card definitions", () => {
     const engine = SwuTestEngine.fromFixture({
       definitions: [triggerUnit],
-      playerOne: { hand: [fixtureCard("trigger", triggerUnit)] },
+      playerOne: { resource: 1, hand: [fixtureCard("trigger", triggerUnit)] },
     });
     const enemyBase = engine.playerTwo.cardsIn("base")[0];
 
@@ -248,6 +248,7 @@ describe("SwuTestEngine fixture DSL", () => {
     const engine = SwuTestEngine.fromFixture({
       definitions: [raidUnit, trainingUpgrade],
       playerOne: {
+        resource: 1,
         hand: [fixtureCard("training", trainingUpgrade)],
         groundArena: [fixtureCard("student", raidUnit)],
       },
@@ -302,6 +303,7 @@ describe("SwuTestEngine fixture DSL", () => {
       activePlayer: "player-two",
       definitions: [attacker, casualty, payoffUnit],
       playerOne: {
+        resource: 1,
         hand: [fixtureCard("payoff", payoffUnit)],
         groundArena: [fixtureCard("casualty", casualty)],
       },

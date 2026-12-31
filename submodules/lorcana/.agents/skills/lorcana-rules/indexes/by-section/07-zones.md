@@ -1,6 +1,6 @@
 # Section 7: Zones
 
-**Comprehensive Rules Version 2.0.1** - Rule References 7.1-7.7
+**[Comprehensive Rules 2.3.0](https://files.disneylorcana.com/CRUpdate_EN_Oct-2026.pdf) index** - Rule References 7.1-7.7
 
 ## Overview
 

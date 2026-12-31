@@ -26,6 +26,7 @@ import type {
   TargetFilter,
   Zone,
 } from "@tcg/gundam-types";
+import type { DeepReadonly } from "../../types/move-types.ts";
 import type { buildTargetResolutionContext } from "../rules/derived-state.ts";
 import {
   evaluateCondition,
@@ -41,11 +42,21 @@ import {
  *   - `number n` → exact (`[n, n]`).
  *   - `{ min, max }` → inclusive range.
  */
-export function getFilterCountBounds(filter: TargetFilter): { min: number; max: number } {
+export function getFilterCountBounds(
+  filter: DeepReadonly<TargetFilter>,
+  ctx?: TargetResolutionContext,
+): { min: number; max: number } {
   const c = filter.count;
   if (c === undefined) return { min: 0, max: Number.POSITIVE_INFINITY };
   if (c === "all") return { min: 0, max: Number.POSITIVE_INFINITY };
   if (typeof c === "number") return { min: c, max: c };
+  if ("maxMatching" in c) {
+    // Callers classifying a filter without state only use the printed minimum.
+    const max = ctx
+      ? evaluateTargetFilter(c.maxMatching, gatherAllCardsForTargeting(ctx), ctx).length
+      : Number.POSITIVE_INFINITY;
+    return { min: c.min, max };
+  }
   return { min: c.min, max: c.max };
 }
 
@@ -343,8 +354,8 @@ export function firstSegmentActivationGateSatisfied(
   const cards = gatherAllCardsForTargeting(tgtCtx);
   for (const { filters } of actions) {
     for (const filter of filters) {
-      const { min } = getFilterCountBounds(filter);
-      if (evaluateTargetFilter(filter, cards, tgtCtx).length < min) return false;
+      const { min, max } = getFilterCountBounds(filter, tgtCtx);
+      if (max < min || evaluateTargetFilter(filter, cards, tgtCtx).length < min) return false;
     }
   }
   return true;

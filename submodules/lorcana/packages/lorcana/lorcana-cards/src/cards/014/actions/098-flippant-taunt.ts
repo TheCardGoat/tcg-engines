@@ -27,6 +27,7 @@ export const flippantTaunt: ActionCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_9b97ce9d348d470682c87e873d65c213",
+    tcgPlayer: "722448",
   },
   text: "Until the start of your next turn, chosen opposing character gains Reckless and, if you have 2 or more opponents, can't challenge your characters or locations. (They can't quest and must challenge if able.)",
   abilities: [

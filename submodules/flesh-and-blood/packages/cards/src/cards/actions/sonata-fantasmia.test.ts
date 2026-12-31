@@ -4,6 +4,7 @@ import {
   FabTestEngine,
   expectFabCard,
   expectFabPlayer,
+  expectWait,
 } from "@tcg/flesh-and-blood-engine/testing";
 import { viserai } from "../heroes/viserai.ts";
 import { dash } from "../heroes/dash.ts";
@@ -25,32 +26,66 @@ import { sonataFantasmiaBlue } from "./sonata-fantasmia.ts";
  * fires only at X ≥ 6, is aimed at a chosen hero, and discards 3 cards at
  * random from that hero's hand; X binds per play.
  *
- * PINNED MISBEHAVIOR (plan §5, EVO242 row, W3-I): at X ≥ 6 the "discards 3
- * random cards" clause only moves 2 of the 3 picked cards. The sampler
- * (rules/proposals/shared.ts objectTargets random path) picks 3 distinct
- * instances without replacement, but only two discard movements take effect
- * on an all-same-name hand — observed deterministically with the engine's
- * seeded RNG (hand 3 → 1, graveyard +2). Printed rules require the full 3.
- * The Runechant creation, X binding, and threshold gate are all correct and
- * asserted green below; flip the discard counts when the movement loss is
- * fixed.
- *
- * PINNED COST MODEL (plan §5, EVO242 cost row): the printed cost is XX —
- * "The cost to play this is twice the value of X (e.g. X+X)" (Bright Lights
- * — Round the Table release note). The module carries no `cost` field and
- * the engine charges 1×X, so the X=6 declaration below is payable with 6
- * resources where printed rules require 12. The 1×X charge is pinned as the
- * current engine behavior; flip both assertions (declaration rejected at
- * 6 RP; payable at 12) when multi-X costs are modeled (CR 5.1.3a).
+ * The printed XX costs twice the declared X, including values below the discard threshold.
  */
 
 describe("Sonata Fantasmia (Blue) (EVO242) AAA", () => {
-  it("PINNED (§5 EVO242): X=6 creates 6 Runechants but the 3-random discard only moves 2 cards", () => {
+  it("six resources allow X=3 but reject a declaration of six without taking the card", () => {
+    const game = FabTestEngine.start(
+      { hero: viserai, hand: [sonataFantasmiaBlue], resourcePoints: 6, actionPoints: 1, deck: 6 },
+      { hero: dash, hand: [brutalAssaultBlue], deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Viserai = game.as(viserai);
+    Viserai.exec({
+      move: "begin-play",
+      payload: { instanceId: Viserai.findCardInZone("hand", sonataFantasmiaBlue) },
+    });
+    expectWait(game).toHaveNumericRange(0, 3);
+    expect(() => game.answerDecision(Viserai.id, { kind: "numeric", value: 6 })).toThrow();
+    expectWait(game).toHaveNumericRange(0, 3);
+    expectFabPlayer(Viserai).toHaveResourceCount(6);
+    expectFabCard(Viserai, sonataFantasmiaBlue).toBeIn("hand");
+  });
+
+  it("the chosen hero can be the controller and discards only from their own hand", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: viserai,
+        hand: [
+          sonataFantasmiaBlue,
+          brutalAssaultBlue,
+          brutalAssaultBlue,
+          brutalAssaultBlue,
+          brutalAssaultBlue,
+        ],
+        resourcePoints: 12,
+        actionPoints: 1,
+        deck: 6,
+      },
+      { hero: dash, hand: [brutalAssaultBlue, brutalAssaultBlue, brutalAssaultBlue], deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Viserai = game.as(viserai);
+    const Dash = game.as(dash);
+    Viserai.play(sonataFantasmiaBlue, { xValue: 6, target: Viserai.id });
+    game.helpers.resolveUntilIdle();
+    expectFabPlayer(Viserai)
+      .toHaveTokenCount("runechant", 6)
+      .toHaveHandCount(1)
+      .toHaveResourceCount(0);
+    expect(
+      Viserai.zone("graveyard").filter((id) => id === brutalAssaultBlue.canonicalId),
+    ).toHaveLength(3);
+    expectFabPlayer(Dash).toHaveHandCount(3);
+  });
+
+  it("happy: X=6 costs 12, creates 6 Runechants and discards all 3 cards", () => {
     const game = FabTestEngine.start(
       {
         hero: viserai,
         hand: [sonataFantasmiaBlue],
-        resourcePoints: 6,
+        resourcePoints: 12,
         actionPoints: 1,
         deck: 6,
       },
@@ -68,19 +103,13 @@ describe("Sonata Fantasmia (Blue) (EVO242) AAA", () => {
     Viserai.play(sonataFantasmiaBlue, { xValue: 6, target: Dash.id });
     game.helpers.resolveUntilIdle();
 
-    // Correct and green: X Runechants, card resolved. PINNED COST MODEL
-    // (§5): the engine charges 1×X (6) — printed cost XX requires 12 — so
-    // this X=6 declaration is payable with 6 resources only under the
-    // current cost model.
     expectFabPlayer(Viserai).toHaveTokenCount("runechant", 6);
-    expectFabPlayer(Viserai).toHaveResourceCount(0); // PINNED (§5 cost): printed would reject at 6 RP
+    expectFabPlayer(Viserai).toHaveResourceCount(0);
     expectFabCard(Viserai, sonataFantasmiaBlue).toBeIn("graveyard");
-    // PINNED: printed rules empty an exactly-3-card hand (3 discards). The
-    // engine moves only 2 of the 3 sampled cards — one pick is lost.
-    expectFabPlayer(Dash).toHaveHandCount(1); // PINNED: should be 0
+    expectFabPlayer(Dash).toHaveHandCount(0);
     expect(
       Dash.zone("graveyard").filter((id) => id === brutalAssaultBlue.canonicalId),
-    ).toHaveLength(2); // PINNED: should be 3
+    ).toHaveLength(3);
   });
 
   it("boundary: X=5 (just under the threshold) creates 5 Runechants and discards nothing", () => {
@@ -88,7 +117,7 @@ describe("Sonata Fantasmia (Blue) (EVO242) AAA", () => {
       {
         hero: viserai,
         hand: [sonataFantasmiaBlue],
-        resourcePoints: 5,
+        resourcePoints: 10,
         actionPoints: 1,
         deck: 6,
       },
@@ -106,7 +135,7 @@ describe("Sonata Fantasmia (Blue) (EVO242) AAA", () => {
     Viserai.play(sonataFantasmiaBlue, { xValue: 5, target: Dash.id });
     game.helpers.resolveUntilIdle();
 
-    expectFabPlayer(Viserai).toHaveTokenCount("runechant", 5);
+    expectFabPlayer(Viserai).toHaveTokenCount("runechant", 5).toHaveResourceCount(0);
     expectFabPlayer(Dash).toHaveHandCount(3); // X < 6: the discard never fires
     expectFabCard(Viserai, sonataFantasmiaBlue).toBeIn("graveyard");
   });
@@ -116,7 +145,7 @@ describe("Sonata Fantasmia (Blue) (EVO242) AAA", () => {
       {
         hero: viserai,
         hand: [sonataFantasmiaBlue, sonataFantasmiaBlue],
-        resourcePoints: 3,
+        resourcePoints: 6,
         actionPoints: 2,
         deck: 6,
       },

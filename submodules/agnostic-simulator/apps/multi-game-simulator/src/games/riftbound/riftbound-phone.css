@@ -1,0 +1,1864 @@
+/* The board and touch surfaces share the measured base and divider bounds. */
+.riftbound-phone-cancel,
+.riftbound-timer-extension {
+  display: none;
+}
+.riftbound-arena[data-layout="rows"][data-phone] {
+  --board-edge: 4px;
+  --identity-space: var(--phone-end);
+  --pass-width: max(106px, calc(var(--phone-end) - 8px));
+  --hand-rail-bottom: 4px;
+  --rail-pile-width: calc(var(--phone-base) * 0.53);
+  --action-height: min(58px, var(--local-band) - 6px);
+  --action-tool: min(36px, calc((var(--pass-width) - 4px) / 3), var(--opponent-band));
+  --rail-rule: 1px solid #bdab7761;
+  background: linear-gradient(180deg, #07141c, #0b2327);
+
+  & .riftbound-player-band .riftbound-flat-hand.is-local {
+    left: max(124px, var(--phone-end));
+    right: calc(var(--pass-width) + 8px);
+  }
+  & .riftbound-player-band .riftbound-flat-hand.is-rival {
+    left: 40%;
+    right: 41%;
+    clip-path: inset(0 0 0 0);
+  }
+  & .riftbound-phone-hand-count {
+    position: absolute;
+    inset-inline-end: 0;
+    height: calc(var(--opponent-band) - 3px);
+    min-width: 20px;
+    display: grid;
+    place-items: center;
+    padding-inline: 3px;
+    border-radius: 0 0 5px 5px;
+    border: 1px solid #ad9562;
+    background: #06191c;
+    color: #ffebbe;
+    font: 600 12px/1 system-ui;
+    z-index: 50;
+    pointer-events: none;
+  }
+  & .riftbound-flat-hand .riftbound-flat-hand-label[data-side-pager] {
+    width: 100%;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    pointer-events: none;
+    justify-content: space-between;
+    & button {
+      pointer-events: auto;
+      min-width: 40px;
+      min-height: 36px;
+      background: #10232c;
+      font-size: 20px;
+    }
+    & > span {
+      position: absolute;
+      bottom: 100%;
+      width: 40px;
+      text-align: center;
+    }
+    & button:nth-of-type(3) {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 13px;
+    }
+  }
+  & .riftbound-player-band .riftbound-corner-legend:is(.is-local, .is-rival) {
+    --identity-card-width: calc((var(--phone-end) - 43px) / 2);
+    width: calc(var(--phone-end) - 6px);
+    height: var(--phone-base);
+    grid-template-columns: repeat(2, var(--identity-card-width)) 1fr;
+    align-items: center;
+    gap: 3px;
+    inset: auto auto var(--local-band) 4px;
+    &.is-rival {
+      inset: var(--opponent-band) auto auto 4px;
+    }
+    & .riftbound-score-bar {
+      position: relative;
+      grid-area: 1/3;
+      inset: auto;
+      width: auto;
+    }
+  }
+  & .riftbound-score-face {
+    justify-items: center;
+    padding: 2px 0;
+  }
+  & .riftbound-score-value {
+    font-size: 12px;
+    word-spacing: -2px;
+  }
+  & .riftbound-board-rows,
+  & .riftbound-base-row {
+    display: contents;
+  }
+  & .riftbound-base-row .riftbound-resource-piles:is(.is-local, .is-rival) {
+    --resource-card-width: var(--rail-pile-width);
+    width: calc(var(--phone-end) - 36px);
+    height: var(--phone-base);
+    justify-content: space-evenly;
+    align-items: center;
+    gap: 2px;
+    inset: auto 2px var(--local-band) auto;
+    &.is-rival {
+      inset: var(--opponent-band) 2px auto auto;
+    }
+  }
+  & .riftbound-resource-piles .riftbound-zone-count {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  & .riftbound-base-row .riftbound-rune-area {
+    --rune-width: min(24px, calc(var(--local-band) * 0.3));
+    --rune-deck-gap: 2px;
+    z-index: 3;
+    inset: auto auto 0 3px;
+    height: var(--local-band);
+    width: max(119px, var(--phone-end) - 5px);
+  }
+  & .riftbound-base-row.is-rival .riftbound-rune-area {
+    --rune-width: calc(var(--opponent-band) * 0.54);
+    inset: 0 calc(var(--pass-width) + 6px) auto auto;
+    height: var(--opponent-band);
+    width: calc(39% - var(--pass-width) - 10px);
+  }
+  & .riftbound-rune-row {
+    height: 100%;
+    align-items: center;
+  }
+  & .riftbound-rune-deck-target {
+    width: var(--rune-width);
+  }
+  & .riftbound-rune-pool {
+    padding: 0;
+  }
+  & .riftbound-rune-bank {
+    margin-inline: auto;
+    padding: 0;
+    max-width: calc(40px * var(--rune-columns));
+    gap: 2px 0;
+    min-height: 0;
+  }
+  & .riftbound-rune-slot {
+    aspect-ratio: auto;
+    max-height: none;
+  }
+  /* Keep each input inside its column, including exhausted and overlapping
+     runes. Only the artwork may extend into the next column. */
+  & .riftbound-rune-area .riftbound-rune-slot:last-child {
+    margin-inline: 0;
+  }
+  & .riftbound-rune-anchor {
+    width: 100%;
+    aspect-ratio: auto;
+    min-width: 0;
+  }
+  & .riftbound-rune-hit {
+    aspect-ratio: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: safe center;
+    touch-action: none;
+  }
+  & .riftbound-rune-face {
+    width: var(--rune-width);
+    height: auto;
+    aspect-ratio: 744 / 1039;
+    pointer-events: none;
+  }
+  & .riftbound-rune-deck-target {
+    width: 32px;
+    flex: none;
+    display: grid;
+    place-items: center;
+  }
+  & .riftbound-rune-deck {
+    width: var(--rune-width);
+  }
+  & .riftbound-rune-area .riftbound-rune-deck > span {
+    opacity: 0;
+  }
+  & .riftbound-rune-area.is-local .riftbound-rune-deck > span {
+    opacity: 1;
+    bottom: 50%;
+    transform: translate(50%, 50%);
+    right: 50%;
+    left: auto;
+    padding: 0 3px;
+    min-width: 16px;
+    height: 15px;
+    font-size: 10px;
+  }
+  & .riftbound-rune-area.is-rival .riftbound-rune-deck-target {
+    width: 32px;
+  }
+  & .riftbound-rune-area.is-rival .riftbound-rune-deck img {
+    opacity: 0;
+  }
+  &:not([data-open-edge])
+    .riftbound-rune-area.is-rival
+    .riftbound-rune-bank:has(.riftbound-rune-group:nth-child(5)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    & .riftbound-rune-group {
+      height: calc((var(--opponent-band) - 4px) /2);
+    }
+  }
+
+  & .is-local .riftbound-rune-deck-target {
+    padding-bottom: 18px;
+  }
+  & .riftbound-resource-widget .riftbound-resource-crest {
+    inset: calc(50% + 15px) auto auto -18px;
+    transform: translate(-50%, -50%);
+    padding: 3px 1px;
+    border: none;
+    background: none;
+    box-shadow: none;
+  }
+  & .is-rival .riftbound-resource-widget .riftbound-resource-crest {
+    inset: 50% -18px auto auto;
+    transform: translate(50%, -50%);
+    background: #071d23;
+  }
+  & .riftbound-resource-ratio {
+    font-variant-numeric: tabular-nums;
+    font-size: 10px;
+    color: #d3e2e2;
+    gap: 0;
+    padding: 0;
+  }
+  & .riftbound-resource-ratio b {
+    font-size: 11px;
+  }
+  & .riftbound-rune-group {
+    display: flex;
+    position: relative;
+    height: min(46px, var(--local-band) - 6px);
+    border-radius: 5px;
+    background: linear-gradient(#173740, #071820);
+    box-shadow: inset 0 0 0 1px #558383;
+    overflow: hidden;
+    & > span {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      pointer-events: none;
+      color: #fff4d8;
+      font: 600 13px/1 system-ui;
+    }
+    & img {
+      width: min(70%, 24px);
+      max-height: 58%;
+    }
+    &[data-exhausted] {
+      background: #090f16;
+      box-shadow: inset 0 0 0 1px #535462;
+    }
+    &[data-exhausted] img {
+      transform: rotate(90deg);
+      opacity: 0.55;
+    }
+    &[data-exhausted] > span {
+      text-decoration: line-through;
+    }
+    & .riftbound-rune-slot {
+      flex: 1;
+      min-width: 0;
+    }
+    &
+      :is(
+        .riftbound-rune-slot,
+        .riftbound-rune-anchor,
+        .riftbound-rune-anchor > div,
+        .riftbound-rune-hit
+      ) {
+      height: 100%;
+      width: 100%;
+    }
+    &:focus-within {
+      outline: 1px solid #fff3ae;
+    }
+  }
+  & .riftbound-rune-bank:has(.riftbound-rune-group) {
+    gap: 2px;
+    max-width: none;
+  }
+  & .riftbound-rune-bank[data-double] .riftbound-rune-group {
+    height: calc(var(--local-band) / 2 - 4px);
+    & > span {
+      flex-direction: row;
+      font-size: 11px;
+    }
+    & img {
+      width: 52%;
+      max-height: 80%;
+    }
+  }
+  & .is-rival .riftbound-rune-group {
+    height: calc(var(--opponent-band) - 2px);
+    background: none;
+    box-shadow: none;
+    & > span {
+      flex-direction: row;
+      font-size: 11px;
+      direction: ltr;
+    }
+    & img {
+      width: min(55%, 20px);
+      max-height: 80%;
+    }
+  }
+  & .riftbound-rune-area.is-rival .riftbound-rune-bank:has(.riftbound-rune-group:nth-child(5)) img {
+    width: min(50%, 14px);
+  }
+  & .riftbound-phone-turn {
+    position: absolute;
+    inset: 0 60% auto calc(3 * var(--opponent-band) + 8px);
+    text-wrap: balance;
+    height: var(--opponent-band);
+    display: flex;
+    align-items: center;
+    color: #ebd5a4;
+    font: 600 clamp(11px, 1.55cqw, 15px)/1.1 system-ui;
+    pointer-events: none;
+  }
+  &:not([data-open-edge]):has(.riftbound-pass-face[data-window="turn"]) .riftbound-phone-turn {
+    visibility: hidden;
+  }
+  & .riftbound-field-rules,
+  & .riftbound-field-card-tab,
+  & .riftbound-clash-line,
+  & .riftbound-combat-potential {
+    display: none;
+  }
+  & .riftbound-field-row-divider {
+    inset-inline: 0;
+    height: var(--phone-divider);
+    transform: translateY(-50%);
+    background: linear-gradient(90deg, #06151ced, #06151c38 47%, #06151ced);
+    border-block: 1px solid #bdab7761;
+    opacity: 1;
+  }
+  & .riftbound-field-information .riftbound-field-name {
+    inset: 50% auto auto 0;
+    transform: translateY(-50%);
+    width: 36px;
+    height: var(--phone-divider);
+    display: grid;
+    place-items: center;
+    opacity: 1;
+    padding: 0;
+    border: 0;
+    color: #ffe0a6;
+    background: none;
+  }
+  & .riftbound-field-information[data-side="right"] .riftbound-field-name {
+    left: auto;
+    right: 0;
+  }
+  & .riftbound-field-status {
+    inset-inline: 109px auto;
+    transform: translateY(-50%);
+  }
+  & .riftbound-landscape-frame[data-edge="right"] .riftbound-field-status {
+    inset-inline: auto 109px;
+  }
+  & .riftbound-field-status .riftbound-landscape-state {
+    display: grid;
+    place-items: center;
+    background: none;
+    padding: 0;
+  }
+  & :is(.riftbound-field-information, .riftbound-base-information) .riftbound-field-score-line {
+    min-height: var(--phone-divider);
+    min-width: 32px;
+    padding: 2px;
+    font: 700 14px/1 system-ui;
+    background: none;
+    color: #ffad98;
+    box-shadow: none;
+    border: 0;
+    justify-content: center;
+    &[data-local] {
+      color: #87f4e3;
+    }
+    &::before,
+    &::after,
+    & > span + span {
+      display: none;
+    }
+    & > span:first-child {
+      min-inline-size: 0;
+      gap: 2px;
+    }
+  }
+  & .riftbound-field-information .riftbound-field-score-lines {
+    position: absolute;
+    inset: 50% auto auto 36px;
+    transform: translateY(-50%);
+    display: flex;
+    & .riftbound-field-score-line {
+      position: relative;
+      inset: auto;
+      transform: none;
+    }
+    & .riftbound-field-score-line img {
+      display: none;
+    }
+  }
+  & .riftbound-field-information[data-side="right"] .riftbound-field-score-lines {
+    left: auto;
+    right: 36px;
+  }
+  & .riftbound-base-information .riftbound-field-score-line {
+    transform: translateY(-50%);
+    top: 50%;
+    bottom: auto;
+    left: 0;
+    flex-direction: column;
+    & > span:first-child {
+      flex-direction: column;
+    }
+  }
+  & .riftbound-arena-card-target[data-gear-count]::before {
+    content: "⚔ " attr(data-gear-count);
+    position: absolute;
+    inset: auto auto -2px 0;
+    padding: 1px 3px;
+    border-radius: 3px;
+    background: #082329;
+    color: #ffe0a6;
+    font: 700 10px/1 system-ui;
+    pointer-events: none;
+  }
+  & :is(.riftbound-turn-control, .riftbound-turn-controls) {
+    inset: auto 4px 4px auto;
+    width: var(--pass-width);
+    max-width: var(--pass-width);
+  }
+  /* Single, stationary thumb target. Secondary controls sit above the action. */
+  & .riftbound-turn-controls {
+    inset: auto var(--board-edge) var(--board-edge) auto;
+    width: var(--pass-width);
+    gap: 2px;
+    flex-wrap: wrap;
+    & button:not(.riftbound-turn-action) {
+      position: absolute;
+      bottom: calc(var(--arena-height) - var(--opponent-band) - 5px);
+      right: 0;
+      &:nth-last-child(2) {
+        right: var(--action-tool);
+      }
+      &:nth-last-child(3) {
+        right: calc(2 * var(--action-tool));
+      }
+      &:nth-last-child(4) {
+        right: calc(3 * var(--action-tool));
+      }
+      width: var(--action-tool);
+      height: var(--action-tool);
+      min-width: 0;
+      min-height: 0;
+      padding: 0;
+      border-radius: 50%;
+    }
+    & .riftbound-turn-shortcut .riftbound-turn-action-content span,
+    & .riftbound-turn-action svg,
+    & .riftbound-primary-button::before,
+    & .riftbound-primary-button::after {
+      display: none;
+    }
+    & .riftbound-turn-action.riftbound-primary-button {
+      width: 100%;
+      height: var(--action-height);
+      padding: 3px;
+      font-size: clamp(13px, 1.8cqw, 17px);
+      line-height: 1;
+    }
+  }
+  & .riftbound-chain-strip {
+    inset: 45.25% auto auto 50%;
+    transform: translate(-50%, -50%);
+    width: min(390px, 100% - 258px);
+    justify-content: safe center;
+    & button {
+      max-width: 100%;
+    }
+    & .riftbound-physical-chain-entry {
+      width: var(--rail-pile-width);
+    }
+    & [data-riftbound-card] {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 5 / 7;
+    }
+    & .riftbound-physical-chain-entry > span {
+      font-size: 11px;
+    }
+  }
+  & .riftbound-turn-control > small {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  & .riftbound-showdown-buttons:has(> .riftbound-timing-action) {
+    height: var(--action-height);
+    aspect-ratio: auto;
+    width: 100%;
+  }
+  & .riftbound-showdown-buttons > .riftbound-showdown-tools {
+    inset: auto 0 calc(var(--arena-height) - var(--opponent-band) - 5px) auto;
+    translate: none;
+    gap: 2px;
+    height: var(--action-tool);
+  }
+  & .riftbound-showdown-tools > * + * {
+    margin: 0;
+  }
+  &
+    .riftbound-showdown-tools
+    :is(
+      .riftbound-sigil-button,
+      .riftbound-priority-controls,
+      .riftbound-priority-target,
+      .riftbound-priority-token
+    ) {
+    flex-basis: var(--action-tool);
+    min-width: 0;
+    min-height: 0;
+    width: var(--action-tool);
+    height: var(--action-tool);
+  }
+  & .riftbound-pass-timer-sigil {
+    padding-block: 2px;
+  }
+  & .riftbound-showdown-buttons > .riftbound-confirm-before-pass {
+    flex-direction: column;
+    gap: 1px;
+    padding: 2px;
+    font-size: clamp(13px, 1.8cqw, 17px);
+    line-height: 1;
+    corner-shape: round;
+    &::before,
+    &::after {
+      display: none;
+    }
+    & .riftbound-unit-count {
+      color: inherit;
+      gap: 2px;
+      font-size: 13px;
+      line-height: 1;
+    }
+    & .riftbound-unit-count svg {
+      width: 14px;
+      height: 14px;
+      filter: none;
+    }
+  }
+  & .riftbound-pass-timer-sigil:enabled svg {
+    display: none;
+  }
+  & .riftbound-timer-extension {
+    display: block;
+    color: #9af4db;
+    font: 600 10px/1 system-ui;
+  }
+  & .riftbound-timing-medallion {
+    inset: auto auto calc(var(--arena-height) - var(--opponent-band) - 5px) 0;
+    width: var(--action-tool);
+    height: var(--action-tool);
+    display: flex;
+    justify-content: center;
+  }
+  & .riftbound-timing-medallion > span {
+    display: none;
+  }
+  & .riftbound-timing-medallion > [aria-current] {
+    display: grid;
+    width: 80%;
+  }
+  & .riftbound-timing-medallion:not(button),
+  & .riftbound-pass-plate-art,
+  & .riftbound-pass-face small::before,
+  & .riftbound-pass-face small::after {
+    display: none;
+  }
+  &
+    .riftbound-showdown-buttons
+    > .riftbound-primary-button:is(.riftbound-timing-action, .riftbound-confirm-before-pass) {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  & .riftbound-turn-controls .riftbound-turn-action:enabled:not([data-revoke]),
+  &
+    .riftbound-showdown-buttons
+    > .riftbound-primary-button:is(.riftbound-timing-action, .riftbound-confirm-before-pass) {
+    color: #261b09;
+    border: 1px solid #fff0c1;
+    border-radius: 7px;
+    background: linear-gradient(#ffe4a0, #d6a757);
+    box-shadow:
+      inset 0 0 0 2px #623e1a,
+      0 2px 5px #0007;
+  }
+  & .riftbound-timing-action .riftbound-pass-face {
+    inset: 2px;
+    color: inherit;
+    text-shadow: none;
+  }
+  & .riftbound-pass-face small {
+    color: inherit;
+    font: 500 11px/1.1 system-ui;
+    white-space: normal;
+  }
+  & .riftbound-pass-face .riftbound-primary-label {
+    font-family: Georgia, serif;
+    line-height: 1;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: clamp(12px, 1.7cqw, 16px);
+    white-space: normal;
+    text-wrap: balance;
+    & svg {
+      display: block;
+      flex-shrink: 0;
+    }
+  }
+  & .riftbound-pass-face:not([data-window="focus"], [data-window="reaction"]) small {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  &
+    .riftbound-timing-action[aria-disabled="true"]
+    .riftbound-pass-face:not([data-window="choice"])
+    small {
+    position: static;
+    clip-path: none;
+    width: auto;
+    height: auto;
+    font-size: 11px;
+  }
+  & .riftbound-timing-action[data-timed] .riftbound-pass-face {
+    bottom: 5px;
+    gap: 0;
+    & small {
+      line-height: 1;
+    }
+    & .riftbound-primary-label {
+      font-size: clamp(12px, calc(var(--action-height) * 0.27), 14px);
+    }
+  }
+  & .riftbound-timing-action .riftbound-pass-timer-fill {
+    inset: auto 5px 0;
+    height: 3px;
+    background: #654120;
+  }
+  & .riftbound-turn-controls .riftbound-turn-action:is(:disabled, [data-revoke]),
+  &
+    .riftbound-showdown-buttons
+    > .riftbound-primary-button.riftbound-timing-action:is(:disabled, [aria-disabled="true"]) {
+    opacity: 1;
+    border-radius: 7px;
+    color: #d3dddb;
+    background: #112931;
+    border-color: #537479;
+    box-shadow: none;
+  }
+  &
+    .riftbound-showdown-buttons:has(.riftbound-confirm-before-pass)
+    > :is(.riftbound-timing-action, .riftbound-timing-medallion, .riftbound-showdown-tools) {
+    display: none;
+  }
+  &[data-opening] .riftbound-turn-control {
+    display: none;
+  }
+  & .riftbound-field-damage-controls {
+    inset: auto 4px 4px auto;
+    transform: none;
+    width: var(--pass-width);
+    height: var(--action-height);
+    z-index: 17;
+  }
+  &:has(> .riftbound-field-damage-controls) .riftbound-timing-action {
+    visibility: hidden;
+  }
+  & .riftbound-clash-tools {
+    inset: auto 0 calc(var(--arena-height) - var(--opponent-band) - 5px) auto;
+    height: var(--action-tool);
+    gap: 2px;
+  }
+  & .riftbound-clash-tools button {
+    width: var(--action-tool);
+  }
+  & .riftbound-field-damage-controls .riftbound-field-damage-confirm {
+    grid-template-columns: 1fr;
+    font-size: clamp(13px, 1.8cqw, 17px);
+    color: #261b09;
+    border: 1px solid #fff0c1;
+    border-radius: 7px;
+    background: linear-gradient(#ffe4a0, #d6a757);
+    box-shadow: inset 0 0 0 2px #623e1a;
+    text-shadow: none;
+  }
+  & .riftbound-field-damage-confirm:enabled {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    & > svg {
+      position: static;
+      transform: none;
+      filter: none;
+      display: block;
+      width: 17px;
+      height: 17px;
+      order: -1;
+    }
+  }
+  & .riftbound-field-damage-confirm > span {
+    position: static;
+    width: auto;
+  }
+  & .riftbound-field-damage-confirm > svg {
+    display: none;
+  }
+  & .riftbound-phone-cancel {
+    position: absolute;
+    inset: auto 0 calc(var(--arena-height) - var(--opponent-band) - 5px);
+    display: block;
+    height: var(--action-tool);
+    color: #ebd5a4;
+    border: var(--rail-rule);
+    border-radius: 5px;
+    background: #10232c;
+  }
+}
+
+/* Practice adds pause and step to the three permanent controls. */
+.riftbound-tabletop:has(.riftbound-bot-playback)
+  .riftbound-arena[data-phone]
+  .riftbound-phone-turn {
+  left: calc(4 * min(7vw, var(--opponent-band)) + 12px);
+}
+.riftbound-tabletop:has(.riftbound-bot-playback button:nth-child(2))
+  .riftbound-arena[data-phone]
+  .riftbound-phone-turn {
+  left: calc(5 * min(6vw, var(--opponent-band)) + 12px);
+}
+.riftbound-tabletop:has(.riftbound-arena[data-phone])
+  [data-corner-theme]:has(.riftbound-bot-playback button:nth-child(2)) {
+  --tool-size: min(6vw, round(8.5dvh, 1px));
+}
+
+/* The viewport shell owns the tool mount outside the measured arena. */
+.riftbound-tabletop:has(.riftbound-arena[data-phone]) [data-corner-theme] {
+  --tool-size: min(7vw, round(8.5dvh, 1px));
+  padding: 0;
+  margin: 0;
+  display: flex;
+  gap: 0;
+  top: 0;
+  left: 2px;
+  width: max-content;
+  & .riftbound-combat-log {
+    margin: 0;
+  }
+  & .riftbound-bot-playback {
+    justify-content: center;
+  }
+  & :is(button, summary),
+  & .riftbound-bot-playback button:not([data-paused]) {
+    background: none;
+    display: grid;
+    place-items: center;
+    width: var(--tool-size);
+    height: var(--tool-size);
+    color: #e4ce9f;
+    border: 0;
+    filter: none;
+  }
+  & .riftbound-bot-playback button {
+    height: var(--tool-size);
+  }
+  & .riftbound-bot-playback button svg,
+  & > button svg,
+  & summary > svg {
+    display: block;
+    position: static;
+    transform: none;
+    width: 20px;
+    height: 20px;
+    color: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+  }
+  & .riftbound-bot-playback button:disabled {
+    opacity: 0.4;
+  }
+  & .riftbound-bot-playback button > span,
+  & summary > span:first-of-type {
+    position: absolute;
+    padding: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+.riftbound-bot-view[data-opening-stage="hand"]:has(.riftbound-arena[data-phone])
+  .riftbound-native-opening-hud {
+  & header {
+    top: 10%;
+  }
+  & h1 {
+    font-size: clamp(18px, 5.6dvh, 26px);
+    margin: 0;
+  }
+  & h1::after {
+    display: none;
+  }
+  & p {
+    margin: 2px 0;
+    line-height: 1.2;
+  }
+  & footer {
+    bottom: 4%;
+    padding: 4px 8px;
+  }
+}
+
+/* Phone presentation planes are portaled outside the measured arena. */
+body:has(.riftbound-arena[data-phone]) {
+  --side-space: clamp(112px, 16.667vw, 170px);
+  & .riftbound-card-inspection-panel[data-placement] {
+    --side-space: clamp(116px, 18vw, 175px);
+  }
+  /* The expanded tray already lists every base play and payment option. */
+  &:has(.riftbound-decision-tray[data-decision-kind="finalizePlay"][data-collapsed="false"])
+    .sim-decision-anchor {
+    display: none;
+  }
+  /* Busy payment feedback stays in the disabled action slot. Any error or
+     manual payment choice still uses the interactive decision tray. */
+  & .riftbound-card-action-surface[aria-label]:has(.riftbound-action-pending) {
+    inset: auto 4px 4px auto;
+    width: calc(var(--side-space) - 16px);
+    min-width: 0;
+    height: clamp(42px, 14dvh, 50px);
+    display: grid;
+    align-content: center;
+    border-radius: 7px;
+    & .riftbound-tray-heading {
+      display: none;
+    }
+    & .riftbound-tray-content {
+      padding: 3px 6px;
+    }
+    & .riftbound-action-pending {
+      font-size: 12px;
+      line-height: 1.15;
+      text-align: center;
+      margin: 0;
+    }
+  }
+  /* A counter drag replaces the portaled preview at the same coordinates. */
+  &:has(.riftbound-phone-chain[data-targeting]) .riftbound-automated-spell-plane {
+    visibility: hidden;
+  }
+  & .riftbound-phone-chain {
+    position: absolute;
+    inset: 45.25% auto auto 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: min(390px, 100% - 258px);
+    height: min(44px, 11.2dvh);
+    gap: 3px;
+    z-index: 20;
+    pointer-events: none;
+    & > * {
+      display: grid;
+      place-items: center;
+      position: relative;
+      min-width: 0;
+      flex: 1 1 0;
+      max-width: 52px;
+      height: 100%;
+      padding: 0;
+      color: #ffeba9;
+      background: #081d22;
+      border-radius: 4px;
+      border: 1px solid #8e825b;
+      overflow: hidden;
+      font: 700 13px/1 system-ui;
+    }
+    & button {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    & [data-owner="local"] {
+      border-bottom: 3px solid #72dfd8;
+    }
+    & [data-owner="opponent"] {
+      border-top: 3px solid #ec8767;
+    }
+    & [data-chain-entry="1"] {
+      box-shadow: 0 0 0 1px #ffdb86;
+    }
+    & [aria-disabled] {
+      opacity: 0.5;
+    }
+    & .riftbound-chain-page {
+      max-width: 42px;
+    }
+    & .riftbound-chain-spacer,
+    & span.riftbound-chain-page {
+      visibility: hidden;
+    }
+    & [data-drop-over] {
+      outline: 2px solid #7afdec;
+      background: #216364;
+    }
+    & img {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 20%;
+    }
+    & b {
+      position: absolute;
+      inset: 0 auto auto 0;
+      background: #06151bea;
+      color: white;
+      min-width: 16px;
+      text-align: center;
+      border-bottom-right-radius: 4px;
+      padding: 2px;
+    }
+  }
+  &:has(.riftbound-phone-chain [data-drop-over]) [data-riftbound-dragged-card] {
+    opacity: 0.15;
+  }
+  /* Let short decisions size to their contents. An explicit expansion or a
+     longer list can still scroll without moving the mat. */
+  &
+    .riftbound-card-action-surface[aria-label]:has(
+      > [data-collapsed="false"]:is([data-inspection="true"], [data-decision-kind="splitDamage"]),
+      > [data-collapsed="false"] .sim-decision-order:not(.riftbound-trigger-strip *)
+    ) {
+    inset-inline: var(--side-space);
+    margin-inline: auto;
+    min-width: 0;
+    max-width: calc(100% - 2 * var(--side-space));
+    max-height: calc(100% - 20px);
+    border: 1px solid #9a885e;
+    border-radius: 8px;
+    background: #101f27f7;
+    & .riftbound-tray-heading {
+      padding: 3px 7px;
+      gap: 6px;
+    }
+    & .riftbound-tray-title strong {
+      font-size: 14px;
+    }
+    & .riftbound-tray-content {
+      padding: 4px 8px 7px;
+      gap: 4px;
+    }
+    & .riftbound-tray-content p {
+      font-size: 12px;
+      line-height: 1.25;
+    }
+    & .sim-decision-commit {
+      min-height: 34px;
+      padding: 5px 12px;
+    }
+  }
+  & .riftbound-decision-tray[data-inspection="true"] {
+    & .riftbound-prompt-grid {
+      padding: 4px 0 0;
+    }
+    & .card-grid {
+      gap: 6px;
+      padding: 0;
+    }
+    & .riftbound-prompt-grid .riftbound-prompt-card {
+      width: 100%;
+      max-width: 138px;
+    }
+    & .riftbound-prompt-grid .riftbound-tray-card-art {
+      width: min(100%, clamp(46px, 20dvh, 85px));
+      margin-inline: auto;
+    }
+    /* The instruction describes the action once. Disabled faces stay dim. */
+    & .riftbound-prompt-card-caption {
+      display: none;
+    }
+    & .riftbound-game-button {
+      white-space: normal;
+      line-height: 1.2;
+      text-wrap: balance;
+      max-width: 180px;
+    }
+  }
+  & .riftbound-decision-tray .sim-decision-order {
+    & ol {
+      max-height: max(124px, calc(100dvh - 128px));
+      margin-bottom: 4px;
+    }
+    & .sim-decision-row {
+      padding: 2px 3px;
+      gap: 4px;
+      font-size: 12px;
+    }
+    & .sim-decision-grip {
+      min-height: 36px;
+    }
+    & .sim-decision-index {
+      min-width: 12px;
+    }
+    & li .sim-decision-art {
+      width: 23px;
+    }
+  }
+  & .riftbound-decision-tray .sim-decision-split {
+    & .sim-decision-endpoints {
+      gap: 6px;
+    }
+    & .sim-decision-endpoints > div {
+      grid-template-columns: auto auto minmax(0, 1fr);
+      gap: 4px;
+    }
+    & .sim-decision-endpoints > div:last-child {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+    & .sim-decision-endpoints .sim-decision-art {
+      grid-row: 1;
+    }
+    & .sim-decision-endpoints > div:last-child .sim-decision-art {
+      grid-column: 3;
+    }
+    & .sim-decision-endpoints b {
+      grid-column: 2;
+      grid-row: 1;
+      text-align: center;
+      min-width: 19px;
+      font-size: 19px;
+    }
+    & .sim-decision-endpoints span {
+      line-height: 1.05;
+      text-wrap: balance;
+    }
+  }
+  /* The amount and highlight identify both recipients during allocation.
+     The full text stays in the accessible description. */
+  &:has(.riftbound-split-badge, .riftbound-phone-drops) .riftbound-pending-links,
+  & .riftbound-arena-card-target:has(.riftbound-split-badge)::before,
+  & .riftbound-arena-card-target:has(.riftbound-split-badge)::after {
+    display: none;
+  }
+  & .riftbound-split-badge {
+    position: absolute;
+    inset: auto auto 0 50%;
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    padding: 1px 5px;
+    gap: 3px;
+    background: #0c2129;
+    border: 1px solid currentColor;
+    border-radius: 5px;
+    color: #83efcf;
+    font: 700 13px/1.1 system-ui;
+    pointer-events: none;
+    &[data-position="2"] {
+      color: #ffe2a5;
+    }
+  }
+  & .riftbound-card-action-surface[data-prompt="false"]:has(.riftbound-offboard-targets) {
+    inset-inline: var(--side-space);
+    margin-inline: auto;
+    & .riftbound-play-and-hold {
+      margin: 0;
+    }
+    & .riftbound-tray-content {
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      align-items: center;
+      gap: 4px 10px;
+    }
+    & .riftbound-tray-content[hidden] {
+      display: none;
+    }
+    & .riftbound-tray-content > :not(.riftbound-play-and-hold, .riftbound-action-hint) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* Keep the same strip through targeting, destination and additional cost.
+     The hand stays exposed for discards. An expanded rules view keeps its own layout. */
+  &
+    .riftbound-card-action-surface[data-board-choice="true"][data-prompt="false"]:has(
+      .riftbound-tray-content:not([hidden]) > .riftbound-action-hint
+    ):not(:has(.riftbound-offboard-targets, .riftbound-tray-rules)) {
+    inset-inline: var(--side-space);
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    margin-inline: 5px;
+    & .riftbound-tray-heading {
+      padding: 3px 6px;
+      gap: 4px;
+    }
+    &:has(.riftbound-play-and-hold) .riftbound-tray-heading {
+      padding-right: 123px;
+    }
+    & .riftbound-decision-seal {
+      display: none;
+    }
+    & .riftbound-tray-title strong {
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    & .riftbound-tray-content {
+      display: flex;
+      flex-wrap: wrap;
+      padding: 4px 6px;
+      gap: 4px;
+      & > .riftbound-play-and-hold {
+        position: absolute;
+        top: 2px;
+        right: 4px;
+        width: 114px;
+        margin: 0;
+        padding: 2px 6px;
+        font-size: 11px;
+        line-height: 1.1;
+      }
+      & > .riftbound-action-hint {
+        margin: 0;
+        font-size: 12px;
+        flex: 1 0 100%;
+      }
+      & > .mantine-Button-root {
+        flex: 1 1 122px;
+        min-width: 0;
+        font-size: 12px;
+        padding: 2px 4px;
+        & .mantine-Button-label {
+          white-space: normal;
+          line-height: 1.1;
+        }
+      }
+    }
+  }
+  /* Simple board targets already carry their verb. Keep the effect text and
+     source available in one strip. Never suppress a choice or payment button. */
+  &
+    .riftbound-card-action-surface[data-board-choice="true"]:has(.riftbound-choose-effect):not(
+      :has(.riftbound-phone-pick, .riftbound-tray-content :is(button, input, select))
+    ) {
+    inset-inline: var(--side-space);
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    margin-inline: 5px;
+    & .riftbound-decision-tray {
+      display: flex;
+      align-items: center;
+    }
+    & .riftbound-tray-heading {
+      padding: 3px 6px;
+      gap: 4px;
+      flex: 0 0 auto;
+      max-width: 52%;
+    }
+    & .riftbound-decision-seal {
+      display: none;
+    }
+    & .riftbound-tray-title strong {
+      font-size: 13px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    & .riftbound-tray-content {
+      padding: 4px 8px;
+      min-width: 0;
+    }
+    & .riftbound-tray-instruction,
+    & .riftbound-choose-effect + .riftbound-action-hint {
+      display: none;
+    }
+    & .riftbound-choose-effect {
+      margin: 0;
+      font-size: 12px;
+    }
+  }
+}
+
+/* Browser controls can leave less than 300px of usable height. */
+@media (max-height: 300px) {
+  .riftbound-arena[data-layout="rows"][data-phone] {
+    & .riftbound-pass-face .riftbound-primary-label {
+      font-size: 12px;
+    }
+  }
+}
+
+.riftbound-tabletop
+  :is(.riftbound-card-drop-target, .riftbound-base-scroll-content > div):has(
+    > .riftbound-phone-gear
+  ) {
+  z-index: 20 !important;
+  overflow: visible;
+}
+.riftbound-phone-gear {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  left: calc(100% + 3px);
+  &[data-side="left"] {
+    left: auto;
+    right: calc(100% + 3px);
+  }
+  height: clamp(40px, 14dvh, 58px);
+  display: flex;
+  gap: 3px;
+  pointer-events: auto;
+  & > div {
+    height: 100%;
+    width: clamp(36px, 12dvh, 48px);
+  }
+  & button {
+    width: 100%;
+    height: 100%;
+    padding: 1px;
+    position: relative;
+    overflow: hidden;
+    border: 2px solid #79ead9;
+    border-radius: 4px;
+    background: #10292e;
+    &[aria-pressed="true"] {
+      border-color: #ffcd55;
+    }
+    & b {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      background: #081822;
+      color: #fce4ab;
+      padding: 2px 6px;
+    }
+  }
+  & [data-drop-over] {
+    outline: 2px solid #79ead9;
+  }
+}
+body:has(.riftbound-phone-gear [data-drop-over]) [data-riftbound-dragged-card] {
+  opacity: 0.15;
+}
+.riftbound-phone-drops {
+  position: absolute;
+  left: var(--phone-end);
+  right: var(--phone-end);
+  top: calc((100% + var(--opponent-band) - var(--local-band)) / 2);
+  transform: translateY(-50%);
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  pointer-events: none;
+}
+.riftbound-phone-drops > strong {
+  position: absolute;
+  bottom: 100%;
+  padding: 4px 12px;
+  border: 1px solid #79ead9;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  color: #f4dea8;
+  background: #051d22;
+  font: 700 13px/1.2 system-ui;
+}
+.riftbound-phone-drops > div {
+  display: grid;
+  place-items: center;
+  width: min(174px, 48%);
+  min-height: 60px;
+  padding: 6px;
+  border: 1px dashed #79ead9;
+  border-radius: 6px;
+  color: #e8fffc;
+  background: #051d22ed;
+  font: 600 13px/1.2 system-ui;
+  text-align: center;
+}
+.riftbound-phone-drops > [data-drop-over] {
+  background: #185449;
+  outline: 2px solid #79ead9;
+}
+body:has(.riftbound-phone-drops [data-drop-over]) [data-riftbound-dragged-card] {
+  opacity: 0.2;
+}
+.riftbound-hidden-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 100%;
+  color: #e8fffc;
+  font: bold 13px/1.1 system-ui;
+  text-align: center;
+  pointer-events: none;
+}
+.riftbound-hidden-split > div {
+  display: grid;
+  place-items: start center;
+  padding-top: 6px;
+  border: 1px dashed #79ead9;
+  background: #051d22a1;
+}
+.riftbound-hidden-split > [data-drop-over] {
+  border: 2px solid #79ead9;
+  background: #185449bf;
+}
+.riftbound-hidden-split span {
+  padding: 6px;
+  background: #031922ed;
+  border-radius: 4px;
+}
+
+/* Board decisions keep both fields exposed. Additional options remain in the tray. */
+.riftbound-cancel-destination {
+  display: none;
+}
+.riftbound-arena[data-phone] .riftbound-cancel-destination {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: auto 4px 4px auto;
+  width: var(--pass-width);
+  height: var(--action-height);
+  background: #163039;
+  color: #ffe4ae;
+  border: 1px solid #b99a65;
+  border-radius: 6px;
+  z-index: 44;
+}
+.riftbound-arena[data-phone]:has(.riftbound-cancel-destination) .riftbound-timing-action {
+  visibility: hidden;
+}
+body:has(.riftbound-arena[data-phone]) {
+  & .riftbound-card-action-surface[aria-label]:has(.riftbound-phone-pick) {
+    & .riftbound-pick-art {
+      display: block;
+      width: 38px;
+      height: 36px;
+      object-fit: cover;
+      object-position: 50% 23%;
+      border: 1px solid #ccb57f;
+      border-radius: 5px;
+    }
+    & .riftbound-tray-tools > button:first-child,
+    & .riftbound-edit-subject {
+      display: none;
+    }
+    & .riftbound-tray-title:has(.riftbound-pick-art) {
+      flex: 0 0 auto;
+      padding: 0;
+    }
+    inset: auto var(--side-space) 4px;
+    max-width: calc(100% - 2 * var(--side-space));
+    margin-inline: auto;
+    & .riftbound-tray-heading {
+      padding: 3px 6px;
+      gap: 4px;
+    }
+    & .riftbound-tray-title {
+      min-width: 0;
+    }
+    & .riftbound-tray-title strong {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 13px;
+    }
+    & .riftbound-decision-seal {
+      display: none;
+    }
+    &:has([data-dock="top"]) {
+      inset-block: 4px auto;
+    }
+    /* Direct board picks replace the disabled action instead of covering either hand. */
+    &:has(.riftbound-phone-pick:empty):has(.riftbound-pick-art) {
+      inset: auto 4px 4px auto;
+      max-width: var(--side-space);
+      width: auto;
+      min-width: 0;
+    }
+    & .riftbound-phone-pick:empty {
+      display: none;
+    }
+    & .riftbound-phone-pick {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    & .riftbound-phone-pick button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: normal;
+      line-height: 1.1;
+      & .riftbound-rules-symbol {
+        height: 19px;
+        width: 19px;
+      }
+      width: auto;
+      padding: 0 10px;
+      font-size: 12px;
+      min-height: 36px;
+      background: #1a4143;
+      color: #ffefc0;
+      border-radius: 6px;
+    }
+  }
+  &:has(.riftbound-rune-choice) :is(.riftbound-rune-area, .riftbound-timing-action) {
+    visibility: hidden;
+  }
+  /* Prices and optional picks share the divider. Direct picks without a
+     button keep their corner slot. Rune banks have their own layout. */
+  &
+    .riftbound-card-action-surface[aria-label]:is(
+      [data-payment],
+      :has(
+        > [data-decision-kind="targets"],
+        > [data-decision-kind="targetSubset"],
+        .riftbound-phone-pick
+      )
+    ):has(> .riftbound-decision-tray):not(
+      :has(.riftbound-rune-choice, .riftbound-phone-pick:empty)
+    ) {
+    inset: var(--rift-choice-y, 45.25%) 0 auto;
+    translate: 0 -50%;
+    margin-inline: auto;
+    width: fit-content;
+    min-width: 0;
+    max-width: calc(100% - 24px);
+    max-height: 54%;
+    /* Keep the chain visible beside compact target controls. */
+    &:not([data-payment]):has(.riftbound-phone-pick):not(
+      :has([data-hand-pick], [data-source-pick])
+    ) {
+      margin-right: 42px;
+      max-width: calc(100% - 54px);
+    }
+    &[data-chain-choice]:has(.riftbound-phone-pick) {
+      margin-right: 4px;
+      max-width: 123px;
+      & .riftbound-phone-pick button {
+        padding-inline: 5px;
+      }
+    }
+    /* Keep the divider and every unit clear during direct selection. */
+    &:not([data-payment]):has([data-source-pick], [data-hand-pick]) {
+      inset: auto 4px 4px auto;
+      translate: none;
+      margin-right: 0;
+      max-width: calc(var(--side-space) - 6px);
+      & .riftbound-tray-title {
+        display: none;
+      }
+      & .riftbound-tray-tools > button {
+        width: 32px;
+        min-width: 32px;
+      }
+      & .riftbound-phone-pick button {
+        min-width: 32px;
+        padding: 0 5px;
+      }
+      & .riftbound-tray-tools,
+      & .riftbound-phone-pick {
+        gap: 2px;
+      }
+      & .riftbound-tray-heading {
+        padding-inline: 2px;
+      }
+      & [data-hand-pick] {
+        font-size: 12px;
+        line-height: 1.1;
+      }
+    }
+    /* Keep pile targets in one row. */
+    &:has(.riftbound-offboard-targets) {
+      & .riftbound-tray-content:not([hidden]) {
+        display: flex;
+        flex-flow: row wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 5px 8px;
+      }
+      & .riftbound-tray-instruction {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      & .riftbound-offboard-targets > button {
+        width: clamp(43px, var(--rift-pile-size, 22dvh), 100px);
+        max-width: none;
+      }
+    }
+    /* Both dock positions leave the hand and page arrows accessible. */
+    &:not(:has(.riftbound-phone-pick)) {
+      inset-block: auto var(--rift-decision-bottom, 21%);
+      translate: none;
+      &:has([data-dock="top"]) {
+        inset-block: var(--rift-decision-top, 11%) auto;
+      }
+    }
+    &:has(.riftbound-phone-pick) {
+      & .riftbound-tray-heading {
+        padding: 1px 5px;
+      }
+      & .riftbound-heading-art {
+        display: none;
+      }
+    }
+  }
+
+  /* Decisions are portaled to the tabletop. Match the fixed end spaces in
+     riftboundPhoneLayout without resizing the hand or changing its page. */
+  & .riftbound-rune-choice {
+    --end-space: clamp(114px, 18%, 175px);
+    position: absolute;
+    inset: 0;
+    & :is(.riftbound-rune-picks, footer) {
+      position: absolute;
+      pointer-events: auto;
+      display: grid;
+      gap: 2px;
+      padding: 0;
+      border-radius: 6px;
+      background: #081d25;
+    }
+    & .riftbound-rune-picks {
+      grid-template-columns: repeat(auto-fit, minmax(32px, 1fr));
+      grid-auto-rows: clamp(36px, 14dvh, 48px);
+    }
+    & [data-local="true"] {
+      bottom: 4px;
+      left: 4px;
+      width: calc(max(124px, var(--end-space)) - 8px);
+    }
+    & [data-local="false"] {
+      top: 3px;
+      right: min(var(--end-space), 26dvh + 8px);
+      width: calc(41% - min(var(--end-space), 26dvh + 8px) - 4px);
+    }
+    & button {
+      display: grid;
+      align-items: center;
+      justify-content: center;
+      justify-items: center;
+      gap: 1px;
+      border: 1px solid #71cbb8;
+      border-radius: 6px;
+      background: #102f36;
+      color: #fffbec;
+      min-width: 0;
+      padding: 1px;
+      font: 600 12px/1 system-ui;
+      font-variant-numeric: tabular-nums;
+    }
+    & .riftbound-rune-picks button {
+      grid-template-columns: auto auto;
+      align-content: center;
+      & span {
+        grid-column: span 2;
+      }
+      & img {
+        width: 17px;
+        height: 17px;
+      }
+    }
+    & [aria-pressed="true"] {
+      color: #052222;
+      background: #7dfade;
+    }
+    & button:disabled {
+      opacity: 0.55;
+    }
+    & footer {
+      grid-template-columns: 35% 1fr;
+      bottom: 4px;
+      right: 4px;
+      width: calc(var(--end-space) - 8px);
+      height: clamp(34px, 18dvh - 6px, 58px);
+      & button:last-child {
+        align-content: center;
+        background: linear-gradient(#ffe4a0, #d6a757);
+        color: #261600;
+        border-color: #ffe4a0;
+        font:
+          bold clamp(12px, 1.7vw, 15px)/1 Georgia,
+          serif;
+        & span {
+          font: 600 10px/1.05 system-ui;
+        }
+        & b {
+          white-space: nowrap;
+        }
+      }
+    }
+  }
+  &
+    .riftbound-card-action-surface[aria-label]:has(
+      .riftbound-trigger-strip,
+      .riftbound-rune-choice
+    ) {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    max-width: none;
+    max-height: none;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    & :is(.riftbound-tray-heading, .riftbound-tray-instruction) {
+      display: none;
+    }
+    &
+      :is(
+        .riftbound-decision-tray,
+        .riftbound-tray-content,
+        .riftbound-trigger-strip,
+        .sim-decision-order
+      ) {
+      display: contents;
+    }
+    & .riftbound-order-direction {
+      position: absolute;
+      top: calc(45.25% - 44px);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      left: 50%;
+      translate: -50% 0;
+      font-size: 11px;
+      background: #0a1a21;
+      color: #ffe1a0;
+      white-space: nowrap;
+      border-radius: 4px;
+      padding: 1px 6px;
+    }
+    & .sim-decision-order ol {
+      pointer-events: auto;
+      position: absolute;
+      inset: 45.25% auto auto 50%;
+      translate: -50% -50%;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      overflow: visible;
+      margin: 0;
+      padding: 0;
+    }
+    & .sim-decision-row {
+      padding: 0;
+      display: block;
+      border: 1px solid #edcd8c;
+      background: #0c1e28;
+      border-radius: 5px;
+    }
+    & .sim-decision-grip {
+      position: relative;
+      display: block;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border: 0;
+      touch-action: none;
+    }
+    & .sim-decision-grip > svg,
+    & .sim-decision-row > button {
+      display: none;
+    }
+    & .sim-decision-grip strong {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    & .sim-decision-row {
+      position: relative;
+    }
+    & .sim-decision-row:has(:focus-visible) > button {
+      display: block;
+      position: absolute;
+      top: 100%;
+      width: 32px;
+      background: #102832;
+      color: #fff;
+    }
+    & .sim-decision-row:has(:focus-visible) > button:last-child {
+      right: -12px;
+    }
+    & .sim-decision-grip .sim-decision-index {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 2;
+      background: #09151a;
+      color: #fff4d2;
+      padding: 1px 3px;
+      border-radius: 3px;
+      font-size: 12px;
+    }
+    & .riftbound-trigger-copy {
+      position: absolute;
+      inset: auto 0 0 auto;
+      z-index: 2;
+      background: #09151a;
+      color: #83efd3;
+      padding: 1px 3px;
+      border-radius: 3px;
+      font-size: 12px;
+    }
+    & .sim-decision-row .sim-decision-art {
+      width: 100%;
+      height: 100%;
+      display: block;
+      position: relative;
+      overflow: hidden;
+    }
+    & .sim-decision-row[data-drop-over] {
+      box-shadow: 0 0 0 3px #8df6dd;
+    }
+    & .sim-decision-commit {
+      pointer-events: auto;
+      position: absolute;
+      inset: auto 4px 4px auto;
+      width: clamp(106px, 18vw - 8px, 167px);
+      height: min(58px, 18dvh - 6px);
+      margin: 0;
+      color: #261600;
+      background: linear-gradient(#ffdf95, #d7a85c);
+      font:
+        700 15px Georgia,
+        serif;
+      border: 2px solid #ffe4a8;
+      border-radius: 6px;
+    }
+  }
+  &:has(.riftbound-trigger-strip) :is(.riftbound-timing-action, .riftbound-phone-chain) {
+    visibility: hidden;
+  }
+  &:has([data-source-pick], [data-hand-pick]) .riftbound-timing-action,
+  &:has(.riftbound-phone-pick) .riftbound-timing-action[aria-disabled="true"] {
+    visibility: hidden;
+  }
+  &:has(.riftbound-card-drop-target[data-drop-over])
+    [data-riftbound-dragged-card][data-drag-phase="dragging"] {
+    opacity: 0.16;
+  }
+}
+
+.riftbound-arena[data-phone] {
+  &
+    :is(
+      .riftbound-arena-card-target,
+      .riftbound-base-scroll-card
+    )[data-native-candidate][data-choice-verb]::after {
+    content: "";
+    inset: auto auto -3px -3px;
+    transform: none;
+    padding: 0;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      #092728 0 19%,
+      #94ffe9 23% 43%,
+      #092728 47% 60%,
+      #94ffe9 65%
+    );
+    box-shadow: 0 0 6px #70f8d6;
+  }
+  & .riftbound-arena-card-target[data-target-step][data-native-candidate][data-choice-verb]::after {
+    content: attr(data-target-step);
+    transform: none;
+    inset: auto auto 0 0;
+    border-radius: 50%;
+    padding: 1px;
+    width: 16px;
+    height: 16px;
+    text-align: center;
+  }
+  &
+    :is(
+      .riftbound-arena-card-target,
+      .riftbound-base-scroll-card
+    )[data-native-candidate][data-choice-verb][data-native-selected]::after {
+    content: "✓";
+    color: #04211c;
+    background: #96ffdc;
+    font: bold 15px/17px system-ui;
+    width: 17px;
+    height: 17px;
+    text-align: center;
+    box-shadow: 0 0 0 1px #092728;
+  }
+  & .riftbound-arena-card-target[data-native-candidate][data-choice-mark]::before {
+    left: 0;
+    translate: none;
+  }
+  body:has([data-decision-kind="deathReplacement"])
+    &
+    .riftbound-arena-card-target[data-native-candidate][data-choice-mark]::before {
+    left: 50%;
+    translate: -50% -30%;
+    max-width: none;
+    white-space: nowrap;
+  }
+  & .riftbound-arena-card-target[data-target-number][data-choice-mark]::before {
+    content: attr(data-target-number);
+    left: 1px;
+    translate: none;
+    border-radius: 50%;
+    padding: 1px;
+    width: 16px;
+    height: 16px;
+    text-align: center;
+  }
+}

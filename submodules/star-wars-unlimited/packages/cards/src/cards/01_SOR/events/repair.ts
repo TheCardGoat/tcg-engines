@@ -40,14 +40,6 @@ export const swuRepair = {
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_074_Repair_4307220e6c.png",
     },
     {
-      id: "JTL_075",
-      artId: "85",
-      setCode: "JTL",
-      collectorNumber: "75",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_074_Repair_4307220e6c.png",
-    },
-    {
       id: "0951188901",
       artId: "85",
       setCode: "SOR",
@@ -62,6 +54,14 @@ export const swuRepair = {
       collectorNumber: "339",
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//0132339en_Repair_HYP_Foil_b4f0d4921b.png",
+    },
+    {
+      id: "0162747214",
+      artId: "swu-db:0162747214",
+      setCode: "SOR",
+      collectorNumber: "339",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/339.png",
     },
   ],
   abilities: [

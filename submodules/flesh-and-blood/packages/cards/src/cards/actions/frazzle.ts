@@ -20,6 +20,7 @@ export const frazzle = definePitchFamily(fabPitchFamilies["frazzle"], {
         replacementKind: "standard",
         replaces: {
           name: "damage",
+          occurrences: "every",
           filter: {
             typeBox: {
               subtypes: ["Attack"],

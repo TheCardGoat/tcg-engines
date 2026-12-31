@@ -7,18 +7,11 @@ export const improviseI18n: Record<Languages, I18nProperties> = {
   },
   de: {
     name: "Improvisieren",
-    text: [
-      {
-        title: "Gib einem Charakter deiner Wahl in diesem Zug +1 {S}.",
-      },
-      {
-        title: "Ziehe 1 Karte.",
-      },
-    ],
+    text: "Gib einem Charakter deiner Wahl in diesem Zug +1 {S}. Ziehe 1 Karte.",
   },
   fr: {
     name: "Improviser",
-    text: "Choisissez un personnage, il gagne +1 {S} pour le reste de ce tour. Piochez une carte.",
+    text: "Choisissez un personnage qui gagne +1 {S} pour le reste de ce tour. Piochez une carte.",
   },
   it: {
     name: "Improvvisare",

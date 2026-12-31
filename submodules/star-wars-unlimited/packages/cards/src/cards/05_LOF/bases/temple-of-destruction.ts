@@ -12,6 +12,7 @@ export const swuTempleOfDestruction = {
   id: "9453163990",
   rarity: "rare",
   aspects: ["aggression"],
+  traits: ["malachor"],
   types: ["base"],
   setId: {
     set: "LOF",

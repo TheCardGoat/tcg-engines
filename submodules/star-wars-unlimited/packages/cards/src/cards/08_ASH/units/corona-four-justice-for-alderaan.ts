@@ -39,6 +39,22 @@ export const swuCoronaFourJusticeForAlderaan = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010043_EN_Corona_Four_bfdbd0d021.png",
     },
+    {
+      id: "3192802526",
+      artId: "swu-db:3192802526",
+      setCode: "ASH",
+      collectorNumber: "307",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/307.png",
+    },
+    {
+      id: "8060741694",
+      artId: "swu-db:8060741694",
+      setCode: "ASH",
+      collectorNumber: "545",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/545.png",
+    },
   ],
   abilities: [
     {

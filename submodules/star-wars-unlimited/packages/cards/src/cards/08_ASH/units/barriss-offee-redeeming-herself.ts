@@ -39,6 +39,22 @@ export const swuBarrissOffeeRedeemingHerself = {
       rarity: "uncommon",
       imageUrl: "https://cdn.starwarsunlimited.com//08010044_EN_Barriss_Offee_405ca30947.png",
     },
+    {
+      id: "3953513118",
+      artId: "swu-db:3953513118",
+      setCode: "ASH",
+      collectorNumber: "308",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/308.png",
+    },
+    {
+      id: "9807744767",
+      artId: "swu-db:9807744767",
+      setCode: "ASH",
+      collectorNumber: "546",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/546.png",
+    },
   ],
   abilities: [
     {

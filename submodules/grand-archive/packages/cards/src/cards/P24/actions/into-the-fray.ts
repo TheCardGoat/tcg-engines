@@ -70,6 +70,7 @@ export const intoTheFray: GrandArchiveCard<GrandArchiveAbilityDefinition, "card"
             },
             change: {
               kind: "numeric",
+              amountTiming: "resolution",
               property: "power",
               operation: "add",
               amount: {
@@ -85,7 +86,11 @@ export const intoTheFray: GrandArchiveCard<GrandArchiveAbilityDefinition, "card"
                         oneOf: ["ALLY"],
                       },
                       {
-                        kind: "not-source",
+                        kind: "not-subject",
+                        subject: {
+                          kind: "bound",
+                          binding: "target-1",
+                        },
                       },
                     ],
                   },

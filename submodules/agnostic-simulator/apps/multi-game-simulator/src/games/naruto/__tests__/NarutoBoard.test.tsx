@@ -9,9 +9,10 @@
  *  - disabled pills carry *Block reason tooltips
  */
 
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render as renderView, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, test } from "vitest";
-import { useState } from "react";
+import { useState, type ReactElement } from "react";
+import { MantineProvider } from "@mantine/core";
 
 import { TestingLibraryDomDriver } from "@tcg/simulator-testing/testing-library";
 import {
@@ -23,6 +24,9 @@ import {
 } from "@tcg-engines/naruto-engine";
 import type { Action, GameState, PlayerId } from "@tcg-engines/naruto-engine";
 
+import { getAllCards } from "@tcg-engines/naruto-cards";
+import { CARD_BACK_URL, cardImageUrl } from "../projection/labels";
+import { NarutoCardImage } from "../board/NarutoCardImage";
 import { NarutoBoard } from "../board/NarutoBoard.tsx";
 import { getNarutoFixture } from "../stories/fixtures.ts";
 
@@ -42,6 +46,9 @@ beforeAll(() => {
 
 afterEach(cleanup);
 
+const render = (element: ReactElement) =>
+  renderView(<MantineProvider env="test">{element}</MantineProvider>);
+
 function fixtureState(id: string): GameState {
   const fixture = getNarutoFixture(id);
   if (!fixture) throw new Error(`fixture ${id} missing`);
@@ -49,14 +56,24 @@ function fixtureState(id: string): GameState {
 }
 
 /** Stateful harness: applies actions like the practice page (solo-vs-self). */
-function Harness({ initial }: { readonly initial: GameState }) {
+function Harness({
+  initial,
+  observe,
+}: {
+  readonly initial: GameState;
+  readonly observe?: (state: GameState) => void;
+}) {
   const [state, setState] = useState(initial);
   const viewer: PlayerId = deciderOf(state) ?? state.activePlayer;
   return (
     <NarutoBoard
       state={state}
       viewer={viewer}
-      onAction={(action: Action) => setState((current) => applyAction(current, action))}
+      onAction={(action: Action) => {
+        const next = applyAction(state, action);
+        observe?.(next);
+        setState(next);
+      }}
     />
   );
 }
@@ -71,6 +88,35 @@ function newGame(): GameState {
 }
 
 describe("NarutoBoard rendering", () => {
+  test("an imported variant keeps its ID through deployment and uses only available side-card faces", async () => {
+    const chakraCardIds = ["C-002", "C-003", "C-004", "C-005", "CP-001-yankees"];
+    const summonCardId = "S-001-illustrated";
+    const initial = createInitialState({
+      seed: 5,
+      firstPlayer: "p1",
+      decks: { p1: { ...buildDeck("N-001"), chakraCardIds, summonCardId }, p2: buildDeck("N-012") },
+    });
+    let after = initial;
+    const { baseElement: container } = render(
+      <Harness
+        initial={initial}
+        observe={(state) => {
+          after = state;
+        }}
+      />,
+    );
+    const driver = new TestingLibraryDomDriver(container);
+    await driver.getByTestId("naruto-mulligan-keep").clickJs();
+    await driver.getByTestId("naruto-hand-p1").locator("button").first().clickJs();
+    await driver.getByTestId("naruto-pill-summon").clickJs();
+    expect(await driver.getByTestId("naruto-characters-p1").locator("button").count()).toBe(1);
+    expect(after.players.p1.summon).toMatchObject({ cardId: summonCardId, rested: true });
+    expect(after.players.p1.chakra.map((c) => c.cardId)).toEqual(chakraCardIds);
+    for (const id of [...chakraCardIds, summonCardId])
+      expect(container.innerHTML).not.toContain("/" + id + ".webp");
+    expect(container.innerHTML).toContain("/C-001.webp");
+    expect(container.innerHTML).toContain("/S-001.webp");
+  });
   test("desktop tree renders all seat zones", async () => {
     const { baseElement: container } = render(
       <NarutoBoard
@@ -172,7 +218,7 @@ describe("NarutoBoard rendering", () => {
     );
     expect(inspectOnly).not.toBeNull();
     fireEvent.click(inspectOnly!.closest("button")!);
-    expect(document.querySelector('[role="dialog"][aria-label$="details"]')).not.toBeNull();
+    expect(screen.getByRole("dialog", { name: /details$/ })).toBeTruthy();
   });
 
   test("mobile log drawer opens", async () => {
@@ -306,7 +352,7 @@ describe("NarutoBoard rendering", () => {
     const actions = driver.getByTestId("naruto-mobile-action-dock").locator("button");
     expect(await actions.count()).toBeGreaterThan(0);
     await driver.getByTestId("naruto-mobile-card-details").clickJs();
-    expect(document.querySelector('[role="dialog"][aria-label$="details"]')).not.toBeNull();
+    expect(screen.getByRole("dialog", { name: /details$/ })).toBeTruthy();
   });
 
   test("desktop selection keeps contextual actions out of the mobile dock", async () => {
@@ -506,4 +552,22 @@ describe("disabled reasons", () => {
       await attack.getAttribute("title"),
     );
   });
+});
+
+test("a public card retains its printed rules on image failure and a concealed slot exposes only its back", () => {
+  const card = getAllCards().find((printing) => printing.skills.length > 0)!;
+  const view = renderView(<NarutoCardImage cardId={card.id} />);
+  expect(view.container.textContent).toContain(card.nameEn);
+  expect(view.container.textContent).toContain(card.skills[0]!.text);
+  const image = view.container.querySelector("img.sim-card-image")!;
+  expect(new URL(image.getAttribute("src")!).pathname).toBe(
+    new URL(cardImageUrl(card.id)).pathname,
+  );
+  fireEvent.error(image);
+  expect(view.container.textContent).toContain(card.nameEn);
+  view.rerender(<NarutoCardImage />);
+  const back = view.container.querySelector("img.sim-card-image")!;
+  expect(new URL(back.getAttribute("src")!).pathname).toBe(new URL(CARD_BACK_URL).pathname);
+  expect(view.container.innerHTML).not.toContain(card.nameEn);
+  expect(view.container.innerHTML).not.toContain(cardImageUrl(card.id));
 });

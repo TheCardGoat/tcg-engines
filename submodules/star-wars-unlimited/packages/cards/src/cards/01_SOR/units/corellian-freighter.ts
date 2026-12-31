@@ -43,14 +43,6 @@ export const swuCorellianFreighter = {
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_250_Corellian_Fighter_5c0cc308c6.png",
     },
     {
-      id: "JTL_258",
-      artId: "1334",
-      setCode: "JTL",
-      collectorNumber: "258",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_250_Corellian_Fighter_5c0cc308c6.png",
-    },
-    {
       id: "7079864366",
       artId: "1334",
       setCode: "SOR",

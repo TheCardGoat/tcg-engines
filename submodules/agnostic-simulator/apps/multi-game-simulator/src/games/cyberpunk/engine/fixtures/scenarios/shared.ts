@@ -6,9 +6,10 @@ import {
   type PlayerFixture,
 } from "@tcg/cyberpunk-engine";
 import * as c from "@tcg/cyberpunk-cards";
-import type { ScenarioId } from "./types";
+import type { Scenario, ScenarioId } from "./types";
 
 export { c, CyberpunkTestEngine, P1, P2 };
+export { fullGigArea } from "@tcg/cyberpunk-engine";
 export type { PlayerFixture };
 
 export const playerBase: PlayerFixture = {
@@ -141,8 +142,27 @@ export const startBase: PlayerFixture = {
 };
 
 export const SCENARIO_SEEDS: Record<ScenarioId, string> = {
+  topDeckOrderQa: "scenario:topDeckOrderQa",
   regressionDetonateDetachesGear: "regression:detonate-detaches-gear",
   regressionCarnageTargetsFieldedLegend: "regression:carnage-targets-fielded-legend",
+  legendHanakoSwapGigs: "scenario:legendHanakoSwapGigs",
+  unitAnimalsWrecker: "scenario:unitAnimalsWrecker",
+  progAppetiteForDestruction: "scenario:progAppetiteForDestruction",
+  unitHackedCorpo: "scenario:unitHackedCorpo",
+  unitJapantownJonin: "scenario:unitJapantownJonin",
+  unitJohnnySilverhandCorpoFight: "scenario:unitJohnnySilverhandCorpoFight",
+  progLesElemens: "scenario:progLesElemens",
+  unitMaxtacHeavy: "scenario:unitMaxtacHeavy",
+  unitMaxtacSquadron: "scenario:unitMaxtacSquadron",
+  progMemoryRelapse: "scenario:progMemoryRelapse",
+  gearNetwatchNetdriver: "scenario:gearNetwatchNetdriver",
+  gearRiotShield: "scenario:gearRiotShield",
+  unitRitaWheelerFirstSpend: "scenario:unitRitaWheelerFirstSpend",
+  unitRocknRockerboy: "scenario:unitRocknRockerboy",
+  unitTygersWhisper: "scenario:unitTygersWhisper",
+  progUnlikelyBond: "scenario:progUnlikelyBond",
+  unitValentinoStreetRacer: "scenario:unitValentinoStreetRacer",
+  unitWestbrookNetrunner: "scenario:unitWestbrookNetrunner",
   pepeReadyLegendsPrompt: "scenario:pepeReadyLegendsPrompt",
   regressionCardEffectRedirectDefeatChoice: "scenario:regressionCardEffectRedirectDefeatChoice",
   regressionCardEffectSacrificialGearChoice: "scenario:regressionCardEffectSacrificialGearChoice",
@@ -165,6 +185,7 @@ export const SCENARIO_SEEDS: Record<ScenarioId, string> = {
   paymentQuickAbilityQa: "scenario:paymentQuickAbilityQa",
   paymentOnlyEddiesQa: "scenario:paymentOnlyEddiesQa",
   paymentPhysicalEddiesQa: "scenario:paymentPhysicalEddiesQa",
+  paymentLegendSpendAbilityQa: "scenario:paymentLegendSpendAbilityQa",
   retailCardCatalog: "scenario:retailCardCatalog",
   retailProgramTargetBench: "scenario:retailProgramTargetBench",
   retailCombatGigBench: "scenario:retailCombatGigBench",
@@ -310,6 +331,9 @@ export const SCENARIO_SEEDS: Record<ScenarioId, string> = {
     "scenario:legendYorinobuArasakaEmbracingDestructionRetail",
   legendViktorVektorSitDownAndRelaxRetail: "scenario:legendViktorVektorSitDownAndRelaxRetail",
   legendRebeccaHavingAMomentPrm01: "scenario:legendRebeccaHavingAMomentPrm01",
+  legendDavidBuiltDifferentPrm01: "scenario:legendDavidBuiltDifferentPrm01",
+  legendLucynaFreshBeginningsOneMin: "scenario:legendLucynaFreshBeginningsOneMin",
+  legendLucynaFreshBeginningsTwoMin: "scenario:legendLucynaFreshBeginningsTwoMin",
   legendTheHeistVCorporateExile: "scenario:legendTheHeistVCorporateExile",
   legendTheHeistJackieWellesPourOneOutForMe: "scenario:legendTheHeistJackieWellesPourOneOutForMe",
   legendEmbracingGoroTakemuraHandsUnclean: "scenario:legendEmbracingGoroTakemuraHandsUnclean",
@@ -387,6 +411,23 @@ export const SCENARIO_SEEDS: Record<ScenarioId, string> = {
 
 export function scenarioSeed(id: ScenarioId): string {
   return SCENARIO_SEEDS[id];
+}
+
+/** Start directly in Main with only the specified Legends and deck order. */
+export function cardScenario({
+  player,
+  rival = {},
+  ...scenario
+}: Omit<Scenario, "build"> & { player: PlayerFixture; rival?: PlayerFixture }): Scenario {
+  return {
+    ...scenario,
+    build: () =>
+      CyberpunkTestEngine.createWithFixture(
+        { legendArea: [], ...player },
+        { legendArea: [], ...rival },
+        { seed: scenarioSeed(scenario.id), autoGainGig: false, preserveDeckOrder: true },
+      ),
+  };
 }
 
 export function skipGainGig(engine: CyberpunkTestEngine): void {

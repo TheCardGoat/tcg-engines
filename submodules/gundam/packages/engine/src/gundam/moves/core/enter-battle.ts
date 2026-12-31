@@ -20,7 +20,12 @@ import type {
   TargetFilter,
 } from "@tcg/gundam-types";
 import type { GundamMoveDefinition, GundamCardMeta, ReadonlyGundamG } from "../../types.ts";
-import { canAttack, getEffectiveStats, isLinkUnit } from "../../rules/derived-state.ts";
+import {
+  canAttack,
+  getEffectiveStats,
+  hasRestriction,
+  isLinkUnit,
+} from "../../rules/derived-state.ts";
 import { emitGundamEvent } from "../../events.ts";
 import { emitGundamLog } from "../../logging.ts";
 import { buildTargetResolutionContext } from "../../rules/derived-state.ts";
@@ -302,6 +307,7 @@ export function listLegalAttackTargets(
           : [],
       );
 
+  let attracted: Set<string> | undefined;
   if (
     forceTargetEffects.length > 0 ||
     grantTargetEffects.length > 0 ||
@@ -351,24 +357,30 @@ export function listLegalAttackTargets(
     }
 
     if (forceTargetEffects.length > 0) {
-      // Mandatory targets apply after every normal and permissive option has
-      // been assembled. A Unit that "may choose" an otherwise-illegal target
-      // still has to obey each active "must choose" effect.
-      for (const payload of forceTargetEffects) {
-        const allowed = new Set(
+      // Q495: the attacker may choose any legal Unit attracting the attack.
+      // An "if possible" effect must not eliminate unrelated targets when
+      // none of the attracting Units can legally be attacked.
+      attracted = new Set(
+        forceTargetEffects.flatMap((payload) =>
           payload.attackTargetId
             ? [payload.attackTargetId]
-            : (evaluateTargetFilter(
-                payload.attackTarget,
-                battleCards,
-                tgtCtx,
-              ) as readonly string[]),
-        );
-        candidateIds = candidateIds.filter((id) => id !== DIRECT_TARGET && allowed.has(id));
-      }
+            : evaluateTargetFilter(payload.attackTarget, battleCards, tgtCtx),
+        ),
+      );
     }
   }
 
+  // A grant can expand the normal choices, but cannot override an explicit
+  // prohibition. Apply it before choosing among the remaining attracted Units.
+  candidateIds = candidateIds.filter(
+    (id) =>
+      id === DIRECT_TARGET ||
+      !hasRestriction(id, "cannot-be-attacked", g, framework.cards, framework),
+  );
+  if (attracted) {
+    const legal = candidateIds.filter((id) => id !== DIRECT_TARGET && attracted.has(id));
+    if (legal.length || forceTargetEffects.some((payload) => !payload.ifPossible)) return legal;
+  }
   return candidateIds;
 }
 
@@ -428,6 +440,7 @@ function getConstantGrantAttackTargetFilters(
 }
 
 type ForceAttackTargetPayload = {
+  ifPossible?: boolean;
   attackTarget: TargetFilter;
   attackTargetId?: string;
 };
@@ -476,8 +489,9 @@ function getForceAttackTargetPayloads(
         const affectedUnits = evaluateTargetFilter(action.unit, battleCards, sourceCtx);
         if (!affectedUnits.includes(attackerId as CardInstanceId)) continue;
         const attackTargets = evaluateTargetFilter(action.attackTarget, battleCards, sourceCtx);
-        const attackTargetId = attackTargets[0] as string | undefined;
-        if (attackTargetId) payloads.push({ attackTarget: action.attackTarget, attackTargetId });
+        for (const attackTargetId of attackTargets) {
+          payloads.push({ attackTarget: action.attackTarget, attackTargetId, ifPossible: true });
+        }
       }
     }
   }

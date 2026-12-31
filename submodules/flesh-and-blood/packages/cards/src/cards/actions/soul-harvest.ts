@@ -24,6 +24,9 @@ export const soulHarvest = definePitchFamily(fabPitchFamilies["soul-harvest"], {
           filter: {},
         },
       },
+    },
+    powerForBloodDebt: {
+      kind: "resolution",
       effect: {
         type: "modify-numeric",
         property: "power",
@@ -38,7 +41,7 @@ export const soulHarvest = definePitchFamily(fabPitchFamilies["soul-harvest"], {
         target: {
           selector: "self",
         },
-        duration: "permanent",
+        duration: "this-turn",
       },
     },
     soulHarvestHitsHeroTheyBanishAllInTheirSoulLoseLife: {

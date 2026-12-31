@@ -62,6 +62,11 @@ const steps: Step[] = [
     skipFlag: "--skip-i18n",
   },
   {
+    name: "translation-inventory",
+    script: path.join(PACKAGE_ROOT, "scripts/generate-spanish-translation-inventory.ts"),
+    skipFlag: "--skip-i18n",
+  },
+  {
     name: "format",
     script: "format",
     skipFlag: "--skip-format",

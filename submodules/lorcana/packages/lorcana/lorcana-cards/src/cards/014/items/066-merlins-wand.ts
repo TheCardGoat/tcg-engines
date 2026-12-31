@@ -25,9 +25,13 @@ export const merlinsWand: ItemCard = {
   rarity: "uncommon",
   cost: 2,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_fdadf26de729483e8b777bbcbda1862c",
+    tcgPlayer: "722416",
+  },
   text: [
     {
-      title: "Magic Touch",
+      title: "MAGIC TOUCH",
       description:
         "{E}, Reveal 2 cards with the same name in your hand — You pay 1 {I} less for the next card you play with that name this turn.",
     },

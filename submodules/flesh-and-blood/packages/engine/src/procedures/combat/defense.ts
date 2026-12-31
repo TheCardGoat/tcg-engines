@@ -1,10 +1,10 @@
+import { fabAttackedHero } from "../../game/combat.ts";
 import type { FabEffect } from "@tcg/flesh-and-blood-types";
 import type { FabMatchState } from "../../state.ts";
 import { compileFabContinuousEffect } from "../../rules/continuous/compiler.ts";
 import type { ProposedEvent } from "../../rules/events.ts";
 import type { FabDefenseQuote } from "../../rules/legality-quotes.ts";
 import { buildFabRulesView } from "../../rules/state-rules-view.ts";
-import { isHeroAttackTarget } from "../../rules/combat-target.ts";
 import { executeFabEventTransaction } from "../../kernel/transaction/index.ts";
 import { type FabEventTransactionOptions } from "../../kernel/process-runner/index.ts";
 import { snapshotObject } from "../../rules/snapshots.ts";
@@ -148,28 +148,26 @@ export function executeFabDefenseQuote(
         bindings: { attack: attackBinding },
         data: { attack, defendingPlayerId: actorId },
       });
-      // CR 8.3.31 protect: when the attack targets a non-hero entity (ally,
-      // spectra, or permanent), the defend command handler guarantees every
-      // declared defender carries the protect keyword. Emit a protect event so
-      // triggered abilities like Reya the Unyielding's "Whenever you protect
-      // another hero" can subscribe.
-      if (!isHeroAttackTarget(current, link.attackTargetRef)) {
-        events.push({
-          name: "protect",
-          processId,
-          cause: { kind: "player-command", actorId, command: "defend" },
-          controllerId: actorId,
-          source: null,
-          affected: [],
-          bindings: {},
-          data: {
-            playerId: actorId,
-            protectedPlayerId:
-              link.attackTargetRef?.kind === "object"
-                ? link.attackTargetRef.controllerIdAtDeclaration
-                : actorId,
-          },
-        });
+      // CR 8.3.31a. A Protect card defending its own hero still protects.
+      // Keep that fact distinct from the narrower "another hero" trigger.
+      const attackedHero = fabAttackedHero(link);
+      if (attackedHero) {
+        for (const { object } of defenders) {
+          if (
+            !view.object(object.ref)?.current.keywords.some((keyword) => keyword.name === "protect")
+          )
+            continue;
+          events.push({
+            name: "protect",
+            processId,
+            cause: { kind: "player-command", actorId, command: "defend" },
+            controllerId: actorId,
+            source: object,
+            affected: [object],
+            bindings: { defendingCard: object, attack: attackBinding },
+            data: { playerId: actorId, protectedPlayerId: attackedHero.playerId },
+          });
+        }
       }
       return events;
     },

@@ -36,7 +36,8 @@ export const theMadrigalFamilyEveryGenerationI18n: Record<Languages, I18nPropert
     version: "Toutes les générations",
     text: [
       {
-        title: "<Alter de Madrigal> 3 {I}",
+        title:
+          "<Alter de Madrigal> 3 {I} (Vous pouvez payer 3 {I} pour jouer ce personnage sur l'un de vos personnages Madrigal.)",
       },
       {
         title: "Un tel cadeau",

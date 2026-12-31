@@ -109,6 +109,8 @@ function objectMatchesTargetZones(
 ): boolean {
   const catalog = toCatalogZone(object.input.zone.zone);
   if (catalogZoneMatchesTargetZones(catalog, zones)) return true;
+  const equipped = object.input.defendingEquipmentZone;
+  if (equipped && catalogZoneMatchesTargetZones(equipped, zones)) return true;
   const attack = context.facts?.combat?.attack;
   const isActiveAttack = Boolean(
     attack &&

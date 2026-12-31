@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 
 import { lineageTestChampion } from "../../../testing/champion-lineage.ts";
-import { answerDecision, passEffectsStack } from "../../../testing/decisions.ts";
+import { answerDecision, passEffectsStack, advanceToPhase } from "../../../testing/decisions.ts";
 import { curvedDagger } from "../../DOA/weapons/curved-dagger.ts";
 import { assassinsMantle } from "../../P24/items/assassins-mantle.ts";
 import { woodlandSquirrels } from "../../DOA/allies/woodland-squirrels.ts";
@@ -42,23 +42,13 @@ describe("Fatal Timepiece — each player's materialization history", () => {
         if (materialized) actor.materialize(curvedDagger);
         else actor.execute({ move: "skip-materialization" });
 
-        for (
-          let step = 0;
-          !game.state.stack.some(
-            (item) => item.kind === "triggered-ability" && item.ability.id === abilityId,
-          ) && step < 32;
-          step++
-        ) {
-          const wait = game.waitState();
-          if (wait.kind !== "opportunity") throw new Error(`Unexpected ${wait.kind}`);
-          game.player(wait.playerId).pass();
-        }
+        advanceToPhase(game, actor.id, "recollection");
         expect(game.state.turn).toMatchObject({ playerId: actor.id, phase: "recollection" });
         expect(
           game.state.stack.some(
             (item) => item.kind === "triggered-ability" && item.ability.id === abilityId,
           ),
-        ).toBe(true);
+        ).toBe(!materialized);
         expect(game.state.objects[actorChampion.objectId]!.damage).toBe(0);
         passEffectsStack(game);
         const attemptedPrevention = activePlayer === "player-one" && !materialized;

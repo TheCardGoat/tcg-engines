@@ -8,11 +8,8 @@ import type { Action, GameState } from "@tcg-engines/naruto-engine";
 import { TestingLibraryDomDriver } from "@tcg/simulator-testing/testing-library";
 import type { SimulatorRouteContextValue } from "../../../simulator/providers";
 import { SimulatorRouteContextProvider } from "../../../simulator/providers/route-context";
-import {
-  NarutoLiveMatchPage,
-  narutoAudioCueForLog,
-  submissionPayloadForAction,
-} from "../pages/LiveMatch.page";
+import { narutoAudioCueForLog } from "../audio";
+import { NarutoLiveMatchPage, submissionPayloadForAction } from "../pages/LiveMatch.page";
 
 afterEach(cleanup);
 

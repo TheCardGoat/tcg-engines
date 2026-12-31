@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { peteSuaveShowoffI18n } from "./005-pete-suave-showoff.i18n";
+
 import { bodyguard } from "../../../helpers/abilities/bodyguard";
 
 export const peteSuaveShowoff: CharacterCard = {
@@ -32,6 +33,7 @@ export const peteSuaveShowoff: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_fb3447e25919489481692c3d225aab3e",
+    tcgPlayer: "722355",
   },
   text: "Bodyguard",
   classifications: ["Storyborn"],

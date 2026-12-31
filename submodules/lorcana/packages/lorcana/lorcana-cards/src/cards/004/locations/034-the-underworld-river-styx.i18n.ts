@@ -6,9 +6,9 @@ export const theUnderworldRiverStyxI18n: Record<Languages, I18nProperties> = {
     version: "River Styx",
     text: [
       {
-        title: "SAVE",
+        title: "SAVE A SOUL",
         description:
-          "A SOUL Whenever a character quests while here, you may pay 3 {I} to return a character card from your discard to your hand.",
+          "Whenever a character quests while here, you may pay 3 {I} to return a character card from your discard to your hand.",
       },
     ],
   },

@@ -40,6 +40,22 @@ export const swuFlankingTieInterceptor = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010215_EN_Flanking_TIE_Interceptor_9d70b4c023.png",
     },
+    {
+      id: "7860629116",
+      artId: "swu-db:7860629116",
+      setCode: "ASH",
+      collectorNumber: "479",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/479.png",
+    },
+    {
+      id: "8175312338",
+      artId: "swu-db:8175312338",
+      setCode: "ASH",
+      collectorNumber: "717",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/717.png",
+    },
   ],
   abilities: [
     {

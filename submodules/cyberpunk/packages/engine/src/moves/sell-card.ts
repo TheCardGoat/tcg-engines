@@ -55,7 +55,7 @@ export const sellCardMove: MoveDefinition<SellCardInput> = {
 
     operations.zone.moveCard(cardId as CardInstanceId, "eddieArea", playerId);
     // Selling reveals the card as part of the action, then it enters the Eddie
-    // area face-down and ready (Comprehensive Rules 11.9.1 and 11.9.1.1).
+    // area face-down and ready (Comprehensive Rules 5.8.2.2 and 11.12.1.1).
     // `revealed` is an online presentation extension: both players may keep
     // reading the sold card until turn cleanup, while `faceDown` preserves its
     // actual rules state as an Eddie.

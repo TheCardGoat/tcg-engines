@@ -71,6 +71,8 @@ export interface PregameDeckInput {
   readonly deckVersionId?: string;
   readonly mainDeck: readonly DeckCard[];
   readonly inventory: readonly DeckCard[];
+  /** Game-owned declarations from the registered deck document. */
+  readonly declarations?: DeckDocumentJsonObject;
 }
 
 export interface PregameValidationResult {
@@ -127,8 +129,20 @@ export interface GamePregameAdapter {
   readonly turnOrderPolicy?: "random-then-loser-choice";
   /** Require both private selections to be locked before the chooser may decide. */
   readonly chooseAfterSelection?: boolean;
+  /** Override decision order for formats with a different opening procedure. */
+  chooseAfterSelectionForFormat?(format: string): boolean;
+  /** On selection expiry, discard unlocked drafts and start with default decks and the chooser first. Locked seats and an already chosen starter are preserved. */
+  readonly selectionTimeoutPolicy?: "default-and-start";
   /** A distinct server deadline for the first-player decision. */
   readonly firstPlayerChoiceMs?: number;
+  /** After turn order, lock and present a public subset before the final private choice. */
+  readonly selectionReveal?: {
+    readonly deadlineMs: number;
+    /** Validate and retain only the initial choice. Keep the rest of the prior selection. */
+    commit(pool: JsonValue, current: JsonValue, proposed: JsonValue): JsonValue;
+    /** Return only information both players may see after both have committed. */
+    project(pool: JsonValue, selection: JsonValue): JsonValue;
+  };
   /** Fixed registered selections need no user confirmation (for example BO3 Game 1). */
   readonly selectionMode?: (pool: JsonValue) => "fixed" | "editable";
   /**
@@ -142,7 +156,11 @@ export interface GamePregameAdapter {
     readonly decks: readonly PregameDeckInput[];
   }): boolean;
   /** Advance game-owned registration state while retaining the immutable match pool. */
-  nextGamePool?(pool: JsonValue, previousSelection: JsonValue): JsonValue;
+  nextGamePool?(
+    pool: JsonValue,
+    previousSelection: JsonValue,
+    context?: { readonly drawn: boolean },
+  ): JsonValue;
   /** Build the private, persisted pool. Runtime definitions must not be included. */
   createPool(input: PregameDeckInput, context?: { readonly matchFormat: string }): JsonValue;
   /** Validate and normalize a pool loaded from an untrusted persistence boundary. */
@@ -168,6 +186,14 @@ export interface GamePregameAdapter {
     pool: JsonValue,
     selection: JsonValue,
   ): { readonly selection: JsonValue; readonly validation: PregameValidationResult };
+  /** Game-owned setup context, derived only from validated locked selections. */
+  materializeGameContext?(
+    seats: readonly {
+      readonly playerId: string;
+      readonly pool: JsonValue;
+      readonly selection: JsonValue;
+    }[],
+  ): JsonValue;
   /** Cards which become owned match instances after the selection locks. */
   materializeDeck(pool: JsonValue, selection: JsonValue): readonly DeckEntry[];
 }
@@ -474,7 +500,18 @@ export interface GamePresentationAdapter {
 }
 
 export interface GameAdapter {
+  /** Explicit versioned execution mode; absence retains the legacy default adapter. */
+  readonly executionProfile?: import("./execution-profile.js").RuntimeExecutionProfile;
+  /** Adapter-owned state carried to the next hosted series game. */
+  nextGameContext?: (input: { state: unknown; winnerId?: string }) => unknown;
+  /** Player-approved correction capabilities; rules and commands remain game-owned. */
+  readonly correctionModePolicy?: {
+    readonly moveTypes: readonly string[];
+    readonly pauseNormalPlay: boolean;
+  };
   presentation?: GamePresentationAdapter;
+  /** Require the authoritative snapshot and commit receipt to persist before acknowledging a move. */
+  readonly persistBeforeReply?: boolean;
   /** Schedule each bot decision after the preceding committed animation. */
   readonly botTurnScheduling?: {
     readonly kind: "continuation";
@@ -619,6 +656,19 @@ export interface GameAdapter {
   automationSeedFromSettings?(
     seats: ReadonlyArray<{ seatId: string; gameSettings: unknown }>,
   ): Record<string, unknown> | undefined;
+
+  /**
+   * Derive the game-owned declarations a pregame input needs for a practice
+   * deck that arrives without a saved deck document (bot fixtures, pasted
+   * deck text). The caller cannot know game semantics like a chosen champion,
+   * so the game picks its own deterministic default. Adapters whose
+   * preparation needs no derived declarations, or whose decks cannot supply
+   * one, omit this hook or return `undefined` — such seats then skip
+   * preparation exactly as before the hook existed.
+   */
+  derivePracticePregameDeclarations?(
+    deck: ReadonlyArray<DeckCard>,
+  ): DeckDocumentJsonObject | undefined;
 }
 
 /**

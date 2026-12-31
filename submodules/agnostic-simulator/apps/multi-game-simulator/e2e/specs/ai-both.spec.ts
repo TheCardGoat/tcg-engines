@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { waitForCyberpunkInput } from "@e2e/poms/CyberpunkPlaywrightHarnessClient";
 
 test.describe("?ai=both unattended mode", () => {
   test("steps a seeded practice AI mirror through visible controls", async ({ page }) => {
@@ -16,24 +17,34 @@ test.describe("?ai=both unattended mode", () => {
       "e2e-ai-mirror-seed",
     );
 
-    const panel = page.getByTestId("ai-control-panel").first();
-    await expect(panel).toBeVisible({ timeout: 10000 });
-    await page.getByTestId("ai-mode-step").first().click();
-    await expect(panel).toHaveAttribute("data-mode", "step");
+    const board = page.getByTestId("cyberpunk-board-v2");
+    await board.waitFor();
+    await page.getByRole("button", { name: "Skip guide" }).click();
+    await page.getByRole("button", { name: "Pause bot" }).click();
+    const paused = page.getByRole("button", { name: "Resume bot" });
+    await expect(paused).toBeVisible();
 
-    const initialLogCount = await page.getByTestId("ai-log-entry").count();
+    // Each manual bot decision advances the board by one version. A single
+    // decision can produce multiple entries in the visible match log.
+    const presentation = page.locator("[data-cyberpunk-presentation-version]");
+    const step = page.getByRole("button", { name: "Next bot decision" });
+    await waitForCyberpunkInput(page);
     for (let i = 0; i < 4; i += 1) {
-      await expect(panel).not.toHaveAttribute("data-next-ai-side", "none", { timeout: 10000 });
-      await page.getByTestId("ai-step").first().click();
-      await expect(page.getByTestId("ai-log-entry")).toHaveCount(initialLogCount + i + 1, {
-        timeout: 10000,
-      });
+      await expect(step).toBeEnabled();
+      const version = await presentation.getAttribute("data-cyberpunk-presentation-version");
+      expect(version).toMatch(/^\d+$/);
+      await step.click();
+      await expect(presentation).toHaveAttribute(
+        "data-cyberpunk-presentation-version",
+        String(Number(version) + 1),
+      );
+      await waitForCyberpunkInput(page);
+      await expect(paused).toBeVisible();
     }
 
-    await expect(page.locator('[data-testid="hand-zone"][data-side="player"]')).toHaveAttribute(
-      "data-count",
-      /\d+/,
-    );
-    await expect(page.locator('[data-testid="field-zone"][data-side="player"]')).toBeVisible();
+    await expect(board.locator('[data-testid="card"][data-zone="p-hand"]').first()).toBeVisible();
+    await expect(board.locator('[data-zone-id="p-field"]')).toBeVisible();
+    await page.getByRole("button", { name: "Match", exact: true }).click();
+    await expect(page.getByTestId("event-log")).toContainText(/TURN 1/i);
   });
 });

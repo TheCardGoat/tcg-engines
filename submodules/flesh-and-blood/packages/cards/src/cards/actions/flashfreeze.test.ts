@@ -2,6 +2,7 @@ import { describe, it } from "vitest";
 import {
   FAB_MANUAL_HARNESS,
   FabTestEngine,
+  expectCombat,
   expectFabCard,
   expectFabPlayer,
 } from "@tcg/flesh-and-blood-engine/testing";
@@ -29,62 +30,66 @@ import { flashfreezeRed } from "./flashfreeze.ts";
  *       controlled this turn; the Lightning branch floats a 3-damage hit
  *       rider; each branch is gated on its own fusion kind.
  *
- * PINNED MISBEHAVIOR (plan §5, W4-C): BOTH branch gates read has-status
- * markers (`fused-with-ice-card`, `fused-with-lightning-card`) that are
- * declared in the types catalog but have NO CONDITION_STATUS_HANDLERS
- * entries (engine rules/evaluation/conditions/has-status.ts) and no
- * granter anywhere in the engine — evaluation throws `unhandled
- * has-status marker` on every play (either fusion kind, or none), wedging
- * the resolution mid-sequence. Both fusion branches are pinned below
- * (DYN185 idiom); the printed 2{d} defense is proven as the clean
- * boundary.
+ * CR 6.6.1 and 7.2.3. The Ice trigger resolves before defense. The
+ * hit trigger uses the defending hero, even when both branches apply.
  */
 
 describe("Flashfreeze (ELE092) AAA", () => {
-  it("PINNED (§5 W4-C): an Ice-fused play wedges the resolution on the unhandled fusion-kind marker", () => {
+  it.each([
+    { fuseCards: [weaveIceRed], ice: true, lightning: false },
+    { fuseCards: [weaveLightningRed], ice: false, lightning: true },
+    { fuseCards: [weaveIceRed, weaveLightningRed], ice: true, lightning: true },
+    { fuseCards: [], ice: false, lightning: false },
+  ])(
+    "Ice $ice grants dominate unless paid, Lightning $lightning adds three on hit",
+    ({ fuseCards, ice, lightning }) => {
+      const game = FabTestEngine.start(
+        {
+          hero: lexi,
+          hand: [flashfreezeRed, snatchRed, ...fuseCards],
+          resourcePoints: 1,
+          actionPoints: 1,
+          deck: 4,
+        },
+        { hero: dash, hand: [], life: 20, deck: 4 },
+        FAB_MANUAL_HARNESS,
+      );
+      const Lexi = game.as(lexi);
+      const Dash = game.as(dash);
+      Lexi.play(flashfreezeRed, fuseCards.length ? { fuse: true, fuseCards } : {});
+      game.untilIdle();
+      expectFabCard(Lexi, flashfreezeRed).toBeIn("graveyard");
+      expectFabPlayer(Lexi).toHaveAP(1);
+
+      Lexi.attackWith(snatchRed);
+      if (ice) expectCombat(game).toHaveKeyword("dominate");
+      else expectCombat(game).notToHaveKeyword("dominate");
+      expectFabPlayer(Dash).toHaveLife(20);
+      game.closeCombat({ ordering: "listed" });
+      expectFabPlayer(Dash).toHaveLife(lightning ? 13 : 16);
+    },
+  );
+
+  it("the defending hero can pay two to avoid dominate", () => {
     const game = FabTestEngine.start(
       {
         hero: lexi,
-        hand: [flashfreezeRed, weaveIceRed],
+        hand: [flashfreezeRed, weaveIceRed, snatchRed],
         resourcePoints: 1,
         actionPoints: 1,
         deck: 4,
       },
-      { hero: dash, hand: [], life: 20, deck: 4 },
+      { hero: dash, hand: [], resourcePoints: 2, life: 20, deck: 4 },
       FAB_MANUAL_HARNESS,
     );
     const Lexi = game.as(lexi);
-
-    // Ice Fusion is paid by revealing Weave Ice (CR 8.3.17) — the printed
-    // Ice branch qualifier is satisfied — yet the a2 gate reads the
-    // unhandled `fused-with-ice-card` marker and the play throws instead
-    // of resolving.
+    const Dash = game.as(dash);
     Lexi.play(flashfreezeRed, { fuse: true, fuseCards: [weaveIceRed] });
-    game.helpers.resolveUntilIdle();
-    expectFabCard(Lexi, flashfreezeRed).toBeIn("graveyard");
-    expectFabPlayer(Lexi).toHaveAP(1);
-  });
-
-  it("PINNED (§5 W4-C): a Lightning-fused play wedges on the same unhandled marker family", () => {
-    const game = FabTestEngine.start(
-      {
-        hero: lexi,
-        hand: [flashfreezeRed, weaveLightningRed],
-        resourcePoints: 1,
-        actionPoints: 1,
-        deck: 4,
-      },
-      { hero: dash, hand: [], life: 20, deck: 4 },
-      FAB_MANUAL_HARNESS,
-    );
-    const Lexi = game.as(lexi);
-
-    // The Lightning branch's `fused-with-lightning-card` gate is equally
-    // unhandled — every fusion combination of the card is unplayable.
-    Lexi.play(flashfreezeRed, { fuse: true, fuseCards: [weaveLightningRed] });
-    game.helpers.resolveUntilIdle();
-    expectFabCard(Lexi, flashfreezeRed).toBeIn("graveyard");
-    expectFabPlayer(Lexi).toHaveAP(1);
+    game.untilIdle();
+    Lexi.playAttack(snatchRed, { stopAt: "on-attack" });
+    game.advanceUntil({ stopAt: "defend", optionals: "accept" });
+    expectFabPlayer(Dash).toHaveResourceCount(0);
+    expectCombat(game).notToHaveKeyword("dominate");
   });
 
   it("boundary: blocks for its printed 2{d} from the defending side", () => {

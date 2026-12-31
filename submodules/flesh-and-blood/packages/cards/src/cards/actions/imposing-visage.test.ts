@@ -18,7 +18,7 @@ describe("Imposing Visage (EVR022) AAA", () => {
         hero: bravo,
         hand: [imposingVisageBlue],
         deck: [snatchRed, snatchRed, forgedForWarYellow, snatchRed],
-        resourcePoints: 2,
+        resourcePoints: 5,
         actionPoints: 1,
       },
       { hero: dash, deck: 6 },
@@ -27,6 +27,7 @@ describe("Imposing Visage (EVR022) AAA", () => {
     const Bravo = game.as(bravo);
 
     Bravo.play(imposingVisageBlue, { xValue: 2 });
+    expectFabPlayer(Bravo).toHaveResourceCount(0);
     game.helpers.resolveUntilIdle({
       entityTargetCanonicalId: forgedForWarYellow.canonicalId,
     });
@@ -42,7 +43,7 @@ describe("Imposing Visage (EVR022) AAA", () => {
         hero: bravo,
         hand: [imposingVisageBlue],
         deck: [snatchRed, snatchRed, forgedForWarYellow, snatchRed],
-        resourcePoints: 1,
+        resourcePoints: 4,
         actionPoints: 1,
       },
       { hero: dash, deck: 6 },
@@ -51,6 +52,7 @@ describe("Imposing Visage (EVR022) AAA", () => {
     const Bravo = game.as(bravo);
 
     Bravo.play(imposingVisageBlue, { xValue: 1 });
+    expectFabPlayer(Bravo).toHaveResourceCount(0);
     game.helpers.resolveUntilIdle();
 
     expect(Bravo.zone("deck")).toContain(forgedForWarYellow.canonicalId);

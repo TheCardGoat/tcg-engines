@@ -43,14 +43,6 @@ export const swuVolunteerSoldier = {
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_248_Volunteer_Soldier_5e62d197ca.png",
     },
     {
-      id: "TWI_254",
-      artId: "962",
-      setCode: "TWI",
-      collectorNumber: "254",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_248_Volunteer_Soldier_5e62d197ca.png",
-    },
-    {
       id: "3815101256",
       artId: "962",
       setCode: "SOR",

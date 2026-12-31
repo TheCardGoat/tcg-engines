@@ -34,7 +34,7 @@ export const ifIDidntHaveYouP4ChallengeI18n: Record<Languages, I18nProperties> =
     ],
   },
   es: {
-    name: "If I Didn't Have You",
-    text: "You and another chosen player each draw 2 cards.",
+    name: "Si no te tuviera",
+    text: "Tú y otro jugador elegido roban 2 cartas cada uno.",
   },
 };

@@ -267,6 +267,9 @@ export function commitProposedEventBatchDraft(
     /** Defined means the reducer owns narration for this event, even when empty. */
     readonly playerLogFacts: readonly FabPlayerLogFact[] | undefined;
   }[] = [];
+  // CR 4.5.4a is scoped to one simultaneous occurrence, not an entire
+  // transaction. Record only positive-to-zero transitions after prevention.
+  const simultaneousLosses = new Map<string, Set<string>>();
   const appliedMultiEventReplacementKeys = new Set<string>();
   const cancelledEvents: FabCancelledProposedEvent[] = [];
   const playerLogTimeline: (
@@ -408,6 +411,17 @@ export function commitProposedEventBatchDraft(
       ...(prepared.result.followUpEvents ? { followUpEvents: prepared.result.followUpEvents } : {}),
       ...(prepared.result.playerLogFacts ? { playerLogFacts: prepared.result.playerLogFacts } : {}),
     };
+    if (event.multiEvent && prepared.state.endReason === "life") {
+      const losses = draft.playerIds.filter(
+        (id) => (draft.players[id]?.life ?? 0) > 0 && prepared.state.players[id]?.life === 0,
+      );
+      if (losses.length) {
+        const id = event.multiEvent.occurrenceId;
+        const lost = simultaneousLosses.get(id) ?? new Set<string>();
+        for (const seat of losses) lost.add(seat);
+        simultaneousLosses.set(id, lost);
+      }
+    }
     applyPreparedFabState(draft, prepared.patches);
     draft.counters.event += 1;
     const committedIndex = committedWithoutBatch.length;
@@ -443,6 +457,13 @@ export function commitProposedEventBatchDraft(
     };
   }
 
+  if (
+    draft.endReason === "life" &&
+    [...simultaneousLosses.values()].some((lost) => draft.playerIds.every((id) => lost.has(id)))
+  ) {
+    draft.winnerId = null;
+    draft.endReason = "draw";
+  }
   draft.counters.batch += 1;
   const batchId: FabEventBatchId = `batch-${draft.counters.batch}`;
   const batchSize = committedWithoutBatch.length;
@@ -737,6 +758,8 @@ function recordBoundedRulesFacts(state: FabReducerDraft, event: CommittedEvent):
         if (event.data.role === "attack-reaction") {
           link.attackReactionPlayedOrActivated = true;
           link.attackReactionCount = (link.attackReactionCount ?? 0) + 1;
+        } else if (event.data.actorId === link.defendingPlayerId) {
+          link.defendingHeroPlayedDefenseReaction = true;
         }
       }
       return;
@@ -770,6 +793,7 @@ function recordBoundedRulesFacts(state: FabReducerDraft, event: CommittedEvent):
           ...player.history.turn.actionActivationsThisTurn,
           {
             instanceId: event.data.object.instanceId,
+            incarnation: event.data.object.ref.incarnation,
             abilityType: event.data.ability.abilityType,
             supertypes: [...activatedBox.supertypes],
             types: [...activatedBox.types],
@@ -796,7 +820,7 @@ function recordBoundedRulesFacts(state: FabReducerDraft, event: CommittedEvent):
     case "dealt-damage": {
       if (event.data.amount <= 0) return;
       const target = event.data.target;
-      // CR 8.2.8f: damage to an ally is not hero life loss. Only hero-seat
+      // CR 8.2.8e: damage to an ally is not hero life loss. Only hero-seat
       // damage marks the seated player's lostLife history.
       if (!("kind" in target) || target.kind !== "hero") return;
       if (state.players[target.playerId])
@@ -1099,8 +1123,12 @@ function committedActorId(event: ProposedEvent): string | null {
 }
 
 function committedEventContext(state: FabMatchState): FabCommittedEventContext {
+  const link = state.combat?.activeLink;
   return {
     turnPlayerId: state.activePlayerId,
+    ...(link
+      ? { attackingPlayerId: link.attackingPlayerId, defendingPlayerId: link.defendingPlayerId }
+      : {}),
     phase: state.phase,
     combatStep: state.combat?.step ?? null,
     turnNumber: state.turnNumber,

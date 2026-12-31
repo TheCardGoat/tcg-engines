@@ -93,8 +93,9 @@ describe("Combustion Point (UPR050) AAA", () => {
     Dash.defendWith(nimblismBlue);
     game.advanceCombatTo("reaction");
     const reactionId = Fai.findCardInZone("hand", combustionPointRed);
-    const defenderId = Dash.findCardInZone("combatChain", nimblismBlue);
-    game.playInstance(Fai.id, reactionId, { additionalTarget: defenderId }, "explicit");
+    // Choose the optional defender through the effect's own target prompt.
+    // The paid extra attack target belongs to attack declarations only.
+    game.playInstance(Fai.id, reactionId, {}, "explicit");
     game.closeCombat({ entityTargets: "maximum" });
 
     expectFabCard(Fai, combustionPointRed).toBeIn("graveyard");

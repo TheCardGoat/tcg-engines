@@ -1,0 +1,20 @@
+[
+  {
+    "key": "clarity-hyper-aggro-vs-clarity-hyper-aggro/block-2/a-seat-1",
+    "matches": true,
+    "expectedHash": "fnv1a32:45e7434c",
+    "actualHash": "fnv1a32:45e7434c"
+  },
+  {
+    "key": "season3-silou-death-vs-season3-silou-death/block-2/a-seat-1",
+    "matches": true,
+    "expectedHash": "fnv1a32:e97f263e",
+    "actualHash": "fnv1a32:e97f263e"
+  },
+  {
+    "key": "season3-xiii-war-vs-season3-xiii-war/block-2/a-seat-1",
+    "matches": true,
+    "expectedHash": "fnv1a32:2c16101a",
+    "actualHash": "fnv1a32:2c16101a"
+  }
+]

@@ -9,7 +9,7 @@ import type {
 
 export const FAB_CUBE_REPOSITORY = "the-fab-cube/flesh-and-blood-cards";
 export const FAB_CUBE_REPOSITORY_URL = `https://github.com/${FAB_CUBE_REPOSITORY}`;
-export const FAB_CUBE_DEFAULT_REF = "usurp-the-shadow-throne";
+export const FAB_CUBE_DEFAULT_REF = "outbreak";
 export const FAB_CUBE_GITHUB_API = `https://api.github.com/repos/${FAB_CUBE_REPOSITORY}`;
 export const FAB_CUBE_RAW_BASE = `https://raw.githubusercontent.com/${FAB_CUBE_REPOSITORY}`;
 

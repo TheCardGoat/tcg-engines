@@ -15,7 +15,7 @@ export const mauiHeroToAllEnchantedI18n: Record<Languages, I18nProperties> = {
   },
   de: {
     name: "Maui",
-    version: "Held von Allen",
+    version: "Held von allen",
     text: [
       {
         title: "<Rasant>",

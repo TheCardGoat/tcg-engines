@@ -12,6 +12,6 @@ export const welcomeToNightCityRetailOverwatchPanamSGiftI18n: Record<
     subname: "Panam's Gift",
     displayName: "Overwatch: Panam's Gift",
     rulesText:
-      "{Quick} 1 €$, {Spend} Discard 1. Defeat a spent rival Unit with cost equal to or less than the discarded card's cost.",
+      "(Equip to a friendly Unit or face-up Legend.)\n{Quick} 1 €$, {Spend} Discard 1. Defeat a spent rival Unit with cost equal to or less than the discarded card's cost.",
   },
 };

@@ -1,0 +1,60 @@
+.riftbound-prompt-catalog {
+  min-height: 100dvh;
+  padding: clamp(24px, 4vw, 64px);
+  background: #0b1e25;
+  color: #f6ead2;
+}
+.riftbound-prompt-catalog h1,
+.riftbound-prompt-catalog h2 {
+  font-family: Georgia, serif;
+  font-weight: 500;
+}
+.riftbound-prompt-catalog h1 {
+  font-size: clamp(26px, 4vw, 44px);
+  margin: 0 0 18px;
+}
+.riftbound-prompt-catalog label {
+  display: grid;
+  gap: 6px;
+  max-width: 440px;
+}
+.riftbound-prompt-catalog input {
+  background: #142e36;
+  color: white;
+  padding: 10px 14px;
+  border: 1px solid #728c86;
+  border-radius: 5px;
+}
+.riftbound-prompt-catalog section {
+  margin-top: 32px;
+}
+.riftbound-prompt-catalog ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+}
+.riftbound-prompt-catalog a {
+  color: #a5e9d9;
+}
+.riftbound-prompt-catalog li a {
+  display: block;
+  height: 100%;
+  padding: 10px 12px;
+  background: #173139;
+  border-left: 2px solid #607b75;
+  text-decoration: none;
+}
+.riftbound-prompt-catalog li a:hover,
+.riftbound-prompt-catalog li a:focus-visible {
+  background: #234548;
+  border-color: #8ad9bc;
+}
+.riftbound-fixture-actions {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  z-index: 30;
+  pointer-events: auto;
+}

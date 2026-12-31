@@ -12,7 +12,7 @@ import { holdFirm } from "./hold-firm.ts";
 /**
  * Hold Firm (SUP018) — Revered Arms d1 Blade Break.
  *
- * Printed: Action - {r}{r}, destroy this: Create 3 Toughness tokens.
+ * Printed: Action - {r}{r}{r}, destroy this: Create 3 Toughness tokens.
  * Activate this only if you have less {h} than each other hero. Go again
  */
 
@@ -24,7 +24,7 @@ describe("Hold Firm (SUP018) AAA", () => {
         arms: [holdFirm],
         hand: [],
         life: 20,
-        resourcePoints: 2,
+        resourcePoints: 3,
         actionPoints: 1,
         deck: 6,
       },
@@ -37,7 +37,7 @@ describe("Hold Firm (SUP018) AAA", () => {
     game.passBoth();
 
     expectFabCard(Bravo, holdFirm).toBeIn("graveyard");
-    expectFabPlayer(Bravo).toHaveTokenCount("toughness", 3).toHaveAP(1);
+    expectFabPlayer(Bravo).toHaveTokenCount("toughness", 3).toHaveAP(1).toHaveResourceCount(0);
     expectFabPlayer(game.as(dash)).toHaveTokenCount("toughness", 0);
   });
 
@@ -48,7 +48,7 @@ describe("Hold Firm (SUP018) AAA", () => {
         arms: [holdFirm],
         hand: [],
         life: 40,
-        resourcePoints: 2,
+        resourcePoints: 3,
         actionPoints: 1,
         deck: 6,
       },
@@ -62,14 +62,14 @@ describe("Hold Firm (SUP018) AAA", () => {
     expectFabPlayer(Bravo).toHaveTokenCount("toughness", 0);
   });
 
-  it("boundary: 1 resource cannot pay the Action", () => {
+  it("boundary: 2 resources cannot pay the Action", () => {
     const game = FabTestEngine.start(
       {
         hero: bravo,
         arms: [holdFirm],
         hand: [],
         life: 20,
-        resourcePoints: 1,
+        resourcePoints: 2,
         actionPoints: 1,
         deck: 6,
       },

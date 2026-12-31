@@ -1,6 +1,7 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
-import { shift } from "../../../helpers/abilities";
 import { tianaPartyHostessI18n } from "./196-tiana-party-hostess.i18n";
+
+import { shift } from "../../../helpers/abilities";
 
 export const tianaPartyHostess: CharacterCard = {
   id: "j6f",
@@ -32,6 +33,7 @@ export const tianaPartyHostess: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_181b597fbbc3457384a3b4d545807df3",
+    tcgPlayer: "722546",
   },
   text: [
     {

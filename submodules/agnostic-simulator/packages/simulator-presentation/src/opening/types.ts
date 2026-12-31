@@ -6,6 +6,7 @@ export interface OpeningCard {
   readonly id: string;
   readonly name: string;
   readonly imageUrl: string;
+  readonly renderFace?: () => ReactNode;
 }
 export interface OpeningBeat {
   readonly id: string;

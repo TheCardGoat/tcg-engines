@@ -47,12 +47,12 @@ export const henryJWaternooseIiiChiefExecutiveOfficerEpicI18n: Record<Languages,
   },
   es: {
     name: "Henry J. Waternoose III",
-    version: "Chief Executive Officer",
+    version: "Director ejecutivo",
     text: [
       {
-        title: "The Bottom Line",
+        title: "La conclusión",
         description:
-          "While you have more cards in your inkwell than each opposing player, this character gets +2 {L} and gains <Ward>.",
+          "Si bien tienes más cartas en tu tintero que cada jugador contrario, este personaje obtiene +2 {L} y gana <Ward>.",
       },
     ],
   },

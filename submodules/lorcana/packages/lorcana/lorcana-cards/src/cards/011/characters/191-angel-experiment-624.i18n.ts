@@ -23,7 +23,7 @@ export const angelExperiment624I18n: Record<Languages, I18nProperties> = {
       {
         title: "Unantastbar",
         description:
-          "Solange du keine Karten auf der Hand hast, erhält dieser Charakter <Robust> +2.",
+          "Solange du keine Karten auf der Hand hast, erhält dieser Charakter <Robust> +2. (Reduziere jeglichen Schaden, der diesem Charakter zugefügt wird, um 2.)",
       },
       {
         title: "Gut gezielt",

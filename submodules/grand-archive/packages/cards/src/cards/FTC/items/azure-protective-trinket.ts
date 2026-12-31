@@ -33,28 +33,33 @@ export const azureProtectiveTrinket: GrandArchiveCard<GrandArchiveAbilityDefinit
           cost: {
             kind: "banish-self",
           },
-          effect: {
-            kind: "banish",
-            player: "controller",
-            selection: {
-              id: "banished-cards",
-              kind: "choice",
-              declared: "resolution",
+          targets: [
+            {
+              id: "target-graveyard-cards",
+              kind: "target",
+              declared: "announcement",
               chooser: "controller",
               count: {
                 kind: "up-to",
                 amount: 3,
               },
+              unique: true,
+              singleZoneOwner: true,
               candidates: {
                 kind: "card",
-                zones: ["hand"],
-                relationship: "zone-of",
-                player: "controller",
+                zones: ["graveyard"],
                 filter: {
                   kind: "element",
                   oneOf: ["FIRE"],
                 },
               },
+            },
+          ],
+          effect: {
+            kind: "banish-object",
+            subject: {
+              kind: "bound",
+              binding: "target-graveyard-cards",
             },
           },
         },

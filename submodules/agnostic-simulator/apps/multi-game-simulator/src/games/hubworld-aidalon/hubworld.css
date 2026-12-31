@@ -1,0 +1,597 @@
+.hwa {
+  --ink: #f5f2e7;
+  --muted: #c9c7bc;
+  --line: #aa99774d;
+  --gold: #f3cf83;
+  --board-border: #8e8470;
+  --board-text: var(--ink);
+  --board-surface: #1d292c;
+  --board-muted: #bdc9c4;
+  --card-bg: #1c292a;
+  --card-border: #857c66;
+  --game-accent: #ecc681;
+  color: var(--ink);
+  color-scheme: dark;
+  min-height: 100dvh;
+  font:
+    15px/1.35 "Barlow",
+    "Inter",
+    system-ui,
+    sans-serif;
+  background-color: #1a272b;
+  background-image:
+    linear-gradient(180deg, #0d181c8c 0%, #17242550 30%, #0d191bd6 100%),
+    url("/hubworld-aidalon/simulator/art/cover");
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
+  padding: 0 clamp(10px, 2.3vw, 40px) 12px;
+}
+.hwa *,
+.hwa *::before,
+.hwa *::after {
+  box-sizing: border-box;
+}
+.hwa h1,
+.hwa h2,
+.hwa h3,
+.hwa p,
+.hwa dl {
+  margin: 0;
+}
+.hwa button {
+  cursor: pointer;
+}
+.hwa button:disabled {
+  cursor: default;
+}
+.hwa button:focus-visible,
+.hwa-help a:focus-visible {
+  outline: 2px solid #fff0bd;
+  outline-offset: 3px;
+  z-index: 3;
+}
+.hwa-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  max-width: 1540px;
+  margin: auto;
+  padding: 12px 0;
+}
+.hwa-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink);
+  text-shadow: 0 2px 6px #000;
+}
+.hwa-brand > svg {
+  color: #fee3aa;
+}
+.hwa-brand h1 {
+  font:
+    600 clamp(17px, 2.1vw, 27px)/1 "Cormorant Garamond",
+    Georgia,
+    serif;
+}
+.hwa-brand p {
+  font-size: 11px;
+  color: #e6e9dc;
+  margin-top: 3px;
+}
+.hwa-tools {
+  display: flex;
+  gap: 4px;
+}
+.hwa-tools button,
+.hwa-quiet,
+.hwa-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: #142127de;
+  border: 1px solid #b9b39460;
+  border-radius: 20px;
+  color: var(--ink);
+  font-size: 12px;
+  padding: 6px 10px;
+}
+.hwa-tools button:hover,
+.hwa-quiet:hover,
+.hwa-link:hover {
+  background: #344441;
+}
+.hwa-lobby {
+  display: grid;
+  place-items: center;
+  min-height: calc(100dvh - 82px);
+  padding: 16px 0 36px;
+}
+.hwa-setup,
+.hwa-dialog {
+  width: min(100%, 520px);
+  padding: clamp(16px, 2.5vw, 32px);
+  background: linear-gradient(150deg, #273438f7, #18242af7);
+  border: 1px solid #dac49575;
+  border-radius: 12px 3px;
+  box-shadow: 0 12px 55px #0f191bb0;
+}
+.hwa-setup {
+  display: grid;
+  gap: 16px;
+}
+.hwa-setup-intro small,
+.hwa-dialog > small,
+.hwa-hand-heading {
+  color: var(--gold);
+  font:
+    600 10px/1.3 "IBM Plex Mono",
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.075em;
+}
+.hwa-setup h2,
+.hwa-dialog h2 {
+  font:
+    500 clamp(31px, 3.8vw, 48px)/0.98 "Cormorant Garamond",
+    Georgia,
+    serif;
+  margin-top: 5px;
+}
+.hwa-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 5px;
+}
+.hwa-setup .mantine-InputWrapper-label,
+.hwa-modes label {
+  color: #e4e6d9;
+}
+.hwa-setup .mantine-Input-input {
+  background: #121d21;
+  border-color: #64716a;
+  color: #f0f0dd;
+}
+.hwa-setup-seats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.hwa-setup-seat {
+  display: grid;
+  gap: 6px;
+  justify-items: stretch;
+}
+.hwa-setup-seat img {
+  width: auto;
+  max-width: 100%;
+  height: clamp(100px, 18vh, 164px);
+  object-fit: contain;
+  justify-self: center;
+  filter: drop-shadow(3px 6px 5px #0d1116);
+  transform: rotate(-3deg);
+}
+.hwa-setup-seat[data-seat="1"] img {
+  transform: rotate(3deg);
+}
+.hwa-setup-footer {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+}
+.hwa-setup-footer > * {
+  flex: 1;
+  min-width: 0;
+}
+.hwa .hwa-primary,
+.hwa .hwa-consent {
+  background: #ecd091;
+  border: 1px solid #ffe4a8;
+  border-radius: 5px;
+  color: #282319;
+  font-weight: 700;
+}
+.hwa .hwa-primary:hover,
+.hwa .hwa-consent:hover {
+  background: #f9e3b2;
+}
+.hwa[data-live] {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+}
+.hwa[data-live] .hwa-top {
+  width: 100%;
+  flex: none;
+  margin-block: 0;
+}
+.hwa-arena {
+  --tabs-height: 0px;
+  position: relative;
+  width: min(100%, 1300px);
+  margin-inline: auto;
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+}
+.hwa-fit-frame {
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+}
+.hwa-arena .hwa-hand {
+  width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+}
+.hwa-touch-hint {
+  display: none;
+}
+@media (pointer: coarse) {
+  .hwa-touch-hint {
+    display: block;
+    font-size: 11px;
+    color: #ded4b6;
+  }
+}
+.hwa [data-legal="true"] {
+  border-color: #e4c47a;
+  box-shadow: 0 0 8px #f4cd6826;
+}
+.hwa-hand {
+  position: relative;
+  min-width: 0;
+  margin-top: 5px;
+  padding: 2px 0;
+}
+.hwa-hand-heading {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 9px;
+  color: #fff9de;
+  text-shadow: 0 1px 4px #000;
+}
+.hwa-hand-heading h2 {
+  font: inherit;
+}
+.hwa-hand-heading span {
+  font-size: 11px;
+}
+.hwa-hand-cards {
+  display: flex;
+  align-items: end;
+  justify-content: safe center;
+  overflow-x: auto;
+  gap: 0;
+  padding: 8px 6px 4px;
+}
+.hwa-card-tile {
+  position: relative;
+  width: clamp(78px, 11vh, 113px);
+  flex: none;
+}
+.hwa-hand-cards .hwa-card-tile + .hwa-card-tile {
+  margin-left: -5px;
+}
+.hwa-card-tile .sim-card-face {
+  width: 100% !important;
+  border: 1px solid #a79878;
+  box-shadow: 0 3px 5px #0009;
+  border-radius: 5px;
+}
+.hwa-card-tile > span {
+  display: block;
+  font-size: 10px;
+  line-height: 1.1;
+  color: #f4efdf;
+  text-align: center;
+  text-shadow: 0 1px 4px #000;
+}
+.hwa-card-tile .is-selected {
+  outline: 2px solid #fee09a;
+  outline-offset: 0;
+  transform: translateY(-4px);
+}
+.hwa-card-tile:hover,
+.hwa-card-tile:focus-within {
+  z-index: 2;
+}
+.hwa-phase-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.hwa-phase-actions:empty {
+  display: none;
+}
+.hwa-phase-actions .mantine-Button-root {
+  height: auto;
+  min-height: 32px;
+  padding: 5px 9px;
+}
+.hwa-phase-actions .mantine-Button-label {
+  white-space: normal;
+  text-align: left;
+  font-size: 12px;
+}
+.hwa-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  background: #12202459;
+}
+.hwa-dialog {
+  width: min(92%, 350px);
+  display: grid;
+  gap: 11px;
+  justify-items: start;
+}
+.hwa-dialog h2 {
+  font-size: 30px;
+}
+.hwa-dialog p {
+  color: #d2ded0;
+}
+.hwa-help {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.hwa-help a {
+  text-decoration: underline;
+  color: #79b9c9;
+}
+.hwa-log {
+  list-style: decimal;
+  padding-inline-start: 24px;
+}
+.hwa-log li {
+  margin-bottom: 4px;
+}
+.hwa-save-error {
+  text-align: center;
+  color: var(--ink);
+}
+@media (max-width: 700px) {
+  .hwa {
+    padding: 0 6px 8px;
+  }
+  .hwa-top {
+    padding: 7px 3px;
+  }
+  .hwa-tools button {
+    padding: 7px;
+  }
+  .hwa-tools button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .hwa-lobby {
+    min-height: calc(100dvh - 60px);
+    padding: 6px 0;
+  }
+  .hwa-setup {
+    gap: 11px;
+  }
+  .hwa-hand-heading {
+    position: static;
+    padding-inline: 4px;
+  }
+  .hwa-card-tile {
+    width: clamp(65px, 18vw, 83px);
+  }
+  .hwa-hand-cards {
+    padding-top: 5px;
+  }
+  .hwa-phase-actions {
+    justify-content: center;
+  }
+}
+.hwa-hand-heading {
+  flex-wrap: wrap;
+  max-width: 110px;
+  gap: 2px 6px;
+}
+.hwa-council-inspect {
+  display: block;
+  font:
+    500 11px/1.3 "Barlow",
+    system-ui,
+    sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #f0e2bd;
+  border: 0;
+  border-bottom: 1px solid #d5c39988;
+  background: #0b141a80;
+  padding: 2px 4px;
+}
+.hwa-hand-cards {
+  padding-top: 13px;
+}
+.hwa-hand-hit {
+  transition:
+    transform var(--tcg-motion-control, 140ms) ease-out,
+    filter var(--tcg-motion-control, 140ms) ease-out;
+  transform-origin: 50% 95%;
+}
+@media (hover: hover) {
+  .hwa-hand-cards .hwa-card-tile:hover .hwa-hand-hit,
+  .hwa-hand-hit:focus-visible {
+    transform: translateY(-7px) scale(1.035);
+    filter: drop-shadow(0 3px 6px #f4cb654f);
+  }
+}
+.hwa-card-tile > span {
+  width: 100%;
+  min-height: 2.2em;
+  text-wrap: balance;
+}
+.hwa-set-aside {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #172629;
+  border: 1px solid var(--line);
+  padding: 3px 5px;
+  color: var(--ink);
+  border-radius: 4px;
+  font-size: 12px;
+}
+.hwa-set-aside img {
+  height: 33px;
+  width: auto;
+  aspect-ratio: 5 / 7;
+  object-fit: contain;
+  box-shadow: 2px 1px 0 #aa9e7b;
+}
+@media (max-width: 700px) {
+  .hwa-hand-heading {
+    max-width: none;
+  }
+  .hwa-hand-cards {
+    padding-top: 7px;
+  }
+  .hwa-council-inspect {
+    margin-left: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hwa-hand-hit {
+    transition: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .hwa-arena {
+    --tabs-height: 30px;
+  }
+  .hwa-board-stack .hwa-grid-tabs {
+    height: var(--tabs-height);
+  }
+  .hwa-hand-heading {
+    min-height: 24px;
+  }
+  .hwa-arena .hwa-hand-cards {
+    padding: 4px 3px;
+  }
+}
+@media (max-width: 700px) and (max-height: 730px) {
+  .hwa[data-live] {
+    padding-bottom: 3px;
+  }
+  .hwa-arena {
+    --tabs-height: 28px;
+  }
+  .hwa-hand-cards .hwa-card-tile {
+    width: 60px;
+  }
+  .hwa-hand-cards .hwa-card-tile > span {
+    font-size: 9px;
+  }
+}
+@media (min-width: 701px) and (max-height: 540px) and (orientation: landscape) {
+  .hwa[data-live] {
+    padding: 0 6px 3px;
+  }
+  .hwa[data-live] .hwa-top {
+    padding: 3px 4px;
+  }
+  .hwa-brand h1 {
+    font-size: 17px;
+  }
+  .hwa-brand p {
+    display: none;
+  }
+  .hwa-top .hwa-tools button {
+    padding: 4px 7px;
+  }
+  .hwa-board-box {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .hwa-arena .hwa-hand {
+    width: 100%;
+    margin-top: 1px;
+    padding: 0;
+  }
+  .hwa-hand-heading {
+    position: absolute;
+    top: 7px;
+    left: 3px;
+    max-width: 100px;
+  }
+  .hwa-hand-cards {
+    flex-flow: row nowrap;
+    align-items: start;
+    gap: 3px;
+    padding: 3px 3px 0;
+  }
+  .hwa-hand-cards .hwa-card-tile {
+    width: clamp(44px, 12vh, 60px);
+  }
+  .hwa-hand-cards .hwa-card-tile + .hwa-card-tile {
+    margin-left: 0;
+  }
+  .hwa-hand-cards .hwa-card-tile > span {
+    font-size: 9px;
+    min-height: 1em;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .hwa-arena .hwa-board-hits .hwa-slot {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+.hwa-network-known {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  padding-left: 24px;
+  list-style: decimal;
+  margin-block: 12px;
+}
+.hwa-network-known li::marker {
+  font-weight: 700;
+}
+
+/* Keep both setup actions visible on short portrait screens. */
+@media (max-width: 700px) and (orientation: portrait) and (max-height: 660px) {
+  .hwa-setup {
+    padding: 10px 12px;
+    gap: 7px;
+  }
+  .hwa-setup h2 {
+    font-size: 25px;
+    margin-top: 2px;
+  }
+  .hwa-setup-seat img {
+    height: clamp(52px, calc(100dvh - 500px), 100px);
+  }
+  .hwa-setup-footer .hwa-primary,
+  .hwa-setup > .hwa-link {
+    min-height: 44px;
+  }
+}

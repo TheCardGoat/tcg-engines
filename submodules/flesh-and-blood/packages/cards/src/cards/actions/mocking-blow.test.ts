@@ -6,7 +6,7 @@ import {
 } from "@tcg/flesh-and-blood-engine/testing";
 import { bravo } from "../heroes/bravo.ts";
 import { dash } from "../heroes/dash.ts";
-import { mockingBlowRed } from "./mocking-blow.ts";
+import { mockingBlowRed, mockingBlowYellow, mockingBlowBlue } from "./mocking-blow.ts";
 
 /**
  * Mocking Blow, Red (SUP090) — Action - Attack, 1{p}.
@@ -15,11 +15,15 @@ import { mockingBlowRed } from "./mocking-blow.ts";
  */
 
 describe("Mocking Blow family AAA", () => {
-  it("happy: attacking with more life draws boos and +4{p}", () => {
+  it.each([
+    { card: mockingBlowRed, expected: 5 },
+    { card: mockingBlowYellow, expected: 4 },
+    { card: mockingBlowBlue, expected: 3 },
+  ])("$card.slug increases attack power after the crowd boos", ({ card, expected }) => {
     const game = FabTestEngine.start(
       {
         hero: bravo,
-        hand: [mockingBlowRed],
+        hand: [card],
         life: 30,
         actionPoints: 1,
         deck: 6,
@@ -29,10 +33,10 @@ describe("Mocking Blow family AAA", () => {
     );
     const Bravo = game.as(bravo);
 
-    Bravo.playAttack(mockingBlowRed);
+    Bravo.playAttack(card);
     game.advanceCombatTo("defend");
 
-    expectCombat(game).toHaveAttackPower(5);
+    expectCombat(game).toHaveAttackPower(expected);
   });
 
   it("boundary: attacking with less life draws no boos and stays 1{p}", () => {

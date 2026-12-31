@@ -41,6 +41,22 @@ export const swuGreefKargaGraciousMagistrate = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010017_EN_Greef_Karga_Leader_6a01d4386c.png",
     },
+    {
+      id: "1029621947",
+      artId: "swu-db:1029621947",
+      setCode: "ASH",
+      collectorNumber: "783",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/783.png",
+    },
+    {
+      id: "8039716288",
+      artId: "swu-db:8039716288",
+      setCode: "ASH",
+      collectorNumber: "281",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/281.png",
+    },
   ],
   abilities: [
     {

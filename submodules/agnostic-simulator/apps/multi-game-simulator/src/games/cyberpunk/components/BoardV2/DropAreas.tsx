@@ -1,10 +1,10 @@
 import { useLayoutEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { interactionViewActionHasCandidate, useEngine } from "../../engine";
+import { useEngine } from "../../engine";
 import { interactionViewCanAttackRival } from "../../engine/interactionViewHelpers";
 import { useDragDrop } from "../GameBoard/DragDropContext";
 import { PInfoZone } from "../GameBoard/PInfoZone";
-import { useZoneDroppable } from "../GameBoard/useZoneDroppable";
+import { useSellDroppable } from "../GameBoard/useZoneDroppable";
 import classes from "./DropAreas.module.css";
 
 interface SellBounds {
@@ -62,21 +62,8 @@ function useSellBounds(visible: boolean): SellBounds | null {
 
 /** Keep action targets in screen pixels so a fitted mobile board cannot shrink them. */
 export function SellDropArea() {
-  const { activeSource } = useDragDrop();
-  const { humanSide, interactionViews } = useEngine();
-  const visible = activeSource?.zone === "p-hand";
-  const enabled = Boolean(
-    visible &&
-    activeSource?.cardId &&
-    interactionViewActionHasCandidate(
-      interactionViews[humanSide],
-      "sellCard",
-      "cardId",
-      activeSource.cardId,
-    ),
-  );
-  const bounds = useSellBounds(Boolean(visible));
-  const drop = useZoneDroppable(enabled ? "p-eddies" : null);
+  const { drop, enabled, draggingHand: visible } = useSellDroppable();
+  const bounds = useSellBounds(visible);
   if (!visible) return null;
   return createPortal(
     <div

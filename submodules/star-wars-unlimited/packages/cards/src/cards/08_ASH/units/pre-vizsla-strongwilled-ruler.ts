@@ -39,6 +39,22 @@ export const swuPreVizslaStrongwilledRuler = {
       rarity: "legendary",
       imageUrl: "https://cdn.starwarsunlimited.com//08010053_EN_Pre_Vizsla_04e122a1d3.png",
     },
+    {
+      id: "1849546010",
+      artId: "swu-db:1849546010",
+      setCode: "ASH",
+      collectorNumber: "317",
+      rarity: "legendary",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/317.png",
+    },
+    {
+      id: "8299096937",
+      artId: "swu-db:8299096937",
+      setCode: "ASH",
+      collectorNumber: "555",
+      rarity: "legendary",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/555.png",
+    },
   ],
   abilities: [
     {

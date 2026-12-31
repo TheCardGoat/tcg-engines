@@ -10,7 +10,7 @@ const inkCard = createMockCharacter({
 });
 
 describe("Jim Hawkins - Stubborn Cabin Boy", () => {
-  describe("COME HERE, COME HERE, COME HERE! - During your turn, whenever a card is put into your inkwell, this character gets Challenger +2 this turn.", () => {
+  describe("COME ON, COME ON, COME ON! - During your turn, whenever a card is put into your inkwell, this character gets Challenger +2 this turn.", () => {
     it("gains Challenger +2 when a card is inked this turn", () => {
       const testEngine = LorcanaMultiplayerTestEngine.createWithFixture({
         play: [jimHawkinsStubbornCabinBoy],

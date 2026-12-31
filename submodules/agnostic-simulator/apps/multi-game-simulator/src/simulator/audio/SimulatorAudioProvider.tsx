@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo } from "react";
 import type { SimulatorAudioCueId } from "@tcg/protocol";
 import type { CompiledAudioCue } from "@tcg/simulator-runtime/animation";
 import { useSimulatorSettings } from "../settings/SimulatorSettingsProvider";
@@ -9,11 +9,11 @@ import {
   setSimulatorSoundPack,
   setSimulatorSoundVolume,
 } from "@tcg/simulator-presentation/audio/sound-service";
-import { collectScheduledSimulatorAudioCues } from "@tcg/simulator-presentation/audio/scheduler";
+import { useSimulatorCueScheduler } from "./useSimulatorCueScheduler";
 import { simulatorAudioDebug } from "@tcg/simulator-presentation/audio/debug";
 
 export interface SimulatorAudioContextValue {
-  readonly playCue: (cue: SimulatorAudioCueId) => void;
+  readonly playCue: (cue: SimulatorAudioCueId, signal?: AbortSignal) => void;
   readonly scheduleAnimationSteps: (steps: readonly CompiledAudioCue[]) => void;
   readonly cancelScheduledCues: () => void;
 }
@@ -30,26 +30,22 @@ const SimulatorAudioContext = createContext<SimulatorAudioContextValue>(
 
 export function SimulatorAudioProvider({ children }: { readonly children: React.ReactNode }) {
   const { settings } = useSimulatorSettings();
-  const timersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
-  const seenStepKeysRef = useRef<Set<string>>(new Set());
-
-  const cancelScheduledCues = useCallback(() => {
-    for (const timer of timersRef.current) {
-      clearTimeout(timer);
-    }
-    timersRef.current.clear();
-    seenStepKeysRef.current.clear();
+  const playCue = useCallback((cue: SimulatorAudioCueId, signal?: AbortSignal) => {
+    playSimulatorSound(cue, signal ? () => !signal.aborted : undefined);
   }, []);
+  const { scheduleAnimationSteps, cancelScheduledCues } = useSimulatorCueScheduler(
+    playSimulatorSound,
+    settings.soundVolume > 0,
+  );
 
   useEffect(() => {
     void initSimulatorSoundService().catch((error: unknown) => {
       simulatorAudioDebug("initialization-failed", { error: String(error) });
     });
     return () => {
-      cancelScheduledCues();
       disposeSimulatorSoundService();
     };
-  }, [cancelScheduledCues]);
+  }, []);
 
   useEffect(() => {
     setSimulatorSoundVolume(settings.soundVolume);
@@ -75,25 +71,6 @@ export function SimulatorAudioProvider({ children }: { readonly children: React.
       cancelled = true;
     };
   }, [settings.soundPack]);
-
-  const playCue = useCallback((cue: SimulatorAudioCueId) => {
-    playSimulatorSound(cue);
-  }, []);
-
-  const scheduleAnimationSteps = useCallback(
-    (steps: readonly CompiledAudioCue[]) => {
-      const scheduled = collectScheduledSimulatorAudioCues(steps, seenStepKeysRef.current);
-      simulatorAudioDebug("scheduled", scheduled);
-      for (const { cue, delayMs } of scheduled) {
-        const timer = setTimeout(() => {
-          timersRef.current.delete(timer);
-          playCue(cue);
-        }, delayMs);
-        timersRef.current.add(timer);
-      }
-    },
-    [playCue],
-  );
 
   const value = useMemo<SimulatorAudioContextValue>(
     () => ({ playCue, scheduleAnimationSteps, cancelScheduledCues }),

@@ -66,18 +66,15 @@ export const fractalOfRain: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
             },
           ],
           effect: {
-            kind: "conditional",
-            condition: {
-              kind: "activation-state",
-              state: "imbued",
+            kind: "mill",
+            player: {
+              binding: "target-player",
             },
-            then: {
-              kind: "mill",
-              player: {
-                binding: "target-player",
-              },
-              amount: 1,
-            },
+            amount: 1,
+          },
+          interveningCondition: {
+            kind: "activation-state",
+            state: "imbued",
           },
         },
         {

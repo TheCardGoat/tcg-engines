@@ -89,10 +89,6 @@ export const seasonedShieldmaster: GrandArchiveCard<GrandArchiveAbilityDefinitio
                         kind: "object-state",
                         state: "fostered",
                       },
-                      {
-                        kind: "subtype",
-                        oneOf: ["FOSTERED"],
-                      },
                     ],
                   },
                 },
@@ -130,10 +126,6 @@ export const seasonedShieldmaster: GrandArchiveCard<GrandArchiveAbilityDefinitio
                       {
                         kind: "object-state",
                         state: "fostered",
-                      },
-                      {
-                        kind: "subtype",
-                        oneOf: ["FOSTERED"],
                       },
                     ],
                   },

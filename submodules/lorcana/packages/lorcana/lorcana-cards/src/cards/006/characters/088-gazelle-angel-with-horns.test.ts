@@ -12,7 +12,7 @@ const targetCharacter = createMockCharacter({
 });
 
 describe("Gazelle - Angel with Horns", () => {
-  describe("YOU ARE A REALLY HOT DANCER", () => {
+  describe("YOU CAN REALLY MOVE", () => {
     it("grants Evasive to chosen character when played", () => {
       const testEngine = LorcanaMultiplayerTestEngine.createWithFixture({
         play: [targetCharacter],

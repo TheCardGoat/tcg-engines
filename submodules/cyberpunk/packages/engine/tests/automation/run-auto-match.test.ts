@@ -5,6 +5,9 @@ import {
   runAutoMatch,
   type AutoMatchResult,
 } from "../../src/automation/index.ts";
+import { createAutoMatchCycleDetector } from "../../src/automation/public-view-hash.ts";
+import { createMatchState } from "../../src/state/initial-state.ts";
+import { LocalEngine } from "../../src/transport/local-engine.ts";
 import { createTestCatalog, createTestDecks, createTestPlayers } from "./fixtures.ts";
 
 function run(seed: string, strategies: Parameters<typeof runAutoMatch>[0]["strategies"]) {
@@ -32,6 +35,43 @@ function expectResultIsClean(result: AutoMatchResult, seed: string) {
     expect(entry.result.kind).not.toBe("illegal");
   }
 }
+
+describe("automatic match cycle detection", () => {
+  function initialView() {
+    const players = createTestPlayers();
+    const engine = new LocalEngine(
+      createMatchState({
+        players,
+        deckLists: createTestDecks(),
+        catalog: createTestCatalog(),
+        seed: "public-cycle",
+      }),
+    );
+    return engine.getFilteredView(players[0].id);
+  }
+
+  test("requires eight equal boards, even when the prompt and combat status match", () => {
+    const repeated = createAutoMatchCycleDetector();
+    const view = initialView();
+    for (let stateID = 1; stateID <= 7; stateID++) {
+      expect(repeated({ ...view, stateID })).toBe(false);
+    }
+    expect(repeated({ ...view, stateID: 8, overtimeActive: !view.overtimeActive })).toBe(false);
+    expect(repeated({ ...view, stateID: 9 })).toBe(true);
+  });
+
+  test("evicts old matches even when intervening steps need no full comparison", () => {
+    const repeated = createAutoMatchCycleDetector();
+    const view = initialView();
+    for (let step = 0; step < 7; step++) expect(repeated(view)).toBe(false);
+    for (let turn = 1; turn <= 57; turn++) {
+      expect(repeated({ ...view, turnNumber: view.turnNumber + turn })).toBe(false);
+    }
+    // Each of the next seven observations displaces an old occurrence.
+    for (let step = 0; step < 7; step++) expect(repeated(view)).toBe(false);
+    expect(repeated(view)).toBe(true);
+  });
+});
 
 describe("runAutoMatch", () => {
   test("first-legal vs first-legal terminates", () => {

@@ -1,0 +1,192 @@
+{
+  "manifest": "huscle-confirmation-manifest.json",
+  "revision": "7d85db6d0b",
+  "runtime": "Bun 1.4.2",
+  "seed": "meta-nov13/huscle-confirmation-96",
+  "pilot": "tactical",
+  "games": 1152,
+  "format": "Each position is a seed index, starting at zero. W=win, L=loss, X=invalid.",
+  "ranks": [
+    {
+      "id": "authored-rry-detonate-gear-curve",
+      "score": 0.6371527777777778,
+      "worst": 0.5,
+      "invalid": 0,
+      "matchup": [
+        {
+          "rival": "authored-rry-detonate-gear-curve",
+          "wins": 96,
+          "games": 192,
+          "invalid": 0,
+          "winsFirst": 57,
+          "winsSecond": 39
+        },
+        {
+          "rival": "meta-4b2g-towerfall-control",
+          "wins": 156,
+          "games": 192,
+          "invalid": 0,
+          "winsFirst": 83,
+          "winsSecond": 73
+        },
+        {
+          "rival": "meta-4r2g-smasher-steel-dragon",
+          "wins": 115,
+          "games": 192,
+          "invalid": 0,
+          "winsFirst": 69,
+          "winsSecond": 46
+        }
+      ]
+    },
+    {
+      "id": "rry-huscle",
+      "score": 0.6267361111111112,
+      "worst": 0.5052083333333334,
+      "invalid": 0,
+      "matchup": [
+        {
+          "rival": "authored-rry-detonate-gear-curve",
+          "wins": 97,
+          "games": 192,
+          "invalid": 0,
+          "winsFirst": 56,
+          "winsSecond": 41
+        },
+        {
+          "rival": "meta-4b2g-towerfall-control",
+          "wins": 162,
+          "games": 192,
+          "invalid": 0,
+          "winsFirst": 85,
+          "winsSecond": 77
+        },
+        {
+          "rival": "meta-4r2g-smasher-steel-dragon",
+          "wins": 102,
+          "games": 192,
+          "invalid": 0,
+          "winsFirst": 66,
+          "winsSecond": 36
+        }
+      ]
+    }
+  ],
+  "overall": {
+    "lift": -0.010416666666666664,
+    "low": -0.041666666666666664,
+    "high": 0.020833333333333332
+  },
+  "matchups": [
+    {
+      "rival": "authored-rry-detonate-gear-curve",
+      "variant": {
+        "rival": "authored-rry-detonate-gear-curve",
+        "wins": 97,
+        "games": 192,
+        "invalid": 0,
+        "winsFirst": 56,
+        "winsSecond": 41
+      },
+      "stock": {
+        "rival": "authored-rry-detonate-gear-curve",
+        "wins": 96,
+        "games": 192,
+        "invalid": 0,
+        "winsFirst": 57,
+        "winsSecond": 39
+      },
+      "lift": 0.005208333333333333,
+      "low": -0.052083333333333336,
+      "high": 0.0625
+    },
+    {
+      "rival": "meta-4b2g-towerfall-control",
+      "variant": {
+        "rival": "meta-4b2g-towerfall-control",
+        "wins": 162,
+        "games": 192,
+        "invalid": 0,
+        "winsFirst": 85,
+        "winsSecond": 77
+      },
+      "stock": {
+        "rival": "meta-4b2g-towerfall-control",
+        "wins": 156,
+        "games": 192,
+        "invalid": 0,
+        "winsFirst": 83,
+        "winsSecond": 73
+      },
+      "lift": 0.03125,
+      "low": -0.010416666666666666,
+      "high": 0.07291666666666667
+    },
+    {
+      "rival": "meta-4r2g-smasher-steel-dragon",
+      "variant": {
+        "rival": "meta-4r2g-smasher-steel-dragon",
+        "wins": 102,
+        "games": 192,
+        "invalid": 0,
+        "winsFirst": 66,
+        "winsSecond": 36
+      },
+      "stock": {
+        "rival": "meta-4r2g-smasher-steel-dragon",
+        "wins": 115,
+        "games": 192,
+        "invalid": 0,
+        "winsFirst": 69,
+        "winsSecond": 46
+      },
+      "lift": -0.06770833333333333,
+      "low": -0.11979166666666667,
+      "high": -0.010416666666666666
+    }
+  ],
+  "cells": [
+    {
+      "candidate": "rry-huscle",
+      "rival": "authored-rry-detonate-gear-curve",
+      "first": "WLLWLLWWLWLWLLWWWWLWWLWWLWWLWLWWWLWLWLWWWWWWLLLWWLLWWLLWWLLLLWLWLWWWWWWLLLWLWWWLWWWWLLLLWLWWWWWL",
+      "second": "LLWLLWLWLWLLWWLLWLLWLWWLWLLLLWWLLLLWLLLLWLWWWWWLLLWLWLLLWWWWWLLLLWLWLWLWWWLWLWLLLLLWLLWWLWLWLLLW",
+      "failures": []
+    },
+    {
+      "candidate": "rry-huscle",
+      "rival": "meta-4b2g-towerfall-control",
+      "first": "LWLWLLWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWLWWLWLWWWWWWWWWWWWWWWWWWWWWWWWWWWWLWWWWWWWLWWWWWWWWWWLWWWWLW",
+      "second": "LWLLWWWWWLLWWWLWWWWWWWLWWWWWWWLLWLWWWLWLWWWWWWWWWWWWWWLWLWWWWWLWWWWLWWWWWWWWWLLWWWWLWWWWWWWWWWWW",
+      "failures": []
+    },
+    {
+      "candidate": "rry-huscle",
+      "rival": "meta-4r2g-smasher-steel-dragon",
+      "first": "WWLWLWWWWLWLLWWWLWWWWWLWWLLWWLLWLWWWWWWWLWWWWWWWWWWWWWLWWLLLWWLLLWWWWLWLLWWLWLWWWWLWWLLWWWWLWWLW",
+      "second": "LWWWWLLLLLWLWLWWLWWLLLLLLLLLWWWWLLLLLLLWLLWLLWLLLWLWWLLLLWWWWLLWWLWWWWLLLLLLLLLLWLLLLLWWLLWLLLWW",
+      "failures": []
+    },
+    {
+      "candidate": "authored-rry-detonate-gear-curve",
+      "rival": "authored-rry-detonate-gear-curve",
+      "first": "WLLWLLWLWWWWLLWLWWLLWLLWLWWLWLWWWWWLWLWWWWWWLLLWWLLWWLWWWLWLLWWWLWWWWWWLLLWLWWLLWWWLLWWWWLWLWWLL",
+      "second": "LWWLWWLWLLLLWWLWLLWWLWWLWLLWLWLLLLLWLWLLLLLLWWWLLWWLLWLLLWLWWLLLWLLLLLLWWWLWLLWWLLLWWLLLLWLWLLWW",
+      "failures": []
+    },
+    {
+      "candidate": "authored-rry-detonate-gear-curve",
+      "rival": "meta-4b2g-towerfall-control",
+      "first": "LWLLLLWWWWWWWWWWWWWWWWWWWWWLWWWWWWWWWWWLWLWWWWWWWWWWWWWWWWWWWWWWWWWWWWLWWWLWWWLWWWWWWWWWWLWWWWLW",
+      "second": "LLLWWWWWWWWWLWLWWWLWWWLWWWWWWWLLWWWLWWWLWWWLWWWLWWWWWWLWWWWWWLLWWWWLWWLWWWWLWLLWWWWLWWWLWWWWWWWW",
+      "failures": []
+    },
+    {
+      "candidate": "authored-rry-detonate-gear-curve",
+      "rival": "meta-4r2g-smasher-steel-dragon",
+      "first": "WWLWLWWWLLWWWWLWLWWWWWLWWLLWWLLWLWWWLWWWLWLWWWWWWWWWWWLLWLLLWWWWLWWWWWWLLWWWWWWWWWLWWWWWWWWLLWLW",
+      "second": "LWWWWWWWLLWLWWWLLWWLWLLLLLLLWWWWWLLWLWLWLLLLLWLLLWWWWLLLLWWWWLLWWWWWLLLLWLWLLLLLWLLLWLWWLLWWLLWW",
+      "failures": []
+    }
+  ]
+}

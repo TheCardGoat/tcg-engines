@@ -1,18 +1,19 @@
 import { goAgain } from "../shared/keywords.ts";
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/invigorate.generated.ts";
 
 export const invigorate = definePitchFamily(fabPitchFamilies["invigorate"], {
+  parameters: pitchMap({ red: 4, yellow: 3, blue: 2 }),
   keywords: [goAgain],
 
-  abilities: () => ({
+  abilities: (bonus) => ({
     modifyNumericPowerThisTurn: {
       kind: "resolution",
       effect: {
         type: "modify-numeric",
         property: "power",
         op: "add",
-        amount: 4,
+        amount: bonus,
         target: {
           selector: "this-attack",
         },

@@ -35,8 +35,8 @@ export const lingSnowWarrior: CharacterCard = {
   },
   text: [
     {
-      title: "BUILDING MUSCLES 1",
-      description: "{I} — Chosen character gets +1 {S} this turn.",
+      title: "BUILDING MUSCLES",
+      description: "1 {I} — Chosen character gets +1 {S} this turn.",
     },
   ],
   classifications: ["Storyborn", "Ally"],
@@ -60,6 +60,7 @@ export const lingSnowWarrior: CharacterCard = {
         duration: "this-turn",
       },
       type: "activated",
+      name: "BUILDING MUSCLES",
       text: "BUILDING MUSCLES 1 {I} — Chosen character gets +1 {S} this turn.",
     },
   ],

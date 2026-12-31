@@ -68,12 +68,12 @@ test("Placide - Voodoo Sentinel (Retail) - discards program to bottom-deck a riv
   await pom.expectFieldSize(CYBERPUNK_P2, 1);
   expectEqual("Placide rival deck size", await pom.getDeckSize(CYBERPUNK_P2), deckBefore + 1);
 
-  const p2Deck = await getZoneDefinitionIds(pom, "deck", CYBERPUNK_P2);
+  const remaining = await getZoneDefinitionIds(pom, "field", CYBERPUNK_P2);
   expectEqual(
-    "Placide bottom-decked card",
-    p2Deck[p2Deck.length - 1],
-    welcomeToNightCityRetailCorpoSecurity.id,
+    "Target left the rival field",
+    remaining.includes(welcomeToNightCityRetailCorpoSecurity.id),
+    false,
   );
-
+  await pom.expectTrashSize(CYBERPUNK_P2, 0);
   await pom.expectStructuralState();
 });

@@ -31,7 +31,7 @@
   "scripts": {
     "build": "vp pack",
     "dev": "vp pack --watch",
-    "check": "vp check"
+    "check": "bun fmt --no-script --check && bun lint --no-script"
   },
   "dependencies": {
     "@tcg/gundam-types": "workspace:*"
@@ -39,7 +39,6 @@
   "devDependencies": {
     "@types/node": "catalog:",
     "@typescript/native": "catalog:",
-    "bumpp": "^11.0.1",
     "typescript": "catalog:",
     "vite-plus": "catalog:"
   }

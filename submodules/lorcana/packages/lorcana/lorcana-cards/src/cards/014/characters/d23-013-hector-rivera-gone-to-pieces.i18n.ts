@@ -17,43 +17,44 @@ export const hctorRiveraGoneToPiecesD23I18n: Record<Languages, I18nProperties> =
   },
   de: {
     name: "Héctor Rivera",
-    version: "Gone to Pieces",
+    version: "In Stücke zerfallen",
     text: [
       {
-        title: "<Singer> 6 (This character counts as cost 6 to sing songs.)",
+        title: "<Singen> 6 (Die Kosten dieses Charakters gelten als 6 für das Singen von Liedern.)",
       },
       {
-        title: "Feel the Music",
+        title: "Spüre die Musik",
         description:
-          "While you have a song card in your discard, this character gets +1 {L} and gains <Evasive>. (Only characters with Evasive can challenge them.)",
+          "Solange du mindestens eine Liedkarte in deinem Ablagestapel hast, erhält dieser Charakter +1 {L} und <Wendig>.",
       },
     ],
   },
   fr: {
     name: "Héctor Rivera",
-    version: "Gone to Pieces",
+    version: "En mille morceaux",
     text: [
       {
-        title: "<Singer> 6 (This character counts as cost 6 to sing songs.)",
+        title:
+          "<Mélomane> 6 (Ce personnage est considéré comme ayant un coût de 6 pour chanter des chansons.)",
       },
       {
-        title: "Feel the Music",
+        title: "Vivre la musique",
         description:
-          "While you have a song card in your discard, this character gets +1 {L} and gains <Evasive>. (Only characters with Evasive can challenge them.)",
+          "Tant que vous avez une carte Chanson dans votre défausse, ce personnage gagne +1 {L} et <Insaisissable>.",
       },
     ],
   },
   it: {
     name: "Héctor Rivera",
-    version: "Gone to Pieces",
+    version: "A Pezzi",
     text: [
       {
-        title: "<Singer> 6 (This character counts as cost 6 to sing songs.)",
+        title: "<Melodioso> 6",
       },
       {
-        title: "Feel the Music",
+        title: "Sentire la Musica",
         description:
-          "While you have a song card in your discard, this character gets +1 {L} and gains <Evasive>. (Only characters with Evasive can challenge them.)",
+          "Mentre hai una carta canzone nei tuoi scarti, questo personaggio riceve +1 {L} e ottiene <Sfuggente>. (Solo altri personaggi con Sfuggente possono sfidarlo.)",
       },
     ],
   },

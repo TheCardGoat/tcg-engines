@@ -64,6 +64,38 @@ describe("Summon Card", () => {
 });
 
 describe("support effects", () => {
+  it.each(["C-002", "C-003", "C-004", "C-005", "CP-001-yankees"])(
+    "pays an actual Support cost with %s and keeps its identity",
+    (cardId) => {
+      const state = bareState();
+      state.players.p1.chakra = state.players.p1.chakra.map((card, index) => ({
+        ...card,
+        cardId: index === 0 ? cardId : card.cardId,
+      }));
+      addCharacter(state, "p1", "N-004");
+      state.players.p1.supports[0] = { uid: "choji", cardId: "N-choji" };
+      const next = applyAction(state, { type: "ACTIVATE_SUPPORT", player: "p1", slot: 0 });
+      expect(next.players.p1.chakra[0]).toMatchObject({ cardId, faceUp: false });
+      expect(next.players.p1.chakra.filter((c) => c.faceUp)).toHaveLength(4);
+      expect(state.players.p1.chakra[0]?.faceUp).toBe(true);
+    },
+  );
+
+  it("rests the illustrated Summon once and rejects the second deployment", () => {
+    const state = bareState();
+    state.players.p1.summon = { uid: "printed", cardId: "S-001-illustrated", rested: false };
+    state.players.p1.hand = [
+      { uid: "one", cardId: "N-004" },
+      { uid: "two", cardId: "N-006" },
+    ];
+    const next = applyAction(state, { type: "SUMMON", player: "p1", handUid: "one" });
+    expect(next.players.p1.summon).toEqual({
+      uid: "printed",
+      cardId: "S-001-illustrated",
+      rested: true,
+    });
+    expect(applyAction(next, { type: "SUMMON", player: "p1", handUid: "two" })).toBe(next);
+  });
   it("uses an explicit reviewed registry instead of executable card text", () => {
     const supportCardIds = getAllCards()
       .filter((card) => card.support !== null)

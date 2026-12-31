@@ -29,6 +29,7 @@ export const nimby = definePitchFamily(fabPitchFamilies["nimby"], {
             steps: [
               {
                 type: "search",
+                reveal: true,
                 zones: ["deck"],
                 filter: {
                   name: "Nimblism",

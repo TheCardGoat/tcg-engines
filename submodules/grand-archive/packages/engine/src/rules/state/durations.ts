@@ -3,6 +3,7 @@ import {
   evaluateGrandArchiveCondition,
   GrandArchiveUnsupportedRuleError,
   resolveGrandArchivePlayers,
+  resolveGrandArchiveSubjectObjects,
   type GrandArchiveEvaluationContext,
 } from "../../procedures/effects/evaluation.ts";
 import type { GrandArchiveObjectId, GrandArchivePlayerId } from "../../game/identity.ts";
@@ -41,6 +42,16 @@ export function anchorGrandArchiveDuration(
       return duration.whose
         ? { whosePlayerIds: resolveSingleDurationPlayer(duration.whose, context) }
         : {};
+    case "next-attack-this-turn":
+    case "first-attack-next-turn": {
+      const [attacker] = resolveGrandArchiveSubjectObjects(duration.attacker, context);
+      return {
+        ...(attacker ? { attacker: { id: attacker.id, incarnation: attacker.incarnation } } : {}),
+        ...(duration.kind === "first-attack-next-turn"
+          ? { whosePlayerIds: resolveSingleDurationPlayer(duration.whose, context) }
+          : {}),
+      };
+    }
     case "for-next-event":
       return {
         ...(duration.starts
@@ -50,10 +61,15 @@ export function anchorGrandArchiveDuration(
           ? { expires: anchorGrandArchiveDuration(duration.expires, context) }
           : {}),
       };
+    case "while-source-on-field": {
+      const sourceIncarnation =
+        context.sourceIncarnation ??
+        (context.sourceId ? context.state.objects[context.sourceId]?.incarnation : undefined);
+      return sourceIncarnation === undefined ? {} : { sourceIncarnation };
+    }
     case "this-turn":
     case "this-attack":
     case "until-end-of-phase":
-    case "while-source-on-field":
     case "while-source-in-functional-zone":
     case "while-subjects-in-zone":
     case "while-condition":
@@ -106,24 +122,39 @@ function turnEndedAfter(turnNumber: number, context: GrandArchiveDurationContext
   );
 }
 
+const cleanupHistoryByState = new WeakMap<
+  GrandArchiveMatchState,
+  {
+    readonly historyLength: number;
+    readonly latestCleanupByTurn: ReadonlyMap<number, number>;
+  }
+>();
+
 function turnCleanupStartedAfter(
   turnNumber: number,
   stateVersion: number,
   context: GrandArchiveDurationContext,
 ): boolean {
-  let currentTurnNumber = 1;
-  for (const event of context.state.eventHistory) {
-    if (event.type === "turn-started") currentTurnNumber = event.turnNumber;
-    if (
-      event.stateVersion > stateVersion &&
-      currentTurnNumber === turnNumber &&
-      event.type === "turn-cleanup-pending-changed" &&
-      event.value
-    ) {
-      return true;
+  const state = context.state;
+  let cached = cleanupHistoryByState.get(state);
+  // Transactions may append to their private history buffer before publishing
+  // the next state. Never reuse an index after that buffer grows.
+  if (!cached || cached.historyLength !== state.eventHistory.length) {
+    const latestCleanupByTurn = new Map<number, number>();
+    let currentTurnNumber = 1;
+    for (const event of state.eventHistory) {
+      if (event.type === "turn-started") currentTurnNumber = event.turnNumber;
+      if (event.type === "turn-cleanup-pending-changed" && event.value)
+        latestCleanupByTurn.set(
+          currentTurnNumber,
+          Math.max(latestCleanupByTurn.get(currentTurnNumber) ?? -1, event.stateVersion),
+        );
     }
+    cached = { historyLength: state.eventHistory.length, latestCleanupByTurn };
+    cleanupHistoryByState.set(state, cached);
   }
-  return false;
+  const latestCleanup = cached.latestCleanupByTurn.get(turnNumber);
+  return latestCleanup !== undefined && latestCleanup > stateVersion;
 }
 
 function phaseBoundary(event: GrandArchiveMatchState["eventHistory"][number]) {
@@ -176,14 +207,61 @@ export function grandArchiveDurationStatus(
   anchors: GrandArchiveDurationAnchors = instance.durationAnchors,
 ): GrandArchiveDurationStatus {
   switch (duration.kind) {
-    case "while-source-on-field":
-      return instance.sourceId && context.state.objects[instance.sourceId]?.zone === "field"
-        ? "active"
-        : "expired";
+    case "while-source-on-field": {
+      const source = instance.sourceId ? context.state.objects[instance.sourceId] : undefined;
+      if (
+        source?.zone !== "field" ||
+        (anchors.sourceIncarnation !== undefined &&
+          source.incarnation !== anchors.sourceIncarnation)
+      )
+        return "expired";
+      return duration.starts === "next-turn" &&
+        context.state.turn.number === instance.createdTurnNumber
+        ? "pending"
+        : "active";
+    }
     case "while-source-in-functional-zone":
       return instance.sourceId && context.state.objects[instance.sourceId] ? "active" : "expired";
     case "this-attack":
       return context.state.combat ? "active" : "expired";
+    case "first-attack-next-turn":
+    case "next-attack-this-turn": {
+      const { attacker } = anchors;
+      if (!attacker || context.state.objects[attacker.id]?.incarnation !== attacker.incarnation)
+        return "expired";
+      const future = duration.kind === "first-attack-next-turn";
+      const start = future
+        ? firstTurnStartedAfter(
+            instance,
+            context,
+            anchoredPlayers(anchors.whosePlayerIds, duration.kind),
+          )
+        : undefined;
+      if (future && !start) return "pending";
+      const turn = start?.turnNumber ?? instance.createdTurnNumber;
+      const version = start?.stateVersion ?? instance.createdAtVersion;
+      if (context.state.turn.number !== turn || turnCleanupStartedAfter(turn, version, context))
+        return "expired";
+      // The prospective attack must already benefit while its targets are
+      // being chosen. A declaration consumes the grant only for its own
+      // attacker, even if an earlier attack was underway when it was given.
+      let declared = false;
+      for (const event of context.state.eventHistory) {
+        if (event.stateVersion <= version) continue;
+        if (event.type === "combat-started" && event.combat.attackerId === attacker.id) {
+          if (future && duration.wielding) {
+            const matches =
+              duration.wielding === "none"
+                ? event.combat.weaponIds.length === 0
+                : event.wieldedSubtypes?.includes(duration.wielding.subtype);
+            if (!matches) continue;
+          }
+          declared = true;
+        }
+        if (declared && event.type === "combat-ended") return "expired";
+      }
+      return !declared && (future || context.state.combat) ? "pending" : "active";
+    }
     case "this-turn":
       return context.state.turn.number === instance.createdTurnNumber &&
         !turnCleanupStartedAfter(instance.createdTurnNumber, instance.createdAtVersion, context)

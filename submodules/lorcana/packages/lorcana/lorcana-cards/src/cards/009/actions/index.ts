@@ -1,4 +1,7 @@
+export { beOurGuestCC2Promo } from "./cc2-001-be-our-guest-promo";
 export { strengthOfARagingFireP3Challenge } from "./p3-008-strength-of-a-raging-fire-challenge";
+export { standOutC2Challenge as standOutC2ChallengeC2011StandOutChallenge } from "./c2-011-stand-out-challenge";
+export { standOutC2Challenge as standOutC2ChallengeC2015StandOutChallenge } from "./c2-015-stand-out-challenge";
 export { lookAtThisFamily } from "./025-look-at-this-family";
 export { circleOfLife } from "./026-circle-of-life";
 export { healWhatHasBeenHurt } from "./027-heal-what-has-been-hurt";

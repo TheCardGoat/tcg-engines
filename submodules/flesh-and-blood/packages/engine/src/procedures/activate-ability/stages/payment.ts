@@ -1,7 +1,8 @@
 import { applyActivationTargetScope } from "./quote.ts";
 import type { FabActivatedAbility } from "@tcg/flesh-and-blood-types";
 import { type FabMatchState } from "../../../state.ts";
-import { appendFabEventGroup, reduceFabEventJournal } from "../../../kernel/event-journal.ts";
+import { previewPaymentJournal } from "../../../kernel/replacements/pitch.ts";
+import { appendFabEventGroup } from "../../../kernel/event-journal.ts";
 import type { FabDecisionAnswer, FabDecisionContinuation } from "../../../rules/process.ts";
 import { executeFabEventJournalTransaction } from "../../../kernel/transaction/index.ts";
 import { type FabEventTransactionOptions } from "../../../kernel/process-runner/index.ts";
@@ -36,7 +37,7 @@ import {
   advanced,
   rejected,
   reverseActivation,
-  activationPaymentCandidates,
+  activationPaymentQuote,
   activationLimitUsageCount,
 } from "../helpers.ts";
 import type { FabActivationProcedureResult } from "../types.ts";
@@ -104,7 +105,7 @@ export function resumeFabActivationPayment(
       "invalid_activation_payment",
     );
   const isChi = evaluated?.current.typeBox.subtypes.includes("Chi") ?? false;
-  const preview = reduceFabEventJournal(state, procedure.eventGroups);
+  const preview = previewPaymentJournal(state, procedure.eventGroups);
   if (!preview.committed)
     return rejected(
       state,
@@ -158,7 +159,7 @@ export function advanceActivationPayment(
       "stale_activation_process",
     );
   }
-  const preview = reduceFabEventJournal(state, procedure.eventGroups);
+  const preview = previewPaymentJournal(state, procedure.eventGroups);
   if (!preview.committed)
     return rejected(
       state,
@@ -169,8 +170,8 @@ export function advanceActivationPayment(
   const remainingResources = Math.max(0, procedure.resourceCost - player.resourcePoints);
   const remainingChi = Math.max(0, procedure.chiCost - player.chiPoints);
   if (remainingResources > 0 || remainingChi > 0) {
-    const candidates = activationPaymentCandidates(
-      state,
+    const { candidates } = activationPaymentQuote(
+      preview.state,
       procedure.actorId,
       [
         ...procedure.pitchedInstanceIds,

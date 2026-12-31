@@ -9,7 +9,7 @@ export const flashEfficientClerkI18n: Record<Languages, I18nProperties> = {
         title: "Resist +1",
       },
       {
-        title: "Take... Your... Time",
+        title: "TAKE... YOUR... TIME",
         description: "All characters lose Rush and can't gain Rush.",
       },
     ],
@@ -62,7 +62,7 @@ export const flashEfficientClerkI18n: Record<Languages, I18nProperties> = {
         title: "Resist +1",
       },
       {
-        title: "Take... Your... Time",
+        title: "TAKE... YOUR... TIME",
         description: "All characters lose Rush and can't gain Rush.",
       },
     ],

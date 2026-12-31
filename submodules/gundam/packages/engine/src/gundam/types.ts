@@ -13,6 +13,7 @@ import type {
   DamageProtectionArea,
   EffectAction,
   KeywordEffectEntry,
+  TokenSpec,
   TargetFilter,
   Zone,
 } from "@tcg/gundam-types";
@@ -81,6 +82,11 @@ export interface TurnMetadata {
   activatedCommandThisTurn: string[];
   /** Players whose effects made an opponent discard during the current turn. */
   opponentDiscardEffectOriginPlayerIds?: string[];
+  /** Only the Resource costs of Unit abilities contribute to this total. */
+  unitEffectResourcesPaid?: Record<string, number>;
+  drewByEffectPlayerIds?: string[];
+  readiedOwnResourceByEffectPlayerIds?: string[];
+  pairedUnitBattleKillPlayerIds?: string[];
   /** Traits of friendly cards whose effects destroyed one of each player's Units this turn. */
   friendlyUnitDestroyedByFriendlyCardTraits?: Record<string, string[]>;
   /** Pending combat, if any */
@@ -114,6 +120,7 @@ export type ContinuousEffectPayload =
     }
   | {
       kind: "damage-reduction";
+      unitFilter?: TargetFilter;
       amount: number;
       damageType?: "battle" | "effect";
       sourceCardType?: CardType;
@@ -122,9 +129,18 @@ export type ContinuousEffectPayload =
     }
   | { kind: "battle-damage-redirect"; redirectToId: string }
   | { kind: "prevent-destroy"; source?: "enemy" }
+  /** A turn-long reduction belongs to the player, including later cards entering that area. */
+  | {
+      kind: "zone-damage-reduction";
+      protectedArea: DamageProtectionArea;
+      damageType: "battle" | "effect";
+      source: "enemy";
+      amount: number;
+    }
   /** Prevents matched Units from damaging cards in the protected area (targetId = owning playerId). */
   | {
       kind: "prevent-damage-to-zone";
+      damageType?: "battle" | "effect";
       protectedArea: DamageProtectionArea;
       unitFilter: TargetFilter;
     }
@@ -483,11 +499,14 @@ export interface PendingDeckLookPrompt {
   directiveIndex: number;
   prompt: string;
   revealedCardIds: readonly string[];
-  returnMode: "topAndBottom" | "chooseTop" | "topOrTrash";
+  returnMode: Extract<EffectAction, { action: "lookAtTopDeck" }>["return"];
   remainingDestination?: "bottom" | "trash";
   /** Remaining cards are randomized by the engine; no player ordering input is legal. */
   randomizeRemainingToBottom: boolean;
-  tutorDestination: "hand" | "battleArea" | "deckTop";
+  tutorDestination: NonNullable<
+    Extract<EffectAction, { action: "lookAtTopDeck" }>["tutorDestination"]
+  >;
+  tutorRequired?: boolean;
   legalTutorCardIds: readonly string[];
 }
 
@@ -553,7 +572,7 @@ export interface GundamCardMeta {
   attackedThisTurn?: boolean;
   /** Per-ability use count this turn (activated effects) */
   abilityUsesThisTurn?: Record<string, number>;
-  /** Per-effect use count this turn (triggered effects, for once-per-turn) */
+  /** Per-effect use count this turn (triggered and constant effects, by printed index) */
   triggerUsesThisTurn?: Record<string, number>;
   /** Keywords temporarily granted to this card */
   grantedKeywords?: string[];
@@ -567,6 +586,8 @@ export interface GundamCardMeta {
   hpModifier?: number;
   /** Whether this card is a token */
   isToken?: boolean;
+  /** Printed Unit token data. Runtime damage and modifiers live elsewhere. */
+  tokenSpec?: TokenSpec;
   /** Stable printed definition used to hydrate generated tokens in remote viewers. */
   tokenDefinitionId?: string;
   [key: string]: unknown;

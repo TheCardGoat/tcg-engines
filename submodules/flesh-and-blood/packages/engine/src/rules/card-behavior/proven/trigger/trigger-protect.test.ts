@@ -20,7 +20,7 @@ import { reyaTheUnyielding } from "../../../../../../cards/src/cards/heroes/reya
 import { bastionOfDuty } from "../../../../../../cards/src/cards/equipment/bastion-of-duty.ts";
 
 describe("trigger: protect", () => {
-  it("AAA: Reya the Unyielding creates a Gold token when protecting an ally (SMP005)", () => {
+  it("Reya cannot protect an ally with Bastion of Duty", () => {
     const game = FabTestEngine.start(
       { hero: bravo, hand: [snatchRed], deck: 6 },
       {
@@ -38,23 +38,15 @@ describe("trigger: protect", () => {
     const allyId = Reya.findCardInZone("arena", cintariSellsword);
     const eqId = Reya.findCardInZone("weapon2", bastionOfDuty);
 
-    // Act — Bravo attacks Reya's ally; Reya defends with Bastion of Duty
-    // (which has protect), triggering the protect event → Reya's static
-    // "Whenever you protect another hero, create a Gold token."
     Bravo.attackWith(snatchRed, { target: allyId });
-    expect(game.combat()?.step).toBe("defend");
-    Reya.exec({ move: "defend", payload: { instanceIds: [eqId] } });
-
-    // Resolve the triggered layer + rest of combat.
+    const refusal = Reya.expectFailure({ move: "defend", payload: { instanceIds: [eqId] } });
+    expect(refusal.errorCode).toBe("ally_target_no_defend");
     game.helpers.resolveRestOfCombat();
-
-    // Assert — a Gold token was created in Reya's arena. (The ally dies from
-    // the attack damage, so arena count may not increase — assert the token
-    // presence directly.)
-    expect(Reya.zone("arena").some((id) => /token:gold/i.test(id))).toBe(true);
+    expect(game.committedEvents().filter((e) => e.name === "protect")).toHaveLength(0);
+    expect(Reya.zone("arena")).toHaveLength(0);
   });
 
-  it("AAA boundary: no Gold token when defending the hero directly (not protecting)", () => {
+  it("AAA boundary: protecting Reya herself creates no Gold", () => {
     const game = FabTestEngine.start(
       { hero: bravo, hand: [snatchRed], deck: 6 },
       {
@@ -70,14 +62,14 @@ describe("trigger: protect", () => {
     const eqId = Reya.findCardInZone("weapon2", bastionOfDuty);
     const arenaBefore = Reya.zone("arena").length;
 
-    // Bravo attacks Reya's hero (not an ally). Defending with a protect card
-    // is normal defense — no protect event fires.
     game.as(bravo).attackWith(snatchRed);
     expect(game.combat()?.step).toBe("defend");
     Reya.exec({ move: "defend", payload: { instanceIds: [eqId] } });
     game.helpers.resolveRestOfCombat();
 
-    // Assert — no Gold token created.
+    expect(game.committedEvents().filter((e) => e.name === "protect")).toMatchObject([
+      { data: { playerId: Reya.id, protectedPlayerId: Reya.id } },
+    ]);
     expect(Reya.zone("arena").length).toBe(arenaBefore);
     expect(Reya.zone("arena").some((id) => /token:gold/i.test(id))).toBe(false);
   });

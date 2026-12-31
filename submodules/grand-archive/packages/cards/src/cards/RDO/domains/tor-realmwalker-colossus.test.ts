@@ -10,7 +10,12 @@ import {
   createClassBonusTestChampion,
   enableAllTestElements,
 } from "../../../testing/class-bonus-test-champion.ts";
-import { advanceToMain, answerDecision, passEffectsStack } from "../../../testing/decisions.ts";
+import {
+  advanceToMain,
+  advanceToPhase,
+  answerDecision,
+  passEffectsStack,
+} from "../../../testing/decisions.ts";
 
 /** @covers YKrCbNs3rh-a1
  * @covers YKrCbNs3rh-a2
@@ -86,7 +91,13 @@ describe("Tor, Realmwalker Colossus", () => {
         expect(game.state.objects[source.objectId]!.counters.durability).toBe(durability - 1);
         expect(power()).toBe(Math.floor((durability - 1) / 4));
         // Entering this turn prevents an attack; advance through public phases.
-        advanceToMain(game, p.id, game.state.turn.number, true);
+        if (!classBonus && count >= 2) {
+          advanceToPhase(game, p.id, "recollection");
+          passEffectsStack(game);
+          answerDecision(game, "resolve-counter-allocation", { allocations: [] });
+          passEffectsStack(game);
+        }
+        advanceToMain(game, p.id, -1, true);
         if (durability < 5) {
           const before = game.state;
           expect(() => p.declareAttack(source, q.card(champion))).toThrow();

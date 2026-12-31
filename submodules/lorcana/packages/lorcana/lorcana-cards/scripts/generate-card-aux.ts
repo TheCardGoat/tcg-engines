@@ -19,12 +19,13 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { computePrintingIdsInOrder } from "./generators/printings-generator";
+import { expandToPrintingItems, getAllCards } from "./parsers/input-parser";
 import type {
   CanonicalCard,
   CardPrintingMetadata,
   CardsAuxKv,
   CardsAuxValidationReport,
-  InputCard,
   RavensburgerInputJson,
   SpecialRarity,
   ValidationSection,
@@ -135,18 +136,6 @@ function loadRavensburgerEn(): RavensburgerInputJson {
   }
   const content = fs.readFileSync(RAVENSBURGER_EN_PATH, "utf-8");
   return JSON.parse(content) as RavensburgerInputJson;
-}
-
-/**
- * Get all InputCards from Ravensburger data
- */
-function getAllInputCards(data: RavensburgerInputJson): InputCard[] {
-  return [
-    ...(data.cards.characters || []),
-    ...(data.cards.locations || []),
-    ...(data.cards.items || []),
-    ...(data.cards.actions || []),
-  ];
 }
 
 /**
@@ -369,37 +358,26 @@ function buildAuxKv(
     }
   }
 
-  // Build localizationShortIdByCultureInvariantId from Ravensburger EN input
-  const inputCards = getAllInputCards(ravensburgerData);
-  const cultureIdMap = new Map<number, string>(); // culture_invariant_id -> shortId
-
-  // First pass: collect culture_invariant_id -> printingId mappings
-  const printingIdByCultureId = new Map<number, string>();
-  for (const card of inputCards) {
-    if (card.culture_invariant_id != null) {
-      // Find printing ID for this card
-      const fullName = card.subtitle ? `${card.name} - ${card.subtitle}` : card.name;
-      const matchingPrinting = Object.entries(canonicalCards).find(([, cc]) => {
-        const ccFullName = cc.version ? `${cc.name} - ${cc.version}` : cc.name;
-        return ccFullName.toLowerCase() === fullName.toLowerCase();
-      });
-
-      if (matchingPrinting) {
-        const [printingId] = matchingPrinting;
-        const existing = printingIdByCultureId.get(card.culture_invariant_id);
-        if (!existing) {
-          printingIdByCultureId.set(card.culture_invariant_id, printingId);
-        }
-      }
-    }
-  }
-
-  // Second pass: map culture_invariant_id -> shortId via printingId
-  for (const [cultureId, printingId] of printingIdByCultureId) {
+  // Match the exact physical printing. A name can occur on many faces with
+  // different translations, authors, art, or collector numbers.
+  const expansionIds = new Set(
+    ravensburgerData.card_sets.filter((set) => set.type === "EXPANSION").map((set) => set.id),
+  );
+  const items = expandToPrintingItems(getAllCards(ravensburgerData), expansionIds);
+  const ids = computePrintingIdsInOrder(items);
+  for (const [index, { card }] of items.entries()) {
+    if (card.culture_invariant_id == null) continue;
+    const printingId = ids[index];
     const shortId = printingIdToShortId[printingId];
-    if (shortId) {
-      localizationShortIdByCultureInvariantId[cultureId.toString()] = shortId;
+    if (!shortId) throw new Error("Missing printing for " + card.card_identifier);
+    const key = String(card.culture_invariant_id);
+    if (
+      localizationShortIdByCultureInvariantId[key] &&
+      localizationShortIdByCultureInvariantId[key] !== shortId
+    ) {
+      throw new Error("Ambiguous culture_invariant_id " + key);
     }
+    localizationShortIdByCultureInvariantId[key] = shortId;
   }
 
   return {

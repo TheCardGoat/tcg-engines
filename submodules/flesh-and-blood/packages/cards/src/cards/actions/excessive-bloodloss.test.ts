@@ -95,6 +95,6 @@ describe("Excessive Bloodloss (PEN144) AAA", () => {
     expectFabPlayer(Dash).toHaveLife(15);
     expect(Dash.zone("banished")).toHaveLength(2);
     expectFabPlayer(Arakni).toHaveActiveContract(null);
-    expect(Arakni.zone("arena")).toContain("token:silver");
+    expectFabPlayer(Arakni).toHaveTokenCount("silver", 2);
   });
 });

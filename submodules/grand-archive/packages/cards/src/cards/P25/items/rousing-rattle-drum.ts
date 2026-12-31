@@ -54,6 +54,10 @@ export const rousingRattleDrum: GrandArchiveCard<GrandArchiveAbilityDefinition, 
                       oneOf: ["ALLY"],
                     },
                     {
+                      kind: "object-state",
+                      state: "defending",
+                    },
+                    {
                       kind: "any",
                       filters: [
                         {

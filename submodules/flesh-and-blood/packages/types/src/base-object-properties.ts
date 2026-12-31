@@ -122,6 +122,7 @@ export const FAB_SUBTYPES = [
   "Scepter",
   "Scroll",
   "Scythe",
+  "Shears",
   "Shuriken",
   "Song",
   "Staff",
@@ -137,6 +138,7 @@ export const FAB_METATYPES = [
   "Arakni",
   "High Seas",
   "Omens of the Third Age",
+  "Outbreak",
   "Puffin",
   "Rosetta",
   "Scurv",
@@ -191,6 +193,7 @@ export interface FabPublicCardIdentity {
   readonly isHero?: boolean;
   /** Whether this hero is a legal identity in the Living Legend format. */
   readonly legalInLivingLegend?: boolean;
+  readonly isDiseaseToken?: boolean;
 }
 
 /** Exact type-box categories required by CR 2.14.1. */
@@ -223,6 +226,8 @@ export interface FabBaseObjectProperties {
   readonly traits: readonly FabTrait[];
   /** Each active printed textbox remains independently addressable. */
   readonly textBoxIds: readonly string[];
+  /** CR 2.2.2a. X coefficients are additive to the fixed numeric cost. */
+  readonly costXMultiplier?: number;
   readonly numeric: Readonly<Partial<Record<FabNumericProperty, number>>>;
   readonly keywords: readonly FabKeyword[];
   readonly abilities: readonly FleshAndBloodAbility[];

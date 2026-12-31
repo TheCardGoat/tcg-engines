@@ -9,6 +9,7 @@ export const swuShadowedUndercity = {
   id: "0119018087",
   rarity: "common",
   aspects: ["vigilance"],
+  traits: ["coruscant"],
   types: ["base"],
   setId: {
     set: "LOF",

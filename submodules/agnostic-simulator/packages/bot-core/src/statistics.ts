@@ -3,8 +3,8 @@ import type {
   BotEvaluationSpecV1,
   BotPromotionVerdict,
   BotTerminationReason,
-} from "./types.js";
-import { BOT_HARD_FAILURE_REASONS } from "./types.js";
+} from "#bot-core/types";
+import { BOT_HARD_FAILURE_REASONS } from "#bot-core/types";
 
 export function createSeededBotRandom(seed: string): () => number {
   let state = 2166136261;

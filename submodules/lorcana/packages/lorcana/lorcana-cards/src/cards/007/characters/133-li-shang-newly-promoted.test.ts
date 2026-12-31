@@ -3,7 +3,7 @@ import { LorcanaMultiplayerTestEngine } from "@tcg/lorcana-engine/testing";
 import { liShangNewlyPromoted } from "./133-li-shang-newly-promoted";
 
 describe("Li Shang - Newly Promoted", () => {
-  describe("BIG RESPONSIBILITY — While this character is damaged, he gets +2 {S}.", () => {
+  describe("ENORMOUS RESPONSIBILITY — While this character is damaged, he gets +2 {S}.", () => {
     it("has base 2 strength when undamaged (condition not met)", () => {
       const testEngine = LorcanaMultiplayerTestEngine.createWithFixture({
         play: [liShangNewlyPromoted],
@@ -24,11 +24,11 @@ describe("Li Shang - Newly Promoted", () => {
 
     it("has a static modify-stat ability with self-has-damage condition", () => {
       const ability = liShangNewlyPromoted.abilities?.find(
-        (a) => a.type === "static" && a.name === "BIG RESPONSIBILITY",
+        (a) => a.type === "static" && a.name === "ENORMOUS RESPONSIBILITY",
       );
       expect(ability?.type).toBe("static");
       if (ability?.type !== "static") {
-        throw new Error("expected BIG RESPONSIBILITY static ability");
+        throw new Error("expected ENORMOUS RESPONSIBILITY static ability");
       }
       expect(ability.condition).toEqual({ type: "self-has-damage" });
     });

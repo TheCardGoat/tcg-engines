@@ -27,9 +27,9 @@ export const PLAYER_ONE: PlayerId = asPlayerId("player_one");
 export const PLAYER_TWO: PlayerId = asPlayerId("player_two");
 
 /**
- * Build a `Record<cardNumber, Card>` from every card the cards package exports.
+ * Build a `Map<cardNumber, Card>` from every card the cards package exports.
  */
-function buildCatalog(): Map<string, Card> {
+export function buildCatalog(): Map<string, Card> {
   const catalog = new Map<string, Card>();
   for (const value of Object.values(GundamCards)) {
     if (

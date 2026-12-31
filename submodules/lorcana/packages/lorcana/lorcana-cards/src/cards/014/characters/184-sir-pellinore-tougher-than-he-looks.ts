@@ -1,6 +1,7 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
-import { challenger } from "../../../helpers/abilities";
 import { sirPellinoreTougherThanHeLooksI18n } from "./184-sir-pellinore-tougher-than-he-looks.i18n";
+
+import { challenger } from "../../../helpers/abilities";
 
 export const sirPellinoreTougherThanHeLooks: CharacterCard = {
   id: "JzV",
@@ -32,6 +33,7 @@ export const sirPellinoreTougherThanHeLooks: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_990ee1aefecf44a4bf36d98ed5b82fab",
+    tcgPlayer: "722534",
   },
   text: [
     {

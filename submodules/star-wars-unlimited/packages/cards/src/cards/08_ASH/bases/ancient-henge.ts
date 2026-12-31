@@ -8,6 +8,7 @@ export const swuAncientHenge = {
   id: "5672134899",
   rarity: "common",
   aspects: ["aggression"],
+  traits: ["seatos"],
   types: ["base"],
   setId: {
     set: "ASH",
@@ -32,6 +33,14 @@ export const swuAncientHenge = {
       collectorNumber: "23",
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010023_EN_Ancient_Henge_Base_2b3ecf6b26.png",
+    },
+    {
+      id: "8579931464",
+      artId: "swu-db:8579931464",
+      setCode: "ASH",
+      collectorNumber: "287",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/287.png",
     },
   ],
 } satisfies SwuBaseCard;

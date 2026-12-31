@@ -98,8 +98,9 @@ describe("RRY and BBG bot-lab bind", () => {
 function cardNameIn(
   engine: CyberpunkTestEngine,
   playerId: PlayerId,
-  instanceId: string,
+  instanceId: unknown,
 ): string | undefined {
+  if (typeof instanceId !== "string") return undefined;
   const view = engine.getFilteredView(playerId);
   for (const zone of Object.values(view.players[playerId as string]?.zones ?? {})) {
     if (!Array.isArray(zone)) continue;
@@ -178,9 +179,7 @@ describe("RRY and BBG chooser lines", () => {
     expect(first.decision.kind).toBe("command");
     if (first.decision.kind !== "command") return;
     expect(first.decision.move).toBe("playCard");
-    expect(cardNameIn(engine, first.active, String(first.decision.args?.cardId ?? ""))).toBe(
-      "Lizzy Wizzy",
-    );
+    expect(cardNameIn(engine, first.active, first.decision.args?.cardId)).toBe("Lizzy Wizzy");
     const played = apply(engine, first.active, first.decision);
     const trace: string[] = [
       `play events ${played.success ? played.gameEvents.map((event) => (event.type === "actionLog" ? event.messageKey : event.type)).join(",") : "fail"}`,
@@ -201,11 +200,11 @@ describe("RRY and BBG chooser lines", () => {
         break;
       }
       trace.push(
-        `decision ${next.decision.move} ${cardNameIn(engine, next.active, String(next.decision.args?.cardId ?? "")) ?? ""} ${JSON.stringify(next.decision.args ?? {})}`,
+        `decision ${next.decision.move} ${cardNameIn(engine, next.active, next.decision.args?.cardId) ?? ""} ${JSON.stringify(next.decision.args ?? {})}`,
       );
       const playedId = Array.isArray(next.decision.args?.targetIds)
-        ? String(next.decision.args.targetIds[0] ?? "")
-        : String(next.decision.args?.cardId ?? "");
+        ? next.decision.args.targetIds[0]
+        : next.decision.args?.cardId;
       if (
         next.decision.move === "resolveCardToPlay" ||
         (next.decision.move === "resolveEffectTarget" && playedId && !locked)
@@ -252,9 +251,7 @@ describe("RRY and BBG chooser lines", () => {
     expect(first.decision.kind).toBe("command");
     if (first.decision.kind !== "command") return;
     expect(first.decision.move).toBe("playCard");
-    expect(cardNameIn(engine, first.active, String(first.decision.args?.cardId ?? ""))).toBe(
-      "Placide",
-    );
+    expect(cardNameIn(engine, first.active, first.decision.args?.cardId)).toBe("Placide");
     apply(engine, first.active, first.decision);
 
     let discarded = false;
@@ -298,7 +295,7 @@ describe("RRY and BBG chooser lines", () => {
     expect(first.decision.kind).toBe("command");
     if (first.decision.kind !== "command") return;
     expect(first.decision.move).toBe("playCard");
-    expect(cardNameIn(engine, P1, String(first.decision.args?.cardId ?? ""))).toBe("Trust No One");
+    expect(cardNameIn(engine, P1, first.decision.args?.cardId)).toBe("Trust No One");
     apply(engine, first.active, first.decision);
 
     let setMin = false;
@@ -350,7 +347,8 @@ describe("RRY and BBG chooser lines", () => {
       expect(next.decision.kind).toBe("command");
       if (next.decision.kind !== "command") break;
       if (next.decision.move === "resolveAdjustGig") {
-        const dieId = String(next.decision.args?.dieId ?? "");
+        const dieId = next.decision.args?.dieId;
+        expect(typeof dieId).toBe("string");
         const friendly = engine.getFilteredView(active).players[active as string]?.zones.gigArea;
         const own = Array.isArray(friendly) && friendly.some((gig) => gig.instanceId === dieId);
         expect(next.decision.args?.value).toBe(1);
@@ -382,7 +380,7 @@ describe("RRY and BBG chooser lines", () => {
     const first = choose(engine, bound);
     expect(first.decision.kind).toBe("command");
     if (first.decision.kind !== "command") return;
-    const played = cardNameIn(engine, first.active, String(first.decision.args?.cardId ?? ""));
+    const played = cardNameIn(engine, first.active, first.decision.args?.cardId);
     expect(`${first.decision.move} ${played ?? ""}`).toBe("sellCard Pyramid Song");
   });
 });
@@ -406,7 +404,7 @@ describe("RRY gear stays on the curve bodies", () => {
     expect(first.decision.kind).toBe("command");
     if (first.decision.kind !== "command") return;
     expect(first.decision.move).toBe("sellCard");
-    expect(cardNameIn(engine, first.active, String(first.decision.args?.cardId ?? ""))).toBe(
+    expect(cardNameIn(engine, first.active, first.decision.args?.cardId)).toBe(
       "Industrial Assembly",
     );
   });
@@ -432,8 +430,6 @@ describe("RRY gear stays on the curve bodies", () => {
     expect(first.decision.kind).toBe("command");
     if (first.decision.kind !== "command") return;
     expect(first.decision.move).toBe("playCard");
-    expect(cardNameIn(engine, first.active, String(first.decision.args?.cardId ?? ""))).toBe(
-      "La Llorona",
-    );
+    expect(cardNameIn(engine, first.active, first.decision.args?.cardId)).toBe("La Llorona");
   });
 });

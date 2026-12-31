@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
 import { getAllCards, getCard } from "../src/index.ts";
-import { validateDeckForFormat, type DeckValidationEntry } from "../src/deck-validation.ts";
+import {
+  validateDeckForFormat,
+  validateOnePiecePracticeDeck,
+  type DeckValidationEntry,
+} from "../src/deck-validation.ts";
 
 const MAIN_DECK_CARD_TYPES = new Set(["character", "event", "stage"]);
 
@@ -36,10 +40,11 @@ function ruleOf(result: ReturnType<typeof validateDeckForFormat>, kind: string) 
   return rule;
 }
 
+// The ST01 and OP01 fixtures still test the construction rules in Extra.
 describe("One Piece deck copy limits", () => {
   it("rejects more than four copies of an ordinary card", () => {
     const result = validateDeckForFormat(
-      "standard",
+      "extra",
       buildDeck("OP01-001", [{ cardId: "OP01-004", quantity: 5 }]),
     );
 
@@ -51,7 +56,7 @@ describe("One Piece deck copy limits", () => {
     // OP01-075 Pacifista is blue; OP01-060 is a mono-blue Leader, so only the
     // copy limit is exercised.
     const result = validateDeckForFormat(
-      "standard",
+      "extra",
       buildDeck("OP01-060", [{ cardId: "OP01-075", quantity: 20 }]),
     );
 
@@ -62,7 +67,7 @@ describe("One Piece deck copy limits", () => {
   it("still applies color legality to an unlimited-copies card", () => {
     // The unlimited-copies text replaces only the 4-copy limit (5-1-2-3), not
     // color legality (5-1-2-2): blue Pacifista under a mono-red Leader.
-    const result = validateDeckForFormat("standard", [
+    const result = validateDeckForFormat("extra", [
       { cardId: "OP01-001", quantity: 1 },
       { cardId: "OP01-075", quantity: 50 },
     ]);
@@ -91,7 +96,7 @@ const fiftyCardDeck = [st01Leader, ...st01MainDeck];
 describe("One Piece deck construction rules", () => {
   it("rejects fractional quantities even when they total exactly 50", () => {
     const result = validateDeckForFormat(
-      "standard",
+      "extra",
       fiftyCardDeck.map((entry, index) => ({
         ...entry,
         quantity: entry.quantity + (index === 1 ? -0.5 : index === 10 ? 0.5 : 0),
@@ -101,7 +106,7 @@ describe("One Piece deck construction rules", () => {
   });
 
   it("rejects negative quantities that cancel extra copies", () => {
-    const result = validateDeckForFormat("standard", [
+    const result = validateDeckForFormat("extra", [
       ...fiftyCardDeck,
       { cardId: "ST01-002", quantity: 1 },
       { cardId: "ST01-002", quantity: -1 },
@@ -110,7 +115,7 @@ describe("One Piece deck construction rules", () => {
   });
 
   it("rejects a zero-quantity Leader used to bypass the actual Leader's colors", () => {
-    const result = validateDeckForFormat("standard", [
+    const result = validateDeckForFormat("extra", [
       { cardId: "ST01-001", quantity: 0 },
       { cardId: "OP01-060", quantity: 1 },
       ...st01MainDeck,
@@ -119,11 +124,11 @@ describe("One Piece deck construction rules", () => {
   });
 
   it("accepts exactly 50 main-deck cards and rejects any other size", () => {
-    const full = validateDeckForFormat("standard", fiftyCardDeck);
+    const full = validateDeckForFormat("extra", fiftyCardDeck);
     expect(ruleOf(full, "deck-size")).toMatchObject({ passed: true });
     expect(full.valid).toBe(true);
 
-    const fortyNine = validateDeckForFormat("standard", [
+    const fortyNine = validateDeckForFormat("extra", [
       st01Leader,
       ...st01MainDeck.slice(0, -1),
       { cardId: "ST01-017", quantity: 1 },
@@ -131,7 +136,7 @@ describe("One Piece deck construction rules", () => {
     expect(ruleOf(fortyNine, "deck-size")).toMatchObject({ passed: false });
     expect(fortyNine.valid).toBe(false);
 
-    const undersized = validateDeckForFormat("standard", [
+    const undersized = validateDeckForFormat("extra", [
       st01Leader,
       { cardId: "ST01-002", quantity: 4 },
     ]);
@@ -140,14 +145,14 @@ describe("One Piece deck construction rules", () => {
   });
 
   it("requires exactly 10 DON!! cards once a DON!! deck is submitted", () => {
-    const withTenDon = validateDeckForFormat("standard", [
+    const withTenDon = validateDeckForFormat("extra", [
       ...fiftyCardDeck,
       { cardId: "DON-001", quantity: 10 },
     ]);
     expect(ruleOf(withTenDon, "don-deck")).toMatchObject({ passed: true });
     expect(withTenDon.valid).toBe(true);
 
-    const withNineDon = validateDeckForFormat("standard", [
+    const withNineDon = validateDeckForFormat("extra", [
       ...fiftyCardDeck,
       { cardId: "DON-001", quantity: 9 },
     ]);
@@ -158,7 +163,7 @@ describe("One Piece deck construction rules", () => {
   it("rejects a card whose color is not included on the leader", () => {
     // 49 red ST01 cards + 1 blue Pacifista: exactly 50 cards, so color
     // legality is the only failing rule.
-    const result = validateDeckForFormat("standard", [
+    const result = validateDeckForFormat("extra", [
       st01Leader,
       ...st01MainDeck.slice(0, -1),
       { cardId: "ST01-017", quantity: 1 },
@@ -169,7 +174,7 @@ describe("One Piece deck construction rules", () => {
   });
 
   it("rejects a leader entry with quantity greater than 1", () => {
-    const result = validateDeckForFormat("standard", [
+    const result = validateDeckForFormat("extra", [
       { cardId: "ST01-001", quantity: 2 },
       ...st01MainDeck,
     ]);
@@ -178,7 +183,7 @@ describe("One Piece deck construction rules", () => {
   });
 
   it("rejects unknown card ids", () => {
-    const result = validateDeckForFormat("standard", [
+    const result = validateDeckForFormat("extra", [
       st01Leader,
       ...Array.from({ length: 50 }, (_, index) => ({
         cardId: `NOT-A-CARD-${index}`,
@@ -190,7 +195,7 @@ describe("One Piece deck construction rules", () => {
   });
 
   it("accepts a leader submitted with a printing id", () => {
-    const result = validateDeckForFormat("standard", [
+    const result = validateDeckForFormat("extra", [
       { cardId: "OP01-001_p1", quantity: 1 },
       ...st01MainDeck,
     ]);
@@ -287,6 +292,98 @@ describe("Leader deck construction overrides", () => {
     } finally {
       leader.effects = old;
     }
+  });
+});
+
+describe("Bandai Standard and Extra regulations", () => {
+  it("uses the current block number of the card, including previous illustrations", () => {
+    const deck = buildDeck("OP13-001_p1", [
+      { cardId: "OP01-016", quantity: 1 }, // Super Parallel
+      { cardId: "OP01-039_p1", quantity: 1 }, // Block 4 by notice
+      { cardId: "OP04-016", quantity: 1 }, // Reprinted with block 4
+    ]);
+    const result = validateDeckForFormat("standard", deck);
+    expect(result.rules.filter((rule) => !rule.passed)).toEqual([]);
+    expect(result.valid).toBe(true);
+    const rotated = buildDeck("OP13-001_p1", [{ cardId: "OP01-004", quantity: 1 }]);
+    expect(ruleOf(validateDeckForFormat("standard", rotated), "standard-blocks")).toMatchObject({
+      passed: false,
+      details: ["OP01-004"],
+    });
+    expect(validateDeckForFormat("extra", rotated).valid).toBe(true);
+  });
+
+  it("applies rotation to Leaders and regional promos and keeps DON!! outside rotation", () => {
+    const standard = validateDeckForFormat("standard", [
+      { cardId: "OP01-001_p1", quantity: 1 },
+      { cardId: "P-038", quantity: 1 },
+      { cardId: "P-040", quantity: 1 },
+      { cardId: "OP15-096", quantity: 1 },
+      { cardId: "P-160", quantity: 1 },
+      { cardId: "DON-001", quantity: 10 },
+    ]);
+    expect(ruleOf(standard, "standard-blocks")).toMatchObject({
+      passed: false,
+      details: ["OP01-001", "P-038"],
+    });
+    expect(validateDeckForFormat("standard", fiftyCardDeck).valid).toBe(false);
+    expect(validateOnePiecePracticeDeck(fiftyCardDeck).valid).toBe(true);
+    expect(() => validateDeckForFormat("practice", fiftyCardDeck)).toThrow("Unknown");
+  });
+
+  it.each(["OP06-047_r1", "OP03-040_p1", "OP06-086_p3", "ST10-001", "OP06-116", "OP14-020_p1"])(
+    "blocks %s even as a single copy and in Extra",
+    (id) => {
+      for (const format of ["standard", "extra"]) {
+        const result = validateDeckForFormat(format, [{ cardId: id, quantity: 1 }]);
+        expect(ruleOf(result, "banned-cards")).toMatchObject({
+          passed: false,
+          details: [getCard(id).id],
+        });
+      }
+    },
+  );
+
+  it.each([
+    ["OP07-115", "EB04-058_p1"],
+    ["OP11-040_p1", "OP11-067_p1"],
+    ["OP11-040", "OP08-069_p1"],
+    ["EB05-001_p1", "OP13-001_p1"],
+    ["EB05-001", "OP01-002_p1"],
+  ])("excludes %s together with %s but does not individually ban either", (left, right) => {
+    const a = { cardId: left, quantity: 1 },
+      b = { cardId: right, quantity: 1 };
+    for (const format of ["standard", "extra"]) {
+      const pair = validateDeckForFormat(format, [b, a]);
+      expect(ruleOf(pair, "banned-pairs")).toMatchObject({
+        passed: false,
+        details: [[getCard(left).id, getCard(right).id]],
+      });
+      expect(ruleOf(pair, "banned-cards").passed).toBe(true);
+      for (const entry of [a, b])
+        expect(ruleOf(validateDeckForFormat(format, [entry]), "banned-pairs").passed).toBe(true);
+    }
+  });
+
+  it("rejects an otherwise legal deck containing the November pair", () => {
+    const deck = buildDeck("OP13-001_p1", [{ cardId: "EB05-001_p1", quantity: 1 }]);
+    expect(validateOnePiecePracticeDeck(deck).valid).toBe(true);
+    const result = validateDeckForFormat("standard", deck);
+    expect(result.valid).toBe(false);
+    expect(result.rules.filter((rule) => !rule.passed).map((rule) => rule.kind)).toEqual([
+      "banned-pairs",
+    ]);
+  });
+
+  it("combines legacy and current printing IDs for the copy limit", () => {
+    const result = validateDeckForFormat("standard", [
+      { cardId: "EB02-026_SNA7j6H", quantity: 2 },
+      { cardId: "EB02-026", quantity: 3 },
+    ]);
+    expect(ruleOf(result, "copy-limit")).toMatchObject({
+      passed: false,
+      details: [{ canonicalId: "EB02-026", quantity: 5 }],
+    });
   });
 });
 

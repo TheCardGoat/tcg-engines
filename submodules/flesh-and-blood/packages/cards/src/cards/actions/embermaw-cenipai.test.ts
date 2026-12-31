@@ -2,6 +2,7 @@ import { describe, it } from "vitest";
 import {
   FAB_MANUAL_HARNESS,
   FabTestEngine,
+  expectFabCard,
   expectFabPlayer,
   expectFabToken,
 } from "@tcg/flesh-and-blood-engine/testing";
@@ -9,17 +10,46 @@ import { bravo } from "../heroes/bravo.ts";
 import { prism } from "../heroes/prism.ts";
 import { brutalAssaultRed } from "./brutal-assault.ts";
 import { nimblismBlue } from "./nimblism.ts";
-import { embermawCenipaiRed } from "./embermaw-cenipai.ts";
+import {
+  embermawCenipaiRed,
+  embermawCenipaiYellow,
+  embermawCenipaiBlue,
+} from "./embermaw-cenipai.ts";
+import { spearsOfSurrealityRed } from "./spears-of-surreality.ts";
 
 /**
  * Embermaw Cenipai Red (DRO016) — Illusionist Attack Action. Phantasm.
  *
- * Printed: When Phantasmal Haze is destroyed, create a Spectral Shield
- * token.
+ * Printed: When this is destroyed, create an Ash token.
  */
 
-describe("Phantasmal Haze (DRO016) AAA", () => {
-  it("happy: phantasm-destroyed by a 6{p} attack action, a Shield is created", () => {
+describe("Embermaw Cenipai (DRO016) AAA", () => {
+  it.each([embermawCenipaiRed, embermawCenipaiYellow, embermawCenipaiBlue])(
+    "ignores another attack being destroyed on the same chain ($slug)",
+    (card) => {
+      const game = FabTestEngine.start(
+        {
+          hero: prism,
+          hand: [card, spearsOfSurrealityRed],
+          resourcePoints: 5,
+          actionPoints: 2,
+          deck: 6,
+        },
+        { hero: bravo, hand: [brutalAssaultRed], life: 20, deck: 6 },
+        FAB_MANUAL_HARNESS,
+      );
+      const actor = game.as(prism);
+      actor.playAttack(card);
+      game.advanceCombatTo("resolution");
+      actor.playAttack(spearsOfSurrealityRed);
+      game.as(bravo).defendWith(brutalAssaultRed);
+      game.untilIdle({ optionals: "accept", entityTargets: "minimum", ordering: "listed" });
+      expectFabCard(actor, spearsOfSurrealityRed).toBeIn("graveyard");
+      expectFabToken(game, "ash").toHaveCount(0);
+    },
+  );
+
+  it("happy: phantasm-destroyed by a 6{p} attack action, an Ash is created", () => {
     const game = FabTestEngine.start(
       { hero: prism, hand: [embermawCenipaiRed], resourcePoints: 3, actionPoints: 1, deck: 6 },
       { hero: bravo, hand: [brutalAssaultRed], resourcePoints: 3, deck: 6 },

@@ -1,0 +1,208 @@
+.riftbound-tabletop {
+  --frame-art: url("https://cdn.tcg.online/public/riftbound/simulator/corner-controls/v1/runeforge-frame.webp?release=179");
+  --frame-width: clamp(5px, 0.7vmin, 10px);
+}
+.riftbound-frame-walnut {
+  --frame-art: url("https://cdn.tcg.online/public/riftbound/simulator/corner-controls/v1/walnut-frame.webp?release=179");
+}
+.riftbound-frame-crystal {
+  --frame-art: url("https://cdn.tcg.online/public/riftbound/simulator/corner-controls/v1/crystal-frame.webp?release=179");
+}
+.riftbound-tabletop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+  border: var(--frame-width) solid transparent;
+  border-image: var(--frame-art) 32 / var(--frame-width) / 0 round;
+}
+[data-corner-theme] {
+  --menu-art: url("https://cdn.tcg.online/public/riftbound/simulator/corner-controls/v1/runeforge-menu.webp?release=179");
+  --settings-art: url("https://cdn.tcg.online/public/riftbound/simulator/corner-controls/v1/runeforge-settings.webp?release=179");
+  --playback-art: url("https://cdn.tcg.online/public/riftbound/simulator/corner-controls/v1/runeforge-playback.webp?release=179");
+  --log-art: url("https://cdn.tcg.online/public/riftbound/simulator/corner-controls/v1/runeforge-log.webp?release=179");
+  --icon-x: 22%;
+  --icon-y: 44%;
+  --label-start: 43%;
+  --label-end: 9%;
+  --log-offset: 7px;
+  position: relative;
+  display: grid;
+  grid-template-columns: 58px 44px auto;
+  grid-template-rows: 52px auto;
+  align-items: center;
+  justify-content: start;
+  gap: 0 2px;
+  pointer-events: none;
+  color: #fff3d4;
+}
+[data-corner-theme="walnut"] {
+  --label-start: 30%;
+  --label-end: 10%;
+  --log-offset: 4px;
+  --menu-art: url("https://cdn.tcg.online/public/riftbound/simulator/corner-controls/v1/walnut-menu.webp?release=179");
+  --settings-art: url("https://cdn.tcg.online/public/riftbound/simulator/corner-controls/v1/walnut-settings.webp?release=179");
+  --playback-art: url("https://cdn.tcg.online/public/riftbound/simulator/corner-controls/v1/walnut-playback.webp?release=179");
+  --log-art: url("https://cdn.tcg.online/public/riftbound/simulator/corner-controls/v1/walnut-log.webp?release=179");
+}
+[data-corner-theme="crystal"] {
+  --icon-x: 25%;
+  --icon-y: 50%;
+  --label-start: 44%;
+  --label-end: 7%;
+  --log-offset: 0px;
+  --menu-art: url("https://cdn.tcg.online/public/riftbound/simulator/corner-controls/v1/crystal-menu.webp?release=179");
+  --settings-art: url("https://cdn.tcg.online/public/riftbound/simulator/corner-controls/v1/crystal-settings.webp?release=179");
+  --playback-art: url("https://cdn.tcg.online/public/riftbound/simulator/corner-controls/v1/crystal-playback.webp?release=179");
+  --log-art: url("https://cdn.tcg.online/public/riftbound/simulator/corner-controls/v1/crystal-log.webp?release=179");
+}
+.riftbound-board-tools[data-corner-theme] {
+  position: absolute;
+  top: var(--frame-width);
+  left: var(--frame-width);
+}
+[data-corner-theme] :is(button, summary) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  background: transparent center / contain no-repeat;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  user-select: none;
+  white-space: nowrap;
+  font:
+    bold 14px/1 Georgia,
+    serif;
+  text-shadow:
+    0 1px 2px #140b00,
+    0 0 3px #140b00;
+  filter: drop-shadow(0 2px 1px #000b);
+}
+[data-corner-theme] > button:first-child {
+  align-self: start;
+  width: 58px;
+  height: 64px;
+  background-image: var(--menu-art);
+}
+[data-corner-theme] .riftbound-settings-trigger {
+  background-image: var(--settings-art);
+}
+[data-corner-theme] > button svg,
+[data-corner-theme] summary > svg {
+  display: none;
+}
+[data-corner-theme] .riftbound-bot-playback {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+}
+[data-corner-theme] .riftbound-bot-playback button {
+  position: relative;
+  width: 160px;
+  height: 54px;
+  padding: 0;
+  background-image: var(--playback-art);
+}
+[data-corner-theme] .riftbound-bot-playback button > span {
+  position: absolute;
+  left: var(--label-start);
+  right: var(--label-end);
+  text-align: center;
+}
+[data-corner-theme] .riftbound-bot-playback svg {
+  position: absolute;
+  top: var(--icon-y);
+  left: var(--icon-x);
+  width: 13px;
+  height: 13px;
+  transform: translate(-50%, -50%);
+  color: #fff3cb;
+  fill: currentColor;
+  stroke-width: 1;
+  filter: drop-shadow(0 1px 1px #201507);
+}
+/* Walnut has a sliding latch. Its icon and text share the brass inscription plate. */
+[data-corner-theme="walnut"] .riftbound-bot-playback button {
+  display: grid;
+  grid-template-columns: 30% 1fr 10%;
+  grid-template-areas: ". inscription .";
+  padding: 0;
+}
+[data-corner-theme="walnut"] .riftbound-bot-playback button > span,
+[data-corner-theme="walnut"] .riftbound-bot-playback svg {
+  position: static;
+  grid-area: inscription;
+}
+[data-corner-theme="walnut"] .riftbound-bot-playback button > span {
+  padding-left: 14px;
+}
+[data-corner-theme="walnut"] .riftbound-bot-playback svg {
+  justify-self: start;
+  transform: none;
+}
+[data-corner-theme] .riftbound-bot-playback button:not([data-paused]) {
+  width: 110px;
+}
+[data-corner-theme] .riftbound-bot-step-detail {
+  display: none;
+}
+[data-corner-theme] .riftbound-combat-log {
+  grid-column: 1 / -1;
+  width: max-content;
+  margin: 5px 0 0 6px;
+  position: relative;
+  pointer-events: auto;
+}
+[data-corner-theme] summary::-webkit-details-marker {
+  display: none;
+}
+[data-corner-theme] .riftbound-combat-log summary {
+  justify-content: start;
+  gap: 6px;
+  width: max-content;
+  height: 48px;
+}
+[data-corner-theme] summary > span:first-of-type {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 100%;
+  box-sizing: border-box;
+  padding-top: var(--log-offset);
+  font-size: 11px;
+  background: var(--log-art) center / contain no-repeat;
+}
+[data-corner-theme] .riftbound-last-reveal {
+  background: #10252ef2;
+  padding: 4px;
+}
+@media (hover: hover) {
+  [data-corner-theme] :is(button:enabled, summary):hover {
+    filter: brightness(1.22) drop-shadow(0 0 2px #fff3be88);
+  }
+}
+[data-corner-theme] :is(button, summary):focus-visible {
+  outline: 2px solid #fff3c9;
+  outline-offset: 1px;
+}
+[data-corner-theme] :is(button:enabled, summary):active,
+[data-corner-theme] :is([aria-expanded="true"], [data-paused="true"], details[open] > summary) {
+  transform: translateY(2px);
+  filter: brightness(0.83) drop-shadow(0 1px 1px #000b);
+}
+[data-corner-theme] button:disabled {
+  filter: grayscale(1);
+  opacity: 0.55;
+  cursor: default;
+}

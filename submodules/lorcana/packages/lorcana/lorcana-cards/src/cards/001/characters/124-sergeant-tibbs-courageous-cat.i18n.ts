@@ -10,12 +10,12 @@ export const sergeantTibbsCourageousCatI18n: Record<Languages, I18nProperties> =
     version: "Mutige Katze",
   },
   fr: {
-    name: "SERGENT TIBS",
+    name: "Sergent Tibs",
     version: "Chat courageux",
   },
   it: {
-    name: "Sergeant Tibbs",
-    version: "Courageous Cat",
+    name: "Sergente Tibbs",
+    version: "Gatto Coraggioso",
   },
   es: {
     name: "Sargento tibbs",

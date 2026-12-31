@@ -149,6 +149,51 @@ export function catalogZoneMatchesTargetZones(
 }
 
 /**
+ * A defending permanent can still be equipped while on this combat chain
+ * (CR 7.5.2, 7.7.5). Use the actual seat, including Modular, never the printed
+ * subtype of an equipment card that came from hand.
+ */
+export function defendingSeat(state: Pick<FabRulesSnapshot, "combat">, instanceId: string) {
+  const combat = state.combat;
+  if (!combat) return undefined;
+  const active = combat.activeLink?.defendingOrigins[instanceId];
+  if (active) return active.kind === "equipment" ? active.zone : undefined;
+  for (const link of combat.closedLinks ?? []) {
+    const origin = link.defendingOrigins[instanceId];
+    if (origin?.kind === "equipment") return origin.zone;
+  }
+  return undefined;
+}
+
+export function defendingEquipmentZone(
+  state: Pick<FabRulesSnapshot, "combat">,
+  instanceId: string,
+): CatalogZone | undefined {
+  const seat = defendingSeat(state, instanceId);
+  return seat ? engineZoneToCatalog(seat) : undefined;
+}
+
+/** Use the same physical seat and attached defenders for the prompt and the resolving effect. */
+export function targetZoneIds(state: FabRulesSnapshot, playerId: string, zone: FabZoneKind) {
+  const zones = state.containers.zonesByPlayerId[playerId]!;
+  const ids = [...zones[zone]];
+  if (
+    state.combat &&
+    (zone === "head" ||
+      zone === "chest" ||
+      zone === "arms" ||
+      zone === "legs" ||
+      zone === "weapon1" ||
+      zone === "weapon2")
+  ) {
+    for (const id of zones.combatChain) {
+      if (defendingSeat(state, id) === zone) ids.push(id);
+    }
+  }
+  return ids;
+}
+
+/**
  * Expand target zone tokens for scanning player zone lists.
  * `permanent` → arena + equipment seats + weapon seats; `weapon` → both
  * weapon seats (handled by callers that map catalog→engine).

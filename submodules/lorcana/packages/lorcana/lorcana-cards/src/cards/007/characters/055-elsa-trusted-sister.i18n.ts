@@ -14,34 +14,34 @@ export const elsaTrustedSisterI18n: Record<Languages, I18nProperties> = {
   },
   de: {
     name: "Elsa",
-    version: "Trusted Sister",
+    version: "Vertraute Schwester",
     text: [
       {
-        title: "What Do We Do Now?",
+        title: "Was tun wir jetzt?",
         description:
-          "Whenever this character quests, if you have a character named Anna in play, gain 1 lore.",
+          "Jedes Mal, wenn dieser Charakter erkundet, falls du einen Anna-Charakter im Spiel hast, sammelst du 1 Legende.",
       },
     ],
   },
   fr: {
     name: "Elsa",
-    version: "Trusted Sister",
+    version: "Sœur de confiance",
     text: [
       {
-        title: "What Do We Do Now?",
+        title: "Que fait-on maintenant?",
         description:
-          "Whenever this character quests, if you have a character named Anna in play, gain 1 lore.",
+          "Chaque fois que ce personnage est envoyé à l'aventure, si vous avez un personnage Anna en jeu, gagnez 1 éclat de Lore.",
       },
     ],
   },
   it: {
     name: "Elsa",
-    version: "Trusted Sister",
+    version: "Sorella Fidata",
     text: [
       {
-        title: "What Do We Do Now?",
+        title: "Cosa Facciamo Ora?",
         description:
-          "Whenever this character quests, if you have a character named Anna in play, gain 1 lore.",
+          "Ogni volta che questo personaggio va all'avventura, se hai in gioco un personaggio chiamato Anna, ottieni 1 leggenda.",
       },
     ],
   },

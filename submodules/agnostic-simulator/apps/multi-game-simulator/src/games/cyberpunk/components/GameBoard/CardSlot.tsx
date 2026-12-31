@@ -1,4 +1,5 @@
-import { ViewerSafeCardImage } from "@tcg/simulator-ui";
+import { CyberpunkCardFace, cyberpunkCardEntity } from "./CyberpunkCardFace";
+import { CARD_BACK } from "./CardImage";
 
 import classes from "./CardSlot.module.css";
 
@@ -21,34 +22,26 @@ export function CardSlot({
     classes.slot,
     classes[size],
     dashed ? classes.dashed : "",
-    imageUrl || faceDown ? classes.occupied : "",
+    imageUrl || label || faceDown ? classes.occupied : "",
   ]
     .filter(Boolean)
     .join(" ");
 
   return (
     <div className={slotClass}>
-      {faceDown ? (
-        <div className={classes.faceDown} />
-      ) : imageUrl ? (
-        <ViewerSafeCardImage
-          entity={{
-            id: `slot:${imageUrl}`,
-            title: label ?? "card",
-            subtitle: "Card",
-            kind: "card",
-            ownerId: "viewer",
-            face: "public",
-            states: [],
-            stats: [],
-            traits: [],
-            imageUrl,
-          }}
-          className={classes.image}
-          alt={label ?? "card"}
-        />
-      ) : (
-        label && <span className={classes.label}>{label}</span>
+      {(faceDown || imageUrl || label) && (
+        <div className={classes.image}>
+          <CyberpunkCardFace
+            entity={cyberpunkCardEntity({
+              name: label,
+              imageUrl,
+              backImageUrl: CARD_BACK,
+              face: faceDown ? "hidden" : "public",
+            })}
+            imageLoading="lazy"
+            fullImageFit="cover"
+          />
+        </div>
       )}
     </div>
   );

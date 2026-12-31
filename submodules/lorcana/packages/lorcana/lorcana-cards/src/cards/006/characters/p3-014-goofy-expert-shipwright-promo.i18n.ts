@@ -17,43 +17,43 @@ export const goofyExpertShipwrightP3PromoI18n: Record<Languages, I18nProperties>
   },
   de: {
     name: "Goofy",
-    version: "Expert Shipwright",
+    version: "Schiffbauexperte",
     text: [
       {
-        title: "<Ward> (Opponents can't choose this character except to challenge.)",
+        title: "<Behütet>",
       },
       {
-        title: "Clever Design",
+        title: "Kluge Konstruktion",
         description:
-          "Whenever this character quests, chosen character gains <Ward> until the start of your next turn.",
+          "Jedes Mal, wenn dieser Charakter erkundet, erhält ein Charakter deiner Wahl bis zu Beginn deines nächsten Zuges <Behütet>.",
       },
     ],
   },
   fr: {
-    name: "Goofy",
-    version: "Expert Shipwright",
+    name: "Dingo",
+    version: "Charpentier naval expert",
     text: [
       {
-        title: "<Ward> (Opponents can't choose this character except to challenge.)",
+        title: "<Hors d'atteinte>",
       },
       {
-        title: "Clever Design",
+        title: "Conception ingénieuse",
         description:
-          "Whenever this character quests, chosen character gains <Ward> until the start of your next turn.",
+          "Chaque fois que ce personnage est envoyé à l'aventure, choisissez un personnage qui gagne <Hors d'atteinte> jusqu'au début de votre prochain tour.",
       },
     ],
   },
   it: {
-    name: "Goofy",
-    version: "Expert Shipwright",
+    name: "Pippo",
+    version: "Esperto Carpentiere Navale",
     text: [
       {
-        title: "<Ward> (Opponents can't choose this character except to challenge.)",
+        title: "<Protetto>",
       },
       {
-        title: "Clever Design",
+        title: "Progetto Ingegnoso",
         description:
-          "Whenever this character quests, chosen character gains <Ward> until the start of your next turn.",
+          "Ogni volta che questo personaggio va all'avventura, un personaggio a tua scelta ottiene <Protetto> fino all'inizio del tuo prossimo turno.",
       },
     ],
   },

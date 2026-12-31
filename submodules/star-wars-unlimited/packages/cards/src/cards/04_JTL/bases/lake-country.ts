@@ -7,6 +7,7 @@ export const swuLakeCountry = {
   unique: false,
   id: "1672815328",
   rarity: "rare",
+  traits: ["naboo"],
   types: ["base"],
   setId: {
     set: "JTL",

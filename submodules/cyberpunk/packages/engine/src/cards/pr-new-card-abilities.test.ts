@@ -13,6 +13,7 @@ import {
 } from "@tcg/cyberpunk-cards";
 import { getEffectivePower } from "../active-effects/index.ts";
 import { CyberpunkTestEngine, P1, P2 } from "../testing/index.ts";
+import { fullGigArea } from "../testing/test-fixtures.ts";
 
 describe("new Cyberpunk card abilities", () => {
   it("Dexter DeShawn adjusts a Gig on play", () => {
@@ -167,7 +168,7 @@ describe("new Cyberpunk card abilities", () => {
       {
         hand: [welcomeToNightCityRetailOverTheEdge],
         eddies: 3,
-        gigArea: [{ dieType: "d20", faceValue: 3 }],
+        gigArea: fullGigArea({ d20: 3 }),
       },
       {
         field: [{ card: welcomeToNightCityRetailCorpoSecurity, spent: false }],

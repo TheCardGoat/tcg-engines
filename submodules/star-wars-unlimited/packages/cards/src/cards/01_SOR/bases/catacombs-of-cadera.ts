@@ -8,6 +8,7 @@ export const swuCatacombsOfCadera = {
   id: "8659924257",
   rarity: "common",
   aspects: ["aggression"],
+  traits: ["jedha"],
   types: ["base"],
   setId: {
     set: "SOR",

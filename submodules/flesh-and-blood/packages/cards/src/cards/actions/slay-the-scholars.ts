@@ -31,7 +31,8 @@ export const slayTheScholars = definePitchFamily(fabPitchFamilies["slay-the-scho
             kind: "any",
           },
           observes: {
-            kind: "none",
+            kind: "source",
+            selector: "object",
           },
         },
       },

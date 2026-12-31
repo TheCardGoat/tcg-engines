@@ -29,7 +29,7 @@ describe("LiveMatchChatPanel", () => {
     );
     const onChat = gateway.on.mock.calls.find(([event]) => event === "chat_message")?.[1];
     if (!onChat) throw new Error("Missing chat listener");
-    act(() =>
+    act(() => {
       onChat({
         gameId: "game-1",
         message: {
@@ -39,8 +39,8 @@ describe("LiveMatchChatPanel", () => {
           senderPlayerId: "p1",
           createdAt: new Date().toISOString(),
         },
-      }),
-    );
+      });
+    });
     expect(screen.getByRole("log", { name: "Chat messages" }).textContent).toContain("Thinking...");
     expect(screen.queryByText("Your opponent is thinking.")).toBeNull();
   });

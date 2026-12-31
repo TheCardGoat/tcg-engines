@@ -35,7 +35,10 @@ import type { FabTriggerCondition, FabTriggerEventName } from "./trigger.ts";
  */
 export type FabDelayedTriggerPolicy = {
   readonly kind: "windowed";
-  readonly duration: Exclude<FabDuration, "until-triggered" | "permanent">;
+  readonly duration:
+    | Exclude<FabDuration, "until-triggered" | "permanent">
+    /** An explicit printed lifetime, independent of the source leaving play. */
+    | "rest-of-game";
   readonly matching: "first" | "every";
 };
 
@@ -44,10 +47,14 @@ export type FabGrantableProperty =
   | { kind: "keyword"; keyword: FabKeyword }
   | { kind: "type"; value: string }
   | { kind: "subtype"; value: string }
-  | { kind: "supertype"; value: string }
+  | {
+      kind: "supertype";
+      value: string;
+      /** Losing types alone still permits gains. */ preventGains?: true;
+    }
   | { kind: "ability"; ability: FleshAndBloodAbility }
   /** Wildcard for "loses and can't gain abilities" (remove-property only). */
-  | { kind: "abilities" }
+  | { kind: "abilities"; preventGains?: true }
   | { kind: "color"; value: "red" | "yellow" | "blue" | "chosen" | "all" }
   | { kind: "name"; value: string }
   /** Free-form status grant ("You are marked until an opponent hits you"). */
@@ -105,6 +112,10 @@ export type FabEventPattern =
     })
   | (FabEventPatternShared & {
       name: FabDamageEventPatternName | readonly FabDamageEventPatternName[];
+      /** Repeated damage replacements in a duration (e.g. ELE065). Default is first. */
+      occurrences?: "first" | "every";
+      /** Damage bonuses normally affect the controller's sources. EVR123 affects both players. */
+      sourceController?: "controller" | "any";
       damageType?: FabDamageType;
     })
   | (FabEventPatternShared & {
@@ -128,6 +139,8 @@ export interface FabEffectBase {
    * future object/event, e.g. "your next dagger attack this turn". */
   appliesTo?: {
     next: FabCardFilter;
+    /** Unqualified subjects ("attacks" instead of "your attacks") can belong to either player. */
+    controller?: "any";
     /**
      * Restrict future attack subjects to attacks whose source is a target
      * resolved when this effect was generated ("that 1H weapon's attacks").
@@ -165,7 +178,7 @@ export type FabNameCardSuggestionSource =
   | "visible-cards";
 
 /** Printed restrictions that narrow the otherwise global CR 8.5.21 catalog. */
-export type FabNameCardRestriction = "another-card" | "living-legend-hero";
+export type FabNameCardRestriction = "another-card" | "living-legend-hero" | "disease-token";
 
 export type FabEffect = FabEffectBase &
   // -- structural -------------------------------------------------------
@@ -221,9 +234,16 @@ export type FabEffect = FabEffectBase &
     // -- leaf effects (8.5) ------------------------------------------------
     | {
         type: "deal-damage";
+        /** "If damage is dealt this way, the [source] has hit." The hit is
+         * contingent on positive damage after prevention and redirection. */
+        sourceHitsIfDealt?: true;
         damageType: FabDamageType;
         amount: FabAmount;
         target: FabTarget;
+        /** Independent declarations for the same simultaneous damage effect.
+         * CR 1.8.5b applies within each choice. Errata Bulletin 5 permits a
+         * hero to be chosen again by the next declaration. */
+        additionalTargets?: readonly FabTarget[];
         source?: FabTarget;
       }
     | { type: "gain-life" | "lose-life"; amount: FabAmount; target: FabTarget }
@@ -276,10 +296,18 @@ export type FabEffect = FabEffectBase &
         type: "search";
         zones: readonly FabZone[];
         filter: FabCardFilter;
+        /** CR 8.5.19a only. An unrestricted or publicly verifiable search cannot fail. */
         mayFail?: boolean;
+        /** Reveal the chosen cards before moving them (CR 8.5.17). */
+        reveal?: boolean;
+        /** Shuffle the searched deck once, before placing on top/bottom or
+         * after moving elsewhere. Omit for a separate, later shuffle step. */
+        shuffle?: boolean;
         to: FabDestination;
         /** Whose zones are searched ("search their deck"). */
         player?: FabPlayer;
+        /** Who selects the cards when another hero owns the searched zones. */
+        chooser?: FabPlayer;
         /** How many cards may be selected ("any number of Inner Chi"). */
         count?: FabSelectionCount;
         /** When set, the choice is restricted to the cards bound by an
@@ -308,6 +336,8 @@ export type FabEffect = FabEffectBase &
         orderedRemainderBinding: string;
       }
     | { type: "opt"; count: FabAmount }
+    /** CR 8.5.59. Rotate the controller’s deck without showing its cards. */
+    | { type: "cut" }
     /** Put a known cohort back on the top or bottom of its deck in controller-selected order. */
     | {
         type: "reorder-deck";
@@ -360,6 +390,8 @@ export type FabEffect = FabEffectBase &
      * and creates it under their control. */
     | {
         type: "choose-and-create-token";
+        /** Create the remaining listed tokens after the choice. */
+        create?: "unchosen";
         creator?: "effect-controller" | "token-controller";
         options: readonly string[];
         chooser: FabPlayer;
@@ -408,8 +440,10 @@ export type FabEffect = FabEffectBase &
     | {
         type: "contract-task";
         task: string;
-        completeOn: "banish" | "hit";
+        completeOn: "banish" | "hit" | "create";
         filter: FabCardFilter;
+        /** The contracted player's hero must match while the task is active. */
+        requiredHero?: FabCardFilter;
       }
     /** Pre-game placement permission ("You may start the game with a Phoenix
      * Flame in your graveyard."). */
@@ -557,6 +591,8 @@ export type FabEffect = FabEffectBase &
       }
     | {
         type: "name-card";
+        /** Remember a choice on this physical source for its later abilities. */
+        rememberOn?: "source";
         /** A rules restriction from the printed effect, not a UI filter. */
         restriction?: FabNameCardRestriction;
         /** Actor-private shortcuts; the full legal catalog remains searchable. */
@@ -686,7 +722,16 @@ export type FabEffect = FabEffectBase &
          * modifications ("it creates that many minus 1 of each of those
          * tokens" — modifies the replaced event's count). */
         property: "power" | "defense" | "life" | "intellect" | "pitch" | "cost" | "count";
-        op: "add" | "subtract" | "set" | "set-base" | "multiply" | "divide";
+        /** Base operations affect the value used by filters before current bonuses (CR 6.3.2). */
+        op:
+          | "add"
+          | "subtract"
+          | "set"
+          | "multiply"
+          | "divide"
+          | "set-base"
+          | "multiply-base"
+          | "divide-base";
         amount: FabAmount;
         /** Rounding for divide ("halved, rounded up" — Walk in My Shoes). */
         rounding?: "up" | "down";
@@ -723,6 +768,8 @@ export type FabEffect = FabEffectBase &
         duration: FabDuration;
       }
     | { type: "can-be-attacked"; target: FabTarget; duration: FabDuration }
+    /** Inside a self-replacement only. Removal creates no new zone identity. */
+    | { type: "remove-from-game"; target: { selector: "self" } }
     // -- replacement effects (6.4) ------------------------------------------
     | {
         type: "replacement";
@@ -836,7 +883,7 @@ export type FabEffect = FabEffectBase &
            * raises arsenal capacity by 1 while the continuous rule holds. */
           | "additional-arsenal-zone";
         filter?: FabCardFilter;
-        /** Player scope for targets of an activated play-card effect. */
+        /** Player scope for activated play-card targets or the recipient of a restricted creation. */
         targetPlayer?: FabPlayer;
         /** Equip allowance: qualifying 2H swords occupy one weapon zone. */
         handedness?: "2h-sword-as-1h";
@@ -853,9 +900,8 @@ export type FabEffect = FabEffectBase &
         /** Amplify mode only: the constant added on top of an incoming
          * power gain ("would gain X, instead gains X plus 1" → amount 1). */
         amount?: number;
-        /** Attack-target widening/narrowing ("may attack an additional
-         * hero", "may attack any opposing hero", "this attacks each hero"). */
-        target?: "additional-hero" | "any-opposing-hero" | "each-hero";
+        /** An additional target can include an object. The hero modes only include heroes. */
+        target?: "additional-target" | "additional-hero" | "any-opposing-hero" | "each-hero";
         /** Source restriction ("can't be destroyed by opponents' effects";
          * Snag "can't gain {p} from their own effects, or the effects of
          * attack reaction cards"). */

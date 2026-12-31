@@ -37,8 +37,9 @@ export const namaariResoluteDaughter: CharacterCard = {
   },
   text: [
     {
-      title:
-        "I DON'T HAVE ANY OTHER CHOICE For each opposing character banished in a challenge this turn, you pay 2 {I} less to play this character.",
+      title: "I DON'T HAVE ANY OTHER CHOICE",
+      description:
+        "For each opposing character banished in a challenge this turn, you pay 2 {I} less to play this character.",
     },
     {
       title: "Resist +3",

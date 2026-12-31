@@ -1,3 +1,4 @@
+import { quotePaymentPitches } from "../../kernel/replacements/collect.ts";
 import {
   isUpToCount,
   type FabCardFilter,
@@ -5,6 +6,7 @@ import {
   type FabEffect,
   type FleshAndBloodAbility,
 } from "@tcg/flesh-and-blood-types";
+import { type FabPlayLimit, playPermissionLimit } from "../ability-limits.ts";
 import { declaredSplitBaseProperties } from "../../cards.ts";
 import type { FabRulesView } from "../rules-view.ts";
 import type { FabObjectRef } from "../continuous/ir.ts";
@@ -31,8 +33,8 @@ import {
   zonePlayCostCandidates,
 } from "../../procedures/play-card/effect-costs.ts";
 import { isHeroAttackTarget } from "../combat-target.ts";
-import { resolveAdditionalHeroAttackTarget } from "../additional-attack-targets.ts";
-import { fabPrimaryDefenders } from "../../game/combat.ts";
+import { quoteAdditionalAttackTarget } from "../additional-attack-targets.ts";
+import { fabAttackedHero, fabAllDefenders } from "../../game/combat.ts";
 import type { FabSplitPlayMethod } from "../../cards.ts";
 import { quoteFabAttackTargets } from "./attack-targets.ts";
 import { restrictCapReached } from "./restrict-cap.ts";
@@ -211,8 +213,14 @@ export function quoteFabPlay(
       }
     }
   }
+  const limits = new Map<string, FabPlayLimit>();
   const permissionById = new Map<string, ApplicablePlayPermission>();
   for (const permission of applicablePermissions) {
+    const limit = playPermissionLimit(state, request.actorId, permission.effectId);
+    if (limit) {
+      if ((state.abilityLimitUsage[limit.key] ?? 0) >= limit.count) continue;
+      limits.set(permission.effectId, limit);
+    }
     permissionById.set(`${permission.effectId}#${permission.atomId}`, permission);
   }
   const listedPermissions = [...permissionById.values()];
@@ -262,6 +270,18 @@ export function quoteFabPlay(
       : requestedPermissionId
         ? permissionById.get(requestedPermissionId)
         : defaultEffectPermission();
+  // CR 5.1.3d: spend only the chosen grant. A timing-only modifier
+  // may need a separate permission to open a non-base origin.
+  const playLimits: FabPlayLimit[] = [];
+  if (playPermission) {
+    const limit = limits.get(playPermission.effectId);
+    if (limit) playLimits.push(limit);
+    if (!basePermissionAvailable && isTimingModifier(playPermission.parameters)) {
+      const origin = originAuthorizingPermissions[0];
+      const originLimit = origin && limits.get(origin.effectId);
+      if (originLimit && originLimit.key !== limit?.key) playLimits.push(originLimit);
+    }
+  }
   const invalidPlayPermission =
     requestedPermissionId !== undefined &&
     requestedPermissionId !== "base" &&
@@ -358,25 +378,30 @@ export function quoteFabPlay(
   // and unlatched future deltas that match this play declaration (Heart of Ice,
   // next-attack reductions). Activation costs use their own typed modifier.
   const continuousCostDelta = object
-    ? continuousPlayCostDelta(view, object.ref, state, request.actorId)
+    ? continuousPlayCostDelta(
+        view,
+        object.ref,
+        state,
+        request.actorId,
+        attackTargetCandidate?.target,
+      )
     : 0;
   const authoredCostReduction = object
     ? playStaticResourceCostReduction(view, state, request.actorId, object)
     : 0;
-  const resourceCost =
-    costModification === "free"
-      ? 0
-      : costModification !== null &&
+  // Reductions apply to the sum of all printed values, including the
+  // declared X. Do not lose unused reduction by flooring the constant first.
+  const modifier =
+    costModification && typeof costModification === "object" && "increase" in costModification
+      ? costModification.increase
+      : costModification &&
           typeof costModification === "object" &&
-          "increase" in costModification &&
-          typeof costModification.increase === "number"
-        ? Math.max(0, meldBaseCost + costModification.increase + continuousCostDelta)
-        : costModification !== null &&
-            typeof costModification === "object" &&
-            "reduce" in costModification &&
-            typeof costModification.reduce === "number"
-          ? Math.max(0, meldBaseCost - costModification.reduce + continuousCostDelta)
-          : Math.max(0, meldBaseCost - authoredCostReduction + continuousCostDelta);
+          "reduce" in costModification &&
+          typeof costModification.reduce === "number"
+        ? -costModification.reduce
+        : -authoredCostReduction;
+  const resourceBase = meldBaseCost + modifier + continuousCostDelta;
+  const baseResourceCost = costModification === "free" ? 0 : Math.max(0, resourceBase);
   const declarations = object
     ? requiredPlayDeclarations(view, request.actorId, object.current.abilities)
     : [];
@@ -395,17 +420,19 @@ export function quoteFabPlay(
       )
     : [];
   const primaryAttackTarget = attackTargetCandidate?.target ?? null;
-  const additionalHero =
+  const extra =
     isAttack && object
-      ? resolveAdditionalHeroAttackTarget(
+      ? quoteAdditionalAttackTarget(
           state,
           request.actorId,
-          request.instanceId,
-          primaryAttackTarget,
+          object,
+          attackTargetCandidate,
+          attackTargets,
           request.additionalAttackTargetId,
           view,
         )
-      : null;
+      : undefined;
+  const resourceCost = baseResourceCost + (extra?.cost?.selected ? extra.cost.resources : 0);
   const base: FabPlayQuoteBase = {
     stateID: state.stateID,
     request,
@@ -413,10 +440,14 @@ export function quoteFabPlay(
     allowedOrigins,
     playPermissionOptions,
     selectedPlayPermissionId,
+    ...(playLimits.length ? { playLimits } : {}),
     requiredDeclarations: declarations,
     alternativeCosts,
     additionalCosts,
     costModification,
+    ...(object?.base.costXMultiplier
+      ? { variableCostBase: costModification === "free" ? "free" : resourceBase }
+      : {}),
     resourceCost: object ? resourceCost : null,
     actionPointCost: object ? actionPointCost : null,
     effectIds: [
@@ -428,7 +459,8 @@ export function quoteFabPlay(
     isAttack,
     timing,
     attackTarget: primaryAttackTarget,
-    additionalAttackTargets: additionalHero ? [additionalHero] : [],
+    additionalAttackTargets: extra?.target ? [extra.target] : [],
+    ...(extra?.cost ? { extraTargetCost: extra.cost } : {}),
     splitPlayMethod,
     splitBase: declaredBase,
   };
@@ -615,12 +647,15 @@ export function quoteFabPlay(
       );
     for (const rule of requireOnlyRules) {
       if (
-        !view.matchesFilter(object, rule.filter!, {
-          controllerId: rule.controllerId,
-          source: null,
-          subject: object.ref,
-          bindings: { objects: {}, numbers: {}, strings: {} },
-        })
+        rule.filter &&
+        !playRestrictionFilterMatches(
+          view,
+          object,
+          request.from,
+          rule.filter,
+          rule.controllerId,
+          continuousRuleSource(state, rule.effectId),
+        )
       ) {
         return denied(
           "restricted_by_rule",
@@ -711,7 +746,7 @@ export function quoteFabPlay(
     if (
       isDefenseReaction &&
       link?.defendingPlayerId === request.actorId &&
-      !isHeroAttackTarget(state, link.attackTargetRef)
+      !isHeroAttackTarget(state, fabAttackedHero(link) ?? link.attackTargetRef)
     )
       return denied(
         "ally_target_no_defend",
@@ -730,9 +765,7 @@ export function quoteFabPlay(
       isDefenseReaction &&
       request.from === "hand" &&
       link &&
-      fabPrimaryDefenders(link).some(
-        (instanceId) => link.defendingOrigins[instanceId]?.kind === "hand",
-      )
+      fabAllDefenders(link).some((instanceId) => link.defendingOrigins[instanceId]?.kind === "hand")
     ) {
       const attackRecord = state.objects[link.activeAttack.sourceObjectId];
       const attack = attackRecord
@@ -772,7 +805,10 @@ export function quoteFabPlay(
       "unsupported_play_declaration",
       "This card requires an unmigrated effect-cost declaration.",
     );
-  if (isAttack && !attackTargetCandidate)
+  if (
+    (isAttack && !attackTargetCandidate) ||
+    (request.additionalAttackTargetId != null && !extra?.target)
+  )
     return denied("illegal_attack_target", "Choose a legal attack target.");
   if (player.actionPoints < actionPointCost)
     return denied("insufficient_action_points", "The action-point cost cannot be paid.");
@@ -837,17 +873,13 @@ export function quoteFabPlay(
       // asset-cost. Do not deny the quote for printed {r} that will be zeroed
       // if the alternative is declared.
     } else {
-      const hand = state.containers.zonesByPlayerId[request.actorId]?.hand ?? [];
-      const otherPitch = hand.reduce((sum, instanceId) => {
-        if (instanceId === request.instanceId) return sum;
-        const record = state.objects[instanceId];
-        const held = record
-          ? view.object({ instanceId: record.instanceId, incarnation: record.incarnation })
-          : null;
-        const pitch = held?.current.numeric.pitch ?? 0;
-        if (pitch <= 0) return sum;
-        return sum + pitch;
-      }, 0);
+      const otherPitch = quotePaymentPitches(
+        state,
+        request.actorId,
+        [request.instanceId],
+        "either",
+        view,
+      ).total;
       if (player.chiPoints + player.resourcePoints + otherPitch < resourceCost) {
         return denied("insufficient_resources", "The resource cost cannot be paid.");
       }
@@ -856,16 +888,15 @@ export function quoteFabPlay(
   return { ...base, allowed: true, reasonCode: null, reason: null };
 }
 
-/**
- * CR 7.4.2c: a restrict/defend filter's `playedFromZones` is the zone the
- * defense reaction is being played from (hand / arsenal), not a completed
- * stack move. Matches `defenderMatchesDefendFilter` in defense.ts.
- */
 function continuousRuleSource(state: FabRulesSnapshot, effectId: string): FabObjectRef | null {
   const instance = state.continuousEffectInstances.find((entry) => entry.effectId === effectId);
   return instance?.source.ref ?? null;
 }
 
+/**
+ * Check play and defense-reaction requirements against the proposed origin.
+ * A move to the stack has no history entry yet (CR 5.1 and 7.4.2c).
+ */
 function playRestrictionFilterMatches(
   view: FabRulesView,
   object: NonNullable<ReturnType<FabRulesView["object"]>>,

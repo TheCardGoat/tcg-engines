@@ -35,9 +35,9 @@ export const magicBroomAerialCleaner: CharacterCard = {
   },
   text: [
     {
-      title: "WINGED FOR",
+      title: "WINGED FOR A DAY",
       description:
-        "A DAY During your turn, this character gains Evasive. (They can challenge characters with Evasive.)",
+        "During your turn, this character gains Evasive. (They can challenge characters with Evasive.)",
     },
   ],
   classifications: ["Dreamborn", "Broom"],

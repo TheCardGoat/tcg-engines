@@ -5,7 +5,7 @@ export const corporealChasmI18n = defineFamilyI18n(corporealChasm, {
   en: {
     name: "Corporeal Chasm",
     typeText: "Shadow Action - Attack",
-    text: "When this hits, create a Gate to i'Arathael token\nBlood Debt\"",
+    text: "When this hits, create a Gate to i'Arathael token.\nBlood Debt",
   },
 });
 

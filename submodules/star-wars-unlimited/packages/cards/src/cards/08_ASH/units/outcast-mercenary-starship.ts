@@ -40,6 +40,22 @@ export const swuOutcastMercenaryStarship = {
       rarity: "uncommon",
       imageUrl: "https://cdn.starwarsunlimited.com//08010041_EN_Outcast_cf03f42271.png",
     },
+    {
+      id: "4949735982",
+      artId: "swu-db:4949735982",
+      setCode: "ASH",
+      collectorNumber: "543",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/543.png",
+    },
+    {
+      id: "9347637964",
+      artId: "swu-db:9347637964",
+      setCode: "ASH",
+      collectorNumber: "305",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/305.png",
+    },
   ],
   abilities: [
     ability.triggered(

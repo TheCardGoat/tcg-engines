@@ -14,6 +14,7 @@ export const giveAndTake = definePitchFamily(fabPitchFamilies["give-and-take"], 
         kind: "event",
         event: {
           name: "defend",
+          grouping: "individual",
           actor: {
             kind: "any",
           },

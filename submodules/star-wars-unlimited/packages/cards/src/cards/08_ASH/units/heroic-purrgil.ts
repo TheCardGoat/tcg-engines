@@ -39,6 +39,22 @@ export const swuHeroicPurrgil = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010207_EN_Heroic_Purrgil_f8b980f546.png",
     },
+    {
+      id: "2225098388",
+      artId: "swu-db:2225098388",
+      setCode: "ASH",
+      collectorNumber: "471",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/471.png",
+    },
+    {
+      id: "2616818538",
+      artId: "swu-db:2616818538",
+      setCode: "ASH",
+      collectorNumber: "709",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/709.png",
+    },
   ],
   abilities: [
     {

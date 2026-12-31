@@ -17,11 +17,8 @@ export const sapwoodElixir = definePitchFamily(fabPitchFamilies["sapwood-elixir"
         },
         duration: "this-turn",
         appliesTo: {
-          next: {
-            typeBox: {
-              subtypes: ["Attack"],
-            },
-          },
+          next: {},
+          events: ["attack"],
         },
       },
     },

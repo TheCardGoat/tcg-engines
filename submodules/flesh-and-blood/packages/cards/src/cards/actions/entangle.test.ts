@@ -1,3 +1,4 @@
+import { talisharTheLostPrince } from "../weapons/talishar-the-lost-prince.ts";
 import { describe, it } from "vitest";
 import {
   FAB_MANUAL_HARNESS,
@@ -65,5 +66,32 @@ describe("Entangle (ELE013) AAA", () => {
     Oldhim.defendWith([entangleRed]);
     game.helpers.resolveRestOfCombat();
     expectFabPlayer(Oldhim).toHaveLife(19);
+  });
+
+  it("timing: the hit weakens the opposing weapon attack even after the attacker plays another attack", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: oldhim,
+        hand: [entangleRed, weaveEarthRed, snatchRed],
+        resourcePoints: 3,
+        actionPoints: 2,
+        deck: 6,
+      },
+      { hero: dash, weapon1: [talisharTheLostPrince], hand: [nimblismBlue], life: 40, deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const attacker = game.as(oldhim);
+    const Dash = game.as(dash);
+    attacker.playAttack(entangleRed, { fuse: true, fuseCards: [weaveEarthRed] });
+    game.closeCombat();
+    attacker.playAttack(snatchRed);
+    expectCombat(game).toHaveAttackPower(4);
+    game.closeCombat();
+    attacker.endTurn();
+    game.untilIdle();
+    Dash.activate(talisharTheLostPrince);
+    Dash.pitchFirst();
+    game.advanceUntil({ stopAt: "defend" });
+    expectCombat(game).toHaveAttackPower(2);
   });
 });

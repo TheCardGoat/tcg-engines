@@ -1,7 +1,7 @@
 /**
  * Resolve tournament deck selections into engine seat fixtures.
  *
- * Format-legal tournament text fixtures resolve against
+ * Historical and current tournament text fixtures resolve against
  * `@tcg/flesh-and-blood-cards` by printed name + pitch color, then apply the
  * default pregame equipment selection. Unselected equipment stays in inventory.
  */

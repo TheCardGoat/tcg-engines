@@ -54,6 +54,7 @@ export const katsuTheWanderer = defineCard(
               steps: [
                 {
                   type: "search",
+                  shuffle: true,
                   zones: ["deck"],
                   filter: {
                     hasKeyword: "combo",

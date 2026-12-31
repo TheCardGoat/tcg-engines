@@ -8,6 +8,7 @@ export const swuCoronetCity = {
   id: "4313706014",
   rarity: "common",
   aspects: ["cunning"],
+  traits: ["corellia"],
   types: ["base"],
   setId: {
     set: "SHD",

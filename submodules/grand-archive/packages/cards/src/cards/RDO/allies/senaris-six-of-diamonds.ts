@@ -111,8 +111,9 @@ export const senarisSixOfDiamonds: GrandArchiveCard<GrandArchiveAbilityDefinitio
             },
             limit: {
               count: 3,
-              per: "source-instance",
+              per: "turn",
             },
+            consumptionScope: "source-game-event",
             duration: {
               kind: "this-turn",
             },

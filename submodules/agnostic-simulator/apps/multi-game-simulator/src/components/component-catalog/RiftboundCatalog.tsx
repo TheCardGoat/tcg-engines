@@ -1,8 +1,9 @@
+import { RiftboundEntityVisual, RiftboundCardFace } from "../../games/riftbound/RiftboundCardFace";
 import { useMemo } from "react";
-import { CardFace } from "@tcg/simulator-ui";
 import { createFixtureState } from "../../games/riftbound/Fixtures.page";
 import { officialRiftboundFixtureCards } from "../../games/riftbound/fixtures/officialFixtureCards";
-import { entityFor, zoneModel } from "../../games/riftbound/RiftboundTabletop";
+import { zoneModel } from "../../games/riftbound/RiftboundTabletop";
+import { entityFor } from "../../games/riftbound/riftbound-entity";
 import Workbench, { variantEntity } from "./Workbench";
 export default function RiftboundCatalog({ category }: { category: string }) {
   const state = useMemo(() => createFixtureState(officialRiftboundFixtureCards), []);
@@ -20,15 +21,16 @@ export default function RiftboundCatalog({ category }: { category: string }) {
   );
   return (
     <Workbench
+      visualRenderer={RiftboundEntityVisual}
       category={category}
       game="riftbound"
       source="RiftboundTabletop · entityFor · CardFace"
-      boardHref="/riftbound/simulator/tests"
+      boardHref="/riftbound/simulator/tests/previews?fixture=playmat"
       entities={entities}
       zones={zones}
       supported={["rested", "hidden", "selected", "targetable", "highlighted", "damage"]}
       renderCard={(entity, knobs) => (
-        <CardFace
+        <RiftboundCardFace
           entity={{
             ...variantEntity(entity, knobs),
             stats: knobs.damage ? [{ label: "Might", value: String(knobs.damage) }] : entity.stats,

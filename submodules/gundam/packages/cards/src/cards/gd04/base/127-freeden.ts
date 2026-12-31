@@ -43,52 +43,50 @@ export const gd04Freeden127: BaseCard = {
   effects: [
     {
       type: "triggered",
-      activation: {
-        timing: ["burst"],
-      },
-      directives: [
-        {
-          action: {
-            action: "deploySelf",
-          },
-        },
-      ],
+      activation: { timing: ["burst"] },
+      directives: [{ action: { action: "deploySelf" } }],
       sourceText: "【Burst】Deploy this card.",
     },
     {
       type: "triggered",
-      activation: {
-        timing: ["deploy"],
-      },
+      activation: { timing: ["deploy"] },
       directives: [
         {
           action: {
-            action: "addShieldToHand",
-            count: 1,
-          },
-        },
-        {
-          condition: {
-            type: "cardInZone",
-            owner: "friendly",
-            zone: "trash",
-            comparison: "gte",
-            count: 7,
-            hasTrait: "vulture",
-          },
-          thenDirectives: [
-            {
-              action: {
-                action: "destroy",
-                target: {
-                  owner: "opponent",
-                  cardType: "unit",
-                  attributeFilters: [{ attribute: "ap", comparison: "lte", value: 2 }],
-                  count: 1,
+            action: "resolveThenQueue",
+            first: { action: "addShieldToHand", count: 1 },
+            followUp: {
+              type: "triggered",
+              activation: { timing: [] },
+              directives: [
+                {
+                  condition: {
+                    type: "cardInZone",
+                    owner: "friendly",
+                    zone: "trash",
+                    comparison: "gte",
+                    count: 7,
+                    hasTrait: "vulture",
+                  },
+                  thenDirectives: [
+                    {
+                      action: {
+                        action: "destroy",
+                        target: {
+                          owner: "opponent",
+                          cardType: "unit",
+                          count: 1,
+                          attributeFilters: [{ attribute: "ap", comparison: "lte", value: 2 }],
+                        },
+                      },
+                    },
+                  ],
                 },
-              },
+              ],
+              sourceText:
+                "if there are 7 or more (Vulture) cards in your trash, choose 1 enemy Unit with 2 or less AP. Destroy it.",
             },
-          ],
+          },
         },
       ],
       sourceText:

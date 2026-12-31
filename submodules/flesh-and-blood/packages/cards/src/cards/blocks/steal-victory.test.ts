@@ -8,7 +8,7 @@ import {
 } from "@tcg/flesh-and-blood-engine/testing";
 import { dash } from "../heroes/dash.ts";
 import { bravo } from "../heroes/bravo.ts";
-import { snatchRed } from "../actions/snatch.ts";
+import { snatchRed, snatchBlue } from "../actions/snatch.ts";
 import { stealVictoryBlue } from "./steal-victory.ts";
 
 describe("Steal Victory (SUP069) AAA", () => {
@@ -50,7 +50,31 @@ describe("Steal Victory (SUP069) AAA", () => {
     expectFabPlayer(Bravo).toHaveLife(19);
   });
 
-  it("timing: stolen aura returns at end of turn", () => {
+  it("retains a stolen Spectral Shield after the end phase if no damage consumes it", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: dash,
+        hand: [snatchBlue],
+        arena: [fabToken("spectral-shield")],
+        actionPoints: 1,
+        deck: 6,
+      },
+      { hero: bravo, hand: [stealVictoryBlue], life: 20, deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Dash = game.as(dash);
+    const Bravo = game.as(bravo);
+    Dash.playAttack(snatchBlue);
+    Bravo.defendWith(stealVictoryBlue);
+    game.closeCombat({ ordering: "listed" });
+    expectFabPlayer(Bravo).toHaveTokenCount("spectral-shield", 1);
+    Dash.endTurn();
+    game.untilIdle();
+    expectFabPlayer(Dash).toHaveTokenCount("spectral-shield", 0);
+    expectFabPlayer(Bravo).toHaveTokenCount("spectral-shield", 1);
+  });
+
+  it("consumes the stolen Spectral Shield to prevent the one remaining damage", () => {
     const game = FabTestEngine.start(
       {
         hero: dash,
@@ -70,7 +94,8 @@ describe("Steal Victory (SUP069) AAA", () => {
     game.passBoth();
     expectFabPlayer(Bravo).toHaveTokenCount("spectral-shield", 1);
     game.closeCombat({ ordering: "listed" });
-    // Pin: until-end-of-turn steal reverts when the chain closes.
+    expectFabPlayer(Bravo).toHaveLife(20);
+    expectFabPlayer(Dash).toHaveTokenCount("spectral-shield", 0);
     expectFabPlayer(Bravo).toHaveTokenCount("spectral-shield", 0);
   });
 });

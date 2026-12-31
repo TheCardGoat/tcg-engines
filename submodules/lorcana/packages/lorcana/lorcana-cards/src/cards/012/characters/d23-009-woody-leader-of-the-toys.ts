@@ -35,7 +35,7 @@ export const woodyLeaderOfTheToysD23: CharacterCard = {
   },
   text: [
     {
-      title: "Let's Go Home",
+      title: "LET'S GO HOME",
       description:
         "When you play this character, look at the top 4 cards of your deck. You may reveal a Toy character card or a location card named Andy's Room and put it into your hand. Put the rest on the bottom of your deck in any order.",
     },

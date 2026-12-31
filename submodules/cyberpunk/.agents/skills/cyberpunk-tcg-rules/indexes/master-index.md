@@ -1,6 +1,6 @@
 # Cyberpunk TCG Comprehensive Rules Index
 
-> Source mirror: `references/comprehensive-rules.md`, downloaded from the official [Comprehensive Rules](https://cyberpunktcg.com/comprehensive-rules) reader on 2026-09-01T19:28:10.028Z.
+> Source mirror: `references/comprehensive-rules.md`, downloaded from the official [Comprehensive Rules](https://cyberpunktcg.com/comprehensive-rules) reader on 2026-11-17T17:54:17.708Z.
 
 Read `references/glossary.md` first. Then use the chapter map below to locate the narrowest applicable rule by heading, term, or numbered citation.
 

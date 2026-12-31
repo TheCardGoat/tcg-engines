@@ -26,6 +26,7 @@
   "scripts": {
     "dev": "vp pack --watch",
     "scrape": "node --experimental-strip-types src/cli.ts",
+    "project:images": "node --experimental-strip-types src/project-images-cli.ts",
     "scrape:faqs": "node --experimental-strip-types src/cli.ts --faqs-only",
     "prepublishOnly": "vp run build"
   },

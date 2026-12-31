@@ -52,21 +52,35 @@ export const lesserBoonOfVritra: GrandArchiveCard<GrandArchiveAbilityDefinition,
                 amount: 1,
               },
               {
-                kind: "deal-damage",
-                source: {
-                  kind: "source",
-                },
-                recipient: {
-                  kind: "each",
-                  collection: {
-                    zones: ["field"],
-                    filter: {
-                      kind: "type",
-                      oneOf: ["CHAMPION"],
+                kind: "for-each-player",
+                players: "each-player",
+                bindEachAs: "influence-threshold-player",
+                effect: {
+                  kind: "conditional",
+                  condition: {
+                    kind: "player-property-compare",
+                    players: {
+                      binding: "influence-threshold-player",
                     },
+                    quantifier: "all",
+                    property: "influence",
+                    operator: "gt",
+                    value: 7,
+                  },
+                  then: {
+                    kind: "deal-damage",
+                    source: {
+                      kind: "source",
+                    },
+                    recipient: {
+                      kind: "champion",
+                      player: {
+                        binding: "influence-threshold-player",
+                      },
+                    },
+                    amount: 2,
                   },
                 },
-                amount: 2,
               },
             ],
           },

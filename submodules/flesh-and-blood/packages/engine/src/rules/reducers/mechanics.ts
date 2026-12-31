@@ -56,10 +56,28 @@ export function reduceMechanicsEvent(
       // Boost is paid while playing an attack (often before the chain is
       // marked open). "Boosted this combat chain" still counts that play.
       player.history.combatChain.boostsThisCombatChain += 1;
-      const banished = event.data.banished;
-      if (banished?.current.typeBox.subtypes.includes("Evo")) {
+      const cards = [
+        ...(event.data.banished ? [event.data.banished] : []),
+        ...(event.data.additionalBanished ?? []),
+      ];
+      if (cards.some((card) => card.current.typeBox.subtypes.includes("Evo"))) {
         player.history.turn.evoBanishedFromBoostingThisTurn = true;
       }
+      player.history.turn.boostBanishesThisTurn = [
+        ...(player.history.turn.boostBanishesThisTurn ?? []),
+        ...cards.flatMap((card) => {
+          const moved = state.objects[card.instanceId];
+          return moved
+            ? [
+                {
+                  instanceId: card.instanceId,
+                  incarnation: moved.incarnation,
+                  ownerId: card.ownerId,
+                },
+              ]
+            : [];
+        }),
+      ];
       const object = state.objects[event.data.object.instanceId];
       if (!object || object.incarnation !== event.data.object.ref.incarnation) return null;
       state.objects[event.data.object.instanceId] = {
@@ -340,7 +358,6 @@ export function reduceMechanicsEvent(
     case "complete-contract": {
       const player = state.players[event.data.actorId];
       if (player) {
-        player.activeContract = null;
         // CR 8.4.7 / 8.5.39a: completing a contract is a per-player turn fact
         // (DYN123 Pay Day "If you've completed a contract this turn"). A
         // contract can complete any number of times per turn (8.5.39b) — the
@@ -465,6 +482,28 @@ export function reduceMechanicsEvent(
       const into = event.data.into;
       const instanceId = event.data.object.instanceId;
       const object = state.objects[instanceId];
+      if (event.data.destination?.kind === "created-token") {
+        const host = event.data.destination.object;
+        const live = state.objects[host.instanceId];
+        if (
+          !object ||
+          object.incarnation !== event.data.object.ref.incarnation ||
+          !live ||
+          live.objectKind !== "created-token" ||
+          live.incarnation !== host.ref.incarnation ||
+          !state.containers.zonesByPlayerId[host.controllerId ?? host.ownerId]?.arena.includes(
+            host.instanceId,
+          )
+        )
+          return null;
+        return attachFabTransformSources({
+          state,
+          sourceIds: [fabObjectInstanceId(instanceId)],
+          destination: { kind: "created-token", hostId: fabObjectInstanceId(host.instanceId) },
+        })
+          ? { state }
+          : null;
+      }
       if (event.data.destination?.kind === "resolving-card") {
         const hostSnapshot = event.data.destination.object;
         const host = state.objects[hostSnapshot.instanceId];

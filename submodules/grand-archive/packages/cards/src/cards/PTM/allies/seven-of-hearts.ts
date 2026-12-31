@@ -79,6 +79,23 @@ export const sevenOfHearts: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
             count: 1,
             per: "source-instance",
           },
+          targets: [
+            {
+              id: "target-opponent",
+              kind: "target",
+              declared: "announcement",
+              chooser: "controller",
+              count: {
+                kind: "exactly",
+                amount: 1,
+              },
+              unique: true,
+              candidates: {
+                kind: "player",
+                players: ["opponent"],
+              },
+            },
+          ],
           effect: {
             kind: "deal-damage",
             source: {
@@ -88,6 +105,9 @@ export const sevenOfHearts: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
               kind: "each",
               collection: {
                 zones: ["field"],
+                player: {
+                  binding: "target-opponent",
+                },
                 filter: {
                   kind: "type",
                   oneOf: ["ALLY", "CHAMPION"],

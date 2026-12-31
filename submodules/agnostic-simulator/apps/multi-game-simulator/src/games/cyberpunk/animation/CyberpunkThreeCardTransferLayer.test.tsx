@@ -53,7 +53,7 @@ test("state-change playback has one frame loop and releases it on retarget and u
     return nextId;
   });
   vi.stubGlobal("cancelAnimationFrame", (id: number) => pending.delete(id));
-  vi.spyOn(performance, "now").mockReturnValue(0);
+  const now = vi.spyOn(performance, "now").mockReturnValue(0);
 
   const view = render(
     <CyberpunkThreeCardStateChangeLayer changes={[change]} playbackStartedAtMs={0} />,
@@ -64,7 +64,7 @@ test("state-change playback has one frame loop and releases it on retarget and u
   expect(clone?.style.opacity).toBe("1");
   expect(pending.size).toBe(1);
 
-  vi.mocked(performance.now).mockReturnValue(275);
+  now.mockReturnValue(275);
   act(() => {
     const frame = [...pending.entries()][0]!;
     pending.delete(frame[0]);

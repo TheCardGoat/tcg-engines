@@ -1,3 +1,4 @@
+import { talisharTheLostPrince } from "../weapons/talishar-the-lost-prince.ts";
 import { describe, it } from "vitest";
 import {
   FAB_MANUAL_HARNESS,
@@ -112,5 +113,27 @@ describe("Call Down the Lightning Yellow (DTD198) AAA", () => {
 
     // Second attack: 4{p} vs 2{d} = 2, plus another rider 1 → 16.
     expectFabPlayer(Dash).toHaveLife(16);
+  });
+
+  it("timing: two cards from hand defending a weapon deal only one damage", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: lexi,
+        weapon1: [talisharTheLostPrince],
+        hand: [callDownTheLightningYellow],
+        resourcePoints: 3,
+        deck: 6,
+      },
+      { hero: dash, hand: [nimblismBlue, nimblismBlue], life: 20, deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Lexi = game.as(lexi);
+    const Dash = game.as(dash);
+    Lexi.play(callDownTheLightningYellow);
+    game.untilIdle();
+    Lexi.activateAttack(talisharTheLostPrince);
+    Dash.defendWith([nimblismBlue, nimblismBlue]);
+    game.closeCombat();
+    expectFabPlayer(Dash).toHaveLife(19);
   });
 });

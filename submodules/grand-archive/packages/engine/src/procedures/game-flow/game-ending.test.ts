@@ -22,6 +22,7 @@ import { collectGrandArchiveTriggeredAbilityEvents } from "../../rules/abilities
 function card(
   canonicalId: string,
   type: "ACTION" | "CHAMPION" | "GREATER BOON" | "LESSER BOON" | "PHANTASIA",
+  abilities: readonly GrandArchiveAbilityDefinition[] = [],
 ): GrandArchiveAnyCard<GrandArchiveAbilityDefinition> {
   return {
     canonicalId,
@@ -37,9 +38,9 @@ function card(
         typeLine: { supertypes: [], types: [type], classes: ["MAGE"], subtypes: [] },
         elements: ["NORM"],
         ...(type === "ACTION" ? { speed: "slow" as const } : {}),
-        stats: type === "CHAMPION" ? { level: 0, life: 20 } : {},
+        stats: type === "CHAMPION" ? { level: 0, life: 20, power: 1 } : {},
         rulesText: "",
-        abilities: [],
+        abilities,
       },
     },
   };
@@ -47,6 +48,43 @@ function card(
 
 const champion = card("game-ending-champion", "CHAMPION");
 const filler = card("game-ending-filler", "ACTION");
+const optionalDraw = card("game-ending-optional-draw", "ACTION", [
+  {
+    id: "game-ending-optional-draw-a1",
+    kind: "card-resolution",
+    text: "You may draw a card. Put a card from your hand into memory. Each opponent draws a card.",
+    effect: {
+      kind: "sequence",
+      effects: [
+        {
+          kind: "optional",
+          player: "controller",
+          allOrNothing: true,
+          effect: { kind: "draw", player: "controller", amount: 1 },
+        },
+        {
+          kind: "reserve",
+          player: "controller",
+          selection: {
+            id: "reserve-hand-card",
+            kind: "choice",
+            declared: "resolution",
+            chooser: "controller",
+            count: { kind: "exactly", amount: 1 },
+            unique: true,
+            candidates: {
+              kind: "card",
+              zones: ["hand"],
+              relationship: "zone-of",
+              player: "controller",
+            },
+          },
+        },
+        { kind: "draw", player: "each-opponent", amount: 1 },
+      ],
+    },
+  },
+]);
 const lesserBoon = card("game-ending-lesser-boon", "LESSER BOON");
 const greaterBoon = card("game-ending-greater-boon", "GREATER BOON");
 const barrier = pantheonBarrier;
@@ -83,10 +121,11 @@ const lossWatcher: GrandArchiveAnyCard<GrandArchiveAbilityDefinition> = {
   },
 };
 
-function setup(playerCount: 2 | 3 = 2) {
+function setup(playerCount: 2 | 3 | 4 = 2) {
   const program = createGrandArchiveMatchProgram([
     champion,
     filler,
+    optionalDraw,
     lesserBoon,
     greaterBoon,
     barrier,
@@ -97,6 +136,7 @@ function setup(playerCount: 2 | 3 = 2) {
     name: id,
     mainDeck: [
       { definitionId: filler.canonicalId, count: 8 },
+      { definitionId: optionalDraw.canonicalId, count: 1 },
       { definitionId: lossWatcher.canonicalId, count: 1 },
     ],
     materialDeck: [{ definitionId: champion.canonicalId, count: 1 }],
@@ -121,7 +161,15 @@ function setup(playerCount: 2 | 3 = 2) {
         }
       : {
           mode: "pantheon" as const,
-          players: [pantheonPlayer("p1"), pantheonPlayer("p2"), pantheonPlayer("p3")] as const,
+          players:
+            playerCount === 3
+              ? ([pantheonPlayer("p1"), pantheonPlayer("p2"), pantheonPlayer("p3")] as const)
+              : ([
+                  pantheonPlayer("p1"),
+                  pantheonPlayer("p2"),
+                  pantheonPlayer("p3"),
+                  pantheonPlayer("p4"),
+                ] as const),
           firstPlayerId: "p1",
           randomSeed: 719,
         };
@@ -129,8 +177,7 @@ function setup(playerCount: 2 | 3 = 2) {
     validateDeckConstruction: false,
     skipPregameForTests: true,
   });
-  const ids = playerCount === 2 ? ["p1", "p2"] : ["p1", "p2", "p3"];
-  return { program, state, ids: ids.map(grandArchivePlayerId) };
+  return { program, state, ids: state.turnOrder };
 }
 
 function championId(
@@ -427,6 +474,187 @@ describe("Grand Archive game-ending state checks", () => {
       }),
     );
   });
+
+  it("advances past a lost turn player and an earlier loss after restoring the End phase", () => {
+    const { program, state, ids } = setup(4);
+    const [p1, p2, p3, p4] = ids;
+    if (!p1 || !p2 || !p3 || !p4) throw new Error("Expected four players");
+    const runtime = new GrandArchiveMatchRuntime(program, state);
+    for (let i = 0; i < 24 && runtime.state.turn.playerId !== p4; i++) {
+      const playerId = runtime.state.opportunity?.holderId;
+      if (!playerId) throw new Error("Expected a phase Opportunity");
+      const pass = runtime.execute({ move: "pass" }, { playerId });
+      if (!pass.ok) throw new Error(pass.message);
+    }
+    expect(runtime.state.turn).toMatchObject({ number: 4, playerId: p4, phase: "main" });
+    for (const playerId of [p1, p4]) {
+      const loss = runtime.execute({ move: "concede" }, { playerId });
+      if (!loss.ok) throw new Error(loss.message);
+    }
+    expect(runtime.state.turn).toMatchObject({ number: 4, playerId: p4, phase: "end" });
+    expect(runtime.state.opportunity?.holderId).toBe(p2);
+    expect(runtime.execute({ move: "pass" }, { playerId: p2 }).ok).toBe(true);
+
+    const restored = new GrandArchiveMatchRuntime(
+      program,
+      restoreGrandArchiveMatchSnapshot(program, serializeGrandArchiveMatchSnapshot(runtime.state)),
+    );
+    expect(restored.state.opportunity?.holderId).toBe(p3);
+    const lastPass = restored.execute({ move: "pass" }, { playerId: p3 });
+    if (!lastPass.ok) throw new Error(lastPass.message);
+    expect(restored.state.status).toBe("playing");
+    expect(restored.state.turn).toMatchObject({ number: 5, playerId: p2, cleanupPending: false });
+    expect(lastPass.events.filter((event) => event.type === "turn-started")).toEqual([
+      expect.objectContaining({ playerId: p2, turnNumber: 5 }),
+    ]);
+  });
+
+  it("ends combat and clears the defender if the attacking player loses", () => {
+    const { program, state, ids } = setup(3);
+    const [p1, p2, p3] = ids;
+    if (!p1 || !p2 || !p3) throw new Error("Expected three players");
+    const attacker = Object.values(state.objects).find(
+      (object) => object.ownerId === p1 && object.definitionId === lossWatcher.canonicalId,
+    );
+    if (!attacker) throw new Error("Missing attacker");
+    const targetId = championId(state, p2);
+    const staged = new GrandArchiveTransactionKernel().transact(state, [
+      { type: "player-first-turn-completed", playerId: p1 },
+      { type: "object-moved", objectId: attacker.id, from: attacker.zone, to: "field" },
+    ]).state;
+    const runtime = new GrandArchiveMatchRuntime(program, staged);
+    const attack = runtime.execute(
+      { move: "declare-attack", attackerId: attacker.id, targetIds: [targetId] },
+      { playerId: p1 },
+    );
+    if (!attack.ok) throw new Error(attack.message);
+    expect(runtime.state.objects[targetId]?.states.has("defending")).toBe(true);
+    const loss = runtime.execute({ move: "concede" }, { playerId: p1 });
+    if (!loss.ok) throw new Error(loss.message);
+    expect(runtime.state.stack).toHaveLength(2);
+    for (const playerId of [p2, p3, p2, p3]) {
+      expect(runtime.state.turn.phase).toBe("combat");
+      const pass = runtime.execute({ move: "pass" }, { playerId });
+      if (!pass.ok) throw new Error(pass.diagnostic?.cause ?? pass.message);
+    }
+    expect(runtime.state.stack).toHaveLength(0);
+    expect(runtime.state.turn.phase).toBe("end");
+    expect(runtime.state.combat).toBeNull();
+    expect(runtime.state.objects[targetId]?.states.has("defending")).toBe(false);
+    expect(runtime.state.opportunity?.holderId).toBe(p2);
+    expect(runtime.execute({ move: "pass" }, { playerId: p2 }).ok).toBe(true);
+    expect(runtime.execute({ move: "pass" }, { playerId: p3 }).ok).toBe(true);
+    expect(runtime.state.turn.playerId).toBe(p2);
+    expect(runtime.state.combat).toBeNull();
+  });
+
+  it.each(["resolve-optional-effect", "resolve-effect-choice"])(
+    "continues the effect after a concession at %s",
+    (step) => {
+      const { program, state, ids } = setup(3);
+      const [p1, p2, p3] = ids;
+      if (!p1 || !p2 || !p3) throw new Error("Expected three players");
+      const action = Object.values(state.objects).find(
+        (object) => object.ownerId === p1 && object.definitionId === optionalDraw.canonicalId,
+      );
+      if (!action) throw new Error("Missing action");
+      const prepared = new GrandArchiveTransactionKernel().transact(
+        state,
+        [action.id, ...state.zones[p1]["main-deck"].filter((id) => id !== action.id).slice(0, 2)]
+          .filter((id) => state.objects[id]?.zone === "main-deck")
+          .map((objectId) => ({ type: "object-moved", objectId, from: "main-deck", to: "hand" })),
+      ).state;
+      const runtime = new GrandArchiveMatchRuntime(program, prepared);
+      const activated = runtime.execute(
+        { move: "activate-card", cardId: action.id },
+        { playerId: p1 },
+      );
+      if (!activated.ok) throw new Error(activated.message);
+      for (const playerId of ids)
+        expect(runtime.execute({ move: "pass" }, { playerId }).ok).toBe(true);
+      const first = runtime.state.decision;
+      if (first?.kind !== "resolve-optional-effect") throw new Error("Missing optional draw");
+      if (step === "resolve-effect-choice") {
+        const decline = runtime.execute(
+          {
+            move: "answer-decision",
+            decisionId: first.id,
+            stateVersion: first.stateVersion,
+            answer: false,
+          },
+          { playerId: p1 },
+        );
+        if (!decline.ok) throw new Error(decline.message);
+      }
+      expect(runtime.state.decision).toMatchObject({ kind: step, playerId: p1 });
+      const loss = runtime.execute({ move: "concede" }, { playerId: p1 });
+      if (!loss.ok) throw new Error(loss.diagnostic?.cause ?? loss.message);
+      expect(runtime.state.decision).toBeNull();
+      expect(runtime.state.resolution).toBeNull();
+      expect(runtime.state.stack).toEqual([]);
+      expect(runtime.state.turn.phase).toBe("end");
+      expect(runtime.state.opportunity?.holderId).toBe(p2);
+      expect(runtime.state.zones[p2].hand).toHaveLength(1);
+      expect(runtime.state.zones[p3].hand).toHaveLength(1);
+      // The following reserve instruction skips a player who has already left.
+      expect(loss.events.filter((event) => event.type === "decision-cleared")).toEqual([
+        expect.objectContaining({ cause: { kind: "rule", rule: "lost-player-decision-ended" } }),
+      ]);
+      expect(loss.events.some((event) => event.type === "decision-created")).toBe(false);
+      expect(loss.events.some((event) => event.type === "decision-cleared" && event.actorId)).toBe(
+        false,
+      );
+      expect(
+        loss.events.some(
+          (event) =>
+            event.type === "object-moved" &&
+            (event.to === "hand" || event.to === "memory") &&
+            state.objects[event.objectId]?.ownerId === p1,
+        ),
+      ).toBe(false);
+      expect(
+        restoreGrandArchiveMatchSnapshot(program, serializeGrandArchiveMatchSnapshot(runtime.state))
+          .turn,
+      ).toEqual(runtime.state.turn);
+    },
+  );
+
+  it.each(["p1", "p2"])(
+    "keeps the game moving when %s concedes during retaliation selection",
+    (seat) => {
+      const { program, state, ids } = setup(3);
+      const [p1, p2, p3] = ids;
+      if (!p1 || !p2 || !p3) throw new Error("Expected three players");
+      const staged = new GrandArchiveTransactionKernel().transact(state, [
+        { type: "player-first-turn-completed", playerId: p1 },
+      ]).state;
+      const runtime = new GrandArchiveMatchRuntime(program, staged);
+      const attack = runtime.execute(
+        {
+          move: "declare-attack",
+          attackerId: championId(state, p1),
+          targetIds: [championId(state, p2)],
+        },
+        { playerId: p1 },
+      );
+      if (!attack.ok) throw new Error(attack.message);
+      for (const playerId of ids)
+        expect(runtime.execute({ move: "pass" }, { playerId }).ok).toBe(true);
+      expect(runtime.state.decision).toMatchObject({ kind: "choose-retaliators", playerId: p2 });
+      const loss = runtime.execute({ move: "concede" }, { playerId: grandArchivePlayerId(seat) });
+      if (!loss.ok) throw new Error(loss.diagnostic?.cause ?? loss.message);
+      expect(runtime.state.decision).toBeNull();
+      expect(runtime.state.turn.phase).toBe(seat === "p1" ? "end" : "combat");
+      expect(runtime.state.opportunity?.holderId).toBe(seat === "p1" ? p2 : p1);
+      if (seat === "p2") {
+        expect(runtime.state.combat?.step).toBe("damage");
+        for (const playerId of [p1, p3])
+          expect(runtime.execute({ move: "pass" }, { playerId }).ok).toBe(true);
+        expect(runtime.state.turn.phase).toBe("main");
+      }
+      expect(runtime.state.combat).toBeNull();
+    },
+  );
 
   it("stabilizes multiplayer concession cleanup through the command runtime", () => {
     const fixture = setup(3);

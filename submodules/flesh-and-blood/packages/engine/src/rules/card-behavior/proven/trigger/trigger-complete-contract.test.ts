@@ -56,12 +56,9 @@ describe("trigger: complete-contract", () => {
     ).toBe(false);
   });
 
-  it("AAA regression (CR 8.5.1): a reason-banish move-zone completes a seated contract (CRU027 crush)", () => {
-    // Eradicate seats "banish opponents' yellow cards" on turn 1; the printed
-    // hit path is walled off (4{d} vs 4{p}) so the only completion route left
-    // is Righteous Cleansing's crush, whose choose-same-name-group banish
-    // rides a move-zone event with reason "banish" — the derived banish
-    // observation must still complete the contract (CR 8.5.39).
+  it("AAA regression (CR 8.5.1): a later crush cannot complete a closed contract", () => {
+    // CR 8.5.39a. Eradicate's contract expired when the chain closed.
+    // The later reason-banish observation cannot pay the old reward.
     const game = FabTestEngine.start(
       {
         hero: bravo,
@@ -127,6 +124,6 @@ describe("trigger: complete-contract", () => {
 
     expect(Dash.zone("banished").filter((id) => id === wageGoldYellow.canonicalId)).toHaveLength(2);
     expect(Bravo.activeContract()).toBe(null);
-    expect(Bravo.zone("arena").some((id) => /token:silver|silver/i.test(String(id)))).toBe(true);
+    expect(Bravo.zone("arena")).not.toContain("token:silver");
   });
 });

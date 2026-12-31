@@ -57,28 +57,25 @@ export const cutthroatOperative: GrandArchiveCard<GrandArchiveAbilityDefinition,
             },
           ],
           effect: {
-            kind: "conditional",
-            condition: {
-              kind: "compare",
-              comparison: {
-                left: {
-                  kind: "counter-count",
-                  subject: {
-                    kind: "source",
-                  },
-                  counter: "buff",
-                },
-                operator: "lt",
-                right: 2,
-              },
+            kind: "add-counter",
+            subject: {
+              kind: "source",
             },
-            then: {
-              kind: "add-counter",
-              subject: {
-                kind: "event-subject",
+            counter: "buff",
+            amount: 1,
+          },
+          interveningCondition: {
+            kind: "compare",
+            comparison: {
+              left: {
+                kind: "counter-count",
+                subject: {
+                  kind: "source",
+                },
+                counter: "buff",
               },
-              counter: "buff",
-              amount: 1,
+              operator: "lt",
+              right: 2,
             },
           },
         },

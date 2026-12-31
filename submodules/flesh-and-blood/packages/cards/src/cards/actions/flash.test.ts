@@ -4,12 +4,13 @@ import {
   FabTestEngine,
   expectFabPlayer,
 } from "@tcg/flesh-and-blood-engine/testing";
+import { brutalAssaultBlue } from "./brutal-assault.ts";
 import { dash } from "../heroes/dash.ts";
 import { lexi } from "../heroes/lexi.ts";
 import { nimblismBlue } from "./nimblism.ts";
 import { snatchRed } from "./snatch.ts";
 import { tomeOfFyendalYellow } from "./tome-of-fyendal.ts";
-import { flashRed } from "./flash.ts";
+import { flashRed, flashYellow, flashBlue } from "./flash.ts";
 
 /**
  * Flash, Red (ELE177) — Lightning Action, cost 0, pitch 1, 2{d}.
@@ -31,32 +32,31 @@ import { flashRed } from "./flash.ts";
  */
 
 describe("Flash family AAA", () => {
-  it("happy: the next action card this turn (cost 0 qualifies) gets go again — its action point is refunded", () => {
+  it.each([
+    { card: flashRed, action: snatchRed, expected: 1 },
+    { card: flashYellow, action: snatchRed, expected: 0 },
+    { card: flashYellow, action: tomeOfFyendalYellow, expected: 1 },
+    { card: flashBlue, action: tomeOfFyendalYellow, expected: 0 },
+    { card: flashBlue, action: brutalAssaultBlue, expected: 1 },
+  ])("$card.slug tests the printed minimum cost of $action.slug", ({ card, action, expected }) => {
     const game = FabTestEngine.start(
-      {
-        hero: lexi,
-        hand: [flashRed, tomeOfFyendalYellow],
-        resourcePoints: 1,
-        actionPoints: 1,
-        deck: 4,
-      },
-      { hero: dash, hand: [], life: 20, deck: 4 },
+      { hero: lexi, hand: [card, action], actionPoints: 1, resourcePoints: 2, deck: 6 },
+      { hero: dash, hand: [], deck: 6 },
       FAB_MANUAL_HARNESS,
     );
     const Lexi = game.as(lexi);
-
-    // Flash's own printed go again refunds its action point (CR 5.1.3a).
-    Lexi.play(flashRed);
-    game.helpers.resolveUntilIdle();
+    Lexi.play(card);
+    game.untilIdle();
     expectFabPlayer(Lexi).toHaveAP(1);
-
-    // Tome of Fyendal (cost 1, an action card with no go again of its own)
-    // consumes the latch: its resolution refunds the spent action point.
-    Lexi.play(tomeOfFyendalYellow);
-    game.helpers.resolveUntilIdle();
-
-    expectFabPlayer(Lexi).toHaveAP(1);
-    expectFabPlayer(Lexi).toHaveHandCount(2); // 2 played, 2 drawn
+    if (action === tomeOfFyendalYellow) {
+      Lexi.play(action);
+      game.untilIdle();
+      expectFabPlayer(Lexi).toHaveHandCount(2);
+    } else {
+      Lexi.attackWith(action);
+      game.closeCombat();
+    }
+    expectFabPlayer(Lexi).toHaveAP(expected);
   });
 
   it("boundary: the latch serves exactly ONE action — a second action this turn keeps no refund", () => {

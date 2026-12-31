@@ -72,16 +72,8 @@ export const windyLeap: GrandArchiveCard<GrandArchiveAbilityDefinition, "card"> 
                 from: "banishment",
                 destination: {
                   zone: "field",
+                  entersWithStates: ["rested"],
                 },
-              },
-              {
-                kind: "set-object-state",
-                subject: {
-                  kind: "bound",
-                  binding: "target-ally",
-                },
-                state: "rested",
-                value: true,
               },
               {
                 kind: "conditional",

@@ -35,6 +35,8 @@ export const welcomeToNightCityRetailOverwatchPanamSGift = defineCyberpunkCard(
         trigger: {
           trigger: "activated",
         },
+        // Discard and defeat are instructions, not activation costs (CR 10.2.1, 10.8).
+        allowEmptyTargets: true,
         source: {
           selector: "self",
         },

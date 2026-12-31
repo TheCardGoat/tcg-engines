@@ -79,8 +79,17 @@ export const maidenOfShroudedFog: GrandArchiveCard<GrandArchiveAbilityDefinition
                 relationship: "controlled-by",
                 player: "controller",
                 filter: {
-                  kind: "type",
-                  oneOf: ["PHANTASIA"],
+                  kind: "all",
+                  filters: [
+                    {
+                      kind: "type",
+                      oneOf: ["PHANTASIA"],
+                    },
+                    {
+                      kind: "type",
+                      oneOf: ["ALLY"],
+                    },
+                  ],
                 },
               },
             },

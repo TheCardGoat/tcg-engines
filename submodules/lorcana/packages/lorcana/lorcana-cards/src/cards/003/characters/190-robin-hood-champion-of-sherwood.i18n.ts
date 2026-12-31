@@ -25,7 +25,7 @@ export const robinHoodChampionOfSherwoodI18n: Record<Languages, I18nProperties> 
     text: [
       {
         title:
-          "<Gestaltwandel> 3 (Du kannst 3 {I} zahlen, um diesen Charakter auf einen deiner Robin-Hood-Charaktere auszuspielen.)",
+          "<Gestaltwandel> 3 {I} (Du kannst 3 {I} zahlen, um diesen Charakter auf einen deiner Robin-Hood-Charaktere auszuspielen.)",
       },
       {
         title: "Erfahrener Kämpfer",
@@ -45,12 +45,12 @@ export const robinHoodChampionOfSherwoodI18n: Record<Languages, I18nProperties> 
     text: [
       {
         title:
-          "<Alter> 3 (Vous pouvez payer 3 {I} pour jouer ce personnage sur l'un de vos personnages Robin des Bois.)",
+          "<Alter> 3 {I} (Vous pouvez payer 3 {I} pour jouer ce personnage sur l'un de vos personnages Robin des Bois.)",
       },
       {
         title: "Combattant émérite",
         description:
-          "Chaque fois que ce personnage en bannit un autre via un défi durant votre tour, gagnez 2 éclats de Lore.",
+          "Durant votre tour, chaque fois que ce personnage en bannit un autre via un défi, gagnez 2 éclats de Lore.",
       },
       {
         title: "Pour le bien d'autrui",
@@ -64,7 +64,7 @@ export const robinHoodChampionOfSherwoodI18n: Record<Languages, I18nProperties> 
     text: [
       {
         title:
-          "<Trasformazione> 3 (Puoi pagare 3 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Robin Hood.)",
+          "<Trasformazione> 3 {I} (Puoi pagare 3 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Robin Hood.)",
       },
       {
         title: "Combattente Esperto",

@@ -1,7 +1,8 @@
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/glyph-overlay.generated.ts";
 export const glyphOverlay = definePitchFamily(fabPitchFamilies["glyph-overlay"], {
-  abilities: () => ({
+  parameters: pitchMap({ red: 3, yellow: 2, blue: 1 }),
+  abilities: (damage) => ({
     resolutionDealDamageArcane: {
       kind: "resolution",
       effect: {
@@ -24,7 +25,7 @@ export const glyphOverlay = definePitchFamily(fabPitchFamilies["glyph-overlay"],
               },
             ],
           },
-          plus: 3,
+          plus: damage,
         },
         target: {
           selector: "object",
@@ -39,7 +40,7 @@ export const glyphOverlay = definePitchFamily(fabPitchFamilies["glyph-overlay"],
       condition: {
         type: "source-damage-dealt",
         per: "turn",
-        comparison: { op: "gt", value: 3 },
+        comparison: { op: "gt", value: damage },
       },
       effect: {
         type: "sequence",

@@ -11,6 +11,7 @@ export const swuStygeonSpire = {
   id: "5020919647",
   rarity: "common",
   aspects: ["aggression"],
+  traits: ["stygeon prime"],
   types: ["base"],
   setId: {
     set: "LAW",

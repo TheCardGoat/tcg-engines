@@ -8,6 +8,7 @@ export const swuSenateRotunda = {
   id: "7504537867",
   rarity: "common",
   aspects: ["command"],
+  traits: ["coruscant"],
   types: ["base"],
   setId: {
     set: "SEC",

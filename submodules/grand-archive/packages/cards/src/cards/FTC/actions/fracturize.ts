@@ -71,50 +71,7 @@ export const fracturize: GrandArchiveCard<GrandArchiveAbilityDefinition, "card">
                 change: {
                   kind: "set-types",
                   types: ["PHANTASIA"],
-                },
-              },
-              {
-                kind: "continuous",
-                subjects: {
-                  kind: "bound",
-                  binding: "target-object",
-                },
-                affectedSet: "locked",
-                duration: {
-                  kind: "permanent",
-                },
-                layer: {
-                  layer: "B",
-                  modifies: "type",
-                },
-                change: {
-                  kind: "add-characteristic",
-                  characteristic: {
-                    kind: "subtype",
-                    value: "CLERIC",
-                  },
-                },
-              },
-              {
-                kind: "continuous",
-                subjects: {
-                  kind: "bound",
-                  binding: "target-object",
-                },
-                affectedSet: "locked",
-                duration: {
-                  kind: "permanent",
-                },
-                layer: {
-                  layer: "B",
-                  modifies: "type",
-                },
-                change: {
-                  kind: "add-characteristic",
-                  characteristic: {
-                    kind: "subtype",
-                    value: "FRACTAL",
-                  },
+                  subtypes: ["CLERIC", "FRACTAL"],
                 },
               },
               {

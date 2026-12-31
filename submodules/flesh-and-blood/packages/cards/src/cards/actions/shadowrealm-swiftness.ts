@@ -27,7 +27,7 @@ export const shadowrealmSwiftness = definePitchFamily(fabPitchFamilies["shadowre
           binding: "it",
           filter: { typeBox: { subtypes: ["Zombie"] } },
         },
-        then: grantKeyword(goAgain, { appliesTo: { next: { typeBox: { subtypes: ["Attack"] } } } }),
+        then: grantKeyword(goAgain, { appliesTo: { next: {}, events: ["attack"] } }),
       },
     },
   }),

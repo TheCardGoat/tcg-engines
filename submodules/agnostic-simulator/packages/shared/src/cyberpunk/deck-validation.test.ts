@@ -4,6 +4,7 @@ import {
   CYBERPUNK_MAIN_DECK_MAX,
   CYBERPUNK_MAIN_DECK_MIN,
   CYBERPUNK_SIDEBOARD_SIZE,
+  isCyberpunkConstructedLegal,
   validateCyberpunkDeck,
   type CyberpunkDeckValidationCard,
   type CyberpunkDeckValidationEntry,
@@ -285,6 +286,30 @@ describe("validateCyberpunkDeck", () => {
     expect(result.isValid).toBe(false);
     expect(result.sideboardCount).toBe(CYBERPUNK_SIDEBOARD_SIZE);
     expect(result.issues.some((issue) => issue.code === "sideboard-legend")).toBe(true);
+  });
+
+  it("filters a textless Legend promotion until an eligible expansion prints it", () => {
+    const promo = {
+      id: "PRM01-003",
+      name: "David Martinez",
+      subname: "Built Different",
+      color: "blue",
+      ram: null,
+      type: "legend",
+      set: { code: "PRM01" },
+      printings: [{ setCode: "PRM01", rarity: "Nova Rare" }],
+    };
+    expect(isCyberpunkConstructedLegal(promo)).toBe(false);
+    expect(isCyberpunkConstructedLegal({ ...promo, rules_text: "   " })).toBe(false);
+    expect(
+      isCyberpunkConstructedLegal({
+        ...promo,
+        printings: [...promo.printings, { setCode: "welcometonightcityretail" }],
+      }),
+    ).toBe(true);
+    expect(isCyberpunkConstructedLegal({ ...promo, testPrint: true, rulesText: "Has text" })).toBe(
+      false,
+    );
   });
 
   it("enforces Appendix B set legality, named bans, textless identities, and catalog test prints", () => {

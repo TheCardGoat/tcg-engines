@@ -15,8 +15,11 @@ Use the glossary and indexed references first, then load only required deep sect
 
 ## Required Memory Step
 
-1. Read [`memory/schema.md`](./memory/schema.md). It points to the canonical schema in `lorcana-cards/memory/schema.md`.
-2. Read the **Guardrails** and **Promoted Rules** sections of [`memory/bank.md`](./memory/bank.md). Skim Candidates if the request is in a domain with active observation.
+The private checkout includes the skill memory files. In the public mirror,
+skip the memory reads and updates. All other steps still apply.
+
+1. Read `memory/schema.md`. It points to the canonical schema in `lorcana-cards/memory/schema.md`.
+2. Read the **Guardrails** and **Promoted Rules** sections of `memory/bank.md`. Skim Candidates if the request is in a domain with active observation.
 3. Apply existing guardrails before answering. After substantive work, follow the canonical Memory Update Protocol.
 
 ## Source Priority
@@ -64,7 +67,7 @@ Return this JSON:
 
 ## Post-Execution Memory Update
 
-Follow the canonical Memory Update Protocol in [`memory/schema.md`](./memory/schema.md).
+In the private checkout, follow the canonical Memory Update Protocol in `memory/schema.md`.
 
 - Append an Observation for citation misses, wrong interpretation paths, and ambiguity patterns.
 - Promote a Candidate to a Promoted Rule only when both a CR citation and a runnable section-spec test exist.

@@ -34,6 +34,8 @@ export const lessonInLava = definePitchFamily(fabPitchFamilies["lesson-in-lava"]
               type: "optional",
               effect: {
                 type: "search",
+                reveal: true,
+                shuffle: true,
                 zones: ["deck"],
                 filter: {
                   typeBox: {

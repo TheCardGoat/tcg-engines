@@ -1,5 +1,5 @@
 // Synthetic native CR11 programs, not real-card infinite-loop claims.
-import "../../../cards/src/index.ts";
+import "./fixture-catalog.ts";
 import type { Action } from "@tcg/op-types";
 import { getCard } from "../../../cards/src/runtime-catalog.ts";
 import { OnePieceTestEngine } from "../../src/testing/test-engine.ts";

@@ -21,7 +21,7 @@ export const hadesKingOfOlympusI18n: Record<Languages, I18nProperties> = {
     text: [
       {
         title:
-          "<Gestaltwandel> 6 (Du kannst 6 {I} zahlen, um diesen Charakter auf einen deiner Hades Charaktere auszuspielen.)",
+          "<Gestaltwandel> 6 (Du kannst 6 {I} zahlen, um diesen Charakter auf einen deiner Hades-Charaktere auszuspielen.)",
       },
       {
         title: "Finstere Verschwörung",
@@ -31,9 +31,19 @@ export const hadesKingOfOlympusI18n: Record<Languages, I18nProperties> = {
     ],
   },
   fr: {
-    name: "HADES",
+    name: "HADÈS",
     version: "Roi de l'Olympe",
-    text: "<Alter> 6 (Vous pouvez payer 6 {I} pour jouer ce personnage sur l'un de vos personnages Hadès.)\\SINISTRE COMPLOT\\ Ce personnage a + 1 {L} pour chaque autre personnage Méchant que vous avez en jeu.",
+    text: [
+      {
+        title:
+          "<Alter> 6 (Vous pouvez payer 6 {I} pour jouer ce personnage sur l'un de vos personnages Hadès.)",
+      },
+      {
+        title: "SINISTRE COMPLOT",
+        description:
+          "Ce personnage a + 1 {L} pour chaque autre personnage Méchant que vous avez en jeu.",
+      },
+    ],
   },
   it: {
     name: "Hades",

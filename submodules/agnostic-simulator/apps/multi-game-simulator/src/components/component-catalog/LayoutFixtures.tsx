@@ -2,6 +2,8 @@ import { useState } from "react";
 import type { SimulatorEntity, SimulatorZone } from "@tcg/simulator-contract";
 import {
   CardFan,
+  FaceDownCards,
+  hiddenCardEntity,
   HandZone,
   CompactHandZone,
   CardGrid,
@@ -22,25 +24,6 @@ import {
 import { LiveFixtureFrame as Frame } from "./LiveFixtureFrame";
 import classes from "./LiveFixtures.module.css";
 
-export const layoutFixtureComponents = [
-  "CardFan",
-  "HandZone",
-  "CompactHandZone",
-  "CardGrid",
-  "CardRow",
-  "CardStack",
-  "CardSlot",
-  "FixedSlotCardZone",
-  "SingleCardZone",
-  "DeckStackZone",
-  "DiscardPileZone",
-  "ResourceCardZone",
-  "DeckRevealShelf",
-  "MaskedCardFrame",
-  "TabletopAttachmentStack",
-  "SimulatorEntityVisual",
-  "EmptyZone",
-] as const;
 export default function LayoutFixtures({ entities }: { entities: readonly SimulatorEntity[] }) {
   const [count, setCount] = useState(5);
   const [hidden, setHidden] = useState(false);
@@ -48,8 +31,13 @@ export default function LayoutFixtures({ entities }: { entities: readonly Simula
   const [expanded, setExpanded] = useState(false);
   const [direction, setDirection] = useState<"below" | "right">("below");
   const source = entities.filter((e) => e.face === "public").slice(0, 10);
-  const cards = Array.from({ length: Math.min(count, source.length) }, (_, i) =>
-    hidden ? { ...source[i]!, face: "hidden" as const } : source[i]!,
+  const cards = source.slice(0, count).map((card, index) =>
+    hidden
+      ? {
+          ...hiddenCardEntity(card.backImageUrl, card.hiddenBackLayout),
+          id: `anonymous-${index}`,
+        }
+      : card,
   );
   const zone: SimulatorZone = {
     id: "catalog-layout-zone",
@@ -99,6 +87,17 @@ export default function LayoutFixtures({ entities }: { entities: readonly Simula
       <div className={classes.grid}>
         <Frame title="Selectable hand fan" components={["CardFan"]}>
           <CardFan entities={cards} selectedId={selected} onSelect={(e) => setSelected(e.id)} />
+        </Frame>
+        <Frame title="Count-only backs" components={["FaceDownCards", "CardSlot"]}>
+          <FaceDownCards
+            count={cards.length}
+            label={`${cards.length} face-down cards`}
+            className={classes.cards}
+            limit={3}
+            renderBack={() => <CardSlot faceDown label="Card back" />}
+          >
+            {cards.length > 3 && <span>+{cards.length - 3}</span>}
+          </FaceDownCards>
         </Frame>
         <Frame title="Hand and compact hand" components={["HandZone", "CompactHandZone"]}>
           <HandZone entities={cards} selectedId={selected} onSelect={(e) => setSelected(e.id)} />

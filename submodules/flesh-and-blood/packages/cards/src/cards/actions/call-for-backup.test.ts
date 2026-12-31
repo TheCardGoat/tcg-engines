@@ -59,7 +59,7 @@ describe("Call for Backup (MPG126) AAA", () => {
     expectFabCard(Bravo, commandAndConquerRed).toBeIn("graveyard");
   });
 
-  it("boundary: with fewer than 2 attack actions in the graveyard nothing is banished", () => {
+  it("boundary: the only eligible attack is banished and nothing moves to the deck", () => {
     const game = FabTestEngine.start(
       {
         hero: dash,
@@ -85,7 +85,43 @@ describe("Call for Backup (MPG126) AAA", () => {
     game.passBoth();
     game.untilIdle({ optionals: "decline", entityTargets: "minimum" });
 
-    expectFabCard(Bravo, snatchRed).toBeIn("graveyard");
+    expectFabCard(Bravo, snatchRed).toBeBanished();
+    expect(Bravo.zone("deck").at(-1)).toBe(nimblismBlue.canonicalId);
+  });
+
+  it("if every attack has the same name, the defending hero chooses one copy", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: dash,
+        hand: [brutalAssaultBlue],
+        resourcePoints: 2,
+        actionPoints: 1,
+        deck: 6,
+      },
+      {
+        hero: bravo,
+        hand: [callForBackupRed],
+        graveyard: [snatchRed, snatchRed],
+        deck: [nimblismBlue],
+        life: 20,
+      },
+      FAB_MANUAL_HARNESS,
+    );
+    const Bravo = game.as(bravo);
+
+    game.as(dash).attackWith(brutalAssaultBlue);
+    game.advanceCombatTo("defend");
+    Bravo.defendWith(callForBackupRed);
+    game.passBoth();
+    const pick = game.advanceToDecision(Bravo, "entity-target");
+    expect(pick.min).toBe(1);
+    expect(pick.max).toBe(1);
+    expect(pick.candidates).toHaveLength(2);
+    const chosen = Bravo.cardsIn("graveyard", snatchRed)[1]!;
+    Bravo.targetRequired(chosen);
+    game.untilIdle({ optionals: "decline", entityTargets: "minimum" });
+    expect(Bravo.cardsIn("banished", snatchRed)).toHaveLength(1);
+    expect(Bravo.cardsIn("graveyard", snatchRed)).toHaveLength(1);
     expect(Bravo.zone("deck").at(-1)).toBe(nimblismBlue.canonicalId);
   });
 

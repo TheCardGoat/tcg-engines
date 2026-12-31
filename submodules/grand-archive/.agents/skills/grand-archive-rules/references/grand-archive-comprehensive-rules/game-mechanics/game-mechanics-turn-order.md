@@ -4,7 +4,6 @@ official_source:
   url: "https://rules.gatcg.com/game-mechanics/game-mechanics-turn-order"
   relation: "current_index"
 ---
-
 # Game Mechanics - Turn Order
 
 #### General Rules:
@@ -21,12 +20,12 @@ official_source:
 
 The following pages discuss these topics:
 
-* [Wake Up Phase](/game-mechanics/game-mechanics-turn-order/turn-order-wake-up-phase.md)
-* [Materialize Phase](/game-mechanics/game-mechanics-turn-order/turn-order-materialize-phase.md)
-* [Recollection Phase](/game-mechanics/game-mechanics-turn-order/turn-order-recollection-phase.md)
-* [Draw Phase](/game-mechanics/game-mechanics-turn-order/turn-order-draw-phase.md)
-* [Main Phase](/game-mechanics/game-mechanics-turn-order/turn-order-main-phase.md)
-* [End Phase](/game-mechanics/game-mechanics-turn-order/turn-order-end-phase.md)
-* [Combat Phase](/game-mechanics/game-mechanics-turn-order/turn-order-combat-phase.md)
-* [Ending Phases](/game-mechanics/game-mechanics-turn-order/turn-order-ending-phases.md)
-* [Skipping Phases](/game-mechanics/game-mechanics-turn-order/turn-order-skipping-phases.md)
+* [Wake Up Phase](https://rules.gatcg.com/game-mechanics/game-mechanics-turn-order/turn-order-wake-up-phase.md)
+* [Materialize Phase](https://rules.gatcg.com/game-mechanics/game-mechanics-turn-order/turn-order-materialize-phase.md)
+* [Recollection Phase](https://rules.gatcg.com/game-mechanics/game-mechanics-turn-order/turn-order-recollection-phase.md)
+* [Draw Phase](https://rules.gatcg.com/game-mechanics/game-mechanics-turn-order/turn-order-draw-phase.md)
+* [Main Phase](https://rules.gatcg.com/game-mechanics/game-mechanics-turn-order/turn-order-main-phase.md)
+* [End Phase](https://rules.gatcg.com/game-mechanics/game-mechanics-turn-order/turn-order-end-phase.md)
+* [Combat Phase](https://rules.gatcg.com/game-mechanics/game-mechanics-turn-order/turn-order-combat-phase.md)
+* [Ending Phases](https://rules.gatcg.com/game-mechanics/game-mechanics-turn-order/turn-order-ending-phases.md)
+* [Skipping Phases](https://rules.gatcg.com/game-mechanics/game-mechanics-turn-order/turn-order-skipping-phases.md)

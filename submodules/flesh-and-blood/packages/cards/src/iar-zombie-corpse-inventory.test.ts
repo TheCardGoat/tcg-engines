@@ -78,7 +78,7 @@ describe("IAR zombie/corpse inventory from Card Vault oracle", () => {
 
     const missingFromCatalog = inventory.filter((row) => !row.inGeneratedCatalog);
     expect(missingFromCatalog).toEqual([]);
-    expect(cardData.provenance?.sourceRef).toBe("usurp-the-shadow-throne");
+    expect(cardData.provenance?.sourceRef).toBe("outbreak");
     expect(cardData.sets.some((set) => set.id === "IAR")).toBe(true);
   });
 });

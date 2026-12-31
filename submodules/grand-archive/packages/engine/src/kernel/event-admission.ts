@@ -1,6 +1,8 @@
 import type { GrandArchiveNumericProperty } from "@tcg/grand-archive-types";
 import type { GrandArchiveProposedEvent } from "./events.ts";
 import { grandArchiveCharacteristicsAreSiegeable } from "../game/functional-subtypes.ts";
+import { grandArchiveObjectsAreLinked } from "../game/link.ts";
+import { grandArchiveObjectHasState } from "../game/object-state.ts";
 import type { GrandArchivePlayerId } from "../game/identity.ts";
 import type { GrandArchiveMatchProgram } from "./match-program.ts";
 import type { GrandArchiveCardInstance, GrandArchiveMatchState } from "../game/model.ts";
@@ -8,7 +10,10 @@ import {
   collectGrandArchiveActionRules,
   grandArchiveActionIsForbidden,
 } from "../rules/state/rule-modifications.ts";
-import type { GrandArchiveEvaluationContext } from "../procedures/effects/evaluation.ts";
+import {
+  resolveGrandArchiveCollection,
+  type GrandArchiveEvaluationContext,
+} from "../procedures/effects/evaluation.ts";
 import {
   grandArchiveObjectActiveAbilities,
   grandArchiveObjectHasActiveKeyword,
@@ -54,7 +59,7 @@ function objectMoveIsForbidden(
   program: GrandArchiveMatchProgram,
   state: GrandArchiveMatchState,
   object: GrandArchiveCardInstance,
-  fromZone: GrandArchiveCardInstance["zone"],
+  event: Extract<GrandArchiveProposedEvent, { type: "object-moved" }>,
 ): boolean {
   const evaluation: GrandArchiveEvaluationContext = {
     program,
@@ -70,9 +75,16 @@ function objectMoveIsForbidden(
     activationKind: "ability",
     playerId: object.ownerId,
     candidateId: object.id,
-    fromZone,
+    fromZone: event.from,
     evaluation,
-  }).some((rule) => rule.effect.mode === "forbid");
+  }).some((rule) => {
+    if (rule.effect.mode !== "forbid") return false;
+    if (!rule.effect.exceptMaterialization || event.to !== "effects-stack") return true;
+    return !(
+      (event.cause?.kind === "command" && event.cause.move === "materialize") ||
+      (event.cause?.kind === "rule" && event.cause.rule === "effect-granted-materialization")
+    );
+  });
 }
 
 function objectWakeIsForbidden(
@@ -116,6 +128,40 @@ function allowedEntryCounters(
   );
 }
 
+// Evaluate before movement breaks the Link and state-based actions remove
+// the attachments. Never reconstruct the set from unrelated graveyard cards.
+function fieldDepartureInfo(
+  context: GrandArchiveEvaluationContext,
+  previousAbilities: NonNullable<
+    Extract<GrandArchiveProposedEvent, { type: "object-moved" }>["previousAbilities"]
+  >,
+) {
+  const counts: Record<string, number> = {};
+  for (const ability of previousAbilities) {
+    if (
+      ability.kind !== "triggered" ||
+      !("departureLinkCount" in ability) ||
+      !ability.departureLinkCount
+    )
+      continue;
+    const { filter } = ability.departureLinkCount;
+    const linked = resolveGrandArchiveCollection(
+      {
+        zones: ["field"],
+        relationship: "linked-to",
+        host: { kind: "source" },
+        filter,
+      },
+      context,
+    );
+    counts[ability.id] = linked.length;
+  }
+  return {
+    previousAbilities,
+    ...(Object.keys(counts).length ? { previousLinkCounts: counts } : {}),
+  };
+}
+
 /** Applies static action restrictions before an event enters replacement processing. */
 export function prepareGrandArchiveRuleBoundEvent(
   program: GrandArchiveMatchProgram,
@@ -123,6 +169,17 @@ export function prepareGrandArchiveRuleBoundEvent(
   event: GrandArchiveProposedEvent,
 ): GrandArchiveProposedEvent | undefined {
   switch (event.type) {
+    case "decision-cleared":
+      // Automatic continuations use the ordinary decline/empty-selection
+      // paths. No player submitted an answer after leaving the match.
+      if (event.actorId && state.players[event.actorId]?.lost) {
+        return {
+          type: "decision-cleared",
+          decisionId: event.decisionId,
+          cause: { kind: "rule", rule: "lost-player-decision-ended" },
+        };
+      }
+      return event;
     case "stack-item-added":
     case "stack-item-deferred": {
       if (event.item.kind !== "card-activation" && event.item.kind !== "materialization")
@@ -171,15 +228,19 @@ export function prepareGrandArchiveRuleBoundEvent(
           grandArchiveObjectCurrentCharacteristics(program, state, object),
         ) ||
           grandArchiveObjectHasActiveKeyword(program, state, object, "siegeable"));
-      if (asDurabilityLoss) return { ...event, asDurabilityLoss: true };
-      if (!event.asDurabilityLoss && event.durabilityRemoved === undefined) return event;
       const {
         asDurabilityLoss: _asDurabilityLoss,
+        asTemporaryDamage: _asTemporaryDamage,
         durabilityRemoved: _durabilityRemoved,
         ...markedDamage
       } = event;
-      return markedDamage;
+      if (asDurabilityLoss) return { ...markedDamage, asDurabilityLoss: true };
+      const isChampion =
+        object &&
+        grandArchiveObjectCurrentCharacteristics(program, state, object).types.includes("CHAMPION");
+      return isChampion ? markedDamage : { ...markedDamage, asTemporaryDamage: true };
     }
+
     case "counter-changed": {
       if (event.delta <= 0) return event;
       const object = state.objects[event.objectId];
@@ -236,7 +297,7 @@ export function prepareGrandArchiveRuleBoundEvent(
       }
       if (
         event.gameActionKind !== "special-game-action" &&
-        objectMoveIsForbidden(program, state, object, event.from)
+        objectMoveIsForbidden(program, state, object, event)
       ) {
         return undefined;
       }
@@ -266,15 +327,30 @@ export function prepareGrandArchiveRuleBoundEvent(
         "durability",
         "reserve-cost",
         "memory-cost",
+        "aria-cost",
       ] as const) {
         const value = deriveGrandArchiveNumericProperty(object, property, numericEvaluation);
         if (value !== undefined) previousNumericProperties[property] = value;
       }
+      const previousLinks =
+        event.from === "field" && event.to !== "field"
+          ? Object.values(state.objects)
+              .filter((other) => grandArchiveObjectsAreLinked(object, other, numericEvaluation))
+              .map((other) => ({ objectId: other.id, incarnation: other.incarnation }))
+          : [];
+      const loadHost =
+        event.to === "loaded" && event.hostId ? state.objects[event.hostId] : undefined;
       const {
+        previousLinks: _proposedLinks,
+        previousLinkCounts: _proposedCounts,
+        hostBecameLoaded: _proposedHostBecameLoaded,
         leftFieldAsUnit: _proposedLeftFieldAsUnit,
         leftFieldAsChampion: _proposedLeftFieldAsChampion,
         ...unclassifiedEvent
       } = admittedEvent;
+      void _proposedLinks;
+      void _proposedCounts;
+      void _proposedHostBecameLoaded;
       void _proposedLeftFieldAsUnit;
       void _proposedLeftFieldAsChampion;
       const withLastKnownClassification: Extract<
@@ -282,17 +358,20 @@ export function prepareGrandArchiveRuleBoundEvent(
         { readonly type: "object-moved" }
       > = {
         ...unclassifiedEvent,
+        ...(previousLinks.length ? { previousLinks } : {}),
+        ...(loadHost && !grandArchiveObjectHasState(program, state, loadHost, "loaded")
+          ? { hostBecameLoaded: true }
+          : {}),
         ...(leftFieldAsUnit ? { leftFieldAsUnit: true } : {}),
         ...(leftFieldAsChampion ? { leftFieldAsChampion: true } : {}),
         previousObject: object,
         previousCharacteristics,
         previousNumericProperties,
         ...(event.from === "field" && event.to !== "field"
-          ? {
-              previousAbilities:
-                event.previousAbilities ??
-                grandArchiveObjectActiveAbilities(program, state, object),
-            }
+          ? fieldDepartureInfo(
+              numericEvaluation,
+              event.previousAbilities ?? grandArchiveObjectActiveAbilities(program, state, object),
+            )
           : {}),
       };
       if (!admittedEvent.initialCounters) return withLastKnownClassification;

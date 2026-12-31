@@ -32,6 +32,7 @@ export const trustyAlongForTheRide: CharacterCard = {
   vanilla: true,
   externalIds: {
     lorcast: "crd_35bfb0c5150a4ea590077426f99374a2",
+    tcgPlayer: "722419",
   },
   classifications: ["Storyborn", "Ally"],
   i18n: trustyAlongForTheRideI18n,

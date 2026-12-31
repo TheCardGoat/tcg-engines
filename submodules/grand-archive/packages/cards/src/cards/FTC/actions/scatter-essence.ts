@@ -23,7 +23,8 @@ export const scatterEssence: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
       elements: ["WIND"],
       speed: "slow",
       stats: {},
-      rulesText: "Destroy target phantasia.\n\nFloating Memory",
+      rulesText:
+        "Destroy target phantasia.\n\nFloating Memory (While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)",
       abilities: [
         {
           id: "zi5h8asbie-a1",
@@ -63,7 +64,7 @@ export const scatterEssence: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
           id: "zi5h8asbie-a2",
           kind: "static",
           staticKind: "intrinsic",
-          text: "Floating Memory",
+          text: "Floating Memory (While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)",
           keyword: {
             name: "floating-memory",
           },

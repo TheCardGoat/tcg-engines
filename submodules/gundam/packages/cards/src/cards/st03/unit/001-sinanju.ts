@@ -65,8 +65,25 @@ export const st03Sinanju001: UnitCard = {
       sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/ST03-001_p2.webp?260715",
       productName: "Deck Build Box Freedom Ascension [SC01]",
     },
+    {
+      id: "ST03-001_p3",
+      artId: "ST03-001_p3",
+      setCode: "PB03",
+      collectorNumber: "ST03-001_p3",
+      cardNumber: "ST03-001",
+      set: {
+        code: "PB03",
+        name: "GUNDAM CARD GAME 1st Anniversary Set [PB03]",
+        packageId: "616901",
+      },
+      rarity: "legendRare",
+      finish: "parallel",
+      imageUrl: "",
+      sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/ST03-001_p3.webp?261016",
+      productName: "GUNDAM CARD GAME 1st Anniversary Set [PB03]",
+    },
   ],
-  reprints: ["ST03-001", "ST03-001_p1", "ST03-001_p2"],
+  reprints: ["ST03-001", "ST03-001_p1", "ST03-001_p2", "ST03-001_p3"],
   selectedPrintingId: "ST03-001",
   imageUrl: "https://cdn.tcg.online/public/gundam/cards/st03/ST03-001.webp",
   sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/ST03-001.webp?260715",
@@ -81,19 +98,14 @@ export const st03Sinanju001: UnitCard = {
   effects: [
     {
       type: "constant",
-      activation: {
-        conditions: [{ type: "duringPair" }],
-      },
+      activation: { conditions: [{ type: "duringPair" }] },
       directives: [
         {
           action: {
             action: "grantKeyword",
             keyword: "HighManeuver",
             duration: "permanent",
-            target: {
-              owner: "self",
-              cardType: "unit",
-            },
+            target: { owner: "self", cardType: "unit" },
           },
         },
       ],
@@ -103,18 +115,18 @@ export const st03Sinanju001: UnitCard = {
       type: "triggered",
       activation: {
         timing: ["onShieldAreaCardDestroyByBattle"],
-        conditions: [{ type: "isTurn", whose: "friendly" }, { type: "eventCardIsSelf" }],
+        conditions: [
+          { type: "isTurn", whose: "friendly" },
+          { type: "eventCardIsSelf" },
+          { type: "eventDamageType", damageType: "battle" },
+        ],
       },
       directives: [
         {
           action: {
             action: "dealDamage",
             amount: 2,
-            target: {
-              owner: "opponent",
-              cardType: "unit",
-              count: 1,
-            },
+            target: { owner: "opponent", cardType: "unit", count: 1 },
           },
         },
       ],

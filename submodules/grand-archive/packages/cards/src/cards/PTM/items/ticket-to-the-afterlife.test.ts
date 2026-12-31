@@ -131,3 +131,123 @@ for (const extras of [0, 1, 2])
     passEffectsStack(game);
     expect(game.state.decision).toBeNull();
   });
+
+import { entryConditionResponse } from "../../../testing/entry-condition-response.ts";
+import {
+  restoreGrandArchiveMatchSnapshot,
+  serializeGrandArchiveMatchSnapshot,
+} from "@tcg/grand-archive-engine/simulator";
+
+/** @covers E09lX95cb9-a3 */
+for (const actor of ["p1", "p2"])
+  for (const bonus of [false, true])
+    for (const damage of [0, 1, 2, 4])
+      for (const fuelCard of [hauntingApparition, maledictumVitae])
+        it(`${actor}: Alice=${bonus}, damage=${damage}, Specter=${fuelCard.slug}`, () => {
+          const champion = lineageTestChampion(bonus ? "Alice" : "Other", 0);
+          const foeChampion = lineageTestChampion("Opponent", 0);
+          const setup = entryConditionResponse(`ticket-damage-${damage}`, {
+            kind: "sequence",
+            effects: [
+              {
+                kind: "deal-damage",
+                source: { kind: "source" },
+                recipient: { kind: "champion", player: "controller" },
+                amount: damage,
+              },
+              {
+                kind: "deal-damage",
+                source: { kind: "source" },
+                recipient: { kind: "champion", player: "opponent" },
+                amount: damage,
+              },
+            ],
+          });
+          const owner = {
+            champion,
+            zones: {
+              field: [ticketToTheAfterlife],
+              hand: [setup, fuelCard, ...Array.from({ length: 4 }, () => woodlandSquirrels)],
+              graveyard: [hauntingApparition, maledictumVitae, woodlandSquirrels],
+            },
+          };
+          const foe = { champion: foeChampion, zones: { graveyard: [fuelCard] } };
+          let game = GrandArchiveTestEngine.startFixture({
+            firstPlayer: actor === "p1" ? "playerOne" : "playerTwo",
+            playerOne: { id: "p1", ...(actor === "p1" ? owner : foe) },
+            playerTwo: { id: "p2", ...(actor === "p2" ? owner : foe) },
+          });
+          const p = game.player(actor),
+            q = game.player(actor === "p1" ? "p2" : "p1");
+          const source = p.card(ticketToTheAfterlife).objectId,
+            hero = p.card(champion).objectId,
+            otherHero = q.card(foeChampion).objectId;
+          const fuel = p.card(fuelCard, { zone: "graveyard" }).objectId;
+          p.activate(setup);
+          passEffectsStack(game);
+          const pay = () =>
+            game
+              .player(actor)
+              .cards(woodlandSquirrels, { zone: "hand" })
+              .slice(0, 2)
+              .map((c) => ({ kind: "card" as const, cardId: c.objectId }));
+          const before = structuredClone(game.state);
+          for (const ids of [
+            [],
+            [p.card(fuelCard, { zone: "hand" }).objectId],
+            [q.card(fuelCard).objectId],
+            [p.card(woodlandSquirrels, { zone: "graveyard" }).objectId],
+            [fuel, fuel],
+          ]) {
+            expect(() =>
+              p.activateAbility(ticketToTheAfterlife, "E09lX95cb9-a3", {
+                reservePayment: pay(),
+                costSelections: [ids],
+              }),
+            ).toThrow();
+            expect(game.state).toEqual(before);
+          }
+          if (!bonus) {
+            expect(() =>
+              p.activateAbility(ticketToTheAfterlife, "E09lX95cb9-a3", {
+                reservePayment: pay(),
+                costSelections: [[fuel]],
+              }),
+            ).toThrow();
+            expect(game.state).toEqual(before);
+            return;
+          }
+          p.activateAbility(ticketToTheAfterlife, "E09lX95cb9-a3", {
+            reservePayment: pay(),
+            costSelections: [[fuel]],
+          });
+          expect(game.state.objects[source]?.states.has("rested")).toBe(true);
+          expect(game.state.objects[fuel]?.zone).toBe("banishment");
+          expect(game.state.zones[p.id].memory).toHaveLength(2);
+          expect(game.markedDamage(hero)).toBe(damage);
+          game = GrandArchiveTestEngine.fromState(
+            game.program,
+            restoreGrandArchiveMatchSnapshot(
+              game.program,
+              serializeGrandArchiveMatchSnapshot(game.state),
+            ),
+          );
+          passEffectsStack(game);
+          expect(game.markedDamage(hero)).toBe(Math.max(0, damage - 2));
+          expect(game.markedDamage(otherHero)).toBe(damage);
+          const remaining = game
+            .player(actor)
+            .card(fuelCard === hauntingApparition ? maledictumVitae : hauntingApparition, {
+              zone: "graveyard",
+            }).objectId;
+          const rested = structuredClone(game.state);
+          expect(() =>
+            game.player(actor).activateAbility(ticketToTheAfterlife, "E09lX95cb9-a3", {
+              reservePayment: pay(),
+              costSelections: [[remaining]],
+            }),
+          ).toThrow();
+          expect(game.state).toEqual(rested);
+          expect(game.state.stack).toHaveLength(0);
+          expect(game.state.decision).toBeNull();
+        });

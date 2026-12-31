@@ -35,7 +35,7 @@ export const madHatterUnrulyEccentricD23: CharacterCard = {
   },
   text: [
     {
-      title: "Unbirthday Present",
+      title: "UNBIRTHDAY PRESENT",
       description:
         "Whenever a damaged character challenges another character, you may draw a card.",
     },

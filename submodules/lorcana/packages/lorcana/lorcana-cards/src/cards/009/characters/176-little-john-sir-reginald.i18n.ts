@@ -4,7 +4,13 @@ export const littleJohnSirReginaldI18n: Record<Languages, I18nProperties> = {
   en: {
     name: "Little John",
     version: "Sir Reginald",
-    text: "WHAT A BEAUTIFUL BRAWL! When you play this character, choose one:\n- Chosen Hero character gains Resist +2 this turn.\n- Deal 2 damage to chosen Villain character.",
+    text: [
+      {
+        title: "WHAT A BEAUTIFUL BRAWL!",
+        description:
+          "When you play this character, choose one:\n- Chosen Hero character gains Resist +2 this turn.\n- Deal 2 damage to chosen Villain character.",
+      },
+    ],
   },
   de: {
     name: "Little John",

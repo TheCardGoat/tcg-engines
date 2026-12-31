@@ -805,3 +805,70 @@ describe("activation costs after the source leaves its previous zone", () => {
           expect(game.state.objects[source.objectId]!.zone).toBe("field");
         });
 });
+
+it.each(["locked", "dynamic", "printed"] as const)(
+  "discovers a %s granted static cost rule",
+  (mode) => {
+    const action = card(`granted-cost-action-${mode}`, "ACTION", { kind: "reserve", amount: 1 });
+    const effect: import("@tcg/grand-archive-types").GrandArchiveContinuousEffect = {
+      kind: "continuous",
+      subjects: { kind: "champion", player: "controller" },
+      affectedSet: mode === "locked" ? "locked" : "dynamic",
+      duration: { kind: "this-turn" },
+      layer: { layer: "D", modifies: "ability" },
+      change: {
+        kind: "grant-ability",
+        ability: {
+          id: "granted-discount-a1",
+          kind: "static",
+          staticKind: "effects",
+          text: "Actions cost one less.",
+          effects: [
+            {
+              kind: "rule-modification",
+              mode: "modify-cost",
+              action: "activate",
+              actor: "controller",
+              filter: { kind: "type", oneOf: ["ACTION"] },
+              costKind: "reserve",
+              costOperation: "subtract",
+              amount: 1,
+              duration: { kind: "while-source-in-functional-zone" },
+            },
+          ],
+        },
+      },
+    };
+    const source = card(`granted-cost-source-${mode}`, "ITEM", { kind: "none" }, [
+      mode === "printed"
+        ? {
+            id: "grant-discount-a1",
+            kind: "static",
+            staticKind: "effects",
+            text: "Champion gains a discount.",
+            effects: [effect],
+          }
+        : {
+            id: "grant-discount-a1",
+            kind: "activated",
+            activation: "ability",
+            text: "Champion gains a discount.",
+            cost: { kind: "pay-reserve", amount: 0 },
+            effect,
+          },
+    ]);
+    const game = GrandArchiveTestEngine.startFixture({
+      playerOne: { champion, zones: { field: [source], hand: [action] } },
+      playerTwo: { champion },
+    });
+    const p = game.player("player-one");
+    if (mode !== "printed") {
+      expect(() => p.activate(action)).toThrow();
+      p.activateAbility(source, "grant-discount-a1");
+      p.pass();
+      game.player("player-two").pass();
+    }
+    p.activate(action);
+    expect(p.cards(action, { zone: "effects-stack" })).toHaveLength(1);
+  },
+);

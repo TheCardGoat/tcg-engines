@@ -53,6 +53,7 @@ function reducePreparedFabGameEvent(
     case "draw":
     case "reveal":
     case "look":
+    case "cut":
     case "opt":
     case "random-token-request":
     case "roll-request":
@@ -150,6 +151,7 @@ function reducePreparedFabGameEvent(
       return reduceContinuousEffectEvent(state, event);
 
     // --- Rules stack / delayed triggers / replacements ---
+    case "retarget-layer":
     case "declare-triggered-layer":
     case "remove-rules-layer":
     case "consume-random-index":

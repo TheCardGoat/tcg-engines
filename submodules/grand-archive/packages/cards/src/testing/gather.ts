@@ -11,7 +11,7 @@ import { springleaf } from "../cards/ALC/tokens/springleaf.ts";
 import { woodlandSquirrels } from "../cards/DOA/allies/woodland-squirrels.ts";
 import { createClassBonusTestChampion } from "./class-bonus-test-champion.ts";
 
-const herbs = [blightroot, fraysia, manaroot, razorvine, silvershine, springleaf];
+export const herbs = [blightroot, fraysia, manaroot, razorvine, silvershine, springleaf];
 
 /** Gather 1–3: one of the six named ingredient tokens, controlled by the gathering player. */
 export function proveGather({
@@ -57,4 +57,23 @@ export function proveGather({
       expect(game.player("player-two").zone("field")).toHaveLength(1);
     });
   }
+}
+
+/** Validate the field result without assuming a particular random herb. */
+export function gatheredHerbs(
+  game: GrandArchiveTestEngine,
+  count: number,
+  playerId = "player-one",
+) {
+  const tokens = game
+    .player(playerId)
+    .zone("field")
+    .filter((ref) => herbs.some((herb) => ref.definitionId === herb.canonicalId));
+  expect(tokens).toHaveLength(count);
+  for (const ref of tokens)
+    expect(game.state.objects[ref.objectId]).toMatchObject({
+      controllerId: playerId,
+      isToken: true,
+    });
+  return tokens;
 }

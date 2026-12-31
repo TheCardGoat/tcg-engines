@@ -23,6 +23,14 @@ describe("continuousFutureApplicability count latch", () => {
     appliesTo,
   });
 
+  it("only observes either player's attacks for an unqualified subject", () => {
+    const next = { typeBox: { subtypes: ["Attack"] } } as const;
+    expect(continuousFutureApplicability(grantRider({ next }))?.observesOpponent).toBe(false);
+    expect(
+      continuousFutureApplicability(grantRider({ next, controller: "any" }))?.observesOpponent,
+    ).toBe(true);
+  });
+
   it("an explicit count of 1 yields an exhaustible one-shot latch", () => {
     const future = continuousFutureApplicability(
       grantRider({

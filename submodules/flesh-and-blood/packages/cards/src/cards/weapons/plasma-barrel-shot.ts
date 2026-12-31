@@ -67,9 +67,20 @@ export const plasmaBarrelShot = defineCard(
           },
         },
       },
-      xEqual1PlusNumberTimesBoostedCombatChain: {
+      basePowerForEachBoost: {
         kind: "static",
-        staticKind: "meta",
+        staticKind: "continuous",
+        effect: {
+          type: "modify-numeric",
+          property: "power",
+          op: "set-base",
+          amount: {
+            type: "sum",
+            operands: [1, { type: "count", what: "boosts-this-combat-chain" }],
+          },
+          target: { selector: "self" },
+          duration: "permanent",
+        },
       },
     },
   },

@@ -112,7 +112,7 @@ describe("FAB pregame selection", () => {
         deckSize: 40,
         exactDeckSize: true,
         copyLimit: 2,
-        eligibleRarities: ["B", "C", "R"],
+        eligibleRarities: ["B", "C", "R", "T"],
       },
       ll: {
         heroAge: "adult",

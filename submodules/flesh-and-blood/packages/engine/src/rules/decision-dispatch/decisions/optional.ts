@@ -6,7 +6,7 @@ import { publishFabDecision } from "../../../kernel/decision-state.ts";
 import { fabLayerTargets } from "../../layers.ts";
 import { collectDeclaredTargets } from "../../../kernel/trigger-declaration.ts";
 import { heroTargets, playersForFabPlayer, resolveLayerAmount } from "../../proposals/shared.ts";
-import { activationPaymentCandidates } from "../../../procedures/activate-ability/helpers.ts";
+import { activationPaymentQuote } from "../../../procedures/activate-ability/helpers.ts";
 
 /** Resolve who answers an optional ("each other hero may…"). */
 export function optionalChooserActorId(
@@ -28,6 +28,9 @@ export function optionalChooserActorId(
   }
   if (chooser === "opponent" || chooser === "another-hero" || chooser === "each-other-hero") {
     return state.playerIds.find((id) => id !== layer.controllerId) ?? layer.controllerId;
+  }
+  if (chooser === "defending-hero" || chooser === "attack-target") {
+    return state.combat?.activeLink?.defendingPlayerId ?? layer.controllerId;
   }
   // Unless-escape / combat-facing optionals answered by the attacking seat.
   if (chooser === "attacking-hero") {
@@ -152,12 +155,7 @@ export function handleOptional(ctx: LayerDecisionCtx<"optional">): FabLayerResol
         ? principal.cost.amount
         : resolveLayerAmount(state, layer, principal.cost.amount);
     const payerId = payerIds?.length === 1 ? payerIds[0]! : null;
-    const pitchable = payerId
-      ? activationPaymentCandidates(state, payerId, [], "resources").reduce(
-          (total, candidate) => total + candidate.value,
-          0,
-        )
-      : 0;
+    const pitchable = payerId ? activationPaymentQuote(state, payerId, [], "resources").total : 0;
     // Up-to {r} is payable at 0..min(available, cap). Do not auto-decline
     // when the player has fewer than the printed maximum (Cutting Retort).
     const isUpTo =

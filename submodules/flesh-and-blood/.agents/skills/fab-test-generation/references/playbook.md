@@ -24,6 +24,9 @@ in `playbook-archive.md` — read that only when debugging a past batch.
 
 ## Behavior coverage and assertions
 
+- [cases] Run each pitch at the printed limit and the next excluded cost, including payment and zone checks — `packages/cards/src/cards/actions/sow-tomorrow.test.ts` (2026-12-20)
+- [assert] Use `targetRequired` before defense and check life before closing combat to separate granted damage from attack damage — `packages/cards/src/cards/actions/bramble-spark.test.ts` (2026-12-20)
+
 - [cases] every playable behavior needs happy (printed result) + a meaningful boundary (contrasting state); add timing only when material — never a throw/JSON/presence theater — `packages/cards/src/cards/heroes/bravo.test.ts`
 - [quality] gate every `it` against `references/quality.md`; skip + `--record-gap` beats a fail-loud or stringify suite (2026-08-23)
 - [assert] gameplay proof uses fluent rule-visible outcomes (life, zones, combat power/keywords, counters, color, marked, freeze, evaluated supertypes); never raw `activeLink`, logs, model shape, or private fields
@@ -56,7 +59,7 @@ in `playbook-archive.md` — read that only when debugging a past batch.
 - [arrange] fixture `weapon1`+`weapon2` seating uses the same CR 8.2.2b weapon-area gate as pregame (Zane 2H-sword-as-1H is the exception). Illegal 2H+companion seats throw `two-hander-must-be-alone`. — SPW003 (2026-08-30)
 - [arrange] setup `resourcePoints` defaults to the hand's cost-sum — seed `resourcePoints: 0` for pitch-payment cases
 - [arrange] `FAB_MANUAL_HARNESS` when asserting state the smart harness would auto-resolve (pre-payment, on-declaration power, pitch order, reload)
-- [token] created tokens are `token:<slug>` in `arena` (`toHaveTokenCount` only counts those). A seated catalog Gold module keeps its canonical id — occupancy is `expectFabCard` / `zone("arena")`, never `toHaveTokenCount("gold")`. `expectFabCard` on a created token slug will not find it. — AOL028 (2026-08-30)
+- [token] `expectFabPlayer(h).toHaveTokenCount(slug, n)` counts authored and created tokens in that player's arena. `expectFabToken(game, slug).toHaveCount(n)` counts created `token:<slug>` instances across the match. With one Golden Cog at setup, a successful tap and create gives totals 2 and 1. Declining gives 1 and 0. Use `expectFabCard` for the original card. — SEA018, GEM045 (2026-12-18)
 - [token] Might is start-of-turn destroy-then-next-attack +1{p}; seed it in arena, then `untilIdle({ ordering: "listed" })`. The latched +1{p} participates in the next attack's resolution-time current-power checks — SUP146 (2026-08-21)
 - [assert] module/canonical-id refs do not resolve implicitly from deck; capture an exact ref with `cardIn("deck", card)` / `cardsIn("deck", card)`, which can then be passed to `expectFabCard`
 - [assert] module/canonical-id refs do not resolve implicitly from inventory (CR 4.1.6); capture an exact ref with `cardIn("inventory", card)` / `cardsIn("inventory", card)` for targeting or `expectFabCard` occupancy — MST226 / HNT003 (2026-08-27)
@@ -67,6 +70,8 @@ in `playbook-archive.md` — read that only when debugging a past batch.
 - [search] Herald-into-soul figment search is min=0: `closeCombat({ optionals:"accept", entityTargets:"pause" })` then `.targetRequired(cardIn("deck", figment))` — DTD001 / DTD002 (2026-08-27)
 
 ## Intent verbs and known harness limits
+
+- [target] With two Runechants in play, use `game.playInstance(..., {}, "explicit")` and `player.targetRequired(cost)` for Usurp before advancing to defense. Attack targets and payment choices are separate. See `packages/cards/src/cards/instants/runechant-of-sloth.test.ts` (2026-12-20).
 
 - [intent] prefer `playAttack` / `activateAttack` / `closeCombat` / `untilIdle` over `passBoth` + `advanceCombatTo`
 - [intent] `resolveUntilIdle` / `untilIdle` **closes combat** — assert on-link power/keywords before draining, or stop at `"defend"` / `"reaction"`. A `this-combat-chain` banished play grant expires if you drain to idle; `passBoth` then `play(..., { from: "banished" })` while the chain is open — EVR053 (2026-08-30)

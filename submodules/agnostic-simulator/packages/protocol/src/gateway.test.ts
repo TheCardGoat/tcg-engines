@@ -121,6 +121,7 @@ test("undo proposal scopes survive protocol and gateway validation", () => {
     undoScope: "turn_start" as const,
   };
   expect(ProposalSendMessage.parse(request)).toEqual(request);
+  expect(ProposalSendMessage.parse({ ...request, undoScope: "forward" }).undoScope).toBe("forward");
   expect(
     ProposalSendMessage.safeParse({
       ...request,
@@ -138,7 +139,18 @@ test("undo proposal scopes survive protocol and gateway validation", () => {
     deadline: 1_800_000_000_000,
   };
   expect(RawGatewayServerMessageSchema.parse(received)).toEqual(received);
+  expect(RawGatewayServerMessageSchema.parse({ ...received, undoScope: "forward" })).toMatchObject({
+    undoScope: "forward",
+  });
 });
+
+test.each(["proposal_send", "proposal_accept", "proposal_decline"] as const)(
+  "%s preserves the caller correlation used for rejection feedback",
+  (type) => {
+    const request = { type, gameId: "g_1", actionType: "undo", correlationId: "recovery-1" };
+    expect(GatewayClientMessage.parse(request)).toEqual(request);
+  },
+);
 
 describe("gateway wire-message contract", () => {
   test("parses standalone simulator client messages", () => {

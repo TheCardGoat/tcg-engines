@@ -42,6 +42,7 @@ describe("Sonata Arcanix (MON231) AAA", () => {
     const Dash = game.as(dash);
 
     Viserai.play(sonataArcanixRed, { xValue: 0, target: Dash });
+    expectFabPlayer(Viserai).toHaveResourceCount(0);
     game.untilIdle({ ordering: "listed" });
 
     expectFabCard(Viserai, snatchRed).toBeIn("hand");
@@ -65,6 +66,7 @@ describe("Sonata Arcanix (MON231) AAA", () => {
     const Viserai = game.as(viserai);
 
     Viserai.play(sonataArcanixRed, { xValue: 0, target: game.as(dash) });
+    expectFabPlayer(Viserai).toHaveResourceCount(0);
     game.untilIdle({ ordering: "listed" });
 
     expectFabPlayer(Viserai).toHaveHandCount(0);
@@ -87,6 +89,7 @@ describe("Sonata Arcanix (MON231) AAA", () => {
     const Viserai = game.as(viserai);
 
     Viserai.play(sonataArcanixRed, { xValue: 0, target: game.as(dash) });
+    expectFabPlayer(Viserai).toHaveResourceCount(0);
     game.untilIdle({ ordering: "listed" });
 
     expectFabCard(Viserai, snatchRed).toBeIn("hand");
@@ -101,7 +104,7 @@ describe("Sonata Arcanix (MON231) AAA", () => {
         hand: [sonataArcanixRed],
         deckTop: [nimblismBlue, snatchRed, snatchYellow, nimblismBlue],
         actionPoints: 1,
-        resourcePoints: 1,
+        resourcePoints: 2,
       },
       { hero: dash, hand: [], life: 20, deck: 6 },
       FAB_MANUAL_HARNESS,
@@ -110,6 +113,7 @@ describe("Sonata Arcanix (MON231) AAA", () => {
     const Dash = game.as(dash);
 
     Viserai.play(sonataArcanixRed, { xValue: 1, target: Dash });
+    expectFabPlayer(Viserai).toHaveResourceCount(0);
     game.untilIdle({ ordering: "listed", entityTargets: "pause" });
     Viserai.target(snatchRed);
     game.untilIdle({ ordering: "listed", entityTargets: "pause" });

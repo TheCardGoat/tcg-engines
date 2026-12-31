@@ -4,8 +4,9 @@ import type { FabProcessId, ProposedEvent } from "./events.ts";
 import { fabLayerKeywords, type FabActivatedLayer, type FabRulesStackLayer } from "./layers.ts";
 import { nextFabDestinationRef, snapshotObject } from "./snapshots.ts";
 import { buildFabRulesViewWithLki } from "./state-rules-view.ts";
+import { reduceFabEventJournal } from "../kernel/event-journal.ts";
 import type { FabRulesSnapshot } from "../kernel/transaction-kernel.ts";
-import { fabPrimaryDefenders } from "../game/combat.ts";
+import { fabAllDefenders } from "../game/combat.ts";
 
 import {
   type FabEffectProposalResult,
@@ -181,9 +182,10 @@ export function proposeLayerResolutionEvents(
   const eventGroups: (readonly ProposedEvent[])[] = [];
   let resolvingLayer: FabRulesStackLayer = layer;
   let resetOffset = 0;
+  let workingState = state;
   for (const [index, effect] of effects.entries()) {
     const ctx: ProposalContext = {
-      state: withObjectIncarnationOffset(state, resetOffset),
+      state: withObjectIncarnationOffset(workingState, resetOffset),
       layer: resolvingLayer,
       processId,
       effectChoices,
@@ -201,6 +203,28 @@ export function proposeLayerResolutionEvents(
     const effectGroups = result.eventGroups ?? (result.events.length > 0 ? [result.events] : []);
     eventGroups.push(...effectGroups);
     resolvingLayer = layerWithEventBindings(resolvingLayer, result.events);
+    // CR 1.7.5: modes resolve in the declared order. A later mode can
+    // measure a change made by an earlier mode (e.g. the number of wagers).
+    // Preview the journal without committing it twice or yielding priority.
+    if (
+      layer.kind === "card" &&
+      layer.modes.length > 0 &&
+      index + 1 < effects.length &&
+      result.events.length > 0
+    ) {
+      const preview = reduceFabEventJournal(
+        workingState,
+        effectGroups.map((group, i) => ({
+          eventGroupId: `${processId}:mode-preview-${index}-${i}`,
+          required: true,
+          events: [...group],
+        })),
+      );
+      if (preview.committed) {
+        workingState = preview.state;
+        resetOffset = 0;
+      }
+    }
   }
   const hasPendingCardResolutionStep =
     layer.kind === "card" && layer.resolutionPlan.cursor + 1 < layer.resolutionPlan.steps.length;
@@ -286,7 +310,7 @@ export function proposeLayerResolutionEvents(
       const blockedByDominate =
         layer.playedFrom === "hand" &&
         attack.current.keywords.some((keyword) => keyword.name === "dominate") &&
-        fabPrimaryDefenders(link).some(
+        fabAllDefenders(link).some(
           (instanceId) => link.defendingOrigins[instanceId]?.kind === "hand",
         );
       if (blockedByDominate) {

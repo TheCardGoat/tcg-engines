@@ -1,8 +1,8 @@
 /**
  * Run the shipped CC/Silver Age construction validator against a text fixture.
  */
-import { getFleshAndBloodCard } from "@tcg/flesh-and-blood-cards/catalog";
-import type { FabDeckTextFixture } from "./deck-text-fixture-factory.ts";
+import { getFleshAndBloodCard } from "@tcg/flesh-and-blood-cards/catalog-lookup";
+import { FAB_DECK_TEXT_FIXTURES, type FabDeckTextFixture } from "./deck-text-fixtures.ts";
 import {
   parseFabDeckTextLine,
   resolveCatalogCardByName,
@@ -92,4 +92,23 @@ export function validateFabDeckTextFixture(
     valid: unresolved.length === 0 && result.valid,
     issues: result.issues,
   };
+}
+
+/** Preserve tournament records for explicit practice and replay. Only lists
+ * accepted by the current registered-deck validator can enter a random game. */
+export function reviewFabPracticeDecks(library: FabDeckCardLibrary) {
+  return FAB_DECK_TEXT_FIXTURES.map((deck) => {
+    const validation = validateFabDeckTextFixture(library, deck);
+    const historical =
+      !validation.valid &&
+      validation.unresolved.length === 0 &&
+      validation.issues.length > 0 &&
+      validation.issues.every((issue) => issue.code === "format_legal");
+    return {
+      deck,
+      ...validation,
+      historical,
+      label: historical ? `Historical · ${deck.name}` : deck.name,
+    };
+  });
 }

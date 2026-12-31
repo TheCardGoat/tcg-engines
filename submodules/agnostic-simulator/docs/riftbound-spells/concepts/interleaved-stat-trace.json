@@ -1,0 +1,190 @@
+[
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "started",
+    "at": 13714.599999997765
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "combat.hit",
+      "assetUrl": "https://cdn.tcg.online/public/riftbound/audio/fantasy-deck-builder/v1/combat-hit.6d0b519113b11a62.mp3",
+      "gain": 1
+    },
+    "at": 13868.099999997765
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "combat.hit",
+      "playbackId": 1063,
+      "timingSource": "howler-callback",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 13892.599999997765
+  },
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "settled",
+    "at": 14234.300000000745
+  },
+  {
+    "id": "ordered:1:3",
+    "kind": "action-feedback",
+    "phase": "started",
+    "at": 14265.699999999255
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "stat.increase"
+    },
+    "at": 14433.800000000745
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "stat.increase",
+      "playbackId": 1064,
+      "timingSource": "howler-callback",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 14455.300000000745
+  },
+  {
+    "id": "ordered:1:3",
+    "kind": "action-feedback",
+    "phase": "settled",
+    "at": 14650.89999999851
+  },
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "started",
+    "at": 14683.39999999851
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "combat.hit",
+      "assetUrl": "https://cdn.tcg.online/public/riftbound/audio/fantasy-deck-builder/v1/combat-hit.6d0b519113b11a62.mp3",
+      "gain": 1
+    },
+    "at": 14801
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "combat.hit",
+      "playbackId": 1065,
+      "timingSource": "howler-callback",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 14826
+  },
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "settled",
+    "at": 15168.099999997765
+  },
+  {
+    "id": "ordered:1:5",
+    "kind": "action-feedback",
+    "phase": "started",
+    "at": 15201.099999997765
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "life.gain",
+      "assetUrl": "https://cdn.tcg.online/public/riftbound/audio/fantasy-deck-builder/v1/life-gain.a611554c78706585.mp3",
+      "gain": 1
+    },
+    "at": 15367.800000000745
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "life.gain",
+      "playbackId": 1066,
+      "timingSource": "howler-callback",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 15391.300000000745
+  },
+  {
+    "id": "ordered:1:5",
+    "kind": "action-feedback",
+    "phase": "settled",
+    "at": 15584.699999999255
+  },
+  {
+    "id": "ordered:1:6",
+    "kind": "action-feedback",
+    "phase": "started",
+    "at": 15610.89999999851
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "status.apply"
+    },
+    "at": 15767.699999999255
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "status.apply",
+      "playbackId": 1067,
+      "timingSource": "howler-callback",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 15780
+  },
+  {
+    "id": "ordered:1:6",
+    "kind": "action-feedback",
+    "phase": "settled",
+    "at": 15984.300000000745
+  },
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "started",
+    "at": 16018
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "combat.hit",
+      "assetUrl": "https://cdn.tcg.online/public/riftbound/audio/fantasy-deck-builder/v1/combat-hit.6d0b519113b11a62.mp3",
+      "gain": 1
+    },
+    "at": 16134.599999997765
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "combat.hit",
+      "playbackId": 1068,
+      "timingSource": "howler-callback",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 16158.199999999255
+  },
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "settled",
+    "at": 16501.39999999851
+  }
+]

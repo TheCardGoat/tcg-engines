@@ -31,6 +31,7 @@ export const auroraDelightfulMusician: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_cf9e33084f684d58a059e96bd7c83c09",
+    tcgPlayer: "722369",
   },
   text: [
     {

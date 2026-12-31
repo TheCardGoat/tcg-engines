@@ -42,6 +42,22 @@ export const swuSabineWrenBargainingOnBelief = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010006_EN_Sabine_Wren_Leader_b8a0222c27.png",
     },
+    {
+      id: "7150858727",
+      artId: "swu-db:7150858727",
+      setCode: "ASH",
+      collectorNumber: "772",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/772.png",
+    },
+    {
+      id: "9549957798",
+      artId: "swu-db:9549957798",
+      setCode: "ASH",
+      collectorNumber: "270",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/270.png",
+    },
   ],
   abilities: [
     {

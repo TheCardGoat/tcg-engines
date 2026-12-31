@@ -6,6 +6,34 @@ import { compileFabContinuousEffect } from "../../rules/continuous/compiler.ts";
 import { nextFabDestinationRef, snapshotObject } from "../../rules/snapshots.ts";
 import type { FabEvaluatedObject } from "../../rules/rules-view.ts";
 
+// A self-replacement on the card being paid can add the other deck's top
+// card. Keep these simultaneous. Only the acting player paid one boost, and
+// the added cards don't themselves propagate the same cost replacement.
+function includesOpposingDeck(card: ReturnType<typeof snapshotObject>): boolean {
+  return card.current.abilities.some((ability) => {
+    if (ability.kind !== "static" || ability.staticKind !== "continuous") return false;
+    const effect = ability.effect;
+    if (
+      effect?.type !== "replacement" ||
+      effect.replacementKind !== "self" ||
+      effect.replaces.name !== "banish" ||
+      effect.replaces.subject !== "self" ||
+      effect.replaces.filter?.hasStatus !== "from-boosting" ||
+      effect.modification.type !== "banish"
+    )
+      return false;
+    const target = effect.modification.target;
+    return (
+      target.selector === "object" &&
+      target.player === "opponent" &&
+      target.zones.length === 1 &&
+      target.zones[0] === "deck" &&
+      target.position === "top" &&
+      target.count === 1
+    );
+  });
+}
+
 export function appendBoostEventGroups(
   process: FabRulesProcess,
   procedure: Extract<FabRulesProcess["procedure"], { readonly kind: "play-card" }>,
@@ -22,30 +50,44 @@ export function appendBoostEventGroups(
   if (deck.length === 0) return;
   const topDeckId = deck[deck.length - 1]!;
   const banishedCard = snapshotObject(preview, topDeckId, procedure.actorId, "deck");
-  // Mark the banished card as "from-boosting" so triggered abilities like
-  // Fast and Furious (AIO009) can observe the boost banish (CR 8.3.9e).
-  const boostBanished: typeof banishedCard = {
-    ...banishedCard,
-    markers: [...banishedCard.markers, { kind: "status", value: "from-boosting" }],
-  };
-  appendFabEventGroup(process, [
-    {
-      name: "banish",
+  const additionalBanished = includesOpposingDeck(banishedCard)
+    ? preview.playerIds.flatMap((id) => {
+        if (id === procedure.actorId) return [];
+        const top = preview.containers.zonesByPlayerId[id]?.deck?.at(-1);
+        return top ? [snapshotObject(preview, top, id, "deck")] : [];
+      })
+    : [];
+  const cards = [banishedCard, ...additionalBanished].map((card): typeof banishedCard => ({
+    ...card,
+    markers: [...card.markers, { kind: "status", value: "from-boosting" }],
+  }));
+  const boostBanished = cards[0]!;
+  appendFabEventGroup(
+    process,
+    cards.map((card, index) => ({
+      name: "banish" as const,
       processId: process.processId,
-      cause: { kind: "player-command", actorId: procedure.actorId, command: "begin-play" },
+      cause: {
+        kind: "player-command" as const,
+        actorId: procedure.actorId,
+        command: "begin-play" as const,
+      },
       controllerId: procedure.actorId,
       source: procedure.object,
-      affected: [boostBanished],
-      bindings: { boostBanished },
+      affected: [card],
+      bindings: { boostBanished: card },
       data: {
-        object: boostBanished,
-        destinationRef: nextFabDestinationRef(preview, boostBanished, resetOffset),
-        from: "deck",
-        to: "banished",
-        reason: "banish",
+        object: card,
+        destinationRef: nextFabDestinationRef(preview, card, resetOffset + index),
+        from: "deck" as const,
+        to: "banished" as const,
+        reason: "banish" as const,
       },
-    },
-  ]);
+    })),
+  );
+  const nonMechanologistCount = cards.filter(
+    (card) => !card.current.typeBox.supertypes.includes("Mechanologist"),
+  ).length;
   appendFabEventGroup(process, [
     {
       name: "boost",
@@ -54,15 +96,16 @@ export function appendBoostEventGroups(
       controllerId: procedure.actorId,
       source: procedure.object,
       affected: [procedure.object],
-      bindings: { boostBanished },
+      bindings: { boostBanished, boostNonMechanologistCount: nonMechanologistCount },
       data: {
         actorId: procedure.actorId,
         object: procedure.object,
         banished: banishedCard,
+        ...(additionalBanished.length ? { additionalBanished } : {}),
       },
     },
   ]);
-  const isMechanologist = banishedCard.current.typeBox.supertypes.includes("Mechanologist");
+  const isMechanologist = nonMechanologistCount < cards.length;
   const isAttack = currentSubtypes.includes("Attack");
   if (!isMechanologist || !isAttack) return;
   const effect: FabEffect = {

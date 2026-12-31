@@ -1,3 +1,4 @@
+import { CARD_PRESENTATION_LAYERS } from "../../components/CardPresentationPlane";
 import type { AnimationRef } from "@tcg/protocol/animations";
 
 import type { AnimationNodePresence, AnimationNodeRegistry } from "../lib/node-registry";
@@ -64,12 +65,20 @@ export function cssVariableForBoardOverlay(
   return window.getComputedStyle(node).getPropertyValue(property).trim() || null;
 }
 
-export function overlayPortalRoot(children: React.ReactNode) {
+export function overlayPortalRoot(
+  children: React.ReactNode,
+  layer: number = CARD_PRESENTATION_LAYERS.effects,
+) {
   return (
     <div
       aria-hidden
       data-animation-overlay-layer=""
-      style={{ position: "fixed", inset: 0, zIndex: 10_001, pointerEvents: "none" }}
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: layer,
+        pointerEvents: "none",
+      }}
     >
       {children}
     </div>

@@ -24,7 +24,6 @@ describe("Confidence token (APS031)", () => {
 
     Bravo.endTurn();
     game.as(dash).endTurn();
-    game.passBoth();
 
     expect(Bravo.zone("arena")).not.toContain(confidence.canonicalId);
   });
@@ -43,7 +42,6 @@ describe("Confidence token (APS031)", () => {
 
     Bravo.endTurn();
     game.as(dash).endTurn();
-    game.passBoth();
     expect(Bravo.zone("arena")).not.toContain(confidence.canonicalId);
 
     Bravo.play(snatchRed);
@@ -66,7 +64,6 @@ describe("Confidence token (APS031)", () => {
     const Bravo = game.as(bravo);
     Bravo.endTurn();
     game.as(dash).endTurn();
-    game.passBoth();
     Bravo.play(snatchRed);
     game.passBoth();
     game.passBoth();
@@ -100,7 +97,6 @@ describe("Confidence token (APS031)", () => {
     // Trigger Confidence at Bravo's next turn start (destroy self + emit rule).
     Bravo.endTurn();
     game.as(dash).endTurn();
-    game.passBoth();
     expect(Bravo.zone("arena")).not.toContain(confidence.canonicalId);
 
     // --- Attack 1: the latched "next attack action card" — cap applies. ---

@@ -185,11 +185,14 @@ import {
   awakeningBellowRed,
   awakeningBellowYellow,
 } from "../cards/actions/awakening-bellow.ts";
+import { backAlleyBilebankYellow } from "../cards/actions/back-alley-bilebank.ts";
+import { backAlleyBloodbankRed } from "../cards/actions/back-alley-bloodbank.ts";
 import {
   backAlleyBreaklineBlue,
   backAlleyBreaklineRed,
   backAlleyBreaklineYellow,
 } from "../cards/actions/back-alley-breakline.ts";
+import { backAlleyPlasmabankBlue } from "../cards/actions/back-alley-plasmabank.ts";
 import {
   backHeelKickBlue,
   backHeelKickRed,
@@ -210,6 +213,7 @@ import {
   ballLightningYellow,
 } from "../cards/actions/ball-lightning.ts";
 import { bamBamYellow } from "../cards/actions/bam-bam.ts";
+import { bangerBlue } from "../cards/actions/banger.ts";
 import { banneretOfCourageYellow } from "../cards/actions/banneret-of-courage.ts";
 import { banneretOfGallantryYellow } from "../cards/actions/banneret-of-gallantry.ts";
 import { banneretOfProtectionYellow } from "../cards/actions/banneret-of-protection.ts";
@@ -285,6 +289,7 @@ import {
 import { bearHugBlue, bearHugRed, bearHugYellow } from "../cards/actions/bear-hug.ts";
 import { beastModeBlue, beastModeRed, beastModeYellow } from "../cards/actions/beast-mode.ts";
 import { beastWithinYellow } from "../cards/actions/beast-within.ts";
+import { beatOfSavageryBlue } from "../cards/actions/beat-of-savagery.ts";
 import { beatTheSameDrumBlue } from "../cards/actions/beat-the-same-drum.ts";
 import { beckoningBrillianceRed } from "../cards/actions/beckoning-brilliance.ts";
 import {
@@ -446,6 +451,7 @@ import {
   bloodfrenzyGloombladeRed,
   bloodfrenzyGloombladeYellow,
 } from "../cards/actions/bloodfrenzy-gloomblade.ts";
+import { bloodrotCourierRed } from "../cards/actions/bloodrot-courier.ts";
 import { bloodrushBellowYellow } from "../cards/actions/bloodrush-bellow.ts";
 import { bloodsongGloombladeRed } from "../cards/actions/bloodsong-gloomblade.ts";
 import {
@@ -509,6 +515,11 @@ import {
   boomGrenadeRed,
   boomGrenadeYellow,
 } from "../cards/actions/boom-grenade.ts";
+import {
+  bootleggerBustUpBlue,
+  bootleggerBustUpRed,
+  bootleggerBustUpYellow,
+} from "../cards/actions/bootlegger-bust-up.ts";
 import { boozeBlue } from "../cards/actions/booze.ts";
 import {
   boulderDropBlue,
@@ -544,6 +555,11 @@ import {
   breachFleshYellow,
 } from "../cards/actions/breach-flesh.ts";
 import {
+  breakDownTheBloodlineBlue,
+  breakDownTheBloodlineRed,
+  breakDownTheBloodlineYellow,
+} from "../cards/actions/break-down-the-bloodline.ts";
+import {
   breakGroundBlue,
   breakGroundRed,
   breakGroundYellow,
@@ -558,6 +574,7 @@ import {
   breakneckBatteryYellow,
 } from "../cards/actions/breakneck-battery.ts";
 import { breedAngerBlue, breedAngerRed, breedAngerYellow } from "../cards/actions/breed-anger.ts";
+import { bribeTheGuardsBlue } from "../cards/actions/bribe-the-guards.ts";
 import { bridgeOfDamnationBlue } from "../cards/actions/bridge-of-damnation.ts";
 import { brimmingBladeRed } from "../cards/actions/brimming-blade.ts";
 import {
@@ -751,6 +768,7 @@ import {
 } from "../cards/actions/coalescence-mirage.ts";
 import { coaxACommotionRed } from "../cards/actions/coax-a-commotion.ts";
 import { codexOfBloodrotYellow } from "../cards/actions/codex-of-bloodrot.ts";
+import { codexOfExertionYellow } from "../cards/actions/codex-of-exertion.ts";
 import { codexOfFrailtyYellow } from "../cards/actions/codex-of-frailty.ts";
 import { codexOfInertiaYellow } from "../cards/actions/codex-of-inertia.ts";
 import { cogInTheMachineRed } from "../cards/actions/cog-in-the-machine.ts";
@@ -806,6 +824,7 @@ import {
   companionOfTheClawYellow,
 } from "../cards/actions/companion-of-the-claw.ts";
 import { compoundingAngerRed } from "../cards/actions/compounding-anger.ts";
+import { concoctAgonyYellow } from "../cards/actions/concoct-agony.ts";
 import {
   concoctDisorderBlue,
   concoctDisorderRed,
@@ -846,6 +865,7 @@ import {
   consumingVolitionYellow,
 } from "../cards/actions/consuming-volition.ts";
 import { contestTheMindfieldBlue } from "../cards/actions/contest-the-mindfield.ts";
+import { continuedCoercionYellow } from "../cards/actions/continued-coercion.ts";
 import { convectionAmplifierRed } from "../cards/actions/convection-amplifier.ts";
 import {
   convulsionsFromTheBellowsOfHellBlue,
@@ -916,6 +936,8 @@ import { crushingHeadacheRed } from "../cards/actions/crushing-headache.ts";
 import { crypticCrossingYellow } from "../cards/actions/cryptic-crossing.ts";
 import { cullRed } from "../cards/actions/cull.ts";
 import { cullingsongGloombladeRed } from "../cards/actions/cullingsong-gloomblade.ts";
+import { curativeCeremonyRed } from "../cards/actions/curative-ceremony.ts";
+import { cureAllElixir } from "../cards/actions/cure-all-elixir.ts";
 import { currentFunnelBlue } from "../cards/actions/current-funnel.ts";
 import { cutALongStoryShortYellow } from "../cards/actions/cut-a-long-story-short.ts";
 import { cutDeepBlue, cutDeepRed, cutDeepYellow } from "../cards/actions/cut-deep.ts";
@@ -934,6 +956,7 @@ import { cutOffAtTheKneesYellow } from "../cards/actions/cut-off-at-the-knees.ts
 import { cutTheSmallTalkYellow } from "../cards/actions/cut-the-small-talk.ts";
 import { cutThroughTheFacadeRed } from "../cards/actions/cut-through-the-facade.ts";
 import { cutThroughBlue, cutThroughRed, cutThroughYellow } from "../cards/actions/cut-through.ts";
+import { cutToShredsRed } from "../cards/actions/cut-to-shreds.ts";
 import { cuttingRetortRed } from "../cards/actions/cutting-retort.ts";
 import { cuttySharkQuickClipYellow } from "../cards/actions/cutty-shark-quick-clip.ts";
 import { cycloneRoundhouseYellow } from "../cards/actions/cyclone-roundhouse.ts";
@@ -966,6 +989,7 @@ import {
   deadwoodRumblerRed,
   deadwoodRumblerYellow,
 } from "../cards/actions/deadwood-rumbler.ts";
+import { deathSDoorKnockerBlue } from "../cards/actions/death-s-door-knocker.ts";
 import { deathTouchBlue, deathTouchRed, deathTouchYellow } from "../cards/actions/death-touch.ts";
 import {
   deathlyDelightBlue,
@@ -984,6 +1008,11 @@ import {
 } from "../cards/actions/deathly-wail.ts";
 import { deathmatchArena } from "../cards/actions/deathmatch-arena.ts";
 import { debilitateBlue, debilitateRed, debilitateYellow } from "../cards/actions/debilitate.ts";
+import {
+  decapitateTheDisloyalBlue,
+  decapitateTheDisloyalRed,
+  decapitateTheDisloyalYellow,
+} from "../cards/actions/decapitate-the-disloyal.ts";
 import { deepBlueSeaBlue } from "../cards/actions/deep-blue-sea.ts";
 import { deepRecessesOfExistenceBlue } from "../cards/actions/deep-recesses-of-existence.ts";
 import { deepRootedEvilYellow } from "../cards/actions/deep-rooted-evil.ts";
@@ -1005,6 +1034,7 @@ import {
   demonboundGloombladeYellow,
 } from "../cards/actions/demonbound-gloomblade.ts";
 import { demonstrateDevotionRed } from "../cards/actions/demonstrate-devotion.ts";
+import { demoralizeTheDracaiRed } from "../cards/actions/demoralize-the-dracai.ts";
 import { denyRedemptionRed } from "../cards/actions/deny-redemption.ts";
 import {
   depthsOfDespairBlue,
@@ -1021,6 +1051,11 @@ import {
   desiresOfFleshRed,
   desiresOfFleshYellow,
 } from "../cards/actions/desires-of-flesh.ts";
+import {
+  desperateDriveBlue,
+  desperateDriveRed,
+  desperateDriveYellow,
+} from "../cards/actions/desperate-drive.ts";
 import { destructiveAethertideBlue } from "../cards/actions/destructive-aethertide.ts";
 import {
   destructiveDeliberationBlue,
@@ -1188,6 +1223,11 @@ import {
   edictOfSteelRed,
   edictOfSteelYellow,
 } from "../cards/actions/edict-of-steel.ts";
+import {
+  eideticEndpointBlue,
+  eideticEndpointRed,
+  eideticEndpointYellow,
+} from "../cards/actions/eidetic-endpoint.ts";
 import { electrifyBlue, electrifyRed, electrifyYellow } from "../cards/actions/electrify.ts";
 import {
   electrolyzeBlue,
@@ -1315,6 +1355,11 @@ import {
 } from "../cards/actions/erode-authority.ts";
 import { escalateOrderRed } from "../cards/actions/escalate-order.ts";
 import { escalateViolenceBlue } from "../cards/actions/escalate-violence.ts";
+import {
+  escapedSubjectBlue,
+  escapedSubjectRed,
+  escapedSubjectYellow,
+} from "../cards/actions/escaped-subject.ts";
 import { essenceOfAncestryBodyRed } from "../cards/actions/essence-of-ancestry-body.ts";
 import { essenceOfAncestryMindBlue } from "../cards/actions/essence-of-ancestry-mind.ts";
 import { essenceOfAncestrySoulYellow } from "../cards/actions/essence-of-ancestry-soul.ts";
@@ -1326,6 +1371,11 @@ import {
 import { eternalInfernoRed } from "../cards/actions/eternal-inferno.ts";
 import { everbloomLifeBlue } from "../cards/actions/everbloom-life.ts";
 import { evergreenBlue, evergreenRed, evergreenYellow } from "../cards/actions/evergreen.ts";
+import {
+  eviscerateTheEnervatedBlue,
+  eviscerateTheEnervatedRed,
+  eviscerateTheEnervatedYellow,
+} from "../cards/actions/eviscerate-the-enervated.ts";
 import { evoBatteryPackYellow } from "../cards/actions/evo-battery-pack.ts";
 import { evoBetaBaseArmsBlue } from "../cards/actions/evo-beta-base-arms.ts";
 import { evoBetaBaseChestBlue } from "../cards/actions/evo-beta-base-chest.ts";
@@ -1356,6 +1406,7 @@ import {
   excessiveBloodlossRed,
   excessiveBloodlossYellow,
 } from "../cards/actions/excessive-bloodloss.ts";
+import { exertionCourierYellow } from "../cards/actions/exertion-courier.ts";
 import { exorcismRed } from "../cards/actions/exorcism.ts";
 import { expediteBlue, expediteRed, expediteYellow } from "../cards/actions/expedite.ts";
 import { expeditionToAzuroKeysRed } from "../cards/actions/expedition-to-azuro-keys.ts";
@@ -1377,6 +1428,7 @@ import {
   expressLightningRed,
   expressLightningYellow,
 } from "../cards/actions/express-lightning.ts";
+import { extinctionLevelEventRed } from "../cards/actions/extinction-level-event.ts";
 import { extinguishTheFlamesRed } from "../cards/actions/extinguish-the-flames.ts";
 import { exudeConfidenceRed } from "../cards/actions/exude-confidence.ts";
 import { fabricOfBlossomsBlue } from "../cards/actions/fabric-of-blossoms.ts";
@@ -1440,6 +1492,11 @@ import {
   ferventForerunnerRed,
   ferventForerunnerYellow,
 } from "../cards/actions/fervent-forerunner.ts";
+import {
+  feverishStrikeBlue,
+  feverishStrikeRed,
+  feverishStrikeYellow,
+} from "../cards/actions/feverish-strike.ts";
 import { fightDirtyRed } from "../cards/actions/fight-dirty.ts";
 import { fightFairRed } from "../cards/actions/fight-fair.ts";
 import {
@@ -1488,6 +1545,7 @@ import {
 } from "../cards/actions/flex-strength.ts";
 import { flexBlue, flexRed, flexYellow } from "../cards/actions/flex.ts";
 import { flickerWispYellow } from "../cards/actions/flicker-wisp.ts";
+import { flipTheScriptBlue } from "../cards/actions/flip-the-script.ts";
 import {
   flitteringChargeBlue,
   flitteringChargeRed,
@@ -1539,6 +1597,11 @@ import { frailSwinglineBlue } from "../cards/actions/frail-swingline.ts";
 import { frayingLifeforceRed } from "../cards/actions/fraying-lifeforce.ts";
 import { frazzleBlue, frazzleRed, frazzleYellow } from "../cards/actions/frazzle.ts";
 import {
+  freeOfBurdensBlue,
+  freeOfBurdensRed,
+  freeOfBurdensYellow,
+} from "../cards/actions/free-of-burdens.ts";
+import {
   freewheelingRenegadesBlue,
   freewheelingRenegadesRed,
   freewheelingRenegadesYellow,
@@ -1569,6 +1632,7 @@ import {
 } from "../cards/actions/full-of-bravado.ts";
 import { fullTiltBlue, fullTiltRed, fullTiltYellow } from "../cards/actions/full-tilt.ts";
 import { fulminateYellow } from "../cards/actions/fulminate.ts";
+import { fundedResearchBlue } from "../cards/actions/funded-research.ts";
 import { funeralMoonRed } from "../cards/actions/funeral-moon.ts";
 import {
   fyendalSFightingSpiritBlue,
@@ -1759,12 +1823,18 @@ import {
   hellboundAssaultRed,
   hellboundAssaultYellow,
 } from "../cards/actions/hellbound-assault.ts";
+import { hemlockHeelsBlue } from "../cards/actions/hemlock-heels.ts";
 import {
   hemorrhageBoreBlue,
   hemorrhageBoreRed,
   hemorrhageBoreYellow,
 } from "../cards/actions/hemorrhage-bore.ts";
 import { heraldOfEruditionYellow } from "../cards/actions/herald-of-erudition.ts";
+import {
+  heraldOfHopeBlue,
+  heraldOfHopeRed,
+  heraldOfHopeYellow,
+} from "../cards/actions/herald-of-hope.ts";
 import { heraldOfJudgmentYellow } from "../cards/actions/herald-of-judgment.ts";
 import {
   heraldOfProtectionBlue,
@@ -1911,13 +1981,22 @@ import {
   impulsiveDesireYellow,
 } from "../cards/actions/impulsive-desire.ts";
 import {
+  inTheHotZoneBlue,
+  inTheHotZoneRed,
+  inTheHotZoneYellow,
+} from "../cards/actions/in-the-hot-zone.ts";
+import { inciteAggressionRed } from "../cards/actions/incite-aggression.ts";
+import { inciteResolveBlue } from "../cards/actions/incite-resolve.ts";
+import {
   increaseTheTensionBlue,
   increaseTheTensionRed,
   increaseTheTensionYellow,
 } from "../cards/actions/increase-the-tension.ts";
+import { incubatorImplanterRed } from "../cards/actions/incubator-implanter.ts";
 import { indefensiblyHonedBlue } from "../cards/actions/indefensibly-honed.ts";
 import { indexBlue, indexRed, indexYellow } from "../cards/actions/index.ts";
 import { inductionChamberRed } from "../cards/actions/induction-chamber.ts";
+import { inertiaCourierBlue } from "../cards/actions/inertia-courier.ts";
 import { infectBlue, infectRed, infectYellow } from "../cards/actions/infect.ts";
 import {
   infectingShotBlue,
@@ -2009,6 +2088,8 @@ import {
 } from "../cards/actions/junkyard-dogg.ts";
 import { kelpieTangledMessYellow } from "../cards/actions/kelpie-tangled-mess.ts";
 import { kickTheHornetSNestYellow } from "../cards/actions/kick-the-hornet-s-nest.ts";
+import { kickbackBlue, kickbackRed, kickbackYellow } from "../cards/actions/kickback.ts";
+import { killConfirmedRed } from "../cards/actions/kill-confirmed.ts";
 import { kingKrakenHarpoonRed } from "../cards/actions/king-kraken-harpoon.ts";
 import { kingSharkHarpoonRed } from "../cards/actions/king-shark-harpoon.ts";
 import { kissOfDeathRed } from "../cards/actions/kiss-of-death.ts";
@@ -2025,12 +2106,14 @@ import {
 } from "../cards/actions/knife-through.ts";
 import { knockEmOffTheirFeetRed } from "../cards/actions/knock-em-off-their-feet.ts";
 import { korshemCrossroadOfElements } from "../cards/actions/korshem-crossroad-of-elements.ts";
+import { labRatBlue, labRatRed, labRatYellow } from "../cards/actions/lab-rat.ts";
 import { laceWithBloodrotRed } from "../cards/actions/lace-with-bloodrot.ts";
 import { laceWithFrailtyRed } from "../cards/actions/lace-with-frailty.ts";
 import { laceWithInertiaRed } from "../cards/actions/lace-with-inertia.ts";
 import { ladenWithEarthRed } from "../cards/actions/laden-with-earth.ts";
 import { ladenWithFrostRed } from "../cards/actions/laden-with-frost.ts";
 import { ladenWithLightningRed } from "../cards/actions/laden-with-lightning.ts";
+import { languidPaceBlue } from "../cards/actions/languid-pace.ts";
 import { lastDitchEffortBlue } from "../cards/actions/last-ditch-effort.ts";
 import { lavaBurstRed } from "../cards/actions/lava-burst.ts";
 import {
@@ -2166,6 +2249,7 @@ import {
   madcapMuscleRed,
   madcapMuscleYellow,
 } from "../cards/actions/madcap-muscle.ts";
+import { madnessSpiralBlue } from "../cards/actions/madness-spiral.ts";
 import { mageHunterArrowRed } from "../cards/actions/mage-hunter-arrow.ts";
 import {
   maleficIncantationBlue,
@@ -2210,6 +2294,7 @@ import {
   mauvrionSkiesRed,
   mauvrionSkiesYellow,
 } from "../cards/actions/mauvrion-skies.ts";
+import { maxTensionShotRed } from "../cards/actions/max-tension-shot.ts";
 import { maximumVelocityRed } from "../cards/actions/maximum-velocity.ts";
 import {
   meatAndGreetBlue,
@@ -2432,6 +2517,7 @@ import { packCallBlue, packCallRed, packCallYellow } from "../cards/actions/pack
 import { packHuntBlue, packHuntRed, packHuntYellow } from "../cards/actions/pack-hunt.ts";
 import { paddleFasterRed } from "../cards/actions/paddle-faster.ts";
 import { painInTheBacksideRed } from "../cards/actions/pain-in-the-backside.ts";
+import { painfulChoiceRed } from "../cards/actions/painful-choice.ts";
 import { painfulPassageRed } from "../cards/actions/painful-passage.ts";
 import {
   painfulPremonitionBlue,
@@ -2455,6 +2541,14 @@ import {
   pathingHelixRed,
   pathingHelixYellow,
 } from "../cards/actions/pathing-helix.ts";
+import {
+  patientZeroBlue,
+  patientZeroRed,
+  patientZeroYellow,
+} from "../cards/actions/patient-zero.ts";
+import { patronSLockboxCarriersBlue } from "../cards/actions/patron-s-lockbox-carriers.ts";
+import { patronSLockboxSerumsBlue } from "../cards/actions/patron-s-lockbox-serums.ts";
+import { patronSLockboxValuablesBlue } from "../cards/actions/patron-s-lockbox-valuables.ts";
 import { payDayBlue } from "../cards/actions/pay-day.ts";
 import { payUpRed } from "../cards/actions/pay-up.ts";
 import { payloadBlue, payloadRed, payloadYellow } from "../cards/actions/payload.ts";
@@ -2524,6 +2618,7 @@ import {
   pickUpThePointRed,
   pickUpThePointYellow,
 } from "../cards/actions/pick-up-the-point.ts";
+import { pickYourPoisonYellow } from "../cards/actions/pick-your-poison.ts";
 import { pierceRealityBlue } from "../cards/actions/pierce-reality.ts";
 import {
   piercingShadowViseBlue,
@@ -2650,6 +2745,7 @@ import {
 } from "../cards/actions/primeval-bellow.ts";
 import { prismaticLensYellow } from "../cards/actions/prismatic-lens.ts";
 import { prismaticLeylineYellow } from "../cards/actions/prismatic-leyline.ts";
+import { professionalRivalryBlue } from "../cards/actions/professional-rivalry.ts";
 import {
   prognosticateBlue,
   prognosticateRed,
@@ -2853,6 +2949,11 @@ import { rememberTheMistsBlue } from "../cards/actions/remember-the-mists.ts";
 import { remorselessRed } from "../cards/actions/remorseless.ts";
 import { rendFleshBlue } from "../cards/actions/rend-flesh.ts";
 import { renounceGrandeurRed } from "../cards/actions/renounce-grandeur.ts";
+import {
+  repeatReconnaissanceBlue,
+  repeatReconnaissanceRed,
+  repeatReconnaissanceYellow,
+} from "../cards/actions/repeat-reconnaissance.ts";
 import { requiemForTheDamnedRed } from "../cards/actions/requiem-for-the-damned.ts";
 import { restBeforeBattleYellow } from "../cards/actions/rest-before-battle.ts";
 import {
@@ -2980,6 +3081,11 @@ import {
 } from "../cards/actions/rites-of-replenishment.ts";
 import { roarOfTheTigerYellow } from "../cards/actions/roar-of-the-tiger.ts";
 import { robTheRichBlue, robTheRichRed, robTheRichYellow } from "../cards/actions/rob-the-rich.ts";
+import {
+  rocketPoweredArrowBlue,
+  rocketPoweredArrowRed,
+  rocketPoweredArrowYellow,
+} from "../cards/actions/rocket-powered-arrow.ts";
 import {
   rocktopBellowBlue,
   rocktopBellowRed,
@@ -3229,6 +3335,7 @@ import {
   seismicStirRed,
   seismicStirYellow,
 } from "../cards/actions/seismic-stir.ts";
+import { selfDeterminationBlue } from "../cards/actions/self-determination.ts";
 import { sendPackingYellow } from "../cards/actions/send-packing.ts";
 import { senseWeaknessBlue } from "../cards/actions/sense-weakness.ts";
 import { serpentSKissBlue } from "../cards/actions/serpent-s-kiss.ts";
@@ -3267,7 +3374,10 @@ import {
   shadowrealmRipperYellow,
 } from "../cards/actions/shadowrealm-ripper.ts";
 import { shadowrealmSolaceBlue } from "../cards/actions/shadowrealm-solace.ts";
-import { shadowrealmStrengthRed } from "../cards/actions/shadowrealm-strength.ts";
+import {
+  shadowrealmStrengthBlue,
+  shadowrealmStrengthRed,
+} from "../cards/actions/shadowrealm-strength.ts";
 import { shadowrealmSwiftnessYellow } from "../cards/actions/shadowrealm-swiftness.ts";
 import {
   shadowrealmWalkerBlue,
@@ -3332,6 +3442,7 @@ import {
 } from "../cards/actions/shrill-of-skullform.ts";
 import { shuckBlue } from "../cards/actions/shuck.ts";
 import { sicEmShotBlue, sicEmShotRed, sicEmShotYellow } from "../cards/actions/sic-em-shot.ts";
+import { sickIntentRed } from "../cards/actions/sick-intent.ts";
 import { siftBlue, siftRed, siftYellow } from "../cards/actions/sift.ts";
 import { sigilOfCyclesBlue } from "../cards/actions/sigil-of-cycles.ts";
 import { sigilOfDeadwoodBlue } from "../cards/actions/sigil-of-deadwood.ts";
@@ -3398,6 +3509,7 @@ import {
   skitteringSandsRed,
   skitteringSandsYellow,
 } from "../cards/actions/skittering-sands.ts";
+import { skullCandyBlue } from "../cards/actions/skull-candy.ts";
 import { skullCrackRed } from "../cards/actions/skull-crack.ts";
 import {
   skyFireLanternsBlue,
@@ -3424,6 +3536,11 @@ import {
   sliceAndDiceRed,
   sliceAndDiceYellow,
 } from "../cards/actions/slice-and-dice.ts";
+import {
+  sliceTheSicklyBlue,
+  sliceTheSicklyRed,
+  sliceTheSicklyYellow,
+} from "../cards/actions/slice-the-sickly.ts";
 import { slitheringShadowpedeRed } from "../cards/actions/slithering-shadowpede.ts";
 import { sloggismBlue, sloggismRed, sloggismYellow } from "../cards/actions/sloggism.ts";
 import { smackOfRealityRed } from "../cards/actions/smack-of-reality.ts";
@@ -3460,6 +3577,9 @@ import {
   sneakAttackRed,
   sneakAttackYellow,
 } from "../cards/actions/sneak-attack.ts";
+import { sneakingExhaustionRed } from "../cards/actions/sneaking-exhaustion.ts";
+import { sneakingRotRed } from "../cards/actions/sneaking-rot.ts";
+import { sneakingWeaknessRed } from "../cards/actions/sneaking-weakness.ts";
 import { snowUnderBlue, snowUnderRed, snowUnderYellow } from "../cards/actions/snow-under.ts";
 import { snuffOutRed } from "../cards/actions/snuff-out.ts";
 import {
@@ -3518,6 +3638,9 @@ import {
 import { sowingThornsRed } from "../cards/actions/sowing-thorns.ts";
 import { sparkOfGeniusYellow } from "../cards/actions/spark-of-genius.ts";
 import { sparkSprayBlue, sparkSprayRed, sparkSprayYellow } from "../cards/actions/spark-spray.ts";
+import { spawnBloodrotRed } from "../cards/actions/spawn-bloodrot.ts";
+import { spawnFrailtyRed } from "../cards/actions/spawn-frailty.ts";
+import { spawnInertiaRed } from "../cards/actions/spawn-inertia.ts";
 import {
   spearsOfSurrealityBlue,
   spearsOfSurrealityRed,
@@ -3557,6 +3680,7 @@ import {
 } from "../cards/actions/spellblade-strike.ts";
 import { spewObscenitiesYellow } from "../cards/actions/spew-obscenities.ts";
 import { spewShadowBlue, spewShadowRed, spewShadowYellow } from "../cards/actions/spew-shadow.ts";
+import { spikeSlasherRed } from "../cards/actions/spike-slasher.ts";
 import { spillBloodRed } from "../cards/actions/spill-blood.ts";
 import { spilloverBlue } from "../cards/actions/spillover.ts";
 import { spinalCrushRed } from "../cards/actions/spinal-crush.ts";
@@ -3704,6 +3828,7 @@ import {
   succumbToWinterRed,
   succumbToWinterYellow,
 } from "../cards/actions/succumb-to-winter.ts";
+import { sugarCasketBlue } from "../cards/actions/sugar-casket.ts";
 import {
   summerSFallBlue,
   summerSFallRed,
@@ -3772,6 +3897,7 @@ import {
   tagTheTargetRed,
   tagTheTargetYellow,
 } from "../cards/actions/tag-the-target.ts";
+import { tailoredTargetingRed } from "../cards/actions/tailored-targeting.ts";
 import { takeAimBlue, takeAimRed, takeAimYellow } from "../cards/actions/take-aim.ts";
 import { takeFlightBlue, takeFlightRed, takeFlightYellow } from "../cards/actions/take-flight.ts";
 import { takeThatBlue, takeThatRed, takeThatYellow } from "../cards/actions/take-that.ts";
@@ -3825,6 +3951,7 @@ import { tempestuousKissRed } from "../cards/actions/tempestuous-kiss.ts";
 import { temptOverYellow } from "../cards/actions/tempt-over.ts";
 import { tenFootTallAndBulletproofRed } from "../cards/actions/ten-foot-tall-and-bulletproof.ts";
 import { tenacityYellow } from "../cards/actions/tenacity.ts";
+import { tenderizedYellow } from "../cards/actions/tenderized.ts";
 import {
   tentacularTollBlue,
   tentacularTollRed,
@@ -3835,6 +3962,11 @@ import { termsOfCombatRed } from "../cards/actions/terms-of-combat.ts";
 import { thawRed } from "../cards/actions/thaw.ts";
 import { theGoldenSonYellow } from "../cards/actions/the-golden-son.ts";
 import { theOldSwitcherooBlue } from "../cards/actions/the-old-switcheroo.ts";
+import {
+  theSpiderSCutBlue,
+  theSpiderSCutRed,
+  theSpiderSCutYellow,
+} from "../cards/actions/the-spider-s-cut.ts";
 import { theWeakestLinkRed } from "../cards/actions/the-weakest-link.ts";
 import { thickHideHunterYellow } from "../cards/actions/thick-hide-hunter.ts";
 import { thievNVarmintsRed } from "../cards/actions/thiev-n-varmints.ts";
@@ -3962,6 +4094,11 @@ import {
   tripTheLightFantasticRed,
   tripTheLightFantasticYellow,
 } from "../cards/actions/trip-the-light-fantastic.ts";
+import {
+  tripleBlindBlue,
+  tripleBlindRed,
+  tripleBlindYellow,
+} from "../cards/actions/triple-blind.ts";
 import { trotAlongBlue } from "../cards/actions/trot-along.ts";
 import { truceBlue } from "../cards/actions/truce.ts";
 import {
@@ -4097,6 +4234,16 @@ import {
 import { violentGustoRed } from "../cards/actions/violent-gusto.ts";
 import { vipoxRed } from "../cards/actions/vipox.ts";
 import {
+  viralSamplingBlue,
+  viralSamplingRed,
+  viralSamplingYellow,
+} from "../cards/actions/viral-sampling.ts";
+import {
+  virulentCascadeBlue,
+  virulentCascadeRed,
+  virulentCascadeYellow,
+} from "../cards/actions/virulent-cascade.ts";
+import {
   virulentTouchBlue,
   virulentTouchRed,
   virulentTouchYellow,
@@ -4196,6 +4343,11 @@ import {
   whisperOfTheOracleYellow,
 } from "../cards/actions/whisper-of-the-oracle.ts";
 import {
+  whisperShotBlue,
+  whisperShotRed,
+  whisperShotYellow,
+} from "../cards/actions/whisper-shot.ts";
+import {
   whispersWithinBlue,
   whispersWithinRed,
   whispersWithinYellow,
@@ -4234,6 +4386,9 @@ import {
   witheringShotRed,
   witheringShotYellow,
 } from "../cards/actions/withering-shot.ts";
+import { woundExcavationRed } from "../cards/actions/wound-excavation.ts";
+import { woundExcisionRed } from "../cards/actions/wound-excision.ts";
+import { woundExtractionRed } from "../cards/actions/wound-extraction.ts";
 import {
   woundedBullBlue,
   woundedBullRed,
@@ -4292,14 +4447,19 @@ import { miragai } from "../cards/allies/miragai.ts";
 import { nekria } from "../cards/allies/nekria.ts";
 import { ouvia } from "../cards/allies/ouvia.ts";
 import { sekemArchangelOfRavages } from "../cards/allies/sekem-archangel-of-ravages.ts";
+import { surayaArchangelOfEndlessHope } from "../cards/allies/suraya-archangel-of-endless-hope.ts";
 import { surayaArchangelOfErudition } from "../cards/allies/suraya-archangel-of-erudition.ts";
 import { surayaArchangelOfKnowledge } from "../cards/allies/suraya-archangel-of-knowledge.ts";
 import { themai } from "../cards/allies/themai.ts";
 import { themisArchangelOfJudgment } from "../cards/allies/themis-archangel-of-judgment.ts";
 import { tomeltai } from "../cards/allies/tomeltai.ts";
+import { trainedSaurian } from "../cards/allies/trained-saurian.ts";
 import { victoriaArchangelOfTriumph } from "../cards/allies/victoria-archangel-of-triumph.ts";
 import { vynserakai } from "../cards/allies/vynserakai.ts";
 import { yendurai } from "../cards/allies/yendurai.ts";
+import { actOnIntelHauntsBlue } from "../cards/attack-reactions/act-on-intel-haunts.ts";
+import { actOnIntelPlansYellow } from "../cards/attack-reactions/act-on-intel-plans.ts";
+import { actOnIntelWhereaboutsRed } from "../cards/attack-reactions/act-on-intel-whereabouts.ts";
 import { affirmLoyaltyRed } from "../cards/attack-reactions/affirm-loyalty.ts";
 import {
   agileEngagementBlue,
@@ -4374,7 +4534,9 @@ import { donkeyBlue } from "../cards/attack-reactions/donkey.ts";
 import { downswingRed } from "../cards/attack-reactions/downswing.ts";
 import { drawingDeadYellow } from "../cards/attack-reactions/drawing-dead.ts";
 import { dynasticDedicationRed } from "../cards/attack-reactions/dynastic-dedication.ts";
+import { easyPreyBlue, easyPreyRed, easyPreyYellow } from "../cards/attack-reactions/easy-prey.ts";
 import { endearDevotionRed } from "../cards/attack-reactions/endear-devotion.ts";
+import { expenseNotSparedYellow } from "../cards/attack-reactions/expense-not-spared.ts";
 import { exposedBlue } from "../cards/attack-reactions/exposed.ts";
 import { fangStrike } from "../cards/attack-reactions/fang-strike.ts";
 import {
@@ -4382,6 +4544,9 @@ import {
   fatalEngagementRed,
   fatalEngagementYellow,
 } from "../cards/attack-reactions/fatal-engagement.ts";
+import { festeringExhaustionYellow } from "../cards/attack-reactions/festering-exhaustion.ts";
+import { festeringRotYellow } from "../cards/attack-reactions/festering-rot.ts";
+import { festeringWeaknessYellow } from "../cards/attack-reactions/festering-weakness.ts";
 import { fireAndBrimstoneRed } from "../cards/attack-reactions/fire-and-brimstone.ts";
 import { freshFromTheForgeRed } from "../cards/attack-reactions/fresh-from-the-forge.ts";
 import { gleamOfTheBladeRed } from "../cards/attack-reactions/gleam-of-the-blade.ts";
@@ -4424,6 +4589,7 @@ import {
   outForBloodRed,
   outForBloodYellow,
 } from "../cards/attack-reactions/out-for-blood.ts";
+import { outbreakBlue } from "../cards/attack-reactions/outbreak.ts";
 import {
   overpowerBlue,
   overpowerRed,
@@ -4431,6 +4597,7 @@ import {
 } from "../cards/attack-reactions/overpower.ts";
 import { overwhelmingSwingYellow } from "../cards/attack-reactions/overwhelming-swing.ts";
 import { perforateYellow } from "../cards/attack-reactions/perforate.ts";
+import { pinpointEliminationBlue } from "../cards/attack-reactions/pinpoint-elimination.ts";
 import { pointOfEscalationYellow } from "../cards/attack-reactions/point-of-escalation.ts";
 import { polishedBladeRed } from "../cards/attack-reactions/polished-blade.ts";
 import { provokeBlue } from "../cards/attack-reactions/provoke.ts";
@@ -4482,6 +4649,9 @@ import {
 } from "../cards/attack-reactions/short-and-sharp.ts";
 import { shoveOffBlue } from "../cards/attack-reactions/shove-off.ts";
 import { shredBlue, shredRed, shredYellow } from "../cards/attack-reactions/shred.ts";
+import { sickeningExhaustionBlue } from "../cards/attack-reactions/sickening-exhaustion.ts";
+import { sickeningRotBlue } from "../cards/attack-reactions/sickening-rot.ts";
+import { sickeningWeaknessBlue } from "../cards/attack-reactions/sickening-weakness.ts";
 import {
   silverdropDownpourBlue,
   silverdropDownpourRed,
@@ -4553,6 +4723,7 @@ import {
   vigorousEngagementRed,
   vigorousEngagementYellow,
 } from "../cards/attack-reactions/vigorous-engagement.ts";
+import { viralAccelerantBlue } from "../cards/attack-reactions/viral-accelerant.ts";
 import { warCryOfBellonaYellow } from "../cards/attack-reactions/war-cry-of-bellona.ts";
 import { wideBlueYonderBlue } from "../cards/attack-reactions/wide-blue-yonder.ts";
 import { aMomentSPeaceBlue } from "../cards/blocks/a-moment-s-peace.ts";
@@ -4705,6 +4876,7 @@ import { holdTheLineBlue } from "../cards/defense-reactions/hold-the-line.ts";
 import { huntedOrHunterRed } from "../cards/defense-reactions/hunted-or-hunter.ts";
 import { hunterOrHuntedBlue } from "../cards/defense-reactions/hunter-or-hunted.ts";
 import { inertiaTrapRed } from "../cards/defense-reactions/inertia-trap.ts";
+import { justMyTypeRed } from "../cards/defense-reactions/just-my-type.ts";
 import { lairOfTheSpiderRed } from "../cards/defense-reactions/lair-of-the-spider.ts";
 import { layLowYellow } from "../cards/defense-reactions/lay-low.ts";
 import { leavenSheathRed } from "../cards/defense-reactions/leaven-sheath.ts";
@@ -4783,6 +4955,7 @@ import {
   steelbladeShuntYellow,
 } from "../cards/defense-reactions/steelblade-shunt.ts";
 import { stormwindSheathRed } from "../cards/defense-reactions/stormwind-sheath.ts";
+import { swapSpitBlue, swapSpitRed, swapSpitYellow } from "../cards/defense-reactions/swap-spit.ts";
 import {
   takeCoverBlue,
   takeCoverRed,
@@ -4885,8 +5058,10 @@ import { boneseerSkullcap } from "../cards/equipment/boneseer-skullcap.ts";
 import { bootsOfAstralSanctuary } from "../cards/equipment/boots-of-astral-sanctuary.ts";
 import { bootsOfOmnisWard } from "../cards/equipment/boots-of-omnis-ward.ts";
 import { bootsToTheBoards } from "../cards/equipment/boots-to-the-boards.ts";
+import { bountyBrim } from "../cards/equipment/bounty-brim.ts";
 import { bracersOfBelief } from "../cards/equipment/bracers-of-belief.ts";
 import { bracersOfBellonaSGrace } from "../cards/equipment/bracers-of-bellona-s-grace.ts";
+import { brainwaveReformer } from "../cards/equipment/brainwave-reformer.ts";
 import { braveforgeBracers } from "../cards/equipment/braveforge-bracers.ts";
 import { breakerHelmProtos } from "../cards/equipment/breaker-helm-protos.ts";
 import { breakingScales } from "../cards/equipment/breaking-scales.ts";
@@ -4898,6 +5073,7 @@ import { bullSEyeBracers } from "../cards/equipment/bull-s-eye-bracers.ts";
 import { bunkerBeard } from "../cards/equipment/bunker-beard.ts";
 import { burnishedBunkerplate } from "../cards/equipment/burnished-bunkerplate.ts";
 import { buzzardHelm } from "../cards/equipment/buzzard-helm.ts";
+import { cadaverHandlers } from "../cards/equipment/cadaver-handlers.ts";
 import { calmingCloak } from "../cards/equipment/calming-cloak.ts";
 import { calmingGesture } from "../cards/equipment/calming-gesture.ts";
 import { capOfQuickThinking } from "../cards/equipment/cap-of-quick-thinking.ts";
@@ -4918,6 +5094,7 @@ import { cogwerxBaseArms } from "../cards/equipment/cogwerx-base-arms.ts";
 import { cogwerxBaseChest } from "../cards/equipment/cogwerx-base-chest.ts";
 import { cogwerxBaseHead } from "../cards/equipment/cogwerx-base-head.ts";
 import { cogwerxBaseLegs } from "../cards/equipment/cogwerx-base-legs.ts";
+import { cogwerxGyrostriders } from "../cards/equipment/cogwerx-gyrostriders.ts";
 import { cogwerxTinkerRings } from "../cards/equipment/cogwerx-tinker-rings.ts";
 import { comebackKicks } from "../cards/equipment/comeback-kicks.ts";
 import { compassOfSunkenDepths } from "../cards/equipment/compass-of-sunken-depths.ts";
@@ -4947,6 +5124,9 @@ import { danceOfDarkness } from "../cards/equipment/dance-of-darkness.ts";
 import { dangerDigits } from "../cards/equipment/danger-digits.ts";
 import { danseMacabre } from "../cards/equipment/danse-macabre.ts";
 import { darkArcaniteBoots } from "../cards/equipment/dark-arcanite-boots.ts";
+import { darkArcaniteGloves } from "../cards/equipment/dark-arcanite-gloves.ts";
+import { darkArcaniteHelm } from "../cards/equipment/dark-arcanite-helm.ts";
+import { darkArcanitePlating } from "../cards/equipment/dark-arcanite-plating.ts";
 import { deadThreads } from "../cards/equipment/dead-threads.ts";
 import { dealerSGrip } from "../cards/equipment/dealer-s-grip.ts";
 import { deepBlue } from "../cards/equipment/deep-blue.ts";
@@ -4957,6 +5137,7 @@ import { dragonscalerFlightPath } from "../cards/equipment/dragonscaler-flight-p
 import { dreamWeavers } from "../cards/equipment/dream-weavers.ts";
 import { driftwoodQuiver } from "../cards/equipment/driftwood-quiver.ts";
 import { driveBrake } from "../cards/equipment/drive-brake.ts";
+import { dropDeadBodice } from "../cards/equipment/drop-dead-bodice.ts";
 import { duelistGauntlets } from "../cards/equipment/duelist-gauntlets.ts";
 import { dyadicCarapace } from "../cards/equipment/dyadic-carapace.ts";
 import { dyedSilkSleeves } from "../cards/equipment/dyed-silk-sleeves.ts";
@@ -5093,6 +5274,7 @@ import { ironrotHelm } from "../cards/equipment/ironrot-helm.ts";
 import { ironrotLegs } from "../cards/equipment/ironrot-legs.ts";
 import { ironrotPlate } from "../cards/equipment/ironrot-plate.ts";
 import { ironsongVersus } from "../cards/equipment/ironsong-versus.ts";
+import { isolationVestment } from "../cards/equipment/isolation-vestment.ts";
 import { kabutoOfImperialAuthority } from "../cards/equipment/kabuto-of-imperial-authority.ts";
 import { kimonoOfLayeredLessons } from "../cards/equipment/kimono-of-layered-lessons.ts";
 import { knucklehead } from "../cards/equipment/knucklehead.ts";
@@ -5117,6 +5299,7 @@ import { maskOfDeceit } from "../cards/equipment/mask-of-deceit.ts";
 import { maskOfMaliciousManifestations } from "../cards/equipment/mask-of-malicious-manifestations.ts";
 import { maskOfManyFaces } from "../cards/equipment/mask-of-many-faces.ts";
 import { maskOfMomentum } from "../cards/equipment/mask-of-momentum.ts";
+import { maskOfOneMillionEyes } from "../cards/equipment/mask-of-one-million-eyes.ts";
 import { maskOfPerdition } from "../cards/equipment/mask-of-perdition.ts";
 import { maskOfRecurringNightmares } from "../cards/equipment/mask-of-recurring-nightmares.ts";
 import { maskOfShiftingPerspectives } from "../cards/equipment/mask-of-shifting-perspectives.ts";
@@ -5134,7 +5317,12 @@ import { mightyboneKnuckles } from "../cards/equipment/mightybone-knuckles.ts";
 import { misfireDampener } from "../cards/equipment/misfire-dampener.ts";
 import { monstrousVeil } from "../cards/equipment/monstrous-veil.ts";
 import { mournfulCasket } from "../cards/equipment/mournful-casket.ts";
+import { murderSprees } from "../cards/equipment/murder-sprees.ts";
 import { myrkhellirHelm } from "../cards/equipment/myrkhellir-helm.ts";
+import { needlebaneCoat } from "../cards/equipment/needlebane-coat.ts";
+import { needlebaneCowl } from "../cards/equipment/needlebane-cowl.ts";
+import { needlebaneGauntlets } from "../cards/equipment/needlebane-gauntlets.ts";
+import { needlebaneSteppers } from "../cards/equipment/needlebane-steppers.ts";
 import { newHorizon } from "../cards/equipment/new-horizon.ts";
 import { nitroMechanoid } from "../cards/equipment/nitro-mechanoid.ts";
 import { nomDePlume } from "../cards/equipment/nom-de-plume.ts";
@@ -5160,8 +5348,11 @@ import { pathOfVengeance } from "../cards/equipment/path-of-vengeance.ts";
 import { pegLeg } from "../cards/equipment/peg-leg.ts";
 import { perchGrapplers } from "../cards/equipment/perch-grapplers.ts";
 import { phantasmalFootsteps } from "../cards/equipment/phantasmal-footsteps.ts";
+import { phialOfCalamity } from "../cards/equipment/phial-of-calamity.ts";
 import { pillarOfUnity } from "../cards/equipment/pillar-of-unity.ts";
 import { pinkVisor } from "../cards/equipment/pink-visor.ts";
+import { plagueMask } from "../cards/equipment/plague-mask.ts";
+import { plaguewardenSWraps } from "../cards/equipment/plaguewarden-s-wraps.ts";
 import { plateOfToughLove } from "../cards/equipment/plate-of-tough-love.ts";
 import { platingOfUnity } from "../cards/equipment/plating-of-unity.ts";
 import { plumeOfEvergrowth } from "../cards/equipment/plume-of-evergrowth.ts";
@@ -5184,11 +5375,13 @@ import { protoBaseHead } from "../cards/equipment/proto-base-head.ts";
 import { protoBaseLegs } from "../cards/equipment/proto-base-legs.ts";
 import { pufferJacket } from "../cards/equipment/puffer-jacket.ts";
 import { punchingGloves } from "../cards/equipment/punching-gloves.ts";
+import { puredewPanacea } from "../cards/equipment/puredew-panacea.ts";
 import { quartermasterSBoots } from "../cards/equipment/quartermaster-s-boots.ts";
 import { quellingRobe } from "../cards/equipment/quelling-robe.ts";
 import { quellingSleeves } from "../cards/equipment/quelling-sleeves.ts";
 import { quellingSlippers } from "../cards/equipment/quelling-slippers.ts";
 import { quickClicks } from "../cards/equipment/quick-clicks.ts";
+import { quickdigitAssemblers } from "../cards/equipment/quickdigit-assemblers.ts";
 import { quickdodgeFlexors } from "../cards/equipment/quickdodge-flexors.ts";
 import { quickstep } from "../cards/equipment/quickstep.ts";
 import { quiverOfAbyssalDepths } from "../cards/equipment/quiver-of-abyssal-depths.ts";
@@ -5226,10 +5419,12 @@ import { rustBelt } from "../cards/equipment/rust-belt.ts";
 import { sashOfSandikai } from "../cards/equipment/sash-of-sandikai.ts";
 import { savageSash } from "../cards/equipment/savage-sash.ts";
 import { scabskinLeathers } from "../cards/equipment/scabskin-leathers.ts";
+import { scoutingCloak } from "../cards/equipment/scouting-cloak.ts";
 import { scowlingFleshBag } from "../cards/equipment/scowling-flesh-bag.ts";
 import { scuttleToes } from "../cards/equipment/scuttle-toes.ts";
 import { sealaceSarong } from "../cards/equipment/sealace-sarong.ts";
 import { seasonedSaviour } from "../cards/equipment/seasoned-saviour.ts";
+import { secondSalvos } from "../cards/equipment/second-salvos.ts";
 import { seekerSGilet } from "../cards/equipment/seeker-s-gilet.ts";
 import { seekerSHood } from "../cards/equipment/seeker-s-hood.ts";
 import { seekerSLeggings } from "../cards/equipment/seeker-s-leggings.ts";
@@ -5288,6 +5483,8 @@ import { starflowRobes } from "../cards/equipment/starflow-robes.ts";
 import { starlightStriders } from "../cards/equipment/starlight-striders.ts";
 import { startingPoint } from "../cards/equipment/starting-point.ts";
 import { steelbraidBuckler } from "../cards/equipment/steelbraid-buckler.ts";
+import { stepOvers } from "../cards/equipment/step-overs.ts";
+import { stimtekVest } from "../cards/equipment/stimtek-vest.ts";
 import { stonewallGauntlet } from "../cards/equipment/stonewall-gauntlet.ts";
 import { stonewallImpasse } from "../cards/equipment/stonewall-impasse.ts";
 import { stormStriders } from "../cards/equipment/storm-striders.ts";
@@ -5299,9 +5496,11 @@ import { sunkwaterExoshell } from "../cards/equipment/sunkwater-exoshell.ts";
 import { sunkwaterLookout } from "../cards/equipment/sunkwater-lookout.ts";
 import { sunkwaterPincers } from "../cards/equipment/sunkwater-pincers.ts";
 import { sunkwaterScalers } from "../cards/equipment/sunkwater-scalers.ts";
+import { surgicalGloves } from "../cards/equipment/surgical-gloves.ts";
 import { sutcliffeSSuedeHides } from "../cards/equipment/sutcliffe-s-suede-hides.ts";
 import { swiftstrikeBracers } from "../cards/equipment/swiftstrike-bracers.ts";
 import { synapseSparkcap } from "../cards/equipment/synapse-sparkcap.ts";
+import { syncopatedHeartPump } from "../cards/equipment/syncopated-heart-pump.ts";
 import { talismanicLens } from "../cards/equipment/talismanic-lens.ts";
 import { targetTotalizer } from "../cards/equipment/target-totalizer.ts";
 import { tearingShuko } from "../cards/equipment/tearing-shuko.ts";
@@ -5327,6 +5526,10 @@ import { topsyTurvy } from "../cards/equipment/topsy-turvy.ts";
 import { torcOfVim } from "../cards/equipment/torc-of-vim.ts";
 import { touchOfReality } from "../cards/equipment/touch-of-reality.ts";
 import { toughLeatherBoots } from "../cards/equipment/tough-leather-boots.ts";
+import { tourneyBladePlate } from "../cards/equipment/tourney-blade-plate.ts";
+import { tourneyFlipVisor } from "../cards/equipment/tourney-flip-visor.ts";
+import { tourneyHiltHolder } from "../cards/equipment/tourney-hilt-holder.ts";
+import { tourneyPoleyns } from "../cards/equipment/tourney-poleyns.ts";
 import { toxicTips } from "../cards/equipment/toxic-tips.ts";
 import { tramplingTrackers } from "../cards/equipment/trampling-trackers.ts";
 import { traverseTheUniverse } from "../cards/equipment/traverse-the-universe.ts";
@@ -5371,6 +5574,7 @@ import { widowClawTarsus } from "../cards/equipment/widow-claw-tarsus.ts";
 import { widowVeilRespirator } from "../cards/equipment/widow-veil-respirator.ts";
 import { widowWebCrawler } from "../cards/equipment/widow-web-crawler.ts";
 import { windCutter } from "../cards/equipment/wind-cutter.ts";
+import { wristcuffInjectors } from "../cards/equipment/wristcuff-injectors.ts";
 import { zapClappers } from "../cards/equipment/zap-clappers.ts";
 import { airOfAComeback } from "../cards/events/air-of-a-comeback.ts";
 import { arenaMedic } from "../cards/events/arena-medic.ts";
@@ -5379,20 +5583,37 @@ import { bigHitsBigApplause } from "../cards/events/big-hits-big-applause.ts";
 import { codeOfConductKillOrBeKilled } from "../cards/events/code-of-conduct-kill-or-be-killed.ts";
 import { crowdRoarsFight } from "../cards/events/crowd-roars-fight.ts";
 import { crushingImpact } from "../cards/events/crushing-impact.ts";
+import { cutpurseGenerosity } from "../cards/events/cutpurse-generosity.ts";
+import { denOfThieves } from "../cards/events/den-of-thieves.ts";
 import { didnTSeeThatComing } from "../cards/events/didn-t-see-that-coming.ts";
 import { dominateTheCompetition } from "../cards/events/dominate-the-competition.ts";
+import { eenyMeeny } from "../cards/events/eeny-meeny.ts";
 import { ezSqeezBookieSyndicate } from "../cards/events/ez-sqeez-bookie-syndicate.ts";
 import { fightNightPrizePurse } from "../cards/events/fight-night-prize-purse.ts";
+import { flipTheBalanceOfBattle } from "../cards/events/flip-the-balance-of-battle.ts";
 import { hitTheJackpot } from "../cards/events/hit-the-jackpot.ts";
+import { hitTheTop } from "../cards/events/hit-the-top.ts";
 import { ireOfTheCrowd } from "../cards/events/ire-of-the-crowd.ts";
 import { letMeBuyYouADrink } from "../cards/events/let-me-buy-you-a-drink.ts";
 import { lionSPounce } from "../cards/events/lion-s-pounce.ts";
+import { onTheFrontFoot } from "../cards/events/on-the-front-foot.ts";
 import { pickYourselfUpOffTheFloor } from "../cards/events/pick-yourself-up-off-the-floor.ts";
+import { pintWithAPal } from "../cards/events/pint-with-a-pal.ts";
 import { rallyTheUnderdog } from "../cards/events/rally-the-underdog.ts";
 import { randomEventsUnfold } from "../cards/events/random-events-unfold.ts";
+import { regainMomentum } from "../cards/events/regain-momentum.ts";
+import { reversePsychology } from "../cards/events/reverse-psychology.ts";
+import { saleAtTheGoldenAnvil } from "../cards/events/sale-at-the-golden-anvil.ts";
+import { startSwinging } from "../cards/events/start-swinging.ts";
 import { theMoatExchange } from "../cards/events/the-moat-exchange.ts";
 import { tremorOfAnticipation } from "../cards/events/tremor-of-anticipation.ts";
+import { unleashPandemonium } from "../cards/events/unleash-pandemonium.ts";
+import { visitBladeSEdge } from "../cards/events/visit-blade-s-edge.ts";
+import { visitSmelterSPoint } from "../cards/events/visit-smelter-s-point.ts";
+import { visitTheCrystalBall } from "../cards/events/visit-the-crystal-ball.ts";
 import { visitTheWinnerTakesAll } from "../cards/events/visit-the-winner-takes-all.ts";
+import { windmillSpin } from "../cards/events/windmill-spin.ts";
+import { card01FirstCogwarden } from "../cards/heroes/01-first-cogwarden.ts";
 import { arakni5lP3d7hru7h3Cr4x } from "../cards/heroes/arakni-5l-p3d-7hru-7h3-cr4x.ts";
 import { arakniHuntsman } from "../cards/heroes/arakni-huntsman.ts";
 import { arakniMarionette } from "../cards/heroes/arakni-marionette.ts";
@@ -5404,8 +5625,12 @@ import { auroraLegacyOfTempest } from "../cards/heroes/aurora-legacy-of-tempest.
 import { auroraShootingStar } from "../cards/heroes/aurora-shooting-star.ts";
 import { aurora } from "../cards/heroes/aurora.ts";
 import { azaleaAceInTheHole } from "../cards/heroes/azalea-ace-in-the-hole.ts";
+import { azaleaAceOfSpades } from "../cards/heroes/azalea-ace-of-spades.ts";
+import { azaleaLoneVigilante } from "../cards/heroes/azalea-lone-vigilante.ts";
 import { azalea } from "../cards/heroes/azalea.ts";
 import { baalghorOmenOfTheEnd } from "../cards/heroes/baalghor-omen-of-the-end.ts";
+import { babazaBloodbeatHeartfather } from "../cards/heroes/babaza-bloodbeat-heartfather.ts";
+import { babaza } from "../cards/heroes/babaza.ts";
 import { benjiThePiercingWind } from "../cards/heroes/benji-the-piercing-wind.ts";
 import { betsySkinInTheGame } from "../cards/heroes/betsy-skin-in-the-game.ts";
 import { betsy } from "../cards/heroes/betsy.ts";
@@ -5454,6 +5679,8 @@ import { gravyBones } from "../cards/heroes/gravy-bones.ts";
 import { groundbreakerCrix } from "../cards/heroes/groundbreaker-crix.ts";
 import { halaBladesaintOfTheVow } from "../cards/heroes/hala-bladesaint-of-the-vow.ts";
 import { hala } from "../cards/heroes/hala.ts";
+import { huxleyRacketeer } from "../cards/heroes/huxley-racketeer.ts";
+import { huxley } from "../cards/heroes/huxley.ts";
 import { iraCrimsonHaze } from "../cards/heroes/ira-crimson-haze.ts";
 import { iraScarletRevenger } from "../cards/heroes/ira-scarlet-revenger.ts";
 import { iyslanderStormbind } from "../cards/heroes/iyslander-stormbind.ts";
@@ -5486,6 +5713,11 @@ import { marlynn } from "../cards/heroes/marlynn.ts";
 import { maxxNitro } from "../cards/heroes/maxx-nitro.ts";
 import { maxxTheHypeNitro } from "../cards/heroes/maxx-the-hype-nitro.ts";
 import { melodySingAlong } from "../cards/heroes/melody-sing-along.ts";
+import { minGenius } from "../cards/heroes/min-genius.ts";
+import { minHalfGenius } from "../cards/heroes/min-half-genius.ts";
+import { minHalfMad } from "../cards/heroes/min-half-mad.ts";
+import { minMad } from "../cards/heroes/min-mad.ts";
+import { mortimerLivingVirus } from "../cards/heroes/mortimer-living-virus.ts";
 import { nuuAlluringDesire } from "../cards/heroes/nuu-alluring-desire.ts";
 import { nuu } from "../cards/heroes/nuu.ts";
 import { oldhimGrandfatherOfEternity } from "../cards/heroes/oldhim-grandfather-of-eternity.ts";
@@ -5538,6 +5770,8 @@ import { viseraiRuneBlood } from "../cards/heroes/viserai-rune-blood.ts";
 import { viseraiTheForsaken } from "../cards/heroes/viserai-the-forsaken.ts";
 import { viseraiUsurper } from "../cards/heroes/viserai-usurper.ts";
 import { viserai } from "../cards/heroes/viserai.ts";
+import { vyleCatalystOfCollapse } from "../cards/heroes/vyle-catalyst-of-collapse.ts";
+import { vyle } from "../cards/heroes/vyle.ts";
 import { vynnsetIronMaiden } from "../cards/heroes/vynnset-iron-maiden.ts";
 import { vynnset } from "../cards/heroes/vynnset.ts";
 import { yojiRoyalProtector } from "../cards/heroes/yoji-royal-protector.ts";
@@ -5545,10 +5779,13 @@ import { yorickWeaverOfTales } from "../cards/heroes/yorick-weaver-of-tales.ts";
 import { zaneBroadlyBeloved } from "../cards/heroes/zane-broadly-beloved.ts";
 import { zenTamerOfPurpose } from "../cards/heroes/zen-tamer-of-purpose.ts";
 import { zen } from "../cards/heroes/zen.ts";
+import { zuulClubcaste } from "../cards/heroes/zuul-clubcaste.ts";
+import { zuul } from "../cards/heroes/zuul.ts";
 import { zyggyStarlight } from "../cards/heroes/zyggy-starlight.ts";
 import { zyggy } from "../cards/heroes/zyggy.ts";
 import { aDropInTheOceanBlue } from "../cards/instants/a-drop-in-the-ocean.ts";
 import { actOfGloryBlue, actOfGloryRed, actOfGloryYellow } from "../cards/instants/act-of-glory.ts";
+import { adaptiveCadaverBlue } from "../cards/instants/adaptive-cadaver.ts";
 import { aetherizeBlue } from "../cards/instants/aetherize.ts";
 import { anaphylacticShockBlue } from "../cards/instants/anaphylactic-shock.ts";
 import {
@@ -5625,6 +5862,7 @@ import {
   celestialResolveYellow,
 } from "../cards/instants/celestial-resolve.ts";
 import { chainsOfConsecrationYellow } from "../cards/instants/chains-of-consecration.ts";
+import { changeOfMindBlue } from "../cards/instants/change-of-mind.ts";
 import { channelLightningValleyYellow } from "../cards/instants/channel-lightning-valley.ts";
 import { channelStormgardenYellow } from "../cards/instants/channel-stormgarden.ts";
 import { cheaterSCharmYellow } from "../cards/instants/cheater-s-charm.ts";
@@ -5696,6 +5934,7 @@ import {
 } from "../cards/instants/electrostatic-discharge.ts";
 import { ellipticalConfluxYellow } from "../cards/instants/elliptical-conflux.ts";
 import { embodyGreatnessYellow } from "../cards/instants/embody-greatness.ts";
+import { emergencyServicesBlue } from "../cards/instants/emergency-services.ts";
 import { escalateBloodshedRed } from "../cards/instants/escalate-bloodshed.ts";
 import { evasiveNageboshiBlue } from "../cards/instants/evasive-nageboshi.ts";
 import {
@@ -5715,6 +5954,7 @@ import { evoSpeedslipBlue } from "../cards/instants/evo-speedslip.ts";
 import { evoWhizzBangYellow } from "../cards/instants/evo-whizz-bang.ts";
 import { evoZipLineYellow } from "../cards/instants/evo-zip-line.ts";
 import { evoZoomCallYellow } from "../cards/instants/evo-zoom-call.ts";
+import { exertionBloomYellow } from "../cards/instants/exertion-bloom.ts";
 import { exposedToTheElementsBlue } from "../cards/instants/exposed-to-the-elements.ts";
 import { fabricateRed } from "../cards/instants/fabricate.ts";
 import { feignDeathYellow } from "../cards/instants/feign-death.ts";
@@ -5724,6 +5964,7 @@ import {
   fertileGroundYellow,
 } from "../cards/instants/fertile-ground.ts";
 import { figmentOfEruditionYellow } from "../cards/instants/figment-of-erudition.ts";
+import { figmentOfHopeYellow } from "../cards/instants/figment-of-hope.ts";
 import { figmentOfJudgmentYellow } from "../cards/instants/figment-of-judgment.ts";
 import { figmentOfProtectionYellow } from "../cards/instants/figment-of-protection.ts";
 import { figmentOfRavagesYellow } from "../cards/instants/figment-of-ravages.ts";
@@ -5822,8 +6063,11 @@ import {
   prismaticShieldYellow,
 } from "../cards/instants/prismatic-shield.ts";
 import { proclaimVengeanceRed } from "../cards/instants/proclaim-vengeance.ts";
+import { prolongedIllnessBlue } from "../cards/instants/prolonged-illness.ts";
 import { pulseOfVolthavenRed } from "../cards/instants/pulse-of-volthaven.ts";
+import { quietStreetsYellow } from "../cards/instants/quiet-streets.ts";
 import { radiantForcefieldYellow } from "../cards/instants/radiant-forcefield.ts";
+import { ragingStreetsYellow } from "../cards/instants/raging-streets.ts";
 import { rainRazorsYellow } from "../cards/instants/rain-razors.ts";
 import { rakeOverTheCoalsRed } from "../cards/instants/rake-over-the-coals.ts";
 import { rampantGrowthLifeYellow } from "../cards/instants/rampant-growth-life.ts";
@@ -5839,6 +6083,7 @@ import {
 import { remembranceYellow } from "../cards/instants/remembrance.ts";
 import { renounceViolenceBlue } from "../cards/instants/renounce-violence.ts";
 import { restlessCoalescenceYellow } from "../cards/instants/restless-coalescence.ts";
+import { revereTheCopperIdolBlue } from "../cards/instants/revere-the-copper-idol.ts";
 import { rewindBlue } from "../cards/instants/rewind.ts";
 import { ripUpTheirVirtuesBlue } from "../cards/instants/rip-up-their-virtues.ts";
 import { risingSunSettingMoonBlue } from "../cards/instants/rising-sun-setting-moon.ts";
@@ -5859,6 +6104,9 @@ import {
   saveTheThoughtYellow,
 } from "../cards/instants/save-the-thought.ts";
 import { seduceSecretsYellow } from "../cards/instants/seduce-secrets.ts";
+import { seedBloodrotBlue } from "../cards/instants/seed-bloodrot.ts";
+import { seedFrailtyBlue } from "../cards/instants/seed-frailty.ts";
+import { seedInertiaBlue } from "../cards/instants/seed-inertia.ts";
 import { seedsOfTomorrowBlue } from "../cards/instants/seeds-of-tomorrow.ts";
 import { seekerKunaiRed } from "../cards/instants/seeker-kunai.ts";
 import { seismicEruptionYellow } from "../cards/instants/seismic-eruption.ts";
@@ -5946,6 +6194,7 @@ import { whoBlinksFirstBlue } from "../cards/instants/who-blinks-first.ts";
 import { windSlicerBlue } from "../cards/instants/wind-slicer.ts";
 import { withstandBlue, withstandRed, withstandYellow } from "../cards/instants/withstand.ts";
 import { intellectPenalty } from "../cards/macros/intellect-penalty.ts";
+import { mortimerSLab } from "../cards/macros/mortimer-s-lab.ts";
 import { omensOfArcana } from "../cards/macros/omens-of-arcana.ts";
 import { sanctuaryOfAria } from "../cards/macros/sanctuary-of-aria.ts";
 import { treasureIsland } from "../cards/macros/treasure-island.ts";
@@ -5992,10 +6241,12 @@ import { diamond } from "../cards/tokens/diamond.ts";
 import { eloquence } from "../cards/tokens/eloquence.ts";
 import { embodimentOfEarth } from "../cards/tokens/embodiment-of-earth.ts";
 import { embodimentOfLightning } from "../cards/tokens/embodiment-of-lightning.ts";
+import { exertion } from "../cards/tokens/exertion.ts";
 import { fealty } from "../cards/tokens/fealty.ts";
 import { flurry } from "../cards/tokens/flurry.ts";
 import { frailty } from "../cards/tokens/frailty.ts";
 import { frostbite } from "../cards/tokens/frostbite.ts";
+import { fury } from "../cards/tokens/fury.ts";
 import { gateToIArathael } from "../cards/tokens/gate-to-i-arathael.ts";
 import { gold } from "../cards/tokens/gold.ts";
 import { goldenCog } from "../cards/tokens/golden-cog.ts";
@@ -6034,12 +6285,14 @@ import { celebrantBroadsword } from "../cards/weapons/celebrant-broadsword.ts";
 import { cintariSaber } from "../cards/weapons/cintari-saber.ts";
 import { clawOfVynserakai } from "../cards/weapons/claw-of-vynserakai.ts";
 import { cogwerxBlunderbuss } from "../cards/weapons/cogwerx-blunderbuss.ts";
+import { cogwerxDuelingPistol } from "../cards/weapons/cogwerx-dueling-pistol.ts";
 import { cosmoScrollOfAncestralTapestry } from "../cards/weapons/cosmo-scroll-of-ancestral-tapestry.ts";
 import { crucibleOfAetherweave } from "../cards/weapons/crucible-of-aetherweave.ts";
 import { cutpurseRapier } from "../cards/weapons/cutpurse-rapier.ts";
 import { dawnbladeResplendent } from "../cards/weapons/dawnblade-resplendent.ts";
 import { dawnblade } from "../cards/weapons/dawnblade.ts";
 import { deathDealer } from "../cards/weapons/death-dealer.ts";
+import { deathbeatBludgeon } from "../cards/weapons/deathbeat-bludgeon.ts";
 import { decimatorGreatAxe } from "../cards/weapons/decimator-great-axe.ts";
 import { dreadScythe } from "../cards/weapons/dread-scythe.ts";
 import { dreadbore } from "../cards/weapons/dreadbore.ts";
@@ -6081,10 +6334,13 @@ import { mercilessBattleaxe } from "../cards/weapons/merciless-battleaxe.ts";
 import { millerSGrindstone } from "../cards/weapons/miller-s-grindstone.ts";
 import { miniMeataxe } from "../cards/weapons/mini-meataxe.ts";
 import { momentMaker } from "../cards/weapons/moment-maker.ts";
+import { morbidShears } from "../cards/weapons/morbid-shears.ts";
 import { nebulaBlade } from "../cards/weapons/nebula-blade.ts";
 import { nerveScalpel } from "../cards/weapons/nerve-scalpel.ts";
 import { obsidianFireVein } from "../cards/weapons/obsidian-fire-vein.ts";
+import { oneClickPinpointer } from "../cards/weapons/one-click-pinpointer.ts";
 import { orbitoclast } from "../cards/weapons/orbitoclast.ts";
+import { pauperSKnife } from "../cards/weapons/pauper-s-knife.ts";
 import { pileDriver } from "../cards/weapons/pile-driver.ts";
 import { plasmaBarrelShot } from "../cards/weapons/plasma-barrel-shot.ts";
 import { quicksilverDagger } from "../cards/weapons/quicksilver-dagger.ts";
@@ -6125,6 +6381,7 @@ import { tekloLeveler } from "../cards/weapons/teklo-leveler.ts";
 import { tekloPlasmaPistol } from "../cards/weapons/teklo-plasma-pistol.ts";
 import { tigerTamingKhakkara } from "../cards/weapons/tiger-taming-khakkara.ts";
 import { titanSFist } from "../cards/weapons/titan-s-fist.ts";
+import { unstablePlasmaPistol } from "../cards/weapons/unstable-plasma-pistol.ts";
 import { voltaireStrikeTwice } from "../cards/weapons/voltaire-strike-twice.ts";
 import { volzarMeteorStorm } from "../cards/weapons/volzar-meteor-storm.ts";
 import { volzarTheLightningRod } from "../cards/weapons/volzar-the-lightning-rod.ts";
@@ -6337,11 +6594,14 @@ import {
   awakeningBellowRedI18n,
   awakeningBellowYellowI18n,
 } from "../cards/actions/awakening-bellow.i18n.ts";
+import { backAlleyBilebankYellowI18n } from "../cards/actions/back-alley-bilebank.i18n.ts";
+import { backAlleyBloodbankRedI18n } from "../cards/actions/back-alley-bloodbank.i18n.ts";
 import {
   backAlleyBreaklineBlueI18n,
   backAlleyBreaklineRedI18n,
   backAlleyBreaklineYellowI18n,
 } from "../cards/actions/back-alley-breakline.i18n.ts";
+import { backAlleyPlasmabankBlueI18n } from "../cards/actions/back-alley-plasmabank.i18n.ts";
 import {
   backHeelKickBlueI18n,
   backHeelKickRedI18n,
@@ -6374,6 +6634,7 @@ import {
   ballLightningYellowI18n,
 } from "../cards/actions/ball-lightning.i18n.ts";
 import { bamBamYellowI18n } from "../cards/actions/bam-bam.i18n.ts";
+import { bangerBlueI18n } from "../cards/actions/banger.i18n.ts";
 import { banneretOfCourageYellowI18n } from "../cards/actions/banneret-of-courage.i18n.ts";
 import { banneretOfGallantryYellowI18n } from "../cards/actions/banneret-of-gallantry.i18n.ts";
 import { banneretOfProtectionYellowI18n } from "../cards/actions/banneret-of-protection.i18n.ts";
@@ -6465,6 +6726,7 @@ import {
   beastModeYellowI18n,
 } from "../cards/actions/beast-mode.i18n.ts";
 import { beastWithinYellowI18n } from "../cards/actions/beast-within.i18n.ts";
+import { beatOfSavageryBlueI18n } from "../cards/actions/beat-of-savagery.i18n.ts";
 import { beatTheSameDrumBlueI18n } from "../cards/actions/beat-the-same-drum.i18n.ts";
 import { beckoningBrillianceRedI18n } from "../cards/actions/beckoning-brilliance.i18n.ts";
 import {
@@ -6642,6 +6904,7 @@ import {
   bloodfrenzyGloombladeRedI18n,
   bloodfrenzyGloombladeYellowI18n,
 } from "../cards/actions/bloodfrenzy-gloomblade.i18n.ts";
+import { bloodrotCourierRedI18n } from "../cards/actions/bloodrot-courier.i18n.ts";
 import { bloodrushBellowYellowI18n } from "../cards/actions/bloodrush-bellow.i18n.ts";
 import { bloodsongGloombladeRedI18n } from "../cards/actions/bloodsong-gloomblade.i18n.ts";
 import {
@@ -6713,6 +6976,11 @@ import {
   boomGrenadeRedI18n,
   boomGrenadeYellowI18n,
 } from "../cards/actions/boom-grenade.i18n.ts";
+import {
+  bootleggerBustUpBlueI18n,
+  bootleggerBustUpRedI18n,
+  bootleggerBustUpYellowI18n,
+} from "../cards/actions/bootlegger-bust-up.i18n.ts";
 import { boozeBlueI18n } from "../cards/actions/booze.i18n.ts";
 import {
   boulderDropBlueI18n,
@@ -6752,6 +7020,11 @@ import {
   breachFleshYellowI18n,
 } from "../cards/actions/breach-flesh.i18n.ts";
 import {
+  breakDownTheBloodlineBlueI18n,
+  breakDownTheBloodlineRedI18n,
+  breakDownTheBloodlineYellowI18n,
+} from "../cards/actions/break-down-the-bloodline.i18n.ts";
+import {
   breakGroundBlueI18n,
   breakGroundRedI18n,
   breakGroundYellowI18n,
@@ -6770,6 +7043,7 @@ import {
   breedAngerRedI18n,
   breedAngerYellowI18n,
 } from "../cards/actions/breed-anger.i18n.ts";
+import { bribeTheGuardsBlueI18n } from "../cards/actions/bribe-the-guards.i18n.ts";
 import { bridgeOfDamnationBlueI18n } from "../cards/actions/bridge-of-damnation.i18n.ts";
 import { brimmingBladeRedI18n } from "../cards/actions/brimming-blade.i18n.ts";
 import {
@@ -6995,6 +7269,7 @@ import {
 } from "../cards/actions/coalescence-mirage.i18n.ts";
 import { coaxACommotionRedI18n } from "../cards/actions/coax-a-commotion.i18n.ts";
 import { codexOfBloodrotYellowI18n } from "../cards/actions/codex-of-bloodrot.i18n.ts";
+import { codexOfExertionYellowI18n } from "../cards/actions/codex-of-exertion.i18n.ts";
 import { codexOfFrailtyYellowI18n } from "../cards/actions/codex-of-frailty.i18n.ts";
 import { codexOfInertiaYellowI18n } from "../cards/actions/codex-of-inertia.i18n.ts";
 import { cogInTheMachineRedI18n } from "../cards/actions/cog-in-the-machine.i18n.ts";
@@ -7058,6 +7333,7 @@ import {
   companionOfTheClawYellowI18n,
 } from "../cards/actions/companion-of-the-claw.i18n.ts";
 import { compoundingAngerRedI18n } from "../cards/actions/compounding-anger.i18n.ts";
+import { concoctAgonyYellowI18n } from "../cards/actions/concoct-agony.i18n.ts";
 import {
   concoctDisorderBlueI18n,
   concoctDisorderRedI18n,
@@ -7102,6 +7378,7 @@ import {
   consumingVolitionYellowI18n,
 } from "../cards/actions/consuming-volition.i18n.ts";
 import { contestTheMindfieldBlueI18n } from "../cards/actions/contest-the-mindfield.i18n.ts";
+import { continuedCoercionYellowI18n } from "../cards/actions/continued-coercion.i18n.ts";
 import { convectionAmplifierRedI18n } from "../cards/actions/convection-amplifier.i18n.ts";
 import {
   convulsionsFromTheBellowsOfHellBlueI18n,
@@ -7180,6 +7457,8 @@ import { crushingHeadacheRedI18n } from "../cards/actions/crushing-headache.i18n
 import { crypticCrossingYellowI18n } from "../cards/actions/cryptic-crossing.i18n.ts";
 import { cullRedI18n } from "../cards/actions/cull.i18n.ts";
 import { cullingsongGloombladeRedI18n } from "../cards/actions/cullingsong-gloomblade.i18n.ts";
+import { curativeCeremonyRedI18n } from "../cards/actions/curative-ceremony.i18n.ts";
+import { cureAllElixirI18n } from "../cards/actions/cure-all-elixir.i18n.ts";
 import { currentFunnelBlueI18n } from "../cards/actions/current-funnel.i18n.ts";
 import { cutALongStoryShortYellowI18n } from "../cards/actions/cut-a-long-story-short.i18n.ts";
 import {
@@ -7210,6 +7489,7 @@ import {
   cutThroughRedI18n,
   cutThroughYellowI18n,
 } from "../cards/actions/cut-through.i18n.ts";
+import { cutToShredsRedI18n } from "../cards/actions/cut-to-shreds.i18n.ts";
 import { cuttingRetortRedI18n } from "../cards/actions/cutting-retort.i18n.ts";
 import { cuttySharkQuickClipYellowI18n } from "../cards/actions/cutty-shark-quick-clip.i18n.ts";
 import { cycloneRoundhouseYellowI18n } from "../cards/actions/cyclone-roundhouse.i18n.ts";
@@ -7254,6 +7534,7 @@ import {
   deadwoodRumblerRedI18n,
   deadwoodRumblerYellowI18n,
 } from "../cards/actions/deadwood-rumbler.i18n.ts";
+import { deathSDoorKnockerBlueI18n } from "../cards/actions/death-s-door-knocker.i18n.ts";
 import {
   deathTouchBlueI18n,
   deathTouchRedI18n,
@@ -7280,6 +7561,11 @@ import {
   debilitateRedI18n,
   debilitateYellowI18n,
 } from "../cards/actions/debilitate.i18n.ts";
+import {
+  decapitateTheDisloyalBlueI18n,
+  decapitateTheDisloyalRedI18n,
+  decapitateTheDisloyalYellowI18n,
+} from "../cards/actions/decapitate-the-disloyal.i18n.ts";
 import { deepBlueSeaBlueI18n } from "../cards/actions/deep-blue-sea.i18n.ts";
 import { deepRecessesOfExistenceBlueI18n } from "../cards/actions/deep-recesses-of-existence.i18n.ts";
 import { deepRootedEvilYellowI18n } from "../cards/actions/deep-rooted-evil.i18n.ts";
@@ -7301,6 +7587,7 @@ import {
   demonboundGloombladeYellowI18n,
 } from "../cards/actions/demonbound-gloomblade.i18n.ts";
 import { demonstrateDevotionRedI18n } from "../cards/actions/demonstrate-devotion.i18n.ts";
+import { demoralizeTheDracaiRedI18n } from "../cards/actions/demoralize-the-dracai.i18n.ts";
 import { denyRedemptionRedI18n } from "../cards/actions/deny-redemption.i18n.ts";
 import {
   depthsOfDespairBlueI18n,
@@ -7317,6 +7604,11 @@ import {
   desiresOfFleshRedI18n,
   desiresOfFleshYellowI18n,
 } from "../cards/actions/desires-of-flesh.i18n.ts";
+import {
+  desperateDriveBlueI18n,
+  desperateDriveRedI18n,
+  desperateDriveYellowI18n,
+} from "../cards/actions/desperate-drive.i18n.ts";
 import { destructiveAethertideBlueI18n } from "../cards/actions/destructive-aethertide.i18n.ts";
 import {
   destructiveDeliberationBlueI18n,
@@ -7505,6 +7797,11 @@ import {
   edictOfSteelYellowI18n,
 } from "../cards/actions/edict-of-steel.i18n.ts";
 import {
+  eideticEndpointBlueI18n,
+  eideticEndpointRedI18n,
+  eideticEndpointYellowI18n,
+} from "../cards/actions/eidetic-endpoint.i18n.ts";
+import {
   electrifyBlueI18n,
   electrifyRedI18n,
   electrifyYellowI18n,
@@ -7655,6 +7952,11 @@ import {
 } from "../cards/actions/erode-authority.i18n.ts";
 import { escalateOrderRedI18n } from "../cards/actions/escalate-order.i18n.ts";
 import { escalateViolenceBlueI18n } from "../cards/actions/escalate-violence.i18n.ts";
+import {
+  escapedSubjectBlueI18n,
+  escapedSubjectRedI18n,
+  escapedSubjectYellowI18n,
+} from "../cards/actions/escaped-subject.i18n.ts";
 import { essenceOfAncestryBodyRedI18n } from "../cards/actions/essence-of-ancestry-body.i18n.ts";
 import { essenceOfAncestryMindBlueI18n } from "../cards/actions/essence-of-ancestry-mind.i18n.ts";
 import { essenceOfAncestrySoulYellowI18n } from "../cards/actions/essence-of-ancestry-soul.i18n.ts";
@@ -7670,6 +7972,11 @@ import {
   evergreenRedI18n,
   evergreenYellowI18n,
 } from "../cards/actions/evergreen.i18n.ts";
+import {
+  eviscerateTheEnervatedBlueI18n,
+  eviscerateTheEnervatedRedI18n,
+  eviscerateTheEnervatedYellowI18n,
+} from "../cards/actions/eviscerate-the-enervated.i18n.ts";
 import { evoBatteryPackYellowI18n } from "../cards/actions/evo-battery-pack.i18n.ts";
 import { evoBetaBaseArmsBlueI18n } from "../cards/actions/evo-beta-base-arms.i18n.ts";
 import { evoBetaBaseChestBlueI18n } from "../cards/actions/evo-beta-base-chest.i18n.ts";
@@ -7700,6 +8007,7 @@ import {
   excessiveBloodlossRedI18n,
   excessiveBloodlossYellowI18n,
 } from "../cards/actions/excessive-bloodloss.i18n.ts";
+import { exertionCourierYellowI18n } from "../cards/actions/exertion-courier.i18n.ts";
 import { exorcismRedI18n } from "../cards/actions/exorcism.i18n.ts";
 import {
   expediteBlueI18n,
@@ -7725,6 +8033,7 @@ import {
   expressLightningRedI18n,
   expressLightningYellowI18n,
 } from "../cards/actions/express-lightning.i18n.ts";
+import { extinctionLevelEventRedI18n } from "../cards/actions/extinction-level-event.i18n.ts";
 import { extinguishTheFlamesRedI18n } from "../cards/actions/extinguish-the-flames.i18n.ts";
 import { exudeConfidenceRedI18n } from "../cards/actions/exude-confidence.i18n.ts";
 import { fabricOfBlossomsBlueI18n } from "../cards/actions/fabric-of-blossoms.i18n.ts";
@@ -7792,6 +8101,11 @@ import {
   ferventForerunnerRedI18n,
   ferventForerunnerYellowI18n,
 } from "../cards/actions/fervent-forerunner.i18n.ts";
+import {
+  feverishStrikeBlueI18n,
+  feverishStrikeRedI18n,
+  feverishStrikeYellowI18n,
+} from "../cards/actions/feverish-strike.i18n.ts";
 import { fightDirtyRedI18n } from "../cards/actions/fight-dirty.i18n.ts";
 import { fightFairRedI18n } from "../cards/actions/fight-fair.i18n.ts";
 import {
@@ -7852,6 +8166,7 @@ import {
 } from "../cards/actions/flex-strength.i18n.ts";
 import { flexBlueI18n, flexRedI18n, flexYellowI18n } from "../cards/actions/flex.i18n.ts";
 import { flickerWispYellowI18n } from "../cards/actions/flicker-wisp.i18n.ts";
+import { flipTheScriptBlueI18n } from "../cards/actions/flip-the-script.i18n.ts";
 import {
   flitteringChargeBlueI18n,
   flitteringChargeRedI18n,
@@ -7919,6 +8234,11 @@ import {
   frazzleYellowI18n,
 } from "../cards/actions/frazzle.i18n.ts";
 import {
+  freeOfBurdensBlueI18n,
+  freeOfBurdensRedI18n,
+  freeOfBurdensYellowI18n,
+} from "../cards/actions/free-of-burdens.i18n.ts";
+import {
   freewheelingRenegadesBlueI18n,
   freewheelingRenegadesRedI18n,
   freewheelingRenegadesYellowI18n,
@@ -7961,6 +8281,7 @@ import {
   fullTiltYellowI18n,
 } from "../cards/actions/full-tilt.i18n.ts";
 import { fulminateYellowI18n } from "../cards/actions/fulminate.i18n.ts";
+import { fundedResearchBlueI18n } from "../cards/actions/funded-research.i18n.ts";
 import { funeralMoonRedI18n } from "../cards/actions/funeral-moon.i18n.ts";
 import {
   fyendalSFightingSpiritBlueI18n,
@@ -8186,12 +8507,18 @@ import {
   hellboundAssaultRedI18n,
   hellboundAssaultYellowI18n,
 } from "../cards/actions/hellbound-assault.i18n.ts";
+import { hemlockHeelsBlueI18n } from "../cards/actions/hemlock-heels.i18n.ts";
 import {
   hemorrhageBoreBlueI18n,
   hemorrhageBoreRedI18n,
   hemorrhageBoreYellowI18n,
 } from "../cards/actions/hemorrhage-bore.i18n.ts";
 import { heraldOfEruditionYellowI18n } from "../cards/actions/herald-of-erudition.i18n.ts";
+import {
+  heraldOfHopeBlueI18n,
+  heraldOfHopeRedI18n,
+  heraldOfHopeYellowI18n,
+} from "../cards/actions/herald-of-hope.i18n.ts";
 import { heraldOfJudgmentYellowI18n } from "../cards/actions/herald-of-judgment.i18n.ts";
 import {
   heraldOfProtectionBlueI18n,
@@ -8370,13 +8697,22 @@ import {
   impulsiveDesireYellowI18n,
 } from "../cards/actions/impulsive-desire.i18n.ts";
 import {
+  inTheHotZoneBlueI18n,
+  inTheHotZoneRedI18n,
+  inTheHotZoneYellowI18n,
+} from "../cards/actions/in-the-hot-zone.i18n.ts";
+import { inciteAggressionRedI18n } from "../cards/actions/incite-aggression.i18n.ts";
+import { inciteResolveBlueI18n } from "../cards/actions/incite-resolve.i18n.ts";
+import {
   increaseTheTensionBlueI18n,
   increaseTheTensionRedI18n,
   increaseTheTensionYellowI18n,
 } from "../cards/actions/increase-the-tension.i18n.ts";
+import { incubatorImplanterRedI18n } from "../cards/actions/incubator-implanter.i18n.ts";
 import { indefensiblyHonedBlueI18n } from "../cards/actions/indefensibly-honed.i18n.ts";
 import { indexBlueI18n, indexRedI18n, indexYellowI18n } from "../cards/actions/index.i18n.ts";
 import { inductionChamberRedI18n } from "../cards/actions/induction-chamber.i18n.ts";
+import { inertiaCourierBlueI18n } from "../cards/actions/inertia-courier.i18n.ts";
 import { infectBlueI18n, infectRedI18n, infectYellowI18n } from "../cards/actions/infect.i18n.ts";
 import {
   infectingShotBlueI18n,
@@ -8480,6 +8816,12 @@ import {
 } from "../cards/actions/junkyard-dogg.i18n.ts";
 import { kelpieTangledMessYellowI18n } from "../cards/actions/kelpie-tangled-mess.i18n.ts";
 import { kickTheHornetSNestYellowI18n } from "../cards/actions/kick-the-hornet-s-nest.i18n.ts";
+import {
+  kickbackBlueI18n,
+  kickbackRedI18n,
+  kickbackYellowI18n,
+} from "../cards/actions/kickback.i18n.ts";
+import { killConfirmedRedI18n } from "../cards/actions/kill-confirmed.i18n.ts";
 import { kingKrakenHarpoonRedI18n } from "../cards/actions/king-kraken-harpoon.i18n.ts";
 import { kingSharkHarpoonRedI18n } from "../cards/actions/king-shark-harpoon.i18n.ts";
 import { kissOfDeathRedI18n } from "../cards/actions/kiss-of-death.i18n.ts";
@@ -8496,12 +8838,14 @@ import {
 } from "../cards/actions/knife-through.i18n.ts";
 import { knockEmOffTheirFeetRedI18n } from "../cards/actions/knock-em-off-their-feet.i18n.ts";
 import { korshemCrossroadOfElementsI18n } from "../cards/actions/korshem-crossroad-of-elements.i18n.ts";
+import { labRatBlueI18n, labRatRedI18n, labRatYellowI18n } from "../cards/actions/lab-rat.i18n.ts";
 import { laceWithBloodrotRedI18n } from "../cards/actions/lace-with-bloodrot.i18n.ts";
 import { laceWithFrailtyRedI18n } from "../cards/actions/lace-with-frailty.i18n.ts";
 import { laceWithInertiaRedI18n } from "../cards/actions/lace-with-inertia.i18n.ts";
 import { ladenWithEarthRedI18n } from "../cards/actions/laden-with-earth.i18n.ts";
 import { ladenWithFrostRedI18n } from "../cards/actions/laden-with-frost.i18n.ts";
 import { ladenWithLightningRedI18n } from "../cards/actions/laden-with-lightning.i18n.ts";
+import { languidPaceBlueI18n } from "../cards/actions/languid-pace.i18n.ts";
 import { lastDitchEffortBlueI18n } from "../cards/actions/last-ditch-effort.i18n.ts";
 import { lavaBurstRedI18n } from "../cards/actions/lava-burst.i18n.ts";
 import {
@@ -8649,6 +8993,7 @@ import {
   madcapMuscleRedI18n,
   madcapMuscleYellowI18n,
 } from "../cards/actions/madcap-muscle.i18n.ts";
+import { madnessSpiralBlueI18n } from "../cards/actions/madness-spiral.i18n.ts";
 import { mageHunterArrowRedI18n } from "../cards/actions/mage-hunter-arrow.i18n.ts";
 import {
   maleficIncantationBlueI18n,
@@ -8693,6 +9038,7 @@ import {
   mauvrionSkiesRedI18n,
   mauvrionSkiesYellowI18n,
 } from "../cards/actions/mauvrion-skies.i18n.ts";
+import { maxTensionShotRedI18n } from "../cards/actions/max-tension-shot.i18n.ts";
 import { maximumVelocityRedI18n } from "../cards/actions/maximum-velocity.i18n.ts";
 import {
   meatAndGreetBlueI18n,
@@ -8975,6 +9321,7 @@ import {
 } from "../cards/actions/pack-hunt.i18n.ts";
 import { paddleFasterRedI18n } from "../cards/actions/paddle-faster.i18n.ts";
 import { painInTheBacksideRedI18n } from "../cards/actions/pain-in-the-backside.i18n.ts";
+import { painfulChoiceRedI18n } from "../cards/actions/painful-choice.i18n.ts";
 import { painfulPassageRedI18n } from "../cards/actions/painful-passage.i18n.ts";
 import {
   painfulPremonitionBlueI18n,
@@ -8998,6 +9345,14 @@ import {
   pathingHelixRedI18n,
   pathingHelixYellowI18n,
 } from "../cards/actions/pathing-helix.i18n.ts";
+import {
+  patientZeroBlueI18n,
+  patientZeroRedI18n,
+  patientZeroYellowI18n,
+} from "../cards/actions/patient-zero.i18n.ts";
+import { patronSLockboxCarriersBlueI18n } from "../cards/actions/patron-s-lockbox-carriers.i18n.ts";
+import { patronSLockboxSerumsBlueI18n } from "../cards/actions/patron-s-lockbox-serums.i18n.ts";
+import { patronSLockboxValuablesBlueI18n } from "../cards/actions/patron-s-lockbox-valuables.i18n.ts";
 import { payDayBlueI18n } from "../cards/actions/pay-day.i18n.ts";
 import { payUpRedI18n } from "../cards/actions/pay-up.i18n.ts";
 import {
@@ -9075,6 +9430,7 @@ import {
   pickUpThePointRedI18n,
   pickUpThePointYellowI18n,
 } from "../cards/actions/pick-up-the-point.i18n.ts";
+import { pickYourPoisonYellowI18n } from "../cards/actions/pick-your-poison.i18n.ts";
 import { pierceRealityBlueI18n } from "../cards/actions/pierce-reality.i18n.ts";
 import {
   piercingShadowViseBlueI18n,
@@ -9225,6 +9581,7 @@ import {
 } from "../cards/actions/primeval-bellow.i18n.ts";
 import { prismaticLensYellowI18n } from "../cards/actions/prismatic-lens.i18n.ts";
 import { prismaticLeylineYellowI18n } from "../cards/actions/prismatic-leyline.i18n.ts";
+import { professionalRivalryBlueI18n } from "../cards/actions/professional-rivalry.i18n.ts";
 import {
   prognosticateBlueI18n,
   prognosticateRedI18n,
@@ -9456,6 +9813,11 @@ import { rememberTheMistsBlueI18n } from "../cards/actions/remember-the-mists.i1
 import { remorselessRedI18n } from "../cards/actions/remorseless.i18n.ts";
 import { rendFleshBlueI18n } from "../cards/actions/rend-flesh.i18n.ts";
 import { renounceGrandeurRedI18n } from "../cards/actions/renounce-grandeur.i18n.ts";
+import {
+  repeatReconnaissanceBlueI18n,
+  repeatReconnaissanceRedI18n,
+  repeatReconnaissanceYellowI18n,
+} from "../cards/actions/repeat-reconnaissance.i18n.ts";
 import { requiemForTheDamnedRedI18n } from "../cards/actions/requiem-for-the-damned.i18n.ts";
 import { restBeforeBattleYellowI18n } from "../cards/actions/rest-before-battle.i18n.ts";
 import {
@@ -9599,6 +9961,11 @@ import {
   robTheRichRedI18n,
   robTheRichYellowI18n,
 } from "../cards/actions/rob-the-rich.i18n.ts";
+import {
+  rocketPoweredArrowBlueI18n,
+  rocketPoweredArrowRedI18n,
+  rocketPoweredArrowYellowI18n,
+} from "../cards/actions/rocket-powered-arrow.i18n.ts";
 import {
   rocktopBellowBlueI18n,
   rocktopBellowRedI18n,
@@ -9867,6 +10234,7 @@ import {
   seismicStirRedI18n,
   seismicStirYellowI18n,
 } from "../cards/actions/seismic-stir.i18n.ts";
+import { selfDeterminationBlueI18n } from "../cards/actions/self-determination.i18n.ts";
 import { sendPackingYellowI18n } from "../cards/actions/send-packing.i18n.ts";
 import { senseWeaknessBlueI18n } from "../cards/actions/sense-weakness.i18n.ts";
 import { serpentSKissBlueI18n } from "../cards/actions/serpent-s-kiss.i18n.ts";
@@ -9905,7 +10273,10 @@ import {
   shadowrealmRipperYellowI18n,
 } from "../cards/actions/shadowrealm-ripper.i18n.ts";
 import { shadowrealmSolaceBlueI18n } from "../cards/actions/shadowrealm-solace.i18n.ts";
-import { shadowrealmStrengthRedI18n } from "../cards/actions/shadowrealm-strength.i18n.ts";
+import {
+  shadowrealmStrengthBlueI18n,
+  shadowrealmStrengthRedI18n,
+} from "../cards/actions/shadowrealm-strength.i18n.ts";
 import { shadowrealmSwiftnessYellowI18n } from "../cards/actions/shadowrealm-swiftness.i18n.ts";
 import {
   shadowrealmWalkerBlueI18n,
@@ -9978,6 +10349,7 @@ import {
   sicEmShotRedI18n,
   sicEmShotYellowI18n,
 } from "../cards/actions/sic-em-shot.i18n.ts";
+import { sickIntentRedI18n } from "../cards/actions/sick-intent.i18n.ts";
 import { siftBlueI18n, siftRedI18n, siftYellowI18n } from "../cards/actions/sift.i18n.ts";
 import { sigilOfCyclesBlueI18n } from "../cards/actions/sigil-of-cycles.i18n.ts";
 import { sigilOfDeadwoodBlueI18n } from "../cards/actions/sigil-of-deadwood.i18n.ts";
@@ -10044,6 +10416,7 @@ import {
   skitteringSandsRedI18n,
   skitteringSandsYellowI18n,
 } from "../cards/actions/skittering-sands.i18n.ts";
+import { skullCandyBlueI18n } from "../cards/actions/skull-candy.i18n.ts";
 import { skullCrackRedI18n } from "../cards/actions/skull-crack.i18n.ts";
 import {
   skyFireLanternsBlueI18n,
@@ -10078,6 +10451,11 @@ import {
   sliceAndDiceRedI18n,
   sliceAndDiceYellowI18n,
 } from "../cards/actions/slice-and-dice.i18n.ts";
+import {
+  sliceTheSicklyBlueI18n,
+  sliceTheSicklyRedI18n,
+  sliceTheSicklyYellowI18n,
+} from "../cards/actions/slice-the-sickly.i18n.ts";
 import { slitheringShadowpedeRedI18n } from "../cards/actions/slithering-shadowpede.i18n.ts";
 import {
   sloggismBlueI18n,
@@ -10126,6 +10504,9 @@ import {
   sneakAttackRedI18n,
   sneakAttackYellowI18n,
 } from "../cards/actions/sneak-attack.i18n.ts";
+import { sneakingExhaustionRedI18n } from "../cards/actions/sneaking-exhaustion.i18n.ts";
+import { sneakingRotRedI18n } from "../cards/actions/sneaking-rot.i18n.ts";
+import { sneakingWeaknessRedI18n } from "../cards/actions/sneaking-weakness.i18n.ts";
 import {
   snowUnderBlueI18n,
   snowUnderRedI18n,
@@ -10192,6 +10573,9 @@ import {
   sparkSprayRedI18n,
   sparkSprayYellowI18n,
 } from "../cards/actions/spark-spray.i18n.ts";
+import { spawnBloodrotRedI18n } from "../cards/actions/spawn-bloodrot.i18n.ts";
+import { spawnFrailtyRedI18n } from "../cards/actions/spawn-frailty.i18n.ts";
+import { spawnInertiaRedI18n } from "../cards/actions/spawn-inertia.i18n.ts";
 import {
   spearsOfSurrealityBlueI18n,
   spearsOfSurrealityRedI18n,
@@ -10235,6 +10619,7 @@ import {
   spewShadowRedI18n,
   spewShadowYellowI18n,
 } from "../cards/actions/spew-shadow.i18n.ts";
+import { spikeSlasherRedI18n } from "../cards/actions/spike-slasher.i18n.ts";
 import { spillBloodRedI18n } from "../cards/actions/spill-blood.i18n.ts";
 import { spilloverBlueI18n } from "../cards/actions/spillover.i18n.ts";
 import { spinalCrushRedI18n } from "../cards/actions/spinal-crush.i18n.ts";
@@ -10398,6 +10783,7 @@ import {
   succumbToWinterRedI18n,
   succumbToWinterYellowI18n,
 } from "../cards/actions/succumb-to-winter.i18n.ts";
+import { sugarCasketBlueI18n } from "../cards/actions/sugar-casket.i18n.ts";
 import {
   summerSFallBlueI18n,
   summerSFallRedI18n,
@@ -10470,6 +10856,7 @@ import {
   tagTheTargetRedI18n,
   tagTheTargetYellowI18n,
 } from "../cards/actions/tag-the-target.i18n.ts";
+import { tailoredTargetingRedI18n } from "../cards/actions/tailored-targeting.i18n.ts";
 import {
   takeAimBlueI18n,
   takeAimRedI18n,
@@ -10535,6 +10922,7 @@ import { tempestuousKissRedI18n } from "../cards/actions/tempestuous-kiss.i18n.t
 import { temptOverYellowI18n } from "../cards/actions/tempt-over.i18n.ts";
 import { tenFootTallAndBulletproofRedI18n } from "../cards/actions/ten-foot-tall-and-bulletproof.i18n.ts";
 import { tenacityYellowI18n } from "../cards/actions/tenacity.i18n.ts";
+import { tenderizedYellowI18n } from "../cards/actions/tenderized.i18n.ts";
 import {
   tentacularTollBlueI18n,
   tentacularTollRedI18n,
@@ -10545,6 +10933,11 @@ import { termsOfCombatRedI18n } from "../cards/actions/terms-of-combat.i18n.ts";
 import { thawRedI18n } from "../cards/actions/thaw.i18n.ts";
 import { theGoldenSonYellowI18n } from "../cards/actions/the-golden-son.i18n.ts";
 import { theOldSwitcherooBlueI18n } from "../cards/actions/the-old-switcheroo.i18n.ts";
+import {
+  theSpiderSCutBlueI18n,
+  theSpiderSCutRedI18n,
+  theSpiderSCutYellowI18n,
+} from "../cards/actions/the-spider-s-cut.i18n.ts";
 import { theWeakestLinkRedI18n } from "../cards/actions/the-weakest-link.i18n.ts";
 import { thickHideHunterYellowI18n } from "../cards/actions/thick-hide-hunter.i18n.ts";
 import { thievNVarmintsRedI18n } from "../cards/actions/thiev-n-varmints.i18n.ts";
@@ -10684,6 +11077,11 @@ import {
   tripTheLightFantasticRedI18n,
   tripTheLightFantasticYellowI18n,
 } from "../cards/actions/trip-the-light-fantastic.i18n.ts";
+import {
+  tripleBlindBlueI18n,
+  tripleBlindRedI18n,
+  tripleBlindYellowI18n,
+} from "../cards/actions/triple-blind.i18n.ts";
 import { trotAlongBlueI18n } from "../cards/actions/trot-along.i18n.ts";
 import { truceBlueI18n } from "../cards/actions/truce.i18n.ts";
 import {
@@ -10839,6 +11237,16 @@ import {
 import { violentGustoRedI18n } from "../cards/actions/violent-gusto.i18n.ts";
 import { vipoxRedI18n } from "../cards/actions/vipox.i18n.ts";
 import {
+  viralSamplingBlueI18n,
+  viralSamplingRedI18n,
+  viralSamplingYellowI18n,
+} from "../cards/actions/viral-sampling.i18n.ts";
+import {
+  virulentCascadeBlueI18n,
+  virulentCascadeRedI18n,
+  virulentCascadeYellowI18n,
+} from "../cards/actions/virulent-cascade.i18n.ts";
+import {
   virulentTouchBlueI18n,
   virulentTouchRedI18n,
   virulentTouchYellowI18n,
@@ -10966,6 +11374,11 @@ import {
   whisperOfTheOracleYellowI18n,
 } from "../cards/actions/whisper-of-the-oracle.i18n.ts";
 import {
+  whisperShotBlueI18n,
+  whisperShotRedI18n,
+  whisperShotYellowI18n,
+} from "../cards/actions/whisper-shot.i18n.ts";
+import {
   whispersWithinBlueI18n,
   whispersWithinRedI18n,
   whispersWithinYellowI18n,
@@ -11016,6 +11429,9 @@ import {
   witheringShotRedI18n,
   witheringShotYellowI18n,
 } from "../cards/actions/withering-shot.i18n.ts";
+import { woundExcavationRedI18n } from "../cards/actions/wound-excavation.i18n.ts";
+import { woundExcisionRedI18n } from "../cards/actions/wound-excision.i18n.ts";
+import { woundExtractionRedI18n } from "../cards/actions/wound-extraction.i18n.ts";
 import {
   woundedBullBlueI18n,
   woundedBullRedI18n,
@@ -11086,14 +11502,19 @@ import { miragaiI18n } from "../cards/allies/miragai.i18n.ts";
 import { nekriaI18n } from "../cards/allies/nekria.i18n.ts";
 import { ouviaI18n } from "../cards/allies/ouvia.i18n.ts";
 import { sekemArchangelOfRavagesI18n } from "../cards/allies/sekem-archangel-of-ravages.i18n.ts";
+import { surayaArchangelOfEndlessHopeI18n } from "../cards/allies/suraya-archangel-of-endless-hope.i18n.ts";
 import { surayaArchangelOfEruditionI18n } from "../cards/allies/suraya-archangel-of-erudition.i18n.ts";
 import { surayaArchangelOfKnowledgeI18n } from "../cards/allies/suraya-archangel-of-knowledge.i18n.ts";
 import { themaiI18n } from "../cards/allies/themai.i18n.ts";
 import { themisArchangelOfJudgmentI18n } from "../cards/allies/themis-archangel-of-judgment.i18n.ts";
 import { tomeltaiI18n } from "../cards/allies/tomeltai.i18n.ts";
+import { trainedSaurianI18n } from "../cards/allies/trained-saurian.i18n.ts";
 import { victoriaArchangelOfTriumphI18n } from "../cards/allies/victoria-archangel-of-triumph.i18n.ts";
 import { vynserakaiI18n } from "../cards/allies/vynserakai.i18n.ts";
 import { yenduraiI18n } from "../cards/allies/yendurai.i18n.ts";
+import { actOnIntelHauntsBlueI18n } from "../cards/attack-reactions/act-on-intel-haunts.i18n.ts";
+import { actOnIntelPlansYellowI18n } from "../cards/attack-reactions/act-on-intel-plans.i18n.ts";
+import { actOnIntelWhereaboutsRedI18n } from "../cards/attack-reactions/act-on-intel-whereabouts.i18n.ts";
 import { affirmLoyaltyRedI18n } from "../cards/attack-reactions/affirm-loyalty.i18n.ts";
 import {
   agileEngagementBlueI18n,
@@ -11172,7 +11593,13 @@ import { donkeyBlueI18n } from "../cards/attack-reactions/donkey.i18n.ts";
 import { downswingRedI18n } from "../cards/attack-reactions/downswing.i18n.ts";
 import { drawingDeadYellowI18n } from "../cards/attack-reactions/drawing-dead.i18n.ts";
 import { dynasticDedicationRedI18n } from "../cards/attack-reactions/dynastic-dedication.i18n.ts";
+import {
+  easyPreyBlueI18n,
+  easyPreyRedI18n,
+  easyPreyYellowI18n,
+} from "../cards/attack-reactions/easy-prey.i18n.ts";
 import { endearDevotionRedI18n } from "../cards/attack-reactions/endear-devotion.i18n.ts";
+import { expenseNotSparedYellowI18n } from "../cards/attack-reactions/expense-not-spared.i18n.ts";
 import { exposedBlueI18n } from "../cards/attack-reactions/exposed.i18n.ts";
 import { fangStrikeI18n } from "../cards/attack-reactions/fang-strike.i18n.ts";
 import {
@@ -11180,6 +11607,9 @@ import {
   fatalEngagementRedI18n,
   fatalEngagementYellowI18n,
 } from "../cards/attack-reactions/fatal-engagement.i18n.ts";
+import { festeringExhaustionYellowI18n } from "../cards/attack-reactions/festering-exhaustion.i18n.ts";
+import { festeringRotYellowI18n } from "../cards/attack-reactions/festering-rot.i18n.ts";
+import { festeringWeaknessYellowI18n } from "../cards/attack-reactions/festering-weakness.i18n.ts";
 import { fireAndBrimstoneRedI18n } from "../cards/attack-reactions/fire-and-brimstone.i18n.ts";
 import { freshFromTheForgeRedI18n } from "../cards/attack-reactions/fresh-from-the-forge.i18n.ts";
 import { gleamOfTheBladeRedI18n } from "../cards/attack-reactions/gleam-of-the-blade.i18n.ts";
@@ -11226,6 +11656,7 @@ import {
   outForBloodRedI18n,
   outForBloodYellowI18n,
 } from "../cards/attack-reactions/out-for-blood.i18n.ts";
+import { outbreakBlueI18n } from "../cards/attack-reactions/outbreak.i18n.ts";
 import {
   overpowerBlueI18n,
   overpowerRedI18n,
@@ -11233,6 +11664,7 @@ import {
 } from "../cards/attack-reactions/overpower.i18n.ts";
 import { overwhelmingSwingYellowI18n } from "../cards/attack-reactions/overwhelming-swing.i18n.ts";
 import { perforateYellowI18n } from "../cards/attack-reactions/perforate.i18n.ts";
+import { pinpointEliminationBlueI18n } from "../cards/attack-reactions/pinpoint-elimination.i18n.ts";
 import { pointOfEscalationYellowI18n } from "../cards/attack-reactions/point-of-escalation.i18n.ts";
 import { polishedBladeRedI18n } from "../cards/attack-reactions/polished-blade.i18n.ts";
 import { provokeBlueI18n } from "../cards/attack-reactions/provoke.i18n.ts";
@@ -11296,6 +11728,9 @@ import {
   shredRedI18n,
   shredYellowI18n,
 } from "../cards/attack-reactions/shred.i18n.ts";
+import { sickeningExhaustionBlueI18n } from "../cards/attack-reactions/sickening-exhaustion.i18n.ts";
+import { sickeningRotBlueI18n } from "../cards/attack-reactions/sickening-rot.i18n.ts";
+import { sickeningWeaknessBlueI18n } from "../cards/attack-reactions/sickening-weakness.i18n.ts";
 import {
   silverdropDownpourBlueI18n,
   silverdropDownpourRedI18n,
@@ -11367,6 +11802,7 @@ import {
   vigorousEngagementRedI18n,
   vigorousEngagementYellowI18n,
 } from "../cards/attack-reactions/vigorous-engagement.i18n.ts";
+import { viralAccelerantBlueI18n } from "../cards/attack-reactions/viral-accelerant.i18n.ts";
 import { warCryOfBellonaYellowI18n } from "../cards/attack-reactions/war-cry-of-bellona.i18n.ts";
 import { wideBlueYonderBlueI18n } from "../cards/attack-reactions/wide-blue-yonder.i18n.ts";
 import { aMomentSPeaceBlueI18n } from "../cards/blocks/a-moment-s-peace.i18n.ts";
@@ -11534,6 +11970,7 @@ import { holdTheLineBlueI18n } from "../cards/defense-reactions/hold-the-line.i1
 import { huntedOrHunterRedI18n } from "../cards/defense-reactions/hunted-or-hunter.i18n.ts";
 import { hunterOrHuntedBlueI18n } from "../cards/defense-reactions/hunter-or-hunted.i18n.ts";
 import { inertiaTrapRedI18n } from "../cards/defense-reactions/inertia-trap.i18n.ts";
+import { justMyTypeRedI18n } from "../cards/defense-reactions/just-my-type.i18n.ts";
 import { lairOfTheSpiderRedI18n } from "../cards/defense-reactions/lair-of-the-spider.i18n.ts";
 import { layLowYellowI18n } from "../cards/defense-reactions/lay-low.i18n.ts";
 import { leavenSheathRedI18n } from "../cards/defense-reactions/leaven-sheath.i18n.ts";
@@ -11612,6 +12049,11 @@ import {
   steelbladeShuntYellowI18n,
 } from "../cards/defense-reactions/steelblade-shunt.i18n.ts";
 import { stormwindSheathRedI18n } from "../cards/defense-reactions/stormwind-sheath.i18n.ts";
+import {
+  swapSpitBlueI18n,
+  swapSpitRedI18n,
+  swapSpitYellowI18n,
+} from "../cards/defense-reactions/swap-spit.i18n.ts";
 import {
   takeCoverBlueI18n,
   takeCoverRedI18n,
@@ -11718,8 +12160,10 @@ import { boneseerSkullcapI18n } from "../cards/equipment/boneseer-skullcap.i18n.
 import { bootsOfAstralSanctuaryI18n } from "../cards/equipment/boots-of-astral-sanctuary.i18n.ts";
 import { bootsOfOmnisWardI18n } from "../cards/equipment/boots-of-omnis-ward.i18n.ts";
 import { bootsToTheBoardsI18n } from "../cards/equipment/boots-to-the-boards.i18n.ts";
+import { bountyBrimI18n } from "../cards/equipment/bounty-brim.i18n.ts";
 import { bracersOfBeliefI18n } from "../cards/equipment/bracers-of-belief.i18n.ts";
 import { bracersOfBellonaSGraceI18n } from "../cards/equipment/bracers-of-bellona-s-grace.i18n.ts";
+import { brainwaveReformerI18n } from "../cards/equipment/brainwave-reformer.i18n.ts";
 import { braveforgeBracersI18n } from "../cards/equipment/braveforge-bracers.i18n.ts";
 import { breakerHelmProtosI18n } from "../cards/equipment/breaker-helm-protos.i18n.ts";
 import { breakingScalesI18n } from "../cards/equipment/breaking-scales.i18n.ts";
@@ -11731,6 +12175,7 @@ import { bullSEyeBracersI18n } from "../cards/equipment/bull-s-eye-bracers.i18n.
 import { bunkerBeardI18n } from "../cards/equipment/bunker-beard.i18n.ts";
 import { burnishedBunkerplateI18n } from "../cards/equipment/burnished-bunkerplate.i18n.ts";
 import { buzzardHelmI18n } from "../cards/equipment/buzzard-helm.i18n.ts";
+import { cadaverHandlersI18n } from "../cards/equipment/cadaver-handlers.i18n.ts";
 import { calmingCloakI18n } from "../cards/equipment/calming-cloak.i18n.ts";
 import { calmingGestureI18n } from "../cards/equipment/calming-gesture.i18n.ts";
 import { capOfQuickThinkingI18n } from "../cards/equipment/cap-of-quick-thinking.i18n.ts";
@@ -11751,6 +12196,7 @@ import { cogwerxBaseArmsI18n } from "../cards/equipment/cogwerx-base-arms.i18n.t
 import { cogwerxBaseChestI18n } from "../cards/equipment/cogwerx-base-chest.i18n.ts";
 import { cogwerxBaseHeadI18n } from "../cards/equipment/cogwerx-base-head.i18n.ts";
 import { cogwerxBaseLegsI18n } from "../cards/equipment/cogwerx-base-legs.i18n.ts";
+import { cogwerxGyrostridersI18n } from "../cards/equipment/cogwerx-gyrostriders.i18n.ts";
 import { cogwerxTinkerRingsI18n } from "../cards/equipment/cogwerx-tinker-rings.i18n.ts";
 import { comebackKicksI18n } from "../cards/equipment/comeback-kicks.i18n.ts";
 import { compassOfSunkenDepthsI18n } from "../cards/equipment/compass-of-sunken-depths.i18n.ts";
@@ -11780,6 +12226,9 @@ import { danceOfDarknessI18n } from "../cards/equipment/dance-of-darkness.i18n.t
 import { dangerDigitsI18n } from "../cards/equipment/danger-digits.i18n.ts";
 import { danseMacabreI18n } from "../cards/equipment/danse-macabre.i18n.ts";
 import { darkArcaniteBootsI18n } from "../cards/equipment/dark-arcanite-boots.i18n.ts";
+import { darkArcaniteGlovesI18n } from "../cards/equipment/dark-arcanite-gloves.i18n.ts";
+import { darkArcaniteHelmI18n } from "../cards/equipment/dark-arcanite-helm.i18n.ts";
+import { darkArcanitePlatingI18n } from "../cards/equipment/dark-arcanite-plating.i18n.ts";
 import { deadThreadsI18n } from "../cards/equipment/dead-threads.i18n.ts";
 import { dealerSGripI18n } from "../cards/equipment/dealer-s-grip.i18n.ts";
 import { deepBlueI18n } from "../cards/equipment/deep-blue.i18n.ts";
@@ -11790,6 +12239,7 @@ import { dragonscalerFlightPathI18n } from "../cards/equipment/dragonscaler-flig
 import { dreamWeaversI18n } from "../cards/equipment/dream-weavers.i18n.ts";
 import { driftwoodQuiverI18n } from "../cards/equipment/driftwood-quiver.i18n.ts";
 import { driveBrakeI18n } from "../cards/equipment/drive-brake.i18n.ts";
+import { dropDeadBodiceI18n } from "../cards/equipment/drop-dead-bodice.i18n.ts";
 import { duelistGauntletsI18n } from "../cards/equipment/duelist-gauntlets.i18n.ts";
 import { dyadicCarapaceI18n } from "../cards/equipment/dyadic-carapace.i18n.ts";
 import { dyedSilkSleevesI18n } from "../cards/equipment/dyed-silk-sleeves.i18n.ts";
@@ -11926,6 +12376,7 @@ import { ironrotHelmI18n } from "../cards/equipment/ironrot-helm.i18n.ts";
 import { ironrotLegsI18n } from "../cards/equipment/ironrot-legs.i18n.ts";
 import { ironrotPlateI18n } from "../cards/equipment/ironrot-plate.i18n.ts";
 import { ironsongVersusI18n } from "../cards/equipment/ironsong-versus.i18n.ts";
+import { isolationVestmentI18n } from "../cards/equipment/isolation-vestment.i18n.ts";
 import { kabutoOfImperialAuthorityI18n } from "../cards/equipment/kabuto-of-imperial-authority.i18n.ts";
 import { kimonoOfLayeredLessonsI18n } from "../cards/equipment/kimono-of-layered-lessons.i18n.ts";
 import { knuckleheadI18n } from "../cards/equipment/knucklehead.i18n.ts";
@@ -11950,6 +12401,7 @@ import { maskOfDeceitI18n } from "../cards/equipment/mask-of-deceit.i18n.ts";
 import { maskOfMaliciousManifestationsI18n } from "../cards/equipment/mask-of-malicious-manifestations.i18n.ts";
 import { maskOfManyFacesI18n } from "../cards/equipment/mask-of-many-faces.i18n.ts";
 import { maskOfMomentumI18n } from "../cards/equipment/mask-of-momentum.i18n.ts";
+import { maskOfOneMillionEyesI18n } from "../cards/equipment/mask-of-one-million-eyes.i18n.ts";
 import { maskOfPerditionI18n } from "../cards/equipment/mask-of-perdition.i18n.ts";
 import { maskOfRecurringNightmaresI18n } from "../cards/equipment/mask-of-recurring-nightmares.i18n.ts";
 import { maskOfShiftingPerspectivesI18n } from "../cards/equipment/mask-of-shifting-perspectives.i18n.ts";
@@ -11967,7 +12419,12 @@ import { mightyboneKnucklesI18n } from "../cards/equipment/mightybone-knuckles.i
 import { misfireDampenerI18n } from "../cards/equipment/misfire-dampener.i18n.ts";
 import { monstrousVeilI18n } from "../cards/equipment/monstrous-veil.i18n.ts";
 import { mournfulCasketI18n } from "../cards/equipment/mournful-casket.i18n.ts";
+import { murderSpreesI18n } from "../cards/equipment/murder-sprees.i18n.ts";
 import { myrkhellirHelmI18n } from "../cards/equipment/myrkhellir-helm.i18n.ts";
+import { needlebaneCoatI18n } from "../cards/equipment/needlebane-coat.i18n.ts";
+import { needlebaneCowlI18n } from "../cards/equipment/needlebane-cowl.i18n.ts";
+import { needlebaneGauntletsI18n } from "../cards/equipment/needlebane-gauntlets.i18n.ts";
+import { needlebaneSteppersI18n } from "../cards/equipment/needlebane-steppers.i18n.ts";
 import { newHorizonI18n } from "../cards/equipment/new-horizon.i18n.ts";
 import { nitroMechanoidI18n } from "../cards/equipment/nitro-mechanoid.i18n.ts";
 import { nomDePlumeI18n } from "../cards/equipment/nom-de-plume.i18n.ts";
@@ -11993,8 +12450,11 @@ import { pathOfVengeanceI18n } from "../cards/equipment/path-of-vengeance.i18n.t
 import { pegLegI18n } from "../cards/equipment/peg-leg.i18n.ts";
 import { perchGrapplersI18n } from "../cards/equipment/perch-grapplers.i18n.ts";
 import { phantasmalFootstepsI18n } from "../cards/equipment/phantasmal-footsteps.i18n.ts";
+import { phialOfCalamityI18n } from "../cards/equipment/phial-of-calamity.i18n.ts";
 import { pillarOfUnityI18n } from "../cards/equipment/pillar-of-unity.i18n.ts";
 import { pinkVisorI18n } from "../cards/equipment/pink-visor.i18n.ts";
+import { plagueMaskI18n } from "../cards/equipment/plague-mask.i18n.ts";
+import { plaguewardenSWrapsI18n } from "../cards/equipment/plaguewarden-s-wraps.i18n.ts";
 import { plateOfToughLoveI18n } from "../cards/equipment/plate-of-tough-love.i18n.ts";
 import { platingOfUnityI18n } from "../cards/equipment/plating-of-unity.i18n.ts";
 import { plumeOfEvergrowthI18n } from "../cards/equipment/plume-of-evergrowth.i18n.ts";
@@ -12017,11 +12477,13 @@ import { protoBaseHeadI18n } from "../cards/equipment/proto-base-head.i18n.ts";
 import { protoBaseLegsI18n } from "../cards/equipment/proto-base-legs.i18n.ts";
 import { pufferJacketI18n } from "../cards/equipment/puffer-jacket.i18n.ts";
 import { punchingGlovesI18n } from "../cards/equipment/punching-gloves.i18n.ts";
+import { puredewPanaceaI18n } from "../cards/equipment/puredew-panacea.i18n.ts";
 import { quartermasterSBootsI18n } from "../cards/equipment/quartermaster-s-boots.i18n.ts";
 import { quellingRobeI18n } from "../cards/equipment/quelling-robe.i18n.ts";
 import { quellingSleevesI18n } from "../cards/equipment/quelling-sleeves.i18n.ts";
 import { quellingSlippersI18n } from "../cards/equipment/quelling-slippers.i18n.ts";
 import { quickClicksI18n } from "../cards/equipment/quick-clicks.i18n.ts";
+import { quickdigitAssemblersI18n } from "../cards/equipment/quickdigit-assemblers.i18n.ts";
 import { quickdodgeFlexorsI18n } from "../cards/equipment/quickdodge-flexors.i18n.ts";
 import { quickstepI18n } from "../cards/equipment/quickstep.i18n.ts";
 import { quiverOfAbyssalDepthsI18n } from "../cards/equipment/quiver-of-abyssal-depths.i18n.ts";
@@ -12059,10 +12521,12 @@ import { rustBeltI18n } from "../cards/equipment/rust-belt.i18n.ts";
 import { sashOfSandikaiI18n } from "../cards/equipment/sash-of-sandikai.i18n.ts";
 import { savageSashI18n } from "../cards/equipment/savage-sash.i18n.ts";
 import { scabskinLeathersI18n } from "../cards/equipment/scabskin-leathers.i18n.ts";
+import { scoutingCloakI18n } from "../cards/equipment/scouting-cloak.i18n.ts";
 import { scowlingFleshBagI18n } from "../cards/equipment/scowling-flesh-bag.i18n.ts";
 import { scuttleToesI18n } from "../cards/equipment/scuttle-toes.i18n.ts";
 import { sealaceSarongI18n } from "../cards/equipment/sealace-sarong.i18n.ts";
 import { seasonedSaviourI18n } from "../cards/equipment/seasoned-saviour.i18n.ts";
+import { secondSalvosI18n } from "../cards/equipment/second-salvos.i18n.ts";
 import { seekerSGiletI18n } from "../cards/equipment/seeker-s-gilet.i18n.ts";
 import { seekerSHoodI18n } from "../cards/equipment/seeker-s-hood.i18n.ts";
 import { seekerSLeggingsI18n } from "../cards/equipment/seeker-s-leggings.i18n.ts";
@@ -12121,6 +12585,8 @@ import { starflowRobesI18n } from "../cards/equipment/starflow-robes.i18n.ts";
 import { starlightStridersI18n } from "../cards/equipment/starlight-striders.i18n.ts";
 import { startingPointI18n } from "../cards/equipment/starting-point.i18n.ts";
 import { steelbraidBucklerI18n } from "../cards/equipment/steelbraid-buckler.i18n.ts";
+import { stepOversI18n } from "../cards/equipment/step-overs.i18n.ts";
+import { stimtekVestI18n } from "../cards/equipment/stimtek-vest.i18n.ts";
 import { stonewallGauntletI18n } from "../cards/equipment/stonewall-gauntlet.i18n.ts";
 import { stonewallImpasseI18n } from "../cards/equipment/stonewall-impasse.i18n.ts";
 import { stormStridersI18n } from "../cards/equipment/storm-striders.i18n.ts";
@@ -12132,9 +12598,11 @@ import { sunkwaterExoshellI18n } from "../cards/equipment/sunkwater-exoshell.i18
 import { sunkwaterLookoutI18n } from "../cards/equipment/sunkwater-lookout.i18n.ts";
 import { sunkwaterPincersI18n } from "../cards/equipment/sunkwater-pincers.i18n.ts";
 import { sunkwaterScalersI18n } from "../cards/equipment/sunkwater-scalers.i18n.ts";
+import { surgicalGlovesI18n } from "../cards/equipment/surgical-gloves.i18n.ts";
 import { sutcliffeSSuedeHidesI18n } from "../cards/equipment/sutcliffe-s-suede-hides.i18n.ts";
 import { swiftstrikeBracersI18n } from "../cards/equipment/swiftstrike-bracers.i18n.ts";
 import { synapseSparkcapI18n } from "../cards/equipment/synapse-sparkcap.i18n.ts";
+import { syncopatedHeartPumpI18n } from "../cards/equipment/syncopated-heart-pump.i18n.ts";
 import { talismanicLensI18n } from "../cards/equipment/talismanic-lens.i18n.ts";
 import { targetTotalizerI18n } from "../cards/equipment/target-totalizer.i18n.ts";
 import { tearingShukoI18n } from "../cards/equipment/tearing-shuko.i18n.ts";
@@ -12160,6 +12628,10 @@ import { topsyTurvyI18n } from "../cards/equipment/topsy-turvy.i18n.ts";
 import { torcOfVimI18n } from "../cards/equipment/torc-of-vim.i18n.ts";
 import { touchOfRealityI18n } from "../cards/equipment/touch-of-reality.i18n.ts";
 import { toughLeatherBootsI18n } from "../cards/equipment/tough-leather-boots.i18n.ts";
+import { tourneyBladePlateI18n } from "../cards/equipment/tourney-blade-plate.i18n.ts";
+import { tourneyFlipVisorI18n } from "../cards/equipment/tourney-flip-visor.i18n.ts";
+import { tourneyHiltHolderI18n } from "../cards/equipment/tourney-hilt-holder.i18n.ts";
+import { tourneyPoleynsI18n } from "../cards/equipment/tourney-poleyns.i18n.ts";
 import { toxicTipsI18n } from "../cards/equipment/toxic-tips.i18n.ts";
 import { tramplingTrackersI18n } from "../cards/equipment/trampling-trackers.i18n.ts";
 import { traverseTheUniverseI18n } from "../cards/equipment/traverse-the-universe.i18n.ts";
@@ -12204,6 +12676,7 @@ import { widowClawTarsusI18n } from "../cards/equipment/widow-claw-tarsus.i18n.t
 import { widowVeilRespiratorI18n } from "../cards/equipment/widow-veil-respirator.i18n.ts";
 import { widowWebCrawlerI18n } from "../cards/equipment/widow-web-crawler.i18n.ts";
 import { windCutterI18n } from "../cards/equipment/wind-cutter.i18n.ts";
+import { wristcuffInjectorsI18n } from "../cards/equipment/wristcuff-injectors.i18n.ts";
 import { zapClappersI18n } from "../cards/equipment/zap-clappers.i18n.ts";
 import { airOfAComebackI18n } from "../cards/events/air-of-a-comeback.i18n.ts";
 import { arenaMedicI18n } from "../cards/events/arena-medic.i18n.ts";
@@ -12212,20 +12685,37 @@ import { bigHitsBigApplauseI18n } from "../cards/events/big-hits-big-applause.i1
 import { codeOfConductKillOrBeKilledI18n } from "../cards/events/code-of-conduct-kill-or-be-killed.i18n.ts";
 import { crowdRoarsFightI18n } from "../cards/events/crowd-roars-fight.i18n.ts";
 import { crushingImpactI18n } from "../cards/events/crushing-impact.i18n.ts";
+import { cutpurseGenerosityI18n } from "../cards/events/cutpurse-generosity.i18n.ts";
+import { denOfThievesI18n } from "../cards/events/den-of-thieves.i18n.ts";
 import { didnTSeeThatComingI18n } from "../cards/events/didn-t-see-that-coming.i18n.ts";
 import { dominateTheCompetitionI18n } from "../cards/events/dominate-the-competition.i18n.ts";
+import { eenyMeenyI18n } from "../cards/events/eeny-meeny.i18n.ts";
 import { ezSqeezBookieSyndicateI18n } from "../cards/events/ez-sqeez-bookie-syndicate.i18n.ts";
 import { fightNightPrizePurseI18n } from "../cards/events/fight-night-prize-purse.i18n.ts";
+import { flipTheBalanceOfBattleI18n } from "../cards/events/flip-the-balance-of-battle.i18n.ts";
 import { hitTheJackpotI18n } from "../cards/events/hit-the-jackpot.i18n.ts";
+import { hitTheTopI18n } from "../cards/events/hit-the-top.i18n.ts";
 import { ireOfTheCrowdI18n } from "../cards/events/ire-of-the-crowd.i18n.ts";
 import { letMeBuyYouADrinkI18n } from "../cards/events/let-me-buy-you-a-drink.i18n.ts";
 import { lionSPounceI18n } from "../cards/events/lion-s-pounce.i18n.ts";
+import { onTheFrontFootI18n } from "../cards/events/on-the-front-foot.i18n.ts";
 import { pickYourselfUpOffTheFloorI18n } from "../cards/events/pick-yourself-up-off-the-floor.i18n.ts";
+import { pintWithAPalI18n } from "../cards/events/pint-with-a-pal.i18n.ts";
 import { rallyTheUnderdogI18n } from "../cards/events/rally-the-underdog.i18n.ts";
 import { randomEventsUnfoldI18n } from "../cards/events/random-events-unfold.i18n.ts";
+import { regainMomentumI18n } from "../cards/events/regain-momentum.i18n.ts";
+import { reversePsychologyI18n } from "../cards/events/reverse-psychology.i18n.ts";
+import { saleAtTheGoldenAnvilI18n } from "../cards/events/sale-at-the-golden-anvil.i18n.ts";
+import { startSwingingI18n } from "../cards/events/start-swinging.i18n.ts";
 import { theMoatExchangeI18n } from "../cards/events/the-moat-exchange.i18n.ts";
 import { tremorOfAnticipationI18n } from "../cards/events/tremor-of-anticipation.i18n.ts";
+import { unleashPandemoniumI18n } from "../cards/events/unleash-pandemonium.i18n.ts";
+import { visitBladeSEdgeI18n } from "../cards/events/visit-blade-s-edge.i18n.ts";
+import { visitSmelterSPointI18n } from "../cards/events/visit-smelter-s-point.i18n.ts";
+import { visitTheCrystalBallI18n } from "../cards/events/visit-the-crystal-ball.i18n.ts";
 import { visitTheWinnerTakesAllI18n } from "../cards/events/visit-the-winner-takes-all.i18n.ts";
+import { windmillSpinI18n } from "../cards/events/windmill-spin.i18n.ts";
+import { card01FirstCogwardenI18n } from "../cards/heroes/01-first-cogwarden.i18n.ts";
 import { arakni5lP3d7hru7h3Cr4xI18n } from "../cards/heroes/arakni-5l-p3d-7hru-7h3-cr4x.i18n.ts";
 import { arakniHuntsmanI18n } from "../cards/heroes/arakni-huntsman.i18n.ts";
 import { arakniMarionetteI18n } from "../cards/heroes/arakni-marionette.i18n.ts";
@@ -12237,8 +12727,12 @@ import { auroraLegacyOfTempestI18n } from "../cards/heroes/aurora-legacy-of-temp
 import { auroraShootingStarI18n } from "../cards/heroes/aurora-shooting-star.i18n.ts";
 import { auroraI18n } from "../cards/heroes/aurora.i18n.ts";
 import { azaleaAceInTheHoleI18n } from "../cards/heroes/azalea-ace-in-the-hole.i18n.ts";
+import { azaleaAceOfSpadesI18n } from "../cards/heroes/azalea-ace-of-spades.i18n.ts";
+import { azaleaLoneVigilanteI18n } from "../cards/heroes/azalea-lone-vigilante.i18n.ts";
 import { azaleaI18n } from "../cards/heroes/azalea.i18n.ts";
 import { baalghorOmenOfTheEndI18n } from "../cards/heroes/baalghor-omen-of-the-end.i18n.ts";
+import { babazaBloodbeatHeartfatherI18n } from "../cards/heroes/babaza-bloodbeat-heartfather.i18n.ts";
+import { babazaI18n } from "../cards/heroes/babaza.i18n.ts";
 import { benjiThePiercingWindI18n } from "../cards/heroes/benji-the-piercing-wind.i18n.ts";
 import { betsySkinInTheGameI18n } from "../cards/heroes/betsy-skin-in-the-game.i18n.ts";
 import { betsyI18n } from "../cards/heroes/betsy.i18n.ts";
@@ -12287,6 +12781,8 @@ import { gravyBonesI18n } from "../cards/heroes/gravy-bones.i18n.ts";
 import { groundbreakerCrixI18n } from "../cards/heroes/groundbreaker-crix.i18n.ts";
 import { halaBladesaintOfTheVowI18n } from "../cards/heroes/hala-bladesaint-of-the-vow.i18n.ts";
 import { halaI18n } from "../cards/heroes/hala.i18n.ts";
+import { huxleyRacketeerI18n } from "../cards/heroes/huxley-racketeer.i18n.ts";
+import { huxleyI18n } from "../cards/heroes/huxley.i18n.ts";
 import { iraCrimsonHazeI18n } from "../cards/heroes/ira-crimson-haze.i18n.ts";
 import { iraScarletRevengerI18n } from "../cards/heroes/ira-scarlet-revenger.i18n.ts";
 import { iyslanderStormbindI18n } from "../cards/heroes/iyslander-stormbind.i18n.ts";
@@ -12319,6 +12815,11 @@ import { marlynnI18n } from "../cards/heroes/marlynn.i18n.ts";
 import { maxxNitroI18n } from "../cards/heroes/maxx-nitro.i18n.ts";
 import { maxxTheHypeNitroI18n } from "../cards/heroes/maxx-the-hype-nitro.i18n.ts";
 import { melodySingAlongI18n } from "../cards/heroes/melody-sing-along.i18n.ts";
+import { minGeniusI18n } from "../cards/heroes/min-genius.i18n.ts";
+import { minHalfGeniusI18n } from "../cards/heroes/min-half-genius.i18n.ts";
+import { minHalfMadI18n } from "../cards/heroes/min-half-mad.i18n.ts";
+import { minMadI18n } from "../cards/heroes/min-mad.i18n.ts";
+import { mortimerLivingVirusI18n } from "../cards/heroes/mortimer-living-virus.i18n.ts";
 import { nuuAlluringDesireI18n } from "../cards/heroes/nuu-alluring-desire.i18n.ts";
 import { nuuI18n } from "../cards/heroes/nuu.i18n.ts";
 import { oldhimGrandfatherOfEternityI18n } from "../cards/heroes/oldhim-grandfather-of-eternity.i18n.ts";
@@ -12371,6 +12872,8 @@ import { viseraiRuneBloodI18n } from "../cards/heroes/viserai-rune-blood.i18n.ts
 import { viseraiTheForsakenI18n } from "../cards/heroes/viserai-the-forsaken.i18n.ts";
 import { viseraiUsurperI18n } from "../cards/heroes/viserai-usurper.i18n.ts";
 import { viseraiI18n } from "../cards/heroes/viserai.i18n.ts";
+import { vyleCatalystOfCollapseI18n } from "../cards/heroes/vyle-catalyst-of-collapse.i18n.ts";
+import { vyleI18n } from "../cards/heroes/vyle.i18n.ts";
 import { vynnsetIronMaidenI18n } from "../cards/heroes/vynnset-iron-maiden.i18n.ts";
 import { vynnsetI18n } from "../cards/heroes/vynnset.i18n.ts";
 import { yojiRoyalProtectorI18n } from "../cards/heroes/yoji-royal-protector.i18n.ts";
@@ -12378,6 +12881,8 @@ import { yorickWeaverOfTalesI18n } from "../cards/heroes/yorick-weaver-of-tales.
 import { zaneBroadlyBelovedI18n } from "../cards/heroes/zane-broadly-beloved.i18n.ts";
 import { zenTamerOfPurposeI18n } from "../cards/heroes/zen-tamer-of-purpose.i18n.ts";
 import { zenI18n } from "../cards/heroes/zen.i18n.ts";
+import { zuulClubcasteI18n } from "../cards/heroes/zuul-clubcaste.i18n.ts";
+import { zuulI18n } from "../cards/heroes/zuul.i18n.ts";
 import { zyggyStarlightI18n } from "../cards/heroes/zyggy-starlight.i18n.ts";
 import { zyggyI18n } from "../cards/heroes/zyggy.i18n.ts";
 import { aDropInTheOceanBlueI18n } from "../cards/instants/a-drop-in-the-ocean.i18n.ts";
@@ -12386,6 +12891,7 @@ import {
   actOfGloryRedI18n,
   actOfGloryYellowI18n,
 } from "../cards/instants/act-of-glory.i18n.ts";
+import { adaptiveCadaverBlueI18n } from "../cards/instants/adaptive-cadaver.i18n.ts";
 import { aetherizeBlueI18n } from "../cards/instants/aetherize.i18n.ts";
 import { anaphylacticShockBlueI18n } from "../cards/instants/anaphylactic-shock.i18n.ts";
 import {
@@ -12466,6 +12972,7 @@ import {
   celestialResolveYellowI18n,
 } from "../cards/instants/celestial-resolve.i18n.ts";
 import { chainsOfConsecrationYellowI18n } from "../cards/instants/chains-of-consecration.i18n.ts";
+import { changeOfMindBlueI18n } from "../cards/instants/change-of-mind.i18n.ts";
 import { channelLightningValleyYellowI18n } from "../cards/instants/channel-lightning-valley.i18n.ts";
 import { channelStormgardenYellowI18n } from "../cards/instants/channel-stormgarden.i18n.ts";
 import { cheaterSCharmYellowI18n } from "../cards/instants/cheater-s-charm.i18n.ts";
@@ -12541,6 +13048,7 @@ import {
 } from "../cards/instants/electrostatic-discharge.i18n.ts";
 import { ellipticalConfluxYellowI18n } from "../cards/instants/elliptical-conflux.i18n.ts";
 import { embodyGreatnessYellowI18n } from "../cards/instants/embody-greatness.i18n.ts";
+import { emergencyServicesBlueI18n } from "../cards/instants/emergency-services.i18n.ts";
 import { escalateBloodshedRedI18n } from "../cards/instants/escalate-bloodshed.i18n.ts";
 import { evasiveNageboshiBlueI18n } from "../cards/instants/evasive-nageboshi.i18n.ts";
 import {
@@ -12560,6 +13068,7 @@ import { evoSpeedslipBlueI18n } from "../cards/instants/evo-speedslip.i18n.ts";
 import { evoWhizzBangYellowI18n } from "../cards/instants/evo-whizz-bang.i18n.ts";
 import { evoZipLineYellowI18n } from "../cards/instants/evo-zip-line.i18n.ts";
 import { evoZoomCallYellowI18n } from "../cards/instants/evo-zoom-call.i18n.ts";
+import { exertionBloomYellowI18n } from "../cards/instants/exertion-bloom.i18n.ts";
 import { exposedToTheElementsBlueI18n } from "../cards/instants/exposed-to-the-elements.i18n.ts";
 import { fabricateRedI18n } from "../cards/instants/fabricate.i18n.ts";
 import { feignDeathYellowI18n } from "../cards/instants/feign-death.i18n.ts";
@@ -12569,6 +13078,7 @@ import {
   fertileGroundYellowI18n,
 } from "../cards/instants/fertile-ground.i18n.ts";
 import { figmentOfEruditionYellowI18n } from "../cards/instants/figment-of-erudition.i18n.ts";
+import { figmentOfHopeYellowI18n } from "../cards/instants/figment-of-hope.i18n.ts";
 import { figmentOfJudgmentYellowI18n } from "../cards/instants/figment-of-judgment.i18n.ts";
 import { figmentOfProtectionYellowI18n } from "../cards/instants/figment-of-protection.i18n.ts";
 import { figmentOfRavagesYellowI18n } from "../cards/instants/figment-of-ravages.i18n.ts";
@@ -12691,8 +13201,11 @@ import {
   prismaticShieldYellowI18n,
 } from "../cards/instants/prismatic-shield.i18n.ts";
 import { proclaimVengeanceRedI18n } from "../cards/instants/proclaim-vengeance.i18n.ts";
+import { prolongedIllnessBlueI18n } from "../cards/instants/prolonged-illness.i18n.ts";
 import { pulseOfVolthavenRedI18n } from "../cards/instants/pulse-of-volthaven.i18n.ts";
+import { quietStreetsYellowI18n } from "../cards/instants/quiet-streets.i18n.ts";
 import { radiantForcefieldYellowI18n } from "../cards/instants/radiant-forcefield.i18n.ts";
+import { ragingStreetsYellowI18n } from "../cards/instants/raging-streets.i18n.ts";
 import { rainRazorsYellowI18n } from "../cards/instants/rain-razors.i18n.ts";
 import { rakeOverTheCoalsRedI18n } from "../cards/instants/rake-over-the-coals.i18n.ts";
 import { rampantGrowthLifeYellowI18n } from "../cards/instants/rampant-growth-life.i18n.ts";
@@ -12708,6 +13221,7 @@ import {
 import { remembranceYellowI18n } from "../cards/instants/remembrance.i18n.ts";
 import { renounceViolenceBlueI18n } from "../cards/instants/renounce-violence.i18n.ts";
 import { restlessCoalescenceYellowI18n } from "../cards/instants/restless-coalescence.i18n.ts";
+import { revereTheCopperIdolBlueI18n } from "../cards/instants/revere-the-copper-idol.i18n.ts";
 import { rewindBlueI18n } from "../cards/instants/rewind.i18n.ts";
 import { ripUpTheirVirtuesBlueI18n } from "../cards/instants/rip-up-their-virtues.i18n.ts";
 import { risingSunSettingMoonBlueI18n } from "../cards/instants/rising-sun-setting-moon.i18n.ts";
@@ -12732,6 +13246,9 @@ import {
   saveTheThoughtYellowI18n,
 } from "../cards/instants/save-the-thought.i18n.ts";
 import { seduceSecretsYellowI18n } from "../cards/instants/seduce-secrets.i18n.ts";
+import { seedBloodrotBlueI18n } from "../cards/instants/seed-bloodrot.i18n.ts";
+import { seedFrailtyBlueI18n } from "../cards/instants/seed-frailty.i18n.ts";
+import { seedInertiaBlueI18n } from "../cards/instants/seed-inertia.i18n.ts";
 import { seedsOfTomorrowBlueI18n } from "../cards/instants/seeds-of-tomorrow.i18n.ts";
 import { seekerKunaiRedI18n } from "../cards/instants/seeker-kunai.i18n.ts";
 import { seismicEruptionYellowI18n } from "../cards/instants/seismic-eruption.i18n.ts";
@@ -12830,6 +13347,7 @@ import {
   withstandYellowI18n,
 } from "../cards/instants/withstand.i18n.ts";
 import { intellectPenaltyI18n } from "../cards/macros/intellect-penalty.i18n.ts";
+import { mortimerSLabI18n } from "../cards/macros/mortimer-s-lab.i18n.ts";
 import { omensOfArcanaI18n } from "../cards/macros/omens-of-arcana.i18n.ts";
 import { sanctuaryOfAriaI18n } from "../cards/macros/sanctuary-of-aria.i18n.ts";
 import { treasureIslandI18n } from "../cards/macros/treasure-island.i18n.ts";
@@ -12876,10 +13394,12 @@ import { diamondI18n } from "../cards/tokens/diamond.i18n.ts";
 import { eloquenceI18n } from "../cards/tokens/eloquence.i18n.ts";
 import { embodimentOfEarthI18n } from "../cards/tokens/embodiment-of-earth.i18n.ts";
 import { embodimentOfLightningI18n } from "../cards/tokens/embodiment-of-lightning.i18n.ts";
+import { exertionI18n } from "../cards/tokens/exertion.i18n.ts";
 import { fealtyI18n } from "../cards/tokens/fealty.i18n.ts";
 import { flurryI18n } from "../cards/tokens/flurry.i18n.ts";
 import { frailtyI18n } from "../cards/tokens/frailty.i18n.ts";
 import { frostbiteI18n } from "../cards/tokens/frostbite.i18n.ts";
+import { furyI18n } from "../cards/tokens/fury.i18n.ts";
 import { gateToIArathaelI18n } from "../cards/tokens/gate-to-i-arathael.i18n.ts";
 import { goldI18n } from "../cards/tokens/gold.i18n.ts";
 import { goldenCogI18n } from "../cards/tokens/golden-cog.i18n.ts";
@@ -12918,12 +13438,14 @@ import { celebrantBroadswordI18n } from "../cards/weapons/celebrant-broadsword.i
 import { cintariSaberI18n } from "../cards/weapons/cintari-saber.i18n.ts";
 import { clawOfVynserakaiI18n } from "../cards/weapons/claw-of-vynserakai.i18n.ts";
 import { cogwerxBlunderbussI18n } from "../cards/weapons/cogwerx-blunderbuss.i18n.ts";
+import { cogwerxDuelingPistolI18n } from "../cards/weapons/cogwerx-dueling-pistol.i18n.ts";
 import { cosmoScrollOfAncestralTapestryI18n } from "../cards/weapons/cosmo-scroll-of-ancestral-tapestry.i18n.ts";
 import { crucibleOfAetherweaveI18n } from "../cards/weapons/crucible-of-aetherweave.i18n.ts";
 import { cutpurseRapierI18n } from "../cards/weapons/cutpurse-rapier.i18n.ts";
 import { dawnbladeResplendentI18n } from "../cards/weapons/dawnblade-resplendent.i18n.ts";
 import { dawnbladeI18n } from "../cards/weapons/dawnblade.i18n.ts";
 import { deathDealerI18n } from "../cards/weapons/death-dealer.i18n.ts";
+import { deathbeatBludgeonI18n } from "../cards/weapons/deathbeat-bludgeon.i18n.ts";
 import { decimatorGreatAxeI18n } from "../cards/weapons/decimator-great-axe.i18n.ts";
 import { dreadScytheI18n } from "../cards/weapons/dread-scythe.i18n.ts";
 import { dreadboreI18n } from "../cards/weapons/dreadbore.i18n.ts";
@@ -12965,10 +13487,13 @@ import { mercilessBattleaxeI18n } from "../cards/weapons/merciless-battleaxe.i18
 import { millerSGrindstoneI18n } from "../cards/weapons/miller-s-grindstone.i18n.ts";
 import { miniMeataxeI18n } from "../cards/weapons/mini-meataxe.i18n.ts";
 import { momentMakerI18n } from "../cards/weapons/moment-maker.i18n.ts";
+import { morbidShearsI18n } from "../cards/weapons/morbid-shears.i18n.ts";
 import { nebulaBladeI18n } from "../cards/weapons/nebula-blade.i18n.ts";
 import { nerveScalpelI18n } from "../cards/weapons/nerve-scalpel.i18n.ts";
 import { obsidianFireVeinI18n } from "../cards/weapons/obsidian-fire-vein.i18n.ts";
+import { oneClickPinpointerI18n } from "../cards/weapons/one-click-pinpointer.i18n.ts";
 import { orbitoclastI18n } from "../cards/weapons/orbitoclast.i18n.ts";
+import { pauperSKnifeI18n } from "../cards/weapons/pauper-s-knife.i18n.ts";
 import { pileDriverI18n } from "../cards/weapons/pile-driver.i18n.ts";
 import { plasmaBarrelShotI18n } from "../cards/weapons/plasma-barrel-shot.i18n.ts";
 import { quicksilverDaggerI18n } from "../cards/weapons/quicksilver-dagger.i18n.ts";
@@ -13009,6 +13534,7 @@ import { tekloLevelerI18n } from "../cards/weapons/teklo-leveler.i18n.ts";
 import { tekloPlasmaPistolI18n } from "../cards/weapons/teklo-plasma-pistol.i18n.ts";
 import { tigerTamingKhakkaraI18n } from "../cards/weapons/tiger-taming-khakkara.i18n.ts";
 import { titanSFistI18n } from "../cards/weapons/titan-s-fist.i18n.ts";
+import { unstablePlasmaPistolI18n } from "../cards/weapons/unstable-plasma-pistol.i18n.ts";
 import { voltaireStrikeTwiceI18n } from "../cards/weapons/voltaire-strike-twice.i18n.ts";
 import { volzarMeteorStormI18n } from "../cards/weapons/volzar-meteor-storm.i18n.ts";
 import { volzarTheLightningRodI18n } from "../cards/weapons/volzar-the-lightning-rod.i18n.ts";
@@ -13022,7 +13548,6 @@ const authoredCards: readonly {
   readonly card: FleshAndBloodCard;
   readonly i18n: FleshAndBloodCardI18n;
 }[] = [
-  { card: clamberingCorpsesBlue, i18n: clamberingCorpsesBlueI18n },
   { card: heartenedCrossStrap, i18n: heartenedCrossStrapI18n },
   { card: hornsOfTheDespised, i18n: hornsOfTheDespisedI18n },
   { card: restlessPlowmanRed, i18n: restlessPlowmanRedI18n },
@@ -13048,6 +13573,7 @@ const authoredCards: readonly {
   { card: evoEnergyMatrixBlue, i18n: evoEnergyMatrixBlueI18n },
   { card: fortitudeOfAnvilheim, i18n: fortitudeOfAnvilheimI18n },
   { card: throttleYellow, i18n: throttleYellowI18n },
+  { card: eviscerateTheEnervatedRed, i18n: eviscerateTheEnervatedRedI18n },
   { card: ragingOnslaughtRed, i18n: ragingOnslaughtRedI18n },
   { card: summerSFallBlue, i18n: summerSFallBlueI18n },
   { card: dashInventorExtraordinaire, i18n: dashInventorExtraordinaireI18n },
@@ -13073,6 +13599,7 @@ const authoredCards: readonly {
   { card: smallBlinderRed, i18n: smallBlinderRedI18n },
   { card: heirloomOfTigerHide, i18n: heirloomOfTigerHideI18n },
   { card: flockOfTheFeatherWalkersBlue, i18n: flockOfTheFeatherWalkersBlueI18n },
+  { card: minHalfGenius, i18n: minHalfGeniusI18n },
   { card: redLiner, i18n: redLinerI18n },
   { card: pryRed, i18n: pryRedI18n },
   { card: brushOffRed, i18n: brushOffRedI18n },
@@ -13087,6 +13614,7 @@ const authoredCards: readonly {
   { card: backHeelKickYellow, i18n: backHeelKickYellowI18n },
   { card: leapFrogVocalSac, i18n: leapFrogVocalSacI18n },
   { card: might, i18n: mightI18n },
+  { card: escapedSubjectBlue, i18n: escapedSubjectBlueI18n },
   { card: companionOfTheClawRed, i18n: companionOfTheClawRedI18n },
   { card: talismanOfFeatherfootYellow, i18n: talismanOfFeatherfootYellowI18n },
   { card: ebbingArcstrideBlue, i18n: ebbingArcstrideBlueI18n },
@@ -13128,6 +13656,7 @@ const authoredCards: readonly {
   { card: carveUpYellow, i18n: carveUpYellowI18n },
   { card: outlandSkirmishBlue, i18n: outlandSkirmishBlueI18n },
   { card: hoodOfRedSand, i18n: hoodOfRedSandI18n },
+  { card: whisperShotBlue, i18n: whisperShotBlueI18n },
   { card: bigBlinderBlue, i18n: bigBlinderBlueI18n },
   { card: battlePrepBlue, i18n: battlePrepBlueI18n },
   { card: shadowrealmReaperYellow, i18n: shadowrealmReaperYellowI18n },
@@ -13149,10 +13678,12 @@ const authoredCards: readonly {
   { card: hyperInflationYellow, i18n: hyperInflationYellowI18n },
   { card: recedeToMistformBlue, i18n: recedeToMistformBlueI18n },
   { card: artOfThePhoenixWarRed, i18n: artOfThePhoenixWarRedI18n },
+  { card: whisperShotRed, i18n: whisperShotRedI18n },
   { card: hauntingSpecterRed, i18n: hauntingSpecterRedI18n },
   { card: heraldOfRavagesRed, i18n: heraldOfRavagesRedI18n },
   { card: mutinyOnTheBattalionBarqueBlue, i18n: mutinyOnTheBattalionBarqueBlueI18n },
   { card: tigerEyeReflexBlue, i18n: tigerEyeReflexBlueI18n },
+  { card: backAlleyBloodbankRed, i18n: backAlleyBloodbankRedI18n },
   { card: longswordLeggings, i18n: longswordLeggingsI18n },
   { card: optekalMonocleBlue, i18n: optekalMonocleBlueI18n },
   { card: nimbyBlue, i18n: nimbyBlueI18n },
@@ -13173,6 +13704,7 @@ const authoredCards: readonly {
   { card: draconaOptimai, i18n: draconaOptimaiI18n },
   { card: crashDownTheGatesRed, i18n: crashDownTheGatesRedI18n },
   { card: chillToTheBoneYellow, i18n: chillToTheBoneYellowI18n },
+  { card: outbreakBlue, i18n: outbreakBlueI18n },
   { card: cheaterSCharmYellow, i18n: cheaterSCharmYellowI18n },
   { card: glisteningSteelbladeYellow, i18n: glisteningSteelbladeYellowI18n },
   { card: bladeBeckonerHelm, i18n: bladeBeckonerHelmI18n },
@@ -13188,6 +13720,7 @@ const authoredCards: readonly {
   { card: mercurialSkiesRed, i18n: mercurialSkiesRedI18n },
   { card: vForValorRed, i18n: vForValorRedI18n },
   { card: lineCrossers, i18n: lineCrossersI18n },
+  { card: decapitateTheDisloyalBlue, i18n: decapitateTheDisloyalBlueI18n },
   { card: electrynJoltstepYellow, i18n: electrynJoltstepYellowI18n },
   { card: harvestSeasonYellow, i18n: harvestSeasonYellowI18n },
   { card: annihilateTheArmedBlue, i18n: annihilateTheArmedBlueI18n },
@@ -13217,6 +13750,7 @@ const authoredCards: readonly {
   { card: pickACardAnyCardBlue, i18n: pickACardAnyCardBlueI18n },
   { card: cutNCarveBlue, i18n: cutNCarveBlueI18n },
   { card: visitTheBlacksmithBlue, i18n: visitTheBlacksmithBlueI18n },
+  { card: maxTensionShotRed, i18n: maxTensionShotRedI18n },
   { card: restlessBonesYellow, i18n: restlessBonesYellowI18n },
   { card: strongWoodRed, i18n: strongWoodRedI18n },
   { card: sandscourGreatbow, i18n: sandscourGreatbowI18n },
@@ -13226,6 +13760,7 @@ const authoredCards: readonly {
   { card: sigilOfSolitudeBlue, i18n: sigilOfSolitudeBlueI18n },
   { card: senseWeaknessBlue, i18n: senseWeaknessBlueI18n },
   { card: bellyBusterRed, i18n: bellyBusterRedI18n },
+  { card: visitBladeSEdge, i18n: visitBladeSEdgeI18n },
   { card: shadowrealmHarrowerBlue, i18n: shadowrealmHarrowerBlueI18n },
   { card: tBoneRed, i18n: tBoneRedI18n },
   { card: embraceAdversity, i18n: embraceAdversityI18n },
@@ -13267,6 +13802,7 @@ const authoredCards: readonly {
   { card: cullRed, i18n: cullRedI18n },
   { card: toweringTitanRed, i18n: toweringTitanRedI18n },
   { card: bashBruteRed, i18n: bashBruteRedI18n },
+  { card: inciteAggressionRed, i18n: inciteAggressionRedI18n },
   { card: runebleedRobe, i18n: runebleedRobeI18n },
   { card: sinkBelowYellow, i18n: sinkBelowYellowI18n },
   { card: singleMindedDeterminationBlue, i18n: singleMindedDeterminationBlueI18n },
@@ -13281,7 +13817,9 @@ const authoredCards: readonly {
   { card: diamondHands, i18n: diamondHandsI18n },
   { card: scoutThePeripheryYellow, i18n: scoutThePeripheryYellowI18n },
   { card: dreadbore, i18n: dreadboreI18n },
+  { card: seedFrailtyBlue, i18n: seedFrailtyBlueI18n },
   { card: highSpeedImpactRed, i18n: highSpeedImpactRedI18n },
+  { card: emergencyServicesBlue, i18n: emergencyServicesBlueI18n },
   { card: savageSwingBlue, i18n: savageSwingBlueI18n },
   { card: vexingMaliceBlue, i18n: vexingMaliceBlueI18n },
   { card: barragingBeatdownYellow, i18n: barragingBeatdownYellowI18n },
@@ -13297,6 +13835,7 @@ const authoredCards: readonly {
   { card: loanSharkYellow, i18n: loanSharkYellowI18n },
   { card: shredRed, i18n: shredRedI18n },
   { card: shatteringFlowtideRed, i18n: shatteringFlowtideRedI18n },
+  { card: hemlockHeelsBlue, i18n: hemlockHeelsBlueI18n },
   { card: commandingPerformanceRed, i18n: commandingPerformanceRedI18n },
   { card: thatAllYouGotYellow, i18n: thatAllYouGotYellowI18n },
   { card: photonSplicingRed, i18n: photonSplicingRedI18n },
@@ -13304,6 +13843,7 @@ const authoredCards: readonly {
   { card: seepingShadowsYellow, i18n: seepingShadowsYellowI18n },
   { card: lightningSurgeRed, i18n: lightningSurgeRedI18n },
   { card: redwoodHammer, i18n: redwoodHammerI18n },
+  { card: incubatorImplanterRed, i18n: incubatorImplanterRedI18n },
   { card: fullOfBravadoRed, i18n: fullOfBravadoRedI18n },
   { card: timeSkippers, i18n: timeSkippersI18n },
   { card: drowningDireYellow, i18n: drowningDireYellowI18n },
@@ -13314,12 +13854,14 @@ const authoredCards: readonly {
   { card: stirTheWildwoodRed, i18n: stirTheWildwoodRedI18n },
   { card: evoBuzzHiveYellow, i18n: evoBuzzHiveYellowI18n },
   { card: perchGrapplers, i18n: perchGrapplersI18n },
+  { card: theSpiderSCutYellow, i18n: theSpiderSCutYellowI18n },
   { card: themisArchangelOfJudgment, i18n: themisArchangelOfJudgmentI18n },
   { card: talisharTheLostPrince, i18n: talisharTheLostPrinceI18n },
   { card: lineBlue, i18n: lineBlueI18n },
   { card: crashAndBashBlue, i18n: crashAndBashBlueI18n },
   { card: rampantGrowthLifeYellow, i18n: rampantGrowthLifeYellowI18n },
   { card: echoingTrapBlue, i18n: echoingTrapBlueI18n },
+  { card: unleashPandemonium, i18n: unleashPandemoniumI18n },
   { card: stepThroughRealmsYellow, i18n: stepThroughRealmsYellowI18n },
   { card: embraforgedGauntlet, i18n: embraforgedGauntletI18n },
   { card: highStrikerRed, i18n: highStrikerRedI18n },
@@ -13339,18 +13881,21 @@ const authoredCards: readonly {
   { card: turnTheCrowdGratefulRed, i18n: turnTheCrowdGratefulRedI18n },
   { card: boundingDemigonRed, i18n: boundingDemigonRedI18n },
   { card: jumpStartYellow, i18n: jumpStartYellowI18n },
+  { card: desperateDriveRed, i18n: desperateDriveRedI18n },
   { card: shiver, i18n: shiverI18n },
   { card: nimblismRed, i18n: nimblismRedI18n },
   { card: flexRed, i18n: flexRedI18n },
   { card: huntAKillerYellow, i18n: huntAKillerYellowI18n },
   { card: blessingOfSalvationBlue, i18n: blessingOfSalvationBlueI18n },
   { card: booResidentSpookYellow, i18n: booResidentSpookYellowI18n },
+  { card: figmentOfHopeYellow, i18n: figmentOfHopeYellowI18n },
   { card: entwineLightningYellow, i18n: entwineLightningYellowI18n },
   { card: concussYellow, i18n: concussYellowI18n },
   { card: decimatorGreatAxe, i18n: decimatorGreatAxeI18n },
   { card: barragingBrawnhideRed, i18n: barragingBrawnhideRedI18n },
   { card: boltOfCourageBlue, i18n: boltOfCourageBlueI18n },
   { card: submergeYellow, i18n: submergeYellowI18n },
+  { card: minGenius, i18n: minGeniusI18n },
   { card: meganeticShockwaveBlue, i18n: meganeticShockwaveBlueI18n },
   { card: snuffOutRed, i18n: snuffOutRedI18n },
   { card: invokeThemaiRed, i18n: invokeThemaiRedI18n },
@@ -13374,6 +13919,7 @@ const authoredCards: readonly {
   { card: robeOfRepentance, i18n: robeOfRepentanceI18n },
   { card: fryYellow, i18n: fryYellowI18n },
   { card: shadowrealmSwiftnessYellow, i18n: shadowrealmSwiftnessYellowI18n },
+  { card: skullCandyBlue, i18n: skullCandyBlueI18n },
   { card: cuttingRetortRed, i18n: cuttingRetortRedI18n },
   { card: leapFrogLeggings, i18n: leapFrogLeggingsI18n },
   { card: primeTheCrowdBlue, i18n: primeTheCrowdBlueI18n },
@@ -13434,6 +13980,7 @@ const authoredCards: readonly {
   { card: reincarnateRed, i18n: reincarnateRedI18n },
   { card: harmonyOfTheHuntBlue, i18n: harmonyOfTheHuntBlueI18n },
   { card: shadowPuppetryRed, i18n: shadowPuppetryRedI18n },
+  { card: reversePsychology, i18n: reversePsychologyI18n },
   { card: bondedBurialRed, i18n: bondedBurialRedI18n },
   { card: payUpRed, i18n: payUpRedI18n },
   { card: untamedYellow, i18n: untamedYellowI18n },
@@ -13444,6 +13991,7 @@ const authoredCards: readonly {
   { card: risingEnergyRed, i18n: risingEnergyRedI18n },
   { card: chowderHeartyCookYellow, i18n: chowderHeartyCookYellowI18n },
   { card: coronetPeak, i18n: coronetPeakI18n },
+  { card: cogwerxDuelingPistol, i18n: cogwerxDuelingPistolI18n },
   { card: convulsionsFromTheBellowsOfHellYellow, i18n: convulsionsFromTheBellowsOfHellYellowI18n },
   { card: stepThroughRealmsBlue, i18n: stepThroughRealmsBlueI18n },
   { card: moneyWhereYaMouthIsBlue, i18n: moneyWhereYaMouthIsBlueI18n },
@@ -13453,6 +14001,7 @@ const authoredCards: readonly {
   { card: droneOfBrutalityRed, i18n: droneOfBrutalityRedI18n },
   { card: arcRampBlue, i18n: arcRampBlueI18n },
   { card: nullruneGloves, i18n: nullruneGlovesI18n },
+  { card: sliceTheSicklyBlue, i18n: sliceTheSicklyBlueI18n },
   { card: mauvrionSkiesRed, i18n: mauvrionSkiesRedI18n },
   { card: tipOffRed, i18n: tipOffRedI18n },
   { card: rumbleGruntingYellow, i18n: rumbleGruntingYellowI18n },
@@ -13504,6 +14053,7 @@ const authoredCards: readonly {
   { card: parchedTerrainRed, i18n: parchedTerrainRedI18n },
   { card: swellTidingsRed, i18n: swellTidingsRedI18n },
   { card: infectiousHostYellow, i18n: infectiousHostYellowI18n },
+  { card: whisperShotYellow, i18n: whisperShotYellowI18n },
   { card: chainReactionYellow, i18n: chainReactionYellowI18n },
   { card: invokeYenduraiRed, i18n: invokeYenduraiRedI18n },
   { card: gorgingShadowbeastRed, i18n: gorgingShadowbeastRedI18n },
@@ -13548,13 +14098,16 @@ const authoredCards: readonly {
   { card: roninRenegadeYellow, i18n: roninRenegadeYellowI18n },
   { card: whoBlinksFirstBlue, i18n: whoBlinksFirstBlueI18n },
   { card: preySpotters, i18n: preySpottersI18n },
+  { card: murderSprees, i18n: murderSpreesI18n },
   { card: boulderTrapYellow, i18n: boulderTrapYellowI18n },
   { card: snapFingers, i18n: snapFingersI18n },
   { card: wageVigorBlue, i18n: wageVigorBlueI18n },
+  { card: minMad, i18n: minMadI18n },
   { card: lightningOverloadRed, i18n: lightningOverloadRedI18n },
   { card: unwaveringResolveRed, i18n: unwaveringResolveRedI18n },
   { card: flattenTheFieldYellow, i18n: flattenTheFieldYellowI18n },
   { card: transmogrifyRed, i18n: transmogrifyRedI18n },
+  { card: escapedSubjectYellow, i18n: escapedSubjectYellowI18n },
   { card: evoWhizzBangYellow, i18n: evoWhizzBangYellowI18n },
   { card: hookBlue, i18n: hookBlueI18n },
   { card: talismanOfRecompenseYellow, i18n: talismanOfRecompenseYellowI18n },
@@ -13568,6 +14121,7 @@ const authoredCards: readonly {
   { card: seduceSecretsYellow, i18n: seduceSecretsYellowI18n },
   { card: oldFavoriteYellow, i18n: oldFavoriteYellowI18n },
   { card: astralEtchingsRed, i18n: astralEtchingsRedI18n },
+  { card: deathbeatBludgeon, i18n: deathbeatBludgeonI18n },
   { card: endearDevotionRed, i18n: endearDevotionRedI18n },
   { card: aetherslingRed, i18n: aetherslingRedI18n },
   { card: overcrowdedBlue, i18n: overcrowdedBlueI18n },
@@ -13635,6 +14189,7 @@ const authoredCards: readonly {
   { card: smallBlinderYellow, i18n: smallBlinderYellowI18n },
   { card: toothOfTheDragonRed, i18n: toothOfTheDragonRedI18n },
   { card: stalagmiteBastionOfIsenloft, i18n: stalagmiteBastionOfIsenloftI18n },
+  { card: pickYourPoisonYellow, i18n: pickYourPoisonYellowI18n },
   { card: misfireDampener, i18n: misfireDampenerI18n },
   { card: burdensOfThePastBlue, i18n: burdensOfThePastBlueI18n },
   { card: drawnToTheBladeYellow, i18n: drawnToTheBladeYellowI18n },
@@ -13665,7 +14220,9 @@ const authoredCards: readonly {
   { card: diceUpBlue, i18n: diceUpBlueI18n },
   { card: stepBetweenRed, i18n: stepBetweenRedI18n },
   { card: forTheRealmRed, i18n: forTheRealmRedI18n },
+  { card: bootleggerBustUpYellow, i18n: bootleggerBustUpYellowI18n },
   { card: memorialGroundBlue, i18n: memorialGroundBlueI18n },
+  { card: bootleggerBustUpRed, i18n: bootleggerBustUpRedI18n },
   { card: untamedBlue, i18n: untamedBlueI18n },
   { card: prismaticShieldBlue, i18n: prismaticShieldBlueI18n },
   { card: onTheHorizonYellow, i18n: onTheHorizonYellowI18n },
@@ -13690,6 +14247,7 @@ const authoredCards: readonly {
   { card: bondedBurialBlue, i18n: bondedBurialBlueI18n },
   { card: throttleRed, i18n: throttleRedI18n },
   { card: layWasteYellow, i18n: layWasteYellowI18n },
+  { card: tourneyHiltHolder, i18n: tourneyHiltHolderI18n },
   { card: rumbleGruntingBlue, i18n: rumbleGruntingBlueI18n },
   { card: risingSpeedBlue, i18n: risingSpeedBlueI18n },
   { card: sinkBelowBlue, i18n: sinkBelowBlueI18n },
@@ -13732,6 +14290,7 @@ const authoredCards: readonly {
   { card: whispersWithinBlue, i18n: whispersWithinBlueI18n },
   { card: conflictingThoughtsRed, i18n: conflictingThoughtsRedI18n },
   { card: electromagneticSomersaultRed, i18n: electromagneticSomersaultRedI18n },
+  { card: viralAccelerantBlue, i18n: viralAccelerantBlueI18n },
   { card: fertileGroundRed, i18n: fertileGroundRedI18n },
   { card: shamanicShinbones, i18n: shamanicShinbonesI18n },
   { card: staunchResponseYellow, i18n: staunchResponseYellowI18n },
@@ -13742,6 +14301,7 @@ const authoredCards: readonly {
   { card: reaperSCallRed, i18n: reaperSCallRedI18n },
   { card: breakGroundYellow, i18n: breakGroundYellowI18n },
   { card: bladeFlashBlue, i18n: bladeFlashBlueI18n },
+  { card: babazaBloodbeatHeartfather, i18n: babazaBloodbeatHeartfatherI18n },
   { card: expeditionToHorizonSMantleRed, i18n: expeditionToHorizonSMantleRedI18n },
   { card: barnacleYellow, i18n: barnacleYellowI18n },
   { card: embraceUrsurRed, i18n: embraceUrsurRedI18n },
@@ -13762,9 +14322,11 @@ const authoredCards: readonly {
   { card: overFlexYellow, i18n: overFlexYellowI18n },
   { card: packHuntBlue, i18n: packHuntBlueI18n },
   { card: chromaticRefinementYellow, i18n: chromaticRefinementYellowI18n },
+  { card: surayaArchangelOfEndlessHope, i18n: surayaArchangelOfEndlessHopeI18n },
   { card: grimoireOfTheHaunt, i18n: grimoireOfTheHauntI18n },
   { card: hotTop, i18n: hotTopI18n },
   { card: goliathGauntlet, i18n: goliathGauntletI18n },
+  { card: concoctAgonyYellow, i18n: concoctAgonyYellowI18n },
   { card: tarpitTrapYellow, i18n: tarpitTrapYellowI18n },
   { card: sandSketchedPlanBlue, i18n: sandSketchedPlanBlueI18n },
   { card: cleaveRed, i18n: cleaveRedI18n },
@@ -13777,10 +14339,12 @@ const authoredCards: readonly {
   { card: recoilRed, i18n: recoilRedI18n },
   { card: lookingForAScrapBlue, i18n: lookingForAScrapBlueI18n },
   { card: wildRideYellow, i18n: wildRideYellowI18n },
+  { card: tripleBlindBlue, i18n: tripleBlindBlueI18n },
   { card: ritesOfLightningRed, i18n: ritesOfLightningRedI18n },
   { card: spiritOfChristmasBlue, i18n: spiritOfChristmasBlueI18n },
   { card: warCryOfThemisYellow, i18n: warCryOfThemisYellowI18n },
   { card: sweepingBlowRed, i18n: sweepingBlowRedI18n },
+  { card: plagueMask, i18n: plagueMaskI18n },
   { card: ritesOfLightningBlue, i18n: ritesOfLightningBlueI18n },
   { card: bootsOfOmnisWard, i18n: bootsOfOmnisWardI18n },
   { card: heartWrencherYellow, i18n: heartWrencherYellowI18n },
@@ -13798,6 +14362,7 @@ const authoredCards: readonly {
   { card: hurricaneTechniqueYellow, i18n: hurricaneTechniqueYellowI18n },
   { card: overcomeAdversity, i18n: overcomeAdversityI18n },
   { card: rocktopBellowRed, i18n: rocktopBellowRedI18n },
+  { card: sickeningRotBlue, i18n: sickeningRotBlueI18n },
   { card: cometCollisionRed, i18n: cometCollisionRedI18n },
   { card: scrapCompactorRed, i18n: scrapCompactorRedI18n },
   { card: engagedSwiftbladeRed, i18n: engagedSwiftbladeRedI18n },
@@ -13824,12 +14389,14 @@ const authoredCards: readonly {
   { card: lootTheHoldBlue, i18n: lootTheHoldBlueI18n },
   { card: arenaMedic, i18n: arenaMedicI18n },
   { card: fatigueShotRed, i18n: fatigueShotRedI18n },
+  { card: easyPreyYellow, i18n: easyPreyYellowI18n },
   { card: overFlexBlue, i18n: overFlexBlueI18n },
   { card: bladeBeckonerGauntlets, i18n: bladeBeckonerGauntletsI18n },
   { card: freezingPointRed, i18n: freezingPointRedI18n },
   { card: courageousSteelhandRed, i18n: courageousSteelhandRedI18n },
   { card: feastingShadowbeastBlue, i18n: feastingShadowbeastBlueI18n },
   { card: knockEmOffTheirFeetRed, i18n: knockEmOffTheirFeetRedI18n },
+  { card: tripleBlindYellow, i18n: tripleBlindYellowI18n },
   { card: spinalCrushRed, i18n: spinalCrushRedI18n },
   { card: firstTenetOfChiMoonBlue, i18n: firstTenetOfChiMoonBlueI18n },
   { card: razorRingBlue, i18n: razorRingBlueI18n },
@@ -13866,6 +14433,7 @@ const authoredCards: readonly {
   { card: rocktopBellowYellow, i18n: rocktopBellowYellowI18n },
   { card: coreReactionRed, i18n: coreReactionRedI18n },
   { card: stonyWoottonhogRed, i18n: stonyWoottonhogRedI18n },
+  { card: rocketPoweredArrowBlue, i18n: rocketPoweredArrowBlueI18n },
   { card: markOfPathstoneBlue, i18n: markOfPathstoneBlueI18n },
   { card: singleMindedDeterminationRed, i18n: singleMindedDeterminationRedI18n },
   { card: vigorousSmashupRed, i18n: vigorousSmashupRedI18n },
@@ -13873,10 +14441,12 @@ const authoredCards: readonly {
   { card: hitTheGasBlue, i18n: hitTheGasBlueI18n },
   { card: quantumProcessorYellow, i18n: quantumProcessorYellowI18n },
   { card: scaldingIronRed, i18n: scaldingIronRedI18n },
+  { card: hitTheTop, i18n: hitTheTopI18n },
   { card: dryPowderShotRed, i18n: dryPowderShotRedI18n },
   { card: bracersOfBelief, i18n: bracersOfBeliefI18n },
   { card: gasGuzzlerBlue, i18n: gasGuzzlerBlueI18n },
   { card: saltwaterSwellRed, i18n: saltwaterSwellRedI18n },
+  { card: easyPreyRed, i18n: easyPreyRedI18n },
   { card: sigilOfAstralFlowBlue, i18n: sigilOfAstralFlowBlueI18n },
   { card: palantirAeronoughtRed, i18n: palantirAeronoughtRedI18n },
   { card: pryBlue, i18n: pryBlueI18n },
@@ -13892,6 +14462,7 @@ const authoredCards: readonly {
   { card: helmOfAstralSanctuary, i18n: helmOfAstralSanctuaryI18n },
   { card: scourTheBattlescapeBlue, i18n: scourTheBattlescapeBlueI18n },
   { card: disturbThePeaceRed, i18n: disturbThePeaceRedI18n },
+  { card: pinpointEliminationBlue, i18n: pinpointEliminationBlueI18n },
   { card: blastToOblivionBlue, i18n: blastToOblivionBlueI18n },
   { card: freewheelingRenegadesBlue, i18n: freewheelingRenegadesBlueI18n },
   { card: cintariSellsword, i18n: cintariSellswordI18n },
@@ -13934,6 +14505,7 @@ const authoredCards: readonly {
   { card: phantasmifyBlue, i18n: phantasmifyBlueI18n },
   { card: tomeOfQuandariesBlue, i18n: tomeOfQuandariesBlueI18n },
   { card: angelicAttendantYellow, i18n: angelicAttendantYellowI18n },
+  { card: eideticEndpointRed, i18n: eideticEndpointRedI18n },
   { card: consumingVolitionBlue, i18n: consumingVolitionBlueI18n },
   { card: restlessCoalescenceYellow, i18n: restlessCoalescenceYellowI18n },
   { card: corruptedCrown, i18n: corruptedCrownI18n },
@@ -13952,6 +14524,7 @@ const authoredCards: readonly {
   { card: overloadBlue, i18n: overloadBlueI18n },
   { card: tomeOfImperialFlameRed, i18n: tomeOfImperialFlameRedI18n },
   { card: courageOfBladehold, i18n: courageOfBladeholdI18n },
+  { card: zuul, i18n: zuulI18n },
   { card: caressOfTheReaperRed, i18n: caressOfTheReaperRedI18n },
   { card: performanceBonusYellow, i18n: performanceBonusYellowI18n },
   { card: hyperDriverBlue, i18n: hyperDriverBlueI18n },
@@ -13967,6 +14540,7 @@ const authoredCards: readonly {
   { card: stellarGlideYellow, i18n: stellarGlideYellowI18n },
   { card: secondSwingBlue, i18n: secondSwingBlueI18n },
   { card: instillFearBlue, i18n: instillFearBlueI18n },
+  { card: repeatReconnaissanceRed, i18n: repeatReconnaissanceRedI18n },
   { card: thwartYellow, i18n: thwartYellowI18n },
   { card: evoScatterShotBlue, i18n: evoScatterShotBlueI18n },
   { card: hadronColliderRed, i18n: hadronColliderRedI18n },
@@ -13979,6 +14553,7 @@ const authoredCards: readonly {
   { card: staunchResponseBlue, i18n: staunchResponseBlueI18n },
   { card: shieldBashRed, i18n: shieldBashRedI18n },
   { card: enchantingMelodyRed, i18n: enchantingMelodyRedI18n },
+  { card: swapSpitRed, i18n: swapSpitRedI18n },
   { card: civicPeak, i18n: civicPeakI18n },
   { card: markThePreyYellow, i18n: markThePreyYellowI18n },
   { card: tranquilPassingBlue, i18n: tranquilPassingBlueI18n },
@@ -14005,6 +14580,7 @@ const authoredCards: readonly {
   { card: shadowakeGloombladeRed, i18n: shadowakeGloombladeRedI18n },
   { card: rightBehindYouBlue, i18n: rightBehindYouBlueI18n },
   { card: spreadingFlamesRed, i18n: spreadingFlamesRedI18n },
+  { card: onTheFrontFoot, i18n: onTheFrontFootI18n },
   { card: toothAndClawRed, i18n: toothAndClawRedI18n },
   { card: punctureBlue, i18n: punctureBlueI18n },
   { card: savageClaw, i18n: savageClawI18n },
@@ -14041,6 +14617,7 @@ const authoredCards: readonly {
   { card: tripTheLightFantasticYellow, i18n: tripTheLightFantasticYellowI18n },
   { card: artOfTheDragonScaleRed, i18n: artOfTheDragonScaleRedI18n },
   { card: glideThroughStarlightBlue, i18n: glideThroughStarlightBlueI18n },
+  { card: inTheHotZoneYellow, i18n: inTheHotZoneYellowI18n },
   { card: succumbToTemptationYellow, i18n: succumbToTemptationYellowI18n },
   { card: protoBaseChest, i18n: protoBaseChestI18n },
   { card: aetherSlashRed, i18n: aetherSlashRedI18n },
@@ -14064,6 +14641,7 @@ const authoredCards: readonly {
   { card: timidityPointBlue, i18n: timidityPointBlueI18n },
   { card: glideThroughStarlightYellow, i18n: glideThroughStarlightYellowI18n },
   { card: engulfingFlamewaveYellow, i18n: engulfingFlamewaveYellowI18n },
+  { card: viralSamplingBlue, i18n: viralSamplingBlueI18n },
   { card: dreamWeavers, i18n: dreamWeaversI18n },
   { card: flashRed, i18n: flashRedI18n },
   { card: volatileFluxorBlue, i18n: volatileFluxorBlueI18n },
@@ -14110,6 +14688,7 @@ const authoredCards: readonly {
   { card: redAlertVest, i18n: redAlertVestI18n },
   { card: gravenCowl, i18n: gravenCowlI18n },
   { card: rakeTheEmbersYellow, i18n: rakeTheEmbersYellowI18n },
+  { card: tourneyPoleyns, i18n: tourneyPoleynsI18n },
   { card: leadWithHeartRed, i18n: leadWithHeartRedI18n },
   { card: bootsOfAstralSanctuary, i18n: bootsOfAstralSanctuaryI18n },
   { card: titanSFist, i18n: titanSFistI18n },
@@ -14162,6 +14741,7 @@ const authoredCards: readonly {
   { card: tentacularTollYellow, i18n: tentacularTollYellowI18n },
   { card: pathOfRepentance, i18n: pathOfRepentanceI18n },
   { card: salvageShotYellow, i18n: salvageShotYellowI18n },
+  { card: darkArcanitePlating, i18n: darkArcanitePlatingI18n },
   { card: ticketPuncher, i18n: ticketPuncherI18n },
   { card: overLoopYellow, i18n: overLoopYellowI18n },
   { card: prowessOfAgilityBlue, i18n: prowessOfAgilityBlueI18n },
@@ -14175,9 +14755,11 @@ const authoredCards: readonly {
   { card: destructiveFleetfootBlue, i18n: destructiveFleetfootBlueI18n },
   { card: wreckHavocBlue, i18n: wreckHavocBlueI18n },
   { card: sunkwaterExoshell, i18n: sunkwaterExoshellI18n },
+  { card: minHalfMad, i18n: minHalfMadI18n },
   { card: blessingOfThemisYellow, i18n: blessingOfThemisYellowI18n },
   { card: surgingMilitiaBlue, i18n: surgingMilitiaBlueI18n },
   { card: bondsOfAttractionBlue, i18n: bondsOfAttractionBlueI18n },
+  { card: needlebaneCoat, i18n: needlebaneCoatI18n },
   { card: unhallowedRitesBlue, i18n: unhallowedRitesBlueI18n },
   { card: runThroughYellow, i18n: runThroughYellowI18n },
   { card: engulfingLightBlue, i18n: engulfingLightBlueI18n },
@@ -14197,10 +14779,12 @@ const authoredCards: readonly {
   { card: bravoFlatteringShowman, i18n: bravoFlatteringShowmanI18n },
   { card: theryonMagisterOfJustice, i18n: theryonMagisterOfJusticeI18n },
   { card: blasmophetLeviaConsumed, i18n: blasmophetLeviaConsumedI18n },
+  { card: extinctionLevelEventRed, i18n: extinctionLevelEventRedI18n },
   { card: dragonPowerBlue, i18n: dragonPowerBlueI18n },
   { card: quickfireRed, i18n: quickfireRedI18n },
   { card: sharpShooters, i18n: sharpShootersI18n },
   { card: restlessLooterRed, i18n: restlessLooterRedI18n },
+  { card: festeringRotYellow, i18n: festeringRotYellowI18n },
   { card: consumingStrengthYellow, i18n: consumingStrengthYellowI18n },
   { card: comeToFightBlue, i18n: comeToFightBlueI18n },
   { card: zephyrNeedle, i18n: zephyrNeedleI18n },
@@ -14220,11 +14804,13 @@ const authoredCards: readonly {
   { card: relentlessPursuitBlue, i18n: relentlessPursuitBlueI18n },
   { card: tekloBaseArms, i18n: tekloBaseArmsI18n },
   { card: buzzBoltBlue, i18n: buzzBoltBlueI18n },
+  { card: phialOfCalamity, i18n: phialOfCalamityI18n },
   { card: ragingOnslaughtBlue, i18n: ragingOnslaughtBlueI18n },
   { card: toweringTitanBlue, i18n: toweringTitanBlueI18n },
   { card: entwineEarthRed, i18n: entwineEarthRedI18n },
   { card: coldWaveRed, i18n: coldWaveRedI18n },
   { card: concealedObjectBlue, i18n: concealedObjectBlueI18n },
+  { card: theSpiderSCutRed, i18n: theSpiderSCutRedI18n },
   { card: scatteringConfluxRed, i18n: scatteringConfluxRedI18n },
   { card: becomeTheCupYellow, i18n: becomeTheCupYellowI18n },
   { card: dabbleInDarknessRed, i18n: dabbleInDarknessRedI18n },
@@ -14243,6 +14829,7 @@ const authoredCards: readonly {
   { card: brushOfHeavenlyRites, i18n: brushOfHeavenlyRitesI18n },
   { card: soulbeadStrikeBlue, i18n: soulbeadStrikeBlueI18n },
   { card: rampartOfTheRamSHead, i18n: rampartOfTheRamSHeadI18n },
+  { card: spawnInertiaRed, i18n: spawnInertiaRedI18n },
   { card: meganeticLockwaveBlue, i18n: meganeticLockwaveBlueI18n },
   { card: ingestTheUnknownYellow, i18n: ingestTheUnknownYellowI18n },
   { card: maulingQiRed, i18n: maulingQiRedI18n },
@@ -14252,6 +14839,7 @@ const authoredCards: readonly {
   { card: theGrainThatTipsTheScaleBlue, i18n: theGrainThatTipsTheScaleBlueI18n },
   { card: soupUpRed, i18n: soupUpRedI18n },
   { card: witheringShotBlue, i18n: witheringShotBlueI18n },
+  { card: oneClickPinpointer, i18n: oneClickPinpointerI18n },
   { card: lessonInLavaYellow, i18n: lessonInLavaYellowI18n },
   { card: alluvionConstellas, i18n: alluvionConstellasI18n },
   { card: massacreRed, i18n: massacreRedI18n },
@@ -14289,6 +14877,7 @@ const authoredCards: readonly {
   { card: thawRed, i18n: thawRedI18n },
   { card: reachOfTheAbyss, i18n: reachOfTheAbyssI18n },
   { card: aetherIceveinYellow, i18n: aetherIceveinYellowI18n },
+  { card: surgicalGloves, i18n: surgicalGlovesI18n },
   { card: enGardeRed, i18n: enGardeRedI18n },
   { card: dorintheaIronsong, i18n: dorintheaIronsongI18n },
   { card: veiledIntentionsBlue, i18n: veiledIntentionsBlueI18n },
@@ -14375,6 +14964,7 @@ const authoredCards: readonly {
   { card: depthsOfDespairYellow, i18n: depthsOfDespairYellowI18n },
   { card: hulkUpRed, i18n: hulkUpRedI18n },
   { card: vigorRushRed, i18n: vigorRushRedI18n },
+  { card: pintWithAPal, i18n: pintWithAPalI18n },
   { card: spellbaneTrapBlue, i18n: spellbaneTrapBlueI18n },
   { card: ouvia, i18n: ouviaI18n },
   { card: risingSolartideRed, i18n: risingSolartideRedI18n },
@@ -14389,10 +14979,12 @@ const authoredCards: readonly {
   { card: splinteringDeadwoodYellow, i18n: splinteringDeadwoodYellowI18n },
   { card: secondStrikeYellow, i18n: secondStrikeYellowI18n },
   { card: flexStrengthRed, i18n: flexStrengthRedI18n },
+  { card: heraldOfHopeBlue, i18n: heraldOfHopeBlueI18n },
   { card: strongYieldRed, i18n: strongYieldRedI18n },
   { card: frontlineScoutRed, i18n: frontlineScoutRedI18n },
   { card: trailblazingAetherBlue, i18n: trailblazingAetherBlueI18n },
   { card: gravelingGrowlRed, i18n: gravelingGrowlRedI18n },
+  { card: virulentCascadeRed, i18n: virulentCascadeRedI18n },
   { card: highStrikerYellow, i18n: highStrikerYellowI18n },
   { card: popTheBubbleYellow, i18n: popTheBubbleYellowI18n },
   { card: bondsOfAttractionRed, i18n: bondsOfAttractionRedI18n },
@@ -14403,6 +14995,8 @@ const authoredCards: readonly {
   { card: shieldWallYellow, i18n: shieldWallYellowI18n },
   { card: primedToFightRed, i18n: primedToFightRedI18n },
   { card: deathlyDelightYellow, i18n: deathlyDelightYellowI18n },
+  { card: regainMomentum, i18n: regainMomentumI18n },
+  { card: rocketPoweredArrowYellow, i18n: rocketPoweredArrowYellowI18n },
   { card: littleBigFootBlue, i18n: littleBigFootBlueI18n },
   { card: spectralProwlerRed, i18n: spectralProwlerRedI18n },
   { card: hopeMerchantSHood, i18n: hopeMerchantSHoodI18n },
@@ -14458,6 +15052,7 @@ const authoredCards: readonly {
   { card: toxicityBlue, i18n: toxicityBlueI18n },
   { card: goldTheTipYellow, i18n: goldTheTipYellowI18n },
   { card: leaveEmSpeechlessBlue, i18n: leaveEmSpeechlessBlueI18n },
+  { card: freeOfBurdensRed, i18n: freeOfBurdensRedI18n },
   { card: iceBoltBlue, i18n: iceBoltBlueI18n },
   { card: putEmInTheirPlaceRed, i18n: putEmInTheirPlaceRedI18n },
   { card: cutToTheChaseYellow, i18n: cutToTheChaseYellowI18n },
@@ -14492,6 +15087,7 @@ const authoredCards: readonly {
   { card: boltNShotBlue, i18n: boltNShotBlueI18n },
   { card: soulButcherYellow, i18n: soulButcherYellowI18n },
   { card: amuletOfLightningBlue, i18n: amuletOfLightningBlueI18n },
+  { card: denOfThieves, i18n: denOfThievesI18n },
   { card: galvanicBender, i18n: galvanicBenderI18n },
   { card: sigilOfSolaceYellow, i18n: sigilOfSolaceYellowI18n },
   { card: predatoryStreakBlue, i18n: predatoryStreakBlueI18n },
@@ -14519,6 +15115,7 @@ const authoredCards: readonly {
   { card: snapbackRed, i18n: snapbackRedI18n },
   { card: balanceOfJustice, i18n: balanceOfJusticeI18n },
   { card: kassaiOfTheGoldenSand, i18n: kassaiOfTheGoldenSandI18n },
+  { card: syncopatedHeartPump, i18n: syncopatedHeartPumpI18n },
   { card: helmOfTheArknight, i18n: helmOfTheArknightI18n },
   { card: gasUpRed, i18n: gasUpRedI18n },
   { card: bondsOfAttractionYellow, i18n: bondsOfAttractionYellowI18n },
@@ -14546,6 +15143,7 @@ const authoredCards: readonly {
   { card: amuletOfEchoesBlue, i18n: amuletOfEchoesBlueI18n },
   { card: destructiveDeliberationYellow, i18n: destructiveDeliberationYellowI18n },
   { card: scuttleTheCanalBlue, i18n: scuttleTheCanalBlueI18n },
+  { card: exertionBloomYellow, i18n: exertionBloomYellowI18n },
   { card: havocWrap, i18n: havocWrapI18n },
   { card: roughUpRed, i18n: roughUpRedI18n },
   { card: sicEmShotBlue, i18n: sicEmShotBlueI18n },
@@ -14553,6 +15151,7 @@ const authoredCards: readonly {
   { card: isenhowlWeathervaneRed, i18n: isenhowlWeathervaneRedI18n },
   { card: brainstormBlue, i18n: brainstormBlueI18n },
   { card: nettlingShotRed, i18n: nettlingShotRedI18n },
+  { card: feverishStrikeYellow, i18n: feverishStrikeYellowI18n },
   { card: arcanicShockwaveBlue, i18n: arcanicShockwaveBlueI18n },
   { card: vantomBansheeYellow, i18n: vantomBansheeYellowI18n },
   { card: figmentOfProtectionYellow, i18n: figmentOfProtectionYellowI18n },
@@ -14602,6 +15201,7 @@ const authoredCards: readonly {
   { card: fyendalSFightingSpiritRed, i18n: fyendalSFightingSpiritRedI18n },
   { card: goldBaitedHook, i18n: goldBaitedHookI18n },
   { card: widowmakerRed, i18n: widowmakerRedI18n },
+  { card: patientZeroBlue, i18n: patientZeroBlueI18n },
   { card: bloodiedStrapping, i18n: bloodiedStrappingI18n },
   { card: blessingOfIngenuityYellow, i18n: blessingOfIngenuityYellowI18n },
   { card: cycloneRoundhouseYellow, i18n: cycloneRoundhouseYellowI18n },
@@ -14628,10 +15228,12 @@ const authoredCards: readonly {
   { card: blessingOfDeliveranceYellow, i18n: blessingOfDeliveranceYellowI18n },
   { card: dimenxxionalCrossroadsYellow, i18n: dimenxxionalCrossroadsYellowI18n },
   { card: runechantOfLustYellow, i18n: runechantOfLustYellowI18n },
+  { card: curativeCeremonyRed, i18n: curativeCeremonyRedI18n },
   { card: skywardenNo161803Yellow, i18n: skywardenNo161803YellowI18n },
   { card: brandWithCinderclawYellow, i18n: brandWithCinderclawYellowI18n },
   { card: voidWraithYellow, i18n: voidWraithYellowI18n },
   { card: cutFromTheSameClothYellow, i18n: cutFromTheSameClothYellowI18n },
+  { card: breakDownTheBloodlineBlue, i18n: breakDownTheBloodlineBlueI18n },
   { card: bitingGaleRed, i18n: bitingGaleRedI18n },
   { card: stellarGlideBlue, i18n: stellarGlideBlueI18n },
   { card: arknightDescendancyBlue, i18n: arknightDescendancyBlueI18n },
@@ -14666,6 +15268,7 @@ const authoredCards: readonly {
   { card: swingFistThinkLaterBlue, i18n: swingFistThinkLaterBlueI18n },
   { card: taipanisDracaiOfJudgement, i18n: taipanisDracaiOfJudgementI18n },
   { card: pyroglyphicProtectionRed, i18n: pyroglyphicProtectionRedI18n },
+  { card: expenseNotSparedYellow, i18n: expenseNotSparedYellowI18n },
   { card: noHeroStandsAloneYellow, i18n: noHeroStandsAloneYellowI18n },
   { card: seekHorizonYellow, i18n: seekHorizonYellowI18n },
   { card: hamstringShotBlue, i18n: hamstringShotBlueI18n },
@@ -14678,6 +15281,7 @@ const authoredCards: readonly {
   { card: dumpsterDiveRed, i18n: dumpsterDiveRedI18n },
   { card: mutatedMassBlue, i18n: mutatedMassBlueI18n },
   { card: crouchingTiger, i18n: crouchingTigerI18n },
+  { card: babaza, i18n: babazaI18n },
   { card: popTheBubbleBlue, i18n: popTheBubbleBlueI18n },
   { card: drawnToTheDarkDimensionRed, i18n: drawnToTheDarkDimensionRedI18n },
   { card: ratchetUpYellow, i18n: ratchetUpYellowI18n },
@@ -14694,6 +15298,7 @@ const authoredCards: readonly {
   { card: clashOfVigorRed, i18n: clashOfVigorRedI18n },
   { card: openTheFloodGatesRed, i18n: openTheFloodGatesRedI18n },
   { card: hyperDriver, i18n: hyperDriverI18n },
+  { card: woundExcavationRed, i18n: woundExcavationRedI18n },
   { card: ironhideGauntlet, i18n: ironhideGauntletI18n },
   { card: feastingShadowbeastRed, i18n: feastingShadowbeastRedI18n },
   { card: crackerBaubleYellow, i18n: crackerBaubleYellowI18n },
@@ -14759,8 +15364,10 @@ const authoredCards: readonly {
   { card: hundredWindsYellow, i18n: hundredWindsYellowI18n },
   { card: randomEventsUnfold, i18n: randomEventsUnfoldI18n },
   { card: silverPalms, i18n: silverPalmsI18n },
+  { card: inciteResolveBlue, i18n: inciteResolveBlueI18n },
   { card: blessingOfVynserakaiRed, i18n: blessingOfVynserakaiRedI18n },
   { card: heartWrencherBlue, i18n: heartWrencherBlueI18n },
+  { card: kickbackYellow, i18n: kickbackYellowI18n },
   { card: bleedOutRed, i18n: bleedOutRedI18n },
   { card: beastModeRed, i18n: beastModeRedI18n },
   { card: revoltingGestureRed, i18n: revoltingGestureRedI18n },
@@ -14820,8 +15427,10 @@ const authoredCards: readonly {
   { card: scarTissueYellow, i18n: scarTissueYellowI18n },
   { card: frostbite, i18n: frostbiteI18n },
   { card: releaseTheTensionBlue, i18n: releaseTheTensionBlueI18n },
+  { card: mortimerLivingVirus, i18n: mortimerLivingVirusI18n },
   { card: flexSpeedRed, i18n: flexSpeedRedI18n },
   { card: wideBlueYonderBlue, i18n: wideBlueYonderBlueI18n },
+  { card: breakDownTheBloodlineYellow, i18n: breakDownTheBloodlineYellowI18n },
   { card: backsideOfTheBladeBlue, i18n: backsideOfTheBladeBlueI18n },
   { card: haloOfLuminaLight, i18n: haloOfLuminaLightI18n },
   { card: sharpNShineYellow, i18n: sharpNShineYellowI18n },
@@ -14849,11 +15458,13 @@ const authoredCards: readonly {
   { card: topsyTurvy, i18n: topsyTurvyI18n },
   { card: capOfQuickThinking, i18n: capOfQuickThinkingI18n },
   { card: tensionInTheAirYellow, i18n: tensionInTheAirYellowI18n },
+  { card: startSwinging, i18n: startSwingingI18n },
   { card: seekHorizonBlue, i18n: seekHorizonBlueI18n },
   { card: scurvStowaway, i18n: scurvStowawayI18n },
   { card: routRed, i18n: routRedI18n },
   { card: reinforceTheLineBlue, i18n: reinforceTheLineBlueI18n },
   { card: beckoningHungerYellow, i18n: beckoningHungerYellowI18n },
+  { card: inertiaCourierBlue, i18n: inertiaCourierBlueI18n },
   { card: lunartidePlundererYellow, i18n: lunartidePlundererYellowI18n },
   { card: nomDePlume, i18n: nomDePlumeI18n },
   { card: consumingAftermathRed, i18n: consumingAftermathRedI18n },
@@ -14865,6 +15476,8 @@ const authoredCards: readonly {
   { card: consumingLashYellow, i18n: consumingLashYellowI18n },
   { card: breakStatureYellow, i18n: breakStatureYellowI18n },
   { card: headsUpRed, i18n: headsUpRedI18n },
+  { card: quickdigitAssemblers, i18n: quickdigitAssemblersI18n },
+  { card: sickeningWeaknessBlue, i18n: sickeningWeaknessBlueI18n },
   { card: stonewallGauntlet, i18n: stonewallGauntletI18n },
   { card: unflinchingFoothold, i18n: unflinchingFootholdI18n },
   { card: radiantRaiment, i18n: radiantRaimentI18n },
@@ -14894,6 +15507,7 @@ const authoredCards: readonly {
   { card: outForBloodRed, i18n: outForBloodRedI18n },
   { card: angelicDescentYellow, i18n: angelicDescentYellowI18n },
   { card: censorRed, i18n: censorRedI18n },
+  { card: bangerBlue, i18n: bangerBlueI18n },
   { card: dauntlessYellow, i18n: dauntlessYellowI18n },
   { card: knifeThroughButterBlue, i18n: knifeThroughButterBlueI18n },
   { card: blackoutKickBlue, i18n: blackoutKickBlueI18n },
@@ -14905,6 +15519,7 @@ const authoredCards: readonly {
   { card: battalionBarqueYellow, i18n: battalionBarqueYellowI18n },
   { card: nasrethTheSoulHarrower, i18n: nasrethTheSoulHarrowerI18n },
   { card: vigorGirth, i18n: vigorGirthI18n },
+  { card: fundedResearchBlue, i18n: fundedResearchBlueI18n },
   { card: gauntletOfBoulderhold, i18n: gauntletOfBoulderholdI18n },
   { card: heraldOfProtectionYellow, i18n: heraldOfProtectionYellowI18n },
   { card: frailtyTrapRed, i18n: frailtyTrapRedI18n },
@@ -14932,6 +15547,7 @@ const authoredCards: readonly {
   { card: witherRed, i18n: witherRedI18n },
   { card: maskOfMomentum, i18n: maskOfMomentumI18n },
   { card: chorusOfRotwoodRed, i18n: chorusOfRotwoodRedI18n },
+  { card: dropDeadBodice, i18n: dropDeadBodiceI18n },
   { card: redHotRed, i18n: redHotRedI18n },
   { card: clashOfAgilityRed, i18n: clashOfAgilityRedI18n },
   { card: spellbladeStrikeYellow, i18n: spellbladeStrikeYellowI18n },
@@ -15008,6 +15624,7 @@ const authoredCards: readonly {
   { card: banneretOfSalvationYellow, i18n: banneretOfSalvationYellowI18n },
   { card: cartilageCrushRed, i18n: cartilageCrushRedI18n },
   { card: arcanicCrackleRed, i18n: arcanicCrackleRedI18n },
+  { card: flipTheBalanceOfBattle, i18n: flipTheBalanceOfBattleI18n },
   { card: beLikeWaterYellow, i18n: beLikeWaterYellowI18n },
   { card: breachFleshYellow, i18n: breachFleshYellowI18n },
   { card: startingPoint, i18n: startingPointI18n },
@@ -15038,10 +15655,12 @@ const authoredCards: readonly {
   { card: planarChaosRed, i18n: planarChaosRedI18n },
   { card: vantagePointRed, i18n: vantagePointRedI18n },
   { card: edgeLadenPlate, i18n: edgeLadenPlateI18n },
+  { card: clamberingCorpsesBlue, i18n: clamberingCorpsesBlueI18n },
   { card: rumblingHungerYellow, i18n: rumblingHungerYellowI18n },
   { card: markOfTheBlackWidowRed, i18n: markOfTheBlackWidowRedI18n },
   { card: sigilOfTemporalManipulationBlue, i18n: sigilOfTemporalManipulationBlueI18n },
   { card: heavenSClawsBlue, i18n: heavenSClawsBlueI18n },
+  { card: deathSDoorKnockerBlue, i18n: deathSDoorKnockerBlueI18n },
   { card: otherworldlySinsYellow, i18n: otherworldlySinsYellowI18n },
   { card: earthFormRed, i18n: earthFormRedI18n },
   { card: revUpRed, i18n: revUpRedI18n },
@@ -15052,6 +15671,7 @@ const authoredCards: readonly {
   { card: surgingMilitiaRed, i18n: surgingMilitiaRedI18n },
   { card: hydraulicPressBlue, i18n: hydraulicPressBlueI18n },
   { card: spiritOfEirinaYellow, i18n: spiritOfEirinaYellowI18n },
+  { card: tourneyFlipVisor, i18n: tourneyFlipVisorI18n },
   { card: twinningBladeYellow, i18n: twinningBladeYellowI18n },
   { card: burlyBonesBlue, i18n: burlyBonesBlueI18n },
   { card: calmveilOfVolthavenRed, i18n: calmveilOfVolthavenRedI18n },
@@ -15093,8 +15713,10 @@ const authoredCards: readonly {
   { card: howlFromBeyondRed, i18n: howlFromBeyondRedI18n },
   { card: dissipationShieldYellow, i18n: dissipationShieldYellowI18n },
   { card: synapseSparkcap, i18n: synapseSparkcapI18n },
+  { card: azaleaLoneVigilante, i18n: azaleaLoneVigilanteI18n },
   { card: poundForPoundBlue, i18n: poundForPoundBlueI18n },
   { card: downAndDirtyRed, i18n: downAndDirtyRedI18n },
+  { card: inTheHotZoneBlue, i18n: inTheHotZoneBlueI18n },
   { card: flusterFistYellow, i18n: flusterFistYellowI18n },
   { card: tensionInTheAirRed, i18n: tensionInTheAirRedI18n },
   { card: clawOfVynserakai, i18n: clawOfVynserakaiI18n },
@@ -15111,6 +15733,7 @@ const authoredCards: readonly {
   { card: skyzykRed, i18n: skyzykRedI18n },
   { card: bankBreaker, i18n: bankBreakerI18n },
   { card: zenState, i18n: zenStateI18n },
+  { card: cogwerxGyrostriders, i18n: cogwerxGyrostridersI18n },
   { card: ghostProtocolMainframeBlue, i18n: ghostProtocolMainframeBlueI18n },
   { card: tenacityYellow, i18n: tenacityYellowI18n },
   { card: flattenTheFieldBlue, i18n: flattenTheFieldBlueI18n },
@@ -15152,6 +15775,7 @@ const authoredCards: readonly {
   { card: soaringStrikeYellow, i18n: soaringStrikeYellowI18n },
   { card: mulchBlue, i18n: mulchBlueI18n },
   { card: silkenSlippers, i18n: silkenSlippersI18n },
+  { card: pauperSKnife, i18n: pauperSKnifeI18n },
   { card: chestPuffRed, i18n: chestPuffRedI18n },
   { card: springTidingsYellow, i18n: springTidingsYellowI18n },
   { card: thunderousRetortRed, i18n: thunderousRetortRedI18n },
@@ -15170,6 +15794,7 @@ const authoredCards: readonly {
   { card: chillToTheBoneRed, i18n: chillToTheBoneRedI18n },
   { card: notSoTuffBlue, i18n: notSoTuffBlueI18n },
   { card: rapturousApplauseRed, i18n: rapturousApplauseRedI18n },
+  { card: languidPaceBlue, i18n: languidPaceBlueI18n },
   { card: braveryOfTheBladeRed, i18n: braveryOfTheBladeRedI18n },
   { card: denseBlueMistBlue, i18n: denseBlueMistBlueI18n },
   { card: manOverboardRed, i18n: manOverboardRedI18n },
@@ -15184,8 +15809,10 @@ const authoredCards: readonly {
   { card: painfulPassageRed, i18n: painfulPassageRedI18n },
   { card: cromai, i18n: cromaiI18n },
   { card: corporealChasmRed, i18n: corporealChasmRedI18n },
+  { card: killConfirmedRed, i18n: killConfirmedRedI18n },
   { card: flexClawsRed, i18n: flexClawsRedI18n },
   { card: dampenYellow, i18n: dampenYellowI18n },
+  { card: spawnBloodrotRed, i18n: spawnBloodrotRedI18n },
   { card: annexationOfTheForgeYellow, i18n: annexationOfTheForgeYellowI18n },
   { card: risingPowerRed, i18n: risingPowerRedI18n },
   { card: cometStormShockRed, i18n: cometStormShockRedI18n },
@@ -15208,6 +15835,7 @@ const authoredCards: readonly {
   { card: onyxAmuletBlue, i18n: onyxAmuletBlueI18n },
   { card: moonChakraYellow, i18n: moonChakraYellowI18n },
   { card: risingResentmentRed, i18n: risingResentmentRedI18n },
+  { card: brainwaveReformer, i18n: brainwaveReformerI18n },
   { card: ponder, i18n: ponderI18n },
   { card: entangleYellow, i18n: entangleYellowI18n },
   { card: swabbieYellow, i18n: swabbieYellowI18n },
@@ -15253,6 +15881,7 @@ const authoredCards: readonly {
   { card: aetherstormWellingtons, i18n: aetherstormWellingtonsI18n },
   { card: dreadTriptychBlue, i18n: dreadTriptychBlueI18n },
   { card: lineItUpYellow, i18n: lineItUpYellowI18n },
+  { card: exertionCourierYellow, i18n: exertionCourierYellowI18n },
   { card: oldhim, i18n: oldhimI18n },
   { card: virulentTouchYellow, i18n: virulentTouchYellowI18n },
   { card: vForValorBlue, i18n: vForValorBlueI18n },
@@ -15284,6 +15913,7 @@ const authoredCards: readonly {
   { card: strengthOfFourSeasonsYellow, i18n: strengthOfFourSeasonsYellowI18n },
   { card: chillingIceveinYellow, i18n: chillingIceveinYellowI18n },
   { card: billowingMirageBlue, i18n: billowingMirageBlueI18n },
+  { card: selfDeterminationBlue, i18n: selfDeterminationBlueI18n },
   { card: clipFlexor, i18n: clipFlexorI18n },
   { card: knifeThroughButterRed, i18n: knifeThroughButterRedI18n },
   { card: cripplingCrushRed, i18n: cripplingCrushRedI18n },
@@ -15319,6 +15949,7 @@ const authoredCards: readonly {
   { card: shieldBashYellow, i18n: shieldBashYellowI18n },
   { card: burnRubberRed, i18n: burnRubberRedI18n },
   { card: bearHugRed, i18n: bearHugRedI18n },
+  { card: repeatReconnaissanceBlue, i18n: repeatReconnaissanceBlueI18n },
   { card: forTheDracaiRed, i18n: forTheDracaiRedI18n },
   { card: terra, i18n: terraI18n },
   { card: hundredWindsBlue, i18n: hundredWindsBlueI18n },
@@ -15332,9 +15963,11 @@ const authoredCards: readonly {
   { card: callForBackupRed, i18n: callForBackupRedI18n },
   { card: gravenVestment, i18n: gravenVestmentI18n },
   { card: appallingBearers, i18n: appallingBearersI18n },
+  { card: decapitateTheDisloyalYellow, i18n: decapitateTheDisloyalYellowI18n },
   { card: miniForcefieldRed, i18n: miniForcefieldRedI18n },
   { card: lookingForAScrapRed, i18n: lookingForAScrapRedI18n },
   { card: billowingMirageRed, i18n: billowingMirageRedI18n },
+  { card: decapitateTheDisloyalRed, i18n: decapitateTheDisloyalRedI18n },
   { card: layWasteRed, i18n: layWasteRedI18n },
   { card: spectralManifestationsRed, i18n: spectralManifestationsRedI18n },
   { card: brutalAssaultRed, i18n: brutalAssaultRedI18n },
@@ -15350,6 +15983,7 @@ const authoredCards: readonly {
   { card: pouncingQiRed, i18n: pouncingQiRedI18n },
   { card: futureSightBlue, i18n: futureSightBlueI18n },
   { card: flurry, i18n: flurryI18n },
+  { card: mortimerSLab, i18n: mortimerSLabI18n },
   { card: battlefrontBastionYellow, i18n: battlefrontBastionYellowI18n },
   { card: invigorateBlue, i18n: invigorateBlueI18n },
   { card: risingKneeThrustBlue, i18n: risingKneeThrustBlueI18n },
@@ -15376,6 +16010,7 @@ const authoredCards: readonly {
   { card: crypticCrossingYellow, i18n: crypticCrossingYellowI18n },
   { card: seepingShadowsRed, i18n: seepingShadowsRedI18n },
   { card: promisingTerrainBlue, i18n: promisingTerrainBlueI18n },
+  { card: huxleyRacketeer, i18n: huxleyRacketeerI18n },
   { card: fryRed, i18n: fryRedI18n },
   { card: shortAndSharpYellow, i18n: shortAndSharpYellowI18n },
   { card: sadisticScowlRed, i18n: sadisticScowlRedI18n },
@@ -15390,9 +16025,11 @@ const authoredCards: readonly {
   { card: auricShardsYellow, i18n: auricShardsYellowI18n },
   { card: astralStrikeRed, i18n: astralStrikeRedI18n },
   { card: angryBonesYellow, i18n: angryBonesYellowI18n },
+  { card: darkArcaniteHelm, i18n: darkArcaniteHelmI18n },
   { card: didnTSeeThatComing, i18n: didnTSeeThatComingI18n },
   { card: emboldenYellow, i18n: emboldenYellowI18n },
   { card: stormweaverSAegis, i18n: stormweaverSAegisI18n },
+  { card: sugarCasketBlue, i18n: sugarCasketBlueI18n },
   { card: ruggedRoller, i18n: ruggedRollerI18n },
   { card: aetherIceveinRed, i18n: aetherIceveinRedI18n },
   { card: sigilOfSolitudeRed, i18n: sigilOfSolitudeRedI18n },
@@ -15406,6 +16043,7 @@ const authoredCards: readonly {
   { card: outedRed, i18n: outedRedI18n },
   { card: victorGoldmaneMatchFixer, i18n: victorGoldmaneMatchFixerI18n },
   { card: infuseTitaniumBlue, i18n: infuseTitaniumBlueI18n },
+  { card: tripleBlindRed, i18n: tripleBlindRedI18n },
   { card: entwineIceRed, i18n: entwineIceRedI18n },
   { card: volticBoltBlue, i18n: volticBoltBlueI18n },
   { card: fruitsOfTheForestRed, i18n: fruitsOfTheForestRedI18n },
@@ -15418,6 +16056,7 @@ const authoredCards: readonly {
   { card: payDayBlue, i18n: payDayBlueI18n },
   { card: aetherFlareRed, i18n: aetherFlareRedI18n },
   { card: plutonicStarplate, i18n: plutonicStarplateI18n },
+  { card: feverishStrikeRed, i18n: feverishStrikeRedI18n },
   { card: theWeakestLinkRed, i18n: theWeakestLinkRedI18n },
   { card: toughSmashupYellow, i18n: toughSmashupYellowI18n },
   { card: spectralManifestationsBlue, i18n: spectralManifestationsBlueI18n },
@@ -15436,6 +16075,7 @@ const authoredCards: readonly {
   { card: photonSplicingYellow, i18n: photonSplicingYellowI18n },
   { card: eloquence, i18n: eloquenceI18n },
   { card: badBreathBlue, i18n: badBreathBlueI18n },
+  { card: viralSamplingYellow, i18n: viralSamplingYellowI18n },
   { card: runicReapingBlue, i18n: runicReapingBlueI18n },
   { card: tributeToTheLegionsOfDoomYellow, i18n: tributeToTheLegionsOfDoomYellowI18n },
   { card: deepRootedEvilYellow, i18n: deepRootedEvilYellowI18n },
@@ -15453,6 +16093,7 @@ const authoredCards: readonly {
   { card: boulderDropYellow, i18n: boulderDropYellowI18n },
   { card: arcanicReproachBlue, i18n: arcanicReproachBlueI18n },
   { card: clearConscienceRed, i18n: clearConscienceRedI18n },
+  { card: shadowrealmStrengthBlue, i18n: shadowrealmStrengthBlueI18n },
   { card: chartACourseBlue, i18n: chartACourseBlueI18n },
   { card: celestialResolveRed, i18n: celestialResolveRedI18n },
   { card: corporealChasmYellow, i18n: corporealChasmYellowI18n },
@@ -15474,6 +16115,7 @@ const authoredCards: readonly {
   { card: badBreathRed, i18n: badBreathRedI18n },
   { card: moneyOrYourLifeRed, i18n: moneyOrYourLifeRedI18n },
   { card: rootBoundTrunks, i18n: rootBoundTrunksI18n },
+  { card: quietStreetsYellow, i18n: quietStreetsYellowI18n },
   { card: yintiYantiYellow, i18n: yintiYantiYellowI18n },
   { card: batteringBoltRed, i18n: batteringBoltRedI18n },
   { card: humbleBlue, i18n: humbleBlueI18n },
@@ -15539,6 +16181,7 @@ const authoredCards: readonly {
   { card: scaldingRainRed, i18n: scaldingRainRedI18n },
   { card: evergreenYellow, i18n: evergreenYellowI18n },
   { card: headJabRed, i18n: headJabRedI18n },
+  { card: scoutingCloak, i18n: scoutingCloakI18n },
   { card: silverwindShurikenBlue, i18n: silverwindShurikenBlueI18n },
   { card: spoiledSkull, i18n: spoiledSkullI18n },
   { card: knickKnackBricABracRed, i18n: knickKnackBricABracRedI18n },
@@ -15566,6 +16209,7 @@ const authoredCards: readonly {
   { card: stormwindSheathRed, i18n: stormwindSheathRedI18n },
   { card: immobilizingShotRed, i18n: immobilizingShotRedI18n },
   { card: madcapMuscleYellow, i18n: madcapMuscleYellowI18n },
+  { card: labRatYellow, i18n: labRatYellowI18n },
   { card: roninRenegadeRed, i18n: roninRenegadeRedI18n },
   { card: tameTheBeastlyBehaviorRed, i18n: tameTheBeastlyBehaviorRedI18n },
   { card: ornateTessen, i18n: ornateTessenI18n },
@@ -15577,23 +16221,28 @@ const authoredCards: readonly {
   { card: breakOpenTheChestsYellow, i18n: breakOpenTheChestsYellowI18n },
   { card: shadenDeathHydraYellow, i18n: shadenDeathHydraYellowI18n },
   { card: oldeLeatherPlate, i18n: oldeLeatherPlateI18n },
+  { card: madnessSpiralBlue, i18n: madnessSpiralBlueI18n },
   { card: bigHitsBigApplause, i18n: bigHitsBigApplauseI18n },
   { card: releaseTheTensionRed, i18n: releaseTheTensionRedI18n },
   { card: groundbreakerCrix, i18n: groundbreakerCrixI18n },
+  { card: justMyTypeRed, i18n: justMyTypeRedI18n },
   { card: bamBamYellow, i18n: bamBamYellowI18n },
   { card: bloodiedGauntlet, i18n: bloodiedGauntletI18n },
   { card: rejuvenateRed, i18n: rejuvenateRedI18n },
   { card: potionOfLuckBlue, i18n: potionOfLuckBlueI18n },
   { card: fractalCreationBlue, i18n: fractalCreationBlueI18n },
+  { card: kickbackBlue, i18n: kickbackBlueI18n },
   { card: pulseOfVolthavenRed, i18n: pulseOfVolthavenRedI18n },
   { card: skeletalPuppetryYellow, i18n: skeletalPuppetryYellowI18n },
   { card: fightFromBehindBlue, i18n: fightFromBehindBlueI18n },
   { card: biteBlue, i18n: biteBlueI18n },
   { card: beckonApplause, i18n: beckonApplauseI18n },
+  { card: vyle, i18n: vyleI18n },
   { card: rainRazorsYellow, i18n: rainRazorsYellowI18n },
   { card: beseechTheDemigonRed, i18n: beseechTheDemigonRedI18n },
   { card: growClawsYellow, i18n: growClawsYellowI18n },
   { card: aggressivePounceRed, i18n: aggressivePounceRedI18n },
+  { card: tenderizedYellow, i18n: tenderizedYellowI18n },
   { card: coldSnapBlue, i18n: coldSnapBlueI18n },
   { card: regrowthShockBlue, i18n: regrowthShockBlueI18n },
   { card: quellingRobe, i18n: quellingRobeI18n },
@@ -15638,6 +16287,8 @@ const authoredCards: readonly {
   { card: flickerTrickRed, i18n: flickerTrickRedI18n },
   { card: threeOfAKindRed, i18n: threeOfAKindRedI18n },
   { card: putridStirringsYellow, i18n: putridStirringsYellowI18n },
+  { card: adaptiveCadaverBlue, i18n: adaptiveCadaverBlueI18n },
+  { card: fury, i18n: furyI18n },
   { card: ratchetUpRed, i18n: ratchetUpRedI18n },
   { card: shatterSorceryBlue, i18n: shatterSorceryBlueI18n },
   { card: prizewornPlating, i18n: prizewornPlatingI18n },
@@ -15650,10 +16301,12 @@ const authoredCards: readonly {
   { card: lostInTransitYellow, i18n: lostInTransitYellowI18n },
   { card: shadenScreamRed, i18n: shadenScreamRedI18n },
   { card: burnAwayRed, i18n: burnAwayRedI18n },
+  { card: flipTheScriptBlue, i18n: flipTheScriptBlueI18n },
   { card: vengeanceNeverRestsBlue, i18n: vengeanceNeverRestsBlueI18n },
   { card: skyboundShotBlue, i18n: skyboundShotBlueI18n },
   { card: grindThemDownBlue, i18n: grindThemDownBlueI18n },
   { card: moonWishBlue, i18n: moonWishBlueI18n },
+  { card: actOnIntelPlansYellow, i18n: actOnIntelPlansYellowI18n },
   { card: coatOfFrost, i18n: coatOfFrostI18n },
   { card: cheersBlue, i18n: cheersBlueI18n },
   { card: murmuringGloombladeYellow, i18n: murmuringGloombladeYellowI18n },
@@ -15691,6 +16344,7 @@ const authoredCards: readonly {
   { card: inTheSwingYellow, i18n: inTheSwingYellowI18n },
   { card: sloggismRed, i18n: sloggismRedI18n },
   { card: roarOfTheTigerYellow, i18n: roarOfTheTigerYellowI18n },
+  { card: sneakingRotRed, i18n: sneakingRotRedI18n },
   { card: scoutThePeripheryRed, i18n: scoutThePeripheryRedI18n },
   { card: sedationShotYellow, i18n: sedationShotYellowI18n },
   { card: warbandOfBellona, i18n: warbandOfBellonaI18n },
@@ -15706,6 +16360,7 @@ const authoredCards: readonly {
   { card: hoovesOfTheShadowbeast, i18n: hoovesOfTheShadowbeastI18n },
   { card: beckoningLightRed, i18n: beckoningLightRedI18n },
   { card: natureSPathPilgrimageBlue, i18n: natureSPathPilgrimageBlueI18n },
+  { card: backAlleyBilebankYellow, i18n: backAlleyBilebankYellowI18n },
   { card: hornetSSting, i18n: hornetSStingI18n },
   { card: fatalEngagementYellow, i18n: fatalEngagementYellowI18n },
   { card: poundForPoundRed, i18n: poundForPoundRedI18n },
@@ -15716,6 +16371,7 @@ const authoredCards: readonly {
   { card: bloodDrippingFrenzyBlue, i18n: bloodDrippingFrenzyBlueI18n },
   { card: openTheGateToIArathaelRed, i18n: openTheGateToIArathaelRedI18n },
   { card: heavySwingRed, i18n: heavySwingRedI18n },
+  { card: easyPreyBlue, i18n: easyPreyBlueI18n },
   { card: headShotRed, i18n: headShotRedI18n },
   { card: noTallTalesYellow, i18n: noTallTalesYellowI18n },
   { card: figmentOfRavagesYellow, i18n: figmentOfRavagesYellowI18n },
@@ -15725,6 +16381,7 @@ const authoredCards: readonly {
   { card: ironhideHelm, i18n: ironhideHelmI18n },
   { card: goldHunterKetchYellow, i18n: goldHunterKetchYellowI18n },
   { card: mightyboneKnuckles, i18n: mightyboneKnucklesI18n },
+  { card: vyleCatalystOfCollapse, i18n: vyleCatalystOfCollapseI18n },
   { card: scarTissueBlue, i18n: scarTissueBlueI18n },
   { card: wreckHavocYellow, i18n: wreckHavocYellowI18n },
   { card: timekeeperSWhimRed, i18n: timekeeperSWhimRedI18n },
@@ -15735,6 +16392,7 @@ const authoredCards: readonly {
   { card: baskInYourOwnGreatnessRed, i18n: baskInYourOwnGreatnessRedI18n },
   { card: blessingOfSteelRed, i18n: blessingOfSteelRedI18n },
   { card: sparkSprayBlue, i18n: sparkSprayBlueI18n },
+  { card: sliceTheSicklyYellow, i18n: sliceTheSicklyYellowI18n },
   { card: soulFoodYellow, i18n: soulFoodYellowI18n },
   { card: cloudSkiffYellow, i18n: cloudSkiffYellowI18n },
   { card: unifiedDecreeYellow, i18n: unifiedDecreeYellowI18n },
@@ -15760,6 +16418,7 @@ const authoredCards: readonly {
   { card: dustFromTheChromeCavernsRed, i18n: dustFromTheChromeCavernsRedI18n },
   { card: peakPowerRed, i18n: peakPowerRedI18n },
   { card: poppedCollarPolo, i18n: poppedCollarPoloI18n },
+  { card: visitSmelterSPoint, i18n: visitSmelterSPointI18n },
   { card: carrionHusk, i18n: carrionHuskI18n },
   { card: meteoricImpactRed, i18n: meteoricImpactRedI18n },
   { card: vantomWraithRed, i18n: vantomWraithRedI18n },
@@ -15801,11 +16460,14 @@ const authoredCards: readonly {
   { card: pulpingYellow, i18n: pulpingYellowI18n },
   { card: duskPathPilgrimageRed, i18n: duskPathPilgrimageRedI18n },
   { card: dazzlingCrescendoYellow, i18n: dazzlingCrescendoYellowI18n },
+  { card: wristcuffInjectors, i18n: wristcuffInjectorsI18n },
   { card: fastingCarcassBlue, i18n: fastingCarcassBlueI18n },
+  { card: visitTheCrystalBall, i18n: visitTheCrystalBallI18n },
   { card: enigmaChimeraRed, i18n: enigmaChimeraRedI18n },
   { card: brandWithCinderclawBlue, i18n: brandWithCinderclawBlueI18n },
   { card: plasmaBarrelShot, i18n: plasmaBarrelShotI18n },
   { card: logFallYellow, i18n: logFallYellowI18n },
+  { card: tourneyBladePlate, i18n: tourneyBladePlateI18n },
   { card: soupUpBlue, i18n: soupUpBlueI18n },
   { card: skeletalPuppetryBlue, i18n: skeletalPuppetryBlueI18n },
   { card: bloodtornBodice, i18n: bloodtornBodiceI18n },
@@ -15824,6 +16486,7 @@ const authoredCards: readonly {
   { card: cognitionNodesBlue, i18n: cognitionNodesBlueI18n },
   { card: embermawCenipaiRed, i18n: embermawCenipaiRedI18n },
   { card: scrapCompactorBlue, i18n: scrapCompactorBlueI18n },
+  { card: seedInertiaBlue, i18n: seedInertiaBlueI18n },
   { card: sprocketRocketYellow, i18n: sprocketRocketYellowI18n },
   { card: thunkYellow, i18n: thunkYellowI18n },
   { card: wartuneHeraldRed, i18n: wartuneHeraldRedI18n },
@@ -15872,6 +16535,7 @@ const authoredCards: readonly {
   { card: protoBaseArms, i18n: protoBaseArmsI18n },
   { card: combustibleCourierRed, i18n: combustibleCourierRedI18n },
   { card: craneDanceBlue, i18n: craneDanceBlueI18n },
+  { card: ragingStreetsYellow, i18n: ragingStreetsYellowI18n },
   { card: toughOldWrenchRed, i18n: toughOldWrenchRedI18n },
   { card: hemorrhageBoreYellow, i18n: hemorrhageBoreYellowI18n },
   { card: invokeVynserakaiRed, i18n: invokeVynserakaiRedI18n },
@@ -15898,6 +16562,7 @@ const authoredCards: readonly {
   { card: overbearRed, i18n: overbearRedI18n },
   { card: spewShadowYellow, i18n: spewShadowYellowI18n },
   { card: pathOfSameEndsRed, i18n: pathOfSameEndsRedI18n },
+  { card: needlebaneCowl, i18n: needlebaneCowlI18n },
   { card: mindWarpYellow, i18n: mindWarpYellowI18n },
   { card: crownOfSeeds, i18n: crownOfSeedsI18n },
   { card: panelBeaterBlue, i18n: panelBeaterBlueI18n },
@@ -15928,6 +16593,7 @@ const authoredCards: readonly {
   { card: timeFliesWhenYouReHavingFunRed, i18n: timeFliesWhenYouReHavingFunRedI18n },
   { card: astravoltElementalRed, i18n: astravoltElementalRedI18n },
   { card: strengthOfSequoiaYellow, i18n: strengthOfSequoiaYellowI18n },
+  { card: morbidShears, i18n: morbidShearsI18n },
   { card: ritesOfReplenishmentBlue, i18n: ritesOfReplenishmentBlueI18n },
   { card: smallBlinderBlue, i18n: smallBlinderBlueI18n },
   { card: tekloBaseChest, i18n: tekloBaseChestI18n },
@@ -15942,11 +16608,13 @@ const authoredCards: readonly {
   { card: lifeOfThePartyRed, i18n: lifeOfThePartyRedI18n },
   { card: deadwoodRumblerBlue, i18n: deadwoodRumblerBlueI18n },
   { card: gauntletsOfUnity, i18n: gauntletsOfUnityI18n },
+  { card: heraldOfHopeRed, i18n: heraldOfHopeRedI18n },
   { card: banksy, i18n: banksyI18n },
   { card: scrapHopperBlue, i18n: scrapHopperBlueI18n },
   { card: expediteYellow, i18n: expediteYellowI18n },
   { card: brainFreezeBlue, i18n: brainFreezeBlueI18n },
   { card: piercingShadowViseYellow, i18n: piercingShadowViseYellowI18n },
+  { card: card01FirstCogwarden, i18n: card01FirstCogwardenI18n },
   { card: stoneRainRed, i18n: stoneRainRedI18n },
   { card: enchantingMelodyYellow, i18n: enchantingMelodyYellowI18n },
   { card: robTheRichBlue, i18n: robTheRichBlueI18n },
@@ -15962,6 +16630,8 @@ const authoredCards: readonly {
   { card: deathlyWailRed, i18n: deathlyWailRedI18n },
   { card: boastBlue, i18n: boastBlueI18n },
   { card: soaringStrikeBlue, i18n: soaringStrikeBlueI18n },
+  { card: codexOfExertionYellow, i18n: codexOfExertionYellowI18n },
+  { card: tailoredTargetingRed, i18n: tailoredTargetingRedI18n },
   { card: hazeShelterRed, i18n: hazeShelterRedI18n },
   { card: pecPerfectRed, i18n: pecPerfectRedI18n },
   { card: infectYellow, i18n: infectYellowI18n },
@@ -16020,6 +16690,7 @@ const authoredCards: readonly {
   { card: bequestTheVastBeyondRed, i18n: bequestTheVastBeyondRedI18n },
   { card: bareSwingRed, i18n: bareSwingRedI18n },
   { card: crimsonWaltzYellow, i18n: crimsonWaltzYellowI18n },
+  { card: labRatRed, i18n: labRatRedI18n },
   { card: thrustRed, i18n: thrustRedI18n },
   { card: dustRunnerOutlawYellow, i18n: dustRunnerOutlawYellowI18n },
   { card: crushTheWeakBlue, i18n: crushTheWeakBlueI18n },
@@ -16042,7 +16713,9 @@ const authoredCards: readonly {
   { card: bladeBeckonerPlating, i18n: bladeBeckonerPlatingI18n },
   { card: clarityPotionBlue, i18n: clarityPotionBlueI18n },
   { card: crushTheWeakYellow, i18n: crushTheWeakYellowI18n },
+  { card: patronSLockboxCarriersBlue, i18n: patronSLockboxCarriersBlueI18n },
   { card: puffin, i18n: puffinI18n },
+  { card: sickIntentRed, i18n: sickIntentRedI18n },
   { card: risingTideBlue, i18n: risingTideBlueI18n },
   { card: markOfTheHuntsman, i18n: markOfTheHuntsmanI18n },
   { card: sizzleYellow, i18n: sizzleYellowI18n },
@@ -16109,6 +16782,7 @@ const authoredCards: readonly {
   { card: spurLockedBlue, i18n: spurLockedBlueI18n },
   { card: thunderQuakeBlue, i18n: thunderQuakeBlueI18n },
   { card: protoBaseHead, i18n: protoBaseHeadI18n },
+  { card: bloodrotCourierRed, i18n: bloodrotCourierRedI18n },
   { card: murkmireGrapnelBlue, i18n: murkmireGrapnelBlueI18n },
   { card: tigerSwipeRed, i18n: tigerSwipeRedI18n },
   { card: midasTouchYellow, i18n: midasTouchYellowI18n },
@@ -16166,6 +16840,7 @@ const authoredCards: readonly {
   { card: visitTheImperialForgeRed, i18n: visitTheImperialForgeRedI18n },
   { card: hulkUpBlue, i18n: hulkUpBlueI18n },
   { card: blazingAetherRed, i18n: blazingAetherRedI18n },
+  { card: desperateDriveBlue, i18n: desperateDriveBlueI18n },
   { card: blessingOfFocusYellow, i18n: blessingOfFocusYellowI18n },
   { card: omensOfArcana, i18n: omensOfArcanaI18n },
   { card: restBeforeBattleYellow, i18n: restBeforeBattleYellowI18n },
@@ -16177,6 +16852,7 @@ const authoredCards: readonly {
   { card: maximumVelocityRed, i18n: maximumVelocityRedI18n },
   { card: theLibrarianMagisterOfHistory, i18n: theLibrarianMagisterOfHistoryI18n },
   { card: smolderingScales, i18n: smolderingScalesI18n },
+  { card: freeOfBurdensYellow, i18n: freeOfBurdensYellowI18n },
   { card: takeTheUpperHandYellow, i18n: takeTheUpperHandYellowI18n },
   { card: torqueTunedBlue, i18n: torqueTunedBlueI18n },
   { card: crownOfReflection, i18n: crownOfReflectionI18n },
@@ -16195,6 +16871,7 @@ const authoredCards: readonly {
   { card: flexBlue, i18n: flexBlueI18n },
   { card: snowUnderYellow, i18n: snowUnderYellowI18n },
   { card: oasisRespiteYellow, i18n: oasisRespiteYellowI18n },
+  { card: stepOvers, i18n: stepOversI18n },
   { card: commitToCorruptionYellow, i18n: commitToCorruptionYellowI18n },
   { card: volatileFluxorRed, i18n: volatileFluxorRedI18n },
   { card: masterCogYellow, i18n: masterCogYellowI18n },
@@ -16222,6 +16899,7 @@ const authoredCards: readonly {
   { card: crumbleToEternityBlue, i18n: crumbleToEternityBlueI18n },
   { card: gasGuzzlerRed, i18n: gasGuzzlerRedI18n },
   { card: ripThroughRealityYellow, i18n: ripThroughRealityYellowI18n },
+  { card: saleAtTheGoldenAnvil, i18n: saleAtTheGoldenAnvilI18n },
   { card: mistbornProtectorBlue, i18n: mistbornProtectorBlueI18n },
   { card: hocusPocusRed, i18n: hocusPocusRedI18n },
   { card: ominousExcavationBlue, i18n: ominousExcavationBlueI18n },
@@ -16332,6 +17010,8 @@ const authoredCards: readonly {
   { card: dashDatabase, i18n: dashDatabaseI18n },
   { card: twoFaced, i18n: twoFacedI18n },
   { card: eyeOfOphidiaBlue, i18n: eyeOfOphidiaBlueI18n },
+  { card: inTheHotZoneRed, i18n: inTheHotZoneRedI18n },
+  { card: demoralizeTheDracaiRed, i18n: demoralizeTheDracaiRedI18n },
   { card: marlynn, i18n: marlynnI18n },
   { card: clashOfMountainsRed, i18n: clashOfMountainsRedI18n },
   { card: mournfulCasket, i18n: mournfulCasketI18n },
@@ -16344,6 +17024,7 @@ const authoredCards: readonly {
   { card: cutToTheChaseRed, i18n: cutToTheChaseRedI18n },
   { card: evasiveLeapBlue, i18n: evasiveLeapBlueI18n },
   { card: nullruneBoots, i18n: nullruneBootsI18n },
+  { card: maskOfOneMillionEyes, i18n: maskOfOneMillionEyesI18n },
   { card: billowingMistBlue, i18n: billowingMistBlueI18n },
   { card: bigSlickYellow, i18n: bigSlickYellowI18n },
   { card: fealty, i18n: fealtyI18n },
@@ -16351,6 +17032,7 @@ const authoredCards: readonly {
   { card: rotaryRamRed, i18n: rotaryRamRedI18n },
   { card: plowUnderYellow, i18n: plowUnderYellowI18n },
   { card: deadwoodDirgeYellow, i18n: deadwoodDirgeYellowI18n },
+  { card: kickbackRed, i18n: kickbackRedI18n },
   { card: shiyanaDiamondGemini, i18n: shiyanaDiamondGeminiI18n },
   { card: uprisingRed, i18n: uprisingRedI18n },
   { card: aquaSeeingShell, i18n: aquaSeeingShellI18n },
@@ -16372,6 +17054,7 @@ const authoredCards: readonly {
   { card: blessingOfSpiritsYellow, i18n: blessingOfSpiritsYellowI18n },
   { card: flexStrengthYellow, i18n: flexStrengthYellowI18n },
   { card: celestialResolveYellow, i18n: celestialResolveYellowI18n },
+  { card: patronSLockboxValuablesBlue, i18n: patronSLockboxValuablesBlueI18n },
   { card: gamblerSGloves, i18n: gamblerSGlovesI18n },
   { card: yojiRoyalProtector, i18n: yojiRoyalProtectorI18n },
   { card: powerOfMakeBelieveBlue, i18n: powerOfMakeBelieveBlueI18n },
@@ -16411,6 +17094,7 @@ const authoredCards: readonly {
   { card: reverberateYellow, i18n: reverberateYellowI18n },
   { card: expeditionToDreadfallReachRed, i18n: expeditionToDreadfallReachRedI18n },
   { card: dragonsOfLegend, i18n: dragonsOfLegendI18n },
+  { card: isolationVestment, i18n: isolationVestmentI18n },
   { card: emboldenRed, i18n: emboldenRedI18n },
   { card: fullTiltYellow, i18n: fullTiltYellowI18n },
   { card: starfieldCarapace, i18n: starfieldCarapaceI18n },
@@ -16455,6 +17139,8 @@ const authoredCards: readonly {
   { card: miragai, i18n: miragaiI18n },
   { card: brothersInArmsRed, i18n: brothersInArmsRedI18n },
   { card: spikeWithFrailtyRed, i18n: spikeWithFrailtyRedI18n },
+  { card: bootleggerBustUpBlue, i18n: bootleggerBustUpBlueI18n },
+  { card: sliceTheSicklyRed, i18n: sliceTheSicklyRedI18n },
   { card: droneOfBrutalityYellow, i18n: droneOfBrutalityYellowI18n },
   { card: hissRed, i18n: hissRedI18n },
   { card: energyPotionBlue, i18n: energyPotionBlueI18n },
@@ -16509,6 +17195,7 @@ const authoredCards: readonly {
   { card: readTheRipplesBlue, i18n: readTheRipplesBlueI18n },
   { card: heistRed, i18n: heistRedI18n },
   { card: heavenSClawsYellow, i18n: heavenSClawsYellowI18n },
+  { card: unstablePlasmaPistol, i18n: unstablePlasmaPistolI18n },
   { card: overswingBlue, i18n: overswingBlueI18n },
   { card: turnTheCrowdHatefulYellow, i18n: turnTheCrowdHatefulYellowI18n },
   { card: doublingSeasonRed, i18n: doublingSeasonRedI18n },
@@ -16533,6 +17220,7 @@ const authoredCards: readonly {
   { card: holdEmRed, i18n: holdEmRedI18n },
   { card: hungeringSlaughterbeastRed, i18n: hungeringSlaughterbeastRedI18n },
   { card: hmsMarlinYellow, i18n: hmsMarlinYellowI18n },
+  { card: sickeningExhaustionBlue, i18n: sickeningExhaustionBlueI18n },
   { card: arcticIncarcerationYellow, i18n: arcticIncarcerationYellowI18n },
   { card: proclamationOfRequisition, i18n: proclamationOfRequisitionI18n },
   { card: tapLessonsPastBlue, i18n: tapLessonsPastBlueI18n },
@@ -16566,6 +17254,7 @@ const authoredCards: readonly {
   { card: takeThatYellow, i18n: takeThatYellowI18n },
   { card: spellbladeAssaultYellow, i18n: spellbladeAssaultYellowI18n },
   { card: takeThatRed, i18n: takeThatRedI18n },
+  { card: woundExcisionRed, i18n: woundExcisionRedI18n },
   { card: evergreenBlue, i18n: evergreenBlueI18n },
   { card: takeCoverYellow, i18n: takeCoverYellowI18n },
   { card: writhingBeastHulkRed, i18n: writhingBeastHulkRedI18n },
@@ -16576,7 +17265,9 @@ const authoredCards: readonly {
   { card: ridgeRiderShotRed, i18n: ridgeRiderShotRedI18n },
   { card: nebulaDualityBlue, i18n: nebulaDualityBlueI18n },
   { card: yorickWeaverOfTales, i18n: yorickWeaverOfTalesI18n },
+  { card: sneakingWeaknessRed, i18n: sneakingWeaknessRedI18n },
   { card: goodNaturedBrutalityYellow, i18n: goodNaturedBrutalityYellowI18n },
+  { card: eideticEndpointYellow, i18n: eideticEndpointYellowI18n },
   { card: sigilOfShelterYellow, i18n: sigilOfShelterYellowI18n },
   { card: goldHunterLightsailYellow, i18n: goldHunterLightsailYellowI18n },
   { card: perkUpRed, i18n: perkUpRedI18n },
@@ -16598,9 +17289,12 @@ const authoredCards: readonly {
   { card: riftBreakerYellow, i18n: riftBreakerYellowI18n },
   { card: goldenHeartPlate, i18n: goldenHeartPlateI18n },
   { card: essenceOfAncestrySoulYellow, i18n: essenceOfAncestrySoulYellowI18n },
+  { card: azaleaAceOfSpades, i18n: azaleaAceOfSpadesI18n },
+  { card: woundExtractionRed, i18n: woundExtractionRedI18n },
   { card: skyFireLanternsRed, i18n: skyFireLanternsRedI18n },
   { card: bitingGaleBlue, i18n: bitingGaleBlueI18n },
   { card: leadWithSpeedYellow, i18n: leadWithSpeedYellowI18n },
+  { card: swapSpitBlue, i18n: swapSpitBlueI18n },
   { card: aBitOffTheSideRed, i18n: aBitOffTheSideRedI18n },
   { card: strengthOfSequoiaBlue, i18n: strengthOfSequoiaBlueI18n },
   { card: dumpsterDiveYellow, i18n: dumpsterDiveYellowI18n },
@@ -16620,10 +17314,12 @@ const authoredCards: readonly {
   { card: crucibleOfAetherweave, i18n: crucibleOfAetherweaveI18n },
   { card: dropTheAnchorRed, i18n: dropTheAnchorRedI18n },
   { card: lightningFlow, i18n: lightningFlowI18n },
+  { card: virulentCascadeBlue, i18n: virulentCascadeBlueI18n },
   { card: fullOfBravadoYellow, i18n: fullOfBravadoYellowI18n },
   { card: mulchRed, i18n: mulchRedI18n },
   { card: snowUnderBlue, i18n: snowUnderBlueI18n },
   { card: voltaireStrikeTwice, i18n: voltaireStrikeTwiceI18n },
+  { card: breakDownTheBloodlineRed, i18n: breakDownTheBloodlineRedI18n },
   { card: songOfYesteryearsBlue, i18n: songOfYesteryearsBlueI18n },
   { card: collapsingTrapBlue, i18n: collapsingTrapBlueI18n },
   { card: tagTheTargetRed, i18n: tagTheTargetRedI18n },
@@ -16712,6 +17408,7 @@ const authoredCards: readonly {
   { card: carrionCrown, i18n: carrionCrownI18n },
   { card: swindlerSGriftRed, i18n: swindlerSGriftRedI18n },
   { card: bravoStarOfTheShow, i18n: bravoStarOfTheShowI18n },
+  { card: eideticEndpointBlue, i18n: eideticEndpointBlueI18n },
   { card: shelteredCove, i18n: shelteredCoveI18n },
   { card: oneTwoPunchRed, i18n: oneTwoPunchRedI18n },
   { card: lexiLivewire, i18n: lexiLivewireI18n },
@@ -16742,6 +17439,7 @@ const authoredCards: readonly {
   { card: flexClawsBlue, i18n: flexClawsBlueI18n },
   { card: sloggismBlue, i18n: sloggismBlueI18n },
   { card: cosmicSutureYellow, i18n: cosmicSutureYellowI18n },
+  { card: bountyBrim, i18n: bountyBrimI18n },
   { card: findCenterBlue, i18n: findCenterBlueI18n },
   { card: fletchARedTailRed, i18n: fletchARedTailRedI18n },
   { card: hitTheHighNotesYellow, i18n: hitTheHighNotesYellowI18n },
@@ -16802,6 +17500,7 @@ const authoredCards: readonly {
   { card: undercoverAcquisitionRed, i18n: undercoverAcquisitionRedI18n },
   { card: havenVeilRed, i18n: havenVeilRedI18n },
   { card: fourFeathersOneCrownRed, i18n: fourFeathersOneCrownRedI18n },
+  { card: rocketPoweredArrowRed, i18n: rocketPoweredArrowRedI18n },
   { card: shrillOfSkullformBlue, i18n: shrillOfSkullformBlueI18n },
   { card: dicedBlue, i18n: dicedBlueI18n },
   { card: highCurrentCurrencyBlue, i18n: highCurrentCurrencyBlueI18n },
@@ -16849,6 +17548,7 @@ const authoredCards: readonly {
   { card: pyroglyphicProtectionBlue, i18n: pyroglyphicProtectionBlueI18n },
   { card: dromaiAshArtist, i18n: dromaiAshArtistI18n },
   { card: heatWave, i18n: heatWaveI18n },
+  { card: escapedSubjectRed, i18n: escapedSubjectRedI18n },
   { card: portsideExchangeBlue, i18n: portsideExchangeBlueI18n },
   { card: talismanOfWarfareYellow, i18n: talismanOfWarfareYellowI18n },
   { card: nuu, i18n: nuuI18n },
@@ -16875,6 +17575,7 @@ const authoredCards: readonly {
   { card: bloodRunsDeepRed, i18n: bloodRunsDeepRedI18n },
   { card: polarBlastRed, i18n: polarBlastRedI18n },
   { card: wallBreakerYellow, i18n: wallBreakerYellowI18n },
+  { card: eviscerateTheEnervatedYellow, i18n: eviscerateTheEnervatedYellowI18n },
   { card: sigilOfSanctuaryBlue, i18n: sigilOfSanctuaryBlueI18n },
   { card: channelLightningValleyYellow, i18n: channelLightningValleyYellowI18n },
   { card: beamingBravadoYellow, i18n: beamingBravadoYellowI18n },
@@ -16888,6 +17589,7 @@ const authoredCards: readonly {
   { card: helmOfUnity, i18n: helmOfUnityI18n },
   { card: evoRecallBlue, i18n: evoRecallBlueI18n },
   { card: cadaverousTillingYellow, i18n: cadaverousTillingYellowI18n },
+  { card: huxley, i18n: huxleyI18n },
   { card: evoChargingRodsYellow, i18n: evoChargingRodsYellowI18n },
   { card: highSpeedImpactYellow, i18n: highSpeedImpactYellowI18n },
   { card: bloodfrenzyGloombladeYellow, i18n: bloodfrenzyGloombladeYellowI18n },
@@ -16908,6 +17610,7 @@ const authoredCards: readonly {
   { card: spellbaneTrapRed, i18n: spellbaneTrapRedI18n },
   { card: zeroToFiftyYellow, i18n: zeroToFiftyYellowI18n },
   { card: condemnToSlaughterYellow, i18n: condemnToSlaughterYellowI18n },
+  { card: viralSamplingRed, i18n: viralSamplingRedI18n },
   { card: mercifulRetributionYellow, i18n: mercifulRetributionYellowI18n },
   { card: diveThroughDataBlue, i18n: diveThroughDataBlueI18n },
   { card: conquerTheIcyTerrainBlue, i18n: conquerTheIcyTerrainBlueI18n },
@@ -16920,6 +17623,7 @@ const authoredCards: readonly {
   { card: infectBlue, i18n: infectBlueI18n },
   { card: kano, i18n: kanoI18n },
   { card: destructiveFleetfootRed, i18n: destructiveFleetfootRedI18n },
+  { card: revereTheCopperIdolBlue, i18n: revereTheCopperIdolBlueI18n },
   { card: futureSightRed, i18n: futureSightRedI18n },
   { card: shadowrealmHorrorRed, i18n: shadowrealmHorrorRedI18n },
   { card: desiresOfFleshRed, i18n: desiresOfFleshRedI18n },
@@ -16955,13 +17659,16 @@ const authoredCards: readonly {
   { card: beastModeYellow, i18n: beastModeYellowI18n },
   { card: layWasteBlue, i18n: layWasteBlueI18n },
   { card: evoTekloscopeBlue, i18n: evoTekloscopeBlueI18n },
+  { card: professionalRivalryBlue, i18n: professionalRivalryBlueI18n },
   { card: isenhowlWeathervaneBlue, i18n: isenhowlWeathervaneBlueI18n },
   { card: devouringDoomwakeRed, i18n: devouringDoomwakeRedI18n },
   { card: spellbaneTrapYellow, i18n: spellbaneTrapYellowI18n },
   { card: toxicTips, i18n: toxicTipsI18n },
   { card: kelpieTangledMessYellow, i18n: kelpieTangledMessYellowI18n },
   { card: dragDownBlue, i18n: dragDownBlueI18n },
+  { card: plaguewardenSWraps, i18n: plaguewardenSWrapsI18n },
   { card: outPaceRed, i18n: outPaceRedI18n },
+  { card: actOnIntelWhereaboutsRed, i18n: actOnIntelWhereaboutsRedI18n },
   { card: lightFingers, i18n: lightFingersI18n },
   { card: spectralProwlerBlue, i18n: spectralProwlerBlueI18n },
   { card: sigilOfVoltarisBlue, i18n: sigilOfVoltarisBlueI18n },
@@ -16985,6 +17692,7 @@ const authoredCards: readonly {
   { card: enlightenedStrikeRed, i18n: enlightenedStrikeRedI18n },
   { card: bunkerBeard, i18n: bunkerBeardI18n },
   { card: maskOfRecurringNightmares, i18n: maskOfRecurringNightmaresI18n },
+  { card: zuulClubcaste, i18n: zuulClubcasteI18n },
   { card: templarSpellbane, i18n: templarSpellbaneI18n },
   { card: concealedSedative, i18n: concealedSedativeI18n },
   { card: demonboundGloombladeYellow, i18n: demonboundGloombladeYellowI18n },
@@ -17035,9 +17743,11 @@ const authoredCards: readonly {
   { card: theOldSwitcherooBlue, i18n: theOldSwitcherooBlueI18n },
   { card: doubleTroubleRed, i18n: doubleTroubleRedI18n },
   { card: bluntRetort, i18n: bluntRetortI18n },
+  { card: otherworldlyOssuaryBlue, i18n: otherworldlyOssuaryBlueI18n },
   { card: blasmophetTheSoulHarvester, i18n: blasmophetTheSoulHarvesterI18n },
   { card: rapidReflexYellow, i18n: rapidReflexYellowI18n },
   { card: throwCautionToTheWindBlue, i18n: throwCautionToTheWindBlueI18n },
+  { card: labRatBlue, i18n: labRatBlueI18n },
   { card: banneretOfSwordsmanshipYellow, i18n: banneretOfSwordsmanshipYellowI18n },
   { card: frankieMakeEndsMeat, i18n: frankieMakeEndsMeatI18n },
   { card: annihilateTheArmedRed, i18n: annihilateTheArmedRedI18n },
@@ -17050,9 +17760,11 @@ const authoredCards: readonly {
   { card: tapLessonsPastYellow, i18n: tapLessonsPastYellowI18n },
   { card: ferventForerunnerYellow, i18n: ferventForerunnerYellowI18n },
   { card: wallopBlue, i18n: wallopBlueI18n },
+  { card: freeOfBurdensBlue, i18n: freeOfBurdensBlueI18n },
   { card: withstandYellow, i18n: withstandYellowI18n },
   { card: otherworldlySinsRed, i18n: otherworldlySinsRedI18n },
   { card: smashingGoodTimeBlue, i18n: smashingGoodTimeBlueI18n },
+  { card: festeringExhaustionYellow, i18n: festeringExhaustionYellowI18n },
   { card: bastionOfUnity, i18n: bastionOfUnityI18n },
   { card: aetherHailRed, i18n: aetherHailRedI18n },
   { card: tBoneYellow, i18n: tBoneYellowI18n },
@@ -17174,12 +17886,14 @@ const authoredCards: readonly {
   { card: riddleWithRegretRed, i18n: riddleWithRegretRedI18n },
   { card: testamentOfValahai, i18n: testamentOfValahaiI18n },
   { card: vantagePointBlue, i18n: vantagePointBlueI18n },
+  { card: prolongedIllnessBlue, i18n: prolongedIllnessBlueI18n },
   { card: washedUpWave, i18n: washedUpWaveI18n },
   { card: untamedRed, i18n: untamedRedI18n },
   { card: rushOfPowerYellow, i18n: rushOfPowerYellowI18n },
   { card: attuneWithCosmicVibrationsBlue, i18n: attuneWithCosmicVibrationsBlueI18n },
   { card: hunterSKlaive, i18n: hunterSKlaiveI18n },
   { card: metexYellow, i18n: metexYellowI18n },
+  { card: bribeTheGuardsBlue, i18n: bribeTheGuardsBlueI18n },
   { card: apexBonebreaker, i18n: apexBonebreakerI18n },
   { card: evasiveLeapRed, i18n: evasiveLeapRedI18n },
   { card: clashOfHeadsYellow, i18n: clashOfHeadsYellowI18n },
@@ -17193,6 +17907,8 @@ const authoredCards: readonly {
   { card: bigBullyRed, i18n: bigBullyRedI18n },
   { card: reincarnateYellow, i18n: reincarnateYellowI18n },
   { card: regainComposureBlue, i18n: regainComposureBlueI18n },
+  { card: darkArcaniteGloves, i18n: darkArcaniteGlovesI18n },
+  { card: cutToShredsRed, i18n: cutToShredsRedI18n },
   { card: strokeOfForesightRed, i18n: strokeOfForesightRedI18n },
   { card: goremassSummoningBlue, i18n: goremassSummoningBlueI18n },
   { card: howlFromBeyondBlue, i18n: howlFromBeyondBlueI18n },
@@ -17204,6 +17920,7 @@ const authoredCards: readonly {
   { card: powerPlayYellow, i18n: powerPlayYellowI18n },
   { card: hellboundAssaultYellow, i18n: hellboundAssaultYellowI18n },
   { card: spreadingPlagueYellow, i18n: spreadingPlagueYellowI18n },
+  { card: patronSLockboxSerumsBlue, i18n: patronSLockboxSerumsBlueI18n },
   { card: shiftingTidesBlue, i18n: shiftingTidesBlueI18n },
   { card: flyingKickYellow, i18n: flyingKickYellowI18n },
   { card: warmongerSRecitalRed, i18n: warmongerSRecitalRedI18n },
@@ -17231,6 +17948,7 @@ const authoredCards: readonly {
   { card: ironrotLegs, i18n: ironrotLegsI18n },
   { card: lockedAndLoadedRed, i18n: lockedAndLoadedRedI18n },
   { card: leapFrogGloves, i18n: leapFrogGlovesI18n },
+  { card: windmillSpin, i18n: windmillSpinI18n },
   { card: isolateRed, i18n: isolateRedI18n },
   { card: jaggedEdgeRed, i18n: jaggedEdgeRedI18n },
   { card: lessonsLearnedBlue, i18n: lessonsLearnedBlueI18n },
@@ -17291,6 +18009,7 @@ const authoredCards: readonly {
   { card: bandanaOfTheBlueBeyond, i18n: bandanaOfTheBlueBeyondI18n },
   { card: scalePeeler, i18n: scalePeelerI18n },
   { card: destructiveTendenciesBlue, i18n: destructiveTendenciesBlueI18n },
+  { card: feverishStrikeBlue, i18n: feverishStrikeBlueI18n },
   { card: scoutThePeripheryBlue, i18n: scoutThePeripheryBlueI18n },
   { card: snagBlue, i18n: snagBlueI18n },
   { card: bondsOfMemoryBlue, i18n: bondsOfMemoryBlueI18n },
@@ -17315,6 +18034,7 @@ const authoredCards: readonly {
   { card: scourTheBattlescapeRed, i18n: scourTheBattlescapeRedI18n },
   { card: steelStreetEnforcementBlue, i18n: steelStreetEnforcementBlueI18n },
   { card: peacefulSanctuaryRed, i18n: peacefulSanctuaryRedI18n },
+  { card: continuedCoercionYellow, i18n: continuedCoercionYellowI18n },
   { card: scrapHarvesterBlue, i18n: scrapHarvesterBlueI18n },
   { card: digInYellow, i18n: digInYellowI18n },
   { card: thisRoundSOnMeBlue, i18n: thisRoundSOnMeBlueI18n },
@@ -17355,6 +18075,7 @@ const authoredCards: readonly {
   { card: ebonFold, i18n: ebonFoldI18n },
   { card: platingOfUnity, i18n: platingOfUnityI18n },
   { card: deepBlueSeaBlue, i18n: deepBlueSeaBlueI18n },
+  { card: changeOfMindBlue, i18n: changeOfMindBlueI18n },
   { card: pedalToTheMetalRed, i18n: pedalToTheMetalRedI18n },
   { card: backAlleyBreaklineBlue, i18n: backAlleyBreaklineBlueI18n },
   { card: dimenxxionalGatewayBlue, i18n: dimenxxionalGatewayBlueI18n },
@@ -17379,6 +18100,7 @@ const authoredCards: readonly {
   { card: blessingOfBellonaYellow, i18n: blessingOfBellonaYellowI18n },
   { card: woundingBlowRed, i18n: woundingBlowRedI18n },
   { card: walkThePlankRed, i18n: walkThePlankRedI18n },
+  { card: stimtekVest, i18n: stimtekVestI18n },
   { card: skybodyKeikoi, i18n: skybodyKeikoiI18n },
   { card: evoRapidFireBlue, i18n: evoRapidFireBlueI18n },
   { card: mercurialSkiesBlue, i18n: mercurialSkiesBlueI18n },
@@ -17446,8 +18168,10 @@ const authoredCards: readonly {
   { card: scrubTheDeckBlue, i18n: scrubTheDeckBlueI18n },
   { card: snapShotRed, i18n: snapShotRedI18n },
   { card: criticalStrikeBlue, i18n: criticalStrikeBlueI18n },
+  { card: heraldOfHopeYellow, i18n: heraldOfHopeYellowI18n },
   { card: riseToTheChallengeYellow, i18n: riseToTheChallengeYellowI18n },
   { card: peakPowerYellow, i18n: peakPowerYellowI18n },
+  { card: trainedSaurian, i18n: trainedSaurianI18n },
   { card: cosmicDualityYellow, i18n: cosmicDualityYellowI18n },
   { card: quicksilverDanceBlue, i18n: quicksilverDanceBlueI18n },
   { card: fenderBenderYellow, i18n: fenderBenderYellowI18n },
@@ -17459,6 +18183,7 @@ const authoredCards: readonly {
   { card: packHuntYellow, i18n: packHuntYellowI18n },
   { card: malice, i18n: maliceI18n },
   { card: overLoopRed, i18n: overLoopRedI18n },
+  { card: sneakingExhaustionRed, i18n: sneakingExhaustionRedI18n },
   { card: toBeContinuedBlue, i18n: toBeContinuedBlueI18n },
   { card: twinTwistersBlue, i18n: twinTwistersBlueI18n },
   { card: ionChargedYellow, i18n: ionChargedYellowI18n },
@@ -17475,10 +18200,12 @@ const authoredCards: readonly {
   { card: wayfinderSCrest, i18n: wayfinderSCrestI18n },
   { card: mountingAngerYellow, i18n: mountingAngerYellowI18n },
   { card: empoweringRuckusYellow, i18n: empoweringRuckusYellowI18n },
+  { card: cadaverHandlers, i18n: cadaverHandlersI18n },
   { card: tideChakraBlue, i18n: tideChakraBlueI18n },
   { card: ripplingWave, i18n: ripplingWaveI18n },
   { card: pullFromBeyondRed, i18n: pullFromBeyondRedI18n },
   { card: chargeOfTheLightBrigadeRed, i18n: chargeOfTheLightBrigadeRedI18n },
+  { card: festeringWeaknessYellow, i18n: festeringWeaknessYellowI18n },
   { card: precisionPressBlue, i18n: precisionPressBlueI18n },
   { card: frontlinePlating, i18n: frontlinePlatingI18n },
   { card: chartACourseYellow, i18n: chartACourseYellowI18n },
@@ -17545,6 +18272,7 @@ const authoredCards: readonly {
   { card: badBeatsYellow, i18n: badBeatsYellowI18n },
   { card: gravenGloves, i18n: gravenGlovesI18n },
   { card: beckoningBrillianceRed, i18n: beckoningBrillianceRedI18n },
+  { card: repeatReconnaissanceYellow, i18n: repeatReconnaissanceYellowI18n },
   { card: hanabiBlaster, i18n: hanabiBlasterI18n },
   { card: tekloFoundryHeart, i18n: tekloFoundryHeartI18n },
   { card: lightningOverloadYellow, i18n: lightningOverloadYellowI18n },
@@ -17568,6 +18296,7 @@ const authoredCards: readonly {
   { card: tradeInBlue, i18n: tradeInBlueI18n },
   { card: lobotomyRed, i18n: lobotomyRedI18n },
   { card: moneyOrYourLifeYellow, i18n: moneyOrYourLifeYellowI18n },
+  { card: swapSpitYellow, i18n: swapSpitYellowI18n },
   { card: underTheTrapDoorBlue, i18n: underTheTrapDoorBlueI18n },
   { card: numbskullRed, i18n: numbskullRedI18n },
   { card: tideFlippers, i18n: tideFlippersI18n },
@@ -17582,6 +18311,7 @@ const authoredCards: readonly {
   { card: dissolutionSphereYellow, i18n: dissolutionSphereYellowI18n },
   { card: engulfingLightYellow, i18n: engulfingLightYellowI18n },
   { card: coalescenceMirageYellow, i18n: coalescenceMirageYellowI18n },
+  { card: patientZeroYellow, i18n: patientZeroYellowI18n },
   { card: ramRaiderYellow, i18n: ramRaiderYellowI18n },
   { card: corpseCoverRed, i18n: corpseCoverRedI18n },
   { card: inTheSwingRed, i18n: inTheSwingRedI18n },
@@ -17627,6 +18357,7 @@ const authoredCards: readonly {
   { card: shadowrealmWalkerRed, i18n: shadowrealmWalkerRedI18n },
   { card: deadlyDisplayRed, i18n: deadlyDisplayRedI18n },
   { card: ballLightningRed, i18n: ballLightningRedI18n },
+  { card: needlebaneGauntlets, i18n: needlebaneGauntletsI18n },
   { card: scrapHopperRed, i18n: scrapHopperRedI18n },
   { card: electromagneticSomersaultBlue, i18n: electromagneticSomersaultBlueI18n },
   { card: boulderDropRed, i18n: boulderDropRedI18n },
@@ -17664,6 +18395,7 @@ const authoredCards: readonly {
   { card: sicEmShotYellow, i18n: sicEmShotYellowI18n },
   { card: cerebellumProcessorBlue, i18n: cerebellumProcessorBlueI18n },
   { card: rushingRiverBlue, i18n: rushingRiverBlueI18n },
+  { card: needlebaneSteppers, i18n: needlebaneSteppersI18n },
   { card: buzzBoltYellow, i18n: buzzBoltYellowI18n },
   { card: cogwerxProngBotYellow, i18n: cogwerxProngBotYellowI18n },
   { card: phoenixBannermanArmsRed, i18n: phoenixBannermanArmsRedI18n },
@@ -17705,6 +18437,7 @@ const authoredCards: readonly {
   { card: springALeakBlue, i18n: springALeakBlueI18n },
   { card: inkLinedCloak, i18n: inkLinedCloakI18n },
   { card: phantasmaclasmRed, i18n: phantasmaclasmRedI18n },
+  { card: secondSalvos, i18n: secondSalvosI18n },
   { card: arcanicCunningBlue, i18n: arcanicCunningBlueI18n },
   { card: symbiosisShot, i18n: symbiosisShotI18n },
   { card: rakeBackBlue, i18n: rakeBackBlueI18n },
@@ -17713,6 +18446,7 @@ const authoredCards: readonly {
   { card: cosmicFlareRed, i18n: cosmicFlareRedI18n },
   { card: leechMemoryRed, i18n: leechMemoryRedI18n },
   { card: urgentDeliveryBlue, i18n: urgentDeliveryBlueI18n },
+  { card: beatOfSavageryBlue, i18n: beatOfSavageryBlueI18n },
   { card: pointTheTipRed, i18n: pointTheTipRedI18n },
   { card: leapFrogSlimeSkin, i18n: leapFrogSlimeSkinI18n },
   { card: amethystTiara, i18n: amethystTiaraI18n },
@@ -17731,6 +18465,7 @@ const authoredCards: readonly {
   { card: familiarStenchRed, i18n: familiarStenchRedI18n },
   { card: oneTwoPunchBlue, i18n: oneTwoPunchBlueI18n },
   { card: sicEmShotRed, i18n: sicEmShotRedI18n },
+  { card: eenyMeeny, i18n: eenyMeenyI18n },
   { card: rubbleRaiserBlue, i18n: rubbleRaiserBlueI18n },
   { card: pickUpThePointBlue, i18n: pickUpThePointBlueI18n },
   { card: outMuscleBlue, i18n: outMuscleBlueI18n },
@@ -17741,9 +18476,11 @@ const authoredCards: readonly {
   { card: withstandBlue, i18n: withstandBlueI18n },
   { card: insultToInjuryRed, i18n: insultToInjuryRedI18n },
   { card: brothersInArmsBlue, i18n: brothersInArmsBlueI18n },
+  { card: cutpurseGenerosity, i18n: cutpurseGenerosityI18n },
   { card: willOfTheCrowdBlue, i18n: willOfTheCrowdBlueI18n },
   { card: headstrongStampedeRed, i18n: headstrongStampedeRedI18n },
   { card: disableRed, i18n: disableRedI18n },
+  { card: painfulChoiceRed, i18n: painfulChoiceRedI18n },
   { card: howlFromBeyondYellow, i18n: howlFromBeyondYellowI18n },
   { card: civicDuty, i18n: civicDutyI18n },
   { card: qiUnleashedRed, i18n: qiUnleashedRedI18n },
@@ -17779,6 +18516,7 @@ const authoredCards: readonly {
   { card: adrenalineRushRed, i18n: adrenalineRushRedI18n },
   { card: forceSightBlue, i18n: forceSightBlueI18n },
   { card: ollinIceCap, i18n: ollinIceCapI18n },
+  { card: patientZeroRed, i18n: patientZeroRedI18n },
   { card: irisOfReality, i18n: irisOfRealityI18n },
   { card: inspireLightningBlue, i18n: inspireLightningBlueI18n },
   { card: fellingSwingRed, i18n: fellingSwingRedI18n },
@@ -17830,6 +18568,7 @@ const authoredCards: readonly {
   { card: pegLeg, i18n: pegLegI18n },
   { card: dicedYellow, i18n: dicedYellowI18n },
   { card: longShotBlue, i18n: longShotBlueI18n },
+  { card: cureAllElixir, i18n: cureAllElixirI18n },
   { card: cutThroughBlue, i18n: cutThroughBlueI18n },
   { card: cosmicSutureRed, i18n: cosmicSutureRedI18n },
   { card: aetherIronweave, i18n: aetherIronweaveI18n },
@@ -17856,6 +18595,7 @@ const authoredCards: readonly {
   { card: clearwaterElixirRed, i18n: clearwaterElixirRedI18n },
   { card: volticBoltRed, i18n: volticBoltRedI18n },
   { card: putOnIceYellow, i18n: putOnIceYellowI18n },
+  { card: puredewPanacea, i18n: puredewPanaceaI18n },
   { card: swiftShotRed, i18n: swiftShotRedI18n },
   { card: faceAdversity, i18n: faceAdversityI18n },
   { card: acridStenchRed, i18n: acridStenchRedI18n },
@@ -17889,6 +18629,7 @@ const authoredCards: readonly {
   { card: holdEmBlue, i18n: holdEmBlueI18n },
   { card: shadowOfBlasmophetRed, i18n: shadowOfBlasmophetRedI18n },
   { card: engageSteelRed, i18n: engageSteelRedI18n },
+  { card: seedBloodrotBlue, i18n: seedBloodrotBlueI18n },
   { card: evasiveLeapYellow, i18n: evasiveLeapYellowI18n },
   { card: heraldOfRebirthBlue, i18n: heraldOfRebirthBlueI18n },
   { card: winterSBiteYellow, i18n: winterSBiteYellowI18n },
@@ -18069,7 +18810,6 @@ const authoredCards: readonly {
   { card: shiftingWindsOfTheMysticBeastBlue, i18n: shiftingWindsOfTheMysticBeastBlueI18n },
   { card: echoflashYellow, i18n: echoflashYellowI18n },
   { card: spellbladeStrikeRed, i18n: spellbladeStrikeRedI18n },
-  { card: otherworldlyOssuaryBlue, i18n: otherworldlyOssuaryBlueI18n },
   { card: scramblePulseBlue, i18n: scramblePulseBlueI18n },
   { card: rageBaiters, i18n: rageBaitersI18n },
   { card: gauntletsOfIronWill, i18n: gauntletsOfIronWillI18n },
@@ -18081,6 +18821,7 @@ const authoredCards: readonly {
   { card: maxxNitro, i18n: maxxNitroI18n },
   { card: heraldOfJudgmentYellow, i18n: heraldOfJudgmentYellowI18n },
   { card: heirloomOfRabbitHide, i18n: heirloomOfRabbitHideI18n },
+  { card: spikeSlasherRed, i18n: spikeSlasherRedI18n },
   { card: heroicPoseRed, i18n: heroicPoseRedI18n },
   { card: luminarisCelestialFury, i18n: luminarisCelestialFuryI18n },
   { card: sinkerBlue, i18n: sinkerBlueI18n },
@@ -18100,6 +18841,7 @@ const authoredCards: readonly {
   { card: iceEternalBlue, i18n: iceEternalBlueI18n },
   { card: honingHood, i18n: honingHoodI18n },
   { card: ebbingArcstrideRed, i18n: ebbingArcstrideRedI18n },
+  { card: actOnIntelHauntsBlue, i18n: actOnIntelHauntsBlueI18n },
   { card: leadWithPowerRed, i18n: leadWithPowerRedI18n },
   { card: widowClawTarsus, i18n: widowClawTarsusI18n },
   { card: figmentOfTriumphYellow, i18n: figmentOfTriumphYellowI18n },
@@ -18114,6 +18856,7 @@ const authoredCards: readonly {
   { card: stadiumSecurityRed, i18n: stadiumSecurityRedI18n },
   { card: amplifyTheArknightYellow, i18n: amplifyTheArknightYellowI18n },
   { card: nockTheDeathwhistleBlue, i18n: nockTheDeathwhistleBlueI18n },
+  { card: theSpiderSCutBlue, i18n: theSpiderSCutBlueI18n },
   { card: aetherHailBlue, i18n: aetherHailBlueI18n },
   { card: betsy, i18n: betsyI18n },
   { card: cuttySharkQuickClipYellow, i18n: cuttySharkQuickClipYellowI18n },
@@ -18129,10 +18872,12 @@ const authoredCards: readonly {
   { card: aetherFlareYellow, i18n: aetherFlareYellowI18n },
   { card: toThePointYellow, i18n: toThePointYellowI18n },
   { card: whelmingGustwaveRed, i18n: whelmingGustwaveRedI18n },
+  { card: exertion, i18n: exertionI18n },
   { card: bigBerthaRed, i18n: bigBerthaRedI18n },
   { card: rapturousApplauseYellow, i18n: rapturousApplauseYellowI18n },
   { card: crazyBrewBlue, i18n: crazyBrewBlueI18n },
   { card: talismanOfTithesBlue, i18n: talismanOfTithesBlueI18n },
+  { card: virulentCascadeYellow, i18n: virulentCascadeYellowI18n },
   { card: rebelliousRushBlue, i18n: rebelliousRushBlueI18n },
   { card: waxOnBlue, i18n: waxOnBlueI18n },
   { card: silverTalonsBlue, i18n: silverTalonsBlueI18n },
@@ -18172,6 +18917,7 @@ const authoredCards: readonly {
   { card: concealedNerveGas, i18n: concealedNerveGasI18n },
   { card: waxAndWaneBlue, i18n: waxAndWaneBlueI18n },
   { card: hyperDriverYellow, i18n: hyperDriverYellowI18n },
+  { card: spawnFrailtyRed, i18n: spawnFrailtyRedI18n },
   { card: chorusOfTheAmphitheaterBlue, i18n: chorusOfTheAmphitheaterBlueI18n },
   { card: cadaverousTillingBlue, i18n: cadaverousTillingBlueI18n },
   { card: chorusOfTheAmphitheaterRed, i18n: chorusOfTheAmphitheaterRedI18n },
@@ -18206,13 +18952,16 @@ const authoredCards: readonly {
   { card: visitTheFloatingDojoBlue, i18n: visitTheFloatingDojoBlueI18n },
   { card: stadiumSecurityBlue, i18n: stadiumSecurityBlueI18n },
   { card: razzleDazzleRed, i18n: razzleDazzleRedI18n },
+  { card: eviscerateTheEnervatedBlue, i18n: eviscerateTheEnervatedBlueI18n },
   { card: huntToTheEndsOfRatheRed, i18n: huntToTheEndsOfRatheRedI18n },
   { card: siftBlue, i18n: siftBlueI18n },
   { card: frontlineScoutYellow, i18n: frontlineScoutYellowI18n },
   { card: toxicityRed, i18n: toxicityRedI18n },
   { card: valdaBrightaxe, i18n: valdaBrightaxeI18n },
   { card: leaveNoWitnessesRed, i18n: leaveNoWitnessesRedI18n },
+  { card: backAlleyPlasmabankBlue, i18n: backAlleyPlasmabankBlueI18n },
   { card: pushForwardBlue, i18n: pushForwardBlueI18n },
+  { card: desperateDriveYellow, i18n: desperateDriveYellowI18n },
   { card: starStruckYellow, i18n: starStruckYellowI18n },
   { card: bareFangsYellow, i18n: bareFangsYellowI18n },
   { card: pummelRed, i18n: pummelRedI18n },

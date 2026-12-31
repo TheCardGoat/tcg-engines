@@ -54,6 +54,14 @@ export const swuMaximumFirepower = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//0132494en_Maximum_Firepower_HYP_Foil_b61bb823f1.png",
     },
+    {
+      id: "6379773254",
+      artId: "swu-db:6379773254",
+      setCode: "SOR",
+      collectorNumber: "494",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/494.png",
+    },
   ],
   abilities: [
     ability.action({

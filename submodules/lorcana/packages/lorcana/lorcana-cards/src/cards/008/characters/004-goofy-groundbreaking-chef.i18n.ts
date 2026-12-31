@@ -35,13 +35,13 @@ export const goofyGroundbreakingChefI18n: Record<Languages, I18nProperties> = {
     ],
   },
   it: {
-    name: "Goofy",
-    version: "Groundbreaking Chef",
+    name: "Pippo",
+    version: "Chef Rivoluzionario",
     text: [
       {
-        title: "Plenty to Go Around",
+        title: "Ce n'è per Tutti",
         description:
-          "At the end of your turn, you may remove up to 1 damage from each of your other characters. Ready each character you removed damage from this way.",
+          "Alla fine del tuo turno, puoi rimuovere fino a 1 danno da ogni tuo altro personaggio. Prepara ogni personaggio da cui hai rimosso danno in questo modo.",
       },
     ],
   },

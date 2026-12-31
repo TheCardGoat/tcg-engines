@@ -4,7 +4,6 @@ official_source:
   url: "https://rules.gatcg.com/general-rules/general-rules-card-characteristics"
   relation: "current_index"
 ---
-
 # General Rules - Card Characteristics
 
 #### General Rules
@@ -19,7 +18,7 @@ official_source:
 * Speed (fast, slow)
 * Name
 
-2. Characteristics do not include [properties or states](/game-mechanics/game-mechanics-properties-and-states.md).
+2. Characteristics do not include [properties or states](https://rules.gatcg.com/game-mechanics/game-mechanics-properties-and-states.md).
 
 #### Type-Overwriting and Type-setting
 

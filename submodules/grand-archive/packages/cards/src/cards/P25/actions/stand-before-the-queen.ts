@@ -95,12 +95,14 @@ export const standBeforeTheQueen: GrandArchiveCard<GrandArchiveAbilityDefinition
           ],
           operation: {
             kind: "append-effect",
+            bindModifiedReplacementAs: "queen-prevention",
             effect: {
               kind: "create-delayed-trigger",
               trigger: {
                 kind: "event",
                 event: {
                   name: "damage-prevented",
+                  preventedByBinding: "queen-prevention",
                   recipient: {
                     kind: "event-object",
                     filter: {
@@ -116,7 +118,7 @@ export const standBeforeTheQueen: GrandArchiveCard<GrandArchiveAbilityDefinition
               },
               effect: {
                 kind: "unless-paid",
-                player: "opponent",
+                player: "any-opponent-in-turn-order",
                 cost: {
                   kind: "pay-reserve",
                   amount: 2,

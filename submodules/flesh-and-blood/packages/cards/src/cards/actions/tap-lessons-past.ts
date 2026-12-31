@@ -1,14 +1,15 @@
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/tap-lessons-past.generated.ts";
 
 export const tapLessonsPast = definePitchFamily(fabPitchFamilies["tap-lessons-past"], {
-  abilities: (_parameter, { pitch }) => ({
+  parameters: pitchMap({ red: 4, yellow: 3, blue: 2 }),
+  abilities: (amount) => ({
     resolutionDealDamage: {
       kind: "resolution",
       effect: {
         type: "deal-damage",
         damageType: "arcane",
-        amount: 5 - Number(pitch),
+        amount,
         target: {
           selector: "object",
           declared: "on-stack",

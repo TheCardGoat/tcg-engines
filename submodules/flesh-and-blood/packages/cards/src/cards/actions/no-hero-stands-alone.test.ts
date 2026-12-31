@@ -53,7 +53,6 @@ describe("No Hero Stands Alone (SUP020) AAA", () => {
     const Dash = game.as(dash);
 
     Tuffnut.endTurn();
-    game.passBoth();
     expectFabPlayer(Tuffnut).toHaveTokenCount("toughness", 0);
 
     Dash.playAttack(snatchRed);

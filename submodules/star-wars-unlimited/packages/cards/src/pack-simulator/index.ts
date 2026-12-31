@@ -76,7 +76,7 @@ function buildPool(cards: SwuCard[], setId?: string): Pool {
     ? cards.filter((card) => cardSetCode(card) === normalizedSetId)
     : cards;
 
-  const all = filtered.filter((card) => card.cardType !== "token");
+  const all = filtered.filter((card) => !card.types.includes("token"));
 
   return {
     leaders: all.filter((card) => card.cardType === "leader"),

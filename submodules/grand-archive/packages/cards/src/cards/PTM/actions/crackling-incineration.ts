@@ -145,7 +145,8 @@ export const cracklingIncineration: GrandArchiveCard<GrandArchiveAbilityDefiniti
                   kind: "choice",
                   declared: "resolution",
                   chooser: {
-                    controllerOf: "destroyed-object",
+                    controllerOf: "target-1",
+                    inZone: "field",
                   },
                   count: {
                     kind: "exactly",
@@ -157,7 +158,8 @@ export const cracklingIncineration: GrandArchiveCard<GrandArchiveAbilityDefiniti
                     zones: ["field"],
                     relationship: "controlled-by",
                     player: {
-                      controllerOf: "destroyed-object",
+                      controllerOf: "target-1",
+                      inZone: "field",
                     },
                     filter: {
                       kind: "type",

@@ -1,23 +1,29 @@
-import { grandArchiveBanishmentProvenance } from "./evaluation.ts";
+import { abilityObservesNamedTrigger } from "../../rules/abilities/named-trigger-family.ts";
+import { grandArchiveEffectSourceIdentity } from "./evaluation.ts";
 import type {
   GrandArchiveEffect,
+  GrandArchiveCardCharacteristic,
   GrandArchiveMoveDestination,
   GrandArchivePlayerSet,
 } from "@tcg/grand-archive-types";
 import { grandArchiveObjectActiveAbilities } from "../../rules/abilities/intrinsic-keywords.ts";
-import { grandArchiveObjectFace } from "../../game/card-runtime.ts";
+import { grandArchiveObjectFace, grandArchiveCardIsObject } from "../../game/card-runtime.ts";
 import {
   deriveGrandArchiveCharacteristics,
   grandArchiveObjectCurrentCharacteristics,
 } from "../../rules/state/continuous.ts";
 import {
   isGrandArchiveTargetCandidate,
+  declareGrandArchiveTargetsWithRandom,
+  grandArchiveTargetDeclarationHasLegalSelection,
+  grandArchiveTargetingContext,
   randomlyDeclareGrandArchiveResolutionChoice,
 } from "../activation/activation.ts";
 import type {
   GrandArchiveCommittedEvent,
   GrandArchiveOrderedPrivatePlacementKnowledge,
   GrandArchiveProposedEvent,
+  GrandArchiveZonePlacement,
 } from "../../kernel/events.ts";
 import { proposeGrandArchiveAttackRedirection } from "../combat/combat.ts";
 import {
@@ -33,11 +39,7 @@ import {
   type GrandArchiveEvaluationContext,
   type GrandArchiveExecutionBinding,
 } from "./evaluation.ts";
-import {
-  grandArchiveGameEventId,
-  grandArchiveObjectId,
-  grandArchiveStackItemId,
-} from "../../game/identity.ts";
+import { grandArchiveGameEventId, grandArchiveStackItemId } from "../../game/identity.ts";
 import type {
   GrandArchiveObjectId,
   GrandArchivePlayerId,
@@ -45,13 +47,13 @@ import type {
 } from "../../game/identity.ts";
 import { createGrandArchiveDelayedTrigger } from "../../rules/abilities/delayed-triggers.ts";
 import { anchorGrandArchiveDuration } from "../../rules/state/durations.ts";
-import { requireGrandArchiveCard } from "../../kernel/match-program.ts";
+import { createdObject, copiedBaseObject } from "./object-creation.ts";
 import {
   grandArchiveMasteryDefinition,
   grandArchiveMasteryCounterCount,
   grandArchivePlayerMastery,
 } from "../../game/mastery.ts";
-import { grandArchiveLinkChoiceCandidates } from "../../game/link.ts";
+import { grandArchiveCanLinkTo, grandArchiveLinkChoiceCandidates } from "../../game/link.ts";
 import type {
   GrandArchiveCardInstance,
   GrandArchiveMatchState,
@@ -70,7 +72,11 @@ import {
   grandArchiveObjectHasState,
   grandArchiveStateUsesActivationProperty,
 } from "../../game/object-state.ts";
-import { rollGrandArchiveDice, shuffleGrandArchiveObjects } from "../../game/random.ts";
+import {
+  nextGrandArchiveRandom,
+  rollGrandArchiveDice,
+  shuffleGrandArchiveObjects,
+} from "../../game/random.ts";
 import { applyGrandArchiveReferenceSubstitutions } from "../../kernel/reference-substitution.ts";
 import {
   collectGrandArchiveActionRules,
@@ -153,6 +159,7 @@ function context(execution: MutableExecution): GrandArchiveEvaluationContext {
         {
           type: "random-state-changed",
           random: rolled.random,
+          actorId: execution.base.controllerId,
           result: { kind: "die-roll", sides, ...rolled.value },
           cause: { kind: "rule", rule: "die-roll-effect" },
         },
@@ -168,12 +175,31 @@ function commit(execution: MutableExecution, events: readonly GrandArchivePropos
   const gameEventId = grandArchiveGameEventId(
     `game-event-${execution.state.nextEventOrdinal}-${execution.proposedActionCount}`,
   );
+  const simultaneousDepartures =
+    events.filter(
+      (event) => event.type === "object-moved" && event.from === "field" && event.to !== "field",
+    ).length > 1;
   const groupedEvents = events.map((event) => {
-    const effectEvent =
-      event.type === "object-moved" && !event.effectSpecified
-        ? { ...event, effectSpecified: true as const }
-        : event;
-    return effectEvent.gameEventId ? effectEvent : { ...effectEvent, gameEventId };
+    const grouped = event.gameEventId ? event : { ...event, gameEventId };
+    if (grouped.type !== "object-moved") return grouped;
+    const effectEvent = grouped.effectSpecified
+      ? grouped
+      : { ...grouped, effectSpecified: true as const };
+    if (!simultaneousDepartures || grouped.from !== "field" || grouped.to === "field")
+      return effectEvent;
+    // A grant can disappear when its source is committed first. All objects
+    // leaving together must observe the abilities they had before this action.
+    const object = execution.state.objects[grouped.objectId];
+    return object
+      ? {
+          ...effectEvent,
+          previousAbilities: grandArchiveObjectActiveAbilities(
+            execution.base.program,
+            execution.state,
+            object,
+          ),
+        }
+      : effectEvent;
   });
   const result = execution.commit(execution.state, groupedEvents);
   const sourceMove =
@@ -210,6 +236,16 @@ function counterChangeEvents(
     effect.kind === "remove-counter" &&
     typeof effect.amount === "object" &&
     effect.amount.kind === "all";
+  if (effect.counterScope === "temporary") {
+    if (effect.kind !== "remove-counter" || effect.counter !== "damage" || !removesAll) {
+      throw new GrandArchiveUnsupportedRuleError(
+        "temporary damage removal must remove all temporary damage",
+      );
+    }
+    return resolveGrandArchiveSubjectObjects(effect.subject, evaluation)
+      .filter((object) => object.temporaryDamage > 0)
+      .map((object) => ({ type: "damage-cleared", objectId: object.id }));
+  }
   const amountFor = (current: number): number =>
     removesAll ? current : evaluateGrandArchiveAmount(effect.amount, evaluation);
   const counter = grandArchiveCounterKey(effect.counter);
@@ -251,22 +287,35 @@ function counterChangeEvents(
     });
   }
   return resolveGrandArchiveSubjectObjects(effect.subject, evaluation).flatMap((object) => {
+    // Last-known information can identify a departed source, but it cannot receive
+    // counters after the card has become a different object in another zone.
+    if (effect.subject.kind === "source" && evaluation.sourceLkiEventId !== undefined) return [];
+    if (execution.state.objects[object.id]?.incarnation !== object.incarnation) return [];
     const current = grandArchiveObjectCounterCount(object, effect.counter);
     const amount = amountFor(current);
     const delta = effect.kind === "add-counter" ? amount : -amount;
     const exactDelta = delta < 0 && current < Math.abs(delta) ? 0 : delta;
     return exactDelta === 0
       ? []
-      : [{ type: "counter-changed", objectId: object.id, counter, delta: exactDelta }];
+      : [
+          {
+            type: "counter-changed",
+            objectId: object.id,
+            counter,
+            delta: exactDelta,
+            actorId: evaluation.controllerId,
+          },
+        ];
   });
 }
 
-function destinationPlacement(
+export function grandArchiveDestinationPlacement(
   destination: GrandArchiveMoveDestination,
-): "top" | "bottom" | "unordered" {
+): GrandArchiveZonePlacement {
   const placement = destination.placement;
   if (!placement || placement.kind === "unordered") return "unordered";
   if (placement.kind === "top" || placement.kind === "bottom") return placement.kind;
+  if (placement.kind === "position-from-top") return placement;
   throw new GrandArchiveUnsupportedRuleError(`move placement ${placement.kind}`);
 }
 
@@ -278,6 +327,17 @@ function moveEvents(
   const objects = resolveGrandArchiveSubjectObjects(effect.subject, evaluation);
   if (objects.length === 0) return [];
   const destination = effect.destination;
+  const banishedBy =
+    destination.zone === "banishment" ? grandArchiveEffectSourceIdentity(evaluation) : undefined;
+  const untilSourceLeavesField =
+    destination.zone === "banishment" ? destination.untilSourceLeavesField : undefined;
+  if (untilSourceLeavesField) {
+    // The duration must be able to begin. Last-known information alone
+    // cannot keep a card banished after the source has already left.
+    const source = banishedBy && evaluation.state.objects[banishedBy.sourceId];
+    if (!source || source.zone !== "field" || source.incarnation !== banishedBy?.sourceIncarnation)
+      return [];
+  }
   const hostSubject =
     destination.zone === "loaded" ||
     destination.zone === "inner-lineage" ||
@@ -287,29 +347,45 @@ function moveEvents(
         ? destination.linkTo
         : undefined;
   const hosts = hostSubject ? resolveGrandArchiveSubjectObjects(hostSubject, evaluation) : [];
-  if (hostSubject && hosts.length !== 1) {
+  if (hosts.length > 1) {
     throw new GrandArchiveUnsupportedRuleError(
       `hosted move to ${destination.zone} requires exactly one host`,
     );
   }
-  const sharedHostId = hosts[0]?.id;
-  if (sharedHostId && hosts[0]?.zone !== "field") {
-    throw new Error(`The host for a ${destination.zone} move must be an object on the field`);
-  }
+  const host = hosts[0];
+  const sharedHostId =
+    host?.zone === "field" && execution.state.objects[host.id]?.incarnation === host.incarnation
+      ? host.id
+      : undefined;
+  // Ordering Cards 5. A hosted zone disappears along with the host. A
+  // specified field Link is different: the card still enters. With no
+  // matching host, Link 2.2 and 5 sacrifice it during state-based checks.
+  if (destination.zone !== "field" && hostSubject && !sharedHostId) return [];
   const controllerId =
     destination.zone === "field" && destination.controller
       ? resolveSinglePlayer(destination.controller, evaluation)
       : destination.zone === "intent"
-        ? execution.base.controllerId
+        ? hosts[0]?.controllerId
         : undefined;
   const orderedPrivateDestination =
     (destination.zone === "main-deck" || destination.zone === "material-deck") &&
     (destination.placement?.kind === "top" || destination.placement?.kind === "bottom");
   return objects.flatMap((object) => {
     if (effect.from && object.zone !== effect.from) return [];
-    const hostId = execution.base.entryLinkHostIds?.[object.id] ?? sharedHostId;
+    // A non-object (e.g. a VelTech action selected by ElecTech Slime) cannot enter play.
+    if (
+      destination.zone === "field" &&
+      !grandArchiveCardIsObject(
+        grandArchiveObjectFace(evaluation.program, {
+          ...object,
+          face: destination.face ?? "default",
+        }),
+      )
+    )
+      return [];
+    const hostId = hostSubject ? sharedHostId : execution.base.entryLinkHostIds?.[object.id];
     if (hostId === object.id) throw new Error("A card cannot host itself");
-    if (destination.zone === "field" && !hostId) {
+    if (destination.zone === "field" && !hostSubject && !hostId) {
       assertEntryLinkChoiceWasPlanned(
         {
           ...object,
@@ -321,6 +397,17 @@ function moveEvents(
         execution,
       );
     }
+    const initialCounters: Record<string, number> = {};
+    if (destination.zone === "field") {
+      for (const entry of destination.entersWithCounters ?? []) {
+        const amount = evaluateGrandArchiveAmount(entry.amount, {
+          ...evaluation,
+          candidateId: object.id,
+        });
+        const key = grandArchiveCounterKey(entry.counter);
+        if (amount > 0) initialCounters[key] = (initialCounters[key] ?? 0) + amount;
+      }
+    }
     return [
       {
         type: "object-moved",
@@ -329,15 +416,29 @@ function moveEvents(
         to: destination.zone,
         ...(controllerId ? { newControllerId: controllerId } : {}),
         ...(hostId ? { hostId } : {}),
-        ...(destination.zone === "banishment" && evaluation.sourceId
-          ? { banishedBy: grandArchiveBanishmentProvenance(evaluation) }
+        ...(banishedBy
+          ? {
+              banishedBy: untilSourceLeavesField
+                ? { ...banishedBy, untilSourceLeavesField }
+                : banishedBy,
+            }
           : {}),
-        placement: destinationPlacement(destination),
+        ...(destination.zone === "banishment" && destination.compiled
+          ? { entryStates: ["compiled" as const] }
+          : {}),
+        placement:
+          destination.placement?.kind === "random"
+            ? "unordered"
+            : grandArchiveDestinationPlacement(destination),
         ...(orderedPrivateDestination && execution.base.orderedPrivatePlacementKnowledge
           ? {
               orderedPrivatePlacementKnowledge: execution.base.orderedPrivatePlacementKnowledge,
             }
           : {}),
+        ...(destination.zone === "field" && destination.entersWithStates
+          ? { entryStates: destination.entersWithStates }
+          : {}),
+        ...(Object.keys(initialCounters).length > 0 ? { initialCounters } : {}),
         ...(effect.facing ? { entryFacing: effect.facing } : {}),
         ...(destination.zone === "field" && destination.face
           ? { entryFace: destination.face }
@@ -346,6 +447,48 @@ function moveEvents(
       },
     ];
   });
+}
+
+/** Ordering Cards 3. Random insertion preserves the other cards' relative
+ * order. A card already in this deck still counts as pending until its move. */
+function randomlyInsertIntoMainDeck(
+  execution: MutableExecution,
+  moves: ReturnType<typeof moveEvents>,
+): void {
+  if (!moves.length) return;
+  const { state } = execution;
+  const shuffled = shuffleGrandArchiveObjects(moves, state.random);
+  let random = shuffled.random;
+  const decks = new Map<GrandArchivePlayerId, GrandArchiveObjectId[]>();
+  const pending = new Set(moves.map((move) => move.objectId));
+  const events = shuffled.value.map((move): GrandArchiveProposedEvent => {
+    const owner = state.objects[move.objectId]!.ownerId;
+    const deck = decks.get(owner) ?? [...state.zones[owner]["main-deck"]];
+    const oldIndex = deck.indexOf(move.objectId);
+    if (oldIndex >= 0) deck.splice(oldIndex, 1);
+    const fixed = deck.filter((id) => !pending.has(id));
+    const roll = nextGrandArchiveRandom(random);
+    random = roll.random;
+    const next = fixed[Math.floor(roll.value * (fixed.length + 1))];
+    const index = next === undefined ? deck.length : deck.indexOf(next);
+    deck.splice(index, 0, move.objectId);
+    decks.set(owner, deck);
+    pending.delete(move.objectId);
+    return {
+      ...move,
+      placement: { kind: "position-from-top", position: index + 1 },
+      orderedPrivatePlacementKnowledge: "none",
+    };
+  });
+  commit(execution, [
+    {
+      type: "random-state-changed",
+      random,
+      actorId: execution.base.controllerId,
+      cause: { kind: "rule", rule: "random-deck-insertion" },
+    },
+    ...events,
+  ]);
 }
 
 function resolveSinglePlayer(
@@ -421,82 +564,6 @@ function findDefinitionId(
   if (matches.length !== 1)
     throw new GrandArchiveUnsupportedRuleError(`generated card identity ${identity}`);
   return matches[0]!.canonicalId;
-}
-
-function createdObject(
-  program: GrandArchiveEvaluationContext["program"],
-  definitionId: string,
-  ownerId: GrandArchivePlayerId,
-  zone: GrandArchiveCardInstance["zone"],
-  ordinal: number,
-  isToken: boolean,
-): GrandArchiveCardInstance {
-  requireGrandArchiveCard(program, definitionId);
-  const id = grandArchiveObjectId(`object-${ordinal}`);
-  return {
-    id,
-    definitionId,
-    isToken,
-    ownerId,
-    baseControllerId: ownerId,
-    controllerId: ownerId,
-    zone,
-    face: "default",
-    facing: (GRAND_ARCHIVE_PRIVATE_ZONES as readonly GrandArchiveCardInstance["zone"][]).includes(
-      zone,
-    )
-      ? "face-down"
-      : "face-up",
-    states: new Set(),
-    activationStates: new Set(),
-    activationPayment: [],
-    activationBindings: {},
-    activationVariables: {},
-    cascadeCounts: {},
-    counters: ((): Readonly<Record<string, number>> => {
-      if (zone !== "field") return {};
-      const card = requireGrandArchiveCard(program, definitionId);
-      const face = card.layout.kind === "single-faced" ? card.layout.face : card.layout.defaultFace;
-      return face.stats.durability === undefined ? {} : { durability: face.stats.durability };
-    })(),
-    damage: 0,
-    incarnation: 1,
-    objectVersion: 1,
-  };
-}
-
-function copiedBaseObject(
-  program: GrandArchiveEvaluationContext["program"],
-  source: GrandArchiveCardInstance,
-  ownerId: GrandArchivePlayerId,
-  zone: GrandArchiveCardInstance["zone"],
-  ordinal: number,
-  isToken: boolean,
-  nameOverride?: string,
-): GrandArchiveCardInstance {
-  const copy: GrandArchiveCardInstance = {
-    ...createdObject(
-      program,
-      source.activeDefinitionId ?? source.definitionId,
-      ownerId,
-      zone,
-      ordinal,
-      isToken,
-    ),
-    face: source.face,
-    ...(nameOverride ? { nameOverride } : {}),
-    ...(zone === "intent" && source.hostId ? { hostId: source.hostId } : {}),
-    copy: {
-      sourceObjectId: source.id,
-      expires: zone === "intent" ? "end-of-combat" : "when-unassociated",
-    },
-  };
-  if (zone !== "field") return copy;
-  const face = grandArchiveObjectFace(program, copy);
-  return {
-    ...copy,
-    counters: face.stats.durability === undefined ? {} : { durability: face.stats.durability },
-  };
 }
 
 type GrandArchiveObjectCreatingEffect = Extract<
@@ -848,6 +915,7 @@ function copyCardForStackItem(
       false,
     ),
     face: sourceCard.face,
+    activationVariables: original.variables,
     copy: {
       sourceObjectId: sourceCard.copy?.sourceObjectId ?? sourceCard.id,
       expires: characteristics.types.includes("ATTACK") ? "end-of-combat" : "when-unassociated",
@@ -946,10 +1014,20 @@ function stackItemNegationIsForbidden(
   item: GrandArchiveStackItem,
   execution: MutableExecution,
 ): boolean {
+  if (
+    item.kind === "activated-ability" &&
+    !item.isCopy &&
+    item.ability.stackBehavior?.canBeNegated === false
+  )
+    return true;
   const targetId = item.sourceId ?? ("cardId" in item ? item.cardId : undefined);
-  if (!targetId) return false;
-  const target = execution.state.objects[targetId];
-  if (!target) return false;
+  const target = targetId ? execution.state.objects[targetId] : undefined;
+  const ruleSource = target
+    ? { candidateId: target.id, fromZone: target.zone }
+    : item.masterySource
+      ? { masterySource: item.masterySource }
+      : undefined;
+  if (!ruleSource) return false;
   return collectGrandArchiveActionRules({
     action: "negate",
     activationKind:
@@ -960,13 +1038,12 @@ function stackItemNegationIsForbidden(
         : "ability",
     playerId: execution.base.controllerId,
     subjectPlayerId: item.controllerId,
-    candidateId: target.id,
+    ...ruleSource,
     stackItemId: item.id,
-    fromZone: target.zone,
-    againstIds: [target.id],
+    ...(target ? { againstIds: [target.id] } : {}),
     evaluation: {
       ...context(execution),
-      candidateId: target.id,
+      candidateId: target?.id,
     },
   }).some((rule) => rule.effect.mode === "forbid");
 }
@@ -976,9 +1053,8 @@ function triggerObservesEvent(
   eventName: import("@tcg/grand-archive-types").GrandArchiveObservableEventName,
 ): boolean {
   if (trigger.kind !== "event") return false;
-  return "anyOf" in trigger.event
-    ? trigger.event.anyOf.some((event) => event.name === eventName)
-    : trigger.event.name === eventName;
+  const patterns = "anyOf" in trigger.event ? trigger.event.anyOf : [trigger.event];
+  return patterns.some((pattern) => pattern.name === eventName);
 }
 
 function executeRandomSelection(
@@ -1040,7 +1116,7 @@ function executeRandomSelection(
         to: destination,
         ...(effect.kind === "discard" ? { discarded: true as const } : {}),
         ...(effect.kind === "banish" && execution.base.sourceId
-          ? { banishedBy: grandArchiveBanishmentProvenance(context(execution)) }
+          ? { banishedBy: grandArchiveEffectSourceIdentity(context(execution)) }
           : {}),
         ...(effect.kind === "banish" && effect.faceDown
           ? { entryFacing: "face-down" as const, revealAtEndOfGame: true as const }
@@ -1413,17 +1489,16 @@ function executeAtomic(effect: GrandArchiveEffect, execution: MutableExecution):
     case "deal-damage": {
       const amount = evaluateGrandArchiveAmount(effect.amount, evaluation);
       if (amount <= 0) return false;
-      const source = effect.source
-        ? resolveGrandArchiveSubjectObjects(effect.source, evaluation)[0]
-        : evaluation.sourceId
-          ? evaluation.state.objects[evaluation.sourceId]
-          : undefined;
+      const source = resolveGrandArchiveSubjectObjects(effect.source ?? { kind: "source" }, {
+        ...evaluation,
+        sourceInformationBasis: "last-known",
+      })[0];
       const events = resolveGrandArchiveSubjectObjects(effect.recipient, evaluation).map(
         (object): GrandArchiveProposedEvent => ({
           type: "damage-marked" as const,
           objectId: object.id,
           amount,
-          ...(source ? { sourceId: source.id } : {}),
+          ...(source ? { sourceId: source.id, sourceSnapshot: source } : {}),
           ...(effect.preventable === false ? { preventable: false as const } : {}),
           cause: { kind: "rule" as const, rule: "deal-damage-effect" },
         }),
@@ -1513,7 +1588,7 @@ function executeAtomic(effect: GrandArchiveEffect, execution: MutableExecution):
                 ? { entryFacing: "face-down" as const, revealAtEndOfGame: true as const }
                 : {}),
               ...(evaluation.sourceId
-                ? { banishedBy: grandArchiveBanishmentProvenance(evaluation) }
+                ? { banishedBy: grandArchiveEffectSourceIdentity(evaluation) }
                 : {}),
               cause: { kind: "rule" as const, rule: "banish-object-effect" },
             },
@@ -1525,6 +1600,12 @@ function executeAtomic(effect: GrandArchiveEffect, execution: MutableExecution):
     case "move": {
       const placement = effect.destination.placement;
       const moved = moveEvents(effect, execution);
+      if (placement?.kind === "random") {
+        if (effect.destination.zone !== "main-deck")
+          throw new GrandArchiveUnsupportedRuleError("random placement outside a main deck");
+        randomlyInsertIntoMainDeck(execution, moved);
+        return true;
+      }
       // Each top insertion prepends one card. Commit from the end of the
       // requested sequence so the first selected card remains the top card.
       const events = placement?.kind === "top" ? [...moved].reverse() : moved;
@@ -1686,6 +1767,7 @@ function executeAtomic(effect: GrandArchiveEffect, execution: MutableExecution):
       }
       const originals = subjectStackItems(effect.subject, execution);
       const copiedItemIds: GrandArchiveStackItemId[] = [];
+      let random = execution.state.random;
       const proposed: GrandArchiveProposedEvent[] = [];
       let stackOffset = 0;
       let objectOffset = 0;
@@ -1719,13 +1801,53 @@ function executeAtomic(effect: GrandArchiveEffect, execution: MutableExecution):
               cause: { kind: "rule", rule: `copy-${effect.copy}-card` },
             });
           }
-          const copiedItem = copiedStackItem(
+          let copiedItem = copiedStackItem(
             original,
             effect.copy,
             stackItemId,
             copiedCardId,
             execution,
           );
+          if (effect.randomizeTarget) {
+            const [declaration, ...more] = original.targetDeclarations ?? [];
+            if (
+              !declaration ||
+              more.length ||
+              original.kind !== "card-activation" ||
+              effect.mayChooseNewTargets ||
+              effect.mayChooseNewModes
+            )
+              throw new GrandArchiveUnsupportedRuleError(
+                "random copied target requires a single card target",
+              );
+            const card = execution.state.objects[original.cardId]!;
+            const selection: GrandArchiveEvaluationContext = {
+              program: evaluation.program,
+              state: { ...execution.state, random },
+              controllerId: copiedItem.controllerId,
+              sourceId: card.id,
+              abilityBearerId: card.id,
+              bindings: original.bindings,
+              variables: original.variables,
+              targeting: grandArchiveTargetingContext(
+                "card-activation",
+                grandArchiveObjectCurrentCharacteristics(evaluation.program, execution.state, card)
+                  .subtypes,
+                [original.ability?.effect],
+              ),
+            };
+            // If all legal candidates left, the copy keeps the original
+            // declaration and will have its targets checked normally.
+            if (grandArchiveTargetDeclarationHasLegalSelection(declaration, selection)) {
+              const declared = declareGrandArchiveTargetsWithRandom(
+                [{ ...declaration, method: "random" }],
+                undefined,
+                selection,
+              );
+              random = declared.random ?? random;
+              copiedItem = { ...copiedItem, targets: declared.targets };
+            }
+          }
           proposed.push({
             type: "stack-item-deferred",
             item: copiedItem,
@@ -1735,6 +1857,12 @@ function executeAtomic(effect: GrandArchiveEffect, execution: MutableExecution):
           copiedItemIds.push(stackItemId);
         }
       }
+      if (random !== execution.state.random)
+        proposed.push({
+          type: "random-state-changed",
+          random,
+          cause: { kind: "rule", rule: "random-target-copy" },
+        });
       commit(execution, proposed);
       if (effect.bindResultAs) execution.bindings[effect.bindResultAs] = copiedItemIds;
       return copiedItemIds.length > 0;
@@ -1794,11 +1922,43 @@ function executeAtomic(effect: GrandArchiveEffect, execution: MutableExecution):
           item.kind === "triggered-ability" &&
           item.sourceId !== undefined &&
           sourceIds.has(item.sourceId) &&
+          (!effect.triggerName || abilityObservesNamedTrigger(item.ability, effect.triggerName)) &&
           (!effect.triggerEvent ||
             (item.ability.trigger !== undefined &&
               triggerObservesEvent(item.ability.trigger, effect.triggerEvent))),
       );
       return negateStackItems(matching, execution).length > 0;
+    }
+    case "link": {
+      const hosts = resolveGrandArchiveSubjectObjects(effect.host, evaluation);
+      if (hosts.length > 1) throw new Error("An effect can specify only one new Link host");
+      const host = hosts[0];
+      if (
+        !host ||
+        host.zone !== "field" ||
+        execution.state.objects[host.id]?.incarnation !== host.incarnation
+      )
+        return false;
+      const events = resolveGrandArchiveSubjectObjects(effect.subject, evaluation).flatMap(
+        (object): readonly GrandArchiveProposedEvent[] => {
+          if (
+            object.hostId === host.id ||
+            !grandArchiveCanLinkTo(execution.base.program, execution.state, object, host)
+          )
+            return [];
+          return [
+            {
+              type: "object-link-changed",
+              objectId: object.id,
+              hostId: host.id,
+              ...(object.hostId ? { previousHostId: object.hostId } : {}),
+              actorId: execution.base.controllerId,
+            },
+          ];
+        },
+      );
+      commit(execution, events);
+      return events.length > 0;
     }
     case "transform": {
       const events = resolveGrandArchiveSubjectObjects(effect.subject, evaluation).flatMap(
@@ -1841,7 +2001,15 @@ function executeAtomic(effect: GrandArchiveEffect, execution: MutableExecution):
     case "set-object-state": {
       const events = resolveGrandArchiveSubjectObjects(effect.subject, evaluation).flatMap(
         (object): readonly GrandArchiveProposedEvent[] => {
-          if (grandArchiveObjectHasState(execution.state, object, effect.state) === effect.value) {
+          if (
+            grandArchiveObjectHasState(
+              execution.base.program,
+              execution.state,
+              object,
+              effect.state,
+              evaluation,
+            ) === effect.value
+          ) {
             return [];
           }
           if (effect.state === "awake") {
@@ -1875,6 +2043,9 @@ function executeAtomic(effect: GrandArchiveEffect, execution: MutableExecution):
               objectId: object.id,
               state: effect.state,
               value: effect.value,
+              ...(effect.state === "marked" && effect.value
+                ? { markedBy: grandArchiveEffectSourceIdentity(evaluation) }
+                : {}),
             },
             // Preserve 3: directly preserving a card also makes it public in the
             // material deck; this is not limited to the Preserve keyword path.
@@ -1997,6 +2168,17 @@ function executeAtomic(effect: GrandArchiveEffect, execution: MutableExecution):
         }
         const stateKey = grandArchivePlayerStateStorageKey(state);
         const events: GrandArchiveProposedEvent[] = [];
+        // A forbidden gain never transfers an existing status away from its holder.
+        if (
+          effect.value &&
+          grandArchivePlayerActionIsForbidden({
+            action: "gain-status",
+            status: stateKey,
+            playerId,
+            evaluation,
+          })
+        )
+          return false;
         if (stateKey === "crowds-favor" && effect.value) {
           for (const opponentId of execution.state.turnOrder) {
             if (
@@ -2124,6 +2306,18 @@ function executeAtomic(effect: GrandArchiveEffect, execution: MutableExecution):
         },
       ]);
       return true;
+    case "extra-turn": {
+      const playerId = resolveSinglePlayer(effect.player, evaluation);
+      if (execution.state.players[playerId]?.lost) return false;
+      commit(execution, [
+        {
+          type: "extra-turn-granted",
+          playerId,
+          cause: { kind: "rule", rule: "extra-turn-effect" },
+        },
+      ]);
+      return true;
+    }
     case "end-turn":
       commit(execution, [
         {
@@ -2189,6 +2383,24 @@ function executeAtomic(effect: GrandArchiveEffect, execution: MutableExecution):
       return true;
     }
     case "continuous": {
+      // Locking the recipients alone does not freeze a layered dependency.
+      // Only a value computed by the resolving instruction is captured here.
+      if (
+        effect.change.kind === "numeric" &&
+        typeof effect.change.amount === "object" &&
+        effect.change.amountTiming === "resolution"
+      ) {
+        return execute(
+          {
+            ...effect,
+            change: {
+              ...effect.change,
+              amount: evaluateGrandArchiveAmount(effect.change.amount, evaluation),
+            },
+          },
+          execution,
+        );
+      }
       if (effect.change.kind === "copy-abilities") {
         const change = effect.change;
         const abilities = resolveGrandArchiveSubjectObjects(change.from, evaluation)
@@ -2208,6 +2420,30 @@ function executeAtomic(effect: GrandArchiveEffect, execution: MutableExecution):
         for (const ability of abilities)
           execute({ ...effect, change: { kind: "grant-ability", ability } }, execution);
         return abilities.length > 0;
+      }
+      if (effect.change.kind === "copy-characteristic" && effect.change.mode === "add") {
+        const sources = resolveGrandArchiveSubjectObjects(effect.change.from, evaluation);
+        if (sources.length !== 1)
+          throw new GrandArchiveUnsupportedRuleError(
+            "Adding copied characteristics requires exactly one source",
+          );
+        const copied = deriveGrandArchiveCharacteristics(sources[0]!, evaluation);
+        const characteristics: readonly GrandArchiveCardCharacteristic[] =
+          effect.change.characteristic === "class"
+            ? copied.classes.map((value) => ({ kind: "class", value }))
+            : effect.change.characteristic === "element"
+              ? copied.elements.map((value) => ({ kind: "element", value }))
+              : effect.change.characteristic === "subtype"
+                ? copied.subtypes.map((value) => ({ kind: "subtype", value }))
+                : [
+                    ...copied.types.map((value) => ({ kind: "type" as const, value })),
+                    ...copied.supertypes.map((value) => ({ kind: "supertype" as const, value })),
+                  ];
+        // Resolved additions capture the source's characteristics at resolution;
+        // later changes to that source do not rewrite the acquired values.
+        for (const characteristic of characteristics)
+          execute({ ...effect, change: { kind: "add-characteristic", characteristic } }, execution);
+        return characteristics.length > 0;
       }
       const affectedObjects =
         effect.affectedSet === "locked"
@@ -2316,6 +2552,7 @@ function executeAtomic(effect: GrandArchiveEffect, execution: MutableExecution):
       ]);
       return true;
     case "replacement": {
+      const replacementId = `replacement-${execution.state.nextReplacementOrdinal}`;
       const capacityAmount = effect.capacity
         ? evaluateGrandArchiveAmount(effect.capacity.amount, evaluation)
         : undefined;
@@ -2331,7 +2568,7 @@ function executeAtomic(effect: GrandArchiveEffect, execution: MutableExecution):
         {
           type: "replacement-effect-created",
           replacement: {
-            id: `replacement-${execution.state.nextReplacementOrdinal}`,
+            id: replacementId,
             ...(evaluation.sourceId ? { sourceId: evaluation.sourceId } : {}),
             controllerId: evaluation.controllerId,
             ...(evaluation.abilityId ? { abilityId: evaluation.abilityId } : {}),
@@ -2361,6 +2598,7 @@ function executeAtomic(effect: GrandArchiveEffect, execution: MutableExecution):
           cause: { kind: "rule", rule: "replacement-effect-resolution" },
         },
       ]);
+      if (effect.bindResultAs) execution.bindings[effect.bindResultAs] = [replacementId];
       return true;
     }
     case "rule-modification":
@@ -2393,9 +2631,12 @@ function executeAtomic(effect: GrandArchiveEffect, execution: MutableExecution):
             effect.action === "attack" ||
             effect.action === "attack-as-ally" ||
             effect.action === "draw" ||
+            effect.action === "add-counter" ||
+            effect.action === "gain-status" ||
             effect.action === "grant-keyword" ||
             effect.action === "glimpse" ||
             effect.action === "look-at" ||
+            effect.action === "move" ||
             effect.action === "play" ||
             effect.action === "pay-cost" ||
             effect.action === "recover" ||
@@ -2426,8 +2667,19 @@ function executeAtomic(effect: GrandArchiveEffect, execution: MutableExecution):
           `rule modification ${effect.mode} ${effect.action}`,
         );
       }
+      // Permission to play a particular card tracks only this stay in the
+      // specified zone, even when the grant outlives the card's first departure.
+      const lockSubjects =
+        effect.affectedSet === "locked" ||
+        (effect.subject?.kind === "bound" &&
+          ((effect.duration.kind === "while-subjects-in-zone" &&
+            effect.duration.scope === "per-object") ||
+            (effect.affectedSet !== "dynamic" &&
+              effect.mode === "allow" &&
+              effect.action === "activate" &&
+              effect.fromZone !== undefined)));
       const affectedObjects =
-        effect.affectedSet === "locked" && effect.subject && effect.subject.kind !== "player"
+        lockSubjects && effect.subject && effect.subject.kind !== "player"
           ? resolveGrandArchiveSubjectObjects(effect.subject, evaluation)
           : [];
       commit(execution, [
@@ -2437,7 +2689,7 @@ function executeAtomic(effect: GrandArchiveEffect, execution: MutableExecution):
             id: `rule-modification-${execution.state.nextRuleModificationOrdinal}`,
             ...(evaluation.sourceId ? { sourceId: evaluation.sourceId } : {}),
             controllerId: evaluation.controllerId,
-            effect,
+            effect: lockSubjects ? { ...effect, affectedSet: "locked" } : effect,
             affectedObjectIds: affectedObjects.map((object) => object.id),
             affectedObjectIncarnations: Object.fromEntries(
               affectedObjects.map((object) => [object.id, object.incarnation]),
@@ -2490,7 +2742,7 @@ function executeAtomic(effect: GrandArchiveEffect, execution: MutableExecution):
             type: "object-created",
             object: created,
             ...(effect.destination && created.zone === effect.destination.zone
-              ? { placement: destinationPlacement(effect.destination) }
+              ? { placement: grandArchiveDestinationPlacement(effect.destination) }
               : {}),
           };
           return (
@@ -2526,16 +2778,7 @@ function executeAtomic(effect: GrandArchiveEffect, execution: MutableExecution):
       if (effect.action === "empower") {
         const amount = evaluateGrandArchiveAmount(effect.amount ?? 0, evaluation);
         if (amount <= 0) return false;
-        const current = execution.state.players[playerId]?.states.empower;
-        const existing = typeof current === "number" ? current : 0;
         commit(execution, [
-          {
-            type: "player-state-changed",
-            playerId,
-            state: "empower",
-            value: existing + amount,
-            cause: { kind: "rule", rule: "empower-keyword-action" },
-          },
           {
             type: "keyword-action-performed",
             action: "empower",
@@ -2634,6 +2877,14 @@ function executeAtomic(effect: GrandArchiveEffect, execution: MutableExecution):
             from: "main-deck",
             to: destination,
             ...(destination === "field" ? { newControllerId: playerId } : {}),
+            ...(effect.resultDestination?.zone === "banishment" && effect.resultDestination.compiled
+              ? {
+                  entryStates: ["compiled"],
+                  ...(evaluation.sourceId
+                    ? { banishedBy: grandArchiveEffectSourceIdentity(evaluation) }
+                    : {}),
+                }
+              : {}),
             cause: { kind: "rule", rule: "scavenge-result" },
           });
         }
@@ -2684,7 +2935,7 @@ function executeAtomic(effect: GrandArchiveEffect, execution: MutableExecution):
             from: "field",
             to: "banishment",
             ...(evaluation.sourceId
-              ? { banishedBy: grandArchiveBanishmentProvenance(evaluation) }
+              ? { banishedBy: grandArchiveEffectSourceIdentity(evaluation) }
               : {}),
             cause: { kind: "rule", rule: "suppress-banish" },
           },
@@ -2882,10 +3133,25 @@ function execute(effect: GrandArchiveEffect, execution: MutableExecution): boole
     // written by executeCore, while replacing an unchanged result from an earlier iteration.
     if (execution.bindings[effect.bindResultAs] === previousResult) {
       execution.bindings[effect.bindResultAs] =
-        effect.kind === "remove-counter"
+        effect.kind === "remove-counter" || effect.kind === "move-counter"
           ? committedCounterRemovalAmount(committedEvents, grandArchiveCounterKey(effect.counter))
           : committedObjectIds(committedEvents);
     }
+  }
+  if (
+    (effect.kind === "remove-counter" || effect.kind === "add-counter") &&
+    !effect.counterScope &&
+    effect.bindAffectedObjectsAs
+  ) {
+    const counter = grandArchiveCounterKey(effect.counter);
+    execution.bindings[effect.bindAffectedObjectsAs] = committedObjectIds(
+      committedEvents.filter(
+        (event) =>
+          event.type === "counter-changed" &&
+          event.counter === counter &&
+          (effect.kind === "remove-counter" ? event.delta < 0 : event.delta > 0),
+      ),
+    );
   }
   if (effect.kind === "move" && effect.subject.kind === "tracked") {
     execution.bindings[effect.subject.key] = committedObjectIds(committedEvents);

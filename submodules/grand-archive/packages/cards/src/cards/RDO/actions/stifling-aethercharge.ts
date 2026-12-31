@@ -59,7 +59,7 @@ export const stiflingAethercharge: GrandArchiveCard<GrandArchiveAbilityDefinitio
               kind: "bound",
               binding: "target-1",
             },
-            triggerEvent: "object-entered-field",
+            triggerName: "on-enter",
           },
         },
         {

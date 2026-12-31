@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
+  AIPlayer,
+  CyberpunkTestEngine,
+  P1,
+  createMockUnit,
   createPlayerId,
   defaultStrategy,
+  greedyStrategy,
   randomStrategy,
   runAutoMatch,
 } from "@tcg/cyberpunk-engine";
@@ -15,7 +20,9 @@ import {
 } from "./deckFixtures";
 
 describe("practice bot animation coverage", () => {
-  // Three full games now use Expert's bounded search rather than Greedy.
+  // Animation coverage needs varied accepted actions, independent of which search
+  // profile the Recommended alias selects. Keep full-game generation inexpensive;
+  // exercise the production default separately below.
   it("publishes a visible plan for each accepted action across complete authored-deck games", () => {
     const playerDeck = getPracticeDeckFixture(DEFAULT_PLAYER_PRACTICE_DECK_ID);
     const botDeck = getPracticeDeckFixture(DEFAULT_BOT_PRACTICE_DECK_ID);
@@ -23,9 +30,9 @@ describe("practice bot animation coverage", () => {
 
     let actedCount = 0;
     for (const [seed, playerStrategy] of [
-      ["practice-motion-0", defaultStrategy],
+      ["practice-motion-0", greedyStrategy],
       ["practice-motion-1", randomStrategy],
-      ["practice-motion-2", defaultStrategy],
+      ["practice-motion-2", greedyStrategy],
     ] as const) {
       const match = runAutoMatch({
         players: [
@@ -36,12 +43,15 @@ describe("practice bot animation coverage", () => {
           { ...playerDeck.deck, playerId: "p1" },
           { ...botDeck.deck, playerId: "p2" },
         ],
-        strategies: [playerStrategy, defaultStrategy],
+        strategies: [playerStrategy, greedyStrategy],
         catalog: getPracticeCardCatalog(),
         seed,
         maxSteps: 300,
       });
-      expect(match.reason).not.toBe("illegal");
+      expect(["winCondition", "deckOut", "concede"], `${seed}: ${match.reason}`).toContain(
+        match.reason,
+      );
+      expect(match.automationConcessionApplied, seed).toBe(false);
       for (const entry of match.log) {
         if (entry.result.kind !== "acted" || !entry.result.result.success) continue;
         actedCount++;
@@ -56,5 +66,29 @@ describe("practice bot animation coverage", () => {
       }
     }
     expect(actedCount).toBeGreaterThan(100);
-  }, 180_000);
+  });
+
+  it("publishes a visible plan for an accepted production-default Expert action", () => {
+    const unit = createMockUnit({ name: "Animation coverage unit", cost: 1, power: 4 });
+    const game = CyberpunkTestEngine.createWithFixture(
+      { hand: [unit], eddies: 3, deck: 10 },
+      { deck: 10 },
+    );
+    const bot = new AIPlayer(game.getLocalEngine(), P1, defaultStrategy);
+    const result = bot.step();
+    expect(result).toMatchObject({
+      kind: "acted",
+      decision: {
+        move: "playCard",
+        diagnostics: { strategy: "expert-oracle" },
+      },
+      result: { success: true },
+    });
+    if (result.kind !== "acted" || !result.result.success) {
+      throw new Error("Expected the default bot to execute its play");
+    }
+    expect(
+      cyberpunkAnimationPlan("practice-motion-expert", result.result.animationScript)?.steps.length,
+    ).toBeGreaterThan(0);
+  });
 });

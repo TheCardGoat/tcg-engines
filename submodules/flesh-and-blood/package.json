@@ -29,6 +29,8 @@
     "scrape": "pnpm --dir tools/scraper run scrape",
     "refresh:source": "pnpm --dir tools/catalog run refresh",
     "generate": "pnpm --dir tools/catalog run generate",
+    "rules:check": "node .agents/skills/fab-rules/scripts/check-sections.mjs",
+    "rules:test": "node --test .agents/skills/fab-rules/scripts/check-sections.test.mjs",
     "verify:catalog": "pnpm --dir tools/catalog run verify:catalog",
     "prepare": "node -e \"process.exit(process.env.CI?0:1)\" || vp config"
   },
@@ -40,7 +42,7 @@
     "vite-plus": "catalog:"
   },
   "engines": {
-    "node": ">=22.18.0"
+    "node": ">=22.18.0 <26"
   },
   "packageManager": "pnpm@10.33.0"
 }

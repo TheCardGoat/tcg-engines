@@ -1,3 +1,4 @@
+import { CARD_PRESENTATION_LAYERS } from "../../components/CardPresentationPlane";
 import { motion, useReducedMotion } from "motion/react";
 import type { AnimationRef } from "@tcg/protocol/animations";
 import { createPortal } from "react-dom";
@@ -231,6 +232,7 @@ export function CombatOverlay() {
           ];
         })}
       </>,
+      CARD_PRESENTATION_LAYERS.combat,
     ),
     document.body,
   );
@@ -323,7 +325,6 @@ function CombatStatusLabel({
       style={{
         position: "fixed",
         display: "block",
-        zIndex: 10002,
         left: x,
         top: y,
         transform: "translate(-50%, -50%)",

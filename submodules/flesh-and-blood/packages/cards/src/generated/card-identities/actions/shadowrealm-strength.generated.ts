@@ -3,7 +3,7 @@
 import type { PitchFamilyIdentity } from "../../../authoring/pitch-family.ts";
 
 type FabPitchFamilyCatalog = {
-  readonly "shadowrealm-strength": PitchFamilyIdentity<"red">;
+  readonly "shadowrealm-strength": PitchFamilyIdentity<"red" | "blue">;
 };
 
 export const fabPitchFamilies: FabPitchFamilyCatalog = {
@@ -23,6 +23,10 @@ export const fabPitchFamilies: FabPitchFamilyCatalog = {
       red: {
         canonicalId: "GTJwfppCK8hPcRGkKGPKC",
         slug: "shadowrealm-strength-red",
+      },
+      blue: {
+        canonicalId: "Jmc6768Cn79WRqFFzBMcQ",
+        slug: "shadowrealm-strength-blue",
       },
     },
   },

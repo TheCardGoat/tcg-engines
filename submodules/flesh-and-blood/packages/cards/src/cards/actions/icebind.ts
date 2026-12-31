@@ -1,10 +1,11 @@
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fusion } from "../shared/keywords.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/icebind.generated.ts";
 
 export const icebind = definePitchFamily(fabPitchFamilies["icebind"], {
   keywords: [fusion("Ice")],
-  abilities: (_parameter, { pitch }) => ({
+  parameters: pitchMap({ red: 3, yellow: 2, blue: 1 }),
+  abilities: (amount) => ({
     sequenceDealDamageConditionalAndHasStatusFusedHasStatusDealtDamageToHeroFreezeUntilStartOfOwnNext:
       {
         kind: "resolution",
@@ -14,7 +15,7 @@ export const icebind = definePitchFamily(fabPitchFamilies["icebind"], {
             {
               type: "deal-damage",
               damageType: "arcane",
-              amount: 4 - Number(pitch),
+              amount,
               target: {
                 selector: "object",
                 declared: "on-stack",

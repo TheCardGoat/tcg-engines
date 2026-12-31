@@ -53,6 +53,14 @@ describe("Gundam simulator fixture scenarios", () => {
           `${scenario.id} exposed a synthetic card definition`,
         ).toBe(false);
 
+        if (scenario.group.endsWith(" · Release review")) {
+          const [code] = scenario.group.split(" ");
+          expect(scenario.cards).toHaveLength(1);
+          const source = scenario.cards![0]!;
+          expect(source.split("-")[0]).toBe(code);
+          expect(definitions.some((card) => card.cardNumber === source)).toBe(true);
+        }
+
         if (scenario.startPoint === "before-game") {
           expect(state.ctx.status.gameSegment).toBe("setup");
         } else if (scenario.startPoint === "main-phase") {

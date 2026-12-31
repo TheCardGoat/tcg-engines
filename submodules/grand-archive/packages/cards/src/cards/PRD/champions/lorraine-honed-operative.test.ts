@@ -1,7 +1,17 @@
-import { describe } from "vitest";
-
-import { proveChampionLineage } from "../../../testing/champion-lineage.ts";
+import { describe, expect, it } from "vitest";
+import { proveChampionLineage, lineageTestChampion } from "../../../testing/champion-lineage.ts";
 import { lorraineHonedOperative } from "./lorraine-honed-operative.ts";
+import {
+  GrandArchiveTestEngine,
+  restoreGrandArchiveMatchSnapshot,
+  serializeGrandArchiveMatchSnapshot,
+} from "@tcg/grand-archive-engine/testing";
+import { deriveGrandArchiveNumericProperty } from "@tcg/grand-archive-engine/runtime";
+import { answerDecision, advanceToMain, passEffectsStack } from "../../../testing/decisions.ts";
+import { trainingSword } from "../../AMB/weapons/training-sword.ts";
+import { woodlandSquirrels } from "../../DOA/allies/woodland-squirrels.ts";
+import { stavesXUltra } from "../items/staves-x-ultra.ts";
+import { giantTortoise } from "../../DOA/allies/giant-tortoise.ts";
 
 /** @covers UsX7t4lXfX-a1 */
 describe("Lorraine, Honed Operative — Lineage restriction", () => {
@@ -12,16 +22,6 @@ describe("Lorraine, Honed Operative — Lineage restriction", () => {
     memoryCost: 2,
   });
 });
-
-import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
-import { deriveGrandArchiveNumericProperty } from "@tcg/grand-archive-engine/runtime";
-import { expect, it } from "vitest";
-import { lineageTestChampion } from "../../../testing/champion-lineage.ts";
-import { answerDecision, advanceToMain, passEffectsStack } from "../../../testing/decisions.ts";
-import { trainingSword } from "../../AMB/weapons/training-sword.ts";
-import { woodlandSquirrels } from "../../DOA/allies/woodland-squirrels.ts";
-import { stavesXUltra } from "../items/staves-x-ultra.ts";
-import { giantTortoise } from "../../DOA/allies/giant-tortoise.ts";
 
 /** @covers UsX7t4lXfX-a2 */
 describe("Lorraine, Honed Operative — optional random refresh and per-draw weapon bonus", () => {
@@ -78,7 +78,9 @@ describe("Lorraine, Honed Operative — optional random refresh and per-draw wea
           expect(p.zone("main-deck")).toEqual(deck);
           passEffectsStack(game);
           expect(p.zone("main-deck")).toEqual(deck);
-          {
+          if (remainingMemory === 0) {
+            expect(game.state.decision).toBeNull();
+          } else {
             const before = game.state;
             for (const bad of [-1, 4, 0.5, remainingMemory + 1]) {
               expect(() => answerDecision(game, "resolve-effect-choice", bad)).toThrow();
@@ -133,11 +135,6 @@ describe("Lorraine, Honed Operative — optional random refresh and per-draw wea
         });
       }
 });
-
-import {
-  restoreGrandArchiveMatchSnapshot,
-  serializeGrandArchiveMatchSnapshot,
-} from "@tcg/grand-archive-engine/testing";
 
 /** @covers UsX7t4lXfX-a2 */
 describe("Lorraine, Honed Operative — exhausted deck and missing Sword", () => {

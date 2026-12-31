@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import { createContext, Script } from "node:vm";
 import { z } from "zod";
 
-export const REFERENCE_URL = "https://choombattler.com/assets/bot.worker-DCis42UZ.js";
-export const REFERENCE_SHA256 = "c834449c4463db4aa01e4ceaaa3de59afd460db90f0379a723b78a995369fa40";
+export const REFERENCE_URL = "https://choombattler.com/assets/bot.worker-B-areJVd.js";
+export const REFERENCE_SHA256 = "a9a33b19846d420cc8798788139415ee14e944a3daa98cb41be86f43fffb7c91";
 export const REFERENCE_ID = "choombattler-expert";
 
 const cardSchema = z
@@ -247,26 +247,32 @@ export interface NativeApi {
   matches(state: NativeState, cards: CardLookup, id: string, filter: NativeFilter): boolean;
   stealCount(state: NativeState, cards: CardLookup, id: string): number;
 }
+// Re-derived 2026-11-10 for the bot.worker-B-areJVd.js build
+// (sha256 a9a33b19846d420cc8798788139415ee14e944a3daa98cb41be86f43fffb7c91)
+// via audit-new-worker.ts: closure symbol enumeration + behavioral signature
+// probes over authored-deck games. setup/actor/actions/step/catalog validated
+// by full random games; cost validated against printed card cost; the
+// projection booleans are same-shape best-effort picks (see audit output).
 const API_BINDINGS = {
-  catalog: "qu",
-  setup: "Sa",
-  actor: "je",
-  actions: "An",
-  step: "pn",
-  power: "te",
-  keywords: "Wt",
-  cost: "Ie",
-  goSoloCost: "xr",
-  availableEddies: "Ee",
-  visible: "Ht",
-  attackForbidden: "Pn",
-  attackTargetForbidden: "io",
-  unblockable: "fa",
-  canAttackWithLag: "ya",
-  canAttackReady: "fo",
-  activeSources: "mt",
-  matches: "ne",
-  stealCount: "lo",
+  catalog: "kf",
+  setup: "Ba",
+  actor: "Ce",
+  actions: "Ln",
+  step: "Sn",
+  power: "X",
+  keywords: "mf",
+  cost: "ad",
+  goSoloCost: "ba",
+  availableEddies: "be",
+  visible: "an",
+  attackForbidden: "bo",
+  attackTargetForbidden: "cn",
+  unblockable: "je",
+  canAttackWithLag: "ko",
+  canAttackReady: "ld",
+  activeSources: "bt",
+  matches: "bd",
+  stealCount: "dt",
 };
 function isApi(value: unknown): value is NativeApi {
   return (

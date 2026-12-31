@@ -28,7 +28,7 @@ export const cinderellaGentleAndKindI18n: Record<Languages, I18nProperties> = {
     ],
   },
   fr: {
-    name: "CENDRILLON",
+    name: "Cendrillon",
     version: "Douce et charmante",
     text: [
       {
@@ -36,22 +36,21 @@ export const cinderellaGentleAndKindI18n: Record<Languages, I18nProperties> = {
           "<Mélomane> 5 (Ce personnage est considéré comme ayant un coût de 5 pour chanter des chansons.)",
       },
       {
-        title: "UN RÊVE MAGNIFIQUE",
-        description:
-          "{E} — Choisissez un personnage Princesse et retirez-lui jusqu'à 3 jetons Dommage.",
+        title: "Un rêve magnifique",
+        description: "{E} — Choisissez un personnage Princesse et retirez-lui jusqu'à 3 dommages.",
       },
     ],
   },
   it: {
-    name: "Cinderella",
-    version: "Gentle and Kind",
+    name: "Cenerentola",
+    version: "Buona e Gentile",
     text: [
       {
-        title: "<Singer> 5 (This character counts as cost 5 to sing songs.)",
+        title: "<Melodioso> 5",
       },
       {
-        title: "A Wonderful Dream",
-        description: "{E} — Remove up to 3 damage from chosen Princess character.",
+        title: "Un Sogno Meraviglioso",
+        description: "{E} — Rimuovi fino a 3 danni da un personaggio Principessa a tua scelta.",
       },
     ],
   },

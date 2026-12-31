@@ -1,10 +1,13 @@
 import type { AltArtRarityCode, CardPrinting, CardRarity } from "@tcg/cyberpunk-types";
+import { getCyberpunkPrintingImageUrl } from "./project-images.ts";
+export { getCyberpunkPrintingImageUrl };
 import { getMergedCyberpunkCards, getMergedCyberpunkCardsById, setPriority } from "./merged.ts";
-import { getCyberpunkFreeArtIdsForCanonical, isCyberpunkAlternateArtId } from "./artwork.ts";
+import { defaultCyberpunkPrintingId, isCyberpunkAlternateArtId } from "./artwork.ts";
 
 export {
   CYBERPUNK_LEGACY_ART_ID_TO_ART_ID,
   CYBERPUNK_LEGACY_ART_ID_TO_CANONICAL_ID,
+  defaultCyberpunkPrintingId,
   getCyberpunkArtIdForPrinting,
   getCyberpunkFreeArtIdsForCanonical,
   isCyberpunkAlternateArtId,
@@ -54,38 +57,6 @@ export const CYBERPUNK_RARITY_TO_CODE: Readonly<Record<CardRarity, CyberpunkRari
   "Iconic Legend": "epic",
   "Nova Rare": "epic",
 };
-
-/**
- * CDN base for Cyberpunk card images. Matches the catalog transform in
- * `platform/apps/general-api/src/modules/cyberpunk/service.ts` exactly so the
- * atelier / acquire modal surfaces the SAME image the deckbuilder shows.
- */
-const CYBERPUNK_CARD_IMAGE_BASE = "https://cdn.tcg.online/public/cyberpunk/cards";
-
-/**
- * Normalize a collector number for its CDN image path. Greek-prefix collector
- * numbers (`α062`, `β008`) are rewritten to ASCII (`a062`, `b008`) to match
- * the assets repository layout. Mirrors the catalog transform verbatim so the
- * atelier cannot drift from what the deckbuilder renders.
- */
-function normalizeCollectorNumberForImagePath(collectorNumber: string): string {
-  return collectorNumber
-    .toLowerCase()
-    .replace(/^\u03b1/, "a")
-    .replace(/^\u03b2/, "b");
-}
-
-/**
- * Resolve a Cyberpunk printing's CDN image URL from its `(setCode,
- * collectorNumber)` pair. Deterministic — the same inputs always produce the
- * same URL — which lets the atelier backend populate per-printing image URLs
- * without a per-printing image table. This is the single source of truth for
- * the cyberpunk card image URL; the platform catalog reuses the same pattern
- * via this module's re-export.
- */
-export function getCyberpunkPrintingImageUrl(setCode: string, collectorNumber: string): string {
-  return `${CYBERPUNK_CARD_IMAGE_BASE}/${setCode}/${normalizeCollectorNumberForImagePath(collectorNumber)}.webp`;
-}
 
 /**
  * Normalize a Cyberpunk printing's rarity into a lowercase Cyberpunk rarity
@@ -198,19 +169,6 @@ const printingInfoById: ReadonlyMap<string, CyberpunkPrintingInfo> = (() => {
  */
 export function getCyberpunkPrintingInfo(printingId: string): CyberpunkPrintingInfo | null {
   return printingInfoById.get(printingId) ?? null;
-}
-
-/**
- * One printing for the explicitly free art identity of a canonical. The art
- * identity is selected in the reviewed catalog manifest, so set/rareness
- * heuristics cannot select a promotional treatment as the default. Returns
- * null only for an unknown canonical id or a catalog integrity failure.
- */
-export function defaultCyberpunkPrintingId(canonicalId: string): string | null {
-  const printings = getCyberpunkPrintingInfosForCanonical(canonicalId);
-  if (printings.length === 0) return null;
-  const [freeArtId] = getCyberpunkFreeArtIdsForCanonical(canonicalId);
-  return printings.find((printing) => printing.artId === freeArtId)?.printingId ?? null;
 }
 
 /**

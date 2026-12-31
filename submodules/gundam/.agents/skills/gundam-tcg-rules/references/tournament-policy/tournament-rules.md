@@ -1,10 +1,10 @@
 ---
 official_source:
   publisher: "Bandai"
-  url: "https://www.gundam-gcg.com/en/pdf/tournament-rules_en.pdf?260917"
+  url: "https://www.gundam-gcg.com/en/pdf/tournament-rules_en.pdf?261016"
   relation: "exact_document"
   copy_version: "updated 2025-11-19"
-  retrieved_at: "2026-09-26"
+  retrieved_at: "2026-12-20"
 ---
 
 Last Edited November 19, 2025

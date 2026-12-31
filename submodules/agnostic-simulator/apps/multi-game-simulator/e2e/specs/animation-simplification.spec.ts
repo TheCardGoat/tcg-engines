@@ -1,4 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { cardMotionMs } from "@tcg/simulator-runtime/animation";
+
+test.setTimeout(60_000);
 
 for (const viewport of [
   { name: "desktop", width: 1440, height: 1000 },
@@ -7,14 +10,13 @@ for (const viewport of [
   test(`Gundam ${viewport.name} transfer remains readable and settles once`, async ({
     page,
   }, info) => {
-    test.setTimeout(60_000);
     await page.setViewportSize(viewport);
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/gundam/simulator/vs-ai?fixture=deploy-unit-demo", {
       waitUntil: "domcontentloaded",
     });
     const gm = page.locator('img[alt="GM"]');
-    await expect(gm).toHaveCount(1, { timeout: 30_000 });
+    await expect(gm).toHaveCount(1, { timeout: 45_000 });
     await expect
       .poll(() => gm.evaluate((image: HTMLImageElement) => image.naturalWidth), { timeout: 15_000 })
       .toBeGreaterThan(0);
@@ -26,8 +28,8 @@ for (const viewport of [
     await expect(page.locator("[data-animation-transfer-entity]")).toHaveCount(1);
     // Duplicate mobile resize events must not cancel the active transfer.
     await page.evaluate(() => window.dispatchEvent(new Event("resize")));
-    // A genuine observation inside the 800ms movement, not a settled screenshot.
-    await page.waitForTimeout(200);
+    // Sample the active flight before the destination is revealed.
+    await page.waitForTimeout(cardMotionMs("transfer", "normal") / 4);
     await expect
       .poll(() =>
         page

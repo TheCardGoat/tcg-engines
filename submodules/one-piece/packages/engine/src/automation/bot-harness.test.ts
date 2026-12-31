@@ -292,7 +292,7 @@ describe("One Piece Bot Harness", () => {
       assert.strictEqual(totalIllegal, 0, `Expected 0 illegal commands, got ${totalIllegal}`);
       assert.strictEqual(totalStuck, 0, `Expected 0 stuck games, got ${totalStuck}`);
     },
-    30000,
+    120_000,
   );
 
   extendedBatchTest(

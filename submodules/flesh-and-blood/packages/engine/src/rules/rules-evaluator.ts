@@ -21,6 +21,7 @@ import type {
 import { applyAtom } from "./evaluation/apply-atom.ts";
 import { contextFor, createApplication, refKey } from "./evaluation/atom-support.ts";
 import { amountDependencyRefs, evaluateAmount } from "./evaluation/evaluate-amount.ts";
+import { piercingBonus } from "./evaluation/conditions/attack-power.ts";
 import { evaluateCondition } from "./evaluation/evaluate-condition.ts";
 import {
   FabRulesEvaluationError,
@@ -127,6 +128,7 @@ export const EMPTY_RULES_FACTS: FabRulesFacts = {
   lastClosedAttackDidHitByInstanceId: {},
   lastClosedDefendedAttackPowersByInstanceId: {},
   playerCombatChainHits: {},
+  playerCombatChainAttackHits: {},
   playerDamageDealt: {},
   playerBeenDealtDamage: {},
   playerDamageTaken: {},
@@ -161,10 +163,17 @@ export function evaluateFabRules(input: EvaluateFabRulesInput): FabRulesView {
   const objectAtoms = input.atoms
     .filter((entry) => entry.atom.stage !== "rule" && entry.atom.kind !== "activation-cost")
     .sort(compareActiveAtoms);
+  let countersApplied = false;
   for (const stage of [1, 2, 3, 4, 5, 6, 7, 8] as const) {
     requireEqualTimestampOrdering(stage, objectAtoms, objects, facts);
     for (const entry of objectAtoms) {
       if (entry.atom.applicationStage !== stage) continue;
+      // CR 6.3.2–3. Counters modify current values in stage 8. A dependent
+      // effect (e.g. a six-power threshold) reads the modified value.
+      if (stage === 8 && !countersApplied && orderSubstage(entry.atom) >= 7) {
+        applyNumericCounters(objects);
+        countersApplied = true;
+      }
       if (
         entry.atom.condition &&
         !evaluateCondition(entry.atom.condition, contextFor(entry, facts), objects)
@@ -196,9 +205,16 @@ export function evaluateFabRules(input: EvaluateFabRulesInput): FabRulesView {
       }
     }
     if (stage === 7) initializeCurrentNumeric(objects);
-    if (stage === 8) applyNumericCounters(objects);
+    if (stage === 8 && !countersApplied) applyNumericCounters(objects);
   }
 
+  // CR 2.0.3c-d. Floor evaluated combat values after the modifiers and
+  // counters are combined. Keep negative counters on the physical card.
+  for (const object of objects.values()) {
+    const numeric = object.properties.numeric;
+    if (numeric.defense !== undefined && numeric.defense < 0) numeric.defense = 0;
+    if (numeric.power !== undefined && numeric.power < 0) numeric.power = 0;
+  }
   return createRulesView(objects, rules, ruleApplications, facts, input.legality);
 }
 
@@ -579,23 +595,19 @@ function createRulesView(
       const defendedByEquipment = defenders.some((defender) =>
         defender.current.typeBox.types.includes("Equipment"),
       );
-      const piercingBonus = defendedByEquipment
-        ? attack.current.keywords
-            .filter((keyword) => keyword.name === "piercing")
-            .reduce(
-              (total, keyword) =>
-                total +
-                ("value" in keyword && typeof keyword.value === "number" ? keyword.value : 0),
-              0,
-            )
-        : 0;
       return {
         attack,
-        attackPower: (attack.current.numeric.power ?? 0) + piercingBonus,
+        attackPower:
+          (attack.current.numeric.power ?? 0) +
+          piercingBonus(attack.current.keywords, defendedByEquipment),
         phantasmDestroyed,
         defenders,
         defense: defenders.reduce(
-          (total, defender) => total + (defender.current.numeric.defense ?? 0),
+          // CR 7.5.2: an equipment turned face-down after declaration is
+          // still defending, but no longer contributes defense.
+          (total, defender) =>
+            total +
+            (defender.visibility === "public" ? (defender.current.numeric.defense ?? 0) : 0),
           0,
         ),
         attackingPlayerId: combat.attackingPlayerId,

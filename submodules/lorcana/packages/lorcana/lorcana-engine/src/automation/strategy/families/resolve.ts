@@ -415,6 +415,7 @@ function getResolutionVariantKey(candidate: ResolveCandidate): string {
   return [
     candidate.choiceIndex ?? "",
     candidate.namedCard ?? "",
+    candidate.family === "resolveEffect" ? (candidate.enterPlayExerted ?? "") : "",
     candidate.targets?.join(",") ?? "",
     destinationsKey,
   ].join(":");

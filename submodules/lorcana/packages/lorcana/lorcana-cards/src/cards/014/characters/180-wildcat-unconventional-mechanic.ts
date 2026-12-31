@@ -29,9 +29,13 @@ export const wildcatUnconventionalMechanic: CharacterCard = {
   willpower: 3,
   lore: 1,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_5b5505b07d7b42449c35b285d17565d4",
+    tcgPlayer: "722530",
+  },
   text: [
     {
-      title: "Well, That's Broken",
+      title: "WELL, THAT'S BROKEN",
       description: "When you play this character, you may banish chosen item.",
     },
   ],

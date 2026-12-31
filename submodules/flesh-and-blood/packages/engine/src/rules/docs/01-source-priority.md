@@ -60,7 +60,8 @@ Known superseded rows:
 | Card Vault                                           | True text is the play oracle                                                                                                                                                                                      |
 | **Test oracle**                                      | Hit hero → discard; hit ally → **no** discard (life/hand of controller unchanged)                                                                                                                                 |
 
-AAA case lives in [`errata-and-rules-updates/README.md`](./errata-and-rules-updates/README.md) and is already production-proven in `../release-notes.test.ts`.
+The [Pummel card tests](../../../../cards/src/cards/attack-reactions/pummel.test.ts)
+check hits on heroes and allies separately. See the [errata bulletins](../../../../../.agents/skills/fab-rules/references/errata-bulletins.md).
 
 ---
 

@@ -5,18 +5,15 @@ import {
   type MatchState,
   type PlayerFixture,
 } from "@tcg/op-engine";
-import {
-  createMatch,
-  createSt01PlayerConfig,
-  placeStartingLife,
-} from "@tcg/op-engine/practice-st01";
+import { applyCommand, createMatch, createSt01PlayerConfig } from "@tcg/op-engine/practice-st01";
 
 export type OnePieceVisualFixtureGroup = "core" | "privacy" | "resources";
 export type OnePieceVisualFixtureId =
   | "fresh-game-setup"
   | "main-phase-reference"
   | "privacy-hidden-zones"
-  | "resource-board-state";
+  | "resource-board-state"
+  | "op18-eb05-release";
 
 export interface OnePieceVisualFixture {
   id: OnePieceVisualFixtureId;
@@ -59,9 +56,9 @@ export const ONE_PIECE_VISUAL_FIXTURES: readonly OnePieceVisualFixture[] = [
     group: "core",
     label: "Fresh game setup",
     description:
-      "A newly prepared ST-01 mirror game before the first turn begins: leaders, opening hands, Life, empty play areas, and full DON!! decks.",
+      "Both players review their opening hands before placing Life cards in an ST-01 mirror game.",
     buildState: () => {
-      const state = createMatch({
+      let state = createMatch({
         firstPlayer: SOUTH,
         shuffleDecks: true,
         openingHandSize: 5,
@@ -72,9 +69,18 @@ export const ONE_PIECE_VISUAL_FIXTURES: readonly OnePieceVisualFixture[] = [
           north: createSt01PlayerConfig("Opponent"),
         },
       });
-      placeStartingLife(state, SOUTH);
-      placeStartingLife(state, "north");
-      return state as MatchState;
+      // This visual fixture starts at the opening-hand review, after turn order.
+      // Opening cards are dealt by the native setup flow, not by createMatch.
+      for (const command of [
+        { type: "chooseJoKenPo", seat: SOUTH, choice: "rock" },
+        { type: "chooseJoKenPo", seat: "north", choice: "scissors" },
+        { type: "chooseFirstPlayer", seat: SOUTH, firstPlayer: SOUTH },
+      ] as const) {
+        const result = applyCommand(state, command);
+        if (!result.accepted) throw new Error(`Opening fixture setup failed: ${result.reason}`);
+        state = result.state;
+      }
+      return state;
     },
   },
   {
@@ -170,6 +176,38 @@ export const ONE_PIECE_VISUAL_FIXTURES: readonly OnePieceVisualFixture[] = [
           activeDon: 0,
           restedDon: 2,
           donDeckCount: 8,
+        },
+      }),
+  },
+  {
+    id: "op18-eb05-release",
+    group: "core",
+    label: "OP18 and EB05 release",
+    description:
+      "Review the new leader, characters and event beside a previous printing. Cards without a project image use their text.",
+    buildState: () =>
+      createVisualState({
+        south: {
+          leaderCardId: "OP18-001",
+          playerName: "You",
+          hand: ["EB05-001", "EB05-008", CARD.nami],
+          deck: 20,
+          life: 3,
+          character: [{ cardId: "OP18-005" }],
+          activeDon: 4,
+          restedDon: 1,
+          donDeckCount: 5,
+        },
+        north: {
+          leaderCardId: CARD.kaidoLeader,
+          playerName: "Opponent",
+          hand: 2,
+          deck: 20,
+          life: 4,
+          character: [{ cardId: CARD.queen }],
+          activeDon: 0,
+          restedDon: 4,
+          donDeckCount: 6,
         },
       }),
   },

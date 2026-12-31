@@ -6,7 +6,7 @@ export const sugarRushSpeedwayFinishLineEnchantedI18n: Record<Languages, I18nPro
     version: "Finish Line",
     text: [
       {
-        title: "BRING IT HOME, LITTLE ONE!",
+        title: "BRING IT HOME, KID!",
         description:
           "When you move a character here from another location, you may banish this location to gain 3 lore and draw 3 cards.",
       },

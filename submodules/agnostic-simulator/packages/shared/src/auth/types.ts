@@ -42,6 +42,8 @@ export interface AuthUser {
   displayUsername?: string | null;
   /** Account-wide game used for personalized entry points and navigation. */
   preferredGame?: SettingsGameSlug | null;
+  /** Most recent site language explicitly saved in account settings. */
+  selectedLocale?: string;
   emailVerified: boolean;
   /** True for a recoverability-free guest identity created without credentials. */
   isAnonymous: boolean;

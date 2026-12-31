@@ -34,6 +34,7 @@ import {
   preserveStableCardIds,
   refreshCatalogFaqsOnly,
   scrapeCatalog,
+  unreviewedPrintings,
 } from "../src/index.ts";
 
 async function readFixture(name: string): Promise<string> {
@@ -264,7 +265,7 @@ test("hydrates catalog cards from detail records so alternate printings are incl
   const rawCards = await fetchAllRawCards({
     apiBaseUrl: "https://example.test/api",
     tenantId: "test-tenant",
-    fetchImpl: fetchImpl as typeof fetch,
+    fetchImpl,
   });
 
   expect(requests).toEqual([
@@ -317,7 +318,7 @@ test("loads the separately published card FAQ feed and attaches it to the card",
   const options = {
     apiBaseUrl: "https://example.test/api",
     tenantId: "test-tenant",
-    fetchImpl: fetchImpl as typeof fetch,
+    fetchImpl,
   };
   const snapshot = await scrapeCatalog(options);
 
@@ -343,9 +344,9 @@ test("loads the separately published card FAQ feed and attaches it to the card",
     }
     return fetchImpl(url);
   };
-  await expect(
-    fetchCardFaqs({ ...options, fetchImpl: incompleteFaqFetch as typeof fetch }),
-  ).rejects.toThrow("Card FAQ feed is incomplete");
+  await expect(fetchCardFaqs({ ...options, fetchImpl: incompleteFaqFetch })).rejects.toThrow(
+    "Card FAQ feed is incomplete",
+  );
 });
 
 test("replaces stale general FAQs while keeping printing-specific detail rulings", async () => {
@@ -403,7 +404,10 @@ test("attaches a FAQ from a sibling record to the canonical card row", async () 
 test("FAQ-only refresh preserves card data and replaces only rulings", async () => {
   const html = await readFixture("detail-page.html");
   const card = extractRawCardFromRouter(parseRouterState(extractTsrScript(loadDocument(html))!));
-  const snapshot = { rawCards: [card], cards: [normalizeCard(card)] };
+  const normalized = normalizeCard(card);
+  // FAQ updates must work even if a historical printing has no art registry entry.
+  card.printings = [{ ...card.printings[0]!, id: "unreviewed-printing" }];
+  const snapshot = { rawCards: [card], cards: [normalized] };
   const faq = {
     id: "fresh-faq",
     kind: "faq" as const,
@@ -436,9 +440,10 @@ test("the official-site fallback keeps detail rulings when the FAQ API is unavai
   };
   const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
   try {
-    const snapshot = await scrapeCatalog({ fetchImpl: fetchImpl as typeof fetch });
+    const snapshot = await scrapeCatalog({ fetchImpl });
     expect(snapshot.rawCards[0]?.rulings?.map((entry) => entry.id)).toContain("faq-1");
     expect(warning).toHaveBeenCalledWith(expect.stringContaining("FAQ feed unavailable"));
+    await expect(scrapeCatalog({ fetchImpl, requireFaqs: true })).rejects.toThrow("503");
   } finally {
     warning.mockRestore();
   }
@@ -532,4 +537,27 @@ test("folds accent-mangled upstream slugs onto the canonical slugify of the disp
   });
 
   expect(folded.slug).toBe("gilded-maton");
+});
+
+test("a partial page never becomes a smaller successful catalog", async () => {
+  const fetchImpl = async () => Response.json({ items: [], total: 3 });
+  await expect(fetchAllRawCards({ fetchImpl })).rejects.toThrow("Incomplete");
+});
+
+test("groups every missing printing for review without leaking image URLs", async () => {
+  const html = await readFixture("detail-page.html");
+  const source = extractRawCardFromRouter(parseRouterState(extractTsrScript(loadDocument(html))!));
+  const printing = source.printings[0]!;
+  const missing = unreviewedPrintings([
+    {
+      ...source,
+      printings: [
+        { ...printing, id: "review-b" },
+        { ...printing, id: "review-a" },
+      ],
+    },
+  ]);
+  expect(missing).toHaveLength(2);
+  expect(missing.map((line) => line.split("\t").at(-1))).toEqual(["review-a", "review-b"]);
+  expect(missing.join("")).not.toContain("https://");
 });

@@ -52,10 +52,6 @@ export const yuanShaoCrownGeneral: GrandArchiveCard<GrandArchiveAbilityDefinitio
                         kind: "supertype",
                         oneOf: ["UNIQUE"],
                       },
-                      {
-                        kind: "subtype",
-                        oneOf: ["UNIQUE"],
-                      },
                     ],
                   },
                 },

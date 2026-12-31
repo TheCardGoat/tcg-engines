@@ -44,6 +44,22 @@ export const swuBobaFettCollectingTheBounty = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_015_Boba_Fett_Leader_86bd50de3a.png",
     },
+    {
+      id: "5149992935",
+      artId: "swu-db:5149992935",
+      setCode: "SOR",
+      collectorNumber: "281",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/281.png",
+    },
+    {
+      id: "8764450237",
+      artId: "swu-db:8764450237",
+      setCode: "SOR",
+      collectorNumber: "265",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/265.png",
+    },
   ],
   abilities: [
     {

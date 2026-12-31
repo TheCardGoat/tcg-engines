@@ -9,8 +9,8 @@ export const meridasBowI18n: Record<Languages, I18nProperties> = {
         description: "When you play this item, deal 1 damage to chosen character.",
       },
       {
-        title: "FINAL ARROW 1",
-        description: "{I}, Banish this item — Deal 1 damage to chosen character.",
+        title: "FINAL ARROW",
+        description: "1 {I}, Banish this item — Deal 1 damage to chosen character.",
       },
     ],
   },

@@ -141,15 +141,8 @@ export const distilledAtrophy: GrandArchiveCard<GrandArchiveAbilityDefinition, "
                   property: "level",
                   operation: "subtract",
                   amount: {
-                    kind: "counter-count",
-                    subject: {
-                      kind: "source",
-                    },
-                    counter: {
-                      named: "age",
-                    },
-                    basis: "last-known",
-                    missing: "zero",
+                    kind: "variable",
+                    symbol: "X",
                   },
                 },
               },
@@ -181,15 +174,8 @@ export const distilledAtrophy: GrandArchiveCard<GrandArchiveAbilityDefinition, "
                     binding: "target-champion",
                   },
                   amount: {
-                    kind: "counter-count",
-                    subject: {
-                      kind: "source",
-                    },
-                    counter: {
-                      named: "age",
-                    },
-                    basis: "last-known",
-                    missing: "zero",
+                    kind: "variable",
+                    symbol: "X",
                   },
                 },
               },

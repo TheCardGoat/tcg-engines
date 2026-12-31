@@ -8,6 +8,7 @@ export const swuNevarroCityRestored = {
   id: "3973342702",
   rarity: "common",
   aspects: ["vigilance"],
+  traits: ["nevarro"],
   types: ["base"],
   setId: {
     set: "ASH",
@@ -33,6 +34,14 @@ export const swuNevarroCityRestored = {
       rarity: "common",
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010020_EN_Nevarro_City_Restored_Base_1aed0bd306.png",
+    },
+    {
+      id: "1487868312",
+      artId: "swu-db:1487868312",
+      setCode: "ASH",
+      collectorNumber: "284",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/284.png",
     },
   ],
 } satisfies SwuBaseCard;

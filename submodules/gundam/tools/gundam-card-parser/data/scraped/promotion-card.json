@@ -324,6 +324,330 @@
     }
   },
   {
+    "id": "EXBP-020",
+    "code": "EXBP-020",
+    "name": "EX Base",
+    "rarity": "P",
+    "cardType": "EX BASE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": 3,
+    "effect": "(At the start of the game, place 1 active EX Base as your shield area's base.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/EXBP-020.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/EXBP-020.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Wing",
+    "getIt": "Starter Deck Battle Event",
+    "set": {
+      "id": "exbp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "EXBP-021",
+    "code": "EXBP-021",
+    "name": "EX Base",
+    "rarity": "P",
+    "cardType": "EX BASE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": 3,
+    "effect": "(At the start of the game, place 1 active EX Base as your shield area's base.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/EXBP-021.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/EXBP-021.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Starter Deck Battle Event",
+    "set": {
+      "id": "exbp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "EXBP-022",
+    "code": "EXBP-022",
+    "name": "EX Base",
+    "rarity": "P",
+    "cardType": "EX BASE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": 3,
+    "effect": "(At the start of the game, place 1 active EX Base as your shield area's base.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/EXBP-022.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/EXBP-022.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Starter Deck Battle Event",
+    "set": {
+      "id": "exbp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "EXBP-023",
+    "code": "EXBP-023",
+    "name": "EX Base",
+    "rarity": "P",
+    "cardType": "EX BASE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": 3,
+    "effect": "(At the start of the game, place 1 active EX Base as your shield area's base.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/EXBP-023.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/EXBP-023.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam: Iron-Blooded Orphans",
+    "getIt": "Starter Deck Battle Event",
+    "set": {
+      "id": "exbp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "EXBP-024",
+    "code": "EXBP-024",
+    "name": "EX Base",
+    "rarity": "P",
+    "cardType": "EX BASE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": 3,
+    "effect": "(At the start of the game, place 1 active EX Base as your shield area's base.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/EXBP-024.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/EXBP-024.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam the Witch from Mercury",
+    "getIt": "Starter Deck Battle Event",
+    "set": {
+      "id": "exbp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "EXBP-028",
+    "code": "EXBP-028",
+    "name": "EX Base",
+    "rarity": "P",
+    "cardType": "EX BASE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": 3,
+    "effect": "(At the start of the game, place 1 active EX Base as your shield area's base.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/EXBP-028.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/EXBP-028.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "1st Anniversary Event Pack",
+    "set": {
+      "id": "exbp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "EXBP-029",
+    "code": "EXBP-029",
+    "name": "EX Base",
+    "rarity": "P",
+    "cardType": "EX BASE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": 3,
+    "effect": "(At the start of the game, place 1 active EX Base as your shield area's base.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/EXBP-029.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/EXBP-029.webp?261016"
+    },
+    "sourceTitle": "GUNDAM ROGUE ORBIT",
+    "getIt": "Events",
+    "set": {
+      "id": "exbp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "EXBP-030",
+    "code": "EXBP-030",
+    "name": "EX Base",
+    "rarity": "P",
+    "cardType": "EX BASE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": 3,
+    "effect": "(At the start of the game, place 1 active EX Base as your shield area's base.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/EXBP-030.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/EXBP-030.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Special Booster Bundle 01",
+    "set": {
+      "id": "exbp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "EXBP-031",
+    "code": "EXBP-031",
+    "name": "EX Base",
+    "rarity": "P",
+    "cardType": "EX BASE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": 3,
+    "effect": "(At the start of the game, place 1 active EX Base as your shield area's base.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/EXBP-031.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/EXBP-031.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY Mobile Suit Gundam Wing: Endless Waltz Mobile Suit Gundam: Char's Counterattack",
+    "getIt": "Events",
+    "set": {
+      "id": "exbp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "EXBP-032",
+    "code": "EXBP-032",
+    "name": "EX Base",
+    "rarity": "P",
+    "cardType": "EX BASE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": 3,
+    "effect": "(At the start of the game, place 1 active EX Base as your shield area's base.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/EXBP-032.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/EXBP-032.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Events",
+    "set": {
+      "id": "exbp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "EXBP-034",
+    "code": "EXBP-034",
+    "name": "EX Base",
+    "rarity": "P",
+    "cardType": "EX BASE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": 3,
+    "effect": "(At the start of the game, place 1 active EX Base as your shield area's base.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/EXBP-034.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/EXBP-034.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "BANDAI CARD GAMES Fest 26-27",
+    "set": {
+      "id": "exbp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "EXBP-035",
+    "code": "EXBP-035",
+    "name": "EX Base",
+    "rarity": "P",
+    "cardType": "EX BASE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": 3,
+    "effect": "-",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/EXBP-035.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/EXBP-035.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "GUNDAM CARD GAME 1st Anniversary Set [PB03]",
+    "set": {
+      "id": "exbp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
     "id": "EXRP-001",
     "code": "EXRP-001",
     "name": "EX Resource",
@@ -400,6 +724,168 @@
     "getIt": "BANDAI CARD GAMES Fest 25-26 in DALLAS, other events",
     "set": {
       "id": "exrp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "EXRP-014",
+    "code": "EXRP-014",
+    "name": "EX Resource",
+    "rarity": "P",
+    "cardType": "EX RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "(At the start of the game, the second-turn player places 1 active EX Resource into their resource area.)\n(Rest an EX Resource then exile it from the game when paying a cost.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/EXRP-014.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/EXRP-014.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 00",
+    "getIt": "events",
+    "set": {
+      "id": "exrp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "EXRP-015",
+    "code": "EXRP-015",
+    "name": "EX Resource",
+    "rarity": "P",
+    "cardType": "EX RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "(At the start of the game, the second-turn player places 1 active EX Resource into their resource area.)\n(Rest an EX Resource then exile it from the game when paying a cost.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/EXRP-015.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/EXRP-015.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 00",
+    "getIt": "Official Playmat & Card Set — Mobile Suit Gundam 00 —",
+    "set": {
+      "id": "exrp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "EXRP-017",
+    "code": "EXRP-017",
+    "name": "EX Resource",
+    "rarity": "P",
+    "cardType": "EX RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "-",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/EXRP-017.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/EXRP-017.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "GUNDAM CARD GAME 1st Anniversary Set [PB03]",
+    "set": {
+      "id": "exrp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "EXRP-019",
+    "code": "EXRP-019",
+    "name": "EX Resource",
+    "rarity": "P",
+    "cardType": "EX RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "(At the start of the game, the second-turn player places 1 active EX Resource into their resource area.)\n(Rest an EX Resource then exile it from the game when paying a cost.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/EXRP-019.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/EXRP-019.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Official Playmat & Card Set Athrun &Cagalli [EVX11]",
+    "set": {
+      "id": "exrp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "EXRP-020",
+    "code": "EXRP-020",
+    "name": "EX Resource",
+    "rarity": "P",
+    "cardType": "EX RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "(At the start of the game, the second-turn player places 1 active EX Resource into their resource area.)\n(Rest an EX Resource then exile it from the game when paying a cost.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/EXRP-020.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/EXRP-020.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Events",
+    "set": {
+      "id": "exrp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD01-001_p3",
+    "code": "GD01-001",
+    "name": "Gundam",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "Blue",
+    "ap": 3,
+    "hp": 3,
+    "effect": "All your (White Base Team) Units gain <Repair 1>.\n\r\n(At the end of your turn, this Unit recovers the specified number of HP.)\n【When Paired】If you have 2 or more other Units in play, draw 1.",
+    "zone": "Space Earth",
+    "trait": "(Earth Federation) (White Base Team)",
+    "link": "[Amuro Ray]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD01-001_p3.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD01-001_p3.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "GUNDAM CARD GAME 1st Anniversary Set [PB03]",
+    "set": {
+      "id": "gd01",
       "name": "Promotion card",
       "packageId": "616901"
     }
@@ -567,6 +1053,33 @@
     }
   },
   {
+    "id": "GD01-023_p2",
+    "code": "GD01-023",
+    "name": "Char's Gelgoog",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 4,
+    "color": "Green",
+    "ap": 4,
+    "hp": 3,
+    "effect": "【Activate･Main】Discard 1 (Zeon)/(Neo Zeon) Unit card：If a Pilot is not paired with this Unit, choose 1 (Newtype) Pilot card that is Lv.3 or lower from your trash. Pair it with this Unit.",
+    "zone": "Space Earth",
+    "trait": "(Zeon)",
+    "link": "[Char Aznable]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD01-023_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD01-023_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Official Card Case Set 02",
+    "set": {
+      "id": "gd01",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
     "id": "GD01-024_p2",
     "code": "GD01-024",
     "name": "Wing Gundam Zero",
@@ -587,6 +1100,60 @@
     },
     "sourceTitle": "Mobile Suit Gundam Wing",
     "getIt": "Championship Winner Card 01",
+    "set": {
+      "id": "gd01",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD01-024_p3",
+    "code": "GD01-024",
+    "name": "Wing Gundam Zero",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "8",
+    "cost": 8,
+    "color": "Green",
+    "ap": 5,
+    "hp": 7,
+    "effect": "<High-Maneuver> (This Unit can't be blocked.)\n【Deploy】Deal 3 damage to all Units that are Lv.5 or lower.",
+    "zone": "Space Earth",
+    "trait": "(G Team)",
+    "link": "[Heero Yuy]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD01-024_p3.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD01-024_p3.webp?261016"
+    },
+    "sourceTitle": "New Mobile Report Gundam Wing",
+    "getIt": "GUNDAM CARD GAME 1st Anniversary Set [PB03]",
+    "set": {
+      "id": "gd01",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD01-030_p3",
+    "code": "GD01-030",
+    "name": "Rick Dom",
+    "rarity": "U",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Green",
+    "ap": 3,
+    "hp": 3,
+    "effect": "<Breach 2>(During your turn, when this Unit destroys an enemy Unit with battle damage, deal the specified amount of damage to the first card in that opponent's shield area.)",
+    "zone": "Space",
+    "trait": "(Zeon)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD01-030_p3.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD01-030_p3.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Official Card Case Set 02",
     "set": {
       "id": "gd01",
       "name": "Promotion card",
@@ -634,7 +1201,7 @@
     "effect": "-",
     "zone": "Space Earth",
     "trait": "(Neo Zeon)",
-    "link": "Trait [Enhanced Human]",
+    "link": "(Cyber-Newtype) Trait",
     "images": {
       "small": "https://www.gundam-gcg.com/en/images/cards/card/GD01-051_p1.webp?260715",
       "large": "https://www.gundam-gcg.com/en/images/cards/card/GD01-051_p1.webp?260715"
@@ -783,6 +1350,33 @@
     }
   },
   {
+    "id": "GD01-073_p1",
+    "code": "GD01-073",
+    "name": "Sword Strike Gundam",
+    "rarity": "U",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "White",
+    "ap": 4,
+    "hp": 3,
+    "effect": "【During Link】【Attack】Choose 1 enemy Unit with 2 or less HP. Return it to its owner's hand.",
+    "zone": "Space Earth",
+    "trait": "(Earth Alliance)",
+    "link": "(Earth Alliance) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD01-073_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD01-073_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED",
+    "getIt": "Premium Card Collection 02",
+    "set": {
+      "id": "gd01",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
     "id": "GD01-086_p1",
     "code": "GD01-086",
     "name": "Gundam Lfrith",
@@ -891,6 +1485,33 @@
     }
   },
   {
+    "id": "GD01-088_p5",
+    "code": "GD01-088",
+    "name": "Banagher Links",
+    "rarity": "U",
+    "cardType": "PILOT",
+    "level": "5",
+    "cost": 1,
+    "color": "Blue",
+    "ap": 2,
+    "hp": 2,
+    "effect": "【Burst】Add this card to your hand.\n【When Linked】Draw 1.",
+    "zone": "-",
+    "trait": "(Civilian) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD01-088_p5.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD01-088_p5.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam UC",
+    "getIt": "NEWTYPE CHALLENGE 2026 MISSION 4 Upper Ranks Prize",
+    "set": {
+      "id": "gd01",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
     "id": "GD01-090_p2",
     "code": "GD01-090",
     "name": "Duo Maxwell",
@@ -972,6 +1593,87 @@
     }
   },
   {
+    "id": "GD01-098_p1",
+    "code": "GD01-098",
+    "name": "Elan Ceres (Enhanced Person Number 4)",
+    "rarity": "C",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "White",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【Activate･Action】【Once per Turn】If an enemy Unit with 1 or less AP is in play, this Unit recovers 1 HP.",
+    "zone": "-",
+    "trait": "(Academy)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD01-098_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD01-098_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam the Witch from Mercury",
+    "getIt": "Store Tournament Participant Pack 05",
+    "set": {
+      "id": "gd01",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD01-098_p2",
+    "code": "GD01-098",
+    "name": "Elan Ceres (Enhanced Person Number 4)",
+    "rarity": "C +",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "White",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【Activate･Action】【Once per Turn】If an enemy Unit with 1 or less AP is in play, this Unit recovers 1 HP.",
+    "zone": "-",
+    "trait": "(Academy)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD01-098_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD01-098_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam the Witch from Mercury",
+    "getIt": "Store Tournament Winner Pack 05",
+    "set": {
+      "id": "gd01",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD01-100_p7",
+    "code": "GD01-100",
+    "name": "A Show of Resolve",
+    "rarity": "U",
+    "cardType": "COMMAND",
+    "level": "4",
+    "cost": 3,
+    "color": "Blue",
+    "ap": null,
+    "hp": null,
+    "effect": "【Main】Draw 2.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD01-100_p7.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD01-100_p7.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED",
+    "getIt": "Serial Numbered Card Challenge Upper Ranks Prize",
+    "set": {
+      "id": "gd01",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
     "id": "GD01-106_p1",
     "code": "GD01-106",
     "name": "Fortress Defense",
@@ -999,6 +1701,60 @@
     }
   },
   {
+    "id": "GD01-117_p3",
+    "code": "GD01-117",
+    "name": "The Witch and the Bride",
+    "rarity": "R",
+    "cardType": "COMMAND",
+    "level": "5",
+    "cost": 2,
+    "color": "White",
+    "ap": null,
+    "hp": null,
+    "effect": "【Burst】Activate this card's 【Main】.\n【Main】/【Action】Choose 1 enemy Unit with 5 or less HP. Return it to its owner's hand.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD01-117_p3.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD01-117_p3.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam the Witch from Mercury",
+    "getIt": "Events",
+    "set": {
+      "id": "gd01",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD01-117_p4",
+    "code": "GD01-117",
+    "name": "The Witch and the Bride",
+    "rarity": "R",
+    "cardType": "COMMAND",
+    "level": "5",
+    "cost": 2,
+    "color": "White",
+    "ap": null,
+    "hp": null,
+    "effect": "【Burst】Activate this card's 【Main】.\n【Main】/【Action】Choose 1 enemy Unit with 5 or less HP. Return it to its owner's hand.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD01-117_p4.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD01-117_p4.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam the Witch from Mercury",
+    "getIt": "Events",
+    "set": {
+      "id": "gd01",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
     "id": "GD01-118_p4",
     "code": "GD01-118",
     "name": "Overflowing Affection",
@@ -1019,6 +1775,33 @@
     },
     "sourceTitle": "Mobile Suit Gundam the Witch from Mercury",
     "getIt": "Newtype Challenge 2025 Mission1",
+    "set": {
+      "id": "gd01",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD01-118_p8",
+    "code": "GD01-118",
+    "name": "Overflowing Affection",
+    "rarity": "U",
+    "cardType": "COMMAND",
+    "level": "2",
+    "cost": 1,
+    "color": "White",
+    "ap": null,
+    "hp": null,
+    "effect": "【Main】Draw 2. Then, discard 1.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD01-118_p8.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD01-118_p8.webp?261016"
+    },
+    "sourceTitle": "New Mobile Report Gundam Wing: Endless Waltz",
+    "getIt": "GUNDAM CARD GAME 1st Anniversary Set [PB03]",
     "set": {
       "id": "gd01",
       "name": "Promotion card",
@@ -1458,6 +2241,60 @@
     }
   },
   {
+    "id": "GD02-079_p1",
+    "code": "GD02-079",
+    "name": "Rick Dias",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "White",
+    "ap": 3,
+    "hp": 3,
+    "effect": "<Blocker> (Rest this Unit to change the attack target to it.)",
+    "zone": "Space Earth",
+    "trait": "(AEUG)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD02-079_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD02-079_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Z Gundam",
+    "getIt": "Store Tournament Participant Pack 05",
+    "set": {
+      "id": "gd02",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD02-079_p2",
+    "code": "GD02-079",
+    "name": "Rick Dias",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "White",
+    "ap": 3,
+    "hp": 3,
+    "effect": "<Blocker> (Rest this Unit to change the attack target to it.)",
+    "zone": "Space Earth",
+    "trait": "(AEUG)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD02-079_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD02-079_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Z Gundam",
+    "getIt": "Store Tournament Winner Pack 05",
+    "set": {
+      "id": "gd02",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
     "id": "GD02-088_p2",
     "code": "GD02-088",
     "name": "Flit Asuno",
@@ -1586,6 +2423,87 @@
     },
     "sourceTitle": "Mobile Suit Z Gundam",
     "getIt": "Newtype Challenge 2025 Mission 3",
+    "set": {
+      "id": "gd02",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD02-094_p2",
+    "code": "GD02-094",
+    "name": "Garrod Ran & Tiffa Adill",
+    "rarity": "R",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 1,
+    "hp": 2,
+    "effect": "【Burst】Add this card to your hand.\n【When Paired】You may discard 1. If you do, look at the top 3 cards of your deck. You may reveal 1 (Vulture) Unit card among them and add it to your hand. Return the remaining cards randomly to the bottom of your deck.",
+    "zone": "-",
+    "trait": "(Vulture) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD02-094_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD02-094_p2.webp?261016"
+    },
+    "sourceTitle": "After War Gundam X",
+    "getIt": "Premium Accessory Set -After War Gundam X- [PB04]",
+    "set": {
+      "id": "gd02",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD02-095_p1",
+    "code": "GD02-095",
+    "name": "Lafter Frankland",
+    "rarity": "U",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【Attack】If this Unit is damaged and Lv.5 or lower, it gains <High-Maneuver> during this battle.\n\r\n(This Unit can't be blocked.)",
+    "zone": "-",
+    "trait": "(Teiwaz)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD02-095_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD02-095_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam IRON-BLOODED ORPHANS",
+    "getIt": "Store Tournament Participant Pack 05",
+    "set": {
+      "id": "gd02",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD02-095_p2",
+    "code": "GD02-095",
+    "name": "Lafter Frankland",
+    "rarity": "U +",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【Attack】If this Unit is damaged and Lv.5 or lower, it gains <High-Maneuver> during this battle.\n\r\n(This Unit can't be blocked.)",
+    "zone": "-",
+    "trait": "(Teiwaz)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD02-095_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD02-095_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam IRON-BLOODED ORPHANS",
+    "getIt": "Store Tournament Winner Pack 05",
     "set": {
       "id": "gd02",
       "name": "Promotion card",
@@ -1944,6 +2862,60 @@
     }
   },
   {
+    "id": "GD03-005_p1",
+    "code": "GD03-005",
+    "name": "Kshatriya Besserung",
+    "rarity": "R",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 5,
+    "color": "Blue",
+    "ap": 4,
+    "hp": 4,
+    "effect": "<Repair 1> (At the end of your turn, this Unit recovers the specified number of HP.)\n【Deploy】Draw 1.",
+    "zone": "Space Earth",
+    "trait": "(Neo Zeon)",
+    "link": "[Marida Cruz]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD03-005_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD03-005_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Store Tournament Participant Pack 05",
+    "set": {
+      "id": "gd03",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD03-005_p2",
+    "code": "GD03-005",
+    "name": "Kshatriya Besserung",
+    "rarity": "R +",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 5,
+    "color": "Blue",
+    "ap": 4,
+    "hp": 4,
+    "effect": "<Repair 1> (At the end of your turn, this Unit recovers the specified number of HP.)\n【Deploy】Draw 1.",
+    "zone": "Space Earth",
+    "trait": "(Neo Zeon)",
+    "link": "[Marida Cruz]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD03-005_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD03-005_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Store Tournament Winner Pack 05",
+    "set": {
+      "id": "gd03",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
     "id": "GD03-010_p2",
     "code": "GD03-010",
     "name": "Full Armor Unicorn Gundam (Destroy Mode)",
@@ -2079,6 +3051,60 @@
     }
   },
   {
+    "id": "GD03-024_p1",
+    "code": "GD03-024",
+    "name": "Hy-Gogg",
+    "rarity": "U",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Green",
+    "ap": 3,
+    "hp": 2,
+    "effect": "【When Linked】If you have another (Cyclops Team) Unit in play, deploy 1 rested [Hy-Gogg]((Cyclops Team)･AP2･HP1) Unit token.",
+    "zone": "Earth",
+    "trait": "(Zeon) (Cyclops Team)",
+    "link": "(Cyclops Team) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD03-024_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD03-024_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0080: War in the Pocket",
+    "getIt": "Store Tournament Participant Pack 05",
+    "set": {
+      "id": "gd03",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD03-024_p2",
+    "code": "GD03-024",
+    "name": "Hy-Gogg",
+    "rarity": "U +",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Green",
+    "ap": 3,
+    "hp": 2,
+    "effect": "【When Linked】If you have another (Cyclops Team) Unit in play, deploy 1 rested [Hy-Gogg]((Cyclops Team)･AP2･HP1) Unit token.",
+    "zone": "Earth",
+    "trait": "(Zeon) (Cyclops Team)",
+    "link": "(Cyclops Team) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD03-024_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD03-024_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0080: War in the Pocket",
+    "getIt": "Store Tournament Winner Pack 05",
+    "set": {
+      "id": "gd03",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
     "id": "GD03-027_p1",
     "code": "GD03-027",
     "name": "Z'Gok E",
@@ -2180,6 +3206,60 @@
     },
     "sourceTitle": "Mobile Suit Gundam IRON-BLOODED ORPHANS",
     "getIt": "WORLD CHAMPIONSHIPS 26-27 Participation Pack 26-27 Vol.1",
+    "set": {
+      "id": "gd03",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD03-063_p1",
+    "code": "GD03-063",
+    "name": "0 Gundam",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "2",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 2,
+    "hp": 2,
+    "effect": "-",
+    "zone": "Space Earth",
+    "trait": "(CB) (GN Drive)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD03-063_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD03-063_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 00",
+    "getIt": "Store Tournament Participant Pack 05",
+    "set": {
+      "id": "gd03",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD03-063_p2",
+    "code": "GD03-063",
+    "name": "0 Gundam",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "2",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 2,
+    "hp": 2,
+    "effect": "-",
+    "zone": "Space Earth",
+    "trait": "(CB) (GN Drive)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD03-063_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD03-063_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 00",
+    "getIt": "Store Tournament Winner Pack 05",
     "set": {
       "id": "gd03",
       "name": "Promotion card",
@@ -2484,6 +3564,33 @@
     }
   },
   {
+    "id": "GD03-101_p2",
+    "code": "GD03-101",
+    "name": "A Healthy Curiosity",
+    "rarity": "R",
+    "cardType": "COMMAND",
+    "level": "3",
+    "cost": 1,
+    "color": "Blue",
+    "ap": null,
+    "hp": null,
+    "effect": "【Main】Draw 1. Then, if there are 2 or more cards with \"A Healthy Curiosity\" in their card name in your trash, choose 1 enemy Unit with 4 or less HP. Rest it.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD03-101_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD03-101_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Premium Card Collection 02",
+    "set": {
+      "id": "gd03",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
     "id": "GD03-109_p2",
     "code": "GD03-109",
     "name": "Improved Technique",
@@ -2502,8 +3609,62 @@
       "small": "https://www.gundam-gcg.com/en/images/cards/card/GD03-109_p2.webp?260715",
       "large": "https://www.gundam-gcg.com/en/images/cards/card/GD03-109_p2.webp?260715"
     },
-    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
     "getIt": "WORLD CHAMPIONSHIPS 26-27 Participation Pack 26-27 Vol.1",
+    "set": {
+      "id": "gd03",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD03-110_p1",
+    "code": "GD03-110",
+    "name": "Eliminate Target",
+    "rarity": "U",
+    "cardType": "COMMAND",
+    "level": "6",
+    "cost": 1,
+    "color": "Red",
+    "ap": null,
+    "hp": null,
+    "effect": "【Main】/【Action】Choose 1 Pilot paired with an enemy Unit that is Lv.5 or lower. Destroy it.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD03-110_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD03-110_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Z Gundam",
+    "getIt": "Store Tournament Participant Pack 05",
+    "set": {
+      "id": "gd03",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD03-110_p2",
+    "code": "GD03-110",
+    "name": "Eliminate Target",
+    "rarity": "U +",
+    "cardType": "COMMAND",
+    "level": "6",
+    "cost": 1,
+    "color": "Red",
+    "ap": null,
+    "hp": null,
+    "effect": "【Main】/【Action】Choose 1 Pilot paired with an enemy Unit that is Lv.5 or lower. Destroy it.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD03-110_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD03-110_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Z Gundam",
+    "getIt": "Store Tournament Winner Pack 05",
     "set": {
       "id": "gd03",
       "name": "Promotion card",
@@ -2673,6 +3834,114 @@
     }
   },
   {
+    "id": "GD04-003_p2",
+    "code": "GD04-003",
+    "name": "Victory Gundam",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "Blue",
+    "ap": 3,
+    "hp": 4,
+    "effect": "【Attack】If you have 3 or more (League Militaire) Units in play, draw 1.",
+    "zone": "Space Earth",
+    "trait": "(League Militaire) (Victory Type)",
+    "link": "(League Militaire) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD04-003_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD04-003_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit V Gundam",
+    "getIt": "GUNDAM CARD GAME 1st Anniversary Set [PB03]",
+    "set": {
+      "id": "gd04",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD04-011_p1",
+    "code": "GD04-011",
+    "name": "Victory Gundam",
+    "rarity": "U",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Blue",
+    "ap": 3,
+    "hp": 2,
+    "effect": "【Destroyed】If another friendly (League Militaire) Unit is in play, deploy 1 [Parts]((League Militaire)･AP1･HP1･This Unit can't choose the enemy player as its attack target) Unit token.",
+    "zone": "Space Earth",
+    "trait": "(League Militaire) (Victory Type)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD04-011_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD04-011_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit V Gundam",
+    "getIt": "Store Tournament Participant Pack 06",
+    "set": {
+      "id": "gd04",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD04-011_p2",
+    "code": "GD04-011",
+    "name": "Victory Gundam",
+    "rarity": "U +",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Blue",
+    "ap": 3,
+    "hp": 2,
+    "effect": "【Destroyed】If another friendly (League Militaire) Unit is in play, deploy 1 [Parts]((League Militaire)･AP1･HP1･This Unit can't choose the enemy player as its attack target) Unit token.",
+    "zone": "Space Earth",
+    "trait": "(League Militaire) (Victory Type)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD04-011_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD04-011_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit V Gundam",
+    "getIt": "Store Tournament Winner Pack 06",
+    "set": {
+      "id": "gd04",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD04-017_p3",
+    "code": "GD04-017",
+    "name": "Zeong",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 5,
+    "color": "Green",
+    "ap": 4,
+    "hp": 3,
+    "effect": "【When Paired･(Newtype) Pilot】Deploy 2 [Wire-Guided Arm]((Zeon)･AP2･HP1・This Unit can't be paired with a Pilot) Unit tokens.\n【Destroyed】Deploy 1 rested [Zeong (Head)]((Zeon)･AP3･HP1) Unit token.",
+    "zone": "Space",
+    "trait": "(Zeon)",
+    "link": "[Char Aznable]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD04-017_p3.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD04-017_p3.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "WORLD CHAMPIONSHIPS 26-27 Season 2Winner Prize",
+    "set": {
+      "id": "gd04",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
     "id": "GD04-024_p1",
     "code": "GD04-024",
     "name": "Gundam Aerial Rebuild",
@@ -2693,6 +3962,114 @@
     },
     "sourceTitle": "Mobile Suit Gundam the Witch from Mercury",
     "getIt": "Booster Pack Phantom Aria [GD04] Release Event Commemorative Items for Participants",
+    "set": {
+      "id": "gd04",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD04-038_p1",
+    "code": "GD04-038",
+    "name": "Gundam Exia",
+    "rarity": "R",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Red",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Deploy】If 2 or more enemy Units are in play, choose 1 enemy Unit that is Lv.2 or lower. Deal 2 damage to it.",
+    "zone": "Space Earth",
+    "trait": "(CB) (GN Drive)",
+    "link": "[Setsuna F. Seiei]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD04-038_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD04-038_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 00",
+    "getIt": "WORLD CHAMPIONSHIPS 26-27 Participation Pack 26-27 Vol.2",
+    "set": {
+      "id": "gd04",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD04-049_p2",
+    "code": "GD04-049",
+    "name": "Gundam DX",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "8",
+    "cost": 7,
+    "color": "Purple",
+    "ap": 6,
+    "hp": 6,
+    "effect": "<Suppression>\n【During Pair】【Attack】If you are attacking the enemy player, you may choose 7 (Vulture) cards from your trash. Exile them from the game. If you do, choose 1 enemy Unit/Base that is Lv.8 or lower. Destroy it.",
+    "zone": "Space Earth",
+    "trait": "(Vulture)",
+    "link": "[Garrod Ran]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD04-049_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD04-049_p2.webp?261016"
+    },
+    "sourceTitle": "After War Gundam X",
+    "getIt": "Premium Accessory Set -After War Gundam X- [PB04]",
+    "set": {
+      "id": "gd04",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD04-063_p1",
+    "code": "GD04-063",
+    "name": "GN Armor Type-E",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 2,
+    "color": "Purple",
+    "ap": 3,
+    "hp": 3,
+    "effect": "【Deploy】Choose 1 enemy Unit that is Lv.1 or lower or has 1 or less AP. Destroy it.",
+    "zone": "Space Earth",
+    "trait": "(CB) (GN Drive)",
+    "link": "[Setsuna F. Seiei]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD04-063_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD04-063_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 00",
+    "getIt": "Premium Card Collection 02",
+    "set": {
+      "id": "gd04",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD04-066_p2",
+    "code": "GD04-066",
+    "name": "Unicorn Gundam (Awakened)",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "7",
+    "cost": 5,
+    "color": "White",
+    "ap": 4,
+    "hp": 6,
+    "effect": "<Suppression> (Damage to Shields by an attack is dealt to the first 2 cards simultaneously.)\nWhen you activate a Command's 【Main】/【Action】 effect, choose 1 enemy Unit. It gets AP-2 during this turn.",
+    "zone": "Space Earth",
+    "trait": "(Civilian)",
+    "link": "[Banagher Links]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD04-066_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD04-066_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam UC",
+    "getIt": "NEWTYPE CHALLENGE 2026 MISSION 4 Winner Prize",
     "set": {
       "id": "gd04",
       "name": "Promotion card",
@@ -2727,6 +4104,330 @@
     }
   },
   {
+    "id": "GD04-101_p1",
+    "code": "GD04-101",
+    "name": "Kindhearted",
+    "rarity": "R",
+    "cardType": "COMMAND",
+    "level": "3",
+    "cost": 1,
+    "color": "Blue",
+    "ap": null,
+    "hp": null,
+    "effect": "【Burst】Activate this card's 【Main】.\n【Main】/【Action】During this turn, friendly Units can't be destroyed by enemy effects. Then, draw 1.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD04-101_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD04-101_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Store Tournament Participant Pack 05",
+    "set": {
+      "id": "gd04",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD04-101_p2",
+    "code": "GD04-101",
+    "name": "Kindhearted",
+    "rarity": "R +",
+    "cardType": "COMMAND",
+    "level": "3",
+    "cost": 1,
+    "color": "Blue",
+    "ap": null,
+    "hp": null,
+    "effect": "【Burst】Activate this card's 【Main】.\n【Main】/【Action】During this turn, friendly Units can't be destroyed by enemy effects. Then, draw 1.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD04-101_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD04-101_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Store Tournament Winner Pack 05",
+    "set": {
+      "id": "gd04",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD04-105_p2",
+    "code": "GD04-105",
+    "name": "Encounter",
+    "rarity": "R",
+    "cardType": "COMMAND",
+    "level": "5",
+    "cost": 1,
+    "color": "Green",
+    "ap": null,
+    "hp": null,
+    "effect": "【Main】Look at the top 5 cards of your deck. You may reveal 1 Pilot card among them and add it to your hand. Return the remaining cards randomly to the bottom of your deck.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD04-105_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD04-105_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "WORLD CHAMPIONSHIPS 26-27 Participation Pack 26-27 Vol.2",
+    "set": {
+      "id": "gd04",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD04-107_p1",
+    "code": "GD04-107",
+    "name": "Destined Battle",
+    "rarity": "C",
+    "cardType": "COMMAND",
+    "level": "2",
+    "cost": 1,
+    "color": "Green",
+    "ap": null,
+    "hp": null,
+    "effect": "【Burst】Add this card to your hand.\n【Action】Choose 1 of your rested Units. During this turn, all enemy Units must choose that Unit as their attack target when attacking.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD04-107_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD04-107_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam the Witch from Mercury",
+    "getIt": "Store Tournament Participant Pack 06",
+    "set": {
+      "id": "gd04",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD04-107_p2",
+    "code": "GD04-107",
+    "name": "Destined Battle",
+    "rarity": "C +",
+    "cardType": "COMMAND",
+    "level": "2",
+    "cost": 1,
+    "color": "Green",
+    "ap": null,
+    "hp": null,
+    "effect": "【Burst】Add this card to your hand.\n【Action】Choose 1 of your rested Units. During this turn, all enemy Units must choose that Unit as their attack target when attacking.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD04-107_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD04-107_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam the Witch from Mercury",
+    "getIt": "Store Tournament Winner Pack 06",
+    "set": {
+      "id": "gd04",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD04-115_p1",
+    "code": "GD04-115",
+    "name": "Backup",
+    "rarity": "C",
+    "cardType": "COMMAND",
+    "level": "3",
+    "cost": 1,
+    "color": "Purple",
+    "ap": null,
+    "hp": null,
+    "effect": "【Burst】Choose 1 enemy Unit. Deal 1 damage to it.\n【Main】Choose 1 of your Units. When it deals battle damage to an enemy Unit that is Lv.5 or lower during this turn, destroy that enemy Unit.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD04-115_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD04-115_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "WORLD CHAMPIONSHIPS 26-27 Participation Pack 26-27 Vol.2",
+    "set": {
+      "id": "gd04",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD04-117_p2",
+    "code": "GD04-117",
+    "name": "Graceful Demeanor",
+    "rarity": "R",
+    "cardType": "COMMAND",
+    "level": "4",
+    "cost": 2,
+    "color": "White",
+    "ap": null,
+    "hp": null,
+    "effect": "【Burst】Activate this card's 【Action】.\n【Action】Choose 1 to 2 enemy Units that are Lv.3 or lower. Return them to their owners' hands.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD04-117_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD04-117_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam UC",
+    "getIt": "NEWTYPE CHALLENGE 2026 MISSION 4 Participation Prize",
+    "set": {
+      "id": "gd04",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD05-010_p1",
+    "code": "GD05-010",
+    "name": "Kira's Strike Rouge",
+    "rarity": "U",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 2,
+    "color": "Blue",
+    "ap": 3,
+    "hp": 4,
+    "effect": "-",
+    "zone": "Space Earth",
+    "trait": "(Orb)",
+    "link": "(Orb) Trait / [Kira Yamato]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD05-010_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD05-010_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "WORLD CHAMPIONSHIPS 26-27 Participation Pack 26-27 Vol.2",
+    "set": {
+      "id": "gd05",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD05-016_p1",
+    "code": "GD05-016",
+    "name": "Murasame",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Blue",
+    "ap": 2,
+    "hp": 4,
+    "effect": "When one of your (Orb) Units is deployed, this Unit gains <High-Maneuver> during this turn.\n\r\n(This Unit can't be blocked.)",
+    "zone": "Space Earth",
+    "trait": "(Orb)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD05-016_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD05-016_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Store Tournament Participant Pack 06",
+    "set": {
+      "id": "gd05",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD05-016_p2",
+    "code": "GD05-016",
+    "name": "Murasame",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Blue",
+    "ap": 2,
+    "hp": 4,
+    "effect": "When one of your (Orb) Units is deployed, this Unit gains <High-Maneuver> during this turn.\n\r\n(This Unit can't be blocked.)",
+    "zone": "Space Earth",
+    "trait": "(Orb)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD05-016_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD05-016_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Store Tournament Winner Pack 06",
+    "set": {
+      "id": "gd05",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD05-019_p1",
+    "code": "GD05-019",
+    "name": "Re-GZ",
+    "rarity": "R",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "Green",
+    "ap": 4,
+    "hp": 2,
+    "effect": "【Destroyed】Look at the top 3 cards of your deck. You may reveal 1 (Londo Bell) Unit card among them and add it to your hand. Return the remaining cards randomly to the bottom of your deck.",
+    "zone": "Space Earth",
+    "trait": "(Earth Federation) (Londo Bell)",
+    "link": "(Londo Bell) Trait / [Amuro Ray]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD05-019_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD05-019_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam: Char's Counterattack",
+    "getIt": "Store Tournament Participant Pack 06",
+    "set": {
+      "id": "gd05",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD05-019_p2",
+    "code": "GD05-019",
+    "name": "Re-GZ",
+    "rarity": "R +",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "Green",
+    "ap": 4,
+    "hp": 2,
+    "effect": "【Destroyed】Look at the top 3 cards of your deck. You may reveal 1 (Londo Bell) Unit card among them and add it to your hand. Return the remaining cards randomly to the bottom of your deck.",
+    "zone": "Space Earth",
+    "trait": "(Earth Federation) (Londo Bell)",
+    "link": "(Londo Bell) Trait / [Amuro Ray]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD05-019_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD05-019_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam: Char's Counterattack",
+    "getIt": "Store Tournament Winner Pack 06",
+    "set": {
+      "id": "gd05",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
     "id": "GD05-042_p1",
     "code": "GD05-042",
     "name": "Shining Gundam",
@@ -2747,6 +4448,330 @@
     },
     "sourceTitle": "Mobile Fighter G Gundam",
     "getIt": "Booster Pack Freedom Ascension [GD05] Release Event Commemorative Items for Participants",
+    "set": {
+      "id": "gd05",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD05-049_p3",
+    "code": "GD05-049",
+    "name": "Sazabi",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "7",
+    "cost": 5,
+    "color": "Purple",
+    "ap": 5,
+    "hp": 5,
+    "effect": "<Suppression> (Damage to Shields by an attack is dealt to the first 2 cards simultaneously.)\n【Attack】You may choose 1 of your Units. Destroy it. If you do, all enemy players each choose 1 of their non-battling Units. Destroy them.",
+    "zone": "Space Earth",
+    "trait": "(Neo Zeon)",
+    "link": "[Char Aznable]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD05-049_p3.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD05-049_p3.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam: Char's Counterattack",
+    "getIt": "Newtype Challenge 2026 Mission 5",
+    "set": {
+      "id": "gd05",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD05-057_p1",
+    "code": "GD05-057",
+    "name": "Gyunei's Jagd Doga",
+    "rarity": "U",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "Purple",
+    "ap": 4,
+    "hp": 3,
+    "effect": "【Activate･Main】【Once per Turn】Choose 1 of your other Units. Destroy it. If you do, set this Unit as active. It can't choose the enemy player as its attack target during this turn.",
+    "zone": "Space Earth",
+    "trait": "(Neo Zeon)",
+    "link": "[Gyunei Guss]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD05-057_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD05-057_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam: Char's Counterattack",
+    "getIt": "Newtype Challenge 2026 Mission 5",
+    "set": {
+      "id": "gd05",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD05-069_p1",
+    "code": "GD05-069",
+    "name": "Gundam Maxter",
+    "rarity": "R",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "White",
+    "ap": 3,
+    "hp": 2,
+    "effect": "During your turn, when this Unit destroys an enemy Unit with battle damage, look at the top 4 cards of your deck. You may reveal 1 (Special Move) Command card among them and add it to your hand. Return the remaining cards randomly to the bottom of your deck.\n【During Link】【Attack】Activate 【Main】 on the card paired with this Unit.",
+    "zone": "Space Earth",
+    "trait": "(MF) (Shuffle Alliance)",
+    "link": "[Chibodee Crocket]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD05-069_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD05-069_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Fighter G Gundam",
+    "getIt": "Store Tournament Participant Pack 06",
+    "set": {
+      "id": "gd05",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD05-069_p2",
+    "code": "GD05-069",
+    "name": "Gundam Maxter",
+    "rarity": "R +",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "White",
+    "ap": 3,
+    "hp": 2,
+    "effect": "During your turn, when this Unit destroys an enemy Unit with battle damage, look at the top 4 cards of your deck. You may reveal 1 (Special Move) Command card among them and add it to your hand. Return the remaining cards randomly to the bottom of your deck.\n【During Link】【Attack】Activate 【Main】 on the card paired with this Unit.",
+    "zone": "Space Earth",
+    "trait": "(MF) (Shuffle Alliance)",
+    "link": "[Chibodee Crocket]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD05-069_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD05-069_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Fighter G Gundam",
+    "getIt": "Store Tournament Winner Pack 06",
+    "set": {
+      "id": "gd05",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD05-093_p2",
+    "code": "GD05-093",
+    "name": "Char Aznable",
+    "rarity": "R",
+    "cardType": "PILOT",
+    "level": "5",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 2,
+    "hp": 2,
+    "effect": "【Burst】Add this card to your hand.\n【When Linked】You may choose 1 (Neo Zeon) Base card from your trash. Deploy it.",
+    "zone": "-",
+    "trait": "(Neo Zeon) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD05-093_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD05-093_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam: Char's Counterattack",
+    "getIt": "Newtype Challenge 2026 Mission 5",
+    "set": {
+      "id": "gd05",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD05-094_p1",
+    "code": "GD05-094",
+    "name": "Quess Paraya",
+    "rarity": "U",
+    "cardType": "PILOT",
+    "level": "3",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 1,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【Destroyed】Choose 1 of your (Neo Zeon) Units. During this turn, when it receives enemy battle damage, reduce it by 2.",
+    "zone": "-",
+    "trait": "(Neo Zeon) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD05-094_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD05-094_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam: Char's Counterattack",
+    "getIt": "Store Tournament Participant Pack 06",
+    "set": {
+      "id": "gd05",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD05-094_p2",
+    "code": "GD05-094",
+    "name": "Quess Paraya",
+    "rarity": "U +",
+    "cardType": "PILOT",
+    "level": "3",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 1,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【Destroyed】Choose 1 of your (Neo Zeon) Units. During this turn, when it receives enemy battle damage, reduce it by 2.",
+    "zone": "-",
+    "trait": "(Neo Zeon) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD05-094_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD05-094_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam: Char's Counterattack",
+    "getIt": "Store Tournament Winner Pack 06",
+    "set": {
+      "id": "gd05",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD05-100_p1",
+    "code": "GD05-100",
+    "name": "Quatre Raberba Winner",
+    "rarity": "U",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "White",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【When Paired】Choose 1 enemy Unit that is Lv.5 or lower. Rest it.",
+    "zone": "-",
+    "trait": "(G Team) (Operation Meteor)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD05-100_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD05-100_p1.webp?261016"
+    },
+    "sourceTitle": "New Mobile Report Gundam Wing: Endless Waltz",
+    "getIt": "WORLD CHAMPIONSHIPS 26-27 Participation Pack 26-27 Vol.2",
+    "set": {
+      "id": "gd05",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD05-110_p1",
+    "code": "GD05-110",
+    "name": "Darkness Finger",
+    "rarity": "R",
+    "cardType": "COMMAND",
+    "level": "4",
+    "cost": 1,
+    "color": "Red",
+    "ap": null,
+    "hp": null,
+    "effect": "【Burst】Activate this card's 【Main】.\n【Main】/【Action】Choose 1 enemy Unit. Deal 2 damage to it. Then, if you have a Unit with \"Master Gundam\" in its card name in play, draw 1.",
+    "zone": "-",
+    "trait": "(Special Move)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD05-110_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD05-110_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Fighter G Gundam",
+    "getIt": "Premium Card Collection 02",
+    "set": {
+      "id": "gd05",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD05-111_p1",
+    "code": "GD05-111",
+    "name": "Airframe​ Seizure",
+    "rarity": "U",
+    "cardType": "COMMAND",
+    "level": "1",
+    "cost": 1,
+    "color": "Red",
+    "ap": null,
+    "hp": null,
+    "effect": "【Main】Discard 1. If you do, draw 2.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD05-111_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD05-111_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Store Tournament Participant Pack 06",
+    "set": {
+      "id": "gd05",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD05-111_p2",
+    "code": "GD05-111",
+    "name": "Airframe​ Seizure",
+    "rarity": "U +",
+    "cardType": "COMMAND",
+    "level": "1",
+    "cost": 1,
+    "color": "Red",
+    "ap": null,
+    "hp": null,
+    "effect": "【Main】Discard 1. If you do, draw 2.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD05-111_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD05-111_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Store Tournament Winner Pack 06",
+    "set": {
+      "id": "gd05",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD05-114_p2",
+    "code": "GD05-114",
+    "name": "Widespread Annihilation",
+    "rarity": "R",
+    "cardType": "COMMAND",
+    "level": "6",
+    "cost": 6,
+    "color": "Purple",
+    "ap": null,
+    "hp": null,
+    "effect": "【Main】Destroy all Units that are Lv.4 or lower.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD05-114_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD05-114_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam: Char's Counterattack",
+    "getIt": "Premium Card Collection 02",
     "set": {
       "id": "gd05",
       "name": "Promotion card",
@@ -2776,6 +4801,60 @@
     "getIt": "Booster Pack Freedom Ascension [GD05] Release Event Commemorative Items for Participants",
     "set": {
       "id": "gd05",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD06-029_p2",
+    "code": "GD06-029",
+    "name": "Elpeo Ple's Qubeley Mk-Ⅱ",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "Green",
+    "ap": 4,
+    "hp": 3,
+    "effect": "<Breach 3> (During your turn, when this Unit destroys an enemy Unit with battle damage, deal the specified amount of damage to the first card in that opponent's shield area.)",
+    "zone": "Space Earth",
+    "trait": "(Neo Zeon)",
+    "link": "[Elpeo Ple]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-029_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-029_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Booster Pack Stardust Trails [GD06] Release Event Commemorative Items for Participants",
+    "set": {
+      "id": "gd06",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "GD06-084_p2",
+    "code": "GD06-084",
+    "name": "Elpeo Ple",
+    "rarity": "R",
+    "cardType": "PILOT",
+    "level": "3",
+    "cost": 1,
+    "color": "Green",
+    "ap": 2,
+    "hp": 0,
+    "effect": "【Burst】Add this card to your hand.\n【When Paired】During this turn, this Unit gains the same number of <Breach 1> as the number of (Neo Zeon)/(Long-Range Weapon) Units you have in play.\n\n(During your turn, when this Unit destroys an enemy Unit with battle damage, deal the specified amount of damage to the first card in that opponent's shield area.)",
+    "zone": "-",
+    "trait": "(Neo Zeon) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-084_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-084_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Booster Pack Stardust Trails [GD06] Release Event Commemorative Items for Participants",
+    "set": {
+      "id": "gd06",
       "name": "Promotion card",
       "packageId": "616901"
     }
@@ -3429,6 +5508,60 @@
     }
   },
   {
+    "id": "RP-055",
+    "code": "RP-055",
+    "name": "Resource",
+    "rarity": "P",
+    "cardType": "RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "(Rest a Resource when paying a cost.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/RP-055.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/RP-055.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Events",
+    "set": {
+      "id": "rp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "RP-056",
+    "code": "RP-056",
+    "name": "Resource",
+    "rarity": "P",
+    "cardType": "RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "(Rest a Resource when paying a cost.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/RP-056.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/RP-056.webp?261016"
+    },
+    "sourceTitle": "After War Gundam X",
+    "getIt": "Generation Pulse [ST10]/Eternal Nexus[EB01] Release Event Commemorative Items for Participants",
+    "set": {
+      "id": "rp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
     "id": "RP-057",
     "code": "RP-057",
     "name": "Resource",
@@ -3665,6 +5798,357 @@
     },
     "sourceTitle": "-",
     "getIt": "Generation Pulse [ST10]/Eternal Nexus[EB01] Release Event Commemorative Items for Participants",
+    "set": {
+      "id": "rp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "RP-067",
+    "code": "RP-067",
+    "name": "Resource",
+    "rarity": "P",
+    "cardType": "RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "(Rest a Resource when paying a cost.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/RP-067.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/RP-067.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Char's Counterattack",
+    "getIt": "Events",
+    "set": {
+      "id": "rp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "RP-068",
+    "code": "RP-068",
+    "name": "Resource",
+    "rarity": "P",
+    "cardType": "RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "(Rest a Resource when paying a cost.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/RP-068.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/RP-068.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "GUNDAM CARD GAME 1st Anniversary Set [PB03]",
+    "set": {
+      "id": "rp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "RP-068_p1",
+    "code": "RP-068",
+    "name": "Resource",
+    "rarity": "P +",
+    "cardType": "RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "-",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/RP-068_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/RP-068_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "GUNDAM CARD GAME 1st Anniversary Set [PB03]",
+    "set": {
+      "id": "rp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "RP-069",
+    "code": "RP-069",
+    "name": "Resource",
+    "rarity": "P",
+    "cardType": "RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "-",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/RP-069.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/RP-069.webp?261016"
+    },
+    "sourceTitle": "After War Gundam X",
+    "getIt": "Premium Accessory Set -After War Gundam X- [PB04]",
+    "set": {
+      "id": "rp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "RP-070",
+    "code": "RP-070",
+    "name": "Resource",
+    "rarity": "P",
+    "cardType": "RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "-",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/RP-070.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/RP-070.webp?261016"
+    },
+    "sourceTitle": "After War Gundam X",
+    "getIt": "Premium Accessory Set -After War Gundam X- [PB04]",
+    "set": {
+      "id": "rp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "RP-071",
+    "code": "RP-071",
+    "name": "Resource",
+    "rarity": "P",
+    "cardType": "RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "-",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/RP-071.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/RP-071.webp?261016"
+    },
+    "sourceTitle": "After War Gundam X",
+    "getIt": "Premium Accessory Set -After War Gundam X- [PB04]",
+    "set": {
+      "id": "rp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "RP-072",
+    "code": "RP-072",
+    "name": "Resource",
+    "rarity": "P",
+    "cardType": "RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "-",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/RP-072.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/RP-072.webp?261016"
+    },
+    "sourceTitle": "After War Gundam X",
+    "getIt": "Premium Accessory Set -After War Gundam X- [PB04]",
+    "set": {
+      "id": "rp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "RP-073",
+    "code": "RP-073",
+    "name": "Resource",
+    "rarity": "P",
+    "cardType": "RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "-",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/RP-073.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/RP-073.webp?261016"
+    },
+    "sourceTitle": "After War Gundam X",
+    "getIt": "Premium Accessory Set -After War Gundam X- [PB04]",
+    "set": {
+      "id": "rp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "RP-074",
+    "code": "RP-074",
+    "name": "Resource",
+    "rarity": "P",
+    "cardType": "RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "-",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/RP-074.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/RP-074.webp?261016"
+    },
+    "sourceTitle": "After War Gundam X",
+    "getIt": "Premium Accessory Set -After War Gundam X- [PB04]",
+    "set": {
+      "id": "rp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "RP-075",
+    "code": "RP-075",
+    "name": "Resource",
+    "rarity": "P",
+    "cardType": "RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "-",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/RP-075.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/RP-075.webp?261016"
+    },
+    "sourceTitle": "After War Gundam X",
+    "getIt": "Premium Accessory Set -After War Gundam X- [PB04]",
+    "set": {
+      "id": "rp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "RP-076",
+    "code": "RP-076",
+    "name": "Resource",
+    "rarity": "P",
+    "cardType": "RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "-",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/RP-076.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/RP-076.webp?261016"
+    },
+    "sourceTitle": "After War Gundam X",
+    "getIt": "Premium Accessory Set -After War Gundam X- [PB04]",
+    "set": {
+      "id": "rp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "RP-077",
+    "code": "RP-077",
+    "name": "Resource",
+    "rarity": "P",
+    "cardType": "RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "-",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/RP-077.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/RP-077.webp?261016"
+    },
+    "sourceTitle": "After War Gundam X",
+    "getIt": "Premium Accessory Set -After War Gundam X- [PB04]",
+    "set": {
+      "id": "rp",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "RP-078",
+    "code": "RP-078",
+    "name": "Resource",
+    "rarity": "P",
+    "cardType": "RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "-",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/RP-078.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/RP-078.webp?261016"
+    },
+    "sourceTitle": "After War Gundam X",
+    "getIt": "Premium Accessory Set -After War Gundam X- [PB04]",
     "set": {
       "id": "rp",
       "name": "Promotion card",
@@ -3996,6 +6480,33 @@
     }
   },
   {
+    "id": "ST03-001_p3",
+    "code": "ST03-001",
+    "name": "Sinanju",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 5,
+    "color": "Red",
+    "ap": 5,
+    "hp": 4,
+    "effect": "During your turn, when this Unit destroys an enemy shield area card with battle damage, choose 1 enemy Unit. Deal 2 damage to it.\n【During Pair】This Unit gains <High-Maneuver>.\n\r\n(This Unit can't be blocked.)",
+    "zone": "Space Earth",
+    "trait": "(Neo Zeon)",
+    "link": "[Full Frontal]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST03-001_p3.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST03-001_p3.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "GUNDAM CARD GAME 1st Anniversary Set [PB03]",
+    "set": {
+      "id": "st03",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
     "id": "ST03-006_p2",
     "code": "ST03-006",
     "name": "Char's Zaku Ⅱ",
@@ -4016,6 +6527,33 @@
     },
     "sourceTitle": "Mobile Suit Gundam",
     "getIt": "WORLD CHAMPIONSHIPS 25-26 GRAND FINAL Participation Prize",
+    "set": {
+      "id": "st03",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "ST03-006_p3",
+    "code": "ST03-006",
+    "name": "Char's Zaku Ⅱ",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Green",
+    "ap": 3,
+    "hp": 2,
+    "effect": "【Destroyed】Look at the top 3 cards of your deck. You may reveal 1 (Zeon)/(Neo Zeon) Unit card among them and add it to your hand. Return the remaining cards randomly to the bottom of your deck.",
+    "zone": "Space Earth",
+    "trait": "(Zeon)",
+    "link": "[Char Aznable]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST03-006_p3.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST03-006_p3.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Premium Card Collection 02",
     "set": {
       "id": "st03",
       "name": "Promotion card",
@@ -4050,6 +6588,87 @@
     }
   },
   {
+    "id": "ST03-008_p5",
+    "code": "ST03-008",
+    "name": "Zaku Ⅱ",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "2",
+    "cost": 1,
+    "color": "Green",
+    "ap": 1,
+    "hp": 2,
+    "effect": "【Attack】This Unit gets AP+2 during this turn.",
+    "zone": "Space Earth",
+    "trait": "(Zeon)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST03-008_p5.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST03-008_p5.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "GUNDAM CARD GAME 1st Anniversary Set [PB03]",
+    "set": {
+      "id": "st03",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "ST03-011_p5",
+    "code": "ST03-011",
+    "name": "Char Aznable",
+    "rarity": "C",
+    "cardType": "PILOT",
+    "level": "3",
+    "cost": 1,
+    "color": "Green",
+    "ap": 1,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【Attack】During this turn, this Unit gets AP+1 and, if it is a Link Unit, it gains <High-Maneuver>.\n\n(This Unit can't be blocked.)",
+    "zone": "-",
+    "trait": "(Zeon) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST03-011_p5.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST03-011_p5.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Store Championships 26-27 Season 2",
+    "set": {
+      "id": "st03",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "ST03-011_p6",
+    "code": "ST03-011",
+    "name": "Char Aznable",
+    "rarity": "C +",
+    "cardType": "PILOT",
+    "level": "3",
+    "cost": 1,
+    "color": "Green",
+    "ap": 1,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【Attack】During this turn, this Unit gets AP+1 and, if it is a Link Unit, it gains <High-Maneuver>.\n\n(This Unit can't be blocked.)",
+    "zone": "-",
+    "trait": "(Zeon) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST03-011_p6.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST03-011_p6.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "WORLD CHAMPIONSHIPS 26-27 Season 2Upper Ranks Prize",
+    "set": {
+      "id": "st03",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
     "id": "ST03-013_p2",
     "code": "ST03-013",
     "name": "Close Combat",
@@ -4070,6 +6689,33 @@
     },
     "sourceTitle": "Mobile Suit Gundam SEED",
     "getIt": "Championship Participation Pack 01",
+    "set": {
+      "id": "st03",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "ST03-013_p6",
+    "code": "ST03-013",
+    "name": "Close Combat",
+    "rarity": "C",
+    "cardType": "COMMAND",
+    "level": "2",
+    "cost": 2,
+    "color": "Red",
+    "ap": null,
+    "hp": null,
+    "effect": "【Burst】Activate this card's 【Main】.\n【Main】/【Action】Choose 1 enemy Unit. Deal 2 damage to it.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST03-013_p6.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST03-013_p6.webp?261016"
+    },
+    "sourceTitle": "Mobile Fighter G Gundam",
+    "getIt": "GUNDAM CARD GAME 1st Anniversary Set [PB03]",
     "set": {
       "id": "st03",
       "name": "Promotion card",
@@ -4205,6 +6851,33 @@
     },
     "sourceTitle": "Mobile Suit Gundam SEED",
     "getIt": "Store Tournament Winner Pack 01",
+    "set": {
+      "id": "st04",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "ST04-012_p2",
+    "code": "ST04-012",
+    "name": "Striker Pack",
+    "rarity": "C",
+    "cardType": "COMMAND",
+    "level": "4",
+    "cost": 2,
+    "color": "White",
+    "ap": null,
+    "hp": null,
+    "effect": "【Burst】If you have no (Earth Alliance) Unit tokens in play, deploy 1 [Aile Strike Gundam]((Earth Alliance)･AP3･HP3･<Blocker>) Unit token.\n【Main】If you have no (Earth Alliance) Unit tokens in play, deploy 1 [Sword Strike Gundam]((Earth Alliance)･AP4･HP2･<Blocker>) or 1 [Launcher Strike Gundam]((Earth Alliance)･AP2･HP4･<Blocker>) Unit token.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST04-012_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST04-012_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED",
+    "getIt": "1st Anniversary Event Pack",
     "set": {
       "id": "st04",
       "name": "Promotion card",
@@ -4563,6 +7236,33 @@
     }
   },
   {
+    "id": "ST07-001_p2",
+    "code": "ST07-001",
+    "name": "Gundam Exia",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 4,
+    "color": "Purple",
+    "ap": 4,
+    "hp": 4,
+    "effect": "At the end of your turn, if there are 7 or more (CB) cards in your trash, choose 1 of your Resources. Set it as active.\n【When Paired】Place the top 2 cards of your deck into your trash. If you place a (CB) card with this effect, draw 1.",
+    "zone": "Space Earth",
+    "trait": "(CB) (GN Drive)",
+    "link": "[Setsuna F. Seiei]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST07-001_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST07-001_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 00",
+    "getIt": "GUNDAM CARD GAME 1st Anniversary Set [PB03]",
+    "set": {
+      "id": "st07",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
     "id": "ST07-002_p2",
     "code": "ST07-002",
     "name": "Gundam Exia",
@@ -4828,6 +7528,357 @@
     "getIt": "Starter Deck [ST07]/[ST08] Release Event",
     "set": {
       "id": "st08",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "ST09-008_p2",
+    "code": "ST09-008",
+    "name": "Shinn Asuka",
+    "rarity": "C",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 3,
+    "hp": 0,
+    "effect": "【Burst】Add this card to your hand.\n【Attack】If this is a (Minerva Squad) Unit, choose 1 of your Resources. Set it as active.",
+    "zone": "-",
+    "trait": "(ZAFT) (Minerva Squad) (Coordinator)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST09-008_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST09-008_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "GUNDAM CARD GAME 1st Anniversary Set [PB03]",
+    "set": {
+      "id": "st09",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "ST09-009_p2",
+    "code": "ST09-009",
+    "name": "Giant Killing",
+    "rarity": "C",
+    "cardType": "COMMAND",
+    "level": "4",
+    "cost": 3,
+    "color": "Purple",
+    "ap": null,
+    "hp": null,
+    "effect": "【Main】/【Action】Choose 1 active enemy Unit with 4 or less AP. Destroy it.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST09-009_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST09-009_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam IRON-BLOODED ORPHANS",
+    "getIt": "GUNDAM CARD GAME 1st Anniversary Set [PB03]",
+    "set": {
+      "id": "st09",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "ST11-002_p2",
+    "code": "ST11-002",
+    "name": "Acguy",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Blue",
+    "ap": 3,
+    "hp": 1,
+    "effect": "During your opponent's turn, while this Unit is rested, friendly (Marine) Units with 2 or less HP can't receive enemy effect damage.",
+    "zone": "Earth",
+    "trait": "(Zeon) (Marine)",
+    "link": "(Zeon) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-002_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-002_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Events",
+    "set": {
+      "id": "st11",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "ST11-011_p2",
+    "code": "ST11-011",
+    "name": "Char Aznable",
+    "rarity": "C",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Blue",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【When Paired】All friendly (Marine) Units get AP+1 during this turn.",
+    "zone": "-",
+    "trait": "(Zeon) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST11-011_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST11-011_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Events",
+    "set": {
+      "id": "st11",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "ST12-009_p2",
+    "code": "ST12-009",
+    "name": "Unicorn Gundam 02 Banshee (Unicorn Mode)",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "Purple",
+    "ap": 3,
+    "hp": 4,
+    "effect": "【Destroyed】If there is a player with 3 or less Shields, choose 1 Unit card that is Lv.6 or higher from your trash. Add it to your hand. If you do, discard 1.",
+    "zone": "Space Earth",
+    "trait": "(Earth Federation)",
+    "link": "[Marida Cruz]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-009_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-009_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Events",
+    "set": {
+      "id": "st12",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "ST12-012_p2",
+    "code": "ST12-012",
+    "name": "Ple-Twelve",
+    "rarity": "C",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 1,
+    "hp": 2,
+    "effect": "This card's name is also treated as [Marida Cruz].\n\r\n【Burst】Add this card to your hand.\n【When Linked】Look at the top 2 cards of your deck and return 1 to the top. Place the remaining card into your trash. If there is a player with 3 or less Shields, add the card to your hand instead of returning it to your deck.",
+    "zone": "-",
+    "trait": "(Earth Federation) (Cyber-Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-012_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-012_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Events",
+    "set": {
+      "id": "st12",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "T-022_p1",
+    "code": "T-022",
+    "name": "Wire-Guided Arm",
+    "rarity": "C",
+    "cardType": "UNIT TOKEN",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": 2,
+    "hp": 1,
+    "effect": "This Unit can't be paired with a Pilot.",
+    "zone": "-",
+    "trait": "(Zeon)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/T-022_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/T-022_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Store Championships 26-27 Season 2",
+    "set": {
+      "id": "t",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "T-022_p2",
+    "code": "T-022",
+    "name": "Wire-Guided Arm",
+    "rarity": "C",
+    "cardType": "UNIT TOKEN",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": 2,
+    "hp": 1,
+    "effect": "This Unit can't be paired with a Pilot.",
+    "zone": "-",
+    "trait": "(Zeon)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/T-022_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/T-022_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Store Championships 26-27 Season 2",
+    "set": {
+      "id": "t",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "T-022_p3",
+    "code": "T-022",
+    "name": "Wire-Guided Arm",
+    "rarity": "C +",
+    "cardType": "UNIT TOKEN",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": 2,
+    "hp": 1,
+    "effect": "This Unit can't be paired with a Pilot.",
+    "zone": "-",
+    "trait": "(Zeon)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/T-022_p3.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/T-022_p3.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "WORLD CHAMPIONSHIPS 26-27 Season 2Upper Ranks Prize",
+    "set": {
+      "id": "t",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "T-022_p4",
+    "code": "T-022",
+    "name": "Wire-Guided Arm",
+    "rarity": "C +",
+    "cardType": "UNIT TOKEN",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": 2,
+    "hp": 1,
+    "effect": "This Unit can't be paired with a Pilot.",
+    "zone": "-",
+    "trait": "(Zeon)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/T-022_p4.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/T-022_p4.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "WORLD CHAMPIONSHIPS 26-27 Season 2Upper Ranks Prize",
+    "set": {
+      "id": "t",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "T-023_p1",
+    "code": "T-023",
+    "name": "Zeong (Head)",
+    "rarity": "C",
+    "cardType": "UNIT TOKEN",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": 3,
+    "hp": 1,
+    "effect": "-",
+    "zone": "-",
+    "trait": "(Zeon)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/T-023_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/T-023_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "WORLD CHAMPIONSHIPS 26-27 Season 2Winner Prize",
+    "set": {
+      "id": "t",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "T-029_p1",
+    "code": "T-029",
+    "name": "Bit / Funnel",
+    "rarity": "C",
+    "cardType": "UNIT TOKEN",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": 2,
+    "hp": 2,
+    "effect": "This Unit can't be paired with a Pilot or attack.",
+    "zone": "-",
+    "trait": "(Long-Range Weapon)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/T-029_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/T-029_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Store Tournament Participant Pack 06",
+    "set": {
+      "id": "t",
+      "name": "Promotion card",
+      "packageId": "616901"
+    }
+  },
+  {
+    "id": "T-029_p2",
+    "code": "T-029",
+    "name": "Bit / Funnel",
+    "rarity": "C +",
+    "cardType": "UNIT TOKEN",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": 2,
+    "hp": 2,
+    "effect": "This Unit can't be paired with a Pilot or attack.",
+    "zone": "-",
+    "trait": "(Long-Range Weapon)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/T-029_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/T-029_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Store Tournament Winner Pack 06",
+    "set": {
+      "id": "t",
       "name": "Promotion card",
       "packageId": "616901"
     }

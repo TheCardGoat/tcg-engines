@@ -11,6 +11,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import ts from "typescript";
 import type {
   AbilityDefinition,
   ActionCard,
@@ -21,7 +22,8 @@ import type {
   Languages,
   LocationCard,
 } from "@tcg/lorcana-types";
-import { splitCardText } from "../utils/structured-card-text";
+import { readTranslationModule } from "../utils/card-translation";
+import { cardTextToPlainString, splitCardText } from "../utils/structured-card-text";
 import type { CanonicalCard, CardPrinting, SetDefinition } from "../types";
 
 const CARD_TYPES: CardType[] = ["character", "action", "item", "location"];
@@ -135,7 +137,7 @@ function toCamelCase(str: string): string {
  * Generate file name for a card
  * Format: {cardNumber}-{kebab-case-name}.ts
  */
-export function generateCardFileName(cardNumber: number, fullName: string): string {
+export function generateCardFileName(cardNumber: number | string, fullName: string): string {
   const paddedNumber = cardNumber.toString().padStart(3, "0");
   const kebabName = toKebabCase(fullName);
   return `${paddedNumber}-${kebabName}.ts`;
@@ -198,83 +200,67 @@ const RAW_ABILITIES_PLACEHOLDER = "__RAW_ABILITIES_PLACEHOLDER__";
 interface ExistingAbilitySource {
   abilities?: unknown[];
   source?: string;
+  deckRulesSource?: string;
   imports: string[];
   typeImports: string[];
   prelude?: string;
 }
 
-function extractAbilityImports(content: string): string[] {
-  return content.split("\n").filter((line) => {
-    if (!line.startsWith("import ")) return false;
-    if (line.includes("@tcg/lorcana-types")) return false;
-    if (line.includes(".i18n")) return false;
-    return true;
-  });
-}
-
-function extractAbilityTypeImports(content: string, generatedTypeName: string): string[] {
-  const typeNames = new Set<string>();
-  for (const line of content.split("\n")) {
-    if (!line.startsWith("import type ") || !line.includes("@tcg/lorcana-types")) continue;
-    const match = line.match(/\{([^}]+)\}/);
-    if (!match?.[1]) continue;
-    for (const part of match[1].split(",")) {
-      const typeName = part.trim();
-      if (!typeName || typeName === generatedTypeName) continue;
-      typeNames.add(typeName);
-    }
-  }
-
-  return [...typeNames].sort();
-}
-
-function extractAbilityPrelude(content: string): string | undefined {
-  const exportIndex = content.indexOf("export const ");
-  if (exportIndex === -1) return undefined;
-
-  let lastImportEnd = 0;
-  const importLineRe = /^import .+;$/gm;
-  for (const match of content.matchAll(importLineRe)) {
-    lastImportEnd = (match.index ?? 0) + match[0].length;
-  }
-
-  const prelude = content.slice(lastImportEnd, exportIndex).trim();
-  return prelude.length > 0 ? prelude : undefined;
-}
-
-/**
- * Extract the abilities array from existing card file content so we can preserve it.
- * Helper-based implementations are preserved as raw TypeScript source.
- */
+/** Preserve authored expressions, including helper calls and comments, without
+ * executing card source during an import or counting brackets in text. */
 function extractAbilitiesFromExistingFile(
   content: string,
   generatedTypeName: string,
 ): ExistingAbilitySource | undefined {
-  const abilitiesKey = "abilities:";
-  const idx = content.indexOf(abilitiesKey);
-  if (idx === -1) return undefined;
-  const bracketStart = content.indexOf("[", idx + abilitiesKey.length);
-  if (bracketStart === -1) return undefined;
-  let depth = 0;
-  for (let i = bracketStart; i < content.length; i++) {
-    const c = content[i];
-    if (c === "[") depth++;
-    else if (c === "]") {
-      depth--;
-      if (depth === 0) {
-        const slice = content.slice(bracketStart, i + 1);
-        const imports = extractAbilityImports(content);
-        const typeImports = extractAbilityTypeImports(content, generatedTypeName);
-        const prelude = extractAbilityPrelude(content);
-        try {
-          const parsed = new Function("return " + slice)() as unknown;
-          if (!Array.isArray(parsed)) return undefined;
-
-          const abilities = parsed.filter((ability) => ability != null);
-          return abilities.length > 0 ? { abilities, imports, typeImports, prelude } : undefined;
-        } catch {
-          return { source: slice, imports, typeImports, prelude };
+  if (!content.includes("abilities:") && !content.includes("deckConstructionRules:"))
+    return undefined;
+  const file = ts.createSourceFile("card.ts", content, ts.ScriptTarget.Latest);
+  const imports: string[] = [];
+  const typeImports = new Set<string>();
+  let lastImportEnd = 0;
+  for (const statement of file.statements) {
+    if (ts.isImportDeclaration(statement)) {
+      lastImportEnd = statement.end;
+      const module = statement.moduleSpecifier;
+      if (!ts.isStringLiteral(module) || module.text.endsWith(".i18n")) continue;
+      if (module.text === "@tcg/lorcana-types" && statement.importClause?.isTypeOnly) {
+        const bindings = statement.importClause.namedBindings;
+        if (bindings && ts.isNamedImports(bindings)) {
+          for (const specifier of bindings.elements) {
+            if (specifier.name.text !== generatedTypeName) typeImports.add(specifier.getText(file));
+          }
         }
+      } else {
+        imports.push(statement.getText(file));
+      }
+      continue;
+    }
+    if (
+      !ts.isVariableStatement(statement) ||
+      !statement.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)
+    )
+      continue;
+    for (const declaration of statement.declarationList.declarations) {
+      const object = declaration.initializer;
+      if (!object || !ts.isObjectLiteralExpression(object)) continue;
+      let source: string | undefined;
+      let deckRulesSource: string | undefined;
+      for (const property of object.properties) {
+        if (!ts.isPropertyAssignment(property)) continue;
+        const expression = property.initializer;
+        if (ts.isArrayLiteralExpression(expression) && expression.elements.length === 0) continue;
+        if (property.name.getText(file) === "abilities") source = expression.getText(file);
+        if (property.name.getText(file) === "deckConstructionRules")
+          deckRulesSource = expression.getText(file);
+      }
+      if (source || deckRulesSource) {
+        return {
+          source,
+          deckRulesSource,
+          imports,
+          typeImports: [...typeImports].sort(),
+          prelude: content.slice(lastImportEnd, statement.getStart(file)).trim() || undefined,
+        };
       }
     }
   }
@@ -389,7 +375,7 @@ export function convertToLorcanaCard(
         id: firstPrinting.id,
         artId: deriveArtId(firstPrinting, compliantCanonicalId),
         setCode: firstPrinting.set,
-        collectorNumber: String(firstPrinting.cardNumber),
+        collectorNumber: firstPrinting.collectorNumber ?? String(firstPrinting.cardNumber),
         rarity: firstPrinting.specialRarity ?? firstPrinting.rarity,
         imageUrl: "",
       },
@@ -420,10 +406,17 @@ export function convertToLorcanaCard(
   if ("lore" in card) values.lore = card.lore;
   values.inkable = card.inkable;
   if (card.vanilla) values.vanilla = true;
-  if (card.missingImplementation && existingAbilities === undefined) {
+  // CR 1.10.1.3. A stand-alone deck limit is implemented by the deck validator.
+  // Cards with another ability still require an authored gameplay implementation.
+  const onlyDeckLimit =
+    cardCopyLimit !== undefined &&
+    /^(?:[A-Z ?!']+ )?You may have up to \d+ copies of [^\n]+ in your deck\.$/.test(
+      card.rulesText ?? "",
+    );
+  if (!onlyDeckLimit && card.missingImplementation && existingAbilities === undefined) {
     values.missingImplementation = true;
   }
-  if (card.missingTests && existingAbilities === undefined) {
+  if (!onlyDeckLimit && card.missingTests && existingAbilities === undefined) {
     values.missingTests = true;
   }
   if (card.externalIds) values.externalIds = card.externalIds;
@@ -436,7 +429,7 @@ export function convertToLorcanaCard(
   }
   if (existingAbilities !== undefined) {
     values.abilities = existingAbilities;
-  } else if (card.rulesText && !card.vanilla) {
+  } else if (card.rulesText && !card.vanilla && !onlyDeckLimit) {
     values.missingImplementation = true;
     values.missingTests = true;
   }
@@ -474,35 +467,41 @@ export const ${exportName}I18n: Record<Languages, I18nProperties> = ${i18nJson};
 `;
 }
 
-/**
- * Parse the i18n record object literal out of an existing generated i18n file.
- * Returns undefined when the file is missing, malformed, or the literal does
- * not evaluate (hand edits).
- */
-function extractI18nRecordFromExistingFile(
+function isLocale(value: unknown): value is I18nProperties {
+  if (!value || typeof value !== "object" || !("name" in value) || typeof value.name !== "string")
+    return false;
+  if ("version" in value && typeof value.version !== "string") return false;
+  if (
+    "optionTexts" in value &&
+    (!Array.isArray(value.optionTexts) ||
+      !value.optionTexts.every((label) => typeof label === "string"))
+  )
+    return false;
+  return (
+    !("text" in value) ||
+    typeof value.text === "string" ||
+    (Array.isArray(value.text) &&
+      value.text.every(
+        (line) =>
+          line &&
+          typeof line === "object" &&
+          typeof line.title === "string" &&
+          (!("description" in line) || typeof line.description === "string"),
+      ))
+  );
+}
+
+export function extractI18nRecordFromExistingFile(
   content: string | undefined,
 ): Record<Languages, I18nProperties> | undefined {
   if (!content) return undefined;
-  const openIdx = content.indexOf("= {");
-  if (openIdx === -1) return undefined;
-  const start = content.indexOf("{", openIdx);
-  let depth = 0;
-  for (let i = start; i < content.length; i++) {
-    const c = content[i];
-    if (c === "{") depth++;
-    else if (c === "}") {
-      depth--;
-      if (depth === 0) {
-        try {
-          const parsed = new Function(`return (${content.slice(start, i + 1)})`)() as unknown;
-          if (parsed && typeof parsed === "object") {
-            return parsed as Record<Languages, I18nProperties>;
-          }
-        } catch {
-          return undefined;
-        }
-      }
+  try {
+    const { en, de, fr, it, es } = readTranslationModule(content).value;
+    if (isLocale(en) && isLocale(de) && isLocale(fr) && isLocale(it) && isLocale(es)) {
+      return { en, de, fr, it, es };
     }
+  } catch {
+    return undefined;
   }
   return undefined;
 }
@@ -527,15 +526,24 @@ export function preserveExistingSpanish(
   existingContent?: string,
 ): Record<Languages, I18nProperties> {
   const existing = extractI18nRecordFromExistingFile(existingContent);
-  const existingEs = existing?.es;
-  if (!existingEs) return i18n;
+  if (existingContent !== undefined && !existing) {
+    throw new Error("Cannot safely preserve an unreadable card translation");
+  }
+  if (!existing) return i18n;
+  const existingEs = existing.es;
   // New es entry is the untranslated placeholder when it mirrors en exactly
   // (embed-card-i18n) or is absent/null (canonical-cards.json before embed).
   const esIsPlaceholder = i18n.es == null || i18nEntriesEqual(i18n.es, i18n.en);
   if (!esIsPlaceholder) return i18n;
   // Old entry was itself a placeholder (or en drifted) → let it regenerate.
   if (i18nEntriesEqual(existingEs, existing?.en)) return i18n;
-  if (!i18nEntriesEqual(i18n.en, existing?.en)) return i18n;
+  // A corrected boundary between a title and its body does not change
+  // the English words. Compare all other fields (including options) as-is.
+  const source = ({ text, ...fields }: I18nProperties) => ({
+    ...fields,
+    text: text === undefined ? undefined : cardTextToPlainString(text),
+  });
+  if (!i18nEntriesEqual(source(i18n.en), source(existing.en))) return i18n;
   return { ...i18n, es: existingEs };
 }
 
@@ -579,21 +587,30 @@ export function generateCardFileContent(
   if (existingAbilitySource?.source) {
     cardJson = cardJson.replace(
       `abilities: [\n    "${RAW_ABILITIES_PLACEHOLDER}"\n  ]`,
-      `abilities: ${existingAbilitySource.source}`,
+      () => `abilities: ${existingAbilitySource.source}`,
+    );
+  }
+
+  if (existingAbilitySource?.deckRulesSource) {
+    const anchor = existingAbilitySource.source ? "abilities:" : "i18n:";
+    cardJson = cardJson.replace(
+      "\n  " + anchor,
+      () =>
+        "\n  deckConstructionRules: " + existingAbilitySource.deckRulesSource + ",\n  " + anchor,
     );
   }
 
   const i18nModuleName = i18nImportFileName ?? exportName;
   const abilityImports =
-    existingAbilitySource?.source && existingAbilitySource.imports.length > 0
+    existingAbilitySource && existingAbilitySource.imports.length > 0
       ? `\n${existingAbilitySource.imports.join("\n")}`
       : "";
   const abilityTypeImports =
-    existingAbilitySource?.source && existingAbilitySource.typeImports.length > 0
+    existingAbilitySource && existingAbilitySource.typeImports.length > 0
       ? `\nimport type { ${existingAbilitySource.typeImports.join(", ")} } from "@tcg/lorcana-types";`
       : "";
   const abilityPrelude =
-    existingAbilitySource?.source && existingAbilitySource.prelude
+    existingAbilitySource && existingAbilitySource.prelude
       ? `\n\n${existingAbilitySource.prelude}`
       : "";
 
@@ -1005,7 +1022,7 @@ function extractKeywordsFromCard(card: CanonicalCard): Array<{ keyword: string; 
  * Format: {cardNumber}-{kebab-case-name}.test.ts
  */
 export function generateTestFileName(
-  cardNumber: number,
+  cardNumber: number | string,
   fullName: string,
   promoSheetCode?: string,
 ): string {
@@ -1113,7 +1130,7 @@ export function organizeCardsForFileGeneration(
     // Unique file/export names for alternate arts (same set+number, different specialRarity)
     const suffix = printing.specialRarity ?? "";
     const displayName = getDisplayName(card);
-    const baseCardFile = generateCardFileName(cardNumber, displayName);
+    const baseCardFile = generateCardFileName(printing.collectorNumber ?? cardNumber, displayName);
     const promoPre = printing.promoSheetCode ? `${printing.promoSheetCode.toLowerCase()}-` : "";
     const fileName = suffix
       ? `${promoPre}${baseCardFile.replace(".ts", "")}-${suffix}.ts`
@@ -1237,7 +1254,7 @@ export function buildPrintingIdsByCanonicalId(
     return m ? Number.parseInt(m[1], 10) : 0;
   };
   const cardNum = (printingId: string): number => {
-    const m = printingId.match(/-(\d+)(?:-|$)/);
+    const m = printingId.match(/-(\d+)[a-z]?(?:-|$)/i);
     return m ? Number.parseInt(m[1], 10) : 0;
   };
   const byCanonicalId = new Map<string, string[]>();
@@ -1276,6 +1293,7 @@ export function generateCardFiles(
 
   // Organize cards for file generation (one file per printing; card.id is 3-char, key is printingId)
   const organized = organizeCardsForFileGeneration(canonicalCards, setMapping, printings);
+  const translations = new Map<string, I18nProperties>();
   const existingAbilitySourcesByCanonicalId = new Map<
     string,
     { source: ExistingAbilitySource; exportName: string; filePath: string }
@@ -1293,13 +1311,28 @@ export function generateCardFiles(
         }
 
         const existingContent = fs.readFileSync(filePath, "utf-8");
+        const localePath = filePath.replace(/\.ts$/, ".i18n.ts");
+        if (fs.existsSync(localePath)) {
+          const translation = extractI18nRecordFromExistingFile(
+            fs.readFileSync(localePath, "utf8"),
+          );
+          if (!translation) throw new Error("Cannot read card translations in " + localePath);
+          if (!i18nEntriesEqual(translation.es, translation.en)) {
+            translations.set(
+              JSON.stringify([cardInfo.card.canonicalId, translation.en]),
+              translation.es,
+            );
+          }
+        }
         const extractedAbilities = extractAbilitiesFromExistingFile(
           existingContent,
           getCanonicalTypeName(cardInfo.card.cardType),
         );
         if (
           extractedAbilities &&
-          (extractedAbilities.abilities?.length || extractedAbilities.source) &&
+          (extractedAbilities.abilities?.length ||
+            extractedAbilities.source ||
+            extractedAbilities.deckRulesSource) &&
           !existingAbilitySourcesByCanonicalId.has(cardInfo.card.canonicalId)
         ) {
           existingAbilitySourcesByCanonicalId.set(cardInfo.card.canonicalId, {
@@ -1361,7 +1394,15 @@ export function generateCardFiles(
           ? fs.readFileSync(i18nFilePath, "utf-8")
           : undefined;
         const i18nWithSpanish = preserveExistingSpanish(cardInfo.card.i18n, existingI18nContent);
-        const i18nContent = generateI18nFileContent(cardInfo.exportName, i18nWithSpanish);
+        // Reprints can reuse a translation only when their English text is identical.
+        const sharedSpanish = translations.get(
+          JSON.stringify([cardInfo.card.canonicalId, i18nWithSpanish.en]),
+        );
+        const localized =
+          sharedSpanish && i18nEntriesEqual(i18nWithSpanish.es, i18nWithSpanish.en)
+            ? { ...i18nWithSpanish, es: sharedSpanish }
+            : i18nWithSpanish;
+        const i18nContent = generateI18nFileContent(cardInfo.exportName, localized);
         writeFile(i18nFilePath, i18nContent);
         totalI18nFilesGenerated++;
 
@@ -1389,7 +1430,7 @@ export function generateCardFiles(
         );
         if (testContent) {
           const testFileName = generateTestFileName(
-            cardInfo.cardNumber,
+            printing?.collectorNumber ?? cardInfo.cardNumber,
             getDisplayName(cardInfo.card),
             printings[cardInfo.printingId]?.promoSheetCode,
           );

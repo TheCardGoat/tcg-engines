@@ -60,14 +60,68 @@ The alternative — "write tests later, when we have time" — produces cards wh
   deploy with its printed stats and reject an underpaid cost, while every
   canonical vanilla Unit token must retain its token values and visible stats.
 
-What it does **not** catch (and shouldn't pretend to):
+The checker follows local functions and imported card helpers. It inspects
+each registered test, including parameterized cases and tests created by a
+factory. A passing setup test alone cannot prove a second test.
 
-- A fixture that asserts the wrong thing.
-- A fixture that exercises only one of several printed behaviors.
-- A fixture that passes by accident because the assertion is trivially true.
+## Check that the tests detect a missing ability
 
-Those failure modes require behavior review in addition to the computational
-sensor. The sensor is the floor, not the ceiling.
+From the Gundam workspace, choose the cards or sets that changed.
+
+```sh
+vp env exec --node 24 node tools/harness/check-card-mutations.ts --cards GD06-020,ST12-001
+vp env exec --node 24 node tools/harness/check-card-mutations.ts --sets GD06,ST11,ST12
+vp env exec --node 24 node tools/harness/check-card-mutations.ts --all
+```
+
+The command runs each selected suite in a temporary directory, then repeats
+it with the subject's abilities removed. Opponents and other imported cards
+keep their real behavior. For effects requiring two opponents the test
+instead lowers the threshold to one. The supported format has two players.
+
+The original suite must pass. A missing test or changed test list fails
+validation. If an altered card still passes, add a public action and an
+assertion for the missed effect. Rerun both checks. Review the printed
+choice, controller, cost, duration and negative cases before adding the ID
+to `docs/card-audit/inventory-state.json`. The command never writes that file.
+A detected change proves that at least one test depends on the ability.
+Review each printed clause separately and use a narrower mutation for each
+additional condition.
+
+## Release fixtures in the simulator
+
+Keep the approved engine tests above. Use the
+[release scenarios](../../../agnostic-simulator/apps/multi-game-simulator/src/games/gundam/src/game/fixtures/release-card-review-labs.ts)
+to check interaction with the actual board. Add a set to `RELEASE_REVIEW_SETS`
+only after its scenarios start with real definitions. Inspect the entries
+by card number and timing. Run the
+[scenario tests](../../../agnostic-simulator/apps/multi-game-simulator/src/games/gundam/src/game/fixtures/release-card-review-labs.test.ts)
+from `submodules/agnostic-simulator/apps/multi-game-simulator`.
+
+```sh
+vp env exec --node 24 pnpm run test src/games/gundam/src/game/fixtures/release-card-review-labs.test.ts --maxWorkers=1
+```
+
+The December release expands ST10 and GD05 to include ST11 through ST14
+and GD06. The seven sets have 284 effect cards and 413 review routes.
+An entry that starts successfully still needs assertions for the intended
+outcome. Use the [comprehensive rules](https://www.gundam-gcg.com/en/pdf/comprehensiverules_en.pdf)
+and the actual card text to check a new trigger.
+
+```json
+{
+  "citations": ["1-3-1", "2-12-1", "3-3-7", "3-3-8-1", "3-3-9-2", "13-2-9-1"],
+  "behaviorConstraints": [
+    "Distinguish a printed Link name from a trait or substring.",
+    "Apply Pilot modifiers to the paired Unit before resolving its When Paired effect. The Unit does not acquire the Pilot's traits."
+  ],
+  "testImplications": [
+    "Check the cost reduction on GD06-086 and GD06-100 with a matching Unit and verify the remaining resources.",
+    "Pair GD06-092 with GD05-004. Check AP 5 and HP 6. The opposing AP 5 target has no damage before resolution and one damage afterwards."
+  ],
+  "ambiguities": []
+}
+```
 
 ## Allowlist
 
@@ -96,7 +150,6 @@ The test contract is established before the implementation, not after.
 Possible upgrades, not yet committed:
 
 - **Fixture-vs-effect coverage** — a script that parses `effects[]` and asserts each entry is named in at least one assertion of the fixture. Would catch "the fixture only tests effect #1 of 3."
-- **Mutation testing on card effects** — flip a small detail in `effects[]` (target filter, amount) and re-run the fixture; if it still passes, the fixture is too weak.
 - **Self-play fuzz** — `tools/bot-bench/` already runs self-play games; surface a CI mode that fails on any unhandled engine error to catch cards whose effects deadlock or throw.
 
 See [`docs/exec-plans/active/2026-05-15-harness-tech-debt.md`](../exec-plans/active/2026-05-15-harness-tech-debt.md) when these get scheduled.

@@ -397,7 +397,7 @@ describe("Illusionist play lines", () => {
       expectFabPlayer(GoZyggy).toHaveAP(0).toHaveResourceCount(0);
     });
 
-    it("ZY-05 [AAA] Flicker Trick closes the chain then Zyggy takes a normal turn", () => {
+    it("ZY-05 [AAA] Mirage removes Flicker Trick before damage and Zyggy takes a normal turn", () => {
       const game = FabTestEngine.start(
         {
           hero: zyggyStarlight,
@@ -424,7 +424,8 @@ describe("Illusionist play lines", () => {
       game.helpers.resolveUntilIdle({ ordering: "listed" });
       expect(game.combat()).toBeNull();
       expectFabCard(Zyggy, flickerTrickRed).toBeIn("graveyard");
-      expectFabPlayer(Zyggy).toHaveLife(39);
+      // Regurgitating Slog has 6 power. Mirage destroys the reaction before damage.
+      expectFabPlayer(Zyggy).toHaveLife(34);
       Attacker.must.endTurn();
 
       Zyggy.must.play(hazeBendingBlue);
@@ -433,7 +434,7 @@ describe("Illusionist play lines", () => {
       game.helpers.resolveUntilIdle({ ordering: "listed" });
       expectFabCard(Zyggy, hazeBendingBlue).toBeIn("arena");
       expectFabCard(Zyggy, nourishingGlowBlue).toBeIn("arena");
-      expectFabPlayer(Zyggy).toHaveLife(40);
+      expectFabPlayer(Zyggy).toHaveLife(35);
       expect(game.combat()).toBeNull();
       Zyggy.must.endTurn();
       expectFabPlayer(Zyggy).toHaveHandCount(4).toHaveAP(0).toHaveResourceCount(0);
@@ -630,7 +631,8 @@ describe("Illusionist play lines", () => {
       game.helpers.resolveUntilIdle({ ordering: "listed" });
 
       expectFabCard(Zyggy, flickerTrickRed).toBeIn("graveyard");
-      expectFabPlayer(Zyggy).toHaveLife(39);
+      // Regurgitating Slog has 6 power. Mirage destroys the reaction before damage.
+      expectFabPlayer(Zyggy).toHaveLife(34);
       expect(Zyggy.zone("arsenal")).toHaveLength(0);
       Attacker.must.endTurn();
       expectFabPlayer(Attacker).toHaveHandCount(4).toHaveAP(0).toHaveResourceCount(0);

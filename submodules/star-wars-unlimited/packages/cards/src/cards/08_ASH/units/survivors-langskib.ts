@@ -39,6 +39,22 @@ export const swuSurvivorsLangskib = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010126_EN_Survivors_Langskib_70dfa7123e.png",
     },
+    {
+      id: "6699903253",
+      artId: "swu-db:6699903253",
+      setCode: "ASH",
+      collectorNumber: "390",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/390.png",
+    },
+    {
+      id: "9323173685",
+      artId: "swu-db:9323173685",
+      setCode: "ASH",
+      collectorNumber: "628",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/628.png",
+    },
   ],
   abilities: [
     {

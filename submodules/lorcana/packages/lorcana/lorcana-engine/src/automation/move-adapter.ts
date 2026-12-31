@@ -52,6 +52,7 @@ function buildActionResolutionParams(
   namedCard: string | undefined,
   resolveOptional: boolean | undefined,
   destinations: readonly AutomatedActionDestinationSelection[] | undefined,
+  enterPlayExerted?: boolean,
 ): Omit<PendingActionResolutionInput, "amount"> {
   return {
     ...(targets && targets.length > 0
@@ -62,6 +63,7 @@ function buildActionResolutionParams(
       ? { namedCard: namedCard.trim() }
       : {}),
     ...(typeof resolveOptional === "boolean" ? { resolveOptional } : {}),
+    ...(typeof enterPlayExerted === "boolean" ? { enterPlayExerted } : {}),
     ...(destinations
       ? {
           destinations: destinations.map((destination) => ({
@@ -126,6 +128,7 @@ export function buildAutomatedActionMoveRequest(
               candidate.namedCard,
               candidate.resolveOptional,
               candidate.destinations,
+              candidate.enterPlayExerted,
             ),
           },
         },

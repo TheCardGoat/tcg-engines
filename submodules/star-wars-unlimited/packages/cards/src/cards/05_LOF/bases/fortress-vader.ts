@@ -9,6 +9,7 @@ export const swuFortressVader = {
   id: "5396502974",
   rarity: "common",
   aspects: ["aggression"],
+  traits: ["mustafar"],
   types: ["base"],
   setId: {
     set: "LOF",

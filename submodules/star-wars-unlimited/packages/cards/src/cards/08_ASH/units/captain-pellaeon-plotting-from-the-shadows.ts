@@ -40,6 +40,22 @@ export const swuCaptainPellaeonPlottingFromTheShadows = {
       rarity: "uncommon",
       imageUrl: "https://cdn.starwarsunlimited.com//08010093_EN_Captain_Pellaeon_ef1d1b663f.png",
     },
+    {
+      id: "1418056518",
+      artId: "swu-db:1418056518",
+      setCode: "ASH",
+      collectorNumber: "357",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/357.png",
+    },
+    {
+      id: "8453986888",
+      artId: "swu-db:8453986888",
+      setCode: "ASH",
+      collectorNumber: "595",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/595.png",
+    },
   ],
   abilities: [
     {

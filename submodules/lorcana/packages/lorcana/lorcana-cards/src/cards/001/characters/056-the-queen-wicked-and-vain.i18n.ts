@@ -22,22 +22,22 @@ export const theQueenWickedAndVainI18n: Record<Languages, I18nProperties> = {
     ],
   },
   fr: {
-    name: "LA REINE",
+    name: "La Reine",
     version: "Vaniteuse et malfaisante",
     text: [
       {
-        title: "JE TE L'ORDONNE",
+        title: "Je te l'ordonne",
         description: "{E} — Piochez une carte.",
       },
     ],
   },
   it: {
-    name: "The Queen",
-    version: "Wicked and Vain",
+    name: "Regina",
+    version: "Crudele e Vanitosa",
     text: [
       {
-        title: "I Summon Thee",
-        description: "{E} — Draw a card.",
+        title: "Io Ti Chiamo",
+        description: "{E} — Pesca una carta.",
       },
     ],
   },

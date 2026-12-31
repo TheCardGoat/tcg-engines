@@ -33,22 +33,25 @@ export const hiddenSecrets: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
           effect: {
             kind: "select-modes",
             choose: {
-              kind: "exactly",
-              amount: {
-                kind: "conditional",
-                condition: {
-                  kind: "collection-exists",
-                  collection: {
-                    zones: ["field"],
-                    player: "controller",
-                    filter: {
-                      kind: "type",
-                      oneOf: ["DOMAIN"],
-                    },
+              kind: "conditional",
+              condition: {
+                kind: "collection-exists",
+                collection: {
+                  zones: ["field"],
+                  player: "controller",
+                  filter: {
+                    kind: "type",
+                    oneOf: ["DOMAIN"],
                   },
                 },
-                then: 2,
-                else: 1,
+              },
+              then: {
+                kind: "up-to",
+                amount: 2,
+              },
+              else: {
+                kind: "exactly",
+                amount: 1,
               },
             },
             modes: [

@@ -73,41 +73,18 @@ export const revokerBell: GrandArchiveCard<GrandArchiveAbilityDefinition, "card"
             },
           ],
           effect: {
-            kind: "sequence",
-            effects: [
-              {
-                kind: "banish-object",
-                subject: {
-                  kind: "bound",
-                  binding: "target-card",
-                },
-                bindResultAs: "banished-object",
+            kind: "move",
+            subject: {
+              kind: "bound",
+              binding: "target-card",
+            },
+            from: "graveyard",
+            destination: {
+              zone: "banishment",
+              untilSourceLeavesField: {
+                returnTo: "graveyard",
               },
-              {
-                kind: "create-delayed-trigger",
-                trigger: {
-                  kind: "event",
-                  event: {
-                    name: "object-left-field",
-                    subject: {
-                      kind: "source",
-                    },
-                  },
-                },
-                limit: 1,
-                effect: {
-                  kind: "move",
-                  subject: {
-                    kind: "tracked",
-                    key: "banished-object",
-                  },
-                  from: "banishment",
-                  destination: {
-                    zone: "graveyard",
-                  },
-                },
-              },
-            ],
+            },
           },
         },
       ],

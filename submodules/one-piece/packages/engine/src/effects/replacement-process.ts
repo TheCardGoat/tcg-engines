@@ -1,10 +1,17 @@
+import type { Keyword } from "@tcg/op-types";
 import type { MatchState } from "../types.ts";
 
 /** 8-1-3-4-3: identities already applied to this process, not a turn-wide limit. */
 export interface ReplacementProcess {
   applied: string[];
   /** Pre-movement characteristics of the original simultaneous K.O. group. */
-  koBasePowers?: Array<{ instanceId: string; zoneChangeCounter: number; value: number }>;
+  koBasePowers?: Array<{
+    instanceId: string;
+    zoneChangeCounter: number;
+    value: number;
+    keywords?: Keyword[];
+    attributes?: string[];
+  }>;
   /** Replacement payments unavailable when this simultaneous removal began. */
   unavailableRemovalPayments?: string[];
   removalTrash?: Array<{ instanceId: string; zoneChangeCounter: number }>;

@@ -15,10 +15,14 @@ import type {
 } from "@tcg/riftbound-types";
 import sanitizeHtml from "sanitize-html";
 import { z } from "zod";
+import { format } from "vite-plus/fmt";
+import { galleryBaseCode, legacy } from "../../gallery.ts";
+import { mirroredFiles, reconcileGallery } from "./mirror.ts";
 
 const ImageSchema = z
   .object({
     url: z.string().url(),
+    accessibilityText: z.string().optional(),
     dimensions: z
       .object({
         width: z.number().positive(),
@@ -52,6 +56,7 @@ const GalleryCardSchema = z
     id: z.string().min(1),
     collectorNumber: z.number().int().nonnegative(),
     name: z.string().min(1),
+    subtitle: z.string().optional(),
     publicCode: z.string().min(1),
     set: z.object({ value: GalleryValueSchema }).passthrough(),
     cardType: z
@@ -64,7 +69,7 @@ const GalleryCardSchema = z
     domain: z.object({ values: z.array(GalleryValueSchema) }).passthrough(),
     cardImage: ImageSchema,
     orientation: z.enum(["portrait", "landscape"]),
-    illustrator: z.object({ values: z.array(GalleryValueSchema).min(1) }).passthrough(),
+    illustrator: z.object({ values: z.array(GalleryValueSchema) }).passthrough(),
     text: GalleryRichTextSchema.optional(),
     effect: GalleryRichTextSchema.optional(),
     energy: GalleryStatSchema.optional(),
@@ -253,21 +258,25 @@ function artIdFromImageUrl(imageUrl: string, fallback: string): string {
  */
 function assertGalleryBaseNumbersCovered(
   sets: ReadonlyArray<{ id: string; collectorNumberMax?: number }>,
-  cards: ReadonlyArray<{ set: { value: { id: string | number } }; collectorNumber: number }>,
+  cards: ReadonlyArray<{
+    set: { value: { id: string | number } };
+    collectorNumber: number;
+    publicCode: string;
+  }>,
 ): void {
-  const embedded = new Map<string, Set<number>>();
+  const embedded = new Map<string, Map<string, number>>();
   for (const card of cards) {
     const setId = String(card.set.value.id);
     let numbers = embedded.get(setId);
-    if (!numbers) embedded.set(setId, (numbers = new Set<number>()));
-    numbers.add(card.collectorNumber);
+    if (!numbers) embedded.set(setId, (numbers = new Map()));
+    numbers.set(card.publicCode, card.collectorNumber);
   }
   for (const set of sets) {
     if (set.collectorNumberMax === undefined) continue;
     const numbers = embedded.get(set.id);
     const missing: number[] = [];
     for (let n = 1; n <= set.collectorNumberMax; n += 1) {
-      if (!numbers?.has(n)) missing.push(n);
+      if (numbers?.get(galleryBaseCode(set.id, n, set.collectorNumberMax)) !== n) missing.push(n);
     }
     if (missing.length > 0) {
       throw new RiftboundCatalogError(
@@ -295,7 +304,11 @@ function normalizeGallery(payload: unknown): {
     name: set.name,
     ...(set.collectorNumberMax === undefined ? {} : { collectorNumberMax: set.collectorNumberMax }),
   }));
-  const cards = result.data.cards.map((card): RiftboundCardDefinition => {
+  return { sets, cards: normalizeGalleryCards(result.data.cards) };
+}
+
+function normalizeGalleryCards(records: z.infer<typeof GalleryCardSchema>[]) {
+  return records.map((card): RiftboundCardDefinition => {
     const setCode = String(card.set.value.id);
     const collectorNumber = collectorNumberFromPublicCode(card.publicCode, card.collectorNumber);
     const rulesTextHtml = card.text
@@ -305,7 +318,19 @@ function normalizeGallery(payload: unknown): {
       ? sanitizeRiftboundDisplayHtml(card.effect.richText.body)
       : undefined;
     const cardTypes = [...(card.cardType.superType ?? []), ...card.cardType.type];
-    if (cardTypes.length === 0) {
+    // The official alt text can include a second card type omitted by structured metadata.
+    const accessibleTypes =
+      /^Riftbound ((?:Unit|Spell|Gear|Legend|Battlefield|Rune)(?:, (?:Unit|Spell|Gear|Legend|Battlefield|Rune))*): /
+        .exec(card.cardImage.accessibilityText ?? "")?.[1]
+        ?.toLowerCase()
+        .split(", ") ?? [];
+    const cardType = [
+      ...new Set([
+        ...cardTypes.map((type) => String(type.id)),
+        ...(accessibleTypes.length > 1 || !cardTypes.length ? accessibleTypes : []),
+      ]),
+    ].join(" ");
+    if (!cardType) {
       throw new RiftboundCatalogError(
         `gallery card ${card.id}.cardType: at least one type required`,
       );
@@ -314,6 +339,7 @@ function normalizeGallery(payload: unknown): {
       canonicalId: card.id,
       slug: card.id,
       name: card.name,
+      ...(card.subtitle ? { subtitle: card.subtitle } : {}),
       printings: [
         {
           id: card.id,
@@ -327,7 +353,7 @@ function normalizeGallery(payload: unknown): {
           ...(card.cardImage.dimensions ? { imageDimensions: card.cardImage.dimensions } : {}),
         },
       ],
-      cardType: cardTypes.map((type) => String(type.id)).join(" "),
+      cardType,
       domains: card.domain.values.map((domain) => String(domain.id)),
       ...(numberFromGalleryStat(card.energy) === undefined
         ? {}
@@ -359,7 +385,62 @@ function normalizeGallery(payload: unknown): {
       orientation: card.orientation,
     };
   });
-  return { sets, cards };
+}
+
+/** A separate review list, never a production catalog or a source of behavior. */
+export function galleryPreviewsFromSnapshot(value: unknown) {
+  const snapshot = parseSnapshot(value);
+  if (
+    snapshot.source !== "riot-card-gallery" ||
+    snapshot.sourceUrl !== "https://playriftbound.com/en-us/card-gallery/" ||
+    canonicalLocale(snapshot.locale) !== "en-US" ||
+    !Number.isFinite(Date.parse(snapshot.fetchedAt))
+  ) {
+    throw new RiftboundCatalogError("Expected the official English Card Gallery snapshot.");
+  }
+  const payload = GalleryPayloadSchema.extend({
+    announcedSets: z
+      .array(
+        z.object({
+          id: z.literal(legacy.id),
+          name: z.literal(legacy.name),
+          collectorNumberMax: z.literal(legacy.collectorNumberMax),
+        }),
+      )
+      .max(1)
+      .default([]),
+    previewCards: z.array(GalleryCardSchema).default([]),
+  }).parse(snapshot.payload);
+  const { announcedSets, previewCards, cards, sets, reportedTotal } = payload;
+  const announced = announcedSets.length > 0;
+  if (
+    (previewCards.length && !announced) ||
+    (announced &&
+      (Date.parse(snapshot.fetchedAt) >= Date.parse(legacy.preRift) ||
+        sets.some((s) => s.id === legacy.id) ||
+        cards.some((c) => c.set.value.id === legacy.id))) ||
+    cards.length + previewCards.length > reportedTotal
+  )
+    throw new RiftboundCatalogError("Inconsistent Legacy preview inventory.");
+  const released = new Set(cards.map((card) => card.id));
+  const codes = new Set<string>();
+  for (const card of previewCards) {
+    const code = /^LGC-(?:(\d{3})[a-z*]?\/239|[RT](\d{2})[a-z]?)$/.exec(card.publicCode);
+    if (
+      !code ||
+      card.collectorNumber === 0 ||
+      Number(code[1] ?? code[2]) !== card.collectorNumber ||
+      card.set.value.id !== legacy.id ||
+      !card.id.startsWith("lgc-") ||
+      released.has(card.id) ||
+      codes.has(card.publicCode)
+    ) {
+      throw new RiftboundCatalogError("Invalid or duplicate preview printing " + card.id);
+    }
+    released.add(card.id);
+    codes.add(card.publicCode);
+  }
+  return { announced, cards: normalizeGalleryCards(previewCards) };
 }
 
 function normalizeRiotApi(payload: unknown): {
@@ -490,7 +571,7 @@ export function normalizeRiftboundCatalog(
     fetchedAt: context.fetchedAt,
     ...(sourceVersion ? { sourceVersion } : {}),
     sha256: context.sha256,
-    productionEligible: context.source === "riot-content-api",
+    productionEligible: isApprovedProductionSource({ ...context, sourceVersion }),
   };
   const catalog = sortCatalog({
     schemaVersion: 1,
@@ -553,10 +634,26 @@ function assertNoExecutableRuleKeys(value: unknown, pathLabel = "catalog"): void
   }
 }
 
-function isApprovedProductionSourceUrl(sourceUrl: string): boolean {
+function isApprovedProductionSource(
+  provenance: Pick<RiftboundCatalogProvenance, "source" | "sourceUrl" | "sourceVersion">,
+): boolean {
   try {
-    const url = new URL(sourceUrl);
-    return url.protocol === "https:" && /^[a-z]+\.api\.riotgames\.com$/.test(url.hostname);
+    const url = new URL(provenance.sourceUrl);
+    if (url.protocol !== "https:" || url.username || url.password || url.port) return false;
+    if (provenance.source === "riot-card-gallery") {
+      return (
+        url.hostname === "playriftbound.com" &&
+        /^\/[a-z]{2}-[a-z]{2}\/card-gallery\/$/.test(url.pathname) &&
+        !url.search &&
+        !url.hash
+      );
+    }
+    return (
+      provenance.source === "riot-content-api" &&
+      Boolean(provenance.sourceVersion) &&
+      /^[a-z]+\.api\.riotgames\.com$/.test(url.hostname) &&
+      url.pathname === "/riftbound/content/v1/contents"
+    );
   } catch {
     return false;
   }
@@ -586,14 +683,9 @@ export function assertProductionEligibleRiftboundCatalog(
   catalog: RiftboundCatalog,
 ): asserts catalog is PopulatedRiftboundCatalog {
   verifyRiftboundCatalog(catalog);
-  if (
-    catalog.provenance.source !== "riot-content-api" ||
-    !catalog.provenance.productionEligible ||
-    !catalog.provenance.sourceVersion ||
-    !isApprovedProductionSourceUrl(catalog.provenance.sourceUrl)
-  ) {
+  if (!catalog.provenance.productionEligible || !isApprovedProductionSource(catalog.provenance)) {
     throw new RiftboundCatalogError(
-      "Riftbound production catalog requires versioned authenticated Riot content API provenance.",
+      "Riftbound production catalog requires official Card Gallery or versioned authenticated Riot API provenance.",
     );
   }
 }
@@ -655,9 +747,10 @@ export async function generateRiftboundCatalogFiles(options: {
   snapshotPath: string;
   outputDirectory: string;
   production?: boolean;
+  assetManifest?: string;
 }): Promise<PopulatedRiftboundCatalog> {
   const snapshot = JSON.parse(await readFile(options.snapshotPath, "utf8")) as unknown;
-  const catalog = catalogFromSnapshot(snapshot);
+  let catalog = catalogFromSnapshot(snapshot);
   if (options.production) assertProductionEligibleRiftboundCatalog(catalog);
   const cardsPackageGeneratedDirectory = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
@@ -668,19 +761,42 @@ export async function generateRiftboundCatalogFiles(options: {
     !options.production
   ) {
     throw new RiftboundCatalogError(
-      "Installing a bundled Riftbound catalog requires --production and authenticated Riot API provenance.",
+      "Installing a bundled Riftbound catalog requires --production and validated official provenance.",
     );
   }
   const jsonFilename = "riftbound-catalog.json";
   const moduleFilename = "riftbound-catalog.ts";
   const translationsJsonFilename = "riftbound-translations.json";
   const translationsModuleFilename = "riftbound-translations.ts";
+  if (
+    path.resolve(options.outputDirectory) === cardsPackageGeneratedDirectory ||
+    options.assetManifest
+  ) {
+    const baseline = JSON.parse(
+      await readFile(path.join(cardsPackageGeneratedDirectory, jsonFilename), "utf8"),
+    );
+    assertProductionEligibleRiftboundCatalog(baseline);
+    const files = options.assetManifest
+      ? mirroredFiles(JSON.parse(await readFile(options.assetManifest, "utf8")))
+      : undefined;
+    catalog = reconcileGallery(catalog, baseline, files);
+  }
   const translations = extractRiftboundTranslations(catalog);
+  const bundled = path.resolve(options.outputDirectory) === cardsPackageGeneratedDirectory;
+  async function formatArtifact(filename: string, data: string) {
+    if (!bundled) return data;
+    const formatted = await format(path.join(options.outputDirectory, filename), data);
+    if (formatted.errors.length) throw new Error("Unable to format Riftbound " + filename);
+    return formatted.code;
+  }
   await mkdir(options.outputDirectory, { recursive: true });
   for (const [filename, contents] of [
-    [jsonFilename, formatRiftboundCatalogJson(catalog)],
+    [jsonFilename, await formatArtifact(jsonFilename, formatRiftboundCatalogJson(catalog))],
     [moduleFilename, formatRiftboundCatalogModule(jsonFilename)],
-    [translationsJsonFilename, formatRiftboundTranslationsJson(translations)],
+    [
+      translationsJsonFilename,
+      await formatArtifact(translationsJsonFilename, formatRiftboundTranslationsJson(translations)),
+    ],
     [translationsModuleFilename, formatRiftboundTranslationsModule(translationsJsonFilename)],
   ] as const) {
     const target = path.join(options.outputDirectory, filename);

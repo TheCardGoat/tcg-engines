@@ -40,7 +40,7 @@ export const owlIslandSecludedEntrance: LocationCard = {
         "For each character you have here, you pay 1 {I} less for the first action you play each turn.",
     },
     {
-      title: "LOTS TO LEARN",
+      title: "A LOT TO LEARN",
       description: "Whenever you play a second action in a turn, gain 3 lore.",
     },
   ],
@@ -111,8 +111,8 @@ export const owlIslandSecludedEntrance: LocationCard = {
         type: "gain-lore",
       },
       id: "y11-2",
-      name: "LOTS TO LEARN",
-      text: "LOTS TO LEARN Whenever you play a second action in a turn, gain 3 lore.",
+      name: "A LOT TO LEARN",
+      text: "A LOT TO LEARN Whenever you play a second action in a turn, gain 3 lore.",
       trigger: {
         event: "play",
         on: {

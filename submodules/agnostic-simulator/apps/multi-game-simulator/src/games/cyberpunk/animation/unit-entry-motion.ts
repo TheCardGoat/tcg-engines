@@ -4,7 +4,6 @@ import {
   type CardTransferPose,
 } from "@tcg/simulator-presentation/motion";
 
-export const UNIT_ENTRY_DURATION_MS = 760;
 export const UNIT_ENTRY_CONTACT_PROGRESS = 0.79;
 
 /** A late clone still starts in hand, but contact and fade keep the shared clock. */

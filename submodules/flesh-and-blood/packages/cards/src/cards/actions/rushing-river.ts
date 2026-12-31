@@ -73,9 +73,10 @@ export const rushingRiver = definePitchFamily(fabPitchFamilies["rushing-river"],
                           type: "move-card",
                           target: {
                             selector: "object",
-                            declared: "on-stack",
+                            declared: "at-resolution",
                             player: "controller",
                             zones: ["hand"],
+                            chooser: "controller",
                             count: {
                               type: "count",
                               what: "attacks-hit-this-combat-chain",

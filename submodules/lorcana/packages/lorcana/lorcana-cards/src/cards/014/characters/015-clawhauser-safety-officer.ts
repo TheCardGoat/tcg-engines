@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { clawhauserSafetyOfficerI18n } from "./015-clawhauser-safety-officer.i18n";
+
 import { bodyguard } from "../../../helpers/abilities/bodyguard";
 
 export const clawhauserSafetyOfficer: CharacterCard = {
@@ -30,12 +31,16 @@ export const clawhauserSafetyOfficer: CharacterCard = {
   willpower: 5,
   lore: 1,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_d8c841ce44b749b991c57ae36d0850f4",
+    tcgPlayer: "722365",
+  },
   text: [
     {
       title: "Bodyguard",
     },
     {
-      title: "Everyone's Buddy",
+      title: "EVERYONE'S BUDDY",
       description: "You can't play this character unless you played another character this turn.",
     },
   ],

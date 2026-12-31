@@ -1,3 +1,4 @@
+import { passTurnThroughPublicMoves } from "../../../test-helpers/legal-gameplay-test-helpers.ts";
 import { describe, expect, it } from "vite-plus/test";
 import {
   GundamTestEngine,
@@ -26,7 +27,7 @@ describe("Gundam Aerial Rebuild (GD05-026)", () => {
     const p2 = engine.asPlayer(PLAYER_TWO);
     const [eligibleId, ineligibleId] = p2.getHand();
 
-    engine.endTurn();
+    passTurnThroughPublicMoves(engine, PLAYER_ONE);
     expectSuccess(p2.deployUnit(eligibleId!));
     expect(p2.isExhausted(eligibleId!)).toBe(true);
     expectSuccess(p2.deployUnit(ineligibleId!));

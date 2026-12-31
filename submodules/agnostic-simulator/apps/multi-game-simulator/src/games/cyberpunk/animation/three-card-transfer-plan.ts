@@ -1,15 +1,9 @@
 import type { AnimationPlanV2, AnimationStepV2, EntityTransferStepV2 } from "@tcg/protocol";
 import { CARD_TRANSFER_LANDING_PROGRESS } from "@tcg/simulator-presentation/motion";
-import { UNIT_ENTRY_DURATION_MS, UNIT_ENTRY_CONTACT_PROGRESS } from "./unit-entry-motion";
-import type { CompiledAnimationStep } from "@tcg/simulator-runtime/animation";
+import { UNIT_ENTRY_CONTACT_PROGRESS } from "./unit-entry-motion";
+import { CARD_MOTION, type CompiledAnimationStep } from "@tcg/simulator-runtime/animation";
 
-const DEFAULT_CARD_TRANSFER_DURATION_MS = 800;
-/**
- * A public trash→hand retrieval (The Heist's recovered Gear and friends) is
- * the answer to "which card did I get?" — it earns a slower, staged flight.
- */
-export const STAGED_RETRIEVAL_DURATION_MS = 2_000;
-/** Fraction of that flight spent parked at the reveal display spot. */
+/** Fraction of a public trash retrieval spent parked at the reveal display spot. */
 export const STAGED_RETRIEVAL_VIA_HOLD = 0.45;
 
 function isHandPlay(step: EntityTransferStepV2): boolean {
@@ -52,37 +46,26 @@ export function isStagedTrashRetrieval(step: EntityTransferStepV2): boolean {
   );
 }
 
-export function enhanceCyberpunkCardTransferTiming(
-  plan: AnimationPlanV2,
-  enabled: boolean,
-): AnimationPlanV2 {
-  if (!enabled) return plan;
+/** Both renderers use the same authored clock for flight and landing. */
+export function addCyberpunkContactCues(plan: AnimationPlanV2): AnimationPlanV2 {
   return {
     ...plan,
     steps: plan.steps.flatMap<AnimationStepV2>((step) => {
       if (step.type !== "entityTransfer") return [step];
-      const durationMs = isUnitHandPlay(step)
-        ? Math.max(step.durationMs ?? 0, UNIT_ENTRY_DURATION_MS)
-        : isHandPlay(step)
-          ? (step.durationMs ?? DEFAULT_CARD_TRANSFER_DURATION_MS)
-          : Math.max(
-              step.durationMs ?? 0,
-              isStagedTrashRetrieval(step)
-                ? STAGED_RETRIEVAL_DURATION_MS
-                : DEFAULT_CARD_TRANSFER_DURATION_MS,
-            );
-      const transfer = { ...step, durationMs };
       const handAttachment =
         step.from?.kind === "zone" && step.from.id.endsWith("-hand") && step.to?.kind === "entity";
       const playContact =
-        step.audioCue === "card.play" ||
+        (step.audioCue === "card.play" &&
+          !(step.from?.kind === "zone" && step.from.id.endsWith("legendArea"))) ||
+        step.audioCue === "relation.change" ||
         (step.audioCue === "card.move" && (isHandPlay(step) || handAttachment));
-      if (!playContact) return [transfer];
+      if (!playContact || step.durationMs === 0) return [step];
+      const durationMs = step.durationMs ?? CARD_MOTION.transfer;
       // Paper travel belongs at launch; contact belongs at the visual landing.
       // A zero-duration hold uses the existing scheduler and speed/reduced-motion
       // clock without extending the transfer or adding an independent timer.
       return [
-        { ...transfer, audioCue: "card.move" },
+        { ...step, audioCue: "card.move" },
         {
           id: `${step.id}:landing-audio`,
           type: "hold",
@@ -97,7 +80,7 @@ export function enhanceCyberpunkCardTransferTiming(
                     : CARD_TRANSFER_LANDING_PROGRESS),
             ),
           durationMs: 0,
-          audioCue: "card.play",
+          audioCue: step.audioCue === "relation.change" ? "relation.change" : "card.play",
         },
       ];
     }),

@@ -40,6 +40,22 @@ export const swuShydoppPirateSkiff = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010173_EN_Shydopp_Pirate_Skiff_3c94855825.png",
     },
+    {
+      id: "6247655024",
+      artId: "swu-db:6247655024",
+      setCode: "ASH",
+      collectorNumber: "437",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/437.png",
+    },
+    {
+      id: "9225287076",
+      artId: "swu-db:9225287076",
+      setCode: "ASH",
+      collectorNumber: "675",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/675.png",
+    },
   ],
   abilities: [
     {

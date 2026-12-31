@@ -55,6 +55,14 @@ export const swuGalacticAmbition = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//0132495en_Galactic_Ambition_HYP_Foil_26e7f49556.png",
     },
+    {
+      id: "9389048455",
+      artId: "swu-db:9389048455",
+      setCode: "SOR",
+      collectorNumber: "495",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/495.png",
+    },
   ],
   abilities: [
     {

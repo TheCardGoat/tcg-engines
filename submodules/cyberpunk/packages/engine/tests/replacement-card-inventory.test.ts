@@ -12,6 +12,7 @@ const TEXTUAL_REPLACEMENT_OR_PREVENTION = [
   "jackie-welles-mama-s-favorite",
   "kerry-eurodyne-axe-attitude-audience",
   "la-llorona-ghost-of-the-past",
+  "lucyna-kushinada-fresh-beginnings",
   "mandibular-upgrade",
   "mox-inciters",
   "pyramid-song",

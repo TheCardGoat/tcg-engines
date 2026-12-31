@@ -118,22 +118,24 @@ export const azraelArchangelOfMateria: GrandArchiveCard<GrandArchiveAbilityDefin
                 state: "imbued",
               },
               then: {
-                kind: "reflexive",
-                action: {
-                  kind: "destroy",
-                  subject: {
-                    kind: "bound",
-                    binding: "target-object",
+                kind: "sequence",
+                effects: [
+                  {
+                    kind: "destroy",
+                    subject: {
+                      kind: "bound",
+                      binding: "target-object",
+                    },
                   },
-                  bindResultAs: "destroyed-object",
-                },
-                consequence: {
-                  kind: "summon",
-                  object: "Spirit Shard",
-                  controller: {
-                    controllerOf: "destroyed-object",
+                  {
+                    kind: "summon",
+                    object: "Spirit Shard",
+                    controller: {
+                      controllerOf: "target-object",
+                      inZone: "field",
+                    },
                   },
-                },
+                ],
               },
             },
           },

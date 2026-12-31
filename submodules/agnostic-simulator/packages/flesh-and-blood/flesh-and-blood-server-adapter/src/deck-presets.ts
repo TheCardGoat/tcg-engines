@@ -1,11 +1,11 @@
-import { getFleshAndBloodCard } from "@tcg/flesh-and-blood-cards/catalog";
-import { fleshAndBloodDeckCardLibrary } from "@tcg/flesh-and-blood-cards/deck-library";
+import { getFleshAndBloodCard } from "@tcg/flesh-and-blood-cards/catalog-lookup";
+import { fleshAndBloodDeckCardLibrary } from "@tcg/flesh-and-blood-cards/server-runtime";
 import { fleshAndBloodPreconstructedDecks } from "@tcg/flesh-and-blood-cards/preconstructed-decks";
 import {
   FAB_DECK_CATALOG,
   parseFabDeckTextLine,
   resolveCatalogCardByName,
-} from "@tcg/flesh-and-blood-engine/automation";
+} from "@tcg/flesh-and-blood-engine/deck-catalog";
 import {
   validateFabDeckConstruction,
   type FabPregameFormat,

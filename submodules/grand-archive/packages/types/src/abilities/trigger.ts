@@ -45,6 +45,8 @@ interface GrandArchiveEventPatternBase<Name extends GrandArchiveObservableEventN
     readonly actorScope?: "same-player";
     /** Count events for the same subject since its latest zone change. */
     readonly subjectScope?: "same-object";
+    /** Count damage to this recipient in its current incarnation. */
+    readonly recipientScope?: "same-object";
   };
   readonly condition?: GrandArchiveCondition;
 }
@@ -52,6 +54,8 @@ interface GrandArchiveEventPatternBase<Name extends GrandArchiveObservableEventN
 export type GrandArchiveEventPattern =
   | (GrandArchiveEventPatternBase<"ability-activated"> & {
       readonly abilityLabel?: string;
+      /** Targets selected at activation, before any subsequent retargeting. */
+      readonly recipient?: GrandArchiveEventSubject;
     })
   | (GrandArchiveEventPatternBase<"phase-begins"> & { readonly phase: GrandArchivePhase })
   | GrandArchiveEventPatternBase<"turn-begins">
@@ -59,7 +63,15 @@ export type GrandArchiveEventPattern =
       readonly recipient?: GrandArchiveEventSubject;
       readonly using?: GrandArchiveEventSubject;
       readonly combatDamage?: boolean;
+      readonly recipientMarkedBySource?: true;
       readonly amountComparison?: import("./amount.ts").GrandArchiveComparison;
+      /** Match only prevention performed by the replacement instance in this binding. */
+      readonly preventedByBinding?: GrandArchiveBinding;
+      /** A prevention source printed on the same object, scoped to this incarnation. */
+      readonly preventedByStatic?: {
+        readonly abilityId: import("./primitives.ts").GrandArchiveAbilityId;
+        readonly index: number;
+      };
     })
   | (GrandArchiveEventPatternBase<"attack-declared"> & {
       readonly recipient?: GrandArchiveEventSubject;
@@ -72,11 +84,15 @@ export type GrandArchiveEventPattern =
     })
   | (GrandArchiveEventPatternBase<"counter-added" | "counter-removed"> & {
       readonly counter?: GrandArchiveCounterKind;
+      /** Match a counter removed to pay a cost, excluding removals by effects. */
+      readonly asPayment?: true;
     })
-  | (GrandArchiveEventPatternBase<"cards-recollected"> & {
+  | (GrandArchiveEventPatternBase<"cards-recollected" | "die-rolled"> & {
       readonly amountComparison?: import("./amount.ts").GrandArchiveComparison;
     })
   | (GrandArchiveEventPatternBase<"card-activated"> & {
+      /** Match the name recorded at activation, including prior copies that no longer exist. */
+      readonly byName?: { readonly name: string; readonly first?: true };
       /** Targets declared for this activation, excluding later retargeting events. */
       readonly recipient?: GrandArchiveEventSubject;
       readonly from?: GrandArchiveZone;
@@ -116,7 +132,11 @@ export type GrandArchiveEventPattern =
       readonly fromNot?: readonly [GrandArchiveZone, ...GrandArchiveZone[]];
       /** The entry was the committed result of activating this card. */
       readonly cause?:
-        | { readonly kind: "card-activation"; readonly controller?: GrandArchiveRelativePlayer }
+        | {
+            readonly kind: "card-activation";
+            readonly controller?: GrandArchiveRelativePlayer;
+            readonly fromCompiled?: true;
+          }
         | { readonly kind: "ability"; readonly ability: "this" | GrandArchiveBinding };
       readonly causeNot?: {
         readonly kind: "ability";
@@ -125,6 +145,7 @@ export type GrandArchiveEventPattern =
     })
   | (GrandArchiveEventPatternBase<"ability-triggered"> & {
       readonly triggerName?: "on-enter" | "on-attack" | "on-hit" | "on-death";
+      readonly abilityId?: string;
       readonly sourceObject?: GrandArchiveEventSubject;
     })
   | (GrandArchiveEventPatternBase<"champion-leveled-up"> & {

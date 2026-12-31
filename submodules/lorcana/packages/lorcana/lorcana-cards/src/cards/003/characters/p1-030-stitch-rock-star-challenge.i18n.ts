@@ -17,18 +17,48 @@ export const stitchRockStarP1ChallengeI18n: Record<Languages, I18nProperties> = 
   },
   de: {
     name: "Stitch",
-    version: "Rock Star",
-    text: "<Shift> 4 (You may pay 4 {I} to play this on top of one of your characters named Stitch.) \\Adoring Fans\\ Whenever you play a character with cost 2 or less, you may exert them to draw a card.",
+    version: "Rockstar",
+    text: [
+      {
+        title:
+          "<Gestaltwandel> 4 {I} (Du kannst 4 {I} zahlen, um diesen Charakter auf einen deiner Stitch-Charaktere auszuspielen.)",
+      },
+      {
+        title: "Begeisterte Fans",
+        description:
+          "Jedes Mal, wenn du einen Charakter ausspielst, der 2 oder weniger kostet, darfst du jenen erschöpfen, um 1 Karte zu ziehen.",
+      },
+    ],
   },
   fr: {
     name: "Stitch",
-    version: "Rock Star",
-    text: "<Shift> 4 (You may pay 4 {I} to play this on top of one of your characters named Stitch.) \\Adoring Fans\\ Whenever you play a character with cost 2 or less, you may exert them to draw a card.",
+    version: "Rock star",
+    text: [
+      {
+        title:
+          "<Alter> 4 {I} (Vous pouvez payer 4 {I} pour jouer ce personnage sur l'un de vos personnages Stitch.)",
+      },
+      {
+        title: "Fans déchaînés",
+        description:
+          "Chaque fois que vous jouez un personnage coûtant 2 ou moins, vous pouvez l'épuiser pour piocher une carte.",
+      },
+    ],
   },
   it: {
     name: "Stitch",
     version: "Rock Star",
-    text: "<Shift> 4 (You may pay 4 {I} to play this on top of one of your characters named Stitch.) \\Adoring Fans\\ Whenever you play a character with cost 2 or less, you may exert them to draw a card.",
+    text: [
+      {
+        title:
+          "<Trasformazione> 4 {I} (Puoi pagare 4 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Stitch.)",
+      },
+      {
+        title: "Fan Adoranti",
+        description:
+          "Ogni volta che giochi un personaggio con costo 2 o inferiore, puoi impegnarlo per pescare una carta.",
+      },
+    ],
   },
   es: {
     name: "Puntada",

@@ -10,6 +10,7 @@ export const escalateBloodshed = definePitchFamily(fabPitchFamilies["escalate-bl
         kind: "event-and-state",
         event: {
           name: "draw",
+          grouping: "individual",
           actor: {
             kind: "any",
           },

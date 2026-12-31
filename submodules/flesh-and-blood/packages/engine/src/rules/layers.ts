@@ -168,7 +168,7 @@ export function fabDeclaredPlayerBindings(targets: FabTargetMap): FabEventBindin
 /**
  * Return a layer with one declaration-time target answer persisted on it.
  *
- * Card layers keep targets on their active printed resolution step, while
+ * Card layers keep targets on each printed resolution step, while
  * activated and triggered layers own a single target map. Keeping this shape
  * distinction behind one exhaustive helper prevents continuation handlers
  * from accidentally writing resolution-time choices into process-local state.
@@ -177,11 +177,14 @@ export function withFabLayerTarget(
   layer: FabRulesStackLayer,
   targetKey: string,
   targets: readonly FabTargetRef[],
+  step?: number,
 ): FabRulesStackLayer {
   switch (layer.kind) {
     case "card": {
-      const cursor = layer.resolutionPlan.cursor;
-      const current = activeFabCardResolutionStep(layer);
+      const cursor = step ?? layer.resolutionPlan.cursor;
+      const current = layer.resolutionPlan.steps[cursor];
+      if (!current || cursor < layer.resolutionPlan.cursor)
+        throw new Error(`Invalid target step for ${layer.layerId}.`);
       const mutableSteps = [...layer.resolutionPlan.steps];
       mutableSteps[cursor] = {
         ...current,

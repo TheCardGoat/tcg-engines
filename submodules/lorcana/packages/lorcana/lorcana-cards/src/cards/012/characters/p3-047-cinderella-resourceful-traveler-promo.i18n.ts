@@ -14,34 +14,34 @@ export const cinderellaResourcefulTravelerP3PromoI18n: Record<Languages, I18nPro
   },
   de: {
     name: "Cinderella",
-    version: "Resourceful Traveler",
+    version: "Einfallsreiche Reisende",
     text: [
       {
-        title: "This and That",
+        title: "Dies und das",
         description:
-          "Whenever this character quests, if you played another character this turn, you may put the top card of your deck into your inkwell facedown and exerted.",
+          "Jedes Mal, wenn dieser Charakter erkundet, falls du in diesem Zug mindestens einen anderen Charakter ausgespielt hast, darfst du die oberste Karte deines Decks verdeckt und erschöpft in deinen Tintenvorrat legen.",
       },
     ],
   },
   fr: {
-    name: "Cinderella",
-    version: "Resourceful Traveler",
+    name: "Cendrillon",
+    version: "Voyageuse pleine de ressources",
     text: [
       {
-        title: "This and That",
+        title: "Ceci et cela",
         description:
-          "Whenever this character quests, if you played another character this turn, you may put the top card of your deck into your inkwell facedown and exerted.",
+          "Chaque fois que ce personnage est envoyé à l'aventure, si vous avez joué un autre personnage ce tour-ci, vous pouvez placer la carte du dessus de votre pioche dans votre réserve d'encre, face cachée et épuisée.",
       },
     ],
   },
   it: {
-    name: "Cinderella",
-    version: "Resourceful Traveler",
+    name: "Cenerentola",
+    version: "Viaggiatrice Piena di Risorse",
     text: [
       {
-        title: "This and That",
+        title: "Questo e Quello",
         description:
-          "Whenever this character quests, if you played another character this turn, you may put the top card of your deck into your inkwell facedown and exerted.",
+          "Ogni volta che questo personaggio va all'avventura, se hai giocato un altro personaggio in questo turno, puoi aggiungere la prima carta del tuo mazzo al tuo calamaio, a faccia in giù e impegnata.",
       },
     ],
   },

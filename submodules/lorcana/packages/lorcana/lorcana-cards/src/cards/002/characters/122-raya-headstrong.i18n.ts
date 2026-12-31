@@ -19,7 +19,7 @@ export const rayaHeadstrongI18n: Record<Languages, I18nProperties> = {
       {
         title: "Das Allerwichtigste: Nicht sterben",
         description:
-          "Jedes Mal, wenn dieser Charakter in deinem Zug durch eine Herausforderung einen anderen Charakter verbannt, darfst du ihn bereit machen. Er kann in diesem Zug nicht mehr erkunden.",
+          "Jedes Mal, wenn dieser Charakter in deinem Zug durch eine Herausforderung einen anderen Charakter verbannt, darfst du ihn bereit machen. Wenn du dies tust, kann er in diesem Zug nicht mehr erkunden.",
       },
     ],
   },
@@ -30,18 +30,18 @@ export const rayaHeadstrongI18n: Record<Languages, I18nProperties> = {
       {
         title: "Objectif: ne pas mourir",
         description:
-          "Lorsque ce personnage en bannit un autre via un défi durant votre tour, vous pouvez le redresser. Il ne peut pas être envoyé à l'aventure pour le reste de ce tour.",
+          "Durant votre tour, chaque fois que ce personnage en bannit un autre via un défi, vous pouvez le redresser. Si vous le faites, il ne peut pas être envoyé à l'aventure pour le reste de ce tour.",
       },
     ],
   },
   it: {
     name: "Raya",
-    version: "Headstrong",
+    version: "Caparbia",
     text: [
       {
-        title: "Note to Self, Don't Die",
+        title: "Promemoria: Non Morire",
         description:
-          "During your turn, whenever this character banishes another character in a challenge, you may ready this character. She can't quest for the rest of this turn.",
+          "Durante il tuo turno, ogni volta che questo personaggio esilia un altro personaggio in una sfida, puoi preparare questo personaggio. Se lo fai, non può andare all'avventura per il resto di questo turno.",
       },
     ],
   },

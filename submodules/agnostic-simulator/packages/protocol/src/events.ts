@@ -1,6 +1,5 @@
 /**
- * Typed Socket.io event maps shared by ws-gateway, game-server, and (future)
- * web client. Drives the typed `Server<...>` and `Socket<...>` generics so
+ * Typed Socket.IO event maps for the API gateway and its clients. Drives the typed `Server<...>` and `Socket<...>` generics so
  * `socket.emit("execute_move", payload)` is exhaustively type-checked at
  * compile time.
  *
@@ -31,16 +30,14 @@ import type {
   SendFreeTextChatMessageMsg,
   SkipOpponentTurnMsg,
   SubmitInteractionMsg,
-  SubscribeEventMsg,
+  PreviewInteractionMsg,
   SubscribeMatchmakingDashboardMsg,
-  UnsubscribeEventMsg,
   UnsubscribeMatchmakingDashboardMsg,
 } from "./schemas.js";
 import type {
   ChatMessageEventPayload,
   DropEligibilityPayload,
   ErrorPayload,
-  EventSubscriptionAckPayload,
   FriendLobbyInvitePayload,
   FriendMessagePayload,
   GameChatHistoryPayload,
@@ -80,6 +77,7 @@ import type {
   TimeoutNotificationPayload,
   TournamentUpdatePayload,
 } from "./payloads.js";
+import type { InteractionPreviewResult } from "./interactions.js";
 import type { PlayableGameSlug } from "./games.js";
 import type { z } from "zod";
 import type {
@@ -91,7 +89,7 @@ import type {
 } from "./preparation.js";
 
 /**
- * Stripped version of the client→server messages: the ws-gateway has already
+ * Stripped version of the client→server messages: the gateway has already
  * pulled `type` off the envelope, so handlers receive just the payload body.
  */
 type Without<T, K extends string> = Omit<T, K>;
@@ -109,6 +107,7 @@ export interface ClientToServerEvents {
   join_game: (payload: Payload<JoinGameMsg>) => void;
   execute_move: (payload: Payload<ExecuteMoveMsg>) => void;
   submit_interaction: (payload: Payload<SubmitInteractionMsg>) => void;
+  preview_interaction: (payload: Payload<PreviewInteractionMsg>) => void;
   reconnect: (payload: Payload<ReconnectMsg>) => void;
   leave_game: (payload: Payload<LeaveGameMsg>) => void;
   send_chat_message: (payload: Payload<SendChatMessageMsg>) => void;
@@ -125,13 +124,16 @@ export interface ClientToServerEvents {
   proposal_send: (payload: Payload<ProposalSendMsg>) => void;
   proposal_accept: (payload: Payload<ProposalAcceptMsg>) => void;
   proposal_decline: (payload: Payload<ProposalDeclineMsg>) => void;
-  subscribe_event: (payload: Payload<SubscribeEventMsg>) => void;
-  unsubscribe_event: (payload: Payload<UnsubscribeEventMsg>) => void;
   subscribe_matchmaking_dashboard: (payload: Payload<SubscribeMatchmakingDashboardMsg>) => void;
   unsubscribe_matchmaking_dashboard: (payload: Payload<UnsubscribeMatchmakingDashboardMsg>) => void;
 }
 
 export interface ServerToClientEvents {
+  interaction_preview: (payload: {
+    gameId: string;
+    correlationId: string;
+    result: InteractionPreviewResult;
+  }) => void;
   preparation_state: (payload: { snapshot: PreparationSnapshot; correlationId?: string }) => void;
   preparation_command_result: (payload: {
     result: PreparationCommandResult;
@@ -177,8 +179,6 @@ export interface ServerToClientEvents {
   proposal_resolved: (payload: ProposalResolvedPayload) => void;
   proposal_expired: (payload: ProposalExpiredPayload) => void;
   tournament_update: (payload: TournamentUpdatePayload) => void;
-  event_subscribed: (payload: EventSubscriptionAckPayload) => void;
-  event_unsubscribed: (payload: EventSubscriptionAckPayload) => void;
   friend_message: (payload: FriendMessagePayload) => void;
   public_lobby_rooms_snapshot: (payload: PublicLobbyRoomsSnapshotPayload) => void;
   matchmaking_dashboard_snapshot: (payload: MatchmakingDashboardSnapshotPayload) => void;
@@ -186,10 +186,8 @@ export interface ServerToClientEvents {
   matchmaking_dashboard_changed: (payload: Record<string, never>) => void;
 
   // Explicit response events for the call/response pattern (§5).
-  // The ws-gateway is stateless: there is no pendingAcks map. The client
-  // generates a `correlationId` per call and listens for the matching
-  // `:response` event. Game-server emits these via `io.to(socketId).emit(...)`,
-  // routed by the Streams adapter to the right ws-gateway → exact socket.
+  // The client matches each response by correlationId. The local namespace
+  // delivers the response only to the socket that sent the command.
   "execute_move:response": (payload: Response<MoveAcceptedPayload, MoveRejectedPayload>) => void;
   "submit_interaction:response": (
     payload: Response<MoveAcceptedPayload, MoveRejectedPayload>,
@@ -214,40 +212,11 @@ export type Response<TOk, TErr> =
   | { correlationId: string; status: "ok"; data: TOk }
   | { correlationId: string; status: "err"; data: TErr };
 
-/**
- * Socket.io server-side heartbeat payload sent by each game-server instance
- * through the per-game Redis Streams adapter. This is observability-only:
- * gameplay events still use the inbox stream + consumer group so exactly one
- * game-server processes each client message.
- */
-export interface GameServerHeartbeatPingPayload {
-  gameSlug: PlayableGameSlug;
-  gameServerId: string;
-  pid: number;
-  seq: number;
-  sentAt: number;
-  startedAt: number;
-}
-
-export interface GatewayHeartbeatPongPayload extends GameServerHeartbeatPingPayload {
-  gatewayInstanceId: string;
-  gatewayReceivedAt: number;
-  gatewaySentAt: number;
-}
+/** Socket.IO runs in a single owner process with no inter-server events. */
+export type InterServerEvents = Record<never, never>;
 
 /**
- * Typed Socket.io server-side events shared by the gateway and game-server.
- * Keep this surface operational only; client gameplay traffic belongs in the
- * inbox stream, not `serverSideEmit`, because broadcasts would break
- * exactly-one move processing.
- */
-export interface InterServerEvents {
-  game_server_ping: (payload: GameServerHeartbeatPingPayload) => void;
-  gateway_pong: (payload: GatewayHeartbeatPongPayload) => void;
-}
-
-/**
- * Per-socket data attached to every Socket.io socket on the ws-gateway.
+ * Per-socket data attached to every Socket.io socket on the gateway.
  * Populated by the auth middleware (`io.use(authMiddleware)`) and read by
  * the inbound event handlers when building inbox envelopes.
  */
@@ -256,7 +225,7 @@ export interface SocketData {
    * The game namespace this socket connected through. Derived from
    * `socket.nsp.name` (`/lorcana` → `"lorcana"`) at namespace
    * registration time and never changes for the socket's lifetime.
-   * Drives inbox stream selection and downstream routing.
+   * Selects the local game dispatcher.
    */
   gameSlug: PlayableGameSlug;
   userId: string | null;

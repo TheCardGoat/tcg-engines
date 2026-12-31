@@ -4,7 +4,6 @@ official_source:
   url: "https://rules.gatcg.com/game-mechanics/game-mechanics-playing-cards/playing-cards-resolution"
   relation: "current_index"
 ---
-
 # Playing Cards - Resolution
 
 #### General Rules:
@@ -37,4 +36,4 @@ E.g., If an effect says “Glimpse 2. Draw a card,” the player must first Glim
    3. The phrasing “Up to \[X] target \[object]” on cards and effects is treated as optional conditions and will not impact whether or not a card will resolve correctly. The same is true for wording such as "any number" or "any amount" for chosen targets.
    4. Cards and effects that specify and quantify the necessary targets that must be chosen on the declaration of activation or playing of the card must have each of its targets still be valid/legal upon resolution.
       1. A card resolves if and only if the targets selected are all still legal targets for the event upon resolution (apart from “Up to \[X]” target phrasings).
-         1. If any one of the necessary targets becomes illegal/invalid at the point of resolution, the entire card/effect does not resolve. If a card does not resolve this way, the card is then sent to the graveyard (or, if it is regalia, to banishment).
+         1. If any of the necessary/required targets become illegal/invalid at the point of resolution, the entire card/effect does not resolve, regardless of other legal targets. If a card does not resolve this way, the card is then sent to the graveyard (or, if it is regalia, to banishment).

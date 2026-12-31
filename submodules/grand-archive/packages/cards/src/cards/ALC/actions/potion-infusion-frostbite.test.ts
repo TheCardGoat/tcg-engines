@@ -1,3 +1,4 @@
+import { resolveEntryTop } from "../../../testing/imbued-entry.ts";
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 import { describe, expect, it } from "vitest";
 
@@ -36,7 +37,8 @@ describe("Potion Infusion: Frostbite — granted sacrifice trigger", () => {
       ],
       targets: { "target-potion": [potion.objectId] },
     });
-    passEffectsStack(game);
+    resolveEntryTop(game);
+    expect(game.state.stack).toHaveLength(0);
     expect(game.state.objects[potion.objectId]!.states.has("rested")).toBe(true);
 
     player.activateAbility(potion, "qtb31x97n2-a2");

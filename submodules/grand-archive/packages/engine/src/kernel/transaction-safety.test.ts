@@ -160,56 +160,59 @@ describe("Grand Archive command transaction safety", () => {
     expect(runtime.state.stateVersion).toBeGreaterThan(retained.stateVersion);
   });
 
-  it("refuses branching replacement expansion without publishing partial state", () => {
-    const program = createGrandArchiveMatchProgram([champion, filler]);
-    const initial = createGrandArchiveMatchInitialState(
-      program,
-      {
-        mode: "standard",
-        players: [player("p1"), player("p2")],
-        firstPlayerId: "p1",
-        randomSeed: 818,
-      },
-      { validateDeckConstruction: false, skipPregameForTests: true },
-    );
-    const retainedSnapshot = serializeGrandArchiveMatchSnapshot(initial);
-    const affectedPlayerId = grandArchivePlayerId("p1");
-    const kernel = new GrandArchiveTransactionKernel({
-      maximumReplacementDepth: 100,
-      maximumTransactionSteps: 5,
-      collectReplacements: (_state, event) => {
-        const rule = event.cause?.kind === "rule" ? event.cause.rule : "";
-        if (event.type !== "phase-changed" || !rule.startsWith("branch:")) return [];
-        const generation = Number(rule.slice("branch:".length));
-        if (!Number.isSafeInteger(generation) || generation >= 10) return [];
-        return [
-          {
-            id: `branch:${generation}`,
-            affectedPlayerId,
-            apply: (proposed) => {
-              if (proposed.type !== "phase-changed") return { kind: "unchanged" };
-              const child: GrandArchiveProposedEvent = {
-                ...proposed,
-                cause: { kind: "rule", rule: `branch:${generation + 1}` },
-              };
-              return { kind: "replaced", events: [child, child] };
-            },
-          },
-        ];
-      },
-    });
-
-    expect(() =>
-      kernel.transact(initial, [
+  it.each([undefined, 5])(
+    "refuses branching replacement expansion without publishing partial state (limit=%s)",
+    (maximumTransactionSteps) => {
+      const program = createGrandArchiveMatchProgram([champion, filler]);
+      const initial = createGrandArchiveMatchInitialState(
+        program,
         {
-          type: "phase-changed",
-          phase: "end",
-          cause: { kind: "rule", rule: "branch:0" },
+          mode: "standard",
+          players: [player("p1"), player("p2")],
+          firstPlayerId: "p1",
+          randomSeed: 818,
         },
-      ]),
-    ).toThrow("Transaction processing limit exceeded");
-    expect(serializeGrandArchiveMatchSnapshot(initial)).toEqual(retainedSnapshot);
-  });
+        { validateDeckConstruction: false, skipPregameForTests: true },
+      );
+      const retainedSnapshot = serializeGrandArchiveMatchSnapshot(initial);
+      const affectedPlayerId = grandArchivePlayerId("p1");
+      const kernel = new GrandArchiveTransactionKernel({
+        maximumReplacementDepth: 100,
+        maximumTransactionSteps,
+        collectReplacements: (_state, event) => {
+          const rule = event.cause?.kind === "rule" ? event.cause.rule : "";
+          if (event.type !== "phase-changed" || !rule.startsWith("branch:")) return [];
+          const generation = Number(rule.slice("branch:".length));
+          if (!Number.isSafeInteger(generation) || generation >= 10) return [];
+          return [
+            {
+              id: `branch:${generation}`,
+              affectedPlayerId,
+              apply: (proposed) => {
+                if (proposed.type !== "phase-changed") return { kind: "unchanged" };
+                const child: GrandArchiveProposedEvent = {
+                  ...proposed,
+                  cause: { kind: "rule", rule: `branch:${generation + 1}` },
+                };
+                return { kind: "replaced", events: [child, child] };
+              },
+            },
+          ];
+        },
+      });
+
+      expect(() =>
+        kernel.transact(initial, [
+          {
+            type: "phase-changed",
+            phase: "end",
+            cause: { kind: "rule", rule: "branch:0" },
+          },
+        ]),
+      ).toThrow("Transaction processing limit exceeded");
+      expect(serializeGrandArchiveMatchSnapshot(initial)).toEqual(retainedSnapshot);
+    },
+  );
 
   it("rejects invalid transaction-step limits at construction", () => {
     expect(() => new GrandArchiveTransactionKernel({ maximumTransactionSteps: 0 })).toThrow(

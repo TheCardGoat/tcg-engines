@@ -17,43 +17,43 @@ export const mushuStealthyDragonD23I18n: Record<Languages, I18nProperties> = {
   },
   de: {
     name: "Mushu",
-    version: "Stealthy Dragon",
+    version: "Verstohlener Drache",
     text: [
       {
-        title: "<Evasive> (Only characters with Evasive can challenge this character.)",
+        title: "<Wendig>",
       },
       {
-        title: "Tip the Scales",
+        title: "Ausschlaggebend",
         description:
-          "Whenever this character quests, if an opponent has more cards in their hand than you, you may draw a card.",
+          "Jedes Mal, wenn dieser Charakter erkundet, falls mindestens eine gegnerische Person mehr Karten auf der Hand hat als du, darfst du 1 Karte ziehen.",
       },
     ],
   },
   fr: {
     name: "Mushu",
-    version: "Stealthy Dragon",
+    version: "Dragon furtif",
     text: [
       {
-        title: "<Evasive> (Only characters with Evasive can challenge this character.)",
+        title: "<Insaisissable>",
       },
       {
-        title: "Tip the Scales",
+        title: "Faire pencher la balance",
         description:
-          "Whenever this character quests, if an opponent has more cards in their hand than you, you may draw a card.",
+          "Chaque fois que ce personnage est envoyé à l'aventure, si un adversaire a plus de cartes en main que vous, vous pouvez piocher une carte.",
       },
     ],
   },
   it: {
     name: "Mushu",
-    version: "Stealthy Dragon",
+    version: "Drago Silenzioso",
     text: [
       {
-        title: "<Evasive> (Only characters with Evasive can challenge this character.)",
+        title: "<Sfuggente>",
       },
       {
-        title: "Tip the Scales",
+        title: "Spostare l'Ago della Bilancia",
         description:
-          "Whenever this character quests, if an opponent has more cards in their hand than you, you may draw a card.",
+          "Ogni volta che questo personaggio va all'avventura, se un avversario ha in mano più carte di te, puoi pescare una carta.",
       },
     ],
   },

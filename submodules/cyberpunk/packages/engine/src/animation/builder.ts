@@ -309,10 +309,7 @@ export function buildAnimationScript(
         if (playedProgramIds.has(ev.cardId)) {
           if (!stagedProgramIds.has(ev.cardId)) {
             stagedProgramIds.add(ev.cardId);
-            const duration =
-              ev.fromZone === "hand"
-                ? ANIMATION_DURATIONS_MS.handPlay
-                : ANIMATION_DURATIONS_MS.cardMove;
+            const duration = ANIMATION_DURATIONS_MS.cardMove;
             steps.push({
               kind: "cardMove",
               id: id(),
@@ -347,7 +344,9 @@ export function buildAnimationScript(
         const duration =
           ev.fromZone === "hand" && ev.toZone === "field"
             ? ANIMATION_DURATIONS_MS.handPlay
-            : ANIMATION_DURATIONS_MS.cardMove;
+            : ev.fromZone === "trash" && ev.toZone === "hand"
+              ? ANIMATION_DURATIONS_MS.trashRetrieval
+              : ANIMATION_DURATIONS_MS.cardMove;
         steps.push({
           kind: "cardMove",
           id: id(),
@@ -359,6 +358,9 @@ export function buildAnimationScript(
           fromZone: ev.fromZone,
           toZone: ev.toZone,
           playerId: ev.playerId,
+          ...(ev.fromZone === "deck" && ev.toZone === "eddieArea"
+            ? { sourceFace: "hidden" as const, destinationFace: "hidden" as const }
+            : {}),
           ...(scan.detachedFrom.get(ev.cardId)
             ? { fromHostId: scan.detachedFrom.get(ev.cardId) }
             : {}),
@@ -437,7 +439,7 @@ export function buildAnimationScript(
       case "cardsRevealed": {
         const revealedCardIds = ev.cardIds.filter((cardId) => !playedProgramIds.has(cardId));
         if (revealedCardIds.length === 0) break;
-        const stagger = ANIMATION_DURATIONS_MS.drawStaggerMs;
+        // Each identity gets a full reading window before the next reveal.
         const each = ANIMATION_DURATIONS_MS.cardReveal;
         for (let i = 0; i < revealedCardIds.length; i++) {
           const cardId = revealedCardIds[i]!;
@@ -447,7 +449,7 @@ export function buildAnimationScript(
           steps.push({
             kind: "cardReveal",
             id: id(),
-            startMs: cursor + i * stagger,
+            startMs: cursor + i * each,
             durationMs: each,
             reason: "cardsRevealed",
             cardId,
@@ -461,17 +463,22 @@ export function buildAnimationScript(
             ...(ev.sourceCardId ? { sourceCardId: ev.sourceCardId } : {}),
           });
         }
-        advance((revealedCardIds.length - 1) * stagger + each);
+        advance(revealedCardIds.length * each);
         break;
       }
       case "cardsDrawn": {
         if (ev.cardIds.length === 0) break;
         const each = ANIMATION_DURATIONS_MS.cardEnter;
-        for (const cardId of ev.cardIds) {
+        let staggerMs = 0;
+        for (const [index, cardId] of ev.cardIds.entries()) {
+          staggerMs = Math.min(
+            index * ANIMATION_DURATIONS_MS.drawStaggerMs,
+            ANIMATION_DURATIONS_MS.drawStaggerCapMs,
+          );
           steps.push({
             kind: "cardEnter",
             id: id(),
-            startMs: cursor,
+            startMs: cursor + staggerMs,
             durationMs: each,
             reason: "cardsDrawn",
             cardId,
@@ -479,7 +486,7 @@ export function buildAnimationScript(
             playerId: ev.playerId,
           });
         }
-        advance(each);
+        advance(staggerMs + each);
         break;
       }
       case "attackDeclared": {
@@ -608,7 +615,7 @@ export function buildAnimationScript(
             : {}),
         });
         // The turn banner is feedback, not a gate: the readies and draw that
-        // follow must play underneath it instead of queuing behind 1.5s.
+        // follow must play underneath it instead of queuing behind the banner.
         if (turnStarted) {
           parallel(duration);
         } else {
@@ -756,37 +763,6 @@ export function buildAnimationScript(
 
   flushPendingCombatConsequences();
 
-  for (const cardId of stagedProgramIds) {
-    if (pendingProgramIds.has(cardId)) continue;
-    const effectEndMs = programEffectEndMs.get(cardId);
-    if (effectEndMs !== undefined && effectEndMs > cursor) {
-      advance(effectEndMs - cursor);
-    }
-    const source = context?.fromState.G.cardIndex[cardId as string];
-    if (!source) continue;
-    const duration = ANIMATION_DURATIONS_MS.cardMove;
-    const destinationZone =
-      resolvedSourceFinalZones.get(cardId) ??
-      context?.toState.G.cardIndex[cardId as string]?.zone ??
-      "trash";
-    steps.push({
-      kind: "cardMove",
-      id: id(),
-      startMs: cursor,
-      durationMs: duration,
-      reason: "programResolutionCompleted",
-      deckPlacement: finalDeckPlacements.get(cardId),
-      cardId,
-      fromZone: source.zone,
-      toZone: destinationZone,
-      playerId: source.ownerId,
-      sourceFace: "public",
-      destinationFace: destinationZone === "deck" ? "hidden" : "public",
-      presentation: "resolved-effect",
-    });
-    advance(duration);
-  }
-
   if (steps.length === 0 && context) {
     switch (context.command.move) {
       case "activateAbility":
@@ -826,7 +802,11 @@ export function buildAnimationScript(
         const sourceId = choice.payload.sourceCardId;
         const source = context.fromState.G.cardIndex[sourceId as string];
         if (!source) break;
-        if (source.zone === "field" || source.zone === "legendArea") {
+        if (
+          source.zone === "field" ||
+          source.zone === "legendArea" ||
+          source.zone === "resolving"
+        ) {
           pushActionEmphasis("resolveChooseEffect", { kind: "card", cardId: sourceId });
         } else if (source.zone === "hand" || source.zone === "deck" || source.zone === "trash") {
           pushActionEmphasis("resolveChooseEffect", {
@@ -838,6 +818,37 @@ export function buildAnimationScript(
         break;
       }
     }
+  }
+
+  for (const cardId of stagedProgramIds) {
+    if (pendingProgramIds.has(cardId)) continue;
+    const effectEndMs = programEffectEndMs.get(cardId);
+    if (effectEndMs !== undefined && effectEndMs > cursor) {
+      advance(effectEndMs - cursor);
+    }
+    const source = context?.fromState.G.cardIndex[cardId as string];
+    if (!source) continue;
+    const duration = ANIMATION_DURATIONS_MS.cardMove;
+    const destinationZone =
+      resolvedSourceFinalZones.get(cardId) ??
+      context?.toState.G.cardIndex[cardId as string]?.zone ??
+      "trash";
+    steps.push({
+      kind: "cardMove",
+      id: id(),
+      startMs: cursor,
+      durationMs: duration,
+      reason: "programResolutionCompleted",
+      deckPlacement: finalDeckPlacements.get(cardId),
+      cardId,
+      fromZone: source.zone,
+      toZone: destinationZone,
+      playerId: source.ownerId,
+      sourceFace: "public",
+      destinationFace: destinationZone === "deck" ? "hidden" : "public",
+      presentation: "resolved-effect",
+    });
+    advance(duration);
   }
 
   return {

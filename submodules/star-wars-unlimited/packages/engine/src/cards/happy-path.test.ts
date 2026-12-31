@@ -23,6 +23,7 @@ interface CardHappyPathCase {
 
 const unitTokenTitles = new Set<string>([
   "Battle Droid",
+  "Beast",
   "Clone Trooper",
   "Mandalorian",
   "Spy",
@@ -71,7 +72,7 @@ function fixtureFor(card: SwuCardDefinition): SwuTestFixture {
 
 function subjectFor(engine: SwuTestEngine, card: SwuCardDefinition) {
   if (card.cardType === "base" || card.cardType === "leader") {
-    return engine.findCard(card);
+    return engine.findCard(card, { controller: "player-one" });
   }
   return engine.findCard(`subject-${card.id}`);
 }
@@ -128,15 +129,84 @@ function hasPrintedBountyAbility(card: SwuCardDefinition): boolean {
   return /(?:^|\n|["“])\s*Bounty\s+[—-]/i.test(card.text ?? "");
 }
 
+// CR 3.7. Tokens enter play through creation. Run a public play with an
+// explicit producer and verify the host or token in the resulting state.
+function runCreatedToken(card: SwuCardDefinition) {
+  const token = card.canonicalId;
+  if (
+    !card.types.includes("token") ||
+    !(
+      token === "shield" ||
+      token === "weakness" ||
+      token === "experience" ||
+      token === "advantage" ||
+      token === "mandalorian"
+    )
+  )
+    return false;
+  const target: SwuTarget = { type: "card", instanceId: "host" };
+  const effect: SwuEffect =
+    token === "experience"
+      ? { type: "distribute", target, mode: "experience", amount: 1 }
+      : { type: "createToken", token, target, amount: 1 };
+  const creator: SwuCardDefinition = {
+    ...vanillaEvent("creator"),
+    abilities: [
+      {
+        kind: "triggered",
+        text: "When Played: Create a token.",
+        trigger: { event: "played" },
+        effects: [effect],
+      },
+    ],
+  };
+  const g = SwuTestEngine.fromFixture({
+    playerOne: {
+      resource: 2,
+      hand: [creator, fixtureEntry(card)],
+      groundArena: [{ card: vanillaUnit("host"), instanceId: "host" }],
+    },
+    playerTwo: { groundArena: [{ card: vanillaUnit("attacker"), instanceId: "attacker" }] },
+  });
+  g.playerOne.expectFailure(() => g.playCard("subject-" + card.id, { target: "host" }));
+  expect(g.findCard("subject-" + card.id).zone).toBe("hand");
+  g.playerOne.playCard(creator);
+  const host = g.findCard("host");
+  if (token === "mandalorian") {
+    const created = g.findCard(card, { zone: "groundArena" });
+    expect(created.shield).toBe(1);
+    expect(created.exhausted).toBe(true);
+  } else if (token === "experience") {
+    expect(host.experience).toBe(1);
+    expect(effectivePower(g.state, host)).toBe(3);
+  } else if (token === "shield") {
+    expect(host.shield).toBe(1);
+    g.playerTwo.attack("attacker", "host");
+    expect(host.shield).toBe(0);
+    expect(host.damage).toBe(0);
+  } else {
+    const attachment = g.findCard(card, { zone: "groundArena" });
+    expect(host.upgrades).toContain(attachment.instanceId);
+    if (token === "weakness") expect(effectiveHp(g.state, host)).toBe(5);
+    else {
+      g.playerTwo.attack("attacker", "host");
+      expect(attachment.zone).toBe("outsideTheGame");
+      expect(host.upgrades).toEqual([]);
+    }
+  }
+  return true;
+}
+
 function runShieldedHappyPath(card: SwuCardDefinition): boolean {
   if (!(card.keywords ?? []).includes("shielded") || !isCombatUnit(card)) return false;
   const engine = SwuTestEngine.fromFixture({
     definitions: [card],
-    playerOne: { hand: [fixtureEntry(card)] },
+    playerOne: { resource: (card.cost ?? 0) + 6, hand: [fixtureEntry(card)] },
   });
 
   engine.playerOne.playCard(`subject-${card.id}`);
 
+  if (engine.pendingChoice?.order) engine.playerOne.chooseAbility("Shielded");
   expect(subjectFor(engine, card).shield).toBeGreaterThanOrEqual(1);
   return true;
 }
@@ -147,23 +217,22 @@ function runAmbushHappyPath(card: SwuCardDefinition): boolean {
   const arenaZone = card.arena === "space" ? "spaceArena" : "groundArena";
   const engine = SwuTestEngine.fromFixture({
     definitions: [card, defender],
-    playerOne: { hand: [fixtureEntry(card)] },
+    playerOne: { resource: (card.cost ?? 0) + 6, hand: [fixtureEntry(card)] },
     playerTwo: { [arenaZone]: [{ card: defender, instanceId: `defender-${card.id}` }] },
   });
 
   engine.playerOne.playCard(`subject-${card.id}`);
-  while (engine.pendingChoice && engine.pendingChoice.prompt !== "Resolve Ambush?") {
-    engine.playerOne.resolveChoice("yes");
-  }
+  if (engine.pendingChoice?.order) engine.playerOne.chooseAbility("Ambush");
   expect(engine.pendingChoice?.prompt).toBe("Resolve Ambush?");
 
   engine.playerOne.resolveChoice("yes");
+  resolveAllChoices(engine, "no");
 
   const subject = subjectFor(engine, card);
   expect(engine.state.moveLog.some((entry) => entry.type === "move.attack")).toBe(true);
   if (subject.zone === arenaZone) expect(subject.exhausted).toBe(true);
   if ((card.power ?? 0) > 0)
-    expect(engine.findCard(`defender-${card.id}`).damage).toBeGreaterThan(0);
+    expect(engine.combatDamageTo(`defender-${card.id}`)).toBeGreaterThan(0);
   return true;
 }
 
@@ -174,6 +243,7 @@ function runSupportHappyPath(card: SwuCardDefinition): boolean {
   const engine = SwuTestEngine.fromFixture({
     definitions: [card, attacker],
     playerOne: {
+      resource: (card.cost ?? 0) + 6,
       hand: [fixtureEntry(card)],
       groundArena: [{ card: attacker, instanceId: `attacker-${card.id}` }],
     },
@@ -182,12 +252,17 @@ function runSupportHappyPath(card: SwuCardDefinition): boolean {
 
   engine.playerOne.playCard(`subject-${card.id}`);
   expect(subjectFor(engine, card).zone).toBe(supporterZone);
+  if (engine.pendingChoice?.order) engine.playerOne.chooseAbility("Support");
   expect(engine.pendingChoice?.prompt).toBe("Resolve Support?");
 
   engine.playerOne.resolveChoice("yes");
 
   expect(engine.findCard(`attacker-${card.id}`).exhausted).toBe(true);
-  expect(enemyBase.damage).toBe(attacker.power);
+  resolveAllChoices(engine, "no");
+  const bonus = card.keywords?.includes("raid")
+    ? Number(card.text?.match(/Raid\s+(\d+)/i)?.[1] ?? 0)
+    : 0;
+  expect(enemyBase.damage).toBe((attacker.power ?? 0) + bonus);
   expect(engine.state.moveLog.some((entry) => entry.type === "move.attack")).toBe(true);
   return true;
 }
@@ -203,19 +278,14 @@ function runExploitHappyPath(card: SwuCardDefinition): boolean {
   const engine = SwuTestEngine.fromFixture({
     definitions: [card, sacrifice],
     playerOne: {
+      resource: (card.cost ?? 0) + 6,
       hand: [fixtureEntry(card)],
       groundArena: [{ card: sacrifice, instanceId: `sacrifice-${card.id}` }],
     },
   });
 
-  engine.playerOne.playCard(`subject-${card.id}`);
-
-  while (engine.pendingChoice && engine.pendingChoice.prompt !== "Resolve Exploit?") {
-    engine.playerOne.resolveChoice("yes");
-  }
-  expect(engine.pendingChoice?.prompt).toBe("Resolve Exploit?");
-  engine.playerOne.resolveChoice("yes");
-
+  engine.playCard(`subject-${card.id}`, { payment: { exploit: [`sacrifice-${card.id}`] } });
+  resolveAllChoices(engine);
   expect(engine.findCard(`sacrifice-${card.id}`).zone).toBe("discard");
   expect(engine.state.moveLog.some((entry) => entry.type === "effect.defeat")).toBe(true);
   return true;
@@ -276,15 +346,29 @@ function runSmuggleHappyPath(card: SwuCardDefinition): boolean {
   )
     return false;
   const replacement = vanillaUnit(`smuggle-replacement-${card.id}`, "ground");
+  const host = vanillaUnit(`smuggle-host-${card.id}`, "ground");
   const engine = SwuTestEngine.fromFixture({
-    definitions: [card, replacement],
+    definitions: [card, replacement, host],
     playerOne: {
-      resource: [fixtureEntry(card)],
+      groundArena: [host],
+      resource: [
+        fixtureEntry(card),
+        ...Array.from({ length: 16 }, (_, i) => vanillaUnit(`smuggle-payment-${i}`)),
+      ],
       deck: [{ card: replacement, instanceId: `replacement-${card.id}` }],
     },
   });
 
-  engine.playerOne.smuggle(`subject-${card.id}`);
+  if (card.cardType === "upgrade") {
+    engine.playCard(`subject-${card.id}`, { zone: "resource", target: host });
+    engine.playerOne.expectCard(`subject-${card.id}`).toBeAttachedTo(host);
+  } else
+    engine.playCard(`subject-${card.id}`, {
+      zone: "resource",
+      payment: card.text?.includes("deal 4 damage to a friendly unit")
+        ? { smuggleDamageTarget: engine.findCard(host).instanceId }
+        : undefined,
+    });
 
   expect(subjectFor(engine, card).zone).not.toBe("resource");
   expect(engine.findCard(`replacement-${card.id}`).zone).toBe("resource");
@@ -300,6 +384,7 @@ function runPilotingHappyPath(card: SwuCardDefinition): boolean {
   const engine = SwuTestEngine.fromFixture({
     definitions: [card, vehicle],
     playerOne: {
+      resource: (card.cost ?? 0) + 6,
       hand: [fixtureEntry(card)],
       groundArena: [{ card: vehicle, instanceId: `vehicle-${card.id}` }],
     },
@@ -424,7 +509,7 @@ function tokenUnit(id: string, arena: SwuArena = "ground"): SwuCardDefinition {
     ...vanillaUnit(id, arena),
     title: "Test Token",
     cardType: "token",
-    types: ["token"],
+    types: ["token", "unit"],
   };
 }
 
@@ -437,6 +522,12 @@ function allTraitUnit(id: string, arena: SwuArena = "ground"): SwuCardDefinition
       "capital ship",
       "clone",
       "droid",
+      "first order",
+      "creature",
+      "resistance",
+      "gungan",
+      "ewok",
+      "tusken",
       "force",
       "imperial",
       "jedi",
@@ -483,6 +574,8 @@ function cardTargetFixture(
   return {
     card: {
       ...targetCard,
+      unique: target.unique ?? targetCard.unique,
+      aspects: [...(target.aspects ?? targetCard.aspects ?? [])],
       cost: Math.max(target.cost?.value ?? targetCard.cost ?? 1, targetCard.cost ?? 1),
       traits: [...(target.traits ?? targetCard.traits ?? [])],
       keywords: [...(target.keywords ?? targetCard.keywords ?? [])],
@@ -607,6 +700,7 @@ function runAttachAbilityHappyPath(card: SwuCardDefinition, ability: SwuAbility)
   const engine = SwuTestEngine.fromFixture({
     definitions: [card, targetCard],
     playerOne: {
+      resource: (card.cost ?? 0) + 6,
       hand: [fixtureEntry(card)],
       groundArena: [{ card: targetCard, instanceId: `attach-target-${card.id}` }],
     },
@@ -645,6 +739,7 @@ function runRaidHappyPath(card: SwuCardDefinition): boolean {
   const defender = engine.playerTwo.cardsIn("base")[0];
 
   engine.playerOne.attack(`subject-${card.id}`, defender);
+  resolveAllChoices(engine, "no");
 
   expect(defender.damage).toBe((card.power ?? 0) + keywordAmount(card, "raid"));
   return true;
@@ -691,7 +786,7 @@ function runSentinelHappyPath(card: SwuCardDefinition): boolean {
 
   engine.playerOne.attack(`attacker-${card.id}`, `subject-${card.id}`);
 
-  expect(subjectFor(engine, card).damage).toBeGreaterThan(0);
+  expect(engine.combatDamageTo(subjectFor(engine, card))).toBeGreaterThan(0);
   return true;
 }
 
@@ -707,6 +802,7 @@ function runRestoreHappyPath(card: SwuCardDefinition): boolean {
   friendlyBase.damage = 5;
 
   engine.playerOne.attack(`subject-${card.id}`, defender);
+  resolveAllChoices(engine, "no");
 
   expect(friendlyBase.damage).toBe(5 - expectedHealing);
   return true;
@@ -727,7 +823,7 @@ function runOverwhelmHappyPath(card: SwuCardDefinition): boolean {
   const engine = SwuTestEngine.fromFixture({
     definitions: [card, defender],
     playerOne: { [cardStartZone(card)]: [{ ...subjectFixtureEntry(card), temporaryPower: 2 }] },
-    playerTwo: { groundArena: [{ card: defender, instanceId: `defender-${card.id}` }] },
+    playerTwo: { [cardStartZone(card)]: [{ card: defender, instanceId: `defender-${card.id}` }] },
   });
   const enemyBase = engine.playerTwo.cardsIn("base")[0];
   const subject = subjectFor(engine, card);
@@ -735,6 +831,7 @@ function runOverwhelmHappyPath(card: SwuCardDefinition): boolean {
   const expectedExcess = Math.max(0, effectivePower(engine.state, subject) + raidPower - 1);
 
   engine.playerOne.attack(`subject-${card.id}`, `defender-${card.id}`);
+  resolveAllChoices(engine, "no");
 
   expect(enemyBase.damage).toBe(expectedExcess);
   return true;
@@ -755,7 +852,9 @@ function runSaboteurHappyPath(card: SwuCardDefinition): boolean {
   const engine = SwuTestEngine.fromFixture({
     definitions: [card, defender],
     playerOne: { [cardStartZone(card)]: [fixtureEntry(card)] },
-    playerTwo: { groundArena: [{ card: defender, instanceId: `defender-${card.id}`, shield: 1 }] },
+    playerTwo: {
+      [cardStartZone(card)]: [{ card: defender, instanceId: `defender-${card.id}`, shield: 1 }],
+    },
   });
   const defenderRuntime = engine.findCard(`defender-${card.id}`);
   const subject = subjectFor(engine, card);
@@ -764,9 +863,10 @@ function runSaboteurHappyPath(card: SwuCardDefinition): boolean {
     ((card.keywords ?? []).includes("raid") ? keywordAmount(card, "raid") : 0);
 
   engine.playerOne.attack(`subject-${card.id}`, defenderRuntime);
+  resolveAllChoices(engine, "no");
 
   expect(defenderRuntime.shield).toBe(0);
-  expect(defenderRuntime.damage).toBe(expectedDamage);
+  expect(engine.combatDamageTo(defenderRuntime)).toBe(expectedDamage);
   return true;
 }
 
@@ -780,6 +880,7 @@ const executableEffectTypes = new Set<SwuEffect["type"]>([
   "damage",
   "damageFrom",
   "damagePer",
+  "defeatUpgrades",
   "defeat",
   "delayed",
   "discard",
@@ -951,10 +1052,14 @@ function fixtureEntryDefinitions(entries: readonly FixtureCardEntry[]): SwuCardD
   return entries.map(fixtureDefinition);
 }
 
-function playerOneUnitTokenCount(engine: SwuTestEngine): number {
-  return engine.playerOne
+function isUnitToken(token: string): boolean {
+  return !["shield", "credit", "force", "advantage", "weakness"].includes(token);
+}
+
+function unitTokenCount(player: SwuTestEngine["playerOne"], engine: SwuTestEngine): number {
+  return player
     .cardsIn("groundArena")
-    .concat(engine.playerOne.cardsIn("spaceArena"))
+    .concat(player.cardsIn("spaceArena"))
     .filter((runtimeCard) => {
       const definition = engine.state.definitions[runtimeCard.definitionId];
       return definition?.cardType === "token" && unitTokenTitles.has(definition.title);
@@ -1090,10 +1195,10 @@ function attackRestrictionEffects(effects: readonly SwuEffect[]) {
   );
 }
 
-function resolveAllChoices(engine: SwuTestEngine) {
+function resolveAllChoices(engine: SwuTestEngine, preferred = "yes") {
   while (engine.pendingChoice) {
-    const optionId = engine.pendingChoice.options.some((option) => option.id === "yes")
-      ? "yes"
+    const optionId = engine.pendingChoice.options.some((option) => option.id === preferred)
+      ? preferred
       : engine.pendingChoice.options[0]?.id;
     expect(optionId).toBeTruthy();
     if (engine.pendingChoice.playerId === "player-two") engine.playerTwo.resolveChoice(optionId);
@@ -1104,7 +1209,7 @@ function resolveAllChoices(engine: SwuTestEngine) {
 function genericTargets(card: SwuCardDefinition) {
   return {
     friendlyGround: {
-      card: { ...allAspectUnit(`friendly-ground-${card.id}`, "ground"), power: 5, unique: true },
+      card: { ...allAspectUnit(`friendly-ground-${card.id}`, "ground"), power: 6, unique: true },
       instanceId: `friendly-ground-${card.id}`,
       damage: 3,
     },
@@ -1268,6 +1373,21 @@ function genericTargets(card: SwuCardDefinition) {
   } satisfies Record<string, FixtureCardEntry>;
 }
 
+function requiredBaseFor(ability: SwuAbility, controller: "friendly" | "opponent" = "friendly") {
+  const requiredBase = ability.conditions?.flatMap((c) =>
+    c.type === "hasTarget" &&
+    c.target.type === "card" &&
+    c.target.cardTypes?.includes("base") &&
+    c.target.controller === controller
+      ? [c.target]
+      : [],
+  )[0];
+  return requiredBase
+    ? allCards.find(
+        (b) => b.cardType === "base" && requiredBase.traits?.some((t) => b.traits?.includes(t)),
+      )
+    : undefined;
+}
 function runPlayedAbilityHappyPath(card: SwuCardDefinition, ability: SwuAbility): boolean {
   if (ability.trigger?.event !== "played" || !abilityIsExecutableForCard(card, ability))
     return false;
@@ -1321,6 +1441,15 @@ function runPlayedAbilityHappyPath(card: SwuCardDefinition, ability: SwuAbility)
       ...fixtureEntryDefinitions(extraOpponentUnits),
     ],
     playerOne: {
+      base: requiredBaseFor(ability),
+      leader: ability.conditions?.some(
+        (c) =>
+          c.type === "hasTarget" &&
+          c.target.type === "card" &&
+          c.target.title === "Grand Moff Tarkin",
+      )
+        ? allCards.find((c) => c.cardType === "leader" && c.title === "Grand Moff Tarkin")
+        : undefined,
       hand: [
         fixtureEntry(card),
         targets.friendlyHandUnit,
@@ -1341,7 +1470,10 @@ function runPlayedAbilityHappyPath(card: SwuCardDefinition, ability: SwuAbility)
         targets.friendlyDiscardVehicle,
         targets.friendlyDiscardLightsaber,
       ],
-      resource: [targets.friendlyResource],
+      resource: [
+        targets.friendlyResource,
+        ...Array.from({ length: (card.cost ?? 0) + 6 }, (_, i) => vanillaUnit(`pay-${i}`)),
+      ],
       groundArena: [
         targets.friendlyGround,
         targets.friendlyTraitGround,
@@ -1353,12 +1485,30 @@ function runPlayedAbilityHappyPath(card: SwuCardDefinition, ability: SwuAbility)
       spaceArena: [targets.friendlySpace, ...fixtureEntriesForArena(extraFriendlyUnits, "space")],
     },
     playerTwo: {
+      base: requiredBaseFor(ability, "opponent"),
       deck: [targets.enemyDeckCard],
       discard: [targets.enemyDiscardCard],
       hand: [targets.enemyHandCard],
-      resource: [targets.enemyResource],
+      resource: [
+        targets.enemyResource,
+        ...(ability.watch?.type === "card" && ability.watch.controller === "opponent"
+          ? [vanillaUnit("opponent-payment")]
+          : []),
+        ...(ability.effects?.some(
+          (e) => e.type === "conditional" && e.condition.type === "fewerResources",
+        )
+          ? Array.from({ length: (card.cost ?? 0) + 7 }, (_, i) =>
+              vanillaUnit(`extra-resource-${i}`),
+            )
+          : []),
+      ],
       groundArena: [
-        targets.enemyGround,
+        {
+          ...targets.enemyGround,
+          playedThisPhase: ability.effects?.some(
+            (e) => "target" in e && e.target?.type === "card" && e.target.enteredThisPhase,
+          ),
+        },
         targets.enemyToken,
         targets.enemyLowHpGround,
         targets.enemyUpgrade,
@@ -1372,29 +1522,100 @@ function runPlayedAbilityHappyPath(card: SwuCardDefinition, ability: SwuAbility)
       ],
     },
   });
-  engine.playerOne.cardsIn("base")[0].damage = 5;
+  // Seed the history and damage just before the public play being tested.
+  const requires = (type: SwuCondition["type"]) => ability.conditions?.some((c) => c.type === type);
+  if (requires("twoOpposingPlays")) engine.state.players["player-two"].cardsPlayedThisPhase = 2;
+  if (requires("anotherEntered")) engine.state.players["player-one"].unitsEnteredThisPhase = 1;
+  engine.playerOne.cardsIn("base")[0].damage = requires("moreBaseDamage") ? 6 : 5;
   engine.playerTwo.cardsIn("base")[0].damage = 5;
   const tokenTypes = createTokenTypes(ability.effects ?? []);
-  const unitTokenCountBefore = playerOneUnitTokenCount(engine);
+  const tokenPlayer = ability.effects?.some(
+    (e) =>
+      e.type === "createToken" && e.target?.type === "player" && e.target.controller === "opponent",
+  )
+    ? engine.playerTwo
+    : engine.playerOne;
+  const unitTokenCountBefore = unitTokenCount(tokenPlayer, engine);
   const creditsBefore =
     engine.state.players["player-one"].credits + engine.state.players["player-two"].credits;
   const forceBefore = engine.state.players["player-one"].force;
 
+  const ownBase = engine.playerOne.cardsIn("base")[0];
+  if (ability.text.includes("upgrade on a base")) {
+    const attached = engine.findCard(`friendly-upgrade-${card.id}`);
+    attached.zone = "base";
+    ownBase.upgrades.push(attached.instanceId);
+  }
+  if (
+    ability.text.includes("with a Weakness token") ||
+    ability.text.includes("Condition upgrade")
+  ) {
+    const token = allCards.find((c) => c.canonicalId === "weakness");
+    if (!token) throw new Error("Missing Weakness");
+    const weakness = engine.addCard(
+      { card: token, instanceId: "weakness" },
+      "player-two",
+      "groundArena",
+    );
+    engine.findCard(`enemy-ground-${card.id}`).upgrades.push(weakness.instanceId);
+  }
   if (card.cardType === "upgrade") {
+    const host = ability.conditions?.find(
+      (c) => c.type === "hasTarget" && c.target.type === "card" && c.target.isHost,
+    );
+    const filter =
+      host?.type === "hasTarget" && host.target.type === "card" ? host.target : undefined;
+    const unit = filter
+      ? engine.addCard(
+          {
+            ...vanillaUnit(`eligible-${card.id}`),
+            title: filter.title ?? "Eligible",
+            traits: [...(filter.traits ?? [])],
+            aspects: [...(filter.aspects ?? [])],
+          },
+          "player-one",
+          "groundArena",
+        )
+      : engine.findCard(`friendly-ground-${card.id}`);
     engine.playCard(`subject-${card.id}`, {
-      target: engine.findCard(`friendly-ground-${card.id}`),
+      target: card.keywords?.includes("fortify") ? ownBase : unit,
     });
   } else {
     engine.playerOne.playCard(`subject-${card.id}`);
   }
   resolveAllChoices(engine);
+  if (requires("playedOnSelf")) {
+    engine.playerTwo.pass();
+    engine.playCard(targets.friendlyHandUpgrade.instanceId, { target: subjectFor(engine, card) });
+    resolveAllChoices(engine);
+  }
+  if (ability.watch?.type === "card") {
+    const played = ability.watch.cardTypes?.includes("event")
+      ? { card: vanillaEvent("watched-event"), instanceId: "watched-event" }
+      : ability.watch.cardTypes?.includes("upgrade")
+        ? {
+            card: {
+              ...vanillaUpgrade("watched-upgrade"),
+              traits: [...(ability.watch.traits ?? [])],
+              keywords: ["fortify" as const],
+            },
+            instanceId: "watched-upgrade",
+          }
+        : cardTargetFixture(card, { ...ability.watch, cardTypes: ["unit"] });
+    const opponent = ability.watch.controller === "opponent";
+    const chosen = engine.addCard(played, opponent ? "player-two" : "player-one", "hand");
+    if (opponent) engine.playerTwo.playCard(chosen);
+    else {
+      engine.playerTwo.pass();
+      engine.playerOne.playCard(chosen);
+    }
+    resolveAllChoices(engine);
+  }
 
   expect(engine.state.moveLog.some((entry) => entry.type === "trigger.resolve")).toBe(true);
   expectAbilityEffectResolved(engine, ability);
-  if (
-    [...tokenTypes].some((token) => token !== "credit" && token !== "force" && token !== "shield")
-  ) {
-    expect(playerOneUnitTokenCount(engine)).toBeGreaterThan(unitTokenCountBefore);
+  if ([...tokenTypes].some((token) => isUnitToken(token))) {
+    expect(unitTokenCount(tokenPlayer, engine)).toBeGreaterThan(unitTokenCountBefore);
   }
   if (tokenTypes.has("credit")) {
     expect(
@@ -1449,7 +1670,10 @@ function runGenericWhenAbilityHappyPath(card: SwuCardDefinition, ability: SwuAbi
               targets.friendlyHandEvent,
             ]
           : [targets.friendlyHandUnit, targets.friendlyHandVehicle, targets.friendlyHandEvent],
-      resource: [targets.friendlyResource],
+      resource: [
+        targets.friendlyResource,
+        ...Array.from({ length: (card.cost ?? 0) + 4 }, (_, i) => vanillaUnit(`pay-${i}`)),
+      ],
       groundArena:
         zone === "groundArena"
           ? [
@@ -1487,6 +1711,84 @@ function runDeployLeaderAbilityHappyPath(card: SwuCardDefinition, ability: SwuAb
   if (ability.trigger?.event !== "deployed" || !abilityIsExecutableForCard(card, ability)) {
     return false;
   }
+  if (card.cardType === "leader" && /^When deployed as an upgrade/i.test(ability.text)) {
+    const vehicle = { ...vanillaUnit("deploy-vehicle", "space"), traits: ["Vehicle"] };
+    const engine = SwuTestEngine.fromFixture({
+      definitions: [vehicle],
+      playerOne: { leader: card, resource: card.cost, spaceArena: [vehicle] },
+    });
+    const ix = card.abilities?.findIndex((a) => a.mayDeployAsPilot) ?? -1;
+    expect(ix).toBeGreaterThanOrEqual(0);
+    engine.activateAbility(card, ix, { target: vehicle });
+    expect(engine.findCard(vehicle).upgrades).toContain(engine.findCard(card).instanceId);
+    expectAbilityEffectResolved(engine, ability);
+    return true;
+  }
+  if (card.cardType === "leader") {
+    const game = SwuTestEngine.fromFixture({
+      definitions: [card, ...commonTokenDefinitions],
+      playerOne: {
+        leader: card,
+        resource: card.cost,
+        deck: [vanillaUnit(`draw-${card.id}`)],
+        discard: [vanillaUnit(`discard-${card.id}`)],
+      },
+    });
+    const deploy = card.abilities?.findIndex((a) => a.trigger?.event === "epicAction") ?? -1;
+    expect(deploy).toBeGreaterThanOrEqual(0);
+    game.activateAbility(card, deploy);
+    resolveAllChoices(game);
+    expect(game.findCard(card, { controller: "player-one" }).zone).toBe(
+      card.arena === "space" ? "spaceArena" : "groundArena",
+    );
+    expect(game.state.moveLog.some((entry) => entry.type === "trigger.resolve")).toBe(true);
+    expectAbilityEffectResolved(game, ability);
+    return true;
+  }
+  if (ability.watch?.type === "card" && ability.watch.keywords?.includes("ambush")) {
+    const leader = allCards.find(
+      (d) => d.cardType === "leader" && d.keywords?.includes("ambush") && d.setId?.set === "HMW",
+    )!;
+    const game = SwuTestEngine.fromFixture({
+      playerOne: { leader, resource: leader.cost, [cardStartZone(card)]: [fixtureEntry(card)] },
+    });
+    game.activateAbility(
+      leader,
+      leader.abilities!.findIndex((a) => a.trigger?.event === "epicAction"),
+    );
+    expect(effectiveKeywords(game.state, game.findCard(leader))).toContain("saboteur");
+    expectAbilityEffectResolved(game, ability);
+    return true;
+  }
+  if (ability.watch?.type === "card" && card.cardType === "unit") {
+    const enemy = ability.watch.controller === "opponent";
+    const traits = ability.watch.traits;
+    const leader = allCards.find(
+      (d) =>
+        d.cardType === "leader" &&
+        d.arena === "ground" &&
+        (d.cost ?? 0) <= 8 &&
+        d.abilities?.some((a) => a.trigger?.event === "epicAction") &&
+        (!traits || traits.some((t) => (d.backSideTraits ?? d.traits)?.includes(t))),
+    )!;
+    const g = SwuTestEngine.fromFixture({
+      playerOne: {
+        [cardStartZone(card)]: [fixtureEntry(card)],
+        ...(!enemy && { leader, resource: 8 }),
+      },
+      playerTwo: enemy ? { leader, resource: 8 } : {},
+    });
+    if (enemy) g.playerOne.pass();
+    g.activateAbility(
+      leader,
+      leader.abilities!.findIndex((a) => a.trigger?.event === "epicAction"),
+    );
+    resolveAllChoices(g);
+    expect(g.findCard(leader).zone).toBe("groundArena");
+    expect(g.state.moveLog.some((entry) => entry.type === "trigger.resolve")).toBe(true);
+    expectAbilityEffectResolved(g, ability);
+    return true;
+  }
   const leader = deployableLeader(`deploy-leader-${card.id}`);
   const drawCard = vanillaUnit(`deploy-draw-${card.id}`);
   const engine = SwuTestEngine.fromFixture({
@@ -1499,7 +1801,13 @@ function runDeployLeaderAbilityHappyPath(card: SwuCardDefinition, ability: SwuAb
   });
   engine.addCard({ card: leader, instanceId: `deploy-leader-${card.id}` }, "player-one", "leader");
   const tokenTypes = createTokenTypes(ability.effects ?? []);
-  const unitTokenCountBefore = playerOneUnitTokenCount(engine);
+  const tokenPlayer = ability.effects?.some(
+    (e) =>
+      e.type === "createToken" && e.target?.type === "player" && e.target.controller === "opponent",
+  )
+    ? engine.playerTwo
+    : engine.playerOne;
+  const unitTokenCountBefore = unitTokenCount(tokenPlayer, engine);
 
   engine.playerOne.activateAbility(`deploy-leader-${card.id}`);
   resolveAllChoices(engine);
@@ -1507,10 +1815,8 @@ function runDeployLeaderAbilityHappyPath(card: SwuCardDefinition, ability: SwuAb
   expect(engine.findCard(`deploy-leader-${card.id}`).zone).toBe("groundArena");
   expect(engine.state.moveLog.some((entry) => entry.type === "trigger.resolve")).toBe(true);
   expectAbilityEffectResolved(engine, ability);
-  if (
-    [...tokenTypes].some((token) => token !== "credit" && token !== "force" && token !== "shield")
-  ) {
-    expect(playerOneUnitTokenCount(engine)).toBeGreaterThan(unitTokenCountBefore);
+  if ([...tokenTypes].some((token) => isUnitToken(token))) {
+    expect(unitTokenCount(tokenPlayer, engine)).toBeGreaterThan(unitTokenCountBefore);
   }
   if ((ability.effects ?? []).some((effect) => effect.type === "draw")) {
     expect(engine.findCard(`deploy-draw-${card.id}`).zone).toBe("hand");
@@ -1568,7 +1874,9 @@ function runAttackAbilityHappyPath(card: SwuCardDefinition, ability: SwuAbility)
       targets.enemyUpgrade.card,
     ],
     playerOne: {
+      base: requiredBaseFor(ability),
       resource: 6,
+      readyResources: /ready a resource/i.test(ability.text) ? 5 : 6,
       deck: [
         targets.drawCard,
         targets.friendlyDeckEventA,
@@ -1589,7 +1897,21 @@ function runAttackAbilityHappyPath(card: SwuCardDefinition, ability: SwuAbility)
           condition.comparison.value === 0,
       )
         ? []
-        : [targets.friendlyHandUnit, targets.friendlyHandVehicle, targets.friendlyHandEvent],
+        : [
+            targets.friendlyHandUnit,
+            targets.friendlyHandVehicle,
+            targets.friendlyHandEvent,
+            ...(ability.effects?.some(
+              (e) =>
+                e.type === "conditional" &&
+                e.condition.type === "hasTarget" &&
+                e.condition.target.type === "card" &&
+                e.condition.target.zones?.includes("hand") &&
+                e.condition.comparison?.value === 4,
+            )
+              ? [targets.friendlyHandUpgrade]
+              : []),
+          ],
       groundArena: [
         ...friendlyGround,
         targets.friendlyTraitGround,
@@ -1613,13 +1935,33 @@ function runAttackAbilityHappyPath(card: SwuCardDefinition, ability: SwuAbility)
   const defender = referencesChoiceTarget(ability.effects ?? [], "defender")
     ? engine.findCard(`enemy-${card.arena ?? "ground"}-${card.id}`)
     : engine.playerTwo.cardsIn("base")[0];
+  if (ability.effects?.some((e) => e.type === "defeatUpgrades")) defender.shield = 1;
   for (const condition of ability.conditions ?? []) {
+    if (
+      condition.type === "hasTarget" &&
+      condition.target.type === "card" &&
+      condition.target.combat === "defending"
+    ) {
+      defender.exhausted = condition.target.exhausted ?? defender.exhausted;
+    }
+    if (condition.type === "baseUpgraded") {
+      const base = engine.playerOne.cardsIn("base")[0];
+      const upgrade = engine.addCard(
+        { ...vanillaUpgrade(`fort-${card.id}`), keywords: ["fortify"] },
+        "player-one",
+        "base",
+      );
+      base.upgrades.push(upgrade.instanceId);
+    }
     if (condition.type === "attackDefender") {
       defender.exhausted = condition.exhausted ?? defender.exhausted;
       defender.playedThisPhase = condition.playedThisPhase ?? defender.playedThisPhase;
     }
   }
-  if (ability.conditions?.some((condition) => condition.type === "sourceIsUpgraded")) {
+  if (
+    ability.text.includes("an upgraded unit") ||
+    ability.conditions?.some((condition) => condition.type === "sourceIsUpgraded")
+  ) {
     const subject = subjectFor(engine, card);
     const upgrade = engine.addCard(
       {
@@ -1649,7 +1991,7 @@ function runAttackEndsAbilityHappyPath(card: SwuCardDefinition, ability: SwuAbil
   if (zone !== "groundArena" && zone !== "spaceArena") return false;
   const defender = {
     ...vanillaUnit(`attack-ends-defender-${card.id}`, card.arena ?? "ground"),
-    hp: 1,
+    hp: ability.conditions?.some((c) => c.type === "damagedDefender") ? (card.power ?? 1) + 2 : 1,
     power: 0,
   };
   const engine = SwuTestEngine.fromFixture({
@@ -1670,6 +2012,8 @@ function runAttackEndsAbilityHappyPath(card: SwuCardDefinition, ability: SwuAbil
       targets.enemyLowHpSpace.card,
     ],
     playerOne: {
+      resource: 2,
+      readyResources: 0,
       deck: [targets.drawCard, targets.friendlyDeckDroid, targets.friendlyDeckUnderworld],
       hand: [targets.friendlyHandUnit],
       groundArena:
@@ -1760,8 +2104,38 @@ function runActionAbilityHappyPath(
   abilityIndex: number,
 ): boolean {
   if (!actionAbilityIsExecutable(ability)) return false;
+  const requiredDefeat = ability.conditions?.find((c) => c.type === "friendlyTraitDefeated");
+  if (requiredDefeat) {
+    const engine = SwuTestEngine.fromFixture({
+      playerOne: {
+        leader: fixtureEntry(card),
+        resource: 12,
+        hand: [vanillaUnit("reinforcement")],
+        groundArena: [{ ...vanillaUnit("lost"), traits: [requiredDefeat.trait], hp: 1, power: 1 }],
+      },
+      playerTwo: { groundArena: [{ ...vanillaUnit("foe"), hp: 5, power: 3 }] },
+    });
+    engine.playerOne.attack(
+      engine.playerOne.cardsIn("groundArena")[0],
+      engine.playerTwo.cardsIn("groundArena")[0],
+    );
+    engine.playerTwo.pass();
+    engine.playerOne.activateAbility(subjectFor(engine, card), abilityIndex);
+    resolveAllChoices(engine);
+    expect(engine.playerOne.cardsIn("discard")).toHaveLength(1);
+    expect(engine.playerOne.cardsIn("hand")).toHaveLength(0);
+    expect(engine.playerOne.cardsIn("groundArena")).toHaveLength(1);
+    expectAbilityEffectResolved(engine, ability);
+    return true;
+  }
   const targets = genericTargets(card);
-  const zone = cardStartZone(card);
+  const zone =
+    ability.from ??
+    (ability.face === "leaderUnit"
+      ? card.arena === "space"
+        ? "spaceArena"
+        : "groundArena"
+      : cardStartZone(card));
   const subjectEntry = fixtureEntry(card);
   const extraFriendlyUnits = extraUnitsForMoreUnitsCondition(card, ability, "friendly");
   const extraOpponentUnits = extraUnitsForMoreUnitsCondition(card, ability, "opponent");
@@ -1821,6 +2195,7 @@ function runActionAbilityHappyPath(
       ...fixtureEntryDefinitions(extraOpponentUnits),
     ],
     playerOne: {
+      force: 1,
       leader: zone === "leader" ? subjectEntry : undefined,
       base: zone === "base" ? subjectEntry : undefined,
       deck: [
@@ -1831,11 +2206,24 @@ function runActionAbilityHappyPath(
         targets.friendlyDeckDroid,
       ],
       discard: [
+        ...(zone === "discard" ? [subjectEntry] : []),
         targets.friendlyDiscardUnderworld,
         targets.friendlyDiscardVehicle,
         targets.friendlyDiscardLightsaber,
       ],
-      resource: [targets.friendlyResource],
+      resource: ability.text.includes("Play a Villainy unit from your resources")
+        ? [
+            { ...vanillaUnit("resource-villain"), aspects: ["villainy"] },
+            vanillaUnit("extra-1"),
+            vanillaUnit("extra-2"),
+          ]
+        : ability.trigger?.event === "epicAction" && card.cardType === "leader"
+          ? (card.cost ?? 1)
+          : card.cardType === "event" || card.cardType === "upgrade"
+            ? (card.cost ?? 0) + 7
+            : ability.costs?.some((cost) => cost.type === "payResources")
+              ? 3
+              : [targets.friendlyResource],
       hand:
         zone === "hand"
           ? [
@@ -1906,14 +2294,31 @@ function runActionAbilityHappyPath(
       ],
     },
   });
+  if (ability.effects?.some((e) => e.type === "conditional" && e.condition.type === "heroDefeated"))
+    engine.state.players["player-one"].heroDefeatedThisPhase = true;
   engine.playerOne.cardsIn("base")[0].damage = 5;
   engine.playerTwo.cardsIn("base")[0].damage = 5;
+  if (ability.effects?.some((e) => e.type === "conditional" && e.condition.type === "gaveToken"))
+    engine.state.players["player-one"].gaveTokenThisPhase = true;
   const source = subjectFor(engine, card);
 
-  engine.playerOne.activateAbility(source, abilityIndex);
-  resolveAllChoices(engine);
-
-  expect(engine.state.moveLog.some((entry) => entry.type === "move.activateAbility")).toBe(true);
+  if (card.cardType === "event") {
+    engine.playerOne.playCard(source);
+    resolveAllChoices(engine);
+    expect(engine.state.moveLog.some((entry) => entry.type === "move.playCard")).toBe(true);
+  } else {
+    if (card.cardType === "upgrade" && zone === "hand") {
+      engine.playCard(
+        source,
+        card.keywords?.includes("fortify") ? {} : { target: targets.friendlyGround.instanceId },
+      );
+      resolveAllChoices(engine);
+      engine.playerTwo.pass();
+    }
+    engine.playerOne.activateAbility(source, abilityIndex);
+    resolveAllChoices(engine);
+    expect(engine.state.moveLog.some((entry) => entry.type === "move.activateAbility")).toBe(true);
+  }
   expectAbilityEffectResolved(engine, ability);
   return true;
 }
@@ -1954,6 +2359,7 @@ function runAttackRestrictionHappyPath(card: SwuCardDefinition, ability: SwuAbil
     const engine = SwuTestEngine.fromFixture({
       definitions: [card, attachedUnit, defender],
       playerOne: {
+        resource: (card.cost ?? 0) + 6,
         hand: [fixtureEntry(card)],
         groundArena: [{ card: attachedUnit, instanceId: `restricted-attacker-${card.id}` }],
       },
@@ -2086,6 +2492,7 @@ function runPreventDamageHappyPath(card: SwuCardDefinition, ability: SwuAbility)
   const engine = SwuTestEngine.fromFixture({
     definitions: [card, targetCard, attacker],
     playerOne: {
+      resource: (card.cost ?? 0) + 6,
       hand: [fixtureEntry(card)],
       groundArena: [{ card: targetCard, instanceId: `prevent-damage-target-${card.id}` }],
     },
@@ -2100,7 +2507,9 @@ function runPreventDamageHappyPath(card: SwuCardDefinition, ability: SwuAbility)
 
   expect(target.damage).toBe(0);
   expect(target.upgrades).not.toContain(`subject-${card.id}`);
-  expect(subjectFor(engine, card).zone).toBe("discard");
+  expect(subjectFor(engine, card).zone).toBe(
+    card.types.includes("token") ? "outsideTheGame" : "discard",
+  );
   expect(engine.state.moveLog.some((entry) => entry.type === "effect.preventDamage")).toBe(true);
   return true;
 }
@@ -2119,7 +2528,24 @@ function runConstantAbilityHappyPath(card: SwuCardDefinition, ability: SwuAbilit
     const targetEntry = cardTargetFixture(card, targetedEffect.target);
     const targetCard = targetEntry.card;
     const sourceEntry = fixtureEntry(card);
-    const sourceZone = cardStartZone(card);
+    const sourceZone =
+      ability.face === "leaderUnit"
+        ? card.arena === "space"
+          ? "spaceArena"
+          : "groundArena"
+        : cardStartZone(card);
+    if (
+      targetedEffect.target.type === "card" &&
+      targetedEffect.target.zones?.includes("resource") &&
+      targetedKeywordEffect
+    ) {
+      const engine = SwuTestEngine.fromFixture({
+        playerOne: { groundArena: [sourceEntry], resource: [targetEntry] },
+      });
+      const resource = engine.findCard(targetEntry.instanceId);
+      expect(effectiveKeywords(engine.state, resource)).toContain(targetedKeywordEffect.keyword);
+      return true;
+    }
     const targetZone = targetCard.arena === "space" ? "spaceArena" : "groundArena";
     const targetOwner =
       targetedEffect.target.type === "card" && targetedEffect.target.controller === "opponent"
@@ -2137,6 +2563,7 @@ function runConstantAbilityHappyPath(card: SwuCardDefinition, ability: SwuAbilit
       definitions: [card, targetCard],
       activePlayer: "player-one",
       playerOne: {
+        resource: (card.cost ?? 0) + 6,
         base: sourceZone === "base" ? sourceEntry : undefined,
         leader: sourceZone === "leader" ? sourceEntry : undefined,
         hand: sourceZone === "hand" ? [sourceEntry] : [],
@@ -2153,8 +2580,44 @@ function runConstantAbilityHappyPath(card: SwuCardDefinition, ability: SwuAbilit
     });
     const target = engine.findCard(`constant-target-${card.id}`);
 
-    if (targetedEffect.target.type === "attachedUnit") {
+    if (targetedEffect.target.type === "attachedUnit" || targetedEffect.target.isHost) {
+      if (targetedEffect.target.exhausted !== undefined)
+        target.exhausted = targetedEffect.target.exhausted;
       engine.playCard(`subject-${card.id}`, { target });
+    } else if (card.keywords?.includes("fortify")) {
+      engine.playCard(`subject-${card.id}`);
+    }
+    if (
+      targetedEffect.target.type === "card" &&
+      targetedEffect.target.combat === "defending" &&
+      targetedStatEffect
+    ) {
+      const owner = targetOwner === "playerOne" ? "player-two" : "player-one";
+      const other = engine.addCard(
+        vanillaUnit("other-attacker-" + card.id, targetCard.arena),
+        owner,
+        targetZone,
+      );
+      expect(effectivePower(engine.state, target)).toBe(targetCard.power);
+      if (targetOwner === "playerOne") engine.playerOne.pass();
+      engine.asPlayer(owner).attack(other, target);
+      expect(engine.combatDamageTo(other)).toBe(
+        Math.max(0, (targetCard.power ?? 0) + (targetedStatEffect.power ?? 0)),
+      );
+      expect(effectivePower(engine.state, target)).toBe(targetCard.power);
+      return true;
+    }
+    if (
+      targetedEffect.target.type === "card" &&
+      targetedEffect.target.combat === "attacking" &&
+      targetedStatEffect
+    ) {
+      const base = engine.playerOne.cardsIn("base")[0];
+      engine.playerOne.pass();
+      engine.playerTwo.attack(target, base);
+      expect(base.damage).toBe((targetCard.power ?? 0) + (targetedStatEffect.power ?? 0));
+      expect(effectivePower(engine.state, target)).toBe(targetCard.power);
+      return true;
     }
 
     if (targetedStatEffect) {
@@ -2176,7 +2639,13 @@ function runConstantAbilityHappyPath(card: SwuCardDefinition, ability: SwuAbilit
     return true;
   }
   if (!isCombatUnit(card)) return false;
-  const upgrade = vanillaUpgrade(`constant-upgrade-${card.id}`);
+  const baseUpgrade = ability.effects?.some(
+    (e) => (e.type === "gainKeyword" || e.type === "modifyStatsPer") && e.per === "baseUpgrades",
+  );
+  const upgrade: SwuCardDefinition = {
+    ...vanillaUpgrade(`constant-upgrade-${card.id}`),
+    ...(baseUpgrade && { keywords: ["fortify"] }),
+  };
   const conditionAlly = ability.conditions?.find(
     (condition) => condition.type === "controlsAspect" || condition.type === "controlsTrait",
   );
@@ -2202,10 +2671,26 @@ function runConstantAbilityHappyPath(card: SwuCardDefinition, ability: SwuAbilit
     (condition): condition is Extract<SwuCondition, { type: "hasTarget" }> =>
       condition.type === "hasTarget",
   );
+  const selector =
+    hasTargetCondition?.target.type === "card" ? hasTargetCondition.target : undefined;
+  const baseCondition = selector?.cardTypes?.includes("base");
+  const base = baseCondition
+    ? allCards.find(
+        (b) => b.cardType === "base" && selector?.traits?.every((t) => b.traits?.includes(t)),
+      )
+    : undefined;
+  const opponentCondition = selector?.controller === "opponent";
   const conditionTargetEntry =
-    hasTargetCondition && hasTargetCondition.target.type === "card"
-      ? cardTargetFixture(card, hasTargetCondition.target)
-      : undefined;
+    selector && !baseCondition ? cardTargetFixture(card, selector) : undefined;
+  const conditionTargets = conditionTargetEntry
+    ? Array.from(
+        { length: Math.max(1, (hasTargetCondition?.comparison?.value ?? 1) - 1) },
+        (_, i) => ({
+          ...conditionTargetEntry,
+          instanceId: conditionTargetEntry.instanceId + "-" + i,
+        }),
+      )
+    : [];
   const conditionTargetZone =
     conditionTargetEntry?.card.arena === "space" ? "spaceArena" : "groundArena";
   const zone = cardStartZone(card);
@@ -2223,17 +2708,17 @@ function runConstantAbilityHappyPath(card: SwuCardDefinition, ability: SwuAbilit
     (effect) => effect.type === "modifyStatsPer" && effect.per === "friendlyResources",
   );
   const countTargetEffect = (ability.effects ?? []).find(
-    (effect): effect is Extract<SwuEffect, { type: "modifyStatsPer"; per: "targetCount" }> =>
-      effect.type === "modifyStatsPer" && effect.per === "targetCount",
+    (effect) =>
+      (effect.type === "modifyStatsPer" || effect.type === "gainKeyword") &&
+      effect.per === "targetCount",
   );
-  const countTargetEntry = countTargetEffect
-    ? constantCountTargetFixture(card, countTargetEffect.count)
-    : undefined;
+  const countTarget =
+    countTargetEffect && "count" in countTargetEffect ? countTargetEffect.count : undefined;
+  const countTargetEntry = countTarget ? constantCountTargetFixture(card, countTarget) : undefined;
   const countTargetZone =
-    countTargetEffect?.count.type === "card" && countTargetEffect.count.zones?.includes("discard")
+    countTarget?.type === "card" && countTarget.zones?.includes("discard")
       ? "discard"
-      : countTargetEffect?.count.type === "card" &&
-          countTargetEffect.count.zones?.includes("spaceArena")
+      : countTarget?.type === "card" && countTarget.zones?.includes("spaceArena")
         ? "spaceArena"
         : countTargetEntry?.card.arena === "space"
           ? "spaceArena"
@@ -2254,11 +2739,17 @@ function runConstantAbilityHappyPath(card: SwuCardDefinition, ability: SwuAbilit
     activePlayer: "player-one",
     playerOne: {
       hand: zone === "hand" ? [upgrade, subjectEntry] : [upgrade],
-      resource: ability.conditions?.some((condition) => condition.type === "resources")
-        ? 6
-        : needsResourceMultiplier
-          ? 3
-          : 0,
+      resource: ability.effects?.some(
+        (e) => e.type === "gainKeyword" && e.per === "exhaustedResources",
+      )
+        ? [{ card: vanillaUnit(`resource-${card.id}`), exhausted: true }]
+        : ability.conditions?.some((condition) => condition.type === "resources")
+          ? 6
+          : ability.conditions?.some((c) => c.type === "sourceIsUpgraded") || baseUpgrade
+            ? 1
+            : needsResourceMultiplier
+              ? 3
+              : 0,
       hasInitiative: true,
       discard: countTargetZone === "discard" && countTargetEntry ? [countTargetEntry] : [],
       groundArena:
@@ -2266,15 +2757,15 @@ function runConstantAbilityHappyPath(card: SwuCardDefinition, ability: SwuAbilit
           ? [
               subjectEntry,
               ...(conditionAllyEntry ? [conditionAllyEntry] : []),
-              ...(conditionTargetZone === "groundArena" && conditionTargetEntry
-                ? [conditionTargetEntry]
+              ...(conditionTargetZone === "groundArena" && !opponentCondition
+                ? conditionTargets
                 : []),
               ...(countTargetZone === "groundArena" && countTargetEntry ? [countTargetEntry] : []),
             ]
           : [
               ...(conditionAllyEntry ? [conditionAllyEntry] : []),
-              ...(conditionTargetZone === "groundArena" && conditionTargetEntry
-                ? [conditionTargetEntry]
+              ...(conditionTargetZone === "groundArena" && !opponentCondition
+                ? conditionTargets
                 : []),
               ...(countTargetZone === "groundArena" && countTargetEntry ? [countTargetEntry] : []),
             ],
@@ -2282,23 +2773,25 @@ function runConstantAbilityHappyPath(card: SwuCardDefinition, ability: SwuAbilit
         zone === "spaceArena"
           ? [
               subjectEntry,
-              ...(conditionTargetZone === "spaceArena" && conditionTargetEntry
-                ? [conditionTargetEntry]
+              ...(conditionTargetZone === "spaceArena" && !opponentCondition
+                ? conditionTargets
                 : []),
               ...(countTargetZone === "spaceArena" && countTargetEntry ? [countTargetEntry] : []),
             ]
           : [
-              ...(conditionTargetZone === "spaceArena" && conditionTargetEntry
-                ? [conditionTargetEntry]
+              ...(conditionTargetZone === "spaceArena" && !opponentCondition
+                ? conditionTargets
                 : []),
               ...(countTargetZone === "spaceArena" && countTargetEntry ? [countTargetEntry] : []),
             ],
-      base: zone === "base" ? subjectEntry : undefined,
+      base: zone === "base" ? subjectEntry : base,
       leader: zone === "leader" ? subjectEntry : undefined,
     },
+    playerTwo: opponentCondition ? { [conditionTargetZone]: conditionTargets } : undefined,
   });
   const subject = subjectFor(engine, card);
 
+  if (baseUpgrade) engine.playCard(upgrade);
   if (ability.conditions?.some((condition) => condition.type === "sourceIsUpgraded")) {
     engine.playCard(upgrade, { target: subject });
   }
@@ -2317,12 +2810,14 @@ function runConstantAbilityHappyPath(card: SwuCardDefinition, ability: SwuAbilit
       (effect.type === "modifyStatsPer" && effect.target.type === "self"
         ? (effect.power ?? 0) *
           (effect.per === "friendlyResources"
-            ? engine.state.players["player-one"].resources
-            : effect.per === "targetCount"
-              ? countTargetEntry
-                ? 1
-                : 0
-              : subject.damage)
+            ? Math.floor(engine.state.players["player-one"].resources / (effect.divisor ?? 1))
+            : effect.per === "baseUpgrades"
+              ? 1
+              : effect.per === "targetCount"
+                ? countTargetEntry
+                  ? 1
+                  : 0
+                : subject.damage)
         : 0),
     0,
   );
@@ -2332,12 +2827,14 @@ function runConstantAbilityHappyPath(card: SwuCardDefinition, ability: SwuAbilit
       (effect.type === "modifyStatsPer" && effect.target.type === "self"
         ? (effect.hp ?? 0) *
           (effect.per === "friendlyResources"
-            ? engine.state.players["player-one"].resources
-            : effect.per === "targetCount"
-              ? countTargetEntry
-                ? 1
-                : 0
-              : subject.damage)
+            ? Math.floor(engine.state.players["player-one"].resources / (effect.divisor ?? 1))
+            : effect.per === "baseUpgrades"
+              ? 1
+              : effect.per === "targetCount"
+                ? countTargetEntry
+                  ? 1
+                  : 0
+                : subject.damage)
         : 0),
     0,
   );
@@ -2375,7 +2872,10 @@ function runDefeatedAbilityHappyPath(card: SwuCardDefinition, ability: SwuAbilit
   const targets = genericTargets(card);
   const zone = cardStartZone(card);
   if (zone !== "groundArena" && zone !== "spaceArena") return false;
-  if (/^When an? enemy unit is defeated:/i.test(ability.text)) {
+  if (
+    /^When an? enemy unit is defeated:/i.test(ability.text) ||
+    ability.conditions?.some((c) => c.type === "enemyWithWeaknessDefeated")
+  ) {
     const victim = vanillaUnit(`defeated-victim-${card.id}`, card.arena ?? "ground");
     const attacker = {
       ...vanillaUnit(`defeated-attacker-${card.id}`, card.arena ?? "ground"),
@@ -2470,6 +2970,11 @@ function runDefeatedAbilityHappyPath(card: SwuCardDefinition, ability: SwuAbilit
     });
     engine.playerOne.cardsIn("base")[0].damage = 5;
 
+    if (ability.conditions?.some((c) => c.type === "enemyWithWeaknessDefeated")) {
+      const token = allCards.find((c) => c.canonicalId === "weakness")!;
+      const victim = engine.findCard(`defeated-victim-${card.id}`);
+      victim.upgrades.push(engine.addCard(token, "player-two", zone).instanceId);
+    }
     engine.playerOne.attack(`defeated-attacker-${card.id}`, `defeated-victim-${card.id}`);
     resolveAllChoices(engine);
 
@@ -2543,6 +3048,8 @@ function runDefeatedAbilityHappyPath(card: SwuCardDefinition, ability: SwuAbilit
           : [targets.friendlySpace],
     },
     playerTwo: {
+      base: requiredBaseFor(ability),
+      discard: [vanillaEvent("defeated-event")],
       hasInitiative: true,
       deck: [targets.enemyDeckCard],
       hand: [targets.enemyHandCard],
@@ -2568,7 +3075,15 @@ function runDefeatedAbilityHappyPath(card: SwuCardDefinition, ability: SwuAbilit
   resolveAllChoices(engine);
 
   expect(subjectFor(engine, card).zone).toBe(
-    resourcesSelf(ability.effects ?? []) ? "resource" : "discard",
+    resourcesSelf(ability.effects ?? [])
+      ? "resource"
+      : ability.effects?.some(
+            (e) =>
+              e.type === "optional" &&
+              e.effects.some((child) => child.type === "reorder" && child.target.type === "self"),
+          )
+        ? "deck"
+        : "discard",
   );
   expect(engine.state.moveLog.some((entry) => entry.type === "trigger.resolve")).toBe(true);
   expectAbilityEffectResolved(engine, ability);
@@ -2634,6 +3149,7 @@ describe("Star Wars Unlimited per-card happy paths", () => {
   });
 
   it.each(cardCases)("$name", ({ card }) => {
+    if (runCreatedToken(card)) return;
     const engine = SwuTestEngine.fromFixture(fixtureFor(card));
     const subject = subjectFor(engine, card);
     const expectedKeywordAbilities = keywordAbilities(card);

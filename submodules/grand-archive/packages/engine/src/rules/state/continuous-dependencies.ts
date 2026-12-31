@@ -67,6 +67,8 @@ export function grandArchiveFilterDependencyLayers(
       return ["D"];
     case "same-characteristic":
       return characteristicLayer(filter.characteristic);
+    case "linked-to":
+      return layers(["B", "D"], grandArchiveSubjectDependencyLayers(filter.subject));
     case "not-subject":
       return grandArchiveSubjectDependencyLayers(filter.subject);
     case "attacking-subject":
@@ -287,6 +289,8 @@ export function grandArchiveConditionDependencyLayers(
       );
     case "ability-targets-subject":
       return grandArchiveSubjectDependencyLayers(condition.subject);
+    case "elements-enabled":
+      return ["B", "C", "D"];
     case "champion-matches-source":
       return condition.characteristic === "element" ? ["C"] : ["B"];
     case "history":
@@ -308,6 +312,7 @@ export function grandArchiveConditionDependencyLayers(
     case "turn-player":
     case "phase":
     case "player-relation":
+    case "game-state":
     case "player-state":
     case "player-property-extreme":
     case "activation-state":

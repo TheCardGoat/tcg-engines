@@ -1,6 +1,7 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
-import { ward } from "../../../helpers/abilities/ward";
 import { bobbyZimuruskiSoundboardWhizI18n } from "./084-bobby-zimuruski-soundboard-whiz.i18n";
+
+import { ward } from "../../../helpers/abilities/ward";
 
 export const bobbyZimuruskiSoundboardWhiz: CharacterCard = {
   id: "SMo",
@@ -30,12 +31,16 @@ export const bobbyZimuruskiSoundboardWhiz: CharacterCard = {
   willpower: 2,
   lore: 1,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_bf884d526f054a6f9650ac0834b6acb1",
+    tcgPlayer: "722434",
+  },
   text: [
     {
       title: "Ward",
     },
     {
-      title: "Scrumptious!",
+      title: "SCRUMPTIOUS!",
       description:
         'Your items named Leaning Tower of Cheese-a gain "{E}, 1 {I} — Get 1 ink drop." (You may remove an ink drop to pay 1 {I}.)',
     },

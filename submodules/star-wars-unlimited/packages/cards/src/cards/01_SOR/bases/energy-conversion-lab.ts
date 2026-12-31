@@ -12,6 +12,7 @@ export const swuEnergyConversionLab = {
   rarity: "rare",
   aspects: ["command"],
   keywords: ["ambush"],
+  traits: ["eadu"],
   types: ["base"],
   setId: {
     set: "SOR",

@@ -12,7 +12,7 @@ import { brutalAssaultBlue } from "./brutal-assault.ts";
 import { darkestHour } from "./darkest-hour.ts";
 import { boundingDemigonBlue } from "./bounding-demigon.ts";
 describe("Darkest Hour preview behavior", () => {
-  const bonuses = { red: 4, yellow: 3, blue: 1 } as const;
+  const bonuses = { red: 4, yellow: 3, blue: 2 } as const;
   for (const color of ["red", "yellow", "blue"] as const) {
     const card = darkestHour.cards[color];
     for (const shadow of [true, false]) {

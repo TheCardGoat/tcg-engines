@@ -8,6 +8,7 @@ export const swuUscruEntertainmentDistrict = {
   id: "8273646709",
   rarity: "common",
   aspects: ["vigilance"],
+  traits: ["coruscant"],
   types: ["base"],
   setId: {
     set: "SEC",

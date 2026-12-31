@@ -47,33 +47,3 @@
   display: block;
   transform: scaleX(var(--card-img-scale-x, 1));
 }
-
-.faceDown {
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f0f23 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.faceDown::after {
-  content: "";
-  position: absolute;
-  inset: 8px;
-  border: 1px solid rgb(245 230 66 / 15%);
-  border-radius: 2px;
-}
-
-.label {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: rgb(245 230 66 / 35%);
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}

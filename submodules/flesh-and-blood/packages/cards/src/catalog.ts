@@ -2,12 +2,8 @@ import { FAB_DOUBLE_FACED_CARD_SPECS } from "./authoring/reviewed-card-layouts.t
 import type { FleshAndBloodCatalogCard } from "@tcg/flesh-and-blood-types/catalog";
 import type { FabPublicCardIdentity } from "@tcg/flesh-and-blood-types";
 import { fleshAndBloodCatalog } from "./generated/flesh-and-blood-catalog.ts";
-import { createCatalogIdentityProjection } from "./catalog-identity-projection.ts";
-
-export const fleshAndBloodCatalogIdentityProjection = createCatalogIdentityProjection(
-  fleshAndBloodCatalog.cards,
-  FAB_DOUBLE_FACED_CARD_SPECS,
-);
+import { fleshAndBloodCatalogIdentityProjection } from "./catalog-identity.ts";
+export { fleshAndBloodCatalogIdentityProjection } from "./catalog-identity.ts";
 
 export const allFleshAndBloodCards: readonly FleshAndBloodCatalogCard[] =
   fleshAndBloodCatalogIdentityProjection.physicalCards;
@@ -36,10 +32,12 @@ export const fleshAndBloodPublicCardIdentities: readonly FabPublicCardIdentity[]
         : card.name.includes(" // ")
           ? card.name.split(" // ").map((name) => name.trim())
           : [card.name];
-      const isHero = card.typeText.split(/\s+/).includes("Hero");
+      const types = card.typeText.split(/\s+/);
+      const isHero = types.includes("Hero");
       return {
         canonicalId: card.canonicalId,
         names,
+        ...(types.includes("Token") && types.includes("Disease") ? { isDiseaseToken: true } : {}),
         ...(isHero
           ? {
               isHero: true,

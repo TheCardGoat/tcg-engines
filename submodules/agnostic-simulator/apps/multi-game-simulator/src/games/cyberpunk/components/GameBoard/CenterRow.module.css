@@ -2042,7 +2042,7 @@
   width: clamp(96px, 7.3vw, 130px);
   transform: translateY(-50%);
   pointer-events: none;
-  animation: resolving-program-enter 180ms ease-out;
+  animation: resolving-program-enter var(--tcg-motion-panel, 200ms) ease-out;
 }
 
 .resolvingProgramLabel {
@@ -2384,10 +2384,10 @@
   opacity: 0.72;
   text-transform: uppercase;
   transition:
-    border-color 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    border-color var(--tcg-motion-panel, 0.18s) cubic-bezier(0.22, 1, 0.36, 1),
+    background-color var(--tcg-motion-panel, 0.18s) cubic-bezier(0.22, 1, 0.36, 1),
+    opacity var(--tcg-motion-panel, 0.18s) cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow var(--tcg-motion-panel, 0.18s) cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .clockFace span {
@@ -2424,6 +2424,27 @@
     0 0 10px rgb(74 217 255 / 13%);
 }
 
+.clockFaceButton {
+  font: inherit;
+  cursor: pointer;
+}
+
+.clockFaceButton:hover,
+.clockFaceButton:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+}
+
+.clockTimeoutIcon {
+  position: absolute;
+  top: -0.35em;
+  right: 0.15em;
+  width: 0.85em;
+  height: 0.85em;
+  color: #f5e642;
+  pointer-events: none;
+}
+
 .clockTime {
   font-family: Rajdhani, sans-serif;
   font-weight: 700;
@@ -2434,8 +2455,8 @@
   font-variant-numeric: tabular-nums;
   text-shadow: none;
   transition:
-    color 0.2s,
-    text-shadow 0.2s;
+    color var(--tcg-motion-panel, 0.2s),
+    text-shadow var(--tcg-motion-panel, 0.2s);
 }
 
 .clockFace[data-active="true"] .clockTime {
@@ -2502,7 +2523,7 @@
 }
 
 .clockCritical {
-  animation: clock-flash 0.8s ease-in-out infinite;
+  animation: clock-flash 0.8s ease-in-out var(--tcg-motion-repeat, infinite);
 }
 
 .clockFace[data-active="true"][data-critical="true"] .clockTime {
@@ -2535,9 +2556,9 @@
   opacity: 0;
   pointer-events: none;
   transition:
-    border-color 0.16s ease,
-    box-shadow 0.16s ease,
-    opacity 0.16s ease;
+    border-color var(--tcg-motion-panel, 0.16s) ease,
+    box-shadow var(--tcg-motion-panel, 0.16s) ease,
+    opacity var(--tcg-motion-panel, 0.16s) ease;
 }
 
 .gigLane[data-selection-active="true"]::before {
@@ -2604,9 +2625,9 @@
     inset 0 0 18px rgb(74 217 255 / 16%),
     0 0 14px rgb(74 217 255 / 18%);
   transition:
-    border-color 0.16s ease,
-    background 0.16s ease,
-    box-shadow 0.16s ease;
+    border-color var(--tcg-motion-panel, 0.16s) ease,
+    background var(--tcg-motion-panel, 0.16s) ease,
+    box-shadow var(--tcg-motion-panel, 0.16s) ease;
 }
 
 .gigLaneAttackDropCue span {
@@ -2647,7 +2668,7 @@
     0 0 0 1px rgb(245 230 66 / 30%),
     0 0 24px rgb(245 230 66 / 30%),
     inset 0 0 22px rgb(245 230 66 / 12%);
-  animation: gig-win-lane-pulse 1.6s ease-in-out infinite;
+  animation: gig-win-lane-pulse 1.6s ease-in-out var(--tcg-motion-repeat, infinite);
 }
 
 .rival.gigLane[data-win-condition="true"]::before {
@@ -2952,9 +2973,9 @@
   font: inherit;
   box-shadow: none;
   transition:
-    transform 0.15s,
-    opacity 0.15s,
-    filter 0.15s;
+    transform var(--tcg-motion-control, 0.15s),
+    opacity var(--tcg-motion-control, 0.15s),
+    filter var(--tcg-motion-control, 0.15s);
 }
 
 .gigDie.rival,
@@ -3212,9 +3233,9 @@
   font-family: Rajdhani, sans-serif;
   line-height: 1;
   transition:
-    border-color 0.14s ease,
-    background 0.14s ease,
-    transform 0.14s ease;
+    border-color var(--tcg-motion-control, 0.14s) ease,
+    background var(--tcg-motion-control, 0.14s) ease,
+    transform var(--tcg-motion-control, 0.14s) ease;
 }
 
 .adjustButton span {
@@ -3571,7 +3592,7 @@
 }
 
 .passBtnReady {
-  animation: pass-ready 1.6s ease-in-out infinite;
+  animation: pass-ready 1.6s ease-in-out var(--tcg-motion-repeat, infinite);
 }
 
 .confirmScrim {
@@ -3962,7 +3983,7 @@
   min-width: 0;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.16s ease;
+  transition: opacity var(--tcg-motion-panel, 0.16s) ease;
 }
 
 .directAttackDropCue {
@@ -3991,9 +4012,9 @@
     inset 0 0 18px rgb(74 217 255 / 16%),
     0 0 14px rgb(74 217 255 / 18%);
   transition:
-    border-color 0.16s ease,
-    background 0.16s ease,
-    box-shadow 0.16s ease;
+    border-color var(--tcg-motion-panel, 0.16s) ease,
+    background var(--tcg-motion-panel, 0.16s) ease,
+    box-shadow var(--tcg-motion-panel, 0.16s) ease;
 }
 
 .directAttackDropTarget[data-active="true"] {
@@ -4038,7 +4059,7 @@
   width: min(116px, 26dvw);
   pointer-events: none;
   transform: translate(-50%, -50%);
-  animation: sell-flight 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: sell-flight var(--tcg-motion-entrance, 560ms) cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .sellRevealTrack[data-side="player"] {
@@ -4127,7 +4148,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s;
+  transition: all var(--tcg-motion-control, 0.15s);
   min-width: 0;
   text-align: center;
 }
@@ -4166,9 +4187,9 @@
   border-radius: 2px;
   box-shadow: 0 0 0 1px rgb(7 9 12 / 60%) inset;
   transition:
-    transform 0.12s ease,
-    box-shadow 0.18s ease,
-    background 0.18s ease;
+    transform var(--tcg-motion-control, 0.12s) ease,
+    box-shadow var(--tcg-motion-panel, 0.18s) ease,
+    background var(--tcg-motion-panel, 0.18s) ease;
 }
 
 .passBtn:hover:not(:disabled) {
@@ -4556,7 +4577,7 @@
   line-height: 1.1;
   white-space: nowrap;
   text-shadow: 0 0 8px rgb(245 230 66 / 50%);
-  animation: gig-win-lane-pulse 1.6s ease-in-out infinite;
+  animation: gig-win-lane-pulse 1.6s ease-in-out var(--tcg-motion-repeat, infinite);
 }
 
 .rival .gigThreatTag {

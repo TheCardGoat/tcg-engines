@@ -136,7 +136,8 @@ export const topsyDecree: GrandArchiveCard<GrandArchiveAbilityDefinition, "card"
                 id: "banish-graveyard",
                 text: "Choose up to two cards from a single graveyard and banish them.",
                 effect: {
-                  kind: "choose",
+                  kind: "banish",
+                  player: "controller",
                   selection: {
                     id: "graveyard-cards",
                     kind: "choice",
@@ -152,27 +153,6 @@ export const topsyDecree: GrandArchiveCard<GrandArchiveAbilityDefinition, "card"
                       kind: "card",
                       zones: ["graveyard"],
                       player: "each-player",
-                    },
-                  },
-                  effect: {
-                    kind: "banish",
-                    player: "controller",
-                    selection: {
-                      id: "graveyard-cards",
-                      kind: "choice",
-                      declared: "resolution",
-                      chooser: "controller",
-                      count: {
-                        kind: "up-to",
-                        amount: 2,
-                      },
-                      unique: true,
-                      singleZoneOwner: true,
-                      candidates: {
-                        kind: "card",
-                        zones: ["graveyard"],
-                        player: "each-player",
-                      },
                     },
                   },
                 },

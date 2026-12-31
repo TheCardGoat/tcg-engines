@@ -8,6 +8,7 @@ export const swuCapitalCity = {
   id: "6366665313",
   rarity: "common",
   aspects: ["vigilance"],
+  traits: ["lothal"],
   types: ["base"],
   setId: {
     set: "SOR",

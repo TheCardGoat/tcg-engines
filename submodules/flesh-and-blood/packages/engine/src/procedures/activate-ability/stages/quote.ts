@@ -2,6 +2,8 @@ import type { FabActivatedAbility, FabEffect } from "@tcg/flesh-and-blood-types"
 import {
   continuousEffectInstanceIsActive,
   futureApplicabilityIncludesEvent,
+  isActionActivation,
+  isAttackActivation,
 } from "../../../rules/continuous/runtime.ts";
 import { snapshotObject } from "../../../rules/snapshots.ts";
 import {
@@ -30,7 +32,7 @@ import {
 } from "../costs/requirements.ts";
 import {
   sourceZone,
-  activationPaymentCandidates,
+  activationPaymentQuote,
   activationSelfMoveZones,
   actorMayActivateAbility,
   effectiveActivationLimit,
@@ -46,10 +48,6 @@ import {
   activationMatchesRestrictionFilter,
   restrictCapReached,
 } from "../../../rules/legality/restrict-cap.ts";
-
-function isAttackActivation(ability: FabActivatedAbility): boolean {
-  return ability.abilityType === "attack" || ability.effect.type === "attack-with";
-}
 
 /** Type-box tokens are matched by {@link activationMatchesRestrictionFilter}.
  * Remaining filter fields (hasStatus owned-by-controller, …) use the object
@@ -106,11 +104,7 @@ export function activationAlternativeArmPayable(
   const player = current.players[request.actorId];
   if (!parsed || !player || !object) return false;
   const maximumResources =
-    player.resourcePoints +
-    activationPaymentCandidates(current, request.actorId, [], "resources").reduce(
-      (total, candidate) => total + candidate.value,
-      0,
-    );
+    player.resourcePoints + activationPaymentQuote(current, request.actorId, [], "resources").total;
   if (maximumResources < parsed.resources) return false;
   if (parsed.destroyTargets) {
     for (const requirement of activationDestroyRequirements(arm)) {
@@ -174,6 +168,7 @@ export function continuousPlayCostDelta(
   objectRef: import("../../../rules/continuous/ir.ts").FabObjectRef | null,
   state: FabRulesSnapshot | null = null,
   actorId: string | null = null,
+  target?: import("../../../state.ts").FabAttackTarget,
 ): number {
   if (!objectRef) return 0;
   const obj = view.object(objectRef);
@@ -185,7 +180,7 @@ export function continuousPlayCostDelta(
   // quoted before that. Prospectively apply the Nth matching attack's cost
   // delta (Kassai Cintari second sword, "next attack costs {r} less", …).
   if (!state || !actorId) return latched;
-  return latched + prospectivePlayCostDelta(state, view, objectRef, actorId);
+  return latched + prospectivePlayCostDelta(state, view, objectRef, actorId, target);
 }
 
 /**
@@ -198,6 +193,7 @@ export function activationCostDelta(
   view: import("../../../rules/rules-view.ts").FabRulesView,
   objectRef: import("../../../rules/continuous/ir.ts").FabObjectRef,
   actorId: string,
+  ability: FabActivatedAbility,
 ): number {
   const object = view.object(objectRef);
   if (!object) return 0;
@@ -236,7 +232,9 @@ export function activationCostDelta(
         if (
           !applies &&
           future.remaining > 0 &&
-          futureApplicabilityIncludesEvent(future.events, "activate")
+          (futureApplicabilityIncludesEvent(future.events, "activate") ||
+            (future.events?.includes("attack") && isAttackActivation(ability)) ||
+            (future.events?.includes("action") && isActionActivation(ability)))
         ) {
           const controllerCanObserve = instance.controllerId === actorId || future.observesOpponent;
           const matches =
@@ -294,6 +292,7 @@ export function prospectivePlayCostDelta(
   view: import("../../../rules/rules-view.ts").FabRulesView,
   objectRef: import("../../../rules/continuous/ir.ts").FabObjectRef,
   actorId: string,
+  target?: import("../../../state.ts").FabAttackTarget,
 ): number {
   const object = view.object(objectRef);
   if (!object) return 0;
@@ -302,7 +301,17 @@ export function prospectivePlayCostDelta(
     if (!continuousEffectInstanceIsActive(state, instance)) continue;
     const future = instance.futureApplicability;
     if (!future || future.remaining <= 0) continue;
-    if (!futureApplicabilityIncludesEvent(future.events, "play")) continue;
+    // The classification for quoting a card must match the eventual play.
+    // Playing an unrelated action cannot spend the allowance.
+    if (
+      !futureApplicabilityIncludesEvent(future.events, "play") &&
+      !(future.events?.includes("action") && object.current.typeBox.types.includes("Action")) &&
+      !(
+        futureApplicabilityIncludesEvent(future.events, "attack") &&
+        object.current.typeBox.subtypes.includes("Attack")
+      )
+    )
+      continue;
     // Self cost mods: controller quotes their own objects.
     // Opponent tax (Heart of Ice hasStatus "another"): controller ≠ actor, but
     // the filter still matches the actor's objects — do not early-skip.
@@ -330,13 +339,24 @@ export function prospectivePlayCostDelta(
     ) {
       continue;
     }
+    // CR 5.1. Targets are declared before costs. The prospective
+    // filter needs the same target identity as the later play event.
+    const bindings =
+      instance.origin === "layer"
+        ? instance.lockedBindings
+        : { objects: {}, numbers: {}, strings: {} };
     const matches = view.matchesFilter(object, future.filter, {
       controllerId: instance.controllerId,
       source: instance.source.ref,
-      bindings:
-        instance.origin === "layer"
-          ? instance.lockedBindings
-          : { objects: {}, numbers: {}, strings: {} },
+      bindings: target
+        ? {
+            ...bindings,
+            strings: {
+              ...bindings.strings,
+              "declared-attack-target": target.kind === "hero" ? "hero" : "object",
+            },
+          }
+        : bindings,
     });
     if (!matches) continue;
     const prospectiveOrdinal = future.observedSubjects.length + 1;
@@ -485,17 +505,15 @@ export function quoteFabActivation(
         evaluateActivationCostIncrease(view, request.actorId, object?.ref ?? null, ability),
     );
   }
+  const isAttack = ability ? isAttackActivation(ability) : false;
   // Apply explicitly authored activation-cost modifiers. Ordinary numeric
   // Cost modifications affect play quotes only.
-  if (costs && object) {
+  if (costs && object && ability) {
     costs.resources = Math.max(
       0,
-      costs.resources + activationCostDelta(current, view, object.ref, request.actorId),
+      costs.resources + activationCostDelta(current, view, object.ref, request.actorId, ability),
     );
   }
-  const isAttack = ability
-    ? ability.abilityType === "attack" || ability.effect.type === "attack-with"
-    : false;
   // CR 8.1.1d: an ability activated as though it were an instant "is still
   // considered an action, but it can be played/activated any time the player
   // has priority and does not cost an action point" — Snap Shot (ELE041-043,
@@ -751,20 +769,20 @@ export function quoteFabActivation(
     );
   const maximumResources =
     player.resourcePoints +
-    activationPaymentCandidates(
+    activationPaymentQuote(
       current,
       request.actorId,
       costs.selfMoveToDeck || costs.discardSelf ? [request.instanceId] : [],
       "resources",
-    ).reduce((total, candidate) => total + candidate.value, 0);
+    ).total;
   const maximumChi =
     player.chiPoints +
-    activationPaymentCandidates(
+    activationPaymentQuote(
       current,
       request.actorId,
       costs.selfMoveToDeck || costs.discardSelf ? [request.instanceId] : [],
       "chi",
-    ).reduce((total, candidate) => total + candidate.value, 0);
+    ).total;
   if (maximumResources < costs.resources || maximumChi < costs.chi)
     return denied(true, "insufficient_activation_assets", "The activation payment cannot be paid.");
   const source = snapshotObject(current, request.instanceId, request.actorId, zone);

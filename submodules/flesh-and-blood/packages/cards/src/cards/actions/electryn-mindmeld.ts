@@ -88,7 +88,8 @@ export const electrynMindmeld = definePitchFamily(fabPitchFamilies["electryn-min
             kind: "any",
           },
           observes: {
-            kind: "none",
+            kind: "source",
+            selector: "damage-source",
           },
           target: {
             kind: "hero",

@@ -7,6 +7,13 @@ printed clause is covered while the evaluator may still be wrong.
 
 Read this **before writing**. If a case fails the bar, do not write it.
 
+In each paired test, import and use the neighboring card definition. Token
+scenarios can use the exact token ID in `fabToken`, `expectFabToken` or
+`toHaveTokenCount`. Run `check:card-test-quality` from the cards package.
+This checks references only. Verify each printed effect in play. When you
+adapt a suite, check the title, cost, card identity and expected outcome.
+For transform, check both faces and the actual material under the ally.
+
 ## Spend time here
 
 1. **Happy** — the printed result happens (life, zones, power, keywords _as

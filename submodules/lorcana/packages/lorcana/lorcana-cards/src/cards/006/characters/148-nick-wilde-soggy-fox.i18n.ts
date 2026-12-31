@@ -6,9 +6,9 @@ export const nickWildeSoggyFoxI18n: Record<Languages, I18nProperties> = {
     version: "Soggy Fox",
     text: [
       {
-        title: "NICE TO HAVE",
+        title: "NICE TO HAVE A PARTNER",
         description:
-          "A PARTNER While you have another character with Support in play, this character gets +2 {S}.",
+          "While you have another character with Support in play, this character gets +2 {S}.",
       },
     ],
   },

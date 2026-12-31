@@ -58,6 +58,14 @@ export const swuAdmiralOzzelOverconfident = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//0132393en_Admiral_Ozzel_HYP_Foil_b6c76e55e6.png",
     },
+    {
+      id: "5983502524",
+      artId: "swu-db:5983502524",
+      setCode: "SOR",
+      collectorNumber: "393",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/393.png",
+    },
   ],
   abilities: [
     {

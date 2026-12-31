@@ -98,6 +98,7 @@ export const discordiaHarpOfMalice: GrandArchiveCard<GrandArchiveAbilityDefiniti
                 counter: {
                   named: "music",
                 },
+                basis: "last-known",
               },
             },
           ],
@@ -124,13 +125,8 @@ export const discordiaHarpOfMalice: GrandArchiveCard<GrandArchiveAbilityDefiniti
                   property: "level",
                   operation: "subtract",
                   amount: {
-                    kind: "counter-count",
-                    subject: {
-                      kind: "source",
-                    },
-                    counter: {
-                      named: "music",
-                    },
+                    kind: "variable",
+                    symbol: "X",
                   },
                 },
               },
@@ -154,13 +150,8 @@ export const discordiaHarpOfMalice: GrandArchiveCard<GrandArchiveAbilityDefiniti
                   property: "level",
                   operation: "add",
                   amount: {
-                    kind: "counter-count",
-                    subject: {
-                      kind: "source",
-                    },
-                    counter: {
-                      named: "music",
-                    },
+                    kind: "variable",
+                    symbol: "X",
                   },
                 },
               },

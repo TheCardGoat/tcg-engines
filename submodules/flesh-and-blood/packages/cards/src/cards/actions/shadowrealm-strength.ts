@@ -5,7 +5,8 @@ import { goAgain } from "../shared/keywords.ts";
 
 export const shadowrealmStrength = definePitchFamily(fabPitchFamilies["shadowrealm-strength"], {
   keywords: [goAgain],
-  abilities: () => ({
+  parameters: { red: 3, blue: 1 },
+  abilities: (amount) => ({
     move: {
       type: "optional",
       effect: {
@@ -27,10 +28,11 @@ export const shadowrealmStrength = definePitchFamily(fabPitchFamilies["shadowrea
           binding: "it",
           filter: { typeBox: { subtypes: ["Zombie"] } },
         },
-        then: plusPower(3, { appliesTo: { next: { typeBox: { subtypes: ["Attack"] } } } }),
+        then: plusPower(amount, { appliesTo: { next: {}, events: ["attack"] } }),
       },
     },
   }),
 });
 
-export const { red: shadowrealmStrengthRed } = shadowrealmStrength.cards;
+export const { red: shadowrealmStrengthRed, blue: shadowrealmStrengthBlue } =
+  shadowrealmStrength.cards;

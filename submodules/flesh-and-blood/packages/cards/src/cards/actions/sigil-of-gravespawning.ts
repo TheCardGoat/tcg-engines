@@ -2,6 +2,17 @@ import { definePitchFamily } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/sigil-of-gravespawning.generated.ts";
 import { goAgain } from "../shared/keywords.ts";
 
+const auraLeavingGraveyard = {
+  actor: { kind: "any" },
+  observes: {
+    kind: "event-object",
+    selector: "moved-object",
+    relationship: { kind: "zone-owner", player: "ability-controller" },
+    filter: { typeBox: { subtypes: ["Aura"] } },
+  },
+  from: ["graveyard"],
+} as const;
+
 export const sigilOfGravespawning = definePitchFamily(fabPitchFamilies["sigil-of-gravespawning"], {
   keywords: [goAgain],
   abilities: () => ({
@@ -11,23 +22,11 @@ export const sigilOfGravespawning = definePitchFamily(fabPitchFamilies["sigil-of
       trigger: {
         kind: "event",
         event: {
-          name: "leave-arena",
-          actor: {
-            kind: "any",
-          },
-          observes: {
-            kind: "event-object",
-            selector: "moved-object",
-            relationship: {
-              kind: "any",
-            },
-            filter: {
-              typeBox: {
-                subtypes: ["Aura"],
-              },
-            },
-          },
-          from: ["graveyard"],
+          kind: "any-of",
+          patterns: [
+            { name: "move-zone", ...auraLeavingGraveyard },
+            { name: "banish", ...auraLeavingGraveyard },
+          ],
         },
       },
       resolution: {

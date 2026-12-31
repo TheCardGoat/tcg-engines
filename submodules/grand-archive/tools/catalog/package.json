@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "vp pack",
-    "check-types": "tsc -p tsconfig.json --noEmit",
+    "check-types": "bun check --no-script",
     "generate": "node --experimental-transform-types src/cli.ts generate",
     "verify:catalog": "node --experimental-transform-types src/cli.ts verify",
     "generate:manifest": "node --experimental-transform-types src/generation-manifest.ts",

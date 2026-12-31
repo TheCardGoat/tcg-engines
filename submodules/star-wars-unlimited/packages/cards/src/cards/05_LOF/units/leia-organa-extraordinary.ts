@@ -94,7 +94,6 @@ export const swuLeiaOrganaExtraordinary = {
       text: "Action [use the Force]: Move this unit to the ground arena and give each friendly Heroism unit +2/+2 for this phase.",
       costs: [{ type: "useForce", amount: 1 }],
       effects: [
-        effect.useForce(1),
         effect.move(target.self(), "groundArena"),
         effect.modifyStats(target.unit({ controller: "friendly", aspects: ["heroism"] }), {
           power: 2,

@@ -67,6 +67,7 @@ export const luXunPyreStrategist: GrandArchiveCard<GrandArchiveAbilityDefinition
           text: "[Class Bonus] Whenever one or more enlighten counters are removed from your champion, you may rest Lu Xun. If you do, empower 3.",
           trigger: {
             kind: "event",
+            cardinality: "one-or-more",
             event: {
               name: "counter-removed",
               counter: "enlighten",

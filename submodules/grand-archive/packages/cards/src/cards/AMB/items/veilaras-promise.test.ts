@@ -44,6 +44,7 @@ describe("Veilara's Promise — refinement on Spell activation", () => {
     }
     expect(game.state.decision?.kind).toBe("resolve-optional-effect");
     answerDecision(game, "resolve-optional-effect", true);
+    expect(game.state.objects[top.objectId]?.zone).toBe("hand");
     passEffectsStack(game);
     expect(game.state.objects[promise.objectId]!.zone).toBe("banishment");
     expect(game.state.objects[top.objectId]?.zone).toBe("hand");

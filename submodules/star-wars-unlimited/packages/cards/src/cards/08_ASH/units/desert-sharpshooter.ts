@@ -38,6 +38,22 @@ export const swuDesertSharpshooter = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010170_EN_Desert_Sharpshooter_1d4d890878.png",
     },
+    {
+      id: "0950451858",
+      artId: "swu-db:0950451858",
+      setCode: "ASH",
+      collectorNumber: "672",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/672.png",
+    },
+    {
+      id: "6515736725",
+      artId: "swu-db:6515736725",
+      setCode: "ASH",
+      collectorNumber: "434",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/434.png",
+    },
   ],
   abilities: [
     {

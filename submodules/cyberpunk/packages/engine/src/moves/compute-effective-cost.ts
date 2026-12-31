@@ -134,6 +134,7 @@ export function consumeCostModifierUse(
   state: MatchState,
   cardId: CardInstanceId,
   playerId: PlayerId,
+  options: { free?: boolean } = {},
 ): void {
   const ctx: ResolutionContext = {
     state,
@@ -151,7 +152,8 @@ export function consumeCostModifierUse(
       !effect.costModifier ||
       !effect.appliesTo ||
       !resolveTarget(effect.appliesTo, ctx).includes(cardId as string) ||
-      effect.remainingUses === undefined
+      effect.remainingUses === undefined ||
+      options.free
     ) {
       continue;
     }
@@ -200,13 +202,13 @@ function applyCostModifier(
   if (modifier.reducer === "perTargetCount") {
     const count = resolveTarget(modifier.target, ctx).length;
     const reduced = currentCost - count * modifier.reductionPerCount;
-    const effectiveCost = Math.max(modifier.min, reduced);
+    const effectiveCost = Math.max(Math.min(currentCost, Math.max(1, modifier.min)), reduced);
     return { effectiveCost, matchedCount: count };
   }
 
   if (modifier.reducer === "flat") {
     const reduced = currentCost - modifier.amount;
-    const effectiveCost = Math.max(modifier.min, reduced);
+    const effectiveCost = Math.max(Math.min(currentCost, Math.max(1, modifier.min)), reduced);
     return { effectiveCost, matchedCount: modifier.amount > 0 ? 1 : 0 };
   }
 

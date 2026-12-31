@@ -638,14 +638,22 @@ function projectCardEntity(
                       ? `activateAbility:${abilityIndex}`
                       : undefined,
                 })),
-              ...(definition.keywords ?? []).filter((keyword) =>
-                !Array.from((definition.rulesText ?? "").matchAll(/\{([^}]+)\}/g))
-                  .some((match) => match[1].replace(/[\s_-]/g, "").toLowerCase() === String(keyword).replace(/[\s_-]/g, "").toLowerCase()),
-              ).map((keyword) => ({
-                id: `keyword:${keyword}`,
-                kind: "keyword" as const,
-                label: String(keyword).toUpperCase(),
-              })),
+              ...(definition.keywords ?? [])
+                .filter(
+                  (keyword) =>
+                    !Array.from((definition.rulesText ?? "").matchAll(/\{([^}]+)\}/g)).some(
+                      (match) =>
+                        match[1].replace(/[\s_-]/g, "").toLowerCase() ===
+                        String(keyword)
+                          .replace(/[\s_-]/g, "")
+                          .toLowerCase(),
+                    ),
+                )
+                .map((keyword) => ({
+                  id: `keyword:${keyword}`,
+                  kind: "keyword" as const,
+                  label: String(keyword).toUpperCase(),
+                })),
               ...(definition.rulesText
                 ? [
                     {
@@ -1428,6 +1436,8 @@ export function cyberpunkZoneAnchorId(zone: CardZone, side: Side): string {
       return `${prefix}-gigArea`;
     case "removedFromGame":
       return `${prefix}-removedFromGame`;
+    case "resolving":
+      return `${prefix}-resolving`;
   }
 }
 
@@ -1451,6 +1461,8 @@ export function cyberpunkCardZoneToSimulatorZone(zone: CardZone, side: Side): Si
       return zoneDescriptor(id, "Gigs", "score", ownerId, "public");
     case "removedFromGame":
       return zoneDescriptor(id, "Removed", "custom", ownerId, "public");
+    case "resolving":
+      return zoneDescriptor(id, "Resolving", "custom", ownerId, "public");
   }
 }
 

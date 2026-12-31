@@ -3,7 +3,6 @@ import { fabPitchFamilies } from "../../generated/card-identities/actions/tooth-
 import { goAgain } from "../shared/keywords.ts";
 
 export const toothAndClaw = definePitchFamily(fabPitchFamilies["tooth-and-claw"], {
-  keywords: [goAgain],
   abilities: () => ({
     whenAttacksRevealAnyNumberCrouchingTigersFromHandRevealNumber1More: {
       kind: "static",
@@ -28,21 +27,14 @@ export const toothAndClaw = definePitchFamily(fabPitchFamilies["tooth-and-claw"]
           type: "sequence",
           steps: [
             {
-              type: "optional",
-              effect: {
-                type: "reveal",
-                target: {
-                  selector: "object",
-                  declared: "at-resolution",
-                  player: "controller",
-                  zones: ["hand"],
-                  filter: {
-                    name: "Crouching Tiger",
-                  },
-                  count: {
-                    type: "all",
-                  },
-                },
+              type: "reveal",
+              target: {
+                selector: "object",
+                declared: "at-resolution",
+                player: "controller",
+                zones: ["hand"],
+                filter: { name: "Crouching Tiger" },
+                count: { type: "any-number" },
               },
             },
             {

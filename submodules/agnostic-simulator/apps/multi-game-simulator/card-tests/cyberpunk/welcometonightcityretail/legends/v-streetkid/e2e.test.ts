@@ -13,16 +13,19 @@ import { legendVStreetkidRetail } from "@cyberpunk/testing/e2e-fixtures";
 test("V - Streetkid (Retail) - CALL trashes 3 and recovers Braindance", async ({ page }) => {
   const pom = await createPlaywrightCyberpunkSimulatorPom(page, legendVStreetkidRetail);
 
-  const vStreetkid = await pom.getCardInZoneByDefinitionId(
-    "legendArea",
-    CYBERPUNK_P1,
-    welcomeToNightCityRetailVStreetkid.id,
-  );
+  const vStreetkid = await pom.getCardInZoneByIndex("legendArea", CYBERPUNK_P1, 0);
 
   const handBefore = await pom.getHandSize(CYBERPUNK_P1);
   const deckBefore = await pom.getDeckSize(CYBERPUNK_P1);
 
+  expectEqual("V is face-down before CALL", vStreetkid.faceDown, true);
   await pom.callLegend(vStreetkid.instanceId, CYBERPUNK_P1);
+  const called = await pom.getCardInZoneByInstanceId(
+    "legendArea",
+    CYBERPUNK_P1,
+    vStreetkid.instanceId,
+  );
+  expectEqual("Called V", called.definitionId, welcomeToNightCityRetailVStreetkid.id);
 
   // Optional moveCard creates a chooseTarget for the Braindance selection
   await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseTarget");

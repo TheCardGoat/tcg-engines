@@ -194,7 +194,7 @@ export interface ChooseTargetChoicePrompt {
     effect?: Effect;
     cards?: FilteredCardView[];
     source?: EffectSourcePrompt;
-    targetPurpose?: "attachHost" | "gearToPlay" | "playCard";
+    targetPurpose?: "attachHost" | "gearToPlay" | "playCard" | "deckOrder";
     availableEddiesAfterCosts?: number;
     effectiveCostsByCardId?: Record<string, number>;
   };

@@ -44,13 +44,21 @@ export const fulminatingStorm: GrandArchiveCard<GrandArchiveAbilityDefinition, "
             kind: "sequence",
             effects: [
               {
-                kind: "remove-counter",
-                subject: {
-                  kind: "champion",
+                kind: "remove-counters-from-collection",
+                collection: {
+                  zones: ["field"],
                   player: "controller",
+                  filter: {
+                    kind: "type",
+                    oneOf: ["CHAMPION"],
+                  },
                 },
                 counter: "enlighten",
-                amount: 9,
+                count: {
+                  kind: "up-to",
+                  amount: 9,
+                },
+                chooser: "controller",
                 bindResultAs: "removed-counters",
               },
               {

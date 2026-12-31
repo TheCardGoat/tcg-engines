@@ -10,7 +10,7 @@ export const olafFriendlySnowmanI18n: Record<Languages, I18nProperties> = {
     version: "Freundlicher Schneemann",
   },
   fr: {
-    name: "OLAF",
+    name: "Olaf",
     version: "Gentil bonhomme de neige",
   },
   it: {

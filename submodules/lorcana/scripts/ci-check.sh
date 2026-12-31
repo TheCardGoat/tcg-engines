@@ -57,13 +57,12 @@ export LOG_LEVEL=error
 kill_process_tree() {
   local signal="$1"
   local pid="$2"
-  local child_pids=()
-  read_lines_into_array child_pids pgrep -P "$pid"
-
-  for child_pid in "${child_pids[@]}"; do
+  # Bash 3.2 treats an empty array as unset under set -u.
+  local child_pid
+  while IFS= read -r child_pid; do
     [ -n "$child_pid" ] || continue
     kill_process_tree "$signal" "$child_pid"
-  done
+  done < <(pgrep -P "$pid" || true)
 
   kill "-$signal" "$pid" 2>/dev/null || true
 }

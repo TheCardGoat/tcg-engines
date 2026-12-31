@@ -59,6 +59,14 @@ export const swuSyndicateLackeys = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//0132475en_Syndicate_Lackeys_HYP_Foil_987b0d4803.png",
     },
+    {
+      id: "9596832264",
+      artId: "swu-db:9596832264",
+      setCode: "SOR",
+      collectorNumber: "475",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/475.png",
+    },
   ],
   abilities: [
     {

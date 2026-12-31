@@ -22,6 +22,7 @@ export const flickKnives = defineCard(fabCardIdentitiesByCanonicalId["Bh6NHMCNrh
         steps: [
           {
             type: "deal-damage",
+            sourceHitsIfDealt: true,
             damageType: "generic",
             amount: 1,
             target: {
@@ -39,22 +40,6 @@ export const flickKnives = defineCard(fabCardIdentitiesByCanonicalId["Bh6NHMCNrh
                 },
               },
               count: 1,
-            },
-          },
-          {
-            type: "conditional",
-            condition: {
-              type: "binding-numeric",
-              binding: "damage-dealt-this-way",
-              comparison: { op: "gt", value: 0 },
-            },
-            then: {
-              type: "set-status",
-              status: "hit",
-              target: {
-                selector: "binding",
-                binding: "it",
-              },
             },
           },
           {

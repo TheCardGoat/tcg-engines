@@ -182,6 +182,8 @@ describe("Tod - Knows All the Tricks", () => {
         deck: 10,
       });
 
+      expect(testEngine.asPlayerOne().quest(todKnowsAllTheTricks)).toBeSuccessfulCommand();
+
       // First trigger: play Distract targeting Tod
       expect(
         testEngine.asPlayerOne().playCard(distract, {
@@ -193,6 +195,8 @@ describe("Tod - Knows All the Tricks", () => {
       expect(
         testEngine.asPlayerOne().resolvePendingByCard(todKnowsAllTheTricks),
       ).toBeSuccessfulCommand();
+
+      expect(testEngine.asPlayerOne().quest(todKnowsAllTheTricks)).toBeSuccessfulCommand();
 
       // Second trigger: play another Distract targeting Tod
       expect(

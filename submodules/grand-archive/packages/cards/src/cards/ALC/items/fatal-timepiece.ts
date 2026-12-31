@@ -37,28 +37,25 @@ export const fatalTimepiece: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
             },
           },
           effect: {
-            kind: "conditional",
-            condition: {
-              kind: "not",
-              condition: {
-                kind: "history",
-                event: "card-materialized",
-                window: "this-turn",
-                actor: "event-actor",
-                minimum: 1,
-              },
+            kind: "deal-damage",
+            source: {
+              kind: "source",
             },
-            then: {
-              kind: "deal-damage",
-              source: {
-                kind: "source",
-              },
-              recipient: {
-                kind: "champion",
-                player: "event-actor",
-              },
-              amount: 2,
-              preventable: false,
+            recipient: {
+              kind: "champion",
+              player: "event-actor",
+            },
+            amount: 2,
+            preventable: false,
+          },
+          interveningCondition: {
+            kind: "not",
+            condition: {
+              kind: "history",
+              event: "card-materialized",
+              window: "this-turn",
+              actor: "event-actor",
+              minimum: 1,
             },
           },
         },

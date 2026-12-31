@@ -6,7 +6,7 @@ export const mickeyMouseNightWatchI18n: Record<Languages, I18nProperties> = {
     version: "Night Watch",
     text: [
       {
-        title: "SUPPORT",
+        title: "BACKUP",
         description: "Your Pluto characters get Resist +1.",
       },
     ],
@@ -47,7 +47,7 @@ export const mickeyMouseNightWatchI18n: Record<Languages, I18nProperties> = {
     version: "Guardia nocturna",
     text: [
       {
-        title: "APOYO",
+        title: "REFUERZO",
         description: "Tus personajes de Plutón obtienen Resistencia +1.",
       },
     ],

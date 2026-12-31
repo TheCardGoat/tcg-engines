@@ -34,7 +34,7 @@ export type FabRulesProcedureEventName =
   | "resolve-combat-damage"
   | "advance-combat-step"
   | "defense-declaration-complete"
-  | "declare-triggered-layer"
+  | "retarget-layer"
   | "remove-rules-layer"
   | "consume-random-index"
   | "expire-replacement-effects"
@@ -81,8 +81,6 @@ export type FabRulesProcedureEventName =
   | "clash-prize"
   /** Deterministic continuation which computes a fresh clash from current deck tops. */
   | "reclash-request"
-  /** CR 8.5.43 Awaken — turn a figment to its permanent (back) face. */
-  | "awaken"
   /** Structural CR 9.1 face selection; preserves the physical object and incarnation. */
   | "change-active-face"
   | "activation-limit-modifier-generated"
@@ -108,7 +106,7 @@ export const FAB_RULES_PROCEDURE_EVENT_NAMES = [
   "resolve-combat-damage",
   "advance-combat-step",
   "defense-declaration-complete",
-  "declare-triggered-layer",
+  "retarget-layer",
   "remove-rules-layer",
   "consume-random-index",
   "expire-replacement-effects",
@@ -142,7 +140,6 @@ export const FAB_RULES_PROCEDURE_EVENT_NAMES = [
   "clash-outcome",
   "clash-prize",
   "reclash-request",
-  "awaken",
   "change-active-face",
   "activation-limit-modifier-generated",
   "choose-opponent",
@@ -221,6 +218,7 @@ export type FabEventCause =
   | {
       readonly kind: "layer";
       readonly layerId: FabLayerId;
+      readonly layerKind?: "activated" | "triggered" | "card";
       readonly source: FabObjectSnapshot | null;
       readonly controllerId: string;
     }
@@ -312,6 +310,8 @@ interface ZoneEventData extends CardEventData {
 }
 
 interface DamageEventData {
+  /** The source hits only the final recipient of a positive packet. */
+  readonly sourceHitsIfDealt?: true;
   readonly source: FabObjectSnapshot | null;
   readonly target: FabObjectSnapshot | { readonly kind: "hero"; readonly playerId: string };
   readonly amount: number;
@@ -346,18 +346,20 @@ export interface FabGameEventDataByName {
   readonly attack: ActorCardEventData & {
     readonly target: FabAttackTarget;
     readonly defendingPlayerId: string;
-    /** Extra heroes this attack also targets (additional-hero grant). */
+    /** Other declared attack targets, in order. */
     readonly additionalTargets?: readonly FabAttackTarget[];
   };
   readonly "attack-target-declared": ActorCardEventData & {
     readonly target: FabObjectSnapshot | { readonly kind: "hero"; readonly playerId: string };
-    /** Companion declaration for additional-hero multi-target. */
+    /** Additional target snapshots from the same declaration. */
     readonly additionalTargets?: readonly (
       | FabObjectSnapshot
       | { readonly kind: "hero"; readonly playerId: string }
     )[];
   };
   readonly hit: ActorCardEventData & {
+    /** Explicit hit from a damage effect, independent of the attack. */
+    readonly effectHit?: true;
     readonly target: FabObjectSnapshot | { readonly kind: "hero"; readonly playerId: string };
     readonly damage: number;
     readonly attackingPlayerId: string;
@@ -395,6 +397,7 @@ export interface FabGameEventDataByName {
     readonly from: FabZone;
     readonly role: "action" | "instant" | "attack" | "attack-reaction" | "defense-reaction";
     readonly playTiming: import("./legality-quotes.ts").FabPlayTiming;
+    readonly playLimits?: readonly import("./ability-limits.ts").FabPlayLimit[];
     readonly modes: readonly string[];
     readonly targets: import("./targets.ts").FabTargetMap;
     readonly attackTarget: FabAttackTarget | null;
@@ -414,7 +417,11 @@ export interface FabGameEventDataByName {
   readonly banish: ZoneEventData;
   readonly destroy: ZoneEventData;
   readonly search: { readonly playerId: string; readonly found: readonly FabObjectSnapshot[] };
-  readonly boost: ActorCardEventData & { readonly banished: FabObjectSnapshot | null };
+  readonly boost: ActorCardEventData & {
+    readonly banished: FabObjectSnapshot | null;
+    /** Replacement effects can extend a single payment to multiple decks. */
+    readonly additionalBanished?: readonly FabObjectSnapshot[];
+  };
   readonly fuse: ActorCardEventData & { readonly revealed: readonly FabObjectSnapshot[] };
   /** MON Charge: hand card moved into soul; stamps charged-this-turn. */
   readonly charge: ActorCardEventData & { readonly charged: FabObjectSnapshot };
@@ -543,14 +550,15 @@ export interface FabGameEventDataByName {
     readonly into?: string;
     /** Physical card placed over the target by a printed "transform it into this" effect. */
     readonly intoObject?: FabObjectSnapshot;
-    /** Typed Invocation/Construct destination; never resolved by slug. */
+    /** The resolving physical object or the token just created for this transformation. */
     readonly destination?: {
-      readonly kind: "resolving-card";
+      readonly kind: "resolving-card" | "created-token";
       readonly object: FabObjectSnapshot;
     };
   };
   readonly "gain-life": PlayerAmountEventData;
   readonly "lose-life": PlayerAmountEventData & { readonly source: string | null };
+  readonly cut: { readonly playerId: string; readonly count: number };
   readonly opt: {
     readonly playerId: string;
     readonly count: number;
@@ -669,6 +677,15 @@ export interface FabGameEventDataByName {
     readonly opponentId: string;
   };
   /** CR 1.8.5f: the live attack's declared target is replaced. */
+  /** CR 1.8.5f: modify a single declaration on the exact live effect layer. */
+  readonly "retarget-layer": {
+    readonly layerId: FabLayerId;
+    readonly step: number;
+    readonly targetKey: string;
+    readonly index: number;
+    readonly original: import("./targets.ts").FabTargetRef;
+    readonly replacement: import("./targets.ts").FabTargetRef;
+  };
   readonly "retarget-attack": {
     readonly attackInstanceId: string;
     readonly target: import("../state.ts").FabAttackTarget;
@@ -733,6 +750,8 @@ export interface FabGameEventDataByName {
     readonly effectId: string;
     readonly subject: import("./continuous/ir.ts").FabContinuousInitialSubject;
     readonly latched: boolean;
+    /** A paid activation consumed a shared use. No cost change remains on the source card. */
+    readonly paidActivation?: true;
   };
   readonly "gain-assets": {
     readonly playerId: string;
@@ -899,6 +918,10 @@ export interface FabEventOccurrence {
 export interface FabCommittedEventContext {
   /** Turn player when this event committed. Optional only for legacy synthetic tests. */
   readonly turnPlayerId?: string;
+  /** CR 7.2.3a. Roles on the active link at commitment, even for reactions
+   * whose play/activate payload only names the player taking the action. */
+  readonly attackingPlayerId?: string;
+  readonly defendingPlayerId?: string;
   readonly phase: "start" | "action" | "end";
   readonly combatStep:
     | "layer"

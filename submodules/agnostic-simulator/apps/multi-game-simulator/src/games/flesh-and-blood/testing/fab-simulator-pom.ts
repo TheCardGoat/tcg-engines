@@ -816,7 +816,7 @@ export class FabSimulatorPom {
     // owns the window; the quick/sidebar controls render disabled there.
     const promptPass = this.interactionPassButton();
     if (promptPass) {
-      await promptPass.click();
+      promptPass.click();
       return;
     }
     const quickPass = this.dom.getByTestId("fab-quick-pass");

@@ -9,6 +9,7 @@ export const swuJediTemple = {
   id: "0450346170",
   rarity: "common",
   aspects: ["command"],
+  traits: ["coruscant"],
   types: ["base"],
   setId: {
     set: "LOF",

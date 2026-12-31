@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  expectCombat,
   expectFabCard,
   expectFabPlayer,
   FAB_MANUAL_HARNESS,
   FabTestEngine,
 } from "@tcg/flesh-and-blood-engine/testing";
+import { loadFleshAndBloodStructuredCards } from "../../runtime-registry.ts";
 import { dash } from "../heroes/dash.ts";
 import { figmentOfEruditionYellow } from "../instants/figment-of-erudition.ts";
 import { prismAwakenerOfSol } from "../heroes/prism-awakener-of-sol.ts";
@@ -16,11 +18,7 @@ import { angelicAttendantYellow } from "./angelic-attendant.ts";
  * Printed: "Awaken target figment you control.\nPut this into your soul.\nGo
  * again"
  *
- * Rules: CR 8.5.43 Awaken — flip a figment (or other dual-faced permanent) to
- * its permanent face and mark it awakened. Fragment verdict (plan §5): the
- * awaken leg is a DTD032-class vehicle gap — no figment in the catalog carries
- * a flip layout (the awaken reducer no-ops on single-faced cards), so the a1
- * flip is not publicly observable; the a2 soul move and go again are proven.
+ * CR 8.5.43 makes the back face active on the same physical card.
  */
 
 describe("Angelic Attendant (SUP265) AAA", () => {
@@ -63,25 +61,35 @@ describe("Angelic Attendant (SUP265) AAA", () => {
     expectFabCard(Prism, angelicAttendantYellow).toBeIn("hand");
   });
 
-  it("timing (vehicle-gap pin): awakening a single-faced figment is a silent no-op — it stays seated and uncounted", () => {
+  it("awakens Figment of Erudition as Suraya, whose attack can spend the Attendant from soul", async () => {
+    const id = figmentOfEruditionYellow.canonicalId;
+    const physical = (await loadFleshAndBloodStructuredCards([id])).get(id);
+    if (!physical || physical.layout.kind !== "flip")
+      throw new Error("Missing Figment of Erudition pair");
     const game = FabTestEngine.start(
       {
         hero: prismAwakenerOfSol,
-        arena: [figmentOfEruditionYellow],
+        arena: [physical],
         hand: [angelicAttendantYellow],
+        resourcePoints: 2,
         actionPoints: 1,
         deck: 6,
       },
       { hero: dash, hand: [], deck: 6 },
       FAB_MANUAL_HARNESS,
     );
-    const Prism = game.as(prismAwakenerOfSol);
-
-    Prism.play(angelicAttendantYellow);
+    const actor = game.as(prismAwakenerOfSol);
+    const ref = actor.findCardInZone("arena", physical);
+    actor.play(angelicAttendantYellow);
     game.passBoth();
-
-    // The figment is untouched by the awaken event (no flip layout to turn).
-    expectFabCard(Prism, figmentOfEruditionYellow).toBeIn("arena");
-    expectFabCard(Prism, figmentOfEruditionYellow).toHaveCounters(0);
+    expect(game.getState().objects[ref]?.activeFace).toMatchObject({
+      family: "flip",
+      activeFaceIds: [physical.layout.back.faceId],
+    });
+    expectFabCard(actor, angelicAttendantYellow).toBeIn("soul");
+    actor.activateAttack(physical, { optionals: "accept", entityTargets: "minimum" });
+    expectCombat(game).toHaveAttackPower(4);
+    expectFabCard(actor, angelicAttendantYellow).toBeBanished();
+    expectFabPlayer(actor).toHaveHandCount(2);
   });
 });

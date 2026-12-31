@@ -1,6 +1,7 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
-import { shift } from "../../../helpers/abilities/shift";
 import { fredAwesomeBossI18n } from "./086-fred-awesome-boss.i18n";
+
+import { shift } from "../../../helpers/abilities/shift";
 
 export const fredAwesomeBoss: CharacterCard = {
   id: "B6x",
@@ -32,6 +33,7 @@ export const fredAwesomeBoss: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_0d1f76836f764e568f7061fc57887923",
+    tcgPlayer: "722436",
   },
   text: [
     {

@@ -1,32 +1,53 @@
-import { execFileSync } from "node:child_process";
+// Fresh Node probes load the full catalog before checking bounded loop resolution.
+import { runRuleFixture } from "./run-rule-fixture.ts";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vite-plus/test";
 import { getCard } from "../../../cards/src/runtime-catalog.ts";
 import { observeOptionalLoop } from "../../src/engine/optional-loop.ts";
 import { MandatoryLoopDetector } from "../../src/engine/mandatory-loop.ts";
 import { OnePieceTestEngine } from "../../src/index.ts";
-const typesUrl = new URL("../../../types/src/index.ts", import.meta.url).href;
-const loader = `export async function resolve(specifier, context, nextResolve) {
-  if (specifier === '@tcg/op-types') return { url: ${JSON.stringify(typesUrl)}, shortCircuit: true };
-  return nextResolve(specifier, context);
-}`;
-const register = `import { register } from 'node:module'; register(${JSON.stringify(`data:text/javascript,${encodeURIComponent(loader)}`)}, ${JSON.stringify(import.meta.url)});`;
+import { candidatePoolForTarget } from "../../src/effects/targeting.ts";
+
+test("self-only cost checks read one eligible target and no unrelated copies", () => {
+  const engine = OnePieceTestEngine.create({
+    hand: ["EB01-005", "ST02-002"],
+    character: ["ST01-011", "ST01-011"],
+  });
+  const state = engine.getState();
+  const id = engine.findCardInZone("south", "hand", "EB01-005");
+  let reads = 0;
+  const select = (zones: ("hand" | "character")[], self: boolean, minimum = 0) =>
+    candidatePoolForTarget(state, "south", id, {
+      player: "self",
+      self,
+      zones,
+      count: { amount: "all" },
+      filters: [
+        {
+          filter: "cost",
+          comparison: "gte",
+          get value() {
+            reads++;
+            return minimum;
+          },
+        },
+      ],
+    });
+  expect(select(["hand", "character"], true)).toEqual({ supported: true, candidateIds: [id] });
+  expect(reads).toBe(1);
+  expect(select(["character"], true).candidateIds).toEqual([]);
+  expect(reads).toBe(1);
+  expect(select(["hand"], true, 100).candidateIds).toEqual([]);
+  expect(reads).toBe(2);
+  expect(select(["hand", "character"], false).candidateIds).toHaveLength(4);
+  expect(reads).toBe(6);
+});
+
 const fixture = fileURLToPath(new URL("./11-cost-cache-loop.fixture.ts", import.meta.url));
 test.each(["mandatory", "optional"])(
   "derived cost cache does not obscure a %s moving loop",
   (mode) => {
-    const output = execFileSync(
-      process.execPath,
-      [
-        "--experimental-strip-types",
-        "--disable-warning=ExperimentalWarning",
-        "--import",
-        `data:text/javascript,${encodeURIComponent(register)}`,
-        fixture,
-        mode,
-      ],
-      { timeout: 8000, encoding: "utf8", maxBuffer: 1024 * 1024 },
-    );
+    const output = runRuleFixture(fixture, mode);
     expect(JSON.parse(output)).toMatchObject({
       status: mode === "mandatory" ? "finished" : "active",
       reason: mode === "mandatory" ? "draw" : null,
@@ -36,7 +57,7 @@ test.each(["mandatory", "optional"])(
       costs: [3, 3],
     });
   },
-  12000,
+  40_000,
 );
 
 // Rules 11-1-1-1: a real repeated state draws; a changing deck is finite.
@@ -48,18 +69,7 @@ test.each([
 ])(
   "moving source with its own cost contribution: %s",
   (mode, reason) => {
-    const output = execFileSync(
-      process.execPath,
-      [
-        "--experimental-strip-types",
-        "--disable-warning=ExperimentalWarning",
-        "--import",
-        `data:text/javascript,${encodeURIComponent(register)}`,
-        fixture,
-        mode!,
-      ],
-      { timeout: 8000, encoding: "utf8", maxBuffer: 1024 * 1024 },
-    );
+    const output = runRuleFixture(fixture, mode!);
     expect(JSON.parse(output)).toMatchObject({
       initialMovingCost: 2,
       initialMovingContribution: true,
@@ -78,7 +88,7 @@ test.each([
           : { ordinaryChoice: true, movingZone: "trash" }),
     });
   },
-  12000,
+  40_000,
 );
 
 test("loop comparison retains semantic cost results and pending choices", () => {

@@ -87,6 +87,16 @@ export function loadFabPresentationCatalog(
   return request;
 }
 
+function presentationReferences(definition: FabPresentationDefinition): string[] {
+  return [
+    definition.canonicalId,
+    ...(definition.presentationReference ? [definition.presentationReference] : []),
+    ...(definition.slug ? [definition.slug] : []),
+    ...(definition.name ? [definition.name] : []),
+    ...(definition.base?.names ?? []),
+  ];
+}
+
 export class FabPresentationRegistry {
   private bundle: PresentationBundle | undefined;
   private records: PresentationRecords = emptyPresentationRecords();
@@ -103,7 +113,10 @@ export class FabPresentationRegistry {
     unavailableCanonicalIds: [],
   };
 
-  constructor(initial?: PresentationEnvelope) {
+  constructor(
+    initial?: PresentationEnvelope,
+    private readonly catalog?: PresentationCatalogReference,
+  ) {
     if (initial) this.install(initial);
   }
   subscribe = (listener: () => void) => {
@@ -149,39 +162,23 @@ export class FabPresentationRegistry {
     definitions = definitions.filter(
       (definition) => !isFabFixtureArtPlaceholder(definition.canonicalId),
     );
-    for (const definition of definitions) {
-      this.requestedDefinitions.set(definition.canonicalId, {
-        ...this.requestedDefinitions.get(definition.canonicalId),
-        ...definition,
-      });
-    }
-    const references = definitions.flatMap((definition) => [
-      definition.canonicalId,
-      ...(definition.presentationReference ? [definition.presentationReference] : []),
-      ...(definition.slug ? [definition.slug] : []),
-      ...(definition.name ? [definition.name] : (definition.base?.names ?? [])),
-    ]);
-    const missing = definitions
-      .filter(
-        (definition) =>
-          ![
-            definition.canonicalId,
-            definition.slug,
-            definition.name,
-            ...(definition.base?.names ?? []),
-          ].some(
-            (id) =>
-              id &&
-              (this.records.records[id] || this.records.records[this.records.aliases[id] ?? ""]),
-          ),
-      )
-      .map((definition) => definition.canonicalId);
+    definitions = definitions.map((definition) => {
+      const known = { ...this.requestedDefinitions.get(definition.canonicalId), ...definition };
+      this.requestedDefinitions.set(definition.canonicalId, known);
+      return known;
+    });
+    const missing = this.snapshot.resolver.missingPresentationIds(definitions);
     const printingIds = Object.values(this.snapshot.bindings.printingIdByInstanceId);
     const missingPrintings = printingIds.filter(
       (id) => !Object.values(this.records.records).some((record) => record.printings[id]),
     );
-    const recoveryKey = [...missing, ...missingPrintings].sort().join("\n");
     if (!retry && this.bundle && missing.length === 0 && missingPrintings.length === 0) return;
+    // A later consumer can supply an explicit art reference for the same ID.
+    // Retry once for the new lookup, retaining deduplication for identical requests.
+    const recoveryKey = JSON.stringify([
+      missing.sort().map((id) => presentationReferences(this.requestedDefinitions.get(id)!)),
+      missingPrintings.sort(),
+    ]);
     if (!retry && this.attempted.has(recoveryKey)) return;
     if (this.snapshot.error && !retry) return;
     if (this.recovering) {
@@ -191,12 +188,16 @@ export class FabPresentationRegistry {
     this.attempted.add(recoveryKey);
     this.markLoading();
     const reference: PresentationCatalogReference =
-      this.bundle?.catalog ?? FAB_PRESENTATION_CATALOG;
+      this.bundle?.catalog ?? this.catalog ?? FAB_PRESENTATION_CATALOG;
     this.recovering = (async () => {
       try {
         const catalog = await loadFabPresentationCatalog(reference, retry);
         const selected = PresentationRecordsSchema.parse(
-          selectFabPresentationRecords(catalog, references, printingIds),
+          selectFabPresentationRecords(
+            catalog,
+            definitions.flatMap(presentationReferences),
+            printingIds,
+          ),
         );
         for (const definition of definitions) {
           if (!definition.presentationReference) continue;
@@ -225,11 +226,8 @@ export class FabPresentationRegistry {
           this.records = mergePresentationRecords(this.records, selected);
           this.publish(this.snapshot.bindings);
         }
-        const unavailable = missing.filter(
-          (id) =>
-            !this.records.records[id] && !this.records.records[this.records.aliases[id] ?? ""],
-        );
-        this.markUnavailable(unavailable);
+        const unavailable = this.snapshot.resolver.missingPresentationIds(definitions);
+        this.markUnavailable([...this.snapshot.unavailableCanonicalIds, ...unavailable]);
         if (unavailable.length)
           console.warn("fab.presentation.missing_descriptor", {
             revision: reference.revision,
@@ -265,12 +263,18 @@ export class FabPresentationRegistry {
     )
       return;
     this.fingerprint = fingerprint;
+    const resolver = createFabCardArtResolver(this.records);
+    // A second consumer can recover a different subset of the catalog.
+    // Keep earlier misses settled until a supplement actually supplies them.
+    const unavailable = this.snapshot.unavailableCanonicalIds.flatMap(
+      (id) => this.requestedDefinitions.get(id) ?? [],
+    );
     this.snapshot = {
       revision: this.snapshot.revision + 1,
       status: "ready",
-      resolver: createFabCardArtResolver(this.records),
+      resolver,
       bindings,
-      unavailableCanonicalIds: [],
+      unavailableCanonicalIds: resolver.missingPresentationIds(unavailable),
     };
     this.emit();
   }
@@ -279,7 +283,6 @@ export class FabPresentationRegistry {
     this.snapshot = {
       ...this.snapshot,
       status: "loading",
-      unavailableCanonicalIds: [],
       error: undefined,
     };
     this.emit();

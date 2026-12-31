@@ -32,13 +32,28 @@ function gameplaySignature(card: OPCard): unknown {
 
 describe("@tcg/op-cards", () => {
   test("exports a populated catalog", () => {
-    // One definition per canonical card (reprints/alt-arts live in
-    // printings[]); ~3.3k physical prints across ~2.4k canonical cards after
-    // the OP15–OP17 import. The upper bound catches accidental duplication.
-    expect(allCards.length).toBeGreaterThan(1900);
-    expect(allCards.length).toBeLessThan(3000);
+    // Detect duplicate definitions directly, without capping future releases.
+    expect(new Set(authoredCards.map((card) => card.canonicalId)).size).toBe(authoredCards.length);
+    expect(allCards.length).toBeGreaterThanOrEqual(3038);
     expect(allCards.length).toBe(authoredCards.length);
     expect(getAllCards()).toHaveLength(allCards.length);
+  });
+
+  test.each([
+    ["EB05", 61],
+    ["OP18", 119],
+    ["ST37", 17],
+    ["ST38", 17],
+  ] as const)("covers the official %s base numbers", (set, count) => {
+    for (let number = 1; number <= count; number++) {
+      const id = `${set}-${String(number).padStart(3, "0")}`;
+      expect(getCard(id).canonicalId).toBe(id);
+    }
+  });
+
+  test("keeps English Asia promo printings with their public card numbers", () => {
+    expect(getCard("P-160").name).toBe("Nefeltari Vivi");
+    expect(getCard("P-066_p1")).toBe(getCard("P-066"));
   });
 
   test("supports card lookup helpers", () => {
@@ -55,6 +70,25 @@ describe("@tcg/op-cards", () => {
     expect(namiSp.id).toBe("OP08-106");
     expect(namiSp.canonicalId).toBe("OP08-106");
     expect(namiSp.printings.map((printing) => printing.id)).toContain("OP08-106_p2");
+  });
+
+  test("each printing belongs to exactly one gameplay card, including alternate arts and reprints", () => {
+    const ids = new Set<string>();
+    for (const card of allCards) {
+      for (const { id } of card.printings) {
+        // Each printing has a separate path even on a case-insensitive checkout.
+        expect(ids.has(id.toLowerCase()), id).toBe(false);
+        expect(getCard(id).id, id).toBe(card.id);
+        ids.add(id.toLowerCase());
+      }
+    }
+    expect(getCard("OP04-016_P1")).toBe(getCard("OP04-016_p1"));
+    expect(getCard("OP09-051_p2").id).toBe("OP09-051");
+    expect(getCard("ST01-004_p2").id).toBe("ST01-004");
+    expect(getCard("OP01-016_p10")).toMatchObject({ id: "OP01-016", counter: 1000 });
+    expect(getCard("OP03-112")).toMatchObject({ counter: 1000 });
+    expect(getCard("OP06-051")).toMatchObject({ counter: 2000 });
+    expect(getCard("ST17-002_r1")).toMatchObject({ counter: 1000 });
   });
 
   test("includes the canonical DON!! resource card", () => {
@@ -145,4 +179,14 @@ describe("@tcg/op-cards", () => {
       }
     }
   });
+});
+
+test("keeps all three Kalifa illustrations distinct when product image IDs collide", () => {
+  const card = getCard("OP03-081");
+  expect(card?.printings.map(({ id, artId }) => [id, artId])).toEqual([
+    ["OP03-081", "OP03-081"],
+    ["OP03-081_OP04", "OP03-081_OP04"],
+    ["OP03-081_p1", "OP03-081_p1"],
+  ]);
+  expect(getCard("OP03-081_OP04")?.canonicalId).toBe("OP03-081");
 });

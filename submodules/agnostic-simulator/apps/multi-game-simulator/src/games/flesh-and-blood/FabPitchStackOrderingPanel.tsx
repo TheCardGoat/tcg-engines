@@ -207,14 +207,12 @@ export function FabPitchStackOrderingPanel({
                     />
                   ) : null}
                   <span className="fab-pitch-order-art" aria-hidden="true">
-                    {entry.imageUrl ? (
-                      <FabCardArtLadderImage
-                        src={entry.imageUrl}
-                        defaultSrc={entry.defaultImageUrl}
-                        variant="no-text"
-                      />
-                    ) : null}
-                    {!entry.imageUrl ? <span>{entry.label.slice(0, 2)}</span> : null}
+                    <FabCardArtLadderImage
+                      title={entry.label}
+                      src={entry.imageUrl}
+                      defaultSrc={entry.defaultImageUrl}
+                      variant="no-text"
+                    />
                   </span>
                 </button>
               </li>
@@ -250,14 +248,12 @@ export function FabPitchStackOrderingPanel({
                       />
                     ) : null}
                     <span className="fab-pitch-order-art" aria-hidden="true">
-                      {entry.imageUrl ? (
-                        <FabCardArtLadderImage
-                          src={entry.imageUrl}
-                          defaultSrc={entry.defaultImageUrl}
-                          variant="no-text"
-                        />
-                      ) : null}
-                      {!entry.imageUrl ? <span>{entry.label.slice(0, 2)}</span> : null}
+                      <FabCardArtLadderImage
+                        title={entry.label}
+                        src={entry.imageUrl}
+                        defaultSrc={entry.defaultImageUrl}
+                        variant="no-text"
+                      />
                     </span>
                     {index === 0 ? <span className="fab-pitch-order-first">Draw first</span> : null}
                     <span className="fab-pitch-order-undo" aria-hidden="true">

@@ -10,7 +10,7 @@
     }
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun check --no-script",
     "verify-provenance": "node --experimental-strip-types tools/verify-card-source-manifest.mjs",
     "test": "pnpm run verify-provenance && vitest run",
     "build": "tsc -p tsconfig.build.json"

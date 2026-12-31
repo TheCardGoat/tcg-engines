@@ -3,9 +3,10 @@ import { withoutFabScopedAutoPass } from "../../state.ts";
 import { nextRandom } from "../../random.ts";
 import type { ProposedEvent } from "../events.ts";
 import type { FabEventReduction } from "../../kernel/transaction-kernel.ts";
-import { validAttackTarget } from "./shared.ts";
+import { beginFabAttackLayer, validAttackTarget } from "./shared.ts";
 import { openFabPriorityForCurrentContext } from "../../priority.ts";
-import { disclosedFabLayerSource } from "../layers.ts";
+import { disclosedFabLayerSource, withFabLayerTarget } from "../layers.ts";
+import { sameFabTarget } from "../targets.ts";
 import {
   effectiveActivationLimit,
   activationLimitUsageKey,
@@ -13,6 +14,7 @@ import {
 } from "../../procedures/activate-ability/helpers.ts";
 
 export type RulesStackEventName =
+  | "retarget-layer"
   | "declare-triggered-layer"
   | "remove-rules-layer"
   | "consume-random-index"
@@ -32,6 +34,29 @@ export function reduceRulesStackEvent(
   event: RulesStackEvent,
 ): FabEventReduction | null {
   switch (event.name) {
+    case "retarget-layer": {
+      const { layerId, step, targetKey, index, original, replacement } = event.data;
+      const slot = state.rulesStack.findIndex((layer) => layer.layerId === layerId);
+      const layer = state.rulesStack[slot];
+      if (!layer) return null;
+      if (layer.kind === "card" ? step < layer.resolutionPlan.cursor : step !== 0) return null;
+      const targets =
+        layer.kind === "card"
+          ? layer.resolutionPlan.steps[step]?.targets[targetKey]
+          : layer.targets[targetKey];
+      const old = targets?.[index];
+      if (
+        !old ||
+        !targets ||
+        !sameFabTarget(old, original) ||
+        targets.some((entry) => sameFabTarget(entry, replacement))
+      )
+        return null;
+      const next = [...targets];
+      next[index] = replacement;
+      state.rulesStack[slot] = withFabLayerTarget(layer, targetKey, next, step);
+      return { state };
+    }
     case "declare-triggered-layer": {
       if (
         !state.players[event.data.layer.controllerId] ||
@@ -278,26 +303,8 @@ export function reduceRulesStackEvent(
       } else {
         state.rulesStack.push({ ...layerBase, role: "ability", attackTarget: null });
       }
-      if (isAttackProxy) {
-        // CR 8.3.1b: adding an attack-proxy to the stack opens combat and
-        // begins the Layer Step before either player receives priority. When
-        // go again returned priority in Resolution, this is the next link of
-        // the existing combat chain; its resolved link and LKI must survive
-        // until the new attack event advances the chain-link number.
-        state.combat = state.combat?.open
-          ? {
-              ...state.combat,
-              step: "layer",
-              defenseDeclarationPending: false,
-            }
-          : {
-              open: true,
-              step: "layer",
-              activeLink: null,
-              defenseDeclarationPending: false,
-              chainLinkNumber: 0,
-              closedLinks: [],
-            };
+      if (isAttack) {
+        beginFabAttackLayer(state);
       }
       return { state };
     }

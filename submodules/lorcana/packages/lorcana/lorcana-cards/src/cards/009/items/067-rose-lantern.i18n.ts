@@ -27,7 +27,7 @@ export const roseLanternI18n: Record<Languages, I18nProperties> = {
       {
         title: "Pétales mystiques",
         description:
-          "{E}, 2 {I} — Choisissez un personnage et déplacez 1 de ses jetons Dommage sur un personnage adverse de votre choix.",
+          "{E}, 2 {I} — Choisissez un personnage et déplacez 1 de ses dommages sur un personnage adverse de votre choix.",
       },
     ],
   },

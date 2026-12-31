@@ -110,8 +110,7 @@ describe("Tonoris, Might of Humanity — next attack bonus", () => {
     advanceToOwnMain(game);
 
     player.declareAttack(champion, target, { weaponIds: [weapon.objectId] });
-    expect(game.state.stack).toHaveLength(1);
-    passEffectsStack(game);
+    expect(game.state.stack).toHaveLength(0);
     game.resolveCombatWithoutRetaliation();
     expect(game.state.objects[target.objectId]!.damage).toBe(4);
 

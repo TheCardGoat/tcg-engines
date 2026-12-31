@@ -9,6 +9,7 @@ import {
 import { dash } from "../heroes/dash.ts";
 import { fai } from "../heroes/fai.ts";
 import { brandWithCinderclawRed } from "./brand-with-cinderclaw.ts";
+import { balanceOfJustice } from "../equipment/balance-of-justice.ts";
 import { ironrotHelm } from "../equipment/ironrot-helm.ts";
 import { artOfTheDragonScaleRed } from "./art-of-the-dragon-scale.ts";
 
@@ -41,9 +42,30 @@ describe("Art of the Dragon: Scale (HNT076) AAA", () => {
     Fai.playAttack(artOfTheDragonScaleRed);
     game.closeCombat({ entityTargets: "minimum", ordering: "listed" });
 
-    // Pin: add-counter then destroy-if-0{d} does not leave the helm.
     expectFabCard(Dash, ironrotHelm).toBeIn("graveyard");
     expectFabPlayer(Dash).toHaveLife(12);
+  });
+
+  it("leaves a 2 defense helm equipped with 1 defense after a Draconic hit", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: fai,
+        hand: [brandWithCinderclawRed, artOfTheDragonScaleRed],
+        resourcePoints: 1,
+        actionPoints: 1,
+        deck: 6,
+      },
+      { hero: dash, hand: [], head: [balanceOfJustice], life: 20, deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Fai = game.as(fai);
+    const Dash = game.as(dash);
+    Fai.playAttack(brandWithCinderclawRed);
+    game.advanceCombatTo("resolution");
+    Fai.playAttack(artOfTheDragonScaleRed);
+    game.closeCombat({ entityTargets: "minimum", ordering: "listed" });
+    expectFabCard(Dash, balanceOfJustice).toBeIn("head");
+    expectFabCard(Dash, balanceOfJustice).toHaveDefense(1);
   });
 
   it("boundary: without Draconic a hit leaves the helm", () => {

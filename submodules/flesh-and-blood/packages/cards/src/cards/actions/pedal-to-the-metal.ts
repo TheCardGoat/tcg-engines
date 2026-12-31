@@ -35,11 +35,8 @@ export const pedalToTheMetal = definePitchFamily(fabPitchFamilies["pedal-to-the-
           },
           duration: "this-turn",
           appliesTo: {
-            next: {
-              typeBox: {
-                subtypes: ["Attack"],
-              },
-            },
+            next: {},
+            events: ["attack"],
           },
         },
       },

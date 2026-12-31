@@ -59,7 +59,8 @@ export const mercurialSkies = definePitchFamily(fabPitchFamilies["mercurial-skie
                         kind: "any",
                       },
                       observes: {
-                        kind: "none",
+                        kind: "source",
+                        selector: "damage-source",
                       },
                       target: {
                         kind: "hero",

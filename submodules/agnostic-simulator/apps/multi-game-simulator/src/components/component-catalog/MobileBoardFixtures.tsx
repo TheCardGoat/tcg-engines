@@ -1,3 +1,4 @@
+import { sharedFixtures } from "./fixture-registry";
 import { useId, useState } from "react";
 import type { SimulatorEntity, SimulatorTable } from "@tcg/simulator-contract";
 import {
@@ -17,15 +18,6 @@ import {
 import { LiveFixtureFrame as Frame } from "./LiveFixtureFrame";
 import classes from "./MobileBoardFixtures.module.css";
 import shared from "./LiveFixtures.module.css";
-
-export const mobileBoardComponents = [
-  "MobileBattlefieldLane",
-  "MobileHandDock",
-  "MobileMirrorLedger",
-  "MobilePlayerRail",
-  "MobilePortraitBoard",
-  "MobileZoneInventoryPopover",
-] as const;
 
 export default function MobileBoardFixtures({
   entities,
@@ -126,7 +118,7 @@ export default function MobileBoardFixtures({
     </MobileBattlefieldLane>
   );
   return (
-    <Frame title="Portrait board and mobile controls" components={mobileBoardComponents}>
+    <Frame title="Portrait board and mobile controls" components={sharedFixtures["Mobile board"]}>
       <p>
         This embedded board uses the shared production layout. Scroll crowded lanes or use their
         edge controls. The rival hand remains hidden.

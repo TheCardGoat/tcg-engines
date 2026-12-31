@@ -13,6 +13,12 @@ import {
   snatchRed,
 } from "../../fixtures.ts";
 import { brutalAssaultRed } from "../../../../../cards/src/cards/actions/brutal-assault.ts";
+import { captainSCallBlue } from "../../../../../cards/src/cards/actions/captain-s-call.ts";
+import { hyperScrapperBlue } from "../../../../../cards/src/cards/actions/hyper-scrapper.ts";
+import {
+  hyperDriverBlue,
+  hyperDriverRed,
+} from "../../../../../cards/src/cards/actions/hyper-driver.ts";
 import { goliathGauntlet } from "../../../../../cards/src/cards/equipment/goliath-gauntlet.ts";
 import { tomeOfTormentRed } from "../../../../../cards/src/cards/actions/tome-of-torment.ts";
 import { vigorousWindupRed } from "../../../../../cards/src/cards/actions/vigorous-windup.ts";
@@ -160,6 +166,50 @@ describe("CR 5 — Layers, Cards & Abilities", () => {
     expect(game.getState().rulesStack.at(-1)).toMatchObject({ kind: "card", role: "attack" });
     game.helpers.resolveRestOfCombat();
     expect(Dash.life()).toBe(12); // printed 6 power + Goliath's announced-card +2
+  });
+
+  it.each([0, 1, 2])("5.1.3a example: Goliath Gauntlet evaluates the declared X=%i", (xValue) => {
+    const game = FabTestEngine.start(
+      {
+        hero: dash,
+        arms: [goliathGauntlet],
+        hand: [hyperScrapperBlue],
+        graveyard: [hyperDriverBlue, hyperDriverRed].slice(0, xValue),
+        actionPoints: 2,
+        resourcePoints: 2,
+        deck: 6,
+      },
+      { hero: bravo, life: 20, deck: 6 },
+      { autoPassPriority: false, autoPitch: false, pitchStack: "manual" },
+    );
+    const Dash = game.as(dash);
+    Dash.activate(goliathGauntlet);
+    game.passBoth();
+    Dash.play(hyperScrapperBlue, { xValue, target: game.as(bravo).id });
+    expect(game.getState().rulesStack.at(-1)).toMatchObject({ kind: "card", role: "attack" });
+    game.helpers.resolveRestOfCombat();
+    expect(game.as(bravo).life()).toBe(20 - 2 - xValue - (xValue >= 2 ? 2 : 0));
+  });
+
+  it.each([0, 1])("5.1.2a waits for X=%i before applying a cost-zero restriction", (xValue) => {
+    const game = FabTestEngine.start(
+      {
+        hero: dash,
+        hand: [captainSCallBlue, hyperScrapperBlue],
+        graveyard: [hyperDriverRed].slice(0, xValue),
+        actionPoints: 2,
+        resourcePoints: 2,
+        deck: 6,
+      },
+      { hero: bravo, life: 20, deck: 6 },
+      { autoPassPriority: false, autoPitch: false, pitchStack: "manual" },
+    );
+    const Dash = game.as(dash);
+    Dash.play(captainSCallBlue, { modeIndexes: [0] });
+    game.helpers.resolveUntilIdle();
+    Dash.play(hyperScrapperBlue, { xValue, target: game.as(bravo).id });
+    game.helpers.resolveRestOfCombat();
+    expect(game.as(bravo).life()).toBe(20 - 2 - xValue - (xValue === 0 ? 2 : 0));
   });
 
   it("5.1.2b example: Tome of Torment is playable from public banished, but not face-down banished", () => {

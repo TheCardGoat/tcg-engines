@@ -1,3 +1,4 @@
+import { createCardId } from "#core";
 import { sweepLethalDamageInPlay } from "../../state/lethal-damage-sweep";
 // .agents/skills/lorcana-rules/SKILL.md
 // .agents/skills/lorcana-rules/indexes/by-topic/turn-actions.md
@@ -961,7 +962,8 @@ function computeCostReduction(
     state: createProjectionState(ctx.framework.state, ctx.G),
     cardInstanceId: cardId,
     ownerID: playerId,
-    zoneID: "hand",
+    zoneID: ctx.framework.zones.getCardZone(cardId),
+    duringPlay: true,
     actorPlayerId: playerId,
     getDefinitionByInstanceId: (id) => ctx.cards.getDefinition(id) as LorcanaCard | undefined,
     playMethod,
@@ -1377,7 +1379,17 @@ function getSelfPlayConditionError(
   return undefined;
 }
 
-export const playCard: LorcanaMoveDefinition<"playCard"> = {
+export type EffectPlayPermission = {
+  cardId: CardInstanceId;
+  playerId: PlayerId;
+  sourceZone: string;
+  entersExerted?: boolean;
+};
+
+/** Server-created permission for one card at one effect-resolution boundary. */
+export const createEffectPlayCard = (
+  permission?: EffectPlayPermission,
+): LorcanaMoveDefinition<"playCard"> => ({
   validate: (ctx): RuntimeValidationResult => {
     const params = ctx.args;
     const cost = params.cost ?? "standard";
@@ -1390,15 +1402,26 @@ export const playCard: LorcanaMoveDefinition<"playCard"> = {
     ): RuntimeValidationResult =>
       tracePlayCardValidationFailure(ctx, error, errorCode, tracedCardId, cardDef);
 
-    if (hasPendingActionEffectResolution(ctx)) {
+    const granted =
+      permission !== undefined &&
+      permission.cardId === cardId &&
+      permission.playerId === ctx.playerId &&
+      ctx.framework.zones.getCardZone(cardId) === permission.sourceZone;
+    if (permission && !granted) {
+      return fail(
+        "Effect play permission no longer matches this card",
+        "INVALID_EFFECT_PLAY_PERMISSION",
+      );
+    }
+    if (!granted && hasPendingActionEffectResolution(ctx)) {
       return fail("Cannot play cards while an action effect is pending", EFFECT_PENDING_ERROR_CODE);
     }
 
-    if (hasPendingBagItems(ctx)) {
+    if (!granted && hasPendingBagItems(ctx)) {
       return fail("Cannot play cards while bag effects are pending", "BAG_PENDING");
     }
 
-    const currentPlayer = ctx.framework.state.currentPlayer!;
+    const currentPlayer = permission?.playerId ?? ctx.framework.state.currentPlayer!;
     const isPreflight = ctx.validationMode === "preflight";
     const registry = getOrBuildMoveRegistry(ctx);
     const cardDef = getCardDefinitionFromContext(ctx, cardId);
@@ -1413,7 +1436,7 @@ export const playCard: LorcanaMoveDefinition<"playCard"> = {
       playerId: currentPlayer,
     });
     const isInHand = handCards.includes(cardId);
-    if (!isInHand) {
+    if (!isInHand && !granted) {
       const cardZone = ctx.framework.zones.getCardZone(cardId);
       const isInLimbo =
         cardZone === "limbo" || (typeof cardZone === "string" && cardZone.startsWith("limbo:"));
@@ -2309,7 +2332,7 @@ export const playCard: LorcanaMoveDefinition<"playCard"> = {
     const params = ctx.args;
     const { cardId } = params;
     const cost = params.cost ?? "standard";
-    const currentPlayer = ctx.framework.state.currentPlayer! as PlayerId;
+    const currentPlayer = permission?.playerId ?? (ctx.framework.state.currentPlayer! as PlayerId);
     const cardDef = ctx.cards.require(cardId).definition as LorcanaCard;
     const cardName = formatLorcanaCardName(cardDef) ?? "Unknown Card";
     const currentTurn = ctx.framework.state.status.turn ?? 1;
@@ -2379,7 +2402,11 @@ export const playCard: LorcanaMoveDefinition<"playCard"> = {
             playerId: currentPlayer,
             G: ctx.G as { inkDrops?: Record<string, number> },
           },
-          getStandardPlayCardBasicCost(cardDef, standardCostReduction),
+          getStandardPlayCardBasicCost(
+            cardDef,
+            standardCostReduction,
+            computeCostIncrease(ctx, cardDef, executeRegistry),
+          ),
           { inkDrops: params.inkDrops },
         );
         if (!payResult.success) {
@@ -2757,6 +2784,8 @@ export const playCard: LorcanaMoveDefinition<"playCard"> = {
               playerId: currentPlayer,
               cardId,
               shiftTargetId,
+              cardName,
+              shiftTargetName: formatLorcanaCardName(ctx.cards.getDefinition(shiftTargetId)),
             },
             { mode: "PUBLIC" },
             "action",
@@ -2978,6 +3007,7 @@ export const playCard: LorcanaMoveDefinition<"playCard"> = {
     } else if (cost === "shift") {
       const shiftTarget = ("shiftTarget" in params ? params.shiftTarget : undefined)!;
       const entersExerted =
+        permission?.entersExerted === true ||
         playFromDiscardPermission?.entersExerted === true ||
         entersPlayExerted(ctx, cardId, cardDef) ||
         ((hasBodyguard(cardDef) || hasMayEnterPlayExertedOption(cardDef)) &&
@@ -3003,6 +3033,7 @@ export const playCard: LorcanaMoveDefinition<"playCard"> = {
         getEntersWithDamageAmount(cardDef) +
         getObservingEntersWithDamage(ctx, cardDef, currentPlayer, cardId);
       const entersExerted =
+        permission?.entersExerted === true ||
         playFromDiscardPermission?.entersExerted === true ||
         entersPlayExerted(ctx, cardId, cardDef) ||
         ((hasBodyguard(cardDef) || hasMayEnterPlayExertedOption(cardDef)) &&
@@ -3020,7 +3051,10 @@ export const playCard: LorcanaMoveDefinition<"playCard"> = {
       });
     } else {
       ctx.cards.setMeta(cardId, {
-        state: entersPlayExerted(ctx, cardId, cardDef) ? "exerted" : undefined,
+        state:
+          permission?.entersExerted || entersPlayExerted(ctx, cardId, cardDef)
+            ? "exerted"
+            : undefined,
         damage: undefined,
         isDrying: undefined,
         publicFaceState: undefined,
@@ -3276,4 +3310,431 @@ export const playCard: LorcanaMoveDefinition<"playCard"> = {
 
     return false;
   },
+});
+
+export const playCard = createEffectPlayCard();
+
+/** Lazy selections keep payment probing from materializing the power set. */
+function* paymentSelections<T>(
+  cards: readonly T[],
+  min: number,
+  max: number,
+  start = 0,
+  chosen: T[] = [],
+): Generator<T[]> {
+  if (chosen.length >= min) yield [...chosen];
+  if (chosen.length >= max) return;
+  for (let i = start; i < cards.length; i++) {
+    chosen.push(cards[i]!);
+    yield* paymentSelections(cards, min, max, i + 1, chosen);
+    chosen.pop();
+  }
+}
+
+/** Candidate inputs only. The normal validator remains authoritative for every cost. */
+export function* effectPlayPaymentCandidates(
+  ctx: MoveEnumerationContext,
+  cardId: CardInstanceId,
+  method?: LorcanaRuntimeMoveInputs["playCard"]["args"]["cost"],
+  shiftPayment?: "ink" | "discard" | "deck-bottom",
+): Generator<LorcanaRuntimeMoveInputs["playCard"]["args"]> {
+  const def = getCardDefinitionForEnumeration(cardId, ctx);
+  if (!def) return;
+  const playerId = ctx.playerId;
+  const play = ctx.framework.zones.getCards({ zone: "play", playerId }).map(createCardId);
+  const hand = ctx.framework.zones.getCards({ zone: "hand", playerId }).map(createCardId);
+  const discard = ctx.framework.zones.getCards({ zone: "discard", playerId }).map(createCardId);
+  const getDef = (id: string) => getCardDefinitionForEnumeration(id, ctx);
+  const drops = getAvailableInkDrops(ctx, playerId);
+  const registry = getOrBuildMoveRegistry(ctx);
+  const increase = computeCostIncrease(ctx, def, registry);
+  const shiftRules = getShiftRules(def);
+  const maxDrops = Math.min(drops, Math.max(def.cost + increase, shiftRules?.inkCost ?? 0));
+  if (!method || method === "standard")
+    for (let inkDrops = 0; inkDrops <= maxDrops; inkDrops++) {
+      yield { cardId, cost: "standard", ...(inkDrops ? { inkDrops } : {}) };
+    }
+  if ((!method || method === "shift") && shiftRules && !shiftRules.unsupportedReason) {
+    const bases = resolveShiftTargetCandidates(
+      shiftRules,
+      getControlledShiftTargetsInPlay(play, shiftRules, getDef),
+      getDef,
+    );
+    const groups = paymentSelections(
+      bases,
+      shiftRules.multiShift?.minTargets ?? 1,
+      shiftRules.multiShift?.maxTargets ?? 1,
+    );
+    for (const [shiftTarget, ...additionalShiftTargets] of groups) {
+      if (!shiftTarget) continue;
+      const base = {
+        cardId,
+        cost: "shift" as const,
+        shiftTarget,
+        ...(additionalShiftTargets.length ? { additionalShiftTargets } : {}),
+      };
+      if (shiftRules.discardCost) {
+        if (shiftPayment && shiftPayment !== "discard") continue;
+        const cost = shiftRules.discardCost;
+        const candidates = hand.filter(
+          (id) => !cost.discardCardType || getDef(id)?.cardType === cost.discardCardType,
+        );
+        if (candidates.length >= cost.discardCards)
+          yield { ...base, discardCards: candidates.slice(0, cost.discardCards) };
+      } else {
+        if (!shiftPayment || shiftPayment === "ink")
+          for (let inkDrops = 0; inkDrops <= maxDrops; inkDrops++)
+            yield { ...base, ...(inkDrops ? { inkDrops } : {}) };
+        if (
+          (!shiftPayment || shiftPayment === "deck-bottom") &&
+          getPutFiveCharactersOnDeckBottomShiftAlternativeCostAbility(def)
+        ) {
+          const characters = discard.filter((id) => getDef(id)?.cardType === "character");
+          if (characters.length >= 5) yield { ...base, deckBottomTargets: characters.slice(0, 5) };
+        }
+      }
+    }
+  }
+  if (isSongCard(def)) {
+    const singers = getControlledCharactersInPlay(play, getDef).filter((id) =>
+      isReadyAndNotDrying(ctx.cards.require(id).meta),
+    );
+    if (!method || method === "sing")
+      for (const singer of singers) yield { cardId, cost: "sing", singer };
+    if ((!method || method === "singTogether") && getSingTogetherThreshold(def) !== null) {
+      const sourceZone = ctx.framework.zones.getCardZone(cardId);
+      if (sourceZone) {
+        const move = createEffectPlayCard({ cardId, playerId, sourceZone });
+        const eligible = singers.filter((singer) => {
+          const args = { cardId, cost: "singTogether" as const, singers: [singer] };
+          const result = move.validate?.({
+            ...ctx,
+            input: { args },
+            args,
+            params: args,
+            validationMode: "final",
+          });
+          return (
+            result?.valid ||
+            (result && !result.valid && result.errorCode === "INSUFFICIENT_SING_TOGETHER_TOTAL")
+          );
+        });
+        if (eligible.length) yield { cardId, cost: "singTogether", singers: eligible };
+      }
+    }
+  }
+  const items = play.filter((id) => getDef(id)?.cardType === "item");
+  if ((!method || method === "sacrifice") && getSacrificeAlternativeCostAbility(def)) {
+    for (const sacrificeTarget of items) yield { cardId, cost: "sacrifice", sacrificeTarget };
+  }
+  if ((!method || method === "exert-items") && getExertItemsAlternativeCostAbility(def)) {
+    const readyItems = items.filter((id) => ctx.cards.require(id).meta?.state !== "exerted");
+    if (readyItems.length >= 4)
+      yield { cardId, cost: "exert-items", exertTargets: readyItems.slice(0, 4) };
+  }
+  if (
+    (!method || method === "put-on-deck-bottom") &&
+    getPutToyOnDeckBottomAlternativeCostAbility(def)
+  ) {
+    for (const deckBottomTarget of discard.filter(
+      (id) => getDef(id)?.cardType === "character" && getDef(id)?.classifications?.includes("Toy"),
+    )) {
+      yield { cardId, cost: "put-on-deck-bottom", deckBottomTarget };
+    }
+  }
+}
+
+export function effectPlayPaymentLabel(
+  ctx: MoveEnumerationContext,
+  args: LorcanaRuntimeMoveInputs["playCard"]["args"],
+): string {
+  const def = getCardDefinitionForEnumeration(args.cardId, ctx);
+  if (!def) return "Play";
+  const registry = getOrBuildMoveRegistry(ctx);
+  const reduction = computeCostReduction(
+    ctx,
+    ctx.playerId,
+    args.cardId,
+    def,
+    ctx.framework.state.status.turn ?? 1,
+    registry,
+    args.cost === "shift" ? "shift" : "standard",
+    args.cost === "shift" ? args.shiftTarget : undefined,
+  );
+  const ink =
+    args.cost === "shift"
+      ? (getShiftPlayCardBasicCost(def, reduction).ink ?? 0)
+      : (getStandardPlayCardBasicCost(def, reduction, computeCostIncrease(ctx, def, registry))
+          .ink ?? 0);
+  const name = (id: string) =>
+    formatLorcanaCardName(getCardDefinitionForEnumeration(id, ctx)) ?? "card";
+  const funding = args.inkDrops ? ` (${Math.min(ink, args.inkDrops)} ink drops)` : "";
+  switch (args.cost) {
+    case "standard":
+      return `Pay ${ink} ink${funding}`;
+    case "shift":
+      return `Shift ${ink} ink${funding} on ${[args.shiftTarget, ...(args.additionalShiftTargets ?? [])].map(name).join(", ")}${args.discardCards?.length ? `; discard ${args.discardCards.map(name).join(", ")}` : ""}`;
+    case "sing":
+      return `Sing with ${name(args.singer)}`;
+    case "singTogether":
+      return `Sing Together with ${args.singers.map(name).join(", ")}`;
+    case "sacrifice":
+      return `Banish ${name(args.sacrificeTarget)} to play`;
+    case "exert-items":
+      return `Exert ${args.exertTargets.map(name).join(", ")}`;
+    case "put-on-deck-bottom":
+      return `Put ${name(args.deckBottomTarget)} on the bottom of your deck`;
+    case "free":
+      return "Play for free";
+  }
+}
+
+export type EffectPaymentSelection = {
+  field:
+    | "entryMode"
+    | "shiftTargets"
+    | "discardCards"
+    | "deckBottomTargets"
+    | "singer"
+    | "singers"
+    | "sacrificeTarget"
+    | "exertTargets"
+    | "deckBottomTarget";
+  cards: CardInstanceId[];
+  zone: "play" | "hand" | "discard" | "deck";
+  min: number;
+  max: number;
+  label: string;
 };
+
+/** Card selections remain interactive instead of listing every possible subset. */
+export function effectPlayPaymentSelections(
+  ctx: MoveEnumerationContext,
+  args: LorcanaRuntimeMoveInputs["playCard"]["args"],
+): EffectPaymentSelection[] {
+  const def = getCardDefinitionForEnumeration(args.cardId, ctx);
+  if (!def) return [];
+  const getDef = (id: string) => getCardDefinitionForEnumeration(id, ctx);
+  const play = ctx.framework.zones
+    .getCards({ zone: "play", playerId: ctx.playerId })
+    .map(createCardId);
+  const hand = ctx.framework.zones
+    .getCards({ zone: "hand", playerId: ctx.playerId })
+    .map(createCardId);
+  const discard = ctx.framework.zones
+    .getCards({ zone: "discard", playerId: ctx.playerId })
+    .map(createCardId);
+  switch (args.cost) {
+    case "shift": {
+      const rules = getShiftRules(def);
+      if (!rules) return [];
+      const bases = resolveShiftTargetCandidates(
+        rules,
+        getControlledShiftTargetsInPlay(play, rules, getDef),
+        getDef,
+      );
+      const result: EffectPaymentSelection[] = [
+        {
+          field: "shiftTargets",
+          cards: bases,
+          zone: "play",
+          min: rules.multiShift?.minTargets ?? 1,
+          max: Math.min(bases.length, rules.multiShift?.maxTargets ?? 1),
+          label: "Choose the card to Shift onto",
+        },
+      ];
+      if (rules.discardCost)
+        result.push({
+          field: "discardCards",
+          cards: hand.filter(
+            (id) =>
+              !rules.discardCost?.discardCardType ||
+              getDef(id)?.cardType === rules.discardCost.discardCardType,
+          ),
+          zone: "hand",
+          min: rules.discardCost.discardCards,
+          max: rules.discardCost.discardCards,
+          label: "Choose cards to discard for Shift",
+        });
+      if (args.deckBottomTargets)
+        result.push({
+          field: "deckBottomTargets",
+          cards: discard.filter((id) => getDef(id)?.cardType === "character"),
+          zone: "discard",
+          min: 5,
+          max: 5,
+          label: "Choose five characters for the bottom of your deck",
+        });
+      return result;
+    }
+    case "sing": {
+      const sourceZone = ctx.framework.zones.getCardZone(args.cardId);
+      if (!sourceZone) return [];
+      const move = createEffectPlayCard({
+        cardId: args.cardId,
+        playerId: ctx.playerId,
+        sourceZone,
+      });
+      const singers = getControlledCharactersInPlay(play, getDef).filter((singer) => {
+        const candidate = { ...args, singer };
+        return move.validate?.({
+          ...ctx,
+          input: { args: candidate },
+          args: candidate,
+          params: candidate,
+          validationMode: "final",
+        }).valid;
+      });
+      return [
+        {
+          field: "singer",
+          cards: singers,
+          zone: "play",
+          min: 1,
+          max: 1,
+          label: "Choose a character to sing",
+        },
+      ];
+    }
+    case "singTogether": {
+      // The witness contains every eligible singer. If every one is necessary,
+      // this is a single payment; otherwise the player chooses the subset.
+      const registry = getOrBuildMoveRegistry(ctx);
+      const weights = args.singers.map(
+        (singerId) =>
+          getSingerThresholdForInstance({
+            framework: ctx.framework,
+            G: ctx.G,
+            registry,
+            singerId,
+            singerDef: getDef(singerId),
+            getDefinitionByInstanceId: getDef,
+          }) ?? 0,
+      );
+      const threshold = getSingTogetherThreshold(def) ?? Infinity;
+      const total = weights.reduce((sum, n) => sum + n, 0);
+      if (weights.length && weights.every((n) => total - n < threshold)) return [];
+      return [
+        {
+          field: "singers",
+          cards: args.singers,
+          zone: "play",
+          min: 1,
+          max: args.singers.length,
+          label: "Choose characters to sing together",
+        },
+      ];
+    }
+    case "sacrifice":
+      return [
+        {
+          field: "sacrificeTarget",
+          cards: play.filter((id) => getDef(id)?.cardType === "item"),
+          zone: "play",
+          min: 1,
+          max: 1,
+          label: "Choose an item to banish for the play cost",
+        },
+      ];
+    case "exert-items":
+      return [
+        {
+          field: "exertTargets",
+          cards: play.filter(
+            (id) =>
+              getDef(id)?.cardType === "item" && ctx.cards.require(id).meta?.state !== "exerted",
+          ),
+          zone: "play",
+          min: 4,
+          max: 4,
+          label: "Choose four items to exert",
+        },
+      ];
+    case "put-on-deck-bottom":
+      return [
+        {
+          field: "deckBottomTarget",
+          cards: discard.filter(
+            (id) =>
+              getDef(id)?.cardType === "character" && getDef(id)?.classifications?.includes("Toy"),
+          ),
+          zone: "discard",
+          min: 1,
+          max: 1,
+          label: "Choose a Toy for the bottom of your deck",
+        },
+      ];
+    default:
+      return [];
+  }
+}
+
+export function* effectPlayFundingCandidates(
+  ctx: MoveEnumerationContext,
+  args: LorcanaRuntimeMoveInputs["playCard"]["args"],
+): Generator<LorcanaRuntimeMoveInputs["playCard"]["args"]> {
+  if (
+    args.cost !== "standard" &&
+    (args.cost !== "shift" || args.discardCards || args.deckBottomTargets)
+  ) {
+    yield args;
+    return;
+  }
+  const def = getCardDefinitionForEnumeration(args.cardId, ctx);
+  if (!def) return;
+  const registry = getOrBuildMoveRegistry(ctx);
+  const reduction = computeCostReduction(
+    ctx,
+    ctx.playerId,
+    args.cardId,
+    def,
+    ctx.framework.state.status.turn ?? 1,
+    registry,
+    args.cost,
+    args.cost === "shift" ? args.shiftTarget : undefined,
+  );
+  const cost =
+    args.cost === "shift"
+      ? getShiftPlayCardBasicCost(def, reduction)
+      : getStandardPlayCardBasicCost(def, reduction, computeCostIncrease(ctx, def, registry));
+  const max = Math.min(getAvailableInkDrops(ctx, ctx.playerId), cost.ink ?? 0);
+  for (let inkDrops = 0; inkDrops <= max; inkDrops++) yield { ...args, inkDrops };
+}
+
+export function effectPlayPaymentAmounts(
+  ctx: MoveEnumerationContext,
+  args: LorcanaRuntimeMoveInputs["playCard"]["args"],
+): { ink: number; drops: number } {
+  const def = getCardDefinitionForEnumeration(args.cardId, ctx);
+  if (!def || (args.cost !== "standard" && args.cost !== "shift")) return { ink: 0, drops: 0 };
+  if (args.cost === "shift" && (args.discardCards || args.deckBottomTargets))
+    return { ink: 0, drops: 0 };
+  const registry = getOrBuildMoveRegistry(ctx);
+  const reduction = computeCostReduction(
+    ctx,
+    ctx.playerId,
+    args.cardId,
+    def,
+    ctx.framework.state.status.turn ?? 1,
+    registry,
+    args.cost,
+    args.cost === "shift" ? args.shiftTarget : undefined,
+  );
+  const cost =
+    args.cost === "shift"
+      ? getShiftPlayCardBasicCost(def, reduction)
+      : getStandardPlayCardBasicCost(def, reduction, computeCostIncrease(ctx, def, registry));
+  const optionalDrops = Math.min(args.inkDrops ?? 0, cost.ink ?? 0);
+  return { ink: (cost.ink ?? 0) - optionalDrops, drops: (cost.inkDrops ?? 0) + optionalDrops };
+}
+
+export function effectPlayHasEntryChoice(
+  ctx: MoveEnumerationContext,
+  args: LorcanaRuntimeMoveInputs["playCard"]["args"],
+): boolean {
+  const definition = getCardDefinitionForEnumeration(args.cardId, ctx);
+  return (
+    definition?.cardType === "character" &&
+    (hasBodyguard(definition) || hasMayEnterPlayExertedOption(definition))
+  );
+}

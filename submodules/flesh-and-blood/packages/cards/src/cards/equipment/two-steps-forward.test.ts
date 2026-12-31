@@ -8,6 +8,7 @@ import {
 import { dash } from "../heroes/dash.ts";
 import { katsu } from "../heroes/katsu.ts";
 import { headJabRed } from "../actions/head-jab.ts";
+import { harmonizedKodachi } from "../weapons/harmonized-kodachi.ts";
 import { twoStepsForward } from "./two-steps-forward.ts";
 
 /**
@@ -33,9 +34,9 @@ describe("Two Steps Forward (PEN033) AAA", () => {
     const Katsu = game.as(katsu);
 
     Katsu.playAttack(headJabRed);
-    game.closeCombat({ optionals: "decline" });
+    game.advanceUntil({ stopAt: "resolution", optionals: "decline", ordering: "listed" });
     Katsu.playAttack(headJabRed);
-    game.closeCombat({ optionals: "decline" });
+    game.advanceUntil({ stopAt: "resolution", optionals: "decline", ordering: "listed" });
 
     Katsu.activate(twoStepsForward);
     game.passBoth();
@@ -65,6 +66,35 @@ describe("Two Steps Forward (PEN033) AAA", () => {
     expectFabCard(Katsu, twoStepsForward).toBeIn("legs");
     expectFabPlayer(Katsu).toHaveTokenCount("agility", 0);
   });
+
+  it.each(["card", "weapon"] as const)(
+    "hits before close do not count for a new %s attack",
+    (kind) => {
+      const game = FabTestEngine.start(
+        {
+          hero: katsu,
+          legs: [twoStepsForward],
+          weapon1: [harmonizedKodachi],
+          hand: [headJabRed, headJabRed],
+          resourcePoints: 1,
+          actionPoints: 2,
+          deck: 6,
+        },
+        { hero: dash, life: 20, deck: 6 },
+        FAB_MANUAL_HARNESS,
+      );
+      const Katsu = game.as(katsu);
+      Katsu.playAttack(headJabRed);
+      game.closeCombat({ optionals: "decline" });
+      Katsu.expectActivationRejected(twoStepsForward);
+      if (kind === "card") Katsu.playAttack(headJabRed);
+      else Katsu.activateAttack(harmonizedKodachi);
+      game.advanceUntil({ stopAt: "resolution", optionals: "decline", ordering: "listed" });
+      expectFabPlayer(game.as(dash)).toHaveLife(kind === "card" ? 14 : 16);
+      Katsu.expectActivationRejected(twoStepsForward);
+      expectFabCard(Katsu, twoStepsForward).toBeIn("legs");
+    },
+  );
 
   it("timing: Instant is illegal with no open combat chain", () => {
     const game = FabTestEngine.start(

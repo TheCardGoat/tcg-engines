@@ -1,0 +1,996 @@
+[
+  {
+    "id": "move_card",
+    "title": "Move card",
+    "setup": "cards",
+    "gesture": "Drag Adaptatron from your base to Battlefield I.",
+    "match": {
+      "kind": "move",
+      "fields": {
+        "zone": "play"
+      }
+    },
+    "sound": ["card.move"],
+    "motion": "travel"
+  },
+  {
+    "id": "move_cards_to_trash_batch",
+    "title": "Move cards to trash batch",
+    "setup": "cards",
+    "gesture": "Alt-click a card, select the group in its actions, and send to Trash.",
+    "match": {
+      "kind": "move",
+      "fields": {
+        "zone": "discard"
+      },
+      "minimumItems": {
+        "sources": 2
+      }
+    },
+    "sound": ["card.discard"],
+    "motion": "travel"
+  },
+  {
+    "id": "move_off_board_cards_batch",
+    "title": "Move off board cards batch",
+    "setup": "cards",
+    "gesture": "Alt-click a card, select the group in its actions, and send to Trash.",
+    "match": {
+      "kind": "move",
+      "fields": {
+        "zone": "discard"
+      },
+      "minimumItems": {
+        "sources": 2
+      }
+    },
+    "sound": ["card.discard"],
+    "motion": "travel"
+  },
+  {
+    "id": "send_to_deck",
+    "title": "Send to deck",
+    "setup": "cards",
+    "gesture": "Drag Adaptatron onto your main deck; bottom is default, Shift chooses top.",
+    "match": {
+      "kind": "move",
+      "fields": {
+        "zone": "deck"
+      }
+    },
+    "sound": ["card.move"],
+    "motion": "travel"
+  },
+  {
+    "id": "send_to_rune_deck",
+    "title": "Send to rune deck",
+    "setup": "runes",
+    "gesture": "Mod-right-click a ready rune; return it without granting resources.",
+    "match": {
+      "kind": "move",
+      "fields": {
+        "zone": "runeDeck"
+      }
+    },
+    "sound": ["card.move"],
+    "motion": "rune-flight"
+  },
+  {
+    "id": "transfer_card_control",
+    "title": "Transfer card control",
+    "setup": "cards",
+    "gesture": "Open Adaptatron card actions and give control to p2; owner stays p1.",
+    "match": {
+      "kind": "control",
+      "fields": {
+        "cardId": "p1-unit",
+        "controllerId": "p2"
+      }
+    },
+    "sound": ["card.move"],
+    "motion": "travel"
+  },
+  {
+    "id": "equip_card",
+    "title": "Equip card",
+    "setup": "cards",
+    "gesture": "Drag Iron Ballista onto Adaptatron. Check its attachment marker.",
+    "match": {
+      "kind": "attach",
+      "fields": {
+        "cardId": "p1-gear",
+        "targetId": "p1-unit"
+      }
+    },
+    "sound": ["card.move"],
+    "motion": "travel"
+  },
+  {
+    "id": "duplicate_card",
+    "title": "Duplicate card",
+    "setup": "cards",
+    "gesture": "Hover Adaptatron and press Shift+C.",
+    "match": {
+      "kind": "duplicate",
+      "fields": {}
+    },
+    "sound": ["card.play"],
+    "motion": "enter"
+  },
+  {
+    "id": "create_token",
+    "title": "Create token",
+    "setup": "cards",
+    "gesture": "Open Battlefield I context actions and choose a token.",
+    "match": {
+      "kind": "token",
+      "fields": {}
+    },
+    "sound": ["card.play"],
+    "motion": "enter"
+  },
+  {
+    "id": "toggle_exhausted",
+    "title": "Toggle exhausted",
+    "setup": "cards",
+    "gesture": "Click Adaptatron to exhaust, then click again to ready.",
+    "match": {
+      "kind": "rotate",
+      "fields": {}
+    },
+    "sound": ["card.move"],
+    "motion": "rotate"
+  },
+  {
+    "id": "draw_cards",
+    "title": "Draw cards",
+    "setup": "cards",
+    "gesture": "Click the main deck or press D.",
+    "match": {
+      "kind": "draw",
+      "fields": {}
+    },
+    "sound": ["card.draw"],
+    "motion": "travel"
+  },
+  {
+    "id": "peek_deck_top",
+    "title": "Peek deck top",
+    "setup": "piles",
+    "gesture": "Alt-click the main deck → Look at top, or right-click it → Top. Looking does not move cards.",
+    "match": {
+      "kind": "inspect",
+      "fields": {
+        "edge": "top"
+      }
+    },
+    "sound": [],
+    "motion": "inspect"
+  },
+  {
+    "id": "peek_deck_bottom",
+    "title": "Peek deck bottom",
+    "setup": "piles",
+    "gesture": "Alt-click the main deck → Look at bottom, or right-click it → Bottom.",
+    "match": {
+      "kind": "inspect",
+      "fields": {
+        "edge": "bottom"
+      }
+    },
+    "sound": [],
+    "motion": "inspect"
+  },
+  {
+    "id": "dismiss_deck_peek",
+    "title": "Dismiss deck peek",
+    "setup": "peek",
+    "gesture": "Resume inspection → Inspection actions → End inspection. Pile count/order stay unchanged.",
+    "match": {
+      "kind": "close_inspection",
+      "fields": {}
+    },
+    "sound": [],
+    "motion": "inspect"
+  },
+  {
+    "id": "clear_deck_peek",
+    "title": "Clear deck peek",
+    "setup": "peek",
+    "gesture": "Resume inspection → Inspection actions → Recycle all to bottom.",
+    "match": {
+      "kind": "extract",
+      "fields": {
+        "recycleRemainder": true
+      }
+    },
+    "sound": ["deck.shuffle"],
+    "motion": "travel"
+  },
+  {
+    "id": "recycle_deck_peek_card",
+    "title": "Recycle deck peek card",
+    "setup": "peek",
+    "gesture": "Select an inspected card → Inspection actions → Recycle selected; or its context menu → Recycle bottom.",
+    "match": {
+      "kind": "extract",
+      "fields": {
+        "zone": "deck",
+        "placement": "bottom"
+      }
+    },
+    "sound": ["card.move"],
+    "motion": "travel"
+  },
+  {
+    "id": "put_deck_peek_card_on_top",
+    "title": "Put deck peek card on top",
+    "setup": "peek",
+    "gesture": "Open an inspected card context menu → On top; or select it → Inspection actions → On top.",
+    "match": {
+      "kind": "extract",
+      "fields": {
+        "zone": "deck",
+        "placement": "top"
+      }
+    },
+    "sound": ["card.move"],
+    "motion": "travel"
+  },
+  {
+    "id": "take_top_from_deck",
+    "title": "Take top from deck",
+    "setup": "peek",
+    "gesture": "Take a looked-at card to hand.",
+    "match": {
+      "kind": "extract",
+      "fields": {
+        "zone": "hand"
+      }
+    },
+    "sound": ["card.draw"],
+    "motion": "travel"
+  },
+  {
+    "id": "take_card_from_deck",
+    "title": "Take card from deck",
+    "setup": "peek",
+    "gesture": "Take a looked-at card to hand.",
+    "match": {
+      "kind": "extract",
+      "fields": {
+        "zone": "hand"
+      }
+    },
+    "sound": ["card.draw"],
+    "motion": "travel"
+  },
+  {
+    "id": "shuffle_deck",
+    "title": "Shuffle deck",
+    "setup": "piles",
+    "gesture": "Alt-click the main deck → Shuffle → Whole deck; repeat with Unrecycled cards.",
+    "match": {
+      "kind": "shuffle_pile",
+      "fields": {}
+    },
+    "sound": ["deck.shuffle"],
+    "motion": "shuffle"
+  },
+  {
+    "id": "recycle_all_trash_to_deck",
+    "title": "Recycle all trash to deck",
+    "setup": "piles",
+    "gesture": "Alt-click the Trash card → More → Recycle all Trash.",
+    "match": {
+      "kind": "recycle_trash",
+      "fields": {}
+    },
+    "sound": ["deck.shuffle"],
+    "motion": "travel"
+  },
+  {
+    "id": "set_deck_peek_card_reveal",
+    "title": "Set deck peek card reveal",
+    "setup": "peek",
+    "gesture": "Select one inspected card → Inspection actions → Reveal selected. Switch seats to check; return and revoke.",
+    "match": {
+      "kind": "reveal",
+      "fields": {},
+      "minimumItems": {
+        "cardIds": 1,
+        "audience": 2
+      }
+    },
+    "sound": ["card.reveal"],
+    "motion": "reveal"
+  },
+  {
+    "id": "set_deck_peek_cards_reveal",
+    "title": "Set deck peek cards reveal",
+    "setup": "peek",
+    "gesture": "With no selection, Inspection actions → Reveal all. Switch seats to check; return and revoke.",
+    "match": {
+      "kind": "reveal",
+      "fields": {},
+      "minimumItems": {
+        "cardIds": 3,
+        "audience": 2
+      }
+    },
+    "sound": ["card.reveal"],
+    "motion": "reveal"
+  },
+  {
+    "id": "set_hand_reveal",
+    "title": "Set hand reveal",
+    "setup": "cards",
+    "gesture": "Alt-click a hand card → Visibility → Reveal whole hand; repeat with Revoke whole hand.",
+    "match": {
+      "kind": "reveal",
+      "fields": {},
+      "minimumItems": {
+        "cardIds": 2,
+        "audience": 2
+      }
+    },
+    "sound": ["card.reveal"],
+    "motion": "reveal"
+  },
+  {
+    "id": "set_card_revealed_to_opponent",
+    "title": "Set card revealed to opponent",
+    "setup": "cards",
+    "gesture": "Alt-click the card → Visibility → Reveal to table; verify the other seat and revoke.",
+    "match": {
+      "kind": "reveal",
+      "fields": {}
+    },
+    "sound": ["card.reveal"],
+    "motion": "reveal"
+  },
+  {
+    "id": "set_card_hidden",
+    "title": "Set card hidden",
+    "setup": "cards",
+    "gesture": "Alt-click Adaptatron → Visibility → Hide face; use Reveal face to restore it.",
+    "match": {
+      "kind": "set_face",
+      "fields": {}
+    },
+    "sound": ["card.reveal"],
+    "motion": "flip"
+  },
+  {
+    "id": "draw_rune",
+    "title": "Draw rune",
+    "setup": "runes",
+    "gesture": "Click rune deck to channel exhausted; Mod-click channels ready.",
+    "match": {
+      "kind": "channel_runes",
+      "fields": {}
+    },
+    "sound": ["card.reveal"],
+    "motion": "rune-flight"
+  },
+  {
+    "id": "send_rune_to_deck_bottom",
+    "title": "Send rune to deck bottom",
+    "setup": "runes",
+    "gesture": "Mod-right-click a ready rune; return it without granting resources.",
+    "match": {
+      "kind": "move",
+      "fields": {
+        "zone": "runeDeck"
+      }
+    },
+    "sound": ["card.move"],
+    "motion": "rune-flight"
+  },
+  {
+    "id": "recycle_rune_for_floating_energy",
+    "title": "Recycle rune for floating energy",
+    "setup": "runes",
+    "gesture": "Right-click a ready rune; check return and visible resource delta.",
+    "match": {
+      "kind": "use_rune",
+      "fields": {}
+    },
+    "sound": ["card.move", "resource.gain"],
+    "motion": "rune-flight"
+  },
+  {
+    "id": "adjust_floating_resource",
+    "title": "Adjust floating resource",
+    "setup": "runes",
+    "gesture": "Click the resource widget and explicitly add one Energy.",
+    "match": {
+      "kind": "add_rune_resources",
+      "fields": {}
+    },
+    "sound": ["resource.gain"],
+    "motion": "counter"
+  },
+  {
+    "id": "clear_floating_resources",
+    "title": "Clear floating resources",
+    "setup": "pool",
+    "gesture": "Open the resource widget and clear all floating resources.",
+    "match": {
+      "kind": "clear_rune_pool",
+      "fields": {}
+    },
+    "sound": ["resource.spend"],
+    "motion": "counter"
+  },
+  {
+    "id": "floating_resource_batch",
+    "title": "Floating resource batch",
+    "setup": "runes",
+    "gesture": "Open your resource widget, Declare resource batch: Energy2 + Fury1 + Universal1, then commit once.",
+    "match": {
+      "kind": "add_rune_resources",
+      "fields": {
+        "energy": 2,
+        "power": {
+          "Fury": 1,
+          "Universal": 1
+        }
+      }
+    },
+    "sound": ["resource.gain"],
+    "motion": "counter"
+  },
+  {
+    "id": "rune_batch",
+    "title": "Rune batch",
+    "setup": "runes",
+    "gesture": "Use rune-deck context to channel two in one operation.",
+    "match": {
+      "kind": "channel_runes",
+      "fields": {
+        "count": 2
+      }
+    },
+    "sound": ["card.reveal"],
+    "motion": "rune-flight"
+  },
+  {
+    "id": "payment_batch",
+    "title": "Payment batch",
+    "setup": "runes",
+    "gesture": "Open a hand card Pay: declare two Energy, preview and commit; card stays in hand.",
+    "match": {
+      "kind": "payment",
+      "fields": {}
+    },
+    "sound": ["resource.spend"],
+    "motion": "rotate"
+  },
+  {
+    "id": "adjust_legend_xp",
+    "title": "Adjust legend xp",
+    "setup": "cards",
+    "gesture": "Open the legend card and change XP to one.",
+    "match": {
+      "kind": "set_counter",
+      "fields": {
+        "counter": "xp",
+        "value": 1
+      }
+    },
+    "sound": ["counter.land"],
+    "motion": "counter"
+  },
+  {
+    "id": "adjust_card_counter",
+    "title": "Adjust card counter",
+    "setup": "cards",
+    "gesture": "Hold C, choose White (1) then click/wheel Adaptatron. Red is 2.",
+    "match": {
+      "kind": "annotate",
+      "fields": {}
+    },
+    "sound": ["counter.land"],
+    "motion": "counter"
+  },
+  {
+    "id": "clear_card_counter",
+    "title": "Clear card counter",
+    "setup": "annotations",
+    "gesture": "Alt-click Adaptatron → Counters & labels → Clear white override; zero is a separate value.",
+    "match": {
+      "kind": "annotate",
+      "fields": {
+        "might": null
+      }
+    },
+    "sound": ["counter.land"],
+    "motion": "counter"
+  },
+  {
+    "id": "adjust_card_might",
+    "title": "Adjust card might",
+    "setup": "cards",
+    "gesture": "Hold B and click/wheel Adaptatron; secondary input decrements.",
+    "match": {
+      "kind": "annotate",
+      "fields": {}
+    },
+    "sound": ["counter.land"],
+    "motion": "counter"
+  },
+  {
+    "id": "set_card_label",
+    "title": "Set card label",
+    "setup": "cards",
+    "gesture": "Hold L, press 6 for Stunned, then click Adaptatron.",
+    "match": {
+      "kind": "annotate",
+      "fields": {}
+    },
+    "sound": ["counter.land"],
+    "motion": "marker"
+  },
+  {
+    "id": "set_battlefield_brush",
+    "title": "Set battlefield brush",
+    "setup": "cards",
+    "gesture": "Open Battlefield I context actions and toggle Brush.",
+    "match": {
+      "kind": "field",
+      "fields": {}
+    },
+    "sound": [],
+    "motion": "marker"
+  },
+  {
+    "id": "roll_die",
+    "title": "Roll die",
+    "setup": "cards",
+    "gesture": "Hold Shift+R and choose d6 from the board wheel.",
+    "match": {
+      "kind": "roll",
+      "fields": {
+        "sides": 6
+      }
+    },
+    "sound": ["random.die"],
+    "motion": "dice"
+  },
+  {
+    "id": "unlink_banished_card",
+    "title": "Unlink banished card",
+    "setup": "linked",
+    "gesture": "Open the linked banished card and clear its source.",
+    "match": {
+      "kind": "source_link",
+      "fields": {}
+    },
+    "sound": [],
+    "motion": "marker"
+  },
+  {
+    "id": "dockside_banish_unit",
+    "title": "Dockside banish unit",
+    "setup": "cards",
+    "gesture": "Open Adaptatron source helper and banish/link it to the legend.",
+    "match": {
+      "kind": "move",
+      "fields": {
+        "zone": "banished",
+        "linkSourceId": "p1-legend"
+      }
+    },
+    "sound": ["card.discard"],
+    "motion": "travel"
+  },
+  {
+    "id": "dockside_play_banished",
+    "title": "Dockside play banished",
+    "setup": "linked",
+    "gesture": "Open the linked banished card and play it from the declared source.",
+    "match": {
+      "kind": "move",
+      "fields": {
+        "zone": "base",
+        "sources": [
+          {
+            "id": "p1-unit",
+            "zone": "banished"
+          }
+        ]
+      }
+    },
+    "sound": ["card.play"],
+    "motion": "travel"
+  },
+  {
+    "id": "kharox_play_from_trash",
+    "title": "Kharox play from trash",
+    "setup": "piles",
+    "gesture": "Open the Trash card, choose its source and play to base.",
+    "match": {
+      "kind": "move",
+      "fields": {
+        "zone": "base",
+        "sources": [
+          {
+            "id": "p1-trash",
+            "zone": "discard"
+          }
+        ]
+      }
+    },
+    "sound": ["card.play"],
+    "motion": "travel"
+  },
+  {
+    "id": "animate_orianna_gear",
+    "title": "Animate orianna gear",
+    "setup": "cards",
+    "gesture": "Open Iron Ballista, declare unit might/source, then restore printed type/might.",
+    "match": {
+      "kind": "source_link",
+      "fields": {}
+    },
+    "sound": [],
+    "motion": "marker"
+  },
+  {
+    "id": "choose_neeko_legend",
+    "title": "Choose neeko legend",
+    "setup": "cards",
+    "gesture": "Open the legend card and record an additional declared legend.",
+    "match": {
+      "kind": "choose_legend",
+      "fields": {}
+    },
+    "sound": [],
+    "motion": "marker"
+  },
+  {
+    "id": "chain_add",
+    "title": "Chain add",
+    "setup": "cards",
+    "gesture": "Click Cleave in hand, then Shift-click Adaptatron twice; only Cleave moves.",
+    "match": {
+      "kind": "chain_add",
+      "fields": {}
+    },
+    "sound": ["card.play", "effect.trigger"],
+    "motion": "travel"
+  },
+  {
+    "id": "chain_set_repeat",
+    "title": "Chain set repeat",
+    "setup": "chain",
+    "gesture": "Open the physical Cleave chain entry and change Repeat to two.",
+    "match": {
+      "kind": "chain_edit",
+      "fields": {
+        "repeat": 2
+      }
+    },
+    "sound": [],
+    "motion": "marker"
+  },
+  {
+    "id": "chain_set_flow",
+    "title": "Chain set flow",
+    "setup": "chain",
+    "gesture": "Open the physical Cleave chain entry and mark Flow.",
+    "match": {
+      "kind": "chain_edit",
+      "fields": {
+        "flow": true
+      }
+    },
+    "sound": [],
+    "motion": "marker"
+  },
+  {
+    "id": "chain_set_resolve_vote",
+    "title": "Chain set resolve vote",
+    "setup": "chain",
+    "gesture": "Press A as p1, switch to p2 and press A.",
+    "match": {
+      "kind": "chain_approve",
+      "fields": {}
+    },
+    "sound": [],
+    "motion": "focus"
+  },
+  {
+    "id": "chain_resolve",
+    "title": "Chain resolve",
+    "setup": "approved",
+    "gesture": "Press S as p1: Cleave goes to Trash without executing printed text.",
+    "match": {
+      "kind": "chain_resolve",
+      "fields": {}
+    },
+    "sound": ["card.discard", "phase.change"],
+    "motion": "travel"
+  },
+  {
+    "id": "target_arrow_add",
+    "title": "Target arrow add",
+    "setup": "chain",
+    "gesture": "Hold T and click opposing Albus Ferros; its state must not change.",
+    "match": {
+      "kind": "arrow",
+      "fields": {}
+    },
+    "sound": [],
+    "motion": "arrow"
+  },
+  {
+    "id": "target_arrow_remove",
+    "title": "Target arrow remove",
+    "setup": "arrows",
+    "gesture": "Open existing arrow/source actions and remove one/source/all own arrows.",
+    "match": {
+      "kind": "arrow",
+      "fields": {
+        "id": "fixture-arrow"
+      }
+    },
+    "sound": [],
+    "motion": "arrow"
+  },
+  {
+    "id": "target_arrow_remove_from_source",
+    "title": "Target arrow remove from source",
+    "setup": "arrows",
+    "gesture": "Open existing arrow/source actions and remove one/source/all own arrows.",
+    "match": {
+      "kind": "arrow",
+      "fields": {
+        "clearSource": "fixture-spell"
+      }
+    },
+    "sound": [],
+    "motion": "arrow"
+  },
+  {
+    "id": "target_arrow_clear_all",
+    "title": "Target arrow clear all",
+    "setup": "arrows",
+    "gesture": "Open existing arrow/source actions and remove one/source/all own arrows.",
+    "match": {
+      "kind": "arrow",
+      "fields": {
+        "clearAll": true
+      }
+    },
+    "sound": [],
+    "motion": "arrow"
+  },
+  {
+    "id": "battlefield_conquer_pass_focus",
+    "title": "Battlefield conquer pass focus",
+    "setup": "focus",
+    "gesture": "Press W as current holder; switch seats and pass back.",
+    "match": {
+      "kind": "focus",
+      "fields": {
+        "command": "pass"
+      }
+    },
+    "sound": [],
+    "motion": "focus"
+  },
+  {
+    "id": "battlefield_conquer_pass_response",
+    "title": "Battlefield conquer pass response",
+    "setup": "focus",
+    "gesture": "Press W as current holder; switch seats and pass back.",
+    "match": {
+      "kind": "focus",
+      "fields": {
+        "command": "pass"
+      }
+    },
+    "sound": [],
+    "motion": "focus"
+  },
+  {
+    "id": "battlefield_conquer_set_optional_pass",
+    "title": "Battlefield conquer set optional pass",
+    "setup": "four",
+    "gesture": "As p3 open Battlefield I focus actions and declare optional pass.",
+    "match": {
+      "kind": "focus",
+      "fields": {
+        "command": "optional"
+      }
+    },
+    "sound": [],
+    "motion": "focus"
+  },
+  {
+    "id": "battlefield_conquer_dismiss",
+    "title": "Battlefield conquer dismiss",
+    "setup": "focus",
+    "gesture": "As p1 dismiss the Battlefield I declaration.",
+    "match": {
+      "kind": "focus",
+      "fields": {
+        "command": "dismiss"
+      }
+    },
+    "sound": [],
+    "motion": "focus"
+  },
+  {
+    "id": "battlefield_conquer_confirm",
+    "title": "Battlefield conquer confirm",
+    "setup": "focus",
+    "gesture": "Press Q for Conquer; repeat explicit +Score and +Draw choices.",
+    "match": {
+      "kind": "focus",
+      "fields": {
+        "command": "conquer"
+      }
+    },
+    "sound": ["phase.change"],
+    "motion": "focus"
+  },
+  {
+    "id": "end_turn",
+    "title": "End turn",
+    "setup": "turn",
+    "gesture": "Press Space as p1; p2 private cards stay until p2 starts its routine.",
+    "match": {
+      "kind": "end_turn",
+      "fields": {}
+    },
+    "sound": ["turn.change"],
+    "motion": "turn"
+  },
+  {
+    "id": "end_beginning_phase",
+    "title": "End beginning phase",
+    "setup": "beginning",
+    "gesture": "Press Space once to continue beginning; repeated input must not draw twice.",
+    "match": {
+      "kind": "routine",
+      "fields": {
+        "command": "continue"
+      }
+    },
+    "sound": ["card.draw", "card.reveal"],
+    "motion": "rune-flight"
+  },
+  {
+    "id": "set_extra_turn",
+    "title": "Set extra turn",
+    "setup": "chain",
+    "gesture": "Alt-click physical chain Cleave and toggle its source extra turn; toggle again to cancel.",
+    "match": {
+      "kind": "extra_turn",
+      "fields": {
+        "sourceId": "fixture-spell"
+      }
+    },
+    "sound": [],
+    "motion": "marker"
+  },
+  {
+    "id": "set_score",
+    "title": "Set score",
+    "setup": "cards",
+    "gesture": "Click your score track and correct its value; target score is not a result.",
+    "match": {
+      "kind": "set_score",
+      "fields": {}
+    },
+    "sound": ["counter.land"],
+    "motion": "counter"
+  },
+  {
+    "id": "adjust_score",
+    "title": "Adjust score",
+    "setup": "cards",
+    "gesture": "Click your score track and correct its value; target score is not a result.",
+    "match": {
+      "kind": "set_score",
+      "fields": {}
+    },
+    "sound": ["counter.land"],
+    "motion": "counter"
+  },
+  {
+    "id": "set_show_legend_xp_counter",
+    "title": "Set show legend xp counter",
+    "setup": "cards",
+    "gesture": "Open legend/turn settings and toggle the named preference.",
+    "match": {
+      "kind": "preferences",
+      "fields": {
+        "showXp": true
+      }
+    },
+    "sound": [],
+    "motion": "state"
+  },
+  {
+    "id": "set_stop_at_beginning_phase",
+    "title": "Set stop at beginning phase",
+    "setup": "cards",
+    "gesture": "Open legend/turn settings and toggle the named preference.",
+    "match": {
+      "kind": "preferences",
+      "fields": {
+        "stopAtBeginning": true
+      }
+    },
+    "sound": [],
+    "motion": "state"
+  },
+  {
+    "id": "set_skip_draw_phase",
+    "title": "Set skip draw phase",
+    "setup": "cards",
+    "gesture": "Open legend/turn settings and toggle the named preference.",
+    "match": {
+      "kind": "preferences",
+      "fields": {
+        "skipDraw": true
+      }
+    },
+    "sound": [],
+    "motion": "state"
+  },
+  {
+    "id": "set_auto_score_from_hold",
+    "title": "Set auto score from hold",
+    "setup": "cards",
+    "gesture": "Open legend/turn settings and toggle the named preference.",
+    "match": {
+      "kind": "preferences",
+      "fields": {
+        "confirmHold": true
+      }
+    },
+    "sound": [],
+    "motion": "state"
+  },
+  {
+    "id": "rewind_last_action",
+    "title": "Rewind last action",
+    "setup": "recovery",
+    "gesture": "Drag Adaptatron to Battlefield I, then press R.",
+    "match": {
+      "kind": "rewind",
+      "fields": {}
+    },
+    "sound": [],
+    "motion": "recovery"
+  },
+  {
+    "id": "respond_rewind_confirmation",
+    "title": "Respond rewind confirmation",
+    "setup": "consent",
+    "gesture": "Move a card, press R, switch seats and approve/decline; requester can cancel.",
+    "match": {
+      "kind": "recovery_response",
+      "fields": {}
+    },
+    "sound": [],
+    "motion": "recovery"
+  },
+  {
+    "id": "forward_last_rewind",
+    "title": "Forward last rewind",
+    "setup": "recovery",
+    "gesture": "Move Adaptatron, press R, then Mod+Backspace.",
+    "match": {
+      "kind": "forward",
+      "fields": {}
+    },
+    "sound": [],
+    "motion": "recovery"
+  }
+]

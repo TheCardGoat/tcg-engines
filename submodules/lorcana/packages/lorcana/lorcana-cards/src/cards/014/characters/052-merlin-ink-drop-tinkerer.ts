@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { merlinInkDropTinkererI18n } from "./052-merlin-ink-drop-tinkerer.i18n";
+
 import { shift } from "../../../helpers/abilities/shift";
 
 export const merlinInkDropTinkerer: CharacterCard = {
@@ -32,15 +33,16 @@ export const merlinInkDropTinkerer: CharacterCard = {
   inkable: false,
   externalIds: {
     lorcast: "crd_df613732dc6641a6b0a8699c056c070f",
+    tcgPlayer: "722402",
   },
   text: [
     {
       title: "Shift 5 {I}",
     },
     {
-      title: "WHAT",
+      title: "WHAT A DISCOVERY!",
       description:
-        "A DISCOVERY! When you play this character, get 1 ink drop. If you used Shift to play him, get 2 ink drops instead. (Each ink drop may be removed to pay 1 {I}.)",
+        "When you play this character, get 1 ink drop. If you used Shift to play him, get 2 ink drops instead. (Each ink drop may be removed to pay 1 {I}.)",
     },
   ],
   classifications: ["Dreamborn", "Mentor", "Sorcerer"],

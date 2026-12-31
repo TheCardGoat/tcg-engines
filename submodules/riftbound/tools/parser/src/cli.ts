@@ -27,11 +27,17 @@ async function main(): Promise<void> {
       ? configuredOutput
       : path.resolve(workspaceRoot, configuredOutput);
     const production = process.argv.includes("--production");
+    const assetManifest = option("asset-manifest");
     const catalog = await generateRiftboundCatalogFiles({
       snapshotPath: inputPath,
       outputDirectory,
       production,
+      ...(assetManifest ? { assetManifest: path.resolve(workspaceRoot, assetManifest) } : {}),
     });
+    console.log(
+      "Pending mirror replacements: " +
+        catalog.cards.flatMap((c) => c.printings).filter((p) => p.pendingFace).length,
+    );
     console.log(`Wrote ${catalog.cards.length} cards to ${outputDirectory}.`);
     return;
   }
@@ -47,7 +53,9 @@ async function main(): Promise<void> {
     return;
   }
 
-  throw new Error("Usage: cli.ts generate|verify --input path [--out path] [--production]");
+  throw new Error(
+    "Usage: cli.ts generate|verify --input path [--out path] [--production] [--asset-manifest path]",
+  );
 }
 
 main().catch((error: unknown) => {

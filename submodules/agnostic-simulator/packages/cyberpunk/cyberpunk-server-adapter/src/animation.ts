@@ -37,8 +37,42 @@ const PRIVATE_ZONES = new Set(["hand", "deck", "legendArea", "eddieArea"]);
 export function cyberpunkAnimationPlan(
   id: string,
   script: AnimationScript,
+  events: readonly { type: string }[] = [],
 ): AnimationPlanV2 | null {
-  const steps = script.steps.flatMap((step) => mapStep(step));
+  // Payment emits a run of cardSpent events followed by one aggregate cost.
+  // Keep every rotation but let the total own the sound.
+  const paid = new Set<AnimationStep>();
+  script.steps.forEach((cost, index) => {
+    if (cost.kind !== "resourceFloat" || cost.resource !== "eddies" || cost.delta >= 0) return;
+    for (let i = index - 1; i >= 0 && i >= index + cost.delta; i--) {
+      const tap = script.steps[i];
+      if (
+        tap?.kind !== "entityStateChange" ||
+        tap.change !== "spent" ||
+        tap.playerId !== cost.playerId ||
+        tap.startMs !== cost.startMs
+      )
+        break;
+      paid.add(tap);
+    }
+  });
+  const steps = script.steps.flatMap((step) => mapStep(step, paid.has(step)));
+  // A phase banner can already own the turn. Results belong to EndGameModal.
+  let turns = steps.filter((step) => step.audioCue === "turn.change").length;
+  events.forEach((event, index) => {
+    if (event.type === "turnStarted" && turns > 0) {
+      turns--;
+      return;
+    }
+    if (event.type !== "turnStarted" && event.type !== "gigDieRolled") return;
+    steps.push({
+      id: `system-${index}`,
+      type: "hold",
+      startAtMs: 0,
+      durationMs: 0,
+      audioCue: event.type === "turnStarted" ? "turn.change" : "random.die",
+    });
+  });
   if (steps.length === 0) return null;
   return AnimationPlanV2Schema.parse({ id, version: 2, steps });
 }
@@ -85,7 +119,13 @@ export function projectCyberpunkAuthoritativeAnimationPlan(
                 ? "public"
                 : step.to?.kind === "zone" && step.to.id === "legendArea"
                   ? step.destinationFace
-                  : (destination.face ?? step.destinationFace),
+                  : step.from?.kind === "zone" &&
+                      step.from.id === "deck" &&
+                      step.to?.kind === "zone" &&
+                      step.to.id === "eddieArea" &&
+                      step.destinationFace === "hidden"
+                    ? "hidden"
+                    : (destination.face ?? step.destinationFace),
         };
       }
       if (step.type === "valueDelta") {
@@ -124,7 +164,7 @@ export function projectCyberpunkAuthoritativeAnimationPlan(
   });
 }
 
-function mapStep(step: AnimationStep): AnimationStepV2[] {
+function mapStep(step: AnimationStep, paid: boolean): AnimationStepV2[] {
   const base = {
     id: step.id,
     startAtMs: step.startMs,
@@ -142,6 +182,17 @@ function mapStep(step: AnimationStep): AnimationStepV2[] {
               : zoneRef(step.target.zone, step.target.playerId),
           style: "pulse",
           tone: step.tone,
+          // A reaction pass can pulse the field. Only resolved combat owns the impact.
+          audioCue:
+            step.tone === "negative"
+              ? "combat.block"
+              : step.reason === "activateAbility" || step.reason === "resolveTrigger"
+                ? "effect.trigger"
+                : step.reason === "resolveAttack"
+                  ? undefined
+                  : step.reason === "deckCardsPlaced"
+                    ? "card.move"
+                    : "choice.confirm",
           ...(step.label ? { label: step.label } : {}),
         },
       ];
@@ -182,13 +233,16 @@ function mapStep(step: AnimationStep): AnimationStepV2[] {
           // source until their own step starts instead of vanishing when the
           // presentation state advances to the command's end state.
           ...(step.kind === "cardExit" ? { sourcePresentation: "hold" as const } : {}),
-          audioCue: resolvingEffect
-            ? "card.play"
-            : step.kind === "cardExit" && step.exitReason === "defeated"
-              ? "card.destroy"
-              : step.toZone === "trash"
-                ? "card.discard"
-                : "card.move",
+          audioCue:
+            resolvingEffect ||
+            ((step.fromZone === "hand" || step.fromZone === "legendArea") &&
+              step.toZone === "field")
+              ? "card.play"
+              : step.kind === "cardExit" && step.exitReason === "defeated"
+                ? "card.destroy"
+                : step.toZone === "trash"
+                  ? "card.discard"
+                  : "card.move",
         },
       ];
     }
@@ -219,7 +273,7 @@ function mapStep(step: AnimationStep): AnimationStepV2[] {
           // The host stays mounted while the gear clone flies onto it; only the
           // gear's own hand slot is suppressed behind the flying clone.
           destinationPresentation: "overlay",
-          audioCue: "card.move",
+          audioCue: "relation.change",
         },
       ];
     case "cardReveal": {
@@ -306,7 +360,7 @@ function mapStep(step: AnimationStep): AnimationStepV2[] {
             ? { player: { kind: "player" as const, id: String(step.turnPlayerId) } }
             : {}),
           ...(step.turnNumber ? { turnNumber: step.turnNumber } : {}),
-          audioCue: "turn.change",
+          audioCue: step.variant === "turn" ? "turn.change" : "phase.change",
         },
       ];
     case "entityStateChange":
@@ -321,7 +375,7 @@ function mapStep(step: AnimationStep): AnimationStepV2[] {
           destinationFace: "public",
           fromRotationDeg: step.change === "spent" ? 0 : 90,
           toRotationDeg: step.change === "spent" ? 90 : 0,
-          audioCue: step.change === "spent" ? "resource.spend" : "card.move",
+          audioCue: paid ? undefined : step.change === "spent" ? "card.exhaust" : "card.ready",
         },
       ];
     case "resourceFloat":
@@ -336,7 +390,8 @@ function mapStep(step: AnimationStep): AnimationStepV2[] {
             label: "GIG",
             ...(step.previousValue !== undefined ? { fromValue: step.previousValue } : {}),
             ...(step.newValue !== undefined ? { toValue: step.newValue } : {}),
-            audioCue: step.delta < 0 ? "resource.spend" : "resource.gain",
+            audioCue:
+              step.delta === 0 ? undefined : step.delta < 0 ? "resource.spend" : "resource.gain",
           },
         ];
       }
@@ -347,7 +402,8 @@ function mapStep(step: AnimationStep): AnimationStepV2[] {
           subject: zoneRef("eddieArea", step.playerId),
           delta: step.delta,
           label: "EDDIES",
-          audioCue: step.delta < 0 ? "resource.spend" : "resource.gain",
+          audioCue:
+            step.delta === 0 ? undefined : step.delta < 0 ? "resource.spend" : "resource.gain",
         },
       ];
     case "effectTarget":
@@ -382,6 +438,12 @@ function mapStep(step: AnimationStep): AnimationStepV2[] {
             ? entityRef(step.defenderId)
             : gigZoneRef("gigArea", step.rivalId),
           reason: step.reason === "attackResolved" ? "resolved" : "declared",
+          audioCue:
+            step.reason !== "attackResolved"
+              ? "combat.start"
+              : step.preventedCardIds?.length
+                ? "damage.prevent"
+                : "combat.hit",
           attackKind: step.attackKind,
           label: step.reason === "attackResolved" ? "RESULT" : "ATTACK",
           sourceStatus:
@@ -418,6 +480,7 @@ function mapStep(step: AnimationStep): AnimationStepV2[] {
           source: entityRef(step.attackerId),
           target: entityRef(step.blockerId),
           reason: "blocked",
+          audioCue: "combat.block",
           label: "BLOCKED",
           sourceStatus: "ATTACKER",
           targetStatus: "BLOCKER",

@@ -31,6 +31,7 @@ export const hiroHamadaPioneeringInventor: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_c3250b91153c47ebb081f8ea5a461da0",
+    tcgPlayer: "722500",
   },
   text: [
     {

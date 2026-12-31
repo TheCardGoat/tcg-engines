@@ -6,7 +6,7 @@ export const kakamoraPirateChiefI18n: Record<Languages, I18nProperties> = {
     version: "Pirate Chief",
     text: [
       {
-        title: "COCONUT LEADER",
+        title: "HEAD COCONUT",
         description:
           "Whenever this character quests, you may draw a card. Then, choose and discard a card to deal 1 damage to chosen character or location. If a Pirate character card was discarded, deal 3 damage to that character or location instead.",
       },
@@ -50,7 +50,7 @@ export const kakamoraPirateChiefI18n: Record<Languages, I18nProperties> = {
     version: "Jefe Pirata",
     text: [
       {
-        title: "LÍDER DEL COCO",
+        title: "COCO JEFE",
         description:
           "Siempre que este personaje realice una misión, puedes robar una carta. Luego, elige y descarta una carta para causar 1 daño al personaje o ubicación elegida. Si se descartó una carta de personaje pirata, en su lugar inflige 3 daños a ese personaje o ubicación.",
       },

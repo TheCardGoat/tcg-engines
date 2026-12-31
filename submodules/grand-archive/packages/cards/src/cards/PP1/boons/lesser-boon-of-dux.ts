@@ -81,7 +81,7 @@ export const lesserBoonOfDux: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
                 kind: "object",
                 zones: ["field"],
                 relationship: "controlled-by",
-                player: "controller",
+                player: "each-player",
                 filter: {
                   kind: "type",
                   oneOf: ["ALLY"],

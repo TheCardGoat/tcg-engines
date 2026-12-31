@@ -2,6 +2,7 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
+import { createPointerEvent } from "../testing/createPointerEvent";
 
 import { useSuppressClickAfterDrag } from "./useSuppressClickAfterDrag";
 
@@ -42,7 +43,7 @@ describe("useSuppressClickAfterDrag", () => {
 
     renderSource(false);
     act(() => {
-      button().dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+      button().dispatchEvent(createPointerEvent("pointerdown", { bubbles: true }));
       button().click();
     });
     expect(onClick).toHaveBeenCalledOnce();
@@ -53,7 +54,7 @@ describe("useSuppressClickAfterDrag", () => {
     expect(onClick).toHaveBeenCalledOnce();
 
     act(() => {
-      button().dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+      button().dispatchEvent(createPointerEvent("pointerdown", { bubbles: true }));
       button().click();
     });
     expect(onClick).toHaveBeenCalledTimes(2);

@@ -27,7 +27,10 @@ This skill is typically the first step of [`triage-player-report`](../../command
 
 Source: [`packages/tools/replay-cli`](../../../packages/tools/replay-cli) (package `@tcg/replay-cli`, bin `tcg-replay`). The CLI has two modes — **trace mode** (default; this skill's primary workflow) and **browser mode** (`--open` / `--fork`, see below) for moving the rest of triage into the UI.
 
-Trace-mode invocation:
+Run the commands below from `submodules/lorcana/`. Replay inspection requires
+authorized access. The CLI uses agent replay context when available. Access
+to raw replay data requires separate credentials. Keep credentials and replay
+output out of Git.
 
 ```bash
 bun packages/tools/replay-cli/src/cli.ts --replay-id <gameId> --turn <n>
@@ -111,7 +114,7 @@ What "involved" means: any `cardInstanceId` that appears inside the turn's `patc
 ## Workflow (canonical)
 
 1. **Get the replay id and turn.** From a Linear ticket, support thread, or directly from the user. If only the report text is available, ask explicitly.
-2. **Run the CLI.** Use `bun packages/tools/replay-cli/src/cli.ts --replay-id <id> --turn <n>` from the repo root. Capture stdout to a file if the output is long — the `--- INITIAL STATE ---` block can be large.
+2. **Run the CLI.** Use `bun packages/tools/replay-cli/src/cli.ts --replay-id <id> --turn <n>` from `submodules/lorcana/`. Use an ignored local file for long traces.
 3. **Read `--- CARDS INVOLVED ---` first.** This is your shortlist of files to inspect. Each line gives you the exact path (set / type / number-slug) that you'd otherwise have to derive from a defId by hand.
 4. **Open the card files.** For each card on the shortlist, read its definition (`<NNN>-<slug>.ts`) and its test file (`<NNN>-<slug>.test.ts`) before forming a hypothesis. Don't skip the tests — they tell you what the card is _supposed_ to do.
 5. **Skim the initial state for relevant zones.** You usually don't need the whole `MatchState`; you need the inkwell counts, the `play` zone for both sides, and the hand of the actor whose move is suspect. Search the JSON for the involved instance ids to locate them.
@@ -174,11 +177,11 @@ Rules:
 
 - It does not run patches forward past the requested turn — you only get the pre-turn state and the steps inside the turn. If you need the state at the _end_ of the turn, you'd compute it by applying the printed patches in order to the printed initial state (or just request turn N+1 to get its pre-turn state).
 - It does not run the live engine or re-execute moves. Everything is read-only inspection of persisted patches / logs.
-- It does not need the simulator, websocket gateway, database, or any auth. Just the production replay endpoint and the local card catalog.
+- Trace mode runs without a local simulator, gateway or database.
 
 ## Reference
 
 - CLI source: [`packages/tools/replay-cli/src/cli.ts`](../../../packages/tools/replay-cli/src/cli.ts)
-- Replay payload type: [`packages/lorcana/lorcana-simulator/src/lib/features/replay/fetch-replay.ts`](../../../packages/lorcana/lorcana-simulator/src/lib/features/replay/fetch-replay.ts) (`PersistedReplayData`)
-- API endpoint: `GET /v1/games/lorcana/play/replays/:gameId/data` (see [`platform/apps/general-api/src/modules/play/routes/replay-routes.ts`](../../../../platform/apps/general-api/src/modules/play/routes/replay-routes.ts))
+- See the CLI's [agent context client](../../../packages/tools/replay-cli/src/agent-context.ts)
+  and [raw replay client and `PersistedReplayData` type](../../../packages/tools/replay-cli/src/fetch.ts).
 - Card path conventions: [`packages/lorcana/lorcana-cards/src/cards/<set>/<type>/<NNN>-<slug>.ts`](../../../packages/lorcana/lorcana-cards/src/cards/)

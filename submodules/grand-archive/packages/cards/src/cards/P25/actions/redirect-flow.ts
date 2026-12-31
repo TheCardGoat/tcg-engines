@@ -76,6 +76,7 @@ export const redirectFlow: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
               candidates: {
                 kind: "stack-item",
                 itemTypes: ["ability"],
+                abilityKinds: ["triggered"],
               },
             },
           ],

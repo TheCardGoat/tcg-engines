@@ -39,6 +39,22 @@ export const swuChildrenOfTheWatch = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010111_EN_Children_of_the_Watch_9dd8f42cb4.png",
     },
+    {
+      id: "1802586682",
+      artId: "swu-db:1802586682",
+      setCode: "ASH",
+      collectorNumber: "375",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/375.png",
+    },
+    {
+      id: "9637689250",
+      artId: "swu-db:9637689250",
+      setCode: "ASH",
+      collectorNumber: "613",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/613.png",
+    },
   ],
   abilities: [
     {

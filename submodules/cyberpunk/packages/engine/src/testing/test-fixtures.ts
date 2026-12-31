@@ -22,6 +22,14 @@ export interface GigFixtureEntry {
  */
 export type GigFixture = GigFixtureEntry | number;
 
+/** A full set of claimed Gigs. The d20 must leave the fixer last (CR 8.6.5.1.1). */
+export function fullGigArea(values: Partial<Record<DieType, number>>): GigFixtureEntry[] {
+  return STANDARD_GIG_DICE.toReversed().map((dieType) => ({
+    dieType,
+    faceValue: values[dieType] ?? 1,
+  }));
+}
+
 export type FixtureCardEntry = StructuredCardDefinition | FixtureCardState;
 
 export interface FixtureCardState {

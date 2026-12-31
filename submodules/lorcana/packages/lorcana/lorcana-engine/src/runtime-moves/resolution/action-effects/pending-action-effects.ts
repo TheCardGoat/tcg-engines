@@ -406,3 +406,22 @@ export function mergeActionResolutionInput(
     ...patch,
   });
 }
+
+/** A nested action completes before its parent's remaining instructions. */
+export function transferPendingContinuation(
+  from: PendingActionEffect,
+  to: PendingActionEffect,
+): void {
+  const frame = to.parentPlayContinuations?.find(
+    (frame) => frame.cardPlayed.cardId === from.cardPlayed.cardId,
+  );
+  if (from.bagUsage) {
+    if (frame) frame.bagUsage = from.bagUsage;
+    else to.bagUsage = from.bagUsage;
+  }
+  if (from.parentPlayContinuations?.length)
+    to.parentPlayContinuations = [
+      ...(to.parentPlayContinuations ?? []),
+      ...from.parentPlayContinuations,
+    ];
+}

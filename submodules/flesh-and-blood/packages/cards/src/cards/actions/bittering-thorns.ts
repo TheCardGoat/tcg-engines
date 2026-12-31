@@ -31,12 +31,8 @@ const abilities = {
         amount: 1,
         duration: "this-turn",
         appliesTo: {
-          next: {
-            typeBox: {
-              subtypes: ["Attack"],
-            },
-          },
-          events: ["play", "attack"],
+          next: {},
+          events: ["attack"],
         },
       },
     },

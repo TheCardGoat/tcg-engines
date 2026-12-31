@@ -40,6 +40,22 @@ export const swuJabbaTheHuttEminenceOfTatooine = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010042_EN_Jabba_the_Hutt_77b922672a.png",
     },
+    {
+      id: "7429506105",
+      artId: "swu-db:7429506105",
+      setCode: "ASH",
+      collectorNumber: "306",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/306.png",
+    },
+    {
+      id: "8250410948",
+      artId: "swu-db:8250410948",
+      setCode: "ASH",
+      collectorNumber: "544",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/544.png",
+    },
   ],
   abilities: [
     {

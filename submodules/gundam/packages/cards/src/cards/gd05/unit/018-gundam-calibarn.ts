@@ -66,22 +66,16 @@ export const gd05GundamCalibarn018: UnitCard = {
   effects: [
     {
       type: "triggered",
-      activation: {
-        timing: ["onExResourceExiled"],
-        conditions: [{ type: "eventPlayerIsSelf" }],
-      },
+      activation: { timing: ["onExResourceExiled"], conditions: [{ type: "eventPlayerIsSelf" }] },
       directives: [
         {
           action: {
             action: "reduceNextDamage",
             amount: 3,
-            duration: "thisTurn",
+            consuming: false,
+            target: { owner: "friendly", cardType: "unit", count: 1 },
             source: "enemy",
-            target: {
-              owner: "friendly",
-              cardType: "unit",
-              count: 1,
-            },
+            duration: "thisTurn",
           },
           optional: true,
         },
@@ -91,18 +85,8 @@ export const gd05GundamCalibarn018: UnitCard = {
     },
     {
       type: "triggered",
-      activation: {
-        timing: ["deploy"],
-      },
-      directives: [
-        {
-          action: {
-            action: "placeExResource",
-            count: 3,
-            state: "active",
-          },
-        },
-      ],
+      activation: { timing: ["deploy"] },
+      directives: [{ action: { action: "placeExResource", count: 3, state: "active" } }],
       sourceText: "【Deploy】Place 3 EX Resources.",
     },
   ] as CardEffect[],

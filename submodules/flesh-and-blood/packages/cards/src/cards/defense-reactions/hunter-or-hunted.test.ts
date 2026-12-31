@@ -64,11 +64,15 @@ describe("Hunter or Hunted? (SUP245) AAA", () => {
     expectWait(game).toHaveDecision("effect-resolution");
     Arakni.choose("Snatch");
     game.passBoth();
+    game.passBoth();
 
+    game.helpers.expectLog("flesh-and-blood.search", { playerId: Arakni.id });
     expectFabCard(Dash, snatchYellow).toBeBanished();
     expectFabCard(Dash, snatchBlue).toBeBanished();
     expectFabCard(Arakni, hunterOrHuntedBlue).toBeIn("combatChain");
-    expectFabPlayer(Arakni).toHaveTokenCount("silver", 1);
+    expectFabPlayer(Arakni).toHaveTokenCount("silver", 2);
+    game.helpers.expectLog("flesh-and-blood.shuffle-zone", { playerId: Dash.id });
+    game.helpers.expectNoPublicLog("flesh-and-blood.shuffle-zone", { playerId: Arakni.id });
     expectFabPlayer(Dash).toHaveLife(20);
     game.helpers.expectLog("flesh-and-blood.name-card", {
       playerId: Arakni.id,
@@ -99,6 +103,7 @@ describe("Hunter or Hunted? (SUP245) AAA", () => {
     expect(Dash.zone("deck")).toContain(snatchYellow.canonicalId);
     expect(Dash.zone("banished")).toHaveLength(0);
     expectFabPlayer(Arakni).toHaveTokenCount("silver", 0);
+    game.helpers.expectNoPublicLog("flesh-and-blood.shuffle-zone");
     expectCombat(game).toBeClosed();
   });
 

@@ -96,26 +96,53 @@ export const cellHandler: GrandArchiveCard<GrandArchiveAbilityDefinition, "card"
             kind: "sequence",
             effects: [
               {
-                kind: "continuous",
-                subjects: {
-                  kind: "bound",
-                  binding: "target-1",
-                },
-                affectedSet: "locked",
-                duration: {
-                  kind: "this-turn",
-                },
-                layer: {
-                  layer: "E",
-                  modifies: "stat",
-                  sublayer: "modifier",
-                },
-                change: {
-                  kind: "numeric",
-                  property: "power",
-                  operation: "subtract",
-                  amount: 1,
-                },
+                kind: "sequence",
+                effects: [
+                  {
+                    kind: "continuous",
+                    subjects: {
+                      kind: "bound",
+                      binding: "target-1",
+                    },
+                    affectedSet: "locked",
+                    duration: {
+                      kind: "this-turn",
+                    },
+                    layer: {
+                      layer: "D",
+                      modifies: "ability",
+                    },
+                    change: {
+                      kind: "remove-keyword",
+                      keyword: {
+                        name: "pride",
+                        anyValue: true,
+                      },
+                    },
+                  },
+                  {
+                    kind: "continuous",
+                    subjects: {
+                      kind: "bound",
+                      binding: "target-1",
+                    },
+                    affectedSet: "locked",
+                    duration: {
+                      kind: "this-turn",
+                    },
+                    layer: {
+                      layer: "E",
+                      modifies: "stat",
+                      sublayer: "modifier",
+                    },
+                    change: {
+                      kind: "numeric",
+                      property: "power",
+                      operation: "subtract",
+                      amount: 1,
+                    },
+                  },
+                ],
               },
               {
                 kind: "conditional",

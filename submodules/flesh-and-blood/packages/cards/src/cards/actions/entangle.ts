@@ -34,15 +34,12 @@ export const entangle = definePitchFamily(fabPitchFamilies["entangle"], {
             op: "subtract",
             amount: 2,
             target: {
-              selector: "this-attack",
+              selector: "attack-target",
             },
-            duration: "until-end-of-next-turn",
+            duration: "until-end-of-their-next-turn",
             appliesTo: {
-              next: {
-                typeBox: {
-                  subtypes: ["Attack"],
-                },
-              },
+              next: { hasStatus: "another" },
+              events: ["attack"],
               ordinal: 1,
             },
           },

@@ -99,6 +99,7 @@ export const eb01KudeliaAinaBernsteinIsaribi085: BaseCard = {
               count: 1,
             },
           },
+          dependsOnPrevious: true,
           sharesTargetChoiceWithPrevious: true,
         },
       ],

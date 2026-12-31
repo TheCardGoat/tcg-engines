@@ -1,6 +1,7 @@
 import type { Scenario } from "./types";
 import {
   c,
+  cardScenario,
   CyberpunkTestEngine,
   P1,
   P2,
@@ -10,6 +11,23 @@ import {
 } from "./shared";
 
 export const legendScenarios: Scenario[] = [
+  cardScenario({
+    id: "legendHanakoSwapGigs",
+    group: "legend-qa",
+    label: "Hanako Arasaka · swap Gigs",
+    description:
+      "Spend Hanako to swap your 2 for the rival 5. This creates a pair for the draw at the start of your next turn.",
+    player: {
+      legendArea: [
+        { card: c.welcomeToNightCityRetailHanakoArasakaDaughterOfTheEmperor, faceDown: false },
+      ],
+      gigArea: [
+        { dieType: "d6", faceValue: 2 },
+        { dieType: "d8", faceValue: 5 },
+      ],
+    },
+    rival: { gigArea: [{ dieType: "d10", faceValue: 5 }] },
+  }),
   {
     id: "legendLucynaKushinada",
     group: "legend-passive",
@@ -61,6 +79,45 @@ export const legendScenarios: Scenario[] = [
         { seed: scenarioSeed("legendRebeccaHavingAMomentPrm01"), autoGainGig: false },
       ),
   },
+
+  cardScenario({
+    id: "legendDavidBuiltDifferentPrm01",
+    group: "legend-passive",
+    label: "David Martinez · Built Different (PRM01)",
+    description: "Call David for one Eddie. Rebecca stays face-down.",
+    player: {
+      legendArea: [
+        { card: c.prm01DavidMartinezBuiltDifferent, faceDown: true },
+        { card: c.prm01RebeccaHavingAMoment, faceDown: true },
+      ],
+      eddies: 1,
+      gigArea: [{ dieType: "d4", faceValue: 2 }],
+    },
+  }),
+  ...([1, 2] as const).map((count) =>
+    cardScenario({
+      id: count === 1 ? "legendLucynaFreshBeginningsOneMin" : "legendLucynaFreshBeginningsTwoMin",
+      group: "legend-call-trigger",
+      label: `Lucyna Kushinada · Fresh Beginnings (PRM01) · ${count === 1 ? "one min Gig" : "two min Gigs"}`,
+      description:
+        count === 1
+          ? "Call Lucyna with one min Gig to draw one card."
+          : "Call Lucyna with two min Gigs to draw two cards instead of one.",
+      player: {
+        legendArea: [{ card: c.prm01LucynaKushinadaFreshBeginnings, faceDown: true }],
+        eddies: 1,
+        deck: [
+          c.welcomeToNightCityRetailMoxInciters,
+          c.welcomeToNightCityRetailFloorIt,
+          c.welcomeToNightCityRetailCorpoSecurity,
+        ],
+        gigArea: [
+          { dieType: "d4", faceValue: 1 },
+          { dieType: "d6", faceValue: count === 1 ? 2 : 1 },
+        ],
+      },
+    }),
+  ),
 
   // ── Legend: GO SOLO (V - Corporate Exile) ────────────────────────────────
   {
@@ -171,9 +228,9 @@ export const legendScenarios: Scenario[] = [
   {
     id: "legendVStreetkid",
     group: "legend-defeated",
-    label: "V · Streetkid · GO SOLO with defeated trigger",
+    label: "V · Streetkid · CALL and GO SOLO",
     description:
-      "P1 has V - Streetkid (red, cost 4, power 3, GO SOLO) revealed. Trash has a Braindance program (Afterparty at Lizzie's). Tests Go Solo play and the defeated trigger: mill 3, then recover a Braindance program from trash.",
+      "P1 can Call V to trash three cards and recover a Braindance Program, then use V’s Sell Tag and four Eddies for GO SOLO.",
     build: () =>
       CyberpunkTestEngine.createWithFixture(
         {
@@ -377,8 +434,7 @@ export const legendScenarios: Scenario[] = [
             },
           ],
           eddies: 4,
-          fixerDice: ["d4"],
-          gigArea: [{ dieType: "d20", faceValue: 20 }],
+          gigArea: [{ dieType: "d4", faceValue: 4 }],
         },
         {
           field: [{ card: c.welcomeToNightCityRetailCorpoSecurity, spent: true }],
@@ -1892,7 +1948,8 @@ export const legendScenarios: Scenario[] = [
           eddies: 11,
           gigArea: [
             { dieType: "d4", faceValue: 1 },
-            { dieType: "d20", faceValue: 20 },
+            { dieType: "d8", faceValue: 8 },
+            { dieType: "d12", faceValue: 12 },
           ],
         },
         {

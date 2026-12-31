@@ -32,6 +32,9 @@ export const avatarOfGenbu: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
           id: "67CIhG8hmG-a1",
           kind: "static",
           staticKind: "effects",
+          label: {
+            name: "Deluge 12",
+          },
           text: "[Guo Jia Bonus] Deluge 12 — As long as you have twelve or more water element cards in your graveyard, Avatar of Genbu gets +2POWER and +2LIFE, and has taunt and vigor.",
           restrictions: [
             {

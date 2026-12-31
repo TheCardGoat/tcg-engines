@@ -1,0 +1,866 @@
+[
+  {
+    "id": "ST14-001",
+    "code": "ST14-001",
+    "name": "The-O",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "9",
+    "cost": 8,
+    "color": "White",
+    "ap": 6,
+    "hp": 7,
+    "effect": "<Suppression> (Damage to Shields by an attack is dealt to the first 2 cards simultaneously.)\nEach enemy player's rested Units with the lowest Lv. won't be set as active during the start phase of their turn.",
+    "zone": "Space Earth",
+    "trait": "(Titans) (Jupitris)",
+    "link": "[Paptimus Scirocco]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-001.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-001.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Z Gundam",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-001_p1",
+    "code": "ST14-001",
+    "name": "The-O",
+    "rarity": "LR +",
+    "cardType": "UNIT",
+    "level": "9",
+    "cost": 8,
+    "color": "White",
+    "ap": 6,
+    "hp": 7,
+    "effect": "<Suppression> (Damage to Shields by an attack is dealt to the first 2 cards simultaneously.)\nEach enemy player's rested Units with the lowest Lv. won't be set as active during the start phase of their turn.",
+    "zone": "Space Earth",
+    "trait": "(Titans) (Jupitris)",
+    "link": "[Paptimus Scirocco]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-001_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-001_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Z Gundam",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-002",
+    "code": "ST14-002",
+    "name": "Gundam NT-1 Full Armor",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 4,
+    "color": "White",
+    "ap": 4,
+    "hp": 4,
+    "effect": "<Blocker> (Rest this Unit to change the attack target to it.)",
+    "zone": "Space Earth",
+    "trait": "(Earth Federation)",
+    "link": "(Newtype) Trait / [Christina Mackenzie]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-002.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-002.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0080: War in the Pocket",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-002_p1",
+    "code": "ST14-002",
+    "name": "Gundam NT-1 Full Armor",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 4,
+    "color": "White",
+    "ap": 4,
+    "hp": 4,
+    "effect": "<Blocker> (Rest this Unit to change the attack target to it.)",
+    "zone": "Space Earth",
+    "trait": "(Earth Federation)",
+    "link": "(Newtype) Trait / [Christina Mackenzie]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-002_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-002_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0080: War in the Pocket",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-003",
+    "code": "ST14-003",
+    "name": "Palace Athene",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "White",
+    "ap": 3,
+    "hp": 4,
+    "effect": "【Deploy】Choose 1 enemy player. That player chooses 2 Unit cards from their trash. Exile them from the game.",
+    "zone": "Space Earth",
+    "trait": "(Titans) (Jupitris)",
+    "link": "(Jupitris) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-003.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-003.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Z Gundam",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-003_p1",
+    "code": "ST14-003",
+    "name": "Palace Athene",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "White",
+    "ap": 3,
+    "hp": 4,
+    "effect": "【Deploy】Choose 1 enemy player. That player chooses 2 Unit cards from their trash. Exile them from the game.",
+    "zone": "Space Earth",
+    "trait": "(Titans) (Jupitris)",
+    "link": "(Jupitris) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-003_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-003_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Z Gundam",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-004",
+    "code": "ST14-004",
+    "name": "Geara Doga (Heavy Armed Type)",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "1",
+    "cost": 1,
+    "color": "White",
+    "ap": 2,
+    "hp": 1,
+    "effect": "<Blocker> (Rest this Unit to change the attack target to it.)\nThis Unit can't choose the enemy player as its attack target.",
+    "zone": "Space Earth",
+    "trait": "(Neo Zeon)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-004.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-004.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-004_p1",
+    "code": "ST14-004",
+    "name": "Geara Doga (Heavy Armed Type)",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "1",
+    "cost": 1,
+    "color": "White",
+    "ap": 2,
+    "hp": 1,
+    "effect": "<Blocker> (Rest this Unit to change the attack target to it.)\nThis Unit can't choose the enemy player as its attack target.",
+    "zone": "Space Earth",
+    "trait": "(Neo Zeon)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-004_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-004_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-005",
+    "code": "ST14-005",
+    "name": "G-Falcon DX",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "7",
+    "cost": 6,
+    "color": "White",
+    "ap": 5,
+    "hp": 5,
+    "effect": "【Deploy】Choose 1 enemy Unit that is Lv.6 or lower. Rest it. Then, if there are 7 or more cards in your trash, it gets AP-2 during this turn.",
+    "zone": "Space Earth",
+    "trait": "(Vulture)",
+    "link": "(Vulture) Trait / (Newtype) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-005.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-005.webp?261016"
+    },
+    "sourceTitle": "After War Gundam X",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-005_p1",
+    "code": "ST14-005",
+    "name": "G-Falcon DX",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "7",
+    "cost": 6,
+    "color": "White",
+    "ap": 5,
+    "hp": 5,
+    "effect": "【Deploy】Choose 1 enemy Unit that is Lv.6 or lower. Rest it. Then, if there are 7 or more cards in your trash, it gets AP-2 during this turn.",
+    "zone": "Space Earth",
+    "trait": "(Vulture)",
+    "link": "(Vulture) Trait / (Newtype) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-005_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-005_p1.webp?261016"
+    },
+    "sourceTitle": "After War Gundam X",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-006",
+    "code": "ST14-006",
+    "name": "Full Armor Unicorn Gundam (Destroy Mode)",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "8",
+    "cost": 6,
+    "color": "Green",
+    "ap": 3,
+    "hp": 6,
+    "effect": "【Deploy】Look at the top 3 cards of your deck. You may reveal a number of cards equal to the number of enemy players among them and add them to your hand. Return the remaining cards randomly to the bottom of your deck.\n【During Pair】【Once per Turn】When this Unit would receive battle damage from an enemy Unit with AP equal to or less than it, it doesn't receive that damage.",
+    "zone": "Space Earth",
+    "trait": "(Civilian)",
+    "link": "[Banagher Links]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-006.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-006.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-006_p1",
+    "code": "ST14-006",
+    "name": "Full Armor Unicorn Gundam (Destroy Mode)",
+    "rarity": "LR +",
+    "cardType": "UNIT",
+    "level": "8",
+    "cost": 6,
+    "color": "Green",
+    "ap": 3,
+    "hp": 6,
+    "effect": "【Deploy】Look at the top 3 cards of your deck. You may reveal a number of cards equal to the number of enemy players among them and add them to your hand. Return the remaining cards randomly to the bottom of your deck.\n【During Pair】【Once per Turn】When this Unit would receive battle damage from an enemy Unit with AP equal to or less than it, it doesn't receive that damage.",
+    "zone": "Space Earth",
+    "trait": "(Civilian)",
+    "link": "[Banagher Links]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-006_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-006_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-007",
+    "code": "ST14-007",
+    "name": "Full Armor Unicorn Gundam (Unicorn Mode)",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 3,
+    "color": "Green",
+    "ap": 4,
+    "hp": 4,
+    "effect": "<Breach 3> (During your turn, when this Unit destroys an enemy Unit with battle damage, deal the specified amount of damage to the first card in that opponent's shield area.)",
+    "zone": "Space Earth",
+    "trait": "(Civilian)",
+    "link": "[Banagher Links]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-007.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-007.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-007_p1",
+    "code": "ST14-007",
+    "name": "Full Armor Unicorn Gundam (Unicorn Mode)",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 3,
+    "color": "Green",
+    "ap": 4,
+    "hp": 4,
+    "effect": "<Breach 3> (During your turn, when this Unit destroys an enemy Unit with battle damage, deal the specified amount of damage to the first card in that opponent's shield area.)",
+    "zone": "Space Earth",
+    "trait": "(Civilian)",
+    "link": "[Banagher Links]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-007_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-007_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-008",
+    "code": "ST14-008",
+    "name": "Gundam Heavyarms Custom (EW)",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 4,
+    "color": "Green",
+    "ap": 6,
+    "hp": 4,
+    "effect": "-",
+    "zone": "Space Earth",
+    "trait": "(G Team)",
+    "link": "(G Team) Trait / (Operation Meteor) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-008.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-008.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Wing: Endless Waltz",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-008_p1",
+    "code": "ST14-008",
+    "name": "Gundam Heavyarms Custom (EW)",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 4,
+    "color": "Green",
+    "ap": 6,
+    "hp": 4,
+    "effect": "-",
+    "zone": "Space Earth",
+    "trait": "(G Team)",
+    "link": "(G Team) Trait / (Operation Meteor) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-008_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-008_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Wing: Endless Waltz",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-009",
+    "code": "ST14-009",
+    "name": "Duel Gundam (Assault Shroud)",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 3,
+    "color": "Green",
+    "ap": 3,
+    "hp": 2,
+    "effect": "【Destroyed】Place 1 EX Resource.",
+    "zone": "Space Earth",
+    "trait": "(ZAFT)",
+    "link": "[Yzak Jule]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-009.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-009.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-009_p1",
+    "code": "ST14-009",
+    "name": "Duel Gundam (Assault Shroud)",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 3,
+    "color": "Green",
+    "ap": 3,
+    "hp": 2,
+    "effect": "【Destroyed】Place 1 EX Resource.",
+    "zone": "Space Earth",
+    "trait": "(ZAFT)",
+    "link": "[Yzak Jule]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-009_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-009_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-010",
+    "code": "ST14-010",
+    "name": "Perfect Strike Gundam",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 2,
+    "color": "Green",
+    "ap": 4,
+    "hp": 3,
+    "effect": "-",
+    "zone": "Space Earth",
+    "trait": "(Triple Ship Alliance)",
+    "link": "[Mu La Flaga]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-010.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-010.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-010_p1",
+    "code": "ST14-010",
+    "name": "Perfect Strike Gundam",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 2,
+    "color": "Green",
+    "ap": 4,
+    "hp": 3,
+    "effect": "-",
+    "zone": "Space Earth",
+    "trait": "(Triple Ship Alliance)",
+    "link": "[Mu La Flaga]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-010_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-010_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-011",
+    "code": "ST14-011",
+    "name": "Paptimus Scirocco",
+    "rarity": "C",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "White",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【Attack】Choose 1 enemy Unit. Reduce its AP during this battle by an amount equal to the number of rested enemy Units.",
+    "zone": "-",
+    "trait": "(Titans) (Jupitris) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-011.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-011.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Z Gundam",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-011_p1",
+    "code": "ST14-011",
+    "name": "Paptimus Scirocco",
+    "rarity": "C +",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "White",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【Attack】Choose 1 enemy Unit. Reduce its AP during this battle by an amount equal to the number of rested enemy Units.",
+    "zone": "-",
+    "trait": "(Titans) (Jupitris) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-011_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-011_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Z Gundam",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-012",
+    "code": "ST14-012",
+    "name": "Banagher Links",
+    "rarity": "C",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Green",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【When Paired】Choose 1 friendly Unit that is Lv.5 or higher. During this turn, it may choose an active enemy Unit with 5 or less AP as its attack target.",
+    "zone": "-",
+    "trait": "(Civilian) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-012.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-012.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-012_p1",
+    "code": "ST14-012",
+    "name": "Banagher Links",
+    "rarity": "C +",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Green",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【When Paired】Choose 1 friendly Unit that is Lv.5 or higher. During this turn, it may choose an active enemy Unit with 5 or less AP as its attack target.",
+    "zone": "-",
+    "trait": "(Civilian) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-012_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-012_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-013",
+    "code": "ST14-013",
+    "name": "Natural Talent",
+    "rarity": "C",
+    "cardType": "COMMAND",
+    "level": "4",
+    "cost": 2,
+    "color": "White",
+    "ap": null,
+    "hp": null,
+    "effect": "【Burst】Choose 1 enemy Unit. It gets AP-3 during this turn.\n【Main】/【Action】When playing this card, choose 1 of the following effects and activate it：\n\n■Choose 1 to 2 enemy Units with 3 or less HP. Rest them.\n\n■Choose 1 enemy Unit. It gets AP-3 during this turn.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-013.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-013.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Z Gundam",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-013_p1",
+    "code": "ST14-013",
+    "name": "Natural Talent",
+    "rarity": "C +",
+    "cardType": "COMMAND",
+    "level": "4",
+    "cost": 2,
+    "color": "White",
+    "ap": null,
+    "hp": null,
+    "effect": "【Burst】Choose 1 enemy Unit. It gets AP-3 during this turn.\n【Main】/【Action】When playing this card, choose 1 of the following effects and activate it：\n\n■Choose 1 to 2 enemy Units with 3 or less HP. Rest them.\n\n■Choose 1 enemy Unit. It gets AP-3 during this turn.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-013_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-013_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Z Gundam",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-014",
+    "code": "ST14-014",
+    "name": "Blazing Mobile Suit Rider",
+    "rarity": "C",
+    "cardType": "COMMAND",
+    "level": "5",
+    "cost": 1,
+    "color": "White",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Main】/【Action】Choose 1 enemy Unit that is Lv.5 or lower. It gets AP-3 during this turn. If there are 4 or more Command cards in your trash, choose 1 enemy Unit instead.\n\n(This card that is being activated is not counted.)\n【Pilot】[Garrod Ran & Tiffa Adill]",
+    "zone": "-",
+    "trait": "(Vulture) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-014.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-014.webp?261016"
+    },
+    "sourceTitle": "After War Gundam X",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-014_p1",
+    "code": "ST14-014",
+    "name": "Blazing Mobile Suit Rider",
+    "rarity": "C +",
+    "cardType": "COMMAND",
+    "level": "5",
+    "cost": 1,
+    "color": "White",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Main】/【Action】Choose 1 enemy Unit that is Lv.5 or lower. It gets AP-3 during this turn. If there are 4 or more Command cards in your trash, choose 1 enemy Unit instead.\n\n(This card that is being activated is not counted.)\n【Pilot】[Garrod Ran & Tiffa Adill]",
+    "zone": "-",
+    "trait": "(Vulture) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-014_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-014_p1.webp?261016"
+    },
+    "sourceTitle": "After War Gundam X",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-015",
+    "code": "ST14-015",
+    "name": "Battlefield Emotions",
+    "rarity": "C",
+    "cardType": "COMMAND",
+    "level": "4",
+    "cost": 4,
+    "color": "Green",
+    "ap": null,
+    "hp": null,
+    "effect": "【Burst】Place 1 EX Resource.\n【Main】Place 1 rested Resource. Then, if you have not set one of your Resources as active with an effect this turn, choose a number of your Resources equal to the number of enemy players. Set them as active.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-015.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-015.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-015_p1",
+    "code": "ST14-015",
+    "name": "Battlefield Emotions",
+    "rarity": "C +",
+    "cardType": "COMMAND",
+    "level": "4",
+    "cost": 4,
+    "color": "Green",
+    "ap": null,
+    "hp": null,
+    "effect": "【Burst】Place 1 EX Resource.\n【Main】Place 1 rested Resource. Then, if you have not set one of your Resources as active with an effect this turn, choose a number of your Resources equal to the number of enemy players. Set them as active.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-015_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-015_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-016",
+    "code": "ST14-016",
+    "name": "Gryphios 2",
+    "rarity": "C",
+    "cardType": "BASE",
+    "level": "3",
+    "cost": 1,
+    "color": "White",
+    "ap": null,
+    "hp": 5,
+    "effect": "【Burst】Deploy this card.\n【Deploy】Add 1 of your Shields to your hand.\n\n【Once per Turn】During your turn, when a friendly Unit links, choose 1 enemy Unit that is Lv.5 or lower. It gets AP-1 during this turn.",
+    "zone": "Space",
+    "trait": "(Titans) (Stronghold)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-016.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-016.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Z Gundam",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  },
+  {
+    "id": "ST14-016_p1",
+    "code": "ST14-016",
+    "name": "Gryphios 2",
+    "rarity": "C +",
+    "cardType": "BASE",
+    "level": "3",
+    "cost": 1,
+    "color": "White",
+    "ap": null,
+    "hp": 5,
+    "effect": "【Burst】Deploy this card.\n【Deploy】Add 1 of your Shields to your hand.\n\n【Once per Turn】During your turn, when a friendly Unit links, choose 1 enemy Unit that is Lv.5 or lower. It gets AP-1 during this turn.",
+    "zone": "Space",
+    "trait": "(Titans) (Stronghold)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST14-016_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST14-016_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Z Gundam",
+    "getIt": "Heavy Dominion [ST14]",
+    "set": {
+      "id": "st14",
+      "name": "Heavy Dominion [ST14]",
+      "packageId": "616014"
+    }
+  }
+]

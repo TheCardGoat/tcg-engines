@@ -36,6 +36,22 @@ export const swuRashAction = {
       rarity: "uncommon",
       imageUrl: "https://cdn.starwarsunlimited.com//08010162_EN_Rash_Action_e7e60cdf90.png",
     },
+    {
+      id: "6572831926",
+      artId: "swu-db:6572831926",
+      setCode: "ASH",
+      collectorNumber: "664",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/664.png",
+    },
+    {
+      id: "9188778280",
+      artId: "swu-db:9188778280",
+      setCode: "ASH",
+      collectorNumber: "426",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/426.png",
+    },
   ],
   abilities: [
     ability.action({

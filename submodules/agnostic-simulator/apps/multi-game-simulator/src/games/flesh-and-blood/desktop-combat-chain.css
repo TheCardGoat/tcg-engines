@@ -337,7 +337,7 @@
     .fab-chain-step-progress-marker {
     transform: scale(0.85);
     transform-origin: center;
-    transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform var(--tcg-motion-control, 160ms) cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .fab-combat-chain--desktop.fab-combat-chain-active
@@ -371,8 +371,8 @@
     text-transform: none;
     transform: translate(-0.25rem, -50%);
     transition:
-      opacity 120ms ease-out,
-      transform 120ms ease-out;
+      opacity var(--tcg-motion-control, 120ms) ease-out,
+      transform var(--tcg-motion-control, 120ms) ease-out;
   }
 
   .fab-combat-chain--desktop.fab-combat-chain-active
@@ -534,9 +534,9 @@
     opacity: 0;
     transform: translate(-50%, 0.2rem);
     transition:
-      opacity 120ms ease,
-      transform 120ms ease,
-      visibility 120ms ease;
+      opacity var(--tcg-motion-control, 120ms) ease,
+      transform var(--tcg-motion-control, 120ms) ease,
+      visibility var(--tcg-motion-control, 120ms) ease;
   }
 
   .fab-resolution-stack .fab-chain-stack--priority .fab-chain-stack-help:hover::after,
@@ -770,34 +770,34 @@
   /* During combat, the chain and pending stack are peer tabletop zones. Keep
      them in one quiet row instead of floating the stack over the chain. */
   .fab-board:has(> .fab-combat-chain--desktop.fab-combat-chain-active):has(
-      > :is(.fab-resolution-stack, .fab-compact-resolution-panel)
-    ) {
+    > :is(.fab-resolution-stack, .fab-compact-resolution-panel)
+  ) {
     --fab-combat-stage-inset: clamp(0.75rem, 2.5vw, 2.5rem);
     --fab-combat-stage-gap: clamp(0.55rem, 1vw, 0.8rem);
     --fab-stack-panel-width: clamp(8.75rem, 11vw, 10.5rem);
   }
 
   .fab-board:has(> .fab-combat-chain--desktop.fab-combat-chain-active):has(
-      > .fab-compact-resolution-panel[data-stack-count="2"]
-    ) {
+    > .fab-compact-resolution-panel[data-stack-count="2"]
+  ) {
     --fab-stack-panel-width: clamp(9.5rem, 13vw, 11.5rem);
   }
 
   .fab-board:has(> .fab-combat-chain--desktop.fab-combat-chain-active):has(
-      > .fab-compact-resolution-panel[data-stack-count="3"]
-    ) {
+    > .fab-compact-resolution-panel[data-stack-count="3"]
+  ) {
     --fab-stack-panel-width: clamp(10.5rem, 15vw, 13rem);
   }
 
   .fab-board:has(> .fab-combat-chain--desktop.fab-combat-chain-active):has(
-      > .fab-resolution-stack
-    ) {
+    > .fab-resolution-stack
+  ) {
     --fab-stack-panel-width: clamp(14rem, 22vw, 18rem);
   }
 
   .fab-board:has(> .fab-combat-chain--desktop.fab-combat-chain-active):has(
-      > .fab-resolution-stack[data-minimized="true"]
-    ) {
+    > .fab-resolution-stack[data-minimized="true"]
+  ) {
     --fab-stack-panel-width: clamp(10rem, 17vw, 13rem);
   }
 
@@ -962,7 +962,7 @@
     position: relative;
     flex: 0 0 clamp(5.5rem, 8vw, 6.2rem);
     min-width: clamp(5.5rem, 8vw, 6.2rem);
-    transition: transform 140ms ease;
+    transition: transform var(--tcg-motion-control, 140ms) ease;
   }
 
   .fab-trigger-order-entry + .fab-trigger-order-entry {
@@ -1503,11 +1503,11 @@
     opacity: 0.82;
     transform: none;
     transition:
-      background-color 150ms ease-out,
-      border-color 150ms ease-out,
-      color 150ms ease-out,
-      opacity 150ms ease-out,
-      transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+      background-color var(--tcg-motion-control, 150ms) ease-out,
+      border-color var(--tcg-motion-control, 150ms) ease-out,
+      color var(--tcg-motion-control, 150ms) ease-out,
+      opacity var(--tcg-motion-control, 150ms) ease-out,
+      transform var(--tcg-motion-control, 150ms) cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .fab-combat-chain--desktop.fab-combat-chain-active
@@ -1896,8 +1896,8 @@
     text-transform: none;
     transform: translate(0, -0.15rem);
     transition:
-      opacity 120ms ease-out,
-      transform 120ms ease-out;
+      opacity var(--tcg-motion-control, 120ms) ease-out,
+      transform var(--tcg-motion-control, 120ms) ease-out;
   }
 
   .fab-combat-chain--desktop.fab-combat-chain-active

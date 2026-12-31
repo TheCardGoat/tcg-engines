@@ -92,9 +92,23 @@ export const perfectRepulsion: GrandArchiveCard<GrandArchiveAbilityDefinition, "
               },
             },
             afterApply: {
-              kind: "draw",
-              player: "controller",
-              amount: 1,
+              kind: "conditional",
+              condition: {
+                kind: "compare",
+                comparison: {
+                  left: {
+                    kind: "modified-ability-result-amount",
+                    metric: "damage-prevented",
+                  },
+                  operator: "gt",
+                  right: 0,
+                },
+              },
+              then: {
+                kind: "draw",
+                player: "controller",
+                amount: 1,
+              },
             },
             duration: {
               kind: "for-next-event",

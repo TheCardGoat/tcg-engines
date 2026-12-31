@@ -11,8 +11,8 @@ export const baymaxPersonalHealthcareCompanionI18n: Record<Languages, I18nProper
           "If you have an Inventor character in play, you pay 1 {I} less to play this character.",
       },
       {
-        title: "YOU SAID",
-        description: "'OW' 2 {I} — Remove up to 1 damage from another chosen character.",
+        title: "YOU SAID 'OW'",
+        description: "2 {I} — Remove up to 1 damage from another chosen character.",
       },
     ],
   },

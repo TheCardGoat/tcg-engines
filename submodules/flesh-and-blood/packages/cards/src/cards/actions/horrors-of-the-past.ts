@@ -37,7 +37,7 @@ export const horrorsOfThePast = definePitchFamily(fabPitchFamilies["horrors-of-t
             player: "controller",
             zones: ["combat-chain"],
             position: "top",
-            filter: attackActionFilter({ hasKeyword: "stealth" }),
+            filter: attackActionFilter({ hasKeyword: "stealth", hasStatus: "other-than-source" }),
             count: 1,
           },
           duration: "this-turn",

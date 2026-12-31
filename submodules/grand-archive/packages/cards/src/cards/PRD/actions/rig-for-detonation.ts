@@ -132,41 +132,32 @@ export const rigForDetonation: GrandArchiveCard<GrandArchiveAbilityDefinition, "
                     binding: "optional-action-succeeded",
                   },
                   then: {
-                    kind: "create-delayed-trigger",
-                    trigger: {
-                      kind: "event",
-                      event: {
-                        name: "attack-declared",
-                        subject: {
-                          kind: "bound-object",
-                          binding: "target-1",
-                        },
+                    kind: "continuous",
+                    subjects: {
+                      kind: "attacks-by",
+                      attacker: {
+                        kind: "bound",
+                        binding: "target-1",
                       },
                     },
-                    limit: 1,
-                    expires: {
-                      kind: "this-turn",
+                    affectedSet: "dynamic",
+                    duration: {
+                      kind: "next-attack-this-turn",
+                      attacker: {
+                        kind: "bound",
+                        binding: "target-1",
+                      },
                     },
-                    effect: {
-                      kind: "continuous",
-                      subjects: {
-                        kind: "current-attack",
-                      },
-                      affectedSet: "locked",
-                      duration: {
-                        kind: "this-attack",
-                      },
-                      layer: {
-                        layer: "E",
-                        modifies: "stat",
-                        sublayer: "modifier",
-                      },
-                      change: {
-                        kind: "numeric",
-                        property: "power",
-                        operation: "add",
-                        amount: 3,
-                      },
+                    layer: {
+                      layer: "E",
+                      modifies: "stat",
+                      sublayer: "modifier",
+                    },
+                    change: {
+                      kind: "numeric",
+                      property: "power",
+                      operation: "add",
+                      amount: 3,
                     },
                   },
                 },

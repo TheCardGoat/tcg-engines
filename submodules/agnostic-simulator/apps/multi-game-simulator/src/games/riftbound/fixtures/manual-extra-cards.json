@@ -1,0 +1,15 @@
+{
+  "ogn-004-298": {
+    "name": "Cleave",
+    "rulesText": "[Action] (Play on your turn or in showdowns.)\nGive a unit [Assault 3] this turn. (+3 :rb_might: while it's an attacker.)",
+    "cardType": "spell",
+    "domains": ["Fury"],
+    "imageUrl": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/95d476a1e88ff547fb846149619177bc7e3cea9f-744x1039.png?accountingTag=RB"
+  },
+  "ogn-017-298": {
+    "name": "Iron Ballista",
+    "cardType": "gear",
+    "domains": ["Fury"],
+    "imageUrl": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/9b5cfe757b6067994e17e284eba46433880a1461-744x1039.png?accountingTag=RB"
+  }
+}

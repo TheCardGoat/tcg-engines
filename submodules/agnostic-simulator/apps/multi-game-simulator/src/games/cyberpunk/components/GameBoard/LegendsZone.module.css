@@ -43,14 +43,15 @@
 }
 
 .zone[data-setup-shuffle="true"] .slot {
-  animation: setup-legends-shuffle 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: setup-legends-shuffle var(--tcg-motion-feedback, 560ms) cubic-bezier(0.22, 1, 0.36, 1)
+    both;
 }
 
 .zone[data-setup-shuffle="true"] .slot:nth-child(2) {
-  animation-delay: 80ms;
+  animation-delay: var(--tcg-motion-stagger, 70ms);
 }
 .zone[data-setup-shuffle="true"] .slot:nth-child(3) {
-  animation-delay: 160ms;
+  animation-delay: calc(2 * var(--tcg-motion-stagger, 70ms));
 }
 
 @keyframes setup-legends-shuffle {

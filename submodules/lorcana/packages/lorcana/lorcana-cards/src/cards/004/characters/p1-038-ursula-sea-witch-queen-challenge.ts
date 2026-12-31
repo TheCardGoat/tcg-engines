@@ -41,8 +41,8 @@ export const ursulaSeaWitchQueenP1Challenge: CharacterCard = {
       title: "Shift 5",
     },
     {
-      title: "NOW",
-      description: "I AM THE RULER! Whenever this character quests, exert chosen character.",
+      title: "NOW I AM THE RULER!",
+      description: "Whenever this character quests, exert chosen character.",
     },
     {
       title: "YOU'LL LISTEN TO ME!",

@@ -9,6 +9,8 @@ export function delayedTriggerIsActive(
 ): boolean {
   const expiry = policy.expiresAt;
   switch (expiry.kind) {
+    case "game":
+      return true;
     case "turn":
       return state.turnNumber <= expiry.turnNumber;
     case "phase":
@@ -61,6 +63,8 @@ function delayedTriggerExpiresAfterBatch(
 ): boolean {
   const eventNames = new Set(batch.events.map((event) => event.name));
   switch (expiry.kind) {
+    case "game":
+      return false;
     case "turn":
       return (
         state.turnNumber > expiry.turnNumber ||

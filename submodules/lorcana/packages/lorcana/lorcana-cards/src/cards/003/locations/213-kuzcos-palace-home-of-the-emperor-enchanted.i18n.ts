@@ -25,7 +25,7 @@ export const kuzcosPalaceHomeOfTheEmperorEnchantedI18n: Record<Languages, I18nPr
   },
   fr: {
     name: "Palais de Kuzco",
-    version: "Résidence de l'empereur",
+    version: "Résidence de l'Empereur",
     text: [
       {
         title: "Murs de la cité",

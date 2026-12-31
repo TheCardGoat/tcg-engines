@@ -42,9 +42,7 @@ export const gd02DecisiveLastResort111: CommandCard = {
   effects: [
     {
       type: "triggered",
-      activation: {
-        timing: ["burst"],
-      },
+      activation: { timing: ["burst"] },
       directives: [
         {
           action: {
@@ -53,14 +51,8 @@ export const gd02DecisiveLastResort111: CommandCard = {
             target: {
               owner: "opponent",
               cardType: "unit",
-              attributeFilters: [
-                {
-                  attribute: "level",
-                  comparison: "lte",
-                  value: 3,
-                },
-              ],
               count: 1,
+              attributeFilters: [{ attribute: "level", comparison: "lte", value: 3 }],
             },
           },
         },
@@ -69,19 +61,7 @@ export const gd02DecisiveLastResort111: CommandCard = {
     },
     {
       type: "command",
-      activation: {
-        timing: ["main"],
-        conditions: [
-          {
-            type: "cardInZone",
-            owner: "opponent",
-            zone: "battleArea",
-            cardType: "unit",
-            comparison: "gte",
-            count: 1,
-          },
-        ],
-      },
+      activation: { timing: ["main"] },
       directives: [
         {
           action: {
@@ -92,8 +72,8 @@ export const gd02DecisiveLastResort111: CommandCard = {
                 owner: "friendly",
                 cardType: "unit",
                 count: 6,
-                zone: "trash",
                 attributeFilters: [{ attribute: "color", comparison: "eq", value: "purple" }],
+                zone: "trash",
               },
             },
             followUp: {
@@ -103,15 +83,11 @@ export const gd02DecisiveLastResort111: CommandCard = {
                 {
                   action: {
                     action: "destroy",
-                    target: {
-                      owner: "opponent",
-                      cardType: "unit",
-                      count: 1,
-                    },
+                    target: { owner: "opponent", cardType: "unit", count: 1 },
                   },
                 },
               ],
-              sourceText: "Choose 1 enemy Unit. Destroy it.",
+              sourceText: "If you do, choose 1 enemy Unit. Destroy it.",
             },
           },
         },

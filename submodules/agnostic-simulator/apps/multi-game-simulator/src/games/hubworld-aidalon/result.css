@@ -1,0 +1,118 @@
+.hwa-summary {
+  --simulator-accent: #efbd74;
+  --simulator-panel: #211b35;
+  --post-game-title-font: Georgia, serif;
+  --post-game-radius: 20px 5px;
+}
+.hwa-summary > [data-outcome] {
+  width: min(560px, 100%);
+}
+.hwa-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.hwa-result-actions button {
+  min-height: 44px;
+}
+.hwa-result-body {
+  --brass: #efbd74;
+  text-align: center;
+  width: min(420px, 76vw);
+}
+.hwa-route,
+.hwa-standings small {
+  font: 750 11px/1.4 system-ui;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+.hwa-route {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.hwa-route::before,
+.hwa-route::after {
+  content: "";
+  flex: 1;
+  height: 4px;
+  border-block: 1px solid #aa7953;
+}
+.hwa-standings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: relative;
+  margin-bottom: 8px;
+}
+.hwa-standings::after {
+  content: "◆";
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--brass);
+}
+.hwa-standings > div {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  justify-items: center;
+  gap: 5px;
+}
+.hwa-standings .hwa-opening-portrait {
+  width: clamp(60px, 16vw, 96px);
+  margin-bottom: 6px;
+  border-color: #98869f;
+}
+.hwa-standings [data-won] .hwa-opening-portrait {
+  border-color: var(--brass);
+  box-shadow:
+    0 0 0 3px #462239,
+    0 0 0 4px var(--brass),
+    0 0 28px #f7b25580;
+}
+.hwa-standings strong {
+  font:
+    bold clamp(15px, 3vw, 20px)/1.2 Georgia,
+    serif;
+}
+.hwa-standings b {
+  font:
+    bold 44px/1 Georgia,
+    serif;
+}
+.hwa-standings [data-won] b {
+  color: var(--brass);
+}
+.hwa-arena .hwa-return {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  z-index: 7;
+  background: #322142;
+  border: 1px solid #efbd74;
+}
+@media (max-height: 560px) {
+  .hwa-standings {
+    margin: 0;
+  }
+  .hwa-standings > div {
+    gap: 2px;
+  }
+  .hwa-standings .hwa-opening-portrait {
+    width: 46px;
+    margin-bottom: 3px;
+  }
+  .hwa-standings strong {
+    font-size: 15px;
+  }
+  .hwa-standings b {
+    font-size: 28px;
+  }
+  .hwa-standings::after {
+    bottom: 4px;
+  }
+}

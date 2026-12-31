@@ -87,14 +87,17 @@ describe("trainGreedy", () => {
       seed: "test-train-mirror",
       log: silent,
     });
-    expect(result.bestWinRate).toBeGreaterThanOrEqual(result.baselineWinRate);
+    expect(result.steps).toHaveLength(5);
+    expect(result.bestWinRate).toBeGreaterThan(result.baselineWinRate);
     // Accepted candidates must each strictly improve over the prior best.
     let prev = result.baselineWinRate;
     for (const step of result.steps) {
+      expect(step.matches).toBe(12);
       if (step.accepted) {
         expect(step.winRate).toBeGreaterThan(prev);
         prev = step.winRate;
       }
     }
+    expect(result.bestWinRate).toBe(prev);
   }, 10_000);
 });

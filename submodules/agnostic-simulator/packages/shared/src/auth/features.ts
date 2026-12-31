@@ -1,24 +1,23 @@
+import { accountAllowsAds } from "../ads/ad-free-user";
 import type { AuthUser } from "./types";
 import { hasSubscriptionTier, type SubscriptionTier } from "./types";
 
-/**
- * Central registry mapping premium features to their minimum subscription tier.
- *
- * Adding a new gated feature: register it here, then call
- * `hasFeature(user, "yourFeature")` at the call site instead of hand-rolling
- * a `hasSubscriptionTier` check. This keeps tier requirements discoverable
- * and editable from one place.
- */
 export const FEATURES = {
-  /** Hide ads in-app. Anonymous and free users see ads; paid members are ad-free. */
+  /** Ad-free access while the subscription is active. */
   adFree: { minTier: "tier2" },
   /** Use Enchanted (alternate) art selections in matches. */
-  enchantedArt: { minTier: "tier4" },
+  enchantedArt: { minTier: "free" },
 } as const satisfies Record<string, { minTier: SubscriptionTier }>;
 
 export type FeatureKey = keyof typeof FEATURES;
 
 export function hasFeature(user: AuthUser | null, key: FeatureKey): boolean {
+  if (key === "adFree") {
+    return (
+      !!user &&
+      !accountAllowsAds(user.subscriptionTier, user.subscriptionExpiresAt, user.isAnonymous)
+    );
+  }
   return hasSubscriptionTier(user, FEATURES[key].minTier);
 }
 

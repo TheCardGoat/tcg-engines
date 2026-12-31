@@ -31,6 +31,7 @@ export const thomasOmalleySavvyVagabond: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_58f4cf1d04434ab7b352cad8452232d0",
+    tcgPlayer: "722502",
   },
   text: [
     {

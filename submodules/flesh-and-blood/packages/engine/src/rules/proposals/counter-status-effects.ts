@@ -1,6 +1,6 @@
 import type { FabEffect } from "@tcg/flesh-and-blood-types";
 import { fabObjectInstanceId } from "../../game/identity.ts";
-import { fabPrimaryDefenders } from "../../game/combat.ts";
+import { fabAllDefenders } from "../../game/combat.ts";
 import type { ProposedEvent } from "../events.ts";
 import { snapshotObject, snapshotPlayerId } from "../snapshots.ts";
 // ProposedEvent used by add-defending origin mapping.
@@ -227,41 +227,6 @@ export function proposeCounterStatusEffect(
       effectPath,
     );
     if (!objects) return unsupported(effect, "status target is unresolved");
-    // "The dagger has hit" (Danger Digits / Throw Dagger): emit a real hit
-    // event so on-hit triggers fire; keep set-status for LKI/status readers.
-    if (effect.status === "hit") {
-      const combat = state.combat?.activeLink;
-      const defendingPlayerId =
-        combat?.defendingPlayerId ??
-        state.lastClosedCombat?.defendingPlayerId ??
-        state.playerIds.find((id) => id !== layer.controllerId) ??
-        layer.controllerId;
-      const events: ProposedEvent[] = [];
-      for (const object of objects) {
-        events.push({
-          ...baseEvent(layer, processId),
-          name: "hit" as const,
-          affected: [object],
-          source: object,
-          data: {
-            actorId: layer.controllerId,
-            object,
-            target: { kind: "hero" as const, playerId: defendingPlayerId },
-            damage: 1,
-            attackingPlayerId: layer.controllerId,
-            defendingPlayerId,
-            ...(state.players[defendingPlayerId]?.marked === true ? { targetWasMarked: true } : {}),
-          },
-        });
-        events.push({
-          ...baseEvent(layer, processId),
-          name: "set-status" as const,
-          affected: [object],
-          data: { object, status: "hit" },
-        });
-      }
-      return { supported: true, events };
-    }
     return {
       supported: true,
       events: objects.map((object) => ({
@@ -315,7 +280,7 @@ export function proposeCounterStatusEffect(
     // second defender and does not produce another defend event. Later steps
     // in the same effect still resolve (Quickdodge sets its base defense).
     objects = objects.filter(
-      (object) => !fabPrimaryDefenders(link).includes(fabObjectInstanceId(object.instanceId)),
+      (object) => !fabAllDefenders(link).includes(fabObjectInstanceId(object.instanceId)),
     );
     if (objects.length === 0) return { supported: true, events: [] };
     // Legal origins for "add … as a defending card":
@@ -383,7 +348,7 @@ export function proposeCounterStatusEffect(
     // counts action-card defenders regardless of whether they were declared or
     // added by an effect from another zone.
     if (attack.current.keywords.some((keyword) => keyword.name === "overpower")) {
-      const existingActionDefender = fabPrimaryDefenders(link).some((instanceId) => {
+      const existingActionDefender = fabAllDefenders(link).some((instanceId) => {
         const defender = state.objects[instanceId];
         if (!defender) return false;
         return snapshotObject(

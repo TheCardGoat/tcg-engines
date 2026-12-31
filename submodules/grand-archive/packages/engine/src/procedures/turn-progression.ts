@@ -1,5 +1,6 @@
 import { grandArchiveObjectCurrentCharacteristics } from "../rules/state/continuous.ts";
 import {
+  grandArchiveForcedCombatCleanupEvents,
   proposeGrandArchiveCombatCleanup,
   proposeGrandArchiveCombatDamage,
   proposeGrandArchiveRetaliationDecision,
@@ -9,12 +10,8 @@ import type {
   GrandArchiveCommandTransition,
 } from "../kernel/command-results.ts";
 import type { GrandArchiveCommandHandlerContext } from "../commands/handler-context.ts";
-import { activeGrandArchiveRequiredAttackRules } from "../commands/handlers/declare-attack.ts";
+import { unmetGrandArchiveAttackRequirements } from "./combat/required-attacks.ts";
 import type { GrandArchiveProposedEvent } from "../kernel/events.ts";
-import {
-  evaluateGrandArchiveAmount,
-  resolveGrandArchiveSubjectObjects,
-} from "./effects/evaluation.ts";
 import { grandArchiveDecisionId } from "../game/identity.ts";
 import type { GrandArchiveObjectId, GrandArchivePlayerId } from "../game/identity.ts";
 import type { GrandArchiveCardInstance, GrandArchiveMatchState } from "../game/model.ts";
@@ -38,34 +35,13 @@ function unsatisfiedRequiredAttack(
 ): { readonly attackerId: GrandArchiveObjectId } | undefined {
   const state = context.getState();
   const playerId = state.turn.playerId;
-  const possibleTargetIds = Object.values(state.objects)
-    .filter((object) => object.zone === "field" && object.controllerId !== playerId)
-    .map((object) => object.id);
   for (const attacker of Object.values(state.objects)) {
     if (attacker.zone !== "field" || attacker.controllerId !== playerId) continue;
-    for (const rule of activeGrandArchiveRequiredAttackRules(
-      context.getProgram(),
-      state,
-      attacker.id,
-      possibleTargetIds,
-      playerId,
-    )) {
-      const minimum = rule.effect.requiredCount
-        ? evaluateGrandArchiveAmount(rule.effect.requiredCount.minimum, rule.evaluation)
-        : 1;
-      const requiredAgainstIds = rule.effect.against
-        ? resolveGrandArchiveSubjectObjects(rule.effect.against, rule.evaluation).map(
-            (object) => object.id,
-          )
-        : [];
-      const attempts = state.turn.attackAttempts.filter(
-        (attempt) =>
-          attempt.attackerId === attacker.id &&
-          (requiredAgainstIds.length === 0 ||
-            attempt.targetIds.some((targetId) => requiredAgainstIds.includes(targetId))),
-      ).length;
-      if (attempts < minimum) return { attackerId: attacker.id };
-    }
+    const attackerId = attacker.id;
+    if (
+      unmetGrandArchiveAttackRequirements(context.getProgram(), state, attackerId, playerId).length
+    )
+      return { attackerId };
   }
   return undefined;
 }
@@ -263,6 +239,7 @@ export function completeGrandArchiveCombatDamageTransition(
   if (
     state.status === "playing" &&
     !state.decision &&
+    !state.opportunity &&
     state.stack.length === 0 &&
     state.combat?.step === "end"
   ) {
@@ -459,7 +436,7 @@ export function grandArchiveRecollectionPhaseEvents(
   ];
 }
 
-function grandArchiveMainPhaseEvents(
+export function grandArchiveMainPhaseEvents(
   context: GrandArchiveCommandHandlerContext,
   state: GrandArchiveMatchState,
   playerId: GrandArchivePlayerId,
@@ -519,26 +496,6 @@ export function grandArchiveEndPhaseEvents(
       window: openGrandArchiveOpportunity(state, playerId, "phase-begin"),
       cause: { kind: "rule", rule: "end-phase-opportunity" },
     },
-  ];
-}
-
-function grandArchiveForcedCombatCleanupEvents(
-  state: GrandArchiveMatchState,
-  options: { readonly suppressOpportunity?: true } = {},
-): readonly GrandArchiveProposedEvent[] {
-  if (!state.combat) return [];
-  if (state.combat.step === "end") return proposeGrandArchiveCombatCleanup(state, options);
-  const cleanupState: GrandArchiveMatchState = {
-    ...state,
-    combat: { ...state.combat, step: "end" },
-  };
-  return [
-    {
-      type: "combat-step-changed",
-      step: "end",
-      cause: { kind: "rule", rule: "forced-combat-enters-end-step" },
-    },
-    ...proposeGrandArchiveCombatCleanup(cleanupState, options),
   ];
 }
 
@@ -646,14 +603,16 @@ export function grandArchiveRecollectionEvents(
   objectIds: readonly GrandArchiveObjectId[],
 ): readonly GrandArchiveProposedEvent[] {
   return [
-    ...objectIds.map((objectId): GrandArchiveProposedEvent => ({
-      type: "object-moved",
-      objectId,
-      from: "memory",
-      to: "hand",
-      actorId: playerId,
-      cause: { kind: "rule", rule: "recollection-turn-based-action" },
-    })),
+    ...objectIds.map(
+      (objectId): GrandArchiveProposedEvent => ({
+        type: "object-moved",
+        objectId,
+        from: "memory",
+        to: "hand",
+        actorId: playerId,
+        cause: { kind: "rule", rule: "recollection-turn-based-action" },
+      }),
+    ),
     {
       type: "cards-recollected",
       playerId,
@@ -721,13 +680,7 @@ function grandArchiveAllyDamageCleanupEvents(
 ): readonly GrandArchiveProposedEvent[] {
   const events: GrandArchiveProposedEvent[] = [];
   for (const object of Object.values(state.objects)) {
-    if (
-      object.zone === "field" &&
-      object.damage > 0 &&
-      grandArchiveObjectCurrentCharacteristics(context.getProgram(), state, object).types.includes(
-        "ALLY",
-      )
-    ) {
+    if (object.zone === "field" && object.temporaryDamage > 0) {
       events.push({
         type: "damage-cleared",
         objectId: object.id,
@@ -846,15 +799,42 @@ function grandArchiveNextTurnEvents(
       cause: { kind: "rule", rule: "first-turn-complete" },
     });
   }
-  const nextPlayerId = nextGrandArchivePlayer(state, playerId);
+  const extra = state.turn.extraTurns;
+  const [nextExtra, ...pending] = extra?.pending.filter((id) => !state.players[id]?.lost) ?? [];
+  const resumeAfter = extra?.resumeAfter ?? playerId;
+  // The player receiving an extra turn need not be the normal turn player.
+  // Keep the seat even if that player leaves during another player's turn.
+  const seat = state.turnOrder.indexOf(resumeAfter);
+  const nextSurvivor = state.players[resumeAfter]?.lost
+    ? [...state.turnOrder.slice(seat + 1), ...state.turnOrder.slice(0, seat)].find(
+        (id) => !state.players[id]?.lost,
+      )
+    : undefined;
+  const nextPlayerId = nextExtra ?? nextSurvivor ?? nextGrandArchivePlayer(state, resumeAfter);
   events.push({
     type: "turn-started",
     playerId: nextPlayerId,
+    ...(nextExtra ? { extraTurns: { resumeAfter, pending } } : {}),
     turnNumber: state.turn.number + 1,
     cause: { kind: "rule", rule: "next-turn" },
   });
-  const nextPlayer = state.players[nextPlayerId];
+  // Marked ends before wake-up, delayed triggers and any new Opportunity.
+  for (const object of Object.values(state.objects)) {
+    if (
+      object.zone === "field" &&
+      object.controllerId === nextPlayerId &&
+      object.states.has("marked")
+    )
+      events.push({
+        type: "object-state-changed",
+        objectId: object.id,
+        state: "marked",
+        value: false,
+        cause: { kind: "rule", rule: "marked-expired" },
+      });
+  }
   const projectedState = context.getKernel().transact(state, events).state;
+  const nextPlayer = projectedState.players[nextPlayerId];
   if (!nextPlayer?.hasTakenFirstTurn) {
     events.push(...grandArchiveDrawPhaseEvents(context, nextPlayerId, projectedState));
     return events;

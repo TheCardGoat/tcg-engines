@@ -3,7 +3,7 @@ import type { SimulatorEntity } from "@tcg/simulator-contract";
 import { Link2, X } from "lucide-react";
 import type { CSSProperties, SyntheticEvent } from "react";
 
-import { useFabPreviewTarget } from "./FabCardPreview";
+import { FabCardFace, useFabPreviewTarget } from "./FabCardPreview";
 
 const VISIBLE_CARD_PEEKS = 2;
 
@@ -35,7 +35,7 @@ function HostedCardPeek({
         previewTarget.previewProps.onClick?.();
       }}
     >
-      {card.imageUrl ? <img src={card.imageUrl} alt="" /> : null}
+      <FabCardFace embedded entity={card} density="mini" fill />
       <span>{card.title}</span>
     </button>
   );
@@ -63,7 +63,7 @@ function HostedCardDisclosureItem({
         }}
       >
         <span className="fab-hosted-card-disclosure-art" aria-hidden="true">
-          {card.imageUrl ? <img src={card.imageUrl} alt="" /> : <Link2 size={16} />}
+          <FabCardFace embedded entity={card} density="mini" fill />
         </span>
         <span>
           <strong>{card.title}</strong>

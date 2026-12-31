@@ -1,9 +1,26 @@
+import { dealDamage, healDamage } from "./damage.ts";
+import { allCards } from "@tcg/star-wars-unlimited-cards";
 import type { SwuComparison, SwuCondition, SwuEffect } from "@tcg/star-wars-unlimited-types";
-import { resolveAttack } from "./combat.ts";
+import { readyCard, exhaustCard, spendResources } from "./costs.ts";
+import { drawCards, checkBases } from "./phases.ts";
+import { enqueue } from "./resolution.ts";
+import { resolveAttack, legalDefenders, substituteAttacker } from "./combat.ts";
 import {
+  deckCards,
+  effectiveKeywords,
+  keywordValue,
+  randomIndex,
+  placeInDeck,
+  activeTitle,
+  activeAspects,
   addCardToState,
+  changeController,
+  baseFor,
+  constantConditionMet,
+  unitRuleActive,
+  isUnitInPlay,
+  getDefinition,
   canBeHealed,
-  consumeDamagePrevention,
   effectiveHp,
   effectivePower,
   effectiveTraits,
@@ -11,6 +28,9 @@ import {
   moveCardToZone,
   opponentOf,
 } from "./state.ts";
+import { scanResources } from "./resources.ts";
+import { inspectCards, guessCost } from "./inspection.ts";
+import { selectCards, selectUpgrades, chooseUpgrade } from "./selections.ts";
 import { resolveTarget, type ResolutionContext } from "./targets.ts";
 import type { MatchState, PlayerId, RuntimeCard } from "./types.ts";
 
@@ -27,6 +47,8 @@ export function conditionMet(condition: SwuCondition, context: ResolutionContext
       const defender = defenderId ? context.state.cards[defenderId] : undefined;
       if (!defender) return false;
       return (
+        (condition.damaged === undefined ||
+          (defender.damage > 0 && defender.zone !== "base") === condition.damaged) &&
         (condition.exhausted === undefined || defender.exhausted === condition.exhausted) &&
         (condition.playedThisPhase === undefined ||
           defender.playedThisPhase === condition.playedThisPhase)
@@ -41,22 +63,23 @@ export function conditionMet(condition: SwuCondition, context: ResolutionContext
       return compare(count, condition.comparison);
     }
     case "baseDamage": {
+      if (condition.controller === "any")
+        return Object.values(context.state.players).some((p) =>
+          compare(baseFor(context.state, p.id)?.damage ?? 0, condition.comparison),
+        );
       const playerId =
         condition.controller === "opponent" ? opponentOf(context.playerId) : context.playerId;
-      const base = Object.values(context.state.cards).find(
-        (card) => card.controller === playerId && card.zone === "base",
-      );
+      const base = baseFor(context.state, playerId);
       return compare(base?.damage ?? 0, condition.comparison);
     }
     case "controlsAspect":
       return Object.values(context.state.cards).some((card) => {
-        const definition = context.state.definitions[card.definitionId];
         const controller =
           condition.controller === "opponent" ? opponentOf(context.playerId) : context.playerId;
         return (
           card.controller === controller &&
-          card.zone.endsWith("Arena") &&
-          definition?.aspects?.includes(condition.aspect)
+          isUnitInPlay(context.state, card) &&
+          activeAspects(context.state, card).includes(condition.aspect)
         );
       });
     case "controlsTrait":
@@ -75,29 +98,37 @@ export function conditionMet(condition: SwuCondition, context: ResolutionContext
         }).length,
         condition.comparison ?? { operator: "gte", value: 1 },
       );
-    case "controlsMoreUnits": {
-      const controller =
-        condition.controller === "opponent" ? opponentOf(context.playerId) : context.playerId;
-      const otherController = opponentOf(controller);
-      const unitCount = Object.values(context.state.cards).filter((card) => {
-        const definition = context.state.definitions[card.definitionId];
-        return (
-          card.controller === controller &&
-          (card.zone === "groundArena" || card.zone === "spaceArena") &&
-          definition?.cardType === "unit" &&
-          (!condition.arena || definition.arena === condition.arena)
-        );
-      }).length;
-      const otherUnitCount = Object.values(context.state.cards).filter((card) => {
-        const definition = context.state.definitions[card.definitionId];
-        return (
-          card.controller === otherController &&
-          (card.zone === "groundArena" || card.zone === "spaceArena") &&
-          definition?.cardType === "unit" &&
-          (!condition.arena || definition.arena === condition.arena)
-        );
-      }).length;
-      return unitCount > otherUnitCount;
+    case "playedOnSelf": {
+      const id = context.choices?.entered ?? "";
+      return (
+        context.state.cards[id]?.controller === context.playerId &&
+        context.state.cards[context.sourceId].upgrades.includes(id)
+      );
+    }
+    case "damagedDefender":
+      return context.choices?.damagedDefender === "true";
+    case "defenderDefeated":
+      return context.choices?.defenderDefeated === "true";
+    case "enemyWithWeaknessDefeated":
+      return (
+        context.choices?.defeatedController === opponentOf(context.playerId) &&
+        context.choices?.hadWeakness === "true"
+      );
+    case "controlsMoreUnits":
+    case "sourceInArena":
+    case "gaveToken":
+    case "anotherEntered":
+      return constantConditionMet(context.state, context.state.cards[context.sourceId], condition);
+    case "defendingCostsMore": {
+      const attacker = context.state.cards[context.choices?.attacker ?? ""];
+      const defender = context.state.cards[context.choices?.defender ?? ""];
+      return (
+        !!attacker &&
+        !!defender &&
+        isUnitInPlay(context.state, defender) &&
+        (getDefinition(context.state, defender.instanceId).cost ?? 0) >
+          (getDefinition(context.state, attacker.instanceId).cost ?? 0)
+      );
     }
     case "hasInitiative": {
       const playerId =
@@ -109,18 +140,38 @@ export function conditionMet(condition: SwuCondition, context: ResolutionContext
         card.keywords.includes(condition.keyword),
       );
     case "hasTarget":
-      return resolveTarget(condition.target, context).length > 0;
+      return compare(
+        resolveTarget(condition.target, context).length,
+        condition.comparison ?? { operator: "gte", value: 1 },
+      );
     case "resources": {
       const playerId =
         condition.controller === "opponent" ? opponentOf(context.playerId) : context.playerId;
       return compare(context.state.players[playerId].resources, condition.comparison);
     }
+    case "defeatedPowerAtLeast":
+      return Number(context.choices?.defeatedPower) >= condition.amount;
+    case "friendlyTraitDefeated":
+    case "playedVillainy":
+    case "heroDefeated":
+    case "twoOpposingPlays":
+    case "fewerResources":
+    case "moreBaseDamage":
+    case "baseUpgraded":
+    case "readyResources":
+    case "firstAttack":
     case "sourceIsAttacking":
     case "sourceIsDefending":
-      return false;
+    case "firstRound":
+    case "sourceStatus":
+    case "allResourcesExhausted":
+    case "aspectIcons":
+      return constantConditionMet(context.state, context.state.cards[context.sourceId], condition);
+    case "anyOf":
+      return condition.conditions.some((c) => conditionMet(c, context));
     case "sourceIsUpgraded": {
       const source = context.state.cards[context.sourceId];
-      return (source?.upgrades.length ?? 0) > 0;
+      return !!source && source.upgrades.length + source.shield + source.experience > 0;
     }
     case "sourceIsDamaged": {
       const source = context.state.cards[context.sourceId];
@@ -182,44 +233,10 @@ function compare(value: number, comparison: SwuComparison): boolean {
   }
 }
 
-function dealDamage(
-  state: MatchState,
-  card: RuntimeCard,
-  amount: number,
-  playerId: PlayerId,
-): boolean {
-  if (amount > 0 && consumeDamagePrevention(state, card)) {
-    logMove(state, {
-      playerId,
-      type: "effect.preventDamage",
-      message: `${targetLabel(card)} prevented ${amount} damage.`,
-      public: true,
-    });
-    return false;
-  }
-  const shielded = card.shield > 0;
-  if (shielded) {
-    card.shield -= 1;
-  } else {
-    card.damage += amount;
-  }
-  logMove(state, {
-    playerId,
-    type: "effect.damage",
-    message: `${targetLabel(card)} takes ${amount} damage.`,
-    public: true,
-  });
-  return !shielded && amount > 0;
-}
-
-function checkDefeatedUnits(state: MatchState, playerId: PlayerId): void {
+export function checkDefeatedUnits(state: MatchState, playerId: PlayerId): void {
   for (const card of Object.values(state.cards)) {
     const hp = effectiveHp(state, card);
-    if (
-      (card.zone === "groundArena" || card.zone === "spaceArena") &&
-      hp > 0 &&
-      card.damage >= hp
-    ) {
+    if (isUnitInPlay(state, card) && card.damage >= hp) {
       moveCardToZone(state, card.instanceId, "discard");
       logMove(state, {
         playerId,
@@ -231,16 +248,8 @@ function checkDefeatedUnits(state: MatchState, playerId: PlayerId): void {
   }
 }
 
-function defaultPlayZone(context: ResolutionContext, card: RuntimeCard): RuntimeCard["zone"] {
-  const definition = context.state.definitions[card.definitionId];
-  if (definition.cardType === "event") return "discard";
-  if (definition.cardType === "upgrade") return "discard";
-  if (definition.cardType === "leader") return "leader";
-  if (definition.cardType === "base") return "base";
-  return definition.arena === "space" ? "spaceArena" : "groundArena";
-}
-
 const tokenTitle = {
+  beast: "Beast",
   battleDroid: "Battle Droid",
   cloneTrooper: "Clone Trooper",
   mandalorian: "Mandalorian",
@@ -254,6 +263,11 @@ function createUnitTokens(
   token: keyof typeof tokenTitle,
   amount: number,
   playerId: PlayerId,
+  ready = 0,
+  withWeakness = false,
+  withShield = false,
+  withDamage = 0,
+  sourceId?: string,
 ): void {
   const definition = Object.values(state.definitions).find(
     (candidate) => candidate.cardType === "token" && candidate.title === tokenTitle[token],
@@ -265,7 +279,20 @@ function createUnitTokens(
       definition,
       playerId,
       definition.arena === "space" ? "spaceArena" : "groundArena",
+      {
+        exhausted: index >= ready,
+        playedThisPhase: true,
+      },
     );
+    enqueue(state, {
+      type: "trigger",
+      playerId,
+      event: { type: "created", sourceId: card.instanceId },
+    });
+    if (withShield) card.shield++;
+    if (withDamage) dealDamage(state, card, withDamage, playerId, { sourceId });
+    if (card.shield > 0) state.players[playerId].gaveTokenThisPhase = true;
+    if (withWeakness) attachToken(state, "weakness", card, playerId, 1);
     logMove(state, {
       playerId,
       type: "effect.createToken",
@@ -275,18 +302,320 @@ function createUnitTokens(
   }
 }
 
-export function executeEffects(effects: readonly SwuEffect[], context: ResolutionContext): void {
-  for (const effect of effects) {
-    executeEffect(effect, context);
+function attachToken(
+  state: MatchState,
+  token: "weakness" | "advantage",
+  unit: RuntimeCard,
+  playerId: PlayerId,
+  count: number,
+) {
+  if (!isUnitInPlay(state, unit)) return;
+  const definition = Object.values(state.definitions).find(
+    (c) => c.types.includes("token") && c.canonicalId === token,
+  );
+  if (!definition) throw new Error("Missing token definition: " + token);
+  for (let i = 0; i < count; i++) {
+    state.players[playerId].gaveTokenThisPhase = true;
+    const upgrade = addCardToState(state, definition, unit.controller, unit.zone);
+    unit.upgrades.push(upgrade.instanceId);
   }
 }
 
-export function executeEffect(effect: SwuEffect, context: ResolutionContext): void {
+export function executeEffects(effects: readonly SwuEffect[], context: ResolutionContext): void {
+  const { state, playerId, sourceId, choices } = context;
+  for (const [index, effect] of effects.entries()) {
+    if (state.pendingChoices.length || state.resolution?.length) {
+      enqueue(state, {
+        type: "effects",
+        continuation: index > 0,
+        playerId,
+        sourceId,
+        choices,
+        effects: effects.slice(index),
+      });
+      return;
+    }
+    executeEffect(effect, context);
+    if (checkBases(state)) return;
+    if (choices && state.pendingChoices[0]) state.pendingChoices[0].choices ??= choices;
+  }
+}
+
+export function executeEffect(
+  effect: SwuEffect,
+  context: ResolutionContext,
+  damageBonus?: number,
+): void {
   const { state, playerId } = context;
+  // Materialize the legal options at resolution time and keep instance IDs.
+  // Saving only a definition ID would select every copy of the same card.
+  if (
+    effect.type !== "play" &&
+    "target" in effect &&
+    effect.target?.type === "card" &&
+    effect.target.select
+  ) {
+    const target = effect.target;
+    const legal = resolveTarget({ ...target, limit: undefined }, context);
+    if (legal.length > 1) {
+      state.pendingChoices.push({
+        id: `choice-${state.nextChoiceNumber++}`,
+        playerId: target.chooseBy === "opponent" ? opponentOf(playerId) : playerId,
+        resolveFor: playerId,
+        sourceId: context.sourceId,
+        prompt: "Choose a target",
+        options: legal.map((card) => ({
+          id: card.instanceId,
+          label: getDefinition(state, card.instanceId).title,
+          effects: [
+            { ...effect, target: { ...target, select: false, instanceId: card.instanceId } },
+          ],
+        })),
+      });
+      return;
+    }
+  }
+  if (
+    damageBonus === undefined &&
+    (effect.type === "damage" ||
+      effect.type === "damageFrom" ||
+      effect.type === "damagePer" ||
+      effect.type === "indirectDamage" ||
+      (effect.type === "distribute" && effect.mode === "damage")) &&
+    Object.values(state.cards).some(
+      (c) =>
+        c.controller === playerId &&
+        isUnitInPlay(state, c) &&
+        unitRuleActive(state, c, "increaseAbilityDamage"),
+    ) &&
+    (effect.type === "indirectDamage" || resolveTarget(effect.target, context).length)
+  ) {
+    state.pendingChoices.push({
+      id: "choice-" + state.nextChoiceNumber++,
+      playerId,
+      sourceId: context.sourceId,
+      prompt: "Increase ability damage by 1?",
+      options: [
+        { id: "yes", label: "Add 1", effects: [{ type: "resolveDamage", effect, bonus: 1 }] },
+        {
+          id: "no",
+          label: "Keep original damage",
+          effects: [{ type: "resolveDamage", effect, bonus: 0 }],
+        },
+      ],
+    });
+    return;
+  }
+  const adjusted = (amount: number) => (amount > 0 ? amount + (damageBonus ?? 0) : 0);
   switch (effect.type) {
+    case "resolveDamage":
+      executeEffect(effect.effect, context, effect.bonus);
+      break;
+    case "flipLeader": {
+      const leader = state.cards[context.sourceId];
+      if (leader.zone !== "leader") break;
+      leader.flipped = !leader.flipped;
+      logMove(state, {
+        playerId,
+        type: "effect.flipLeader",
+        public: true,
+        message: activeTitle(state, leader) + " is faceup.",
+      });
+      break;
+    }
+    case "deployLeader": {
+      const leader = state.cards[context.sourceId];
+      if (leader.zone !== "leader" || leader.exhausted) break;
+      moveCardToZone(
+        state,
+        leader.instanceId,
+        getDefinition(state, context.sourceId).arena === "space" ? "spaceArena" : "groundArena",
+      );
+      leader.deployedThisPhase = true;
+      enqueue(state, {
+        type: "trigger",
+        playerId,
+        event: { type: "deployed", sourceId: leader.instanceId },
+      });
+      break;
+    }
+    case "completeDefeat":
+      moveCardToZone(state, effect.id, "discard", true);
+      break;
+    case "substituteAttacker":
+      substituteAttacker(state, playerId, effect);
+      break;
+    case "inspect":
+      inspectCards(effect, context);
+      break;
+    case "removeShield": {
+      const card = resolveTarget(effect.target, context)[0];
+      if (card?.shield > 0) {
+        card.shield--;
+        executeEffects(effect.then, context);
+      }
+      break;
+    }
+    case "discardTop": {
+      const owner = effect.controller === "opponent" ? opponentOf(playerId) : playerId;
+      const top = deckCards(state, owner).slice(0, effect.result === "difference" ? 2 : 1);
+      const costs = top.map((c) => getDefinition(state, c.instanceId).cost ?? 0);
+      for (const card of top) {
+        moveCardToZone(state, card.instanceId, "discard");
+        logMove(state, {
+          type: "effect.discard",
+          playerId,
+          message: getDefinition(state, card.instanceId).title + " was discarded from the deck.",
+          public: true,
+        });
+      }
+      if (effect.result === "difference" && costs.length === 2) {
+        executeEffects(
+          [
+            {
+              type: "optional",
+              effects: [
+                {
+                  type: "damage",
+                  amount: Math.abs(costs[0] - costs[1]),
+                  target: {
+                    type: "card",
+                    cardTypes: ["unit", "token", "leader"],
+                    zones: ["groundArena", "spaceArena"],
+                    select: true,
+                    limit: 1,
+                  },
+                },
+              ],
+            },
+          ],
+          context,
+        );
+      } else if (effect.result === "boostIfCostSix" && costs[0] >= 6) {
+        executeEffects(
+          [{ type: "modifyStats", power: 4, hp: 0, duration: "attack", target: { type: "self" } }],
+          context,
+        );
+      }
+      break;
+    }
+    case "scanResources":
+      scanResources(effect, context);
+      break;
+    case "guessCost":
+      guessCost(context);
+      break;
+    case "chooseUpgrade":
+      chooseUpgrade(effect, context);
+      break;
+    case "suppressTrait": {
+      const player = state.players[opponentOf(playerId)];
+      if (effect.trait) {
+        (player.lostTraits ??= []).push(effect.trait);
+        break;
+      }
+      // Do not leak hidden cards through the list of available trait names.
+      const traits = new Set(
+        allCards
+          .flatMap((d) => [...(d.traits ?? []), ...(d.backSideTraits ?? [])])
+          .map((t) => t.toLowerCase()),
+      );
+      state.pendingChoices.push({
+        id: "choice-" + state.nextChoiceNumber++,
+        playerId,
+        sourceId: context.sourceId,
+        prompt: "Name a Trait",
+        options: [...traits].sort().map((trait) => ({
+          id: trait,
+          label: trait,
+          effects: [{ type: "suppressTrait", trait }],
+        })),
+      });
+      break;
+    }
+    case "giveWeakness":
+      for (const id of effect.recipients)
+        attachToken(state, "weakness", state.cards[id], playerId, 1);
+      checkDefeatedUnits(state, playerId);
+      break;
+    case "selectCards":
+      executeEffects(selectCards(effect, context), context);
+      break;
+    case "selectUpgrades":
+      executeEffects(selectUpgrades(effect, context), context);
+      checkDefeatedUnits(state, playerId);
+      break;
+    case "withTarget": {
+      const selected = resolveTarget(effect.target, context)[0];
+      if (selected)
+        executeEffects(effect.effects, {
+          ...context,
+          choices: { ...context.choices, selected: selected.instanceId },
+        });
+      break;
+    }
+    case "noCombatDamage":
+    case "preventCombat":
+    case "doublePower": {
+      for (const card of resolveTarget(effect.target, context)) {
+        if (effect.type === "preventCombat") card.preventCombat = true;
+        else if (effect.type === "noCombatDamage") card.noCombatDamage = true;
+        else card.temporaryPower += effectivePower(state, card);
+        logMove(state, {
+          playerId,
+          type: "effect." + effect.type,
+          message: `${card.instanceId} modified through the phase.`,
+          public: true,
+        });
+      }
+      break;
+    }
+    case "markDefender": {
+      for (const card of resolveTarget(effect.target, context))
+        card.whileDefendingBonus = (card.whileDefendingBonus ?? 0) + effect.bonus;
+      break;
+    }
     case "attack": {
-      const attacker = resolveTarget(effect.attacker ?? { type: "self" }, context)[0];
-      const defender = effect.defender ? resolveTarget(effect.defender, context)[0] : undefined;
+      const attackers = resolveTarget(effect.attacker ?? { type: "self" }, context).filter(
+        (c) => c.controller === playerId && isUnitInPlay(state, c),
+      );
+      const ambush = effect.mode === "ambush";
+      const available = effect.mode
+        ? attackers.filter((c) => legalDefenders(state, c, ambush, effect.modifier).length)
+        : attackers;
+      if (effect.mode && available.length > 1) {
+        state.pendingChoices.push({
+          id: `choice-${state.nextChoiceNumber++}`,
+          sourceId: context.sourceId,
+          playerId,
+          prompt: "Choose an attacker",
+          options: available.map((c) => ({
+            id: c.instanceId,
+            label: getDefinition(state, c.instanceId).title,
+            effects: [{ ...effect, attacker: { type: "card", instanceId: c.instanceId } }],
+          })),
+        });
+        break;
+      }
+      const attacker = available[0];
+      const defenders =
+        attacker && effect.mode ? legalDefenders(state, attacker, ambush, effect.modifier) : [];
+      if (effect.mode && !effect.defender && defenders.length > 1) {
+        state.pendingChoices.push({
+          id: `choice-${state.nextChoiceNumber++}`,
+          sourceId: context.sourceId,
+          playerId,
+          prompt: "Choose a defender",
+          options: defenders.map((c) => ({
+            id: c.instanceId,
+            label: getDefinition(state, c.instanceId).title,
+            effects: [{ ...effect, defender: { type: "card", instanceId: c.instanceId } }],
+          })),
+        });
+        break;
+      }
+      const defender = effect.defender ? resolveTarget(effect.defender, context)[0] : defenders[0];
+      if (defender && effect.mode && !defenders.includes(defender)) break;
       if (!attacker || !defender) {
         logMove(state, {
           playerId,
@@ -302,7 +631,8 @@ export function executeEffect(effect: SwuEffect, context: ResolutionContext): vo
         attacker.instanceId,
         defender.instanceId,
         {
-          ignoreExhausted: true,
+          ...effect.modifier,
+          ignoreExhausted: ambush || effect.modifier?.ignoreExhausted,
         },
       );
       if (!result.success) {
@@ -313,6 +643,18 @@ export function executeEffect(effect: SwuEffect, context: ResolutionContext): vo
           public: true,
         });
       } else {
+        if (effect.then)
+          enqueue(state, {
+            type: "effects",
+            playerId,
+            sourceId: context.sourceId,
+            choices: {
+              ...context.choices,
+              usedAttacker: attacker.instanceId,
+              usedDefender: defender.instanceId,
+            },
+            effects: effect.then,
+          });
         logMove(state, {
           playerId,
           type: "effect.attack",
@@ -333,15 +675,60 @@ export function executeEffect(effect: SwuEffect, context: ResolutionContext): vo
         });
       }
       break;
-    case "choose":
+    case "payToRepeat": {
+      const capacity = state.players[playerId].readyResources;
+      if (!capacity || effect.per < 1) break;
       state.pendingChoices.push({
-        id: `choice-${state.nextChoiceNumber++}`,
+        id: "choice-" + state.nextChoiceNumber++,
         playerId,
         sourceId: context.sourceId,
-        prompt: "Choose one",
-        options: effect.choices,
+        prompt: "Choose resources to pay",
+        options: Array.from({ length: capacity + 1 }, (_, amount) => ({
+          id: String(amount),
+          label: "Pay " + amount,
+          effects:
+            amount === 0
+              ? []
+              : [
+                  { type: "payResources", amount },
+                  ...Array.from(
+                    { length: Math.floor(amount / effect.per) },
+                    () => effect.effects,
+                  ).flat(),
+                ],
+        })),
       });
       break;
+    }
+    case "rememberMode": {
+      (state.cards[context.sourceId].modesThisPhase ??= []).push(effect.id);
+      break;
+    }
+    case "choose": {
+      const options = effect.onceEachPerPhase
+        ? effect.choices
+            .filter((o) => !state.cards[context.sourceId].modesThisPhase?.includes(o.id))
+            .map((o) => ({
+              ...o,
+              effects: [{ type: "rememberMode" as const, id: o.id }, ...(o.effects ?? [])],
+            }))
+        : effect.choices;
+      if (!options.length) break;
+      state.pendingChoices.push({
+        id: `choice-${state.nextChoiceNumber++}`,
+        playerId:
+          effect.chooseBy === "opponent"
+            ? opponentOf(playerId)
+            : effect.chooseBy === "selectedOwner"
+              ? (state.cards[context.choices?.selected ?? ""]?.owner ?? playerId)
+              : playerId,
+        resolveFor: playerId,
+        sourceId: context.sourceId,
+        prompt: "Choose one",
+        options,
+      });
+      break;
+    }
     case "conditional":
       executeEffects(
         conditionMet(effect.condition, context) ? effect.ifTrue : (effect.ifFalse ?? []),
@@ -357,15 +744,43 @@ export function executeEffect(effect: SwuEffect, context: ResolutionContext): vo
         for (const tokenPlayerId of playersForTarget(effect.target, playerId)) {
           state.players[tokenPlayerId].credits += effect.amount ?? 1;
         }
+      } else if (effect.token === "weakness" || effect.token === "advantage") {
+        if (effect.target)
+          for (const unit of resolveTarget(effect.target, context))
+            attachToken(state, effect.token, unit, playerId, effect.amount ?? 1);
+        checkDefeatedUnits(state, playerId);
       } else if (effect.token === "shield") {
         const targets = effect.target
           ? resolveTarget(effect.target, context)
           : [state.cards[context.sourceId]].filter((card): card is RuntimeCard => !!card);
-        for (const target of targets) target.shield += effect.amount ?? 1;
+        for (const target of targets) {
+          if (!isUnitInPlay(state, target)) continue;
+          target.shield += effect.amount ?? 1;
+          if ((effect.amount ?? 1) > 0) state.players[playerId].gaveTokenThisPhase = true;
+        }
       } else {
         for (const tokenPlayerId of playersForTarget(effect.target, playerId)) {
-          createUnitTokens(state, effect.token, effect.amount ?? 1, tokenPlayerId);
+          createUnitTokens(
+            state,
+            effect.token,
+            effect.perSourceWeakness
+              ? state.cards[context.sourceId].upgrades.filter(
+                  (id) => getDefinition(state, id).canonicalId === "weakness",
+                ).length
+              : effect.perResources
+                ? Math.floor(state.players[tokenPlayerId].resources / effect.perResources)
+                : (effect.amount ?? 1),
+            tokenPlayerId,
+            effect.ready,
+            effect.withWeakness,
+            effect.withShield,
+            effect.withDamage,
+            context.sourceId,
+          );
         }
+        // Each token already produced an entry with its actual controller.
+        if (effect.withWeakness || effect.withDamage) checkDefeatedUnits(state, playerId);
+        break;
       }
       logMove(state, {
         playerId,
@@ -374,11 +789,74 @@ export function executeEffect(effect: SwuEffect, context: ResolutionContext): vo
         public: true,
       });
       break;
-    case "damage":
-      for (const card of resolveTarget(effect.target, context))
-        dealDamage(state, card, effect.amount, playerId);
+    case "defeatUpgrades":
+      for (const unit of resolveTarget(effect.target, context)) {
+        if (!isUnitInPlay(state, unit)) continue;
+        const count = unit.shield + unit.experience + unit.upgrades.length;
+        if (count)
+          logMove(state, {
+            type: "effect.defeatUpgrades",
+            public: true,
+            playerId,
+            message: "Defeated " + count + " upgrades on " + unit.instanceId + ".",
+          });
+        unit.shield = unit.experience = 0;
+        for (const upgrade of unit.upgrades) moveCardToZone(state, upgrade, "discard");
+      }
       checkDefeatedUnits(state, playerId);
       break;
+    case "damage": {
+      const pool = resolveTarget(effect.target, context);
+      const recipients =
+        effect.random && pool.length ? [pool[randomIndex(state, pool.length)]] : pool;
+      const nextPlayer = recipients[0]?.controller;
+      const before = state.phaseHistory.unitsDefeatedByController[playerId];
+      for (const card of recipients)
+        dealDamage(state, card, adjusted(effect.amount), playerId, {
+          sourceId: context.sourceId,
+          preventable: effect.preventable,
+        });
+      checkDefeatedUnits(state, playerId);
+      if (effect.drawPerFriendlyDefeat) {
+        const lost = state.phaseHistory.unitsDefeatedByController[playerId] - before;
+        if (lost > 0) drawCards(state, playerId, lost);
+      }
+      if (nextPlayer && effect.chain?.length) {
+        const [amount, ...chain] = effect.chain;
+        // Transfer the next decision to the controller at the time of the
+        // hit. The recipient may be in its owner's discard by now.
+        state.pendingChoices.push({
+          id: "choice-" + state.nextChoiceNumber++,
+          playerId: nextPlayer,
+          sourceId: context.sourceId,
+          prompt: "Deal " + amount + " damage?",
+          options: [
+            {
+              id: "yes",
+              label: "Deal " + amount,
+              effects: [
+                {
+                  type: "damage",
+                  target: {
+                    type: "card",
+                    controller: "any",
+                    cardTypes: ["unit", "token", "leader"],
+                    zones: ["groundArena", "spaceArena"],
+                    select: true,
+                    limit: 1,
+                  },
+                  amount,
+                  chain,
+                },
+              ],
+            },
+            { id: "no", label: "Decline" },
+          ],
+        });
+      }
+
+      break;
+    }
     case "damageFrom": {
       const source = resolveTarget(effect.source, context)[0];
       if (!source) {
@@ -390,14 +868,33 @@ export function executeEffect(effect: SwuEffect, context: ResolutionContext): vo
         });
         break;
       }
-      const amount =
-        effect.amount === "damage"
-          ? source.damage
-          : effect.amount === "damagePlusOne"
-            ? source.damage + 1
-            : effectivePower(state, source);
+      const computed =
+        effect.amount === "cost"
+          ? (getDefinition(state, source.instanceId).cost ?? 0)
+          : effect.amount === "raid"
+            ? keywordValue(state, source, "raid")
+            : effect.amount === "damage"
+              ? source.damage
+              : effect.amount === "damagePlusOne"
+                ? source.damage + 1
+                : effectivePower(state, source);
+      const amount = adjusted(computed);
       for (const card of resolveTarget(effect.target, context)) {
-        dealDamage(state, card, amount, playerId);
+        const remaining = Math.max(0, effectiveHp(state, card) - card.damage);
+        const overflow =
+          effect.excessIfOverwhelm && effectiveKeywords(state, source).includes("overwhelm")
+            ? Math.max(0, amount - remaining)
+            : 0;
+        const dealt = dealDamage(state, card, amount - overflow, playerId, {
+          sourceId: source.instanceId,
+          preventable: effect.preventable,
+        });
+        const base = baseFor(state, card.controller);
+        if (overflow > 0 && dealt && base)
+          dealDamage(state, base, overflow, playerId, {
+            sourceId: source.instanceId,
+            preventable: effect.preventable,
+          });
         logMove(state, {
           playerId,
           type: "effect.damageFrom",
@@ -410,16 +907,33 @@ export function executeEffect(effect: SwuEffect, context: ResolutionContext): vo
     }
     case "damagePer": {
       const multiplier = effect.multiplier ?? 1;
-      const amount =
-        effect.per === "targetCount"
-          ? resolveTarget(effect.count, context).length * multiplier
-          : Object.values(state.cards).filter(
-              (card) =>
-                card.controller === controllerFor(effect.controller, playerId) &&
-                card.zone === "hand",
-            ).length * multiplier;
       for (const card of resolveTarget(effect.target, context)) {
-        dealDamage(state, card, amount, playerId);
+        let count: number;
+        switch (effect.per) {
+          case "targetCount":
+            count = resolveTarget(effect.count, context).length;
+            break;
+          case "healed":
+            count = Number(context.choices?.healed ?? 0);
+            break;
+          case "resourcesMinusThree":
+            count = Math.max(0, state.players[playerId].resources - 3);
+            break;
+          case "halfRemainingHp":
+            count = Math.max(
+              0,
+              Math.floor(((getDefinition(state, card.instanceId).hp ?? 0) - card.damage) / 2),
+            );
+            break;
+          case "cardsInHand":
+            count = Object.values(state.cards).filter(
+              (c) =>
+                c.controller === controllerFor(effect.controller, playerId) && c.zone === "hand",
+            ).length;
+            break;
+        }
+        const amount = adjusted(count * multiplier);
+        dealDamage(state, card, amount, playerId, { sourceId: context.sourceId });
         logMove(state, {
           playerId,
           type: "effect.damagePer",
@@ -432,7 +946,15 @@ export function executeEffect(effect: SwuEffect, context: ResolutionContext): vo
     }
     case "defeat":
       for (const card of resolveTarget(effect.target, context)) {
+        if (getDefinition(state, card.instanceId).cardType === "base") {
+          card.damage = getDefinition(state, card.instanceId).hp ?? card.damage;
+          continue;
+        }
+        const power = effect.damageOwnBaseByPower ? effectivePower(state, card) : 0;
         moveCardToZone(state, card.instanceId, "discard");
+        const base = baseFor(state, playerId);
+        if (base && power > 0)
+          dealDamage(state, base, power, playerId, { sourceId: context.sourceId });
         logMove(state, {
           playerId,
           type: "effect.defeat",
@@ -443,8 +965,13 @@ export function executeEffect(effect: SwuEffect, context: ResolutionContext): vo
       break;
     case "delayed":
       state.delayedEffects.push({
-        id: `${effect.trigger.event}-${state.nextChoiceNumber++}`,
-        label: `Delayed ${effect.trigger.event}`,
+        event: effect.trigger.event,
+        playerId,
+        sourceId: context.sourceId,
+        playNumber: context.choices?.played
+          ? state.cards[context.choices.played]?.playNumber
+          : undefined,
+        choices: context.choices,
         effects: effect.effects,
       });
       logMove(state, {
@@ -454,8 +981,13 @@ export function executeEffect(effect: SwuEffect, context: ResolutionContext): vo
         public: true,
       });
       break;
-    case "discard":
-      for (const card of resolveTarget(effect.target, context).slice(0, effect.amount ?? 1)) {
+    case "discard": {
+      const pool = resolveTarget(effect.target, context);
+      const recipients =
+        effect.random && pool.length
+          ? [pool[randomIndex(state, pool.length)]]
+          : pool.slice(0, effect.amount ?? 1);
+      for (const card of recipients) {
         moveCardToZone(state, card.instanceId, "discard");
         logMove(state, {
           playerId,
@@ -465,41 +997,45 @@ export function executeEffect(effect: SwuEffect, context: ResolutionContext): vo
         });
       }
       break;
+    }
     case "distribute":
       for (const card of resolveTarget(effect.target, context)) {
-        if (effect.mode === "damage") dealDamage(state, card, effect.amount, playerId);
-        if (effect.mode === "healing") card.damage = Math.max(0, card.damage - effect.amount);
-        if (effect.mode === "experience") card.experience += effect.amount;
-        if (effect.mode === "advantage") state.players[card.controller].advantage += effect.amount;
+        const amount =
+          effect.amount *
+          (effect.per === "targetUpgrades"
+            ? card.shield + card.experience + card.upgrades.length
+            : effect.per === "defeatedExperience"
+              ? Number(context.choices?.defeatedExperience ?? 0)
+              : 1);
+        if (effect.mode === "damage")
+          dealDamage(state, card, adjusted(amount), playerId, { sourceId: context.sourceId });
+        if (effect.mode === "healing") healDamage(state, card, amount, playerId);
+        if (effect.mode === "experience" && amount > 0 && isUnitInPlay(state, card)) {
+          card.experience += amount;
+          state.players[playerId].gaveTokenThisPhase = true;
+        }
+        if (effect.mode === "advantage") state.players[card.controller].advantage += amount;
         logMove(state, {
           playerId,
           type: "effect.distribute",
-          message: `${effect.amount} ${effect.mode} distributed to ${targetLabel(card)}.`,
+          message: `${amount} ${effect.mode} distributed to ${targetLabel(card)}.`,
           public: true,
         });
       }
       checkDefeatedUnits(state, playerId);
       break;
     case "draw":
-      for (const card of Object.values(state.cards)
-        .filter(
-          (candidate) =>
-            candidate.owner === controllerFor(effect.controller, playerId) &&
-            candidate.zone === "deck",
-        )
-        .slice(0, effect.amount)) {
-        moveCardToZone(state, card.instanceId, "hand");
-        logMove(state, {
-          playerId,
-          type: "effect.draw",
-          message: `${card.instanceId} was drawn.`,
-          public: false,
-        });
-      }
+      drawCards(
+        state,
+        effect.ownerOf
+          ? (resolveTarget(effect.ownerOf, context)[0]?.owner ?? playerId)
+          : controllerFor(effect.controller, playerId),
+        effect.amount,
+      );
       break;
     case "exhaust":
       for (const card of resolveTarget(effect.target, context)) {
-        card.exhausted = true;
+        exhaustCard(state, card);
         logMove(state, {
           playerId,
           type: "effect.exhaust",
@@ -510,7 +1046,14 @@ export function executeEffect(effect: SwuEffect, context: ResolutionContext): vo
       break;
     case "gainKeyword":
       for (const card of resolveTarget(effect.target, context)) {
-        if (!card.keywords.includes(effect.keyword)) card.keywords.push(effect.keyword);
+        if (effect.duration === "attack")
+          (card.attackKeywords ??= []).push({
+            keyword: effect.keyword,
+            amount: effect.amount ?? 1,
+          });
+        else if (effect.duration === "phase")
+          (card.phaseKeywords ??= []).push({ keyword: effect.keyword, amount: effect.amount ?? 1 });
+        else if (!card.keywords.includes(effect.keyword)) card.keywords.push(effect.keyword);
         logMove(state, {
           playerId,
           type: "effect.gainKeyword",
@@ -543,13 +1086,47 @@ export function executeEffect(effect: SwuEffect, context: ResolutionContext): vo
           });
           continue;
         }
-        card.damage = Math.max(0, card.damage - effect.amount);
-        logMove(state, {
-          playerId,
-          type: "effect.heal",
-          message: `${targetLabel(card)} healed ${effect.amount} damage.`,
-          public: true,
-        });
+        if (effect.upTo) {
+          const max = Math.min(card.damage, effect.amount);
+          if (max > 0)
+            state.pendingChoices.push({
+              id: "choice-" + state.nextChoiceNumber++,
+              playerId,
+              sourceId: context.sourceId,
+              prompt: "Choose damage to heal",
+              options: Array.from({ length: max + 1 }, (_, n) => ({
+                id: String(n),
+                label: "Heal " + n,
+                effects: [
+                  {
+                    type: "heal",
+                    amount: n,
+                    target: { type: "card", instanceId: card.instanceId },
+                  },
+                ],
+              })),
+            });
+          continue;
+        }
+        // Count only after preceding effects have given their upgrades.
+        const amount =
+          effect.selectedCost && context.choices?.selected
+            ? (getDefinition(state, context.choices.selected).cost ?? 0)
+            : effect.amount *
+              (effect.perFriendlyUpgrade
+                ? Object.values(state.cards).reduce(
+                    (sum, host) =>
+                      sum +
+                      (host.controller === playerId && isUnitInPlay(state, host)
+                        ? host.shield + host.experience
+                        : 0) +
+                      host.upgrades.filter((id) => state.cards[id].controller === playerId).length,
+                    0,
+                  )
+                : 1);
+        const before = card.damage;
+        healDamage(state, card, amount, playerId);
+        if (effect.then && card.damage < before) executeEffects(effect.then, context);
       }
       break;
     case "ifYouDo":
@@ -562,11 +1139,15 @@ export function executeEffect(effect: SwuEffect, context: ResolutionContext): vo
         const definition = state.definitions[card.definitionId];
         return card.controller === assignedPlayer && definition?.cardType === "base";
       });
-      if (base) base.damage += effect.amount;
+      if (base)
+        dealDamage(state, base, adjusted(effect.amount), playerId, {
+          sourceId: context.sourceId,
+          preventable: false,
+        });
       logMove(state, {
         playerId,
         type: "effect.indirectDamage",
-        message: `${effect.amount} indirect damage was assigned to ${assignedPlayer}.`,
+        message: `${adjusted(effect.amount)} indirect damage was assigned to ${assignedPlayer}.`,
         public: true,
       });
       break;
@@ -584,7 +1165,8 @@ export function executeEffect(effect: SwuEffect, context: ResolutionContext): vo
       break;
     case "loseKeyword":
       for (const card of resolveTarget(effect.target, context)) {
-        card.keywords = card.keywords.filter((keyword) => keyword !== effect.keyword);
+        if (effect.duration === "phase") (card.lostKeywords ??= []).push(effect.keyword);
+        else card.keywords = card.keywords.filter((keyword) => keyword !== effect.keyword);
         logMove(state, {
           playerId,
           type: "effect.loseKeyword",
@@ -595,8 +1177,18 @@ export function executeEffect(effect: SwuEffect, context: ResolutionContext): vo
       break;
     case "modifyStats":
       for (const card of resolveTarget(effect.target, context)) {
-        card.temporaryPower += effect.power ?? 0;
-        card.temporaryHp += effect.hp ?? 0;
+        if (effect.duration === "attack") {
+          card.attackPower = (card.attackPower ?? 0) + (effect.power ?? 0);
+        } else if (effect.duration === "whileSourceInPlay") {
+          (card.linkedModifiers ??= []).push({
+            sourceId: context.sourceId,
+            power: effect.power ?? 0,
+            hp: effect.hp ?? 0,
+          });
+        } else {
+          card.temporaryPower += effect.power ?? 0;
+          card.temporaryHp += effect.hp ?? 0;
+        }
         logMove(state, {
           playerId,
           type: "effect.modifyStats",
@@ -604,6 +1196,7 @@ export function executeEffect(effect: SwuEffect, context: ResolutionContext): vo
           public: true,
         });
       }
+      if ((effect.hp ?? 0) < 0) checkDefeatedUnits(state, playerId);
       break;
     case "move":
       for (const card of resolveTarget(effect.target, context)) {
@@ -628,28 +1221,47 @@ export function executeEffect(effect: SwuEffect, context: ResolutionContext): vo
         ],
       });
       break;
+    case "nextPlayDiscount": {
+      const key = effect.unitsOnly ? "nextUnitDiscount" : "nextPlayDiscount";
+      state.players[playerId][key] = (state.players[playerId][key] ?? 0) + effect.amount;
+      break;
+    }
     case "payResources": {
-      const paid = Math.min(effect.amount, state.players[playerId].readyResources);
-      state.players[playerId].readyResources -= paid;
+      const payer = effect.controller === "opponent" ? opponentOf(playerId) : playerId;
+      const paid = spendResources(state, payer, effect.amount) ? effect.amount : 0;
       logMove(state, {
-        playerId,
+        playerId: payer,
         type: "effect.payResources",
-        message: `${playerId} paid ${paid} resources.`,
+        message: `${payer} paid ${paid} resources.`,
         public: true,
       });
       break;
     }
     case "play":
-      for (const card of resolveTarget(effect.target, context)) {
-        moveCardToZone(state, card.instanceId, defaultPlayZone(context, card));
-        logMove(state, {
-          playerId,
-          type: "effect.play",
-          message: `${targetLabel(card)} was played by an effect.`,
-          public: true,
-        });
-      }
+      enqueue(state, {
+        type: "play",
+        playerId,
+        sourceId: context.sourceId,
+        effect,
+        choices: context.choices,
+      });
       break;
+    case "allowFromDiscard":
+      for (const card of resolveTarget(effect.target, context))
+        if (card.owner === playerId && card.zone === "discard")
+          card.playFromDiscard = {
+            discount: effect.discount,
+            free: effect.free,
+            then: effect.then,
+          };
+      break;
+    case "consumeTrigger": {
+      const card = state.cards[context.sourceId];
+      const used =
+        effect.duration === "round" ? (card.usedThisRound ??= []) : (card.usedThisPhase ??= []);
+      if (!used.includes(effect.index)) used.push(effect.index);
+      break;
+    }
     case "preventDamage":
       logMove(state, {
         playerId,
@@ -658,9 +1270,15 @@ export function executeEffect(effect: SwuEffect, context: ResolutionContext): vo
         public: true,
       });
       break;
+    case "skipNextReady":
+      for (const card of resolveTarget(effect.target, context)) card.skipNextReady = true;
+      break;
     case "ready":
       for (const card of resolveTarget(effect.target, context)) {
-        card.exhausted = false;
+        if (unitRuleActive(state, card, "cannotReady")) continue;
+        const changed = card.exhausted;
+        readyCard(state, card);
+        if (changed && effect.then) executeEffects(effect.then, context);
         logMove(state, {
           playerId,
           type: "effect.ready",
@@ -684,7 +1302,7 @@ export function executeEffect(effect: SwuEffect, context: ResolutionContext): vo
       break;
     case "reorder":
       for (const card of resolveTarget(effect.target, context)) {
-        moveCardToZone(state, card.instanceId, "deck");
+        placeInDeck(state, card.instanceId, effect.destination);
         logMove(state, {
           playerId,
           type: "effect.reorder",
@@ -694,20 +1312,60 @@ export function executeEffect(effect: SwuEffect, context: ResolutionContext): vo
       }
       break;
     case "resource":
-      for (const card of resolveTarget(effect.target, context)) {
+      for (const card of resolveTarget(effect.target, context).slice(
+        0,
+        effect.per ? resolveTarget(effect.per, context).length : undefined,
+      )) {
         moveCardToZone(state, card.instanceId, "resource");
         card.exhausted = !effect.ready;
         if (effect.ready) state.players[card.controller].readyResources += 1;
+        enqueue(state, {
+          type: "trigger",
+          playerId: card.controller,
+          event: { type: "resourced", sourceId: card.instanceId },
+        });
         logMove(state, {
           playerId,
           type: "effect.resource",
-          message: `${targetLabel(card)} became a resource.`,
+          message: "A card became a resource.",
           public: true,
         });
       }
       break;
+    case "revealTop": {
+      for (const owner of playersForTarget(
+        { type: "player", controller: effect.controller },
+        playerId,
+      )) {
+        const top = deckCards(state, owner)[0];
+        if (!top) continue;
+        logMove(state, {
+          type: "effect.reveal",
+          playerId,
+          message: `${owner} revealed ${getDefinition(state, top.instanceId).title}.`,
+          public: true,
+        });
+        const match = resolveTarget(effect.match, context).includes(top);
+        executeEffects(match ? effect.yes : (effect.no ?? []), {
+          ...context,
+          choices: { ...context.choices, revealed: top.instanceId },
+        });
+      }
+      break;
+    }
     case "reveal":
-      logMove(state, { playerId, type: "effect.reveal", message: "Cards revealed.", public: true });
+      for (const card of resolveTarget(
+        effect.target.type === "player"
+          ? { type: "card", zones: ["hand"], controller: effect.target.controller }
+          : effect.target,
+        context,
+      ))
+        logMove(state, {
+          playerId,
+          type: "effect.reveal",
+          message: getDefinition(state, card.instanceId).title + " was revealed.",
+          public: true,
+        });
       break;
     case "search":
       for (const card of resolveTarget(effect.target, context)) {
@@ -726,7 +1384,20 @@ export function executeEffect(effect: SwuEffect, context: ResolutionContext): vo
       break;
     case "takeControl":
       for (const card of resolveTarget(effect.target, context)) {
-        card.controller = playerId;
+        changeController(state, card, playerId);
+        if (effect.untilRegroup) card.returnToOwnerAtRegroup = true;
+        if (effect.weakness)
+          executeEffects(
+            [
+              {
+                type: "createToken",
+                token: "weakness",
+                amount: effect.weakness,
+                target: { type: "card", instanceId: card.instanceId },
+              },
+            ],
+            context,
+          );
         logMove(state, {
           playerId,
           type: "effect.takeControl",
@@ -734,6 +1405,7 @@ export function executeEffect(effect: SwuEffect, context: ResolutionContext): vo
           public: true,
         });
       }
+      checkDefeatedUnits(state, playerId);
       break;
     case "useForce":
       state.players[playerId].force = Math.max(

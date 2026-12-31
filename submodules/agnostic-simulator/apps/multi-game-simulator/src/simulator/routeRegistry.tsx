@@ -1,5 +1,5 @@
-import { Suspense, lazy, type ComponentType, type ReactNode } from "react";
-import { useLocation } from "react-router";
+import { Fragment, Suspense, lazy, type ComponentType, type ReactNode } from "react";
+import { useLocation, useParams } from "react-router";
 import type { GameSlug } from "@tcg/simulator-contract";
 
 import type { SimulatorRouteKind } from "./routeData";
@@ -211,10 +211,76 @@ const RiftboundReplayPage = lazyPage(async () => {
   const module = await import("../games/riftbound/Replay.page");
   return { default: module.RiftboundReplayPage };
 });
-const RiftboundFixturesPage = lazyPage(async () => {
-  const module = await import("../games/riftbound/Fixtures.page");
-  return { default: module.RiftboundFixturesPage };
+const RiftboundHostedFixturePage = lazyPage(async () => {
+  const module = await import("../games/riftbound/HostedAutomatedFixture.page");
+  return { default: module.RiftboundHostedAutomatedFixturePage };
 });
+const RiftboundBaronFixturePage = lazyPage(async () => {
+  const module = await import("../games/riftbound/BaronFixture.page");
+  return { default: module.BaronFixturePage };
+});
+const RiftboundManualFixturePage = lazyPage(async () => {
+  const module = await import("../games/riftbound/ManualFixtures.page");
+  return { default: module.RiftboundManualFixturesPage };
+});
+const RiftboundDecisionScenesFixturePage = lazyPage(async () => {
+  const module = await import("../games/riftbound/DecisionScenesFixture.page");
+  return { default: module.DecisionScenesFixturePage };
+});
+const RiftboundMovePlanFixturePage = lazyPage(async () => {
+  const module = await import("../games/riftbound/MovePlanFixture.page");
+  return { default: module.MovePlanFixturePage };
+});
+const RiftboundTokenArtworkFixturePage = lazyPage(async () => {
+  const module = await import("../games/riftbound/TokenArtworkFixture.page");
+  return { default: module.TokenArtworkFixturePage };
+});
+const RiftboundPromptCatalog = lazyPage(async () => {
+  const { PromptCatalogFixturePage } = await import("../games/riftbound/PromptCatalogFixture.page");
+  return { default: () => <PromptCatalogFixturePage practicePath="../practice" /> };
+});
+const RiftboundIdentityPreview = lazyPage(async () => ({
+  default: (await import("../games/riftbound/IdentityFixture.page")).IdentityFixturePage,
+}));
+const RiftboundMightPreview = lazyPage(async () => ({
+  default: (await import("../games/riftbound/MightFixture.page")).MightFixturePage,
+}));
+const RiftboundShowdownPreview = lazyPage(async () => ({
+  default: (await import("../games/riftbound/ShowdownFixture.page")).ShowdownFixturePage,
+}));
+const RiftboundHostedPresentationPreview = lazyPage(async () => ({
+  default: (await import("../games/riftbound/HostedPresentationFixture.page"))
+    .HostedPresentationFixturePage,
+}));
+const RiftboundPlaymatPreview = lazyPage(async () => ({
+  default: (await import("../games/riftbound/Fixtures.page")).RiftboundFixturesPage,
+}));
+const RiftboundMatchPagePreview = lazyPage(() => import("../games/riftbound/fixtures/MatchPages"));
+function RiftboundFixturesPage() {
+  const { fixtureId } = useParams();
+  const { search } = useLocation();
+  const fixture = new URLSearchParams(search).get("fixture");
+  if (fixtureId === "prompts" && (!fixture || fixture === "prompts"))
+    return <RiftboundPromptCatalog />;
+  if (fixture === "match-pages") return <RiftboundMatchPagePreview key={search} />;
+  if (fixture === "identity") return <RiftboundIdentityPreview />;
+  if (fixture === "might") return <RiftboundMightPreview />;
+  if (fixture === "showdown") return <RiftboundShowdownPreview />;
+  if (fixture === "hosted-presentation") return <RiftboundHostedPresentationPreview />;
+  if (fixture === "playmat" || fixture === "card-states") return <RiftboundPlaymatPreview />;
+  if (fixture === "tokens") return <RiftboundTokenArtworkFixturePage />;
+  return fixture === "hosted-automated" || fixture === "projected-opening" ? (
+    <RiftboundHostedFixturePage />
+  ) : fixture === "baron" ? (
+    <RiftboundBaronFixturePage />
+  ) : fixture === "decision-scenes" || fixture === "scenes" ? (
+    <RiftboundDecisionScenesFixturePage />
+  ) : fixture === "move-plan" ? (
+    <RiftboundMovePlanFixturePage />
+  ) : (
+    <RiftboundManualFixturePage />
+  );
+}
 
 const OnePiecePracticePage = lazy(async () => {
   const module = await import("../games/one-piece/pages/Practice.page");
@@ -286,7 +352,7 @@ const TesterHubPage = lazy(async () => {
 });
 
 function testerHubPage(
-  game: Exclude<RegisteredRouteGame, "grand-archive" | "alpha-clash">,
+  game: Exclude<RegisteredRouteGame, "grand-archive" | "alpha-clash" | "lorcana">,
 ): PageComponent {
   return function GameTesterHubPage() {
     return <TesterHubPage game={game} />;
@@ -318,7 +384,11 @@ const narutoFixture = withSuspense(NarutoFixturePage);
 const narutoTestState = withSuspense(NarutoTestStatePage);
 const narutoLiveMatch = withSuspense(NarutoLiveMatchPage);
 const narutoLiveMatchLanding = withSuspense(NarutoLiveMatchLandingPage);
+const lorcanaFixtures = withSuspense(lazyPage(() => import("../games/lorcana/Fixture.page")));
+const lorcanaPractice = withSuspense(lazyPage(() => import("../games/lorcana/Practice.page")));
+
 type RegisteredRouteGame =
+  | "lorcana"
   | "one-piece"
   | "alpha-clash"
   | "gundam"
@@ -329,6 +399,20 @@ type RegisteredRouteGame =
   | "naruto";
 
 const ROUTE_REGISTRY: Record<RegisteredRouteGame, SimulatorRouteRegistration> = {
+  lorcana: {
+    Providers: Fragment,
+    pages: {
+      "live-match": withSuspense(lazyPage(() => import("../games/lorcana/LiveMatch.page"))),
+      "match-landing": withSuspense(lazyPage(() => import("../games/lorcana/LiveMatch.page"))),
+      replay: withSuspense(lazyPage(() => import("../games/lorcana/Replay.page"))),
+      "replay-fork": withSuspense(lazyPage(() => import("../games/lorcana/ReplayFork.page"))),
+      "bot-vs-bot": withSuspense(lazyPage(() => import("../games/lorcana/BotSetup.page"))),
+      "practice-vs-ai": lorcanaPractice,
+      "play-practice": lorcanaPractice,
+      tests: lorcanaFixtures,
+      "test-fixture": lorcanaFixtures,
+    },
+  },
   "grand-archive": {
     Providers: GrandArchiveSimulatorProviders,
     pages: {
@@ -367,8 +451,15 @@ const ROUTE_REGISTRY: Record<RegisteredRouteGame, SimulatorRouteRegistration> = 
   riftbound: {
     Providers: RiftboundSimulatorProviders,
     pages: {
+      "practice-vs-ai": withSuspense(
+        lazyPage(async () => {
+          const module = await import("../games/riftbound/PracticeMode.page");
+          return { default: module.RiftboundPracticeModePage };
+        }),
+      ),
       "game-index": withSuspense(testerHubPage("riftbound")),
       tests: RiftboundFixturesPage,
+      "test-fixture": withSuspense(RiftboundFixturesPage),
       "match-landing": RiftboundLiveMatchLandingPage,
       "live-match": RiftboundLiveMatchPage,
       replay: RiftboundReplayPage,

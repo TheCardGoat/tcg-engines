@@ -1,19 +1,19 @@
+import { OnePieceCardFace } from "../components/OnePieceCardFace";
+import { createModuleWorker } from "../../../simulator/bot/module-worker";
+import demoBotWorkerUrl from "../bot-decision.worker.ts?worker&url";
+import { ONE_PIECE_PRECONSTRUCTED_DECKS } from "@tcg/op-cards";
+import { pickDemoDeck } from "../../../simulator/random-demo-deck";
+import { useBackgroundBot } from "../../../simulator/bot/use-background-bot";
+import { decideOnePieceBot, practiceDecisionSeat } from "../bot-decision";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import {
-  AnimationInteractionBoundary,
-  createSimulatorAnimationScope,
-  DefaultSimulatorEntityVisual,
-} from "@tcg/simulator-ui";
-import type {
-  ApplyCommandResult,
-  LegalCommandDescriptor,
-  MatchState,
-} from "@tcg/op-engine/practice-st01";
+import { AnimationInteractionBoundary, createSimulatorAnimationScope } from "@tcg/simulator-ui";
+import type { MatchState } from "@tcg/op-engine/practice-st01";
 
 import { buildOnePieceBoardFromState } from "../data/projectVisualFixture.ts";
-import { OnePieceSimulatorShell } from "../components/OnePieceSimulatorShell.tsx";
+import { OnePiecePracticeTable } from "../components/OnePiecePracticeTable";
 import { useSimulatorAudio } from "../../../simulator/audio";
+import { useSimulatorSettings } from "../../../simulator/settings";
 import { useRegisterSimulatorDebugExportSource } from "../../../simulator/debug-export/SimulatorDebugExportContext";
 import { LocalSimulatorDebugHistoryRecorder } from "../../../simulator/debug-export/local-debug-history";
 import { onePieceAnimationsToAnimationPlan } from "../animation/onePieceAnimationAdapter.ts";
@@ -22,24 +22,44 @@ import { practiceModeFromSearch, type PracticeMode } from "../../../simulator/pr
 
 const HUMAN_SEAT = "south";
 const BOT_SEAT = "north";
+const botWorkerKey = {};
+const createBotWorker = () => createModuleWorker(demoBotWorkerUrl);
 const SETUP_TIMEOUT_MS = 30_000;
 const OnePieceAnimation = createSimulatorAnimationScope<MatchState>();
 
 type PracticeEngine = typeof import("@tcg/op-engine/practice-st01");
 type PracticeCommand = Parameters<PracticeEngine["applyCommand"]>[1];
 
-function createInitialPracticeState(engine: PracticeEngine): MatchState {
-  const state = engine.createMatch(
-    engine.createSt01MirrorPracticeConfig({ firstPlayer: HUMAN_SEAT }),
-  );
-  engine.placeStartingLife(state, HUMAN_SEAT);
-  engine.placeStartingLife(state, BOT_SEAT);
-  return state;
+function createInitialPracticeState(engine: PracticeEngine, mode: PracticeMode): MatchState {
+  const player = (playerName: string) => {
+    const deck = pickDemoDeck(ONE_PIECE_PRECONSTRUCTED_DECKS);
+    return {
+      playerName,
+      leaderCardId: deck.leaderCardId,
+      mainDeck: deck.mainDeck.flatMap((entry) => Array<string>(entry.quantity).fill(entry.cardId)),
+      donDeckCount: 10,
+    };
+  };
+  // The engine deals Life only after the opening hands are finalized (CR 5-2-1-7).
+  return engine.createMatch({
+    ...engine.createSt01MirrorPracticeConfig({
+      firstPlayer: HUMAN_SEAT,
+      seed: crypto.randomUUID(),
+    }),
+    players:
+      mode === "self"
+        ? { south: player("Player 1"), north: player("Player 2") }
+        : { south: player("You"), north: player("Practice Bot") },
+  });
 }
 
 export function OnePiecePracticePage() {
   const [searchParams] = useSearchParams();
   const mode = practiceModeFromSearch(searchParams);
+  return <PracticeLoader key={mode} mode={mode} />;
+}
+
+function PracticeLoader({ mode }: { mode: PracticeMode }) {
   const [session, setSession] = useState<{
     engine: PracticeEngine;
     initialState: MatchState;
@@ -50,7 +70,8 @@ export function OnePiecePracticePage() {
     let cancelled = false;
     void import("@tcg/op-engine/practice-st01")
       .then((engine) => {
-        if (!cancelled) setSession({ engine, initialState: createInitialPracticeState(engine) });
+        if (!cancelled)
+          setSession({ engine, initialState: createInitialPracticeState(engine, mode) });
       })
       .catch((error: unknown) => {
         if (!cancelled) setLoadError(error instanceof Error ? error.message : String(error));
@@ -58,7 +79,7 @@ export function OnePiecePracticePage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [mode]);
 
   if (loadError) {
     return (
@@ -90,6 +111,7 @@ function OnePiecePracticeSession({
   readonly mode: PracticeMode;
 }) {
   const { scheduleAnimationSteps, cancelScheduledCues } = useSimulatorAudio();
+  const { settings } = useSimulatorSettings();
   const debugHistory = useMemo(
     () =>
       new LocalSimulatorDebugHistoryRecorder(
@@ -109,15 +131,20 @@ function OnePiecePracticeSession({
     () => ({
       getEntity(state: MatchState, entityId: string) {
         return (
-          buildBoard(state).entities.find((entity) => entity.id === entityId) ??
-          hiddenOnePieceEntity(entityId)
+          buildBoard(state, practiceViewer(state, mode), mode).entities.find(
+            (entity) => entity.id === entityId,
+          ) ?? hiddenOnePieceEntity(entityId)
         );
       },
       getZone(state: MatchState, ref: { kind: "zone"; id: string }) {
-        return buildBoard(state).table.zones.find((zone) => zone.id === ref.id) ?? null;
+        return (
+          buildBoard(state, practiceViewer(state, mode), mode).table.zones.find(
+            (zone) => zone.id === ref.id,
+          ) ?? null
+        );
       },
     }),
-    [],
+    [mode],
   );
   return (
     <OnePieceAnimation.Root
@@ -125,9 +152,9 @@ function OnePiecePracticeSession({
       initialState={initialState}
       initialVersion={stateVersionOf(initialState)}
       projection={projection}
-      entityRenderer={DefaultSimulatorEntityVisual}
+      entityRenderer={OnePieceCardFace}
       viewerSeatId="player"
-      animationSpeed="normal"
+      animationSpeed={settings.animationSpeed}
       onScheduleAudio={scheduleAnimationSteps}
       onCancelAudio={cancelScheduledCues}
     >
@@ -151,18 +178,16 @@ function OnePiecePracticeBoard({
   const state = snapshot.authoritativeState;
   const presentationState = snapshot.presentationState ?? state;
 
-  const applyEngineResult = useCallback(
-    (
-      runCommand: (
-        current: MatchState | null,
-      ) => { command: PracticeCommand; outcome: ApplyCommandResult } | MatchState | null,
-    ) => {
-      if (!gate.canDispatch()) return false;
-      const current = OnePieceAnimationState(snapshot).authoritativeState;
-      const executed = runCommand(current);
-      if (!executed || executed === current || !isExecutedCommand(executed)) return false;
-      const { command, outcome } = executed;
-      if (!outcome.accepted) return false;
+  const [moveError, setMoveError] = useState<string | null>(null);
+  const applyCommand = useCallback(
+    (command: PracticeCommand) => {
+      if (!state || !gate.canDispatch()) return false;
+      const outcome = engine.applyCommand(state, command);
+      if (!outcome.accepted) {
+        setMoveError(outcome.reason ?? "This move is no longer available.");
+        return false;
+      }
+      setMoveError(null);
       const version = stateVersionOf(outcome.state);
       debugHistory.record({
         stateAfter: outcome.state,
@@ -179,125 +204,96 @@ function OnePiecePracticeBoard({
       return enqueue({
         state: outcome.state,
         version,
-        plan: onePieceAnimationsToAnimationPlan(outcome.animations, `one-piece:${version}`),
+        // A flight cannot combine a private source and a different viewer's destination.
+        plan:
+          practiceViewer(state, mode) === practiceViewer(outcome.state, mode)
+            ? onePieceAnimationsToAnimationPlan(outcome.animations, `one-piece:${version}`)
+            : null,
         source: "local",
       });
     },
-    [debugHistory, enqueue, gate, snapshot],
+    [debugHistory, engine, enqueue, gate, mode, state],
   );
 
-  useEffect(() => {
-    if (mode === "self" || !state || gate.isBlocked || state.status !== "setup") return;
-    const setupActionTypes = new Set([
-      "chooseJoKenPo",
-      "chooseFirstPlayer",
-      "mulligan",
-      "keepHand",
-      "startGame",
-    ]);
-    if (
-      !engine.getLegalCommands(state, BOT_SEAT).some((action) => setupActionTypes.has(action.type))
-    ) {
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      applyEngineResult((current) => {
-        if (!current || current.status !== "setup") return current;
-        const legal = engine.getLegalCommands(current, BOT_SEAT);
-        const command = engine.passOnlyStrategy(current, BOT_SEAT, legal);
-        return command && setupActionTypes.has(command.type)
-          ? { command, outcome: engine.applyCommand(current, command) }
-          : current;
-      });
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [applyEngineResult, engine, gate.isBlocked, mode, state]);
+  const decisionSeat = state ? practiceDecisionSeat(state) : null;
+  const [botError, setBotError] = useState<string | null>(null);
+  useBackgroundBot({
+    identity: state,
+    getIdentity: () => state,
+    workerKey: botWorkerKey,
+    scope: mode,
+    enabled: Boolean(
+      mode === "bot" &&
+      state &&
+      !gate.isBlocked &&
+      (state.status === "setup" || state.status === "active") &&
+      decisionSeat === BOT_SEAT,
+    ),
+    auto: !botError,
+    delayMs: state?.status === "setup" ? 300 : 450,
+    createWorker: createBotWorker,
+    context: () => null,
+    input: () => {
+      if (!state) throw new Error("No practice state");
+      return { state };
+    },
+    decide: decideOnePieceBot,
+    onError: setBotError,
+    commit: ({ command }) => {
+      if (command && !applyCommand(command)) setBotError("The practice bot's move was rejected.");
+    },
+  });
 
-  useEffect(() => {
-    if (
-      mode === "self" ||
-      !state ||
-      gate.isBlocked ||
-      state.status !== "active" ||
-      state.activeSeat !== BOT_SEAT
-    ) {
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      applyEngineResult((current) => {
-        if (!current || current.status !== "active" || current.activeSeat !== BOT_SEAT) {
-          return current;
-        }
-        const legal = engine.getLegalCommands(current, BOT_SEAT);
-        const command =
-          engine.greedyStrategy(current, BOT_SEAT, legal) ??
-          (() => {
-            const pass = legal.find((candidate) => candidate.type === "endTurn");
-            return pass ? engine.commandFromDescriptor(current, BOT_SEAT, pass) : null;
-          })();
-        return command ? { command, outcome: engine.applyCommand(current, command) } : current;
-      });
-    }, 450);
-    return () => window.clearTimeout(timer);
-  }, [applyEngineResult, engine, gate.isBlocked, mode, state]);
-
-  const controlledSeat = useMemo(() => {
-    if (!state || mode === "bot") return HUMAN_SEAT;
-    if (state.status === "active") return state.activeSeat;
-    return engine.getLegalCommands(state, HUMAN_SEAT).length > 0 ? HUMAN_SEAT : BOT_SEAT;
-  }, [engine, mode, state]);
-
+  const controlledSeat = state ? practiceViewer(state, mode) : HUMAN_SEAT;
   const board = useMemo(
     () => (presentationState ? buildBoard(presentationState, controlledSeat, mode) : null),
     [controlledSeat, mode, presentationState],
   );
-  const actions = useMemo(
-    () => (state && !gate.isBlocked ? engine.getLegalCommands(state, controlledSeat) : []),
-    [controlledSeat, engine, gate.isBlocked, state],
-  );
+  const actions = useMemo(() => {
+    if (!state || gate.isBlocked) return [];
+    const legal = engine.getLegalCommands(state, controlledSeat);
+    return state.status === "setup" && decisionSeat !== controlledSeat
+      ? legal.filter((move) => move.type === "concede")
+      : legal;
+  }, [controlledSeat, decisionSeat, engine, gate.isBlocked, state]);
   const cardActions = useMemo(
     () => (state && !gate.isBlocked ? engine.getPotentialCardCommands(state, controlledSeat) : []),
     [controlledSeat, engine, gate.isBlocked, state],
   );
-  const submitAction = useCallback(
-    (action: LegalCommandDescriptor) => {
-      applyEngineResult((current) => {
-        if (!current) return current;
-        const command = engine.commandFromDescriptor(current, controlledSeat, action);
-        return command ? { command, outcome: engine.applyCommand(current, command) } : current;
-      });
-    },
-    [applyEngineResult, controlledSeat, engine],
-  );
   const submitJoKenPoTimeout = useCallback(() => {
-    applyEngineResult((current) => {
-      if (!current || current.status !== "setup" || current.setup.joKenPo.winner) return current;
-      const botChose = current.setup.joKenPo.pendingSeats.includes(BOT_SEAT);
-      const winner = botChose ? BOT_SEAT : Math.random() < 0.5 ? HUMAN_SEAT : BOT_SEAT;
-      const command: PracticeCommand = {
-        type: "resolveJoKenPoTimeout",
-        seat: HUMAN_SEAT,
-        winner,
-        reason: botChose ? "onePlayerTimedOut" : "bothPlayersTimedOut",
-        timedOutSeats: botChose ? [HUMAN_SEAT] : [HUMAN_SEAT, BOT_SEAT],
-        elapsedMs: SETUP_TIMEOUT_MS,
-      };
-      return { command, outcome: engine.applyCommand(current, command) };
+    if (!state || state.status !== "setup" || state.setup.joKenPo.winner) return;
+    const botChose = state.setup.joKenPo.pendingSeats.includes(BOT_SEAT);
+    const winner = botChose ? BOT_SEAT : Math.random() < 0.5 ? HUMAN_SEAT : BOT_SEAT;
+    applyCommand({
+      type: "resolveJoKenPoTimeout",
+      seat: HUMAN_SEAT,
+      winner,
+      reason: botChose ? "onePlayerTimedOut" : "bothPlayersTimedOut",
+      timedOutSeats: botChose ? [HUMAN_SEAT] : [HUMAN_SEAT, BOT_SEAT],
+      elapsedMs: SETUP_TIMEOUT_MS,
     });
-  }, [applyEngineResult, engine]);
+  }, [applyCommand, state]);
 
-  if (!board) return null;
+  if (!board || !state) return null;
   return (
     <AnimationInteractionBoundary active={gate.isBlocked}>
       <div data-practice-mode={mode} data-controlled-seat={controlledSeat}>
-        <OnePieceSimulatorShell
+        {(botError || moveError) && (
+          <p role="alert" className={classes.moveError}>
+            {moveError ?? botError}
+          </p>
+        )}
+        <OnePiecePracticeTable
+          state={state}
+          version={stateVersionOf(state)}
+          disabled={gate.isBlocked}
           practiceMode={mode}
           controlledSeat={controlledSeat}
           board={board}
           actions={actions}
           cardActions={cardActions}
-          onAction={submitAction}
-          onJoKenPoTimeout={mode === "bot" ? submitJoKenPoTimeout : () => undefined}
+          onCommand={applyCommand}
+          onJoKenPoTimeout={mode === "bot" ? submitJoKenPoTimeout : undefined}
           bugReportContext={{
             gameSlug: "one-piece",
             playerCount: 2,
@@ -311,16 +307,16 @@ function OnePiecePracticeBoard({
   );
 }
 
-function OnePieceAnimationState(snapshot: ReturnType<typeof OnePieceAnimation.useState>) {
-  return snapshot;
+function practiceViewer(state: MatchState, mode: PracticeMode) {
+  return mode === "self" && practiceDecisionSeat(state) === BOT_SEAT ? BOT_SEAT : HUMAN_SEAT;
 }
 
 function buildBoard(
   state: MatchState,
-  viewer: typeof HUMAN_SEAT | typeof BOT_SEAT = HUMAN_SEAT,
-  mode: PracticeMode = "bot",
+  viewer: typeof HUMAN_SEAT | typeof BOT_SEAT,
+  mode: PracticeMode,
 ) {
-  return buildOnePieceBoardFromState(state as Parameters<typeof buildOnePieceBoardFromState>[0], {
+  return buildOnePieceBoardFromState(state, {
     id: "st01-practice",
     label: "ST-01 mirror practice",
     description:
@@ -329,17 +325,8 @@ function buildBoard(
         : "You and the practice bot both use STARTER DECK -Straw Hat Crew- [ST-01].",
     logPrefix: "Started ST-01 mirror practice.",
     viewer,
+    localSeats: mode === "self",
   });
-}
-
-function isApplyCommandResult(value: ApplyCommandResult | MatchState): value is ApplyCommandResult {
-  return "accepted" in value && "animations" in value && "state" in value;
-}
-
-function isExecutedCommand(
-  value: { command: PracticeCommand; outcome: ApplyCommandResult } | MatchState,
-): value is { command: PracticeCommand; outcome: ApplyCommandResult } {
-  return "command" in value && "outcome" in value && isApplyCommandResult(value.outcome);
 }
 
 function turnNumberOf(state: MatchState): number {

@@ -35,6 +35,22 @@ export const swuDisplayOfStrength = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010136_EN_Display_of_Strength_ee584ec104.png",
     },
+    {
+      id: "1083816460",
+      artId: "swu-db:1083816460",
+      setCode: "ASH",
+      collectorNumber: "400",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/400.png",
+    },
+    {
+      id: "8856766676",
+      artId: "swu-db:8856766676",
+      setCode: "ASH",
+      collectorNumber: "638",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/638.png",
+    },
   ],
   abilities: [
     {

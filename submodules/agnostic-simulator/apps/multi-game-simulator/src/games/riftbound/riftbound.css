@@ -1,134 +1,24 @@
 .riftbound-tabletop {
-  --board-bg: #080d0c;
-  --board-surface: #10201b;
-  --board-surface-soft: #10201bcf;
-  --board-border: #345347;
-  --board-text: #eef9f1;
-  --board-muted: #9eb7ae;
-  --game-accent: #d8aa54;
-  --game-accent-contrast: #1a1308;
-  background: radial-gradient(circle at 50% 35%, #25352f 0, #111b19 45%, #080d0c 100%);
+  --board-bg: #111517;
+  --board-surface: #1b2226;
+  --board-surface-soft: #1b2226cc;
+  --board-border: #465054;
+  --board-text: #eeeae0;
+  --board-muted: #a9b1b2;
+  --game-accent: #d4b777;
+  --game-accent-contrast: #211b10;
   color: var(--board-text);
-  font-family: ui-sans-serif, system-ui, sans-serif;
-}
-
-.riftbound-board {
-  box-sizing: border-box;
-  display: grid;
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  grid-template-rows: minmax(0, 1fr) minmax(110px, 0.72fr) minmax(0, 1fr);
-  gap: clamp(0.3rem, 0.8vh, 0.75rem);
-  overflow: hidden;
-  padding: clamp(0.35rem, 1vw, 0.9rem);
-}
-
-.riftbound-player,
-.riftbound-center {
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-  border: 1px solid var(--board-border);
-  border-radius: 0.85rem;
-  background: var(--board-surface-soft);
-  padding: clamp(0.3rem, 0.8vw, 0.65rem);
-}
-
-.riftbound-player {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) minmax(70px, auto);
-}
-
-.riftbound-player-label {
-  margin-bottom: 0.3rem;
-  color: #8fb6a7;
-  font-size: 0.68rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.riftbound-fixed-zones {
-  display: flex;
-  min-width: 0;
-  min-height: 0;
-  align-items: stretch;
-  gap: 0.45rem;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-inline: contain;
-}
-
-.riftbound-fixed-zones > * {
-  flex: 0 0 min(150px, 23%);
-  min-width: 105px;
-}
-
-.riftbound-drop {
-  box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-  border: 1px dashed #3e6457;
-  border-radius: 0.65rem;
-  padding: 0.3rem;
-  transition:
-    border-color 150ms ease,
-    background-color 150ms ease;
-}
-
-.riftbound-drop-wrap {
-  min-width: 0;
-  min-height: 0;
-  height: 100%;
-}
-
-.riftbound-drop.is-over {
-  border-color: #7ff0c0;
-  background: #194534;
-}
-
-.riftbound-center .riftbound-drop {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-}
-
-.riftbound-center h2 {
-  margin: 0 0 0.35rem;
-  font-size: clamp(0.75rem, 1vw, 1rem);
-}
-
-.riftbound-play-cards {
-  display: flex;
-  min-width: 0;
-  min-height: 0;
-  gap: 0.4rem;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-inline: contain;
-}
-
-.riftbound-card-button {
-  border: 0;
-  padding: 0;
-  background: none;
-  cursor: grab;
-  touch-action: none;
-}
-
-.riftbound-card-button:focus-visible {
-  outline: 3px solid var(--game-accent);
-  outline-offset: 2px;
+  background: radial-gradient(ellipse at center, #2c3335, #111517 80%);
+  font-family: system-ui, sans-serif;
 }
 
 .riftbound-sidebar {
   box-sizing: border-box;
   display: flex;
   width: 100%;
-  min-height: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
   flex-direction: column;
   gap: 0.8rem;
   padding: 0.85rem;
@@ -156,12 +46,31 @@
 }
 
 .riftbound-statements {
-  flex: 1 1 20rem;
+  flex: 1 0 20rem;
 }
 
 .riftbound-sidebar-extra {
-  flex: 0 1 20rem;
-  min-height: 12rem;
+  display: flex;
+  flex: 0 0 auto;
+  min-height: 0;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.riftbound-match-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.riftbound-match-actions button,
+.riftbound-match-actions a {
+  min-height: 36px;
+  border: 1px solid var(--board-border);
+  border-radius: 0.4rem;
+  padding: 0.4rem 0.6rem;
+  background: var(--board-surface);
+  color: var(--board-text);
 }
 
 .riftbound-sidebar-actions {
@@ -189,7 +98,7 @@
   font-weight: 700;
 }
 
-.riftbound-actions button:last-child {
+.riftbound-actions button[data-destructive] {
   background: #be5a52;
   color: white;
 }
@@ -241,47 +150,645 @@
   font-size: 0.65rem;
 }
 
-@media (max-width: 767px), (pointer: coarse) and (max-height: 520px) {
-  .riftbound-board {
-    grid-template-rows: minmax(0, 1fr) minmax(72px, 0.55fr) minmax(0, 1fr);
-    gap: 0.25rem;
-    padding: 0.25rem;
-  }
+.riftbound-orientation-notice {
+  position: fixed;
+}
 
-  .riftbound-player,
-  .riftbound-center {
-    border-radius: 0.5rem;
-    padding: 0.25rem;
-  }
+.riftbound-server-feedback {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  width: min(440px, calc(100vw - 112px));
+  max-height: min(12rem, 30dvh);
+  overflow: auto;
+  transform: translateX(-50%);
+}
 
-  .riftbound-player {
-    grid-template-rows: auto minmax(0, 1fr) minmax(52px, auto);
+@media (max-width: 767px) {
+  .riftbound-server-feedback {
+    top: 64px;
+    width: calc(100vw - 24px);
   }
+}
 
-  .riftbound-player-label {
-    margin: 0;
-    font-size: 0.58rem;
+/* Keep board controls at the left edge. */
+.riftbound-tabletop[data-layout="desktop"][data-sidebar-open="false"]
+  > [data-simulator-sidebar-control] {
+  left: 12px;
+  right: auto;
+}
+
+.riftbound-tabletop[data-layout="mobile"] > header {
+  left: max(8px, env(safe-area-inset-left, 0px));
+  right: auto;
+}
+
+/* Riftbound match menus share the board's midnight and brass palette. */
+.riftbound-menu-dialog,
+body:has(.riftbound-tabletop)
+  [role="dialog"]:not(.riftbound-menu-dialog):has([aria-label="Settings sections"]) {
+  color: #eeeae0;
+  background: linear-gradient(145deg, #142d35, #08191f 75%);
+  border: 1px solid #aa8d53;
+  border-radius: 14px;
+  box-shadow: 0 24px 90px #000b;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+.riftbound-menu-heading {
+  background: transparent;
+  color: #f2dfad;
+  padding: 22px 24px 8px;
+}
+.riftbound-menu-title {
+  font:
+    26px Georgia,
+    serif;
+}
+.riftbound-menu-body {
+  padding: 0 24px 24px;
+}
+.riftbound-menu-dialog .riftbound-sidebar {
+  padding: 0;
+  gap: 12px;
+  height: auto;
+  font-size: 14px;
+  color: #eeeae0;
+}
+.riftbound-menu-dialog .riftbound-sidebar-header {
+  padding-bottom: 16px;
+  border-bottom: 1px solid #b89b5840;
+}
+.riftbound-menu-dialog .riftbound-sidebar-header strong,
+.riftbound-menu-dialog .riftbound-status {
+  display: none;
+}
+.riftbound-menu-dialog .riftbound-sidebar-header span {
+  color: #a9babc;
+  font-size: 13px;
+}
+.riftbound-menu-dialog button,
+.riftbound-menu-dialog summary {
+  min-height: 44px;
+  border: 1px solid #72898c66;
+  border-radius: 7px;
+  padding: 12px 16px;
+  background: #ffffff05;
+  color: #eeeae0;
+  font:
+    600 14px system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+.riftbound-menu-dialog button:hover:not(:disabled),
+.riftbound-menu-dialog summary:hover {
+  background: #ffffff10;
+  border-color: #c5aa69;
+}
+.riftbound-menu-dialog button:focus-visible,
+.riftbound-menu-dialog summary:focus-visible {
+  outline: 2px solid #57d9c4;
+  outline-offset: 3px;
+}
+.riftbound-menu-dialog button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.riftbound-menu-dialog button.riftbound-menu-primary {
+  background: linear-gradient(#84662d, #513c1d);
+  border-color: #d7bb79;
+  color: #fff1cd;
+}
+.riftbound-menu-settings {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.riftbound-menu-dialog .riftbound-sidebar-extra {
+  border-top: 1px solid #b89b5830;
+  padding-top: 12px;
+}
+.riftbound-menu-dialog .riftbound-statements {
+  flex: 0 0 auto;
+}
+.riftbound-menu-dialog .riftbound-sidebar-actions button {
+  color: #ff9589;
+  width: 100%;
+}
+.riftbound-menu-dialog .riftbound-match-actions {
+  display: grid;
+}
+.riftbound-settings-trigger {
+  width: 36px;
+  height: 36px;
+  border: 1px solid #aa8d5370;
+  border-radius: 8px;
+  background: #10242e;
+  color: #efdca9;
+  cursor: pointer;
+  font-size: 20px;
+}
+body:has(.riftbound-tabletop)
+  [role="dialog"]:not(.riftbound-menu-dialog):has([aria-label="Settings sections"]) {
+  width: min(640px, calc(100vw - 32px));
+  padding: 24px;
+}
+body:has(.riftbound-tabletop) [aria-label="Settings sections"] {
+  border-bottom: 1px solid #b89b5840;
+  gap: 8px;
+}
+body:has(.riftbound-tabletop) [aria-label="Settings sections"] button {
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 0;
+  color: #b7c6c8;
+  background: transparent;
+}
+body:has(.riftbound-tabletop) [aria-label="Settings sections"] button[aria-selected="true"] {
+  color: #f0e6ce;
+  border-bottom: 3px solid #54dbc1;
+  background: #54dbc108;
+}
+body:has(.riftbound-tabletop) [role="tabpanel"] fieldset {
+  border-color: #78918c40;
+  border-radius: 8px;
+  padding: 18px;
+}
+.riftbound-game-settings {
+  display: grid;
+  gap: 20px;
+}
+.riftbound-game-settings select {
+  width: 100%;
+  min-height: 44px;
+  background: #0b2028;
+  color: #eeeae0;
+  border: 1px solid #78918c;
+  border-radius: 6px;
+  padding: 10px;
+}
+@media (max-width: 480px) {
+  .riftbound-menu-body {
+    padding: 0 16px 16px;
   }
-
-  .riftbound-fixed-zones {
-    gap: 0.25rem;
+  body:has(.riftbound-tabletop)
+    [role="dialog"]:not(.riftbound-menu-dialog):has([aria-label="Settings sections"]) {
+    padding: 16px;
   }
+}
+.riftbound-menu-dialog .riftbound-statements {
+  min-height: 0;
+  max-height: 220px;
+  overflow: auto;
+}
+.riftbound-menu-dialog .riftbound-sidebar-extra p {
+  margin: 0;
+  font-size: 12px;
+  color: #a9babc;
+}
+.riftbound-menu-heading button {
+  padding: 6px;
+  min-height: 32px;
+}
+.riftbound-menu-heading button svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+.riftbound-menu-dialog button[data-variant="subtle"][data-color="red"] {
+  color: #ff9589;
+}
+.riftbound-menu-status[open] {
+  display: grid;
+  gap: 8px;
+}
+body:has(.riftbound-tabletop)
+  [role="dialog"]:not(.riftbound-menu-dialog):has([aria-label="Settings sections"])
+  h2 {
+  font:
+    26px Georgia,
+    serif;
+  color: #f2dfad;
+}
+/* Consistent action rows, separate bot controls, and a quiet status footer. */
+.riftbound-menu-dialog {
+  border-radius: 10px;
+}
+.riftbound-menu-heading {
+  padding-top: 20px;
+}
+.riftbound-menu-title {
+  width: 100%;
+  text-align: center;
+}
+.riftbound-menu-dialog .riftbound-sidebar-header {
+  text-align: center;
+  padding-bottom: 12px;
+}
+.riftbound-menu-dialog .riftbound-sidebar {
+  gap: 9px;
+}
+.riftbound-menu-dialog .riftbound-sidebar-extra {
+  border: 0;
+  padding: 0;
+}
+.riftbound-menu-dialog summary,
+.riftbound-menu-dialog .riftbound-menu-settings {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  list-style: none;
+  text-align: left;
+}
+.riftbound-menu-dialog summary::-webkit-details-marker {
+  display: none;
+}
+.riftbound-menu-dialog summary svg:last-child,
+.riftbound-menu-dialog .riftbound-menu-settings svg:last-child {
+  margin-left: auto;
+}
+.riftbound-menu-dialog details[open] > summary svg:last-child {
+  transform: rotate(90deg);
+}
+.riftbound-menu-dialog details[open] > summary {
+  margin-bottom: 12px;
+}
+.riftbound-menu-dialog .riftbound-menu-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+.riftbound-menu-dialog .riftbound-menu-activity {
+  order: 5;
+}
+.riftbound-menu-dialog .riftbound-menu-activity summary {
+  border: 0;
+  color: #a9babc;
+  font-size: 12px;
+  min-height: 32px;
+  padding: 6px 16px;
+}
+.riftbound-menu-bot {
+  border-top: 1px solid #aa8d5340;
+  margin-top: 8px;
+  padding-top: 16px;
+}
+.riftbound-menu-bot h3 {
+  color: #e4c887;
+  font: 600 11px system-ui;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin: 0 0 12px 4px;
+}
+.riftbound-menu-bot > div {
+  display: grid;
+  gap: 8px;
+}
+.riftbound-menu-bot button {
+  width: 100%;
+}
+.riftbound-menu-bot button span {
+  gap: 14px;
+}
+.riftbound-menu-bot button .mantine-Button-label {
+  width: 100%;
+  justify-content: flex-start;
+}
+.riftbound-switch-track {
+  margin-left: auto;
+  width: 36px;
+  height: 21px;
+  border: 1px solid #6b7d80;
+  background: #3b494d;
+  border-radius: 20px;
+  display: inline-block;
+  position: relative;
+}
+.riftbound-switch-track::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 13px;
+  height: 13px;
+  background: #c5d0d0;
+  border-radius: 50%;
+}
+[aria-checked="true"] .riftbound-switch-track {
+  background: #258b7b;
+  border-color: #5be4cb;
+}
+[aria-checked="true"] .riftbound-switch-track::after {
+  left: 18px;
+  background: #f0fffb;
+}
+.riftbound-menu-dialog button.riftbound-menu-concede {
+  color: #ff8b80;
+  border: 0;
+  border-top: 1px solid #aa8d5340;
+  border-radius: 0;
+  margin-top: 8px;
+  padding-top: 16px;
+}
+.riftbound-menu-concede .mantine-Button-label {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 14px;
+}
+.riftbound-menu-footer {
+  text-align: center;
+  color: #a9babc;
+  font-size: 12px;
+  border-top: 1px solid #ffffff10;
+  padding-top: 10px;
+}
+.riftbound-settings-trigger {
+  display: grid;
+  place-items: center;
+}
+.riftbound-menu-bot .mantine-Group-root {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.riftbound-menu-bot .mantine-Button-root {
+  width: 100%;
+}
+.riftbound-menu-bot .mantine-Button-inner {
+  width: 100%;
+  justify-content: flex-start;
+}
+.riftbound-settings-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  border-top: 1px solid #aa8d5340;
+  padding-top: 18px;
+}
+.riftbound-settings-footer button {
+  min-height: 44px;
+  padding: 10px 20px;
+  color: #eeeae0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.riftbound-settings-footer button.riftbound-settings-done {
+  min-width: 140px;
+  border: 1px solid #c9ac6a;
+  border-radius: 6px;
+  background: linear-gradient(#84662d, #513c1d);
+  color: #fff1cd;
+}
+body:has(.riftbound-tabletop)
+  [role="dialog"]:not(.riftbound-menu-dialog):has([aria-label="Settings sections"])
+  input[type="range"] {
+  accent-color: #53d7bf;
+}
+body:has(.riftbound-tabletop)
+  [role="dialog"]:not(.riftbound-menu-dialog):has([aria-label="Settings sections"])
+  select {
+  border: 1px solid #78918c66;
+  border-radius: 6px;
+  padding: 12px;
+  background-color: #0b2028;
+}
 
-  .riftbound-fixed-zones > * {
-    flex-basis: 92px;
-    min-width: 82px;
+/* Mockup frame: fine inner brass line and quiet diamond separators. */
+.riftbound-menu-dialog {
+  background: radial-gradient(ellipse at top, #102c32 0%, #071b21 70%);
+  border-color: #c6a45f;
+  border-radius: 9px;
+  box-shadow:
+    inset 0 0 0 3px #071b21,
+    inset 0 0 0 4px #b7995240,
+    0 24px 80px #0009;
+}
+.riftbound-menu-heading {
+  position: relative;
+  padding-bottom: 8px;
+}
+.riftbound-menu-heading button {
+  border: 0;
+  background: transparent;
+  color: #ead398;
+}
+.riftbound-menu-heading button svg {
+  width: 24px;
+  height: 24px;
+}
+.riftbound-menu-dialog .riftbound-sidebar-header {
+  position: relative;
+  margin-bottom: 5px;
+}
+.riftbound-menu-dialog .riftbound-sidebar-header::after,
+.riftbound-menu-bot::before {
+  content: "◇";
+  position: absolute;
+  left: calc(50% - 10px);
+  bottom: -9px;
+  background: #0c2329;
+  width: 20px;
+  text-align: center;
+  color: #d4b777;
+  font-size: 12px;
+}
+.riftbound-menu-bot {
+  position: relative;
+}
+.riftbound-menu-bot::before {
+  top: -9px;
+  bottom: auto;
+}
+.riftbound-menu-dialog .riftbound-sidebar-header span {
+  color: #e9e5d8;
+  font-size: 14px;
+}
+.riftbound-menu-dialog .riftbound-menu-primary svg {
+  fill: currentColor;
+}
+.riftbound-settings-dialog {
+  position: relative;
+}
+.riftbound-settings-dialog .riftbound-menu-heading {
+  padding: 18px 24px 22px;
+}
+.riftbound-settings-dialog .riftbound-menu-title {
+  text-align: center;
+}
+.riftbound-menu-dialog button.riftbound-settings-back {
+  position: absolute;
+  left: 22px;
+  top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  border: 0;
+  padding: 0;
+  min-height: 32px;
+  background: transparent;
+  font-weight: 400;
+  font-size: 12px;
+}
+.riftbound-settings-tabs [role="tablist"] {
+  border-bottom: 1px solid #8a9e9650;
+}
+.riftbound-settings-tabs button[role="tab"] {
+  border: 0;
+  border-radius: 0;
+  padding: 14px 8px;
+  background: transparent;
+  font-size: 14px;
+}
+.riftbound-settings-tabs button[role="tab"][data-active] {
+  border-bottom: 3px solid #53d7bf;
+  color: #fff1cd;
+}
+.riftbound-settings-tabs [role="tabpanel"] {
+  min-height: 300px;
+  max-height: 52dvh;
+  overflow-y: auto;
+}
+.riftbound-setting-section {
+  padding: 24px 4px;
+  border-bottom: 1px solid #83979040;
+}
+.riftbound-setting-section h3 {
+  margin: 0 0 16px;
+  color: #e6c580;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font: 600 12px system-ui;
+}
+.riftbound-setting-row {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  align-items: start;
+  gap: 20px;
+  font-size: 15px;
+}
+.riftbound-setting-row > span:first-child {
+  padding-top: 9px;
+}
+.riftbound-setting-row select {
+  width: 100%;
+}
+.riftbound-setting-row small {
+  display: block;
+  margin: 6px 4px 0;
+  color: #aebcbb;
+  font-size: 12px;
+}
+.riftbound-setting-section select {
+  background: #0a2027;
+  color: #eeeae0;
+  border: 1px solid #718984;
+  border-radius: 6px;
+  padding: 10px;
+}
+.riftbound-setting-section input {
+  accent-color: #53d7bf;
+}
+.riftbound-account-link {
+  display: block;
+  padding: 16px 4px;
+  color: #aebcbb;
+  font-size: 12px;
+}
+.riftbound-settings-dialog .riftbound-settings-footer {
+  align-items: center;
+  margin-top: 16px;
+}
+.riftbound-settings-footer > span {
+  font-size: 11px;
+  color: #aebcbb;
+}
+.riftbound-settings-dialog .riftbound-priority-settings {
+  gap: 12px;
+}
+.riftbound-settings-dialog .riftbound-priority-settings > h3 {
+  display: none;
+}
+.riftbound-settings-dialog .riftbound-priority-tips {
+  display: none;
+}
+@media (max-width: 480px) {
+  .riftbound-menu-dialog button.riftbound-settings-back {
+    position: static;
+    margin: -10px 0 12px;
   }
-
-  .riftbound-drop {
-    padding: 0.15rem;
+  .riftbound-setting-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
   }
-
-  .riftbound-center h2 {
-    font-size: 0.66rem;
+  .riftbound-settings-tabs [role="tabpanel"] {
+    min-height: 240px;
+    max-height: 48dvh;
   }
-
-  .riftbound-actions button,
-  .riftbound-replay-actions button {
-    padding-inline: 0.6rem;
+}
+.riftbound-settings-dialog .riftbound-priority-settings > p:not([role="status"]) {
+  display: none;
+}
+.riftbound-settings-dialog .mantine-Switch-body {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 12px 0;
+  border-bottom: 1px solid #83979030;
+}
+.riftbound-settings-dialog .mantine-Switch-labelWrapper {
+  padding: 0;
+}
+.riftbound-settings-dialog .mantine-Switch-track {
+  background: #475253;
+  border-color: #889594;
+}
+.riftbound-settings-dialog .mantine-Switch-track[data-checked] {
+  background: #238f80;
+  border-color: #5be4cb;
+}
+.riftbound-menu-dialog .riftbound-priority-help summary {
+  border: 0;
+  padding: 8px 0;
+  min-height: 32px;
+  font-size: 12px;
+  color: #aebcbb;
+}
+.riftbound-menu-dialog .riftbound-priority-help p {
+  color: #aebcbb;
+  margin-top: 8px;
+}
+.riftbound-settings-dialog .riftbound-menu-heading::after {
+  content: "◇";
+  position: absolute;
+  bottom: 3px;
+  left: calc(50% - 5px);
+  color: #d4b777;
+  font-size: 12px;
+}
+.riftbound-settings-dialog .riftbound-menu-title {
+  padding-left: 28px;
+}
+.riftbound-settings-tabs [role="tablist"] {
+  flex-wrap: nowrap;
+}
+.riftbound-settings-tabs button[role="tab"] {
+  flex: 1 1 0;
+  min-width: 0;
+}
+@media (max-width: 480px) {
+  .riftbound-settings-tabs button[role="tab"] {
+    padding: 12px 4px;
+    font-size: 12px;
+  }
+  .riftbound-settings-tabs button[role="tab"] svg {
+    width: 16px;
   }
 }

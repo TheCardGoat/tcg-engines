@@ -131,6 +131,7 @@ export const lesserBoonOfProvocation: GrandArchiveCard<GrandArchiveAbilityDefini
               unique: true,
               candidates: {
                 kind: "player",
+                excludingPlayer: "turn-player",
                 players: ["opponent"],
               },
             },

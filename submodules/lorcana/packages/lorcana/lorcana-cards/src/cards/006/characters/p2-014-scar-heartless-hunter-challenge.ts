@@ -36,7 +36,7 @@ export const scarHeartlessHunterP2Challenge: CharacterCard = {
   },
   text: [
     {
-      title: "BARED TEETH",
+      title: "TEETH AND AMBITIONS",
       description:
         "When you play this character, deal 2 damage to chosen character of yours to deal 2 damage to chosen character.",
     },
@@ -72,8 +72,8 @@ export const scarHeartlessHunterP2Challenge: CharacterCard = {
         ],
       },
       id: "mp6-1",
-      name: "BARED TEETH",
-      text: "BARED TEETH When you play this character, deal 2 damage to chosen character of yours to deal 2 damage to chosen character.",
+      name: "TEETH AND AMBITIONS",
+      text: "TEETH AND AMBITIONS When you play this character, deal 2 damage to chosen character of yours to deal 2 damage to chosen character.",
       trigger: {
         event: "play",
         on: "SELF",

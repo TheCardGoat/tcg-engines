@@ -240,6 +240,12 @@ describe("static ability utils", () => {
       "player_one",
     );
 
+    const client = withTargetedReduction.asLorcanaPlayerOne();
+    const top = withTargetedReduction.findCardInstanceId(shiftedCharacter, "hand", "player_one");
+    const fullPriceBase = withTargetedReduction.findCardInstanceId(shiftBase, "play", "player_one");
+    expect(client.getShiftInkCost(top, fullPriceBase)).toBe(4);
+    expect(client.getShiftInkCost(top, reducerShiftTarget)).toBe(3);
+
     expect(
       withTargetedReduction.asPlayerOne().playCard(shiftedCharacter, {
         cost: { cost: "shift", shiftTarget: reducerShiftTarget },

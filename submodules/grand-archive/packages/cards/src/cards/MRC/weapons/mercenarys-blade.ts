@@ -30,29 +30,10 @@ export const mercenarysBlade: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
       abilities: [
         {
           id: "k0xhi5jnsl-a1",
-          kind: "card-resolution",
+          kind: "static",
+          staticKind: "effects",
           text: "[Class Bonus] You may remove a preparation counter from your champion to activate this card from your material deck. (Apply this effect only if your champion’s class matches this card’s class.)",
-          targets: [
-            {
-              id: "target-1",
-              kind: "target",
-              declared: "announcement",
-              chooser: "controller",
-              count: {
-                kind: "exactly",
-                amount: 1,
-              },
-              unique: true,
-              candidates: {
-                kind: "object",
-                zones: ["field"],
-                filter: {
-                  kind: "type",
-                  oneOf: ["CHAMPION"],
-                },
-              },
-            },
-          ],
+          functionalZones: ["material-deck"],
           restrictions: [
             {
               kind: "static",
@@ -63,21 +44,29 @@ export const mercenarysBlade: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
               },
             },
           ],
-          effect: {
-            kind: "optional",
-            player: "controller",
-            allOrNothing: true,
-            effect: {
-              kind: "remove-counter",
+          effects: [
+            {
+              kind: "rule-modification",
+              mode: "allow",
+              action: "activate",
               subject: {
-                kind: "bound",
-                binding: "target-1",
+                kind: "source",
               },
-              counter: "preparation",
-              amount: 1,
-              bindResultAs: "removed-counters",
+              fromZone: "material-deck",
+              cost: {
+                kind: "remove-counter",
+                subject: {
+                  kind: "champion",
+                  player: "controller",
+                },
+                counter: "preparation",
+                amount: 1,
+              },
+              duration: {
+                kind: "while-source-in-functional-zone",
+              },
             },
-          },
+          ],
         },
       ],
     },

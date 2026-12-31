@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { hiroHamadaVersatileInventorI18n } from "./071-hiro-hamada-versatile-inventor.i18n";
+
 import { evasive } from "../../../helpers/abilities/evasive";
 
 export const hiroHamadaVersatileInventor: CharacterCard = {
@@ -32,6 +33,7 @@ export const hiroHamadaVersatileInventor: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_2093d8e216c141d0b029ebcd1091ebf0",
+    tcgPlayer: "722421",
   },
   text: [
     {

@@ -37,6 +37,22 @@ export const swuOpenCircleAce = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010201_EN_Open_Circle_Ace_354a434ec8.png",
     },
+    {
+      id: "0354954045",
+      artId: "swu-db:0354954045",
+      setCode: "ASH",
+      collectorNumber: "465",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/465.png",
+    },
+    {
+      id: "5549992801",
+      artId: "swu-db:5549992801",
+      setCode: "ASH",
+      collectorNumber: "703",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/703.png",
+    },
   ],
 } satisfies SwuUnitCard;
 

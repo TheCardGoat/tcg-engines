@@ -26,7 +26,8 @@ const abilities = {
           kind: "any",
         },
         observes: {
-          kind: "none",
+          kind: "source",
+          selector: "object",
         },
       },
     },

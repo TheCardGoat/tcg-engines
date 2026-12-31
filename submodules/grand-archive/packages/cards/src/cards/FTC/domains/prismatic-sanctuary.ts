@@ -28,6 +28,9 @@ export const prismaticSanctuary: GrandArchiveCard<GrandArchiveAbilityDefinition,
         {
           id: "9w0ejcyuvu-a1",
           kind: "triggered",
+          label: {
+            name: "Upkeep",
+          },
           text: "Upkeep — At the beginning of your recollection phase, reveal a card at random from your memory. If that card is not fire, water, nor wind element, sacrifice Prismatic Sanctuary.",
           trigger: {
             kind: "event",

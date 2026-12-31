@@ -1,4 +1,4 @@
-import { proposeGrandArchiveCardActivation } from "../../procedures/activation/activation.ts";
+import { submitGrandArchiveActivation } from "../../procedures/decisions/continuations/shared-reserve.ts";
 import type { GrandArchiveCommandFor } from "../command-router.ts";
 import type { GrandArchiveCommandTransition } from "../../kernel/command-results.ts";
 import type { GrandArchivePlayerId } from "../../game/identity.ts";
@@ -12,13 +12,7 @@ export function handleGrandArchiveActivateCard(
 ): GrandArchiveCommandTransition {
   const original = context.getState();
   try {
-    const proposal = proposeGrandArchiveCardActivation(
-      context.getProgram(),
-      context.getState(),
-      playerId,
-      command,
-    );
-    return context.commit(proposal.events);
+    return submitGrandArchiveActivation(context, playerId, command);
   } catch (error) {
     context.replaceState(original);
     return grandArchiveActivationFailure(context, error);

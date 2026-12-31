@@ -3,10 +3,14 @@ import { nextRandom } from "../../../random.ts";
 import type { ProposedEvent } from "../../events.ts";
 import type { FabEventReduction } from "../../../kernel/transaction-kernel.ts";
 import { libraryPlayerId } from "../../shared-library.ts";
+import { ceaseEphemeralCard, objectHasKeyword } from "./helpers.ts";
 import { moveKnownObject } from "../shared.ts";
 import { fabPlayerLogCard } from "../../../player-log.ts";
 
-type FamilyEvent = Extract<ProposedEvent, { name: "discard" | "draw" | "reveal" | "look" | "opt" }>;
+type FamilyEvent = Extract<
+  ProposedEvent,
+  { name: "discard" | "draw" | "reveal" | "look" | "opt" | "cut" }
+>;
 
 /** Zone-move reduction for: discard, draw, reveal, look, opt */
 export function reduceDrawDiscard(
@@ -15,10 +19,21 @@ export function reduceDrawDiscard(
 ): FabEventReduction | null {
   switch (event.name) {
     case "discard": {
-      if (
+      const removed =
+        event.bindings.removedInsteadOfGraveyard === event.data.object.instanceId ||
+        objectHasKeyword(state, event.data.object, "ephemeral");
+      if (removed) {
+        if (
+          !state.containers.zonesByPlayerId[event.data.playerId]?.hand.includes(
+            event.data.object.instanceId,
+          )
+        )
+          return null;
+      } else if (
         !moveKnownObject(state, event.data.object, "hand", "graveyard", event.data.destinationRef)
-      )
+      ) {
         return null;
+      }
       if (event.data.random) state.rngState = nextRandom(state.rngState).state;
       // Brute weapons/actions: "if you have discarded a card with 6 or more {p}
       // this turn" (Mandible Claw, Savage Beatdown, …). Stamp on the discarding
@@ -30,6 +45,7 @@ export function reduceDrawDiscard(
         const controller = state.players[controllerId];
         if (controller) controller.history.turn.discardedPower6 = true;
       }
+      if (removed) return ceaseEphemeralCard(state, discarded);
       return {
         state,
         followUpEvents: [
@@ -106,6 +122,15 @@ export function reduceDrawDiscard(
     case "look":
       // Observation only — no zone change; presence validates the snapshot still exists.
       return state.objects[event.data.object.instanceId] ? { state } : null;
+    case "cut": {
+      const owner = libraryPlayerId(state, event.data.playerId, "deck");
+      const deck = state.containers.zonesByPlayerId[owner]?.deck;
+      const { count } = event.data;
+      if (!deck || !Number.isInteger(count) || count < 1 || count >= deck.length) return null;
+      // The top of a deck is last. Move both packets as units.
+      deck.unshift(...deck.splice(-count));
+      return { state };
+    }
     case "opt": {
       const deckOwnerId = libraryPlayerId(state, event.data.playerId, "deck");
       const player = state.players[deckOwnerId];

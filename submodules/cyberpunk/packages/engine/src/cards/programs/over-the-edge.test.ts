@@ -10,6 +10,7 @@ import {
   welcomeToNightCityRetailSwordwiseHuscle,
 } from "@tcg/cyberpunk-cards";
 import { CyberpunkTestEngine, P1, P2 } from "../../testing/index.ts";
+import { fullGigArea } from "../../testing/test-fixtures.ts";
 import { enMessages, formatActionLog } from "../../logging/index.ts";
 
 const overTheEdge = welcomeToNightCityRetailOverTheEdge;
@@ -62,7 +63,7 @@ describe("Over the Edge", () => {
       {
         hand: [overTheEdge],
         eddies: 3,
-        gigArea: [{ dieType: "d20", faceValue: 3 }],
+        gigArea: fullGigArea({ d20: 3 }),
         field: [{ card: welcomeToNightCityRetailCorpoSecurity, spent: false }],
       },
       {
@@ -105,7 +106,7 @@ describe("Over the Edge", () => {
       {
         hand: [overTheEdge],
         eddies: 3,
-        gigArea: [{ dieType: "d20", faceValue: 5 }],
+        gigArea: fullGigArea({ d20: 5 }),
       },
       { field: [{ card: welcomeToNightCityRetailOffdutyMalfini, spent: false }] },
     );
@@ -122,7 +123,7 @@ describe("Over the Edge", () => {
       {
         hand: [overTheEdge],
         eddies: 3,
-        gigArea: [{ dieType: "d20", faceValue: 3 }],
+        gigArea: fullGigArea({ d20: 3 }),
       },
       { field: [{ card: welcomeToNightCityRetailOffdutyMalfini, spent: false }] },
     );
@@ -139,7 +140,7 @@ describe("Over the Edge", () => {
     const engine = CyberpunkTestEngine.createWithFixture(
       { hand: [overTheEdge], eddies: 3 },
       {
-        gigArea: [{ dieType: "d20", faceValue: 20 }],
+        gigArea: fullGigArea({ d20: 20 }),
         field: [{ card: welcomeToNightCityRetailCorpoSecurity, spent: false }],
       },
     );
@@ -157,7 +158,7 @@ describe("Over the Edge", () => {
       {
         hand: [overTheEdge],
         eddies: 3,
-        gigArea: [{ dieType: "d20", faceValue: 3 }],
+        gigArea: fullGigArea({ d20: 3 }),
       },
       {
         field: [
@@ -180,7 +181,7 @@ describe("Over the Edge", () => {
       {
         hand: [welcomeToNightCityRetailLizzyWizzyDelicateWeapon, overTheEdge],
         eddies: 5,
-        gigArea: [{ dieType: "d20", faceValue: 1 }],
+        gigArea: fullGigArea({ d20: 1 }),
       },
       { field: [{ card: welcomeToNightCityRetailCorpoSecurity, spent: false }] },
     );

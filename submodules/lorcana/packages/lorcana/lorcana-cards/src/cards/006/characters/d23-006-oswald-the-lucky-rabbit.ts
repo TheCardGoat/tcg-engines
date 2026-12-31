@@ -35,9 +35,9 @@ export const oswaldTheLuckyRabbitD23: CharacterCard = {
   },
   text: [
     {
-      title: "[Favorable Chance]",
+      title: "FAVORABLE CHANCE",
       description:
-        "During your turn, whenever a card is put into your inkwell, reveal the top card of your deck. If it's an item card you may play it for free, exerted. Otherwise, put it on the bottom of your deck.",
+        "During your turn, whenever a card is put into your inkwell, you may reveal the top card of your deck. If it's an item card, you may play that item for free and they enter play exerted. Otherwise, put it on the bottom of your deck.",
     },
   ],
   classifications: ["Storyborn", "Hero"],

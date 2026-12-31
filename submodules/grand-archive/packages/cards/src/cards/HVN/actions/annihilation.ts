@@ -65,14 +65,6 @@ export const annihilation: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
           id: "pvzvqx16w4-a2",
           kind: "card-resolution",
           text: "[Class Bonus] Deal up to 7 damage to your champion. Destroy all non-champion objects with reserve cost equal to the amount of damage dealt to your champion this way.",
-          variables: [
-            {
-              symbol: "X",
-              kind: "chosen",
-              minimum: 0,
-              maximum: 7,
-            },
-          ],
           restrictions: [
             {
               kind: "static",
@@ -87,6 +79,25 @@ export const annihilation: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
             kind: "sequence",
             effects: [
               {
+                kind: "choose-value",
+                selection: {
+                  id: "chosen-damage",
+                  kind: "choice",
+                  declared: "resolution",
+                  chooser: "controller",
+                  count: {
+                    kind: "exactly",
+                    amount: 1,
+                  },
+                  candidates: {
+                    kind: "number",
+                    minimum: 0,
+                    maximum: 7,
+                  },
+                },
+                trackAs: "chosen-damage",
+              },
+              {
                 kind: "deal-damage",
                 source: {
                   kind: "source",
@@ -96,8 +107,8 @@ export const annihilation: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
                   player: "controller",
                 },
                 amount: {
-                  kind: "variable",
-                  symbol: "X",
+                  kind: "binding",
+                  binding: "chosen-damage",
                 },
               },
               {

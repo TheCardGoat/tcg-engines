@@ -39,6 +39,22 @@ export const swuAlamiteHunter = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010164_EN_Alamite_Hunter_ca3c3b3372.png",
     },
+    {
+      id: "8003882160",
+      artId: "swu-db:8003882160",
+      setCode: "ASH",
+      collectorNumber: "666",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/666.png",
+    },
+    {
+      id: "8296736375",
+      artId: "swu-db:8296736375",
+      setCode: "ASH",
+      collectorNumber: "428",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/428.png",
+    },
   ],
   abilities: [
     {

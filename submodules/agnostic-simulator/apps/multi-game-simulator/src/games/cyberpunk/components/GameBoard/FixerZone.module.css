@@ -117,7 +117,7 @@
   border-radius: inherit;
   pointer-events: none;
   box-shadow: 0 0 0 3px rgb(245 230 66 / 35%);
-  animation: fixer-pulse 1.4s ease-in-out infinite;
+  animation: fixer-pulse 1.4s ease-in-out var(--tcg-motion-repeat, infinite);
 }
 
 .candidate:hover::after {

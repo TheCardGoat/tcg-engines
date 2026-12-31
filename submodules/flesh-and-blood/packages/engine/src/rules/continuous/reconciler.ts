@@ -22,6 +22,7 @@ import {
   activeContinuousAtoms,
   continuousEffectInstanceIsActive,
   futureApplicabilityIncludesEvent,
+  isActionActivation,
 } from "./runtime.ts";
 import { snapshotObject } from "../snapshots.ts";
 import {
@@ -132,7 +133,7 @@ export function proposeContinuousReconciliationEvents(
   return events;
 }
 
-function proposeFutureObjectEvents(
+export function proposeFutureObjectEvents(
   state: FabRulesSnapshot,
   processId: FabProcessId,
 ): readonly ProposedEvent[] {
@@ -227,7 +228,16 @@ function proposeFutureObjectEvents(
       {
         ...eventBase(instance, processId, affected(state, { kind: "object", ref: subject })),
         name: "continuous-effect-future-object-observed",
-        data: { effectId: instance.effectId, subject, latched },
+        data: {
+          effectId: instance.effectId,
+          subject,
+          latched,
+          ...(candidate.kind === "activate" &&
+          instance.atoms.some((atom) => atom.kind === "activation-cost") &&
+          instance.atoms.some((atom) => atom.kind === "numeric" && atom.property === "cost")
+            ? { paidActivation: true as const }
+            : {}),
+        },
       },
     ];
   }
@@ -261,10 +271,13 @@ function futureObservationSubject(
     // Weapon activations are observed before the combat `attack` event opens
     // a proxy. "Next attack" latches wait for that attack occurrence so a
     // later extra swing of the same weapon is a new subject. Activation-cost
-    // latches (events:["activate"]) observe the paid activate itself — quote
+    // and action latches observe the paid activation itself — quote
     // runs before the attack event, so ordinal-2 never counted the first swing.
     if (event.kind === "activate" && !("attack" in subject)) {
-      return futureApplicabilityIncludesEvent(future.events, "activate") ? event.object : null;
+      return futureApplicabilityIncludesEvent(future.events, "activate") ||
+        future.events?.includes("action")
+        ? event.object
+        : null;
     }
     return subject;
   }
@@ -1255,6 +1268,7 @@ function latchFilterRequiresDeclaredHeroTarget(
     f.hasStatus === "attacks-a-light-hero" ||
     f.hasStatus === "attacking-shadow-hero" ||
     f.hasStatus === "attacking-a-royal-hero" ||
+    f.hasStatus === "attacking-an-infected-hero" ||
     f.hasStatus === "targets-arakni" ||
     f.hasStatus === "targets-a-guardian-hero" ||
     f.hasStatus === "targeting-you"
@@ -1278,6 +1292,18 @@ function futureLatchObservesEvent(
 ): boolean {
   const mapped = event.kind === "announce-card" ? "play" : event.kind;
   if (futureApplicabilityIncludesEvent(future.events, mapped)) return true;
+  // CR 8.1.1: qualify the activated ability itself, not the physical
+  // source. A single weapon may also have an instant ability.
+  if (future.events?.includes("action")) {
+    if (
+      event.kind === "activate" &&
+      event.event?.name === "activate" &&
+      isActionActivation(event.event.data.ability)
+    )
+      return true;
+    if (mapped === "play" && view.object(event.object)?.current.typeBox.types.includes("Action"))
+      return true;
+  }
   // Play-announce of an Attack-subtype card is the next attack for
   // `events:["attack"]` latches (Might / Agility), so on-stack resolution
   // (Flex Speed "if this has 6 or more {p}") sees the buff. Hero-target
@@ -1349,10 +1375,11 @@ function extractStaticFutureApplicability(ability: FabStaticAbility): StaticFutu
   if (events?.length === 0) return undefined;
   const target = "target" in effect ? effect.target : null;
   const observesOpponent =
-    typeof target === "object" &&
-    target !== null &&
-    "player" in target &&
-    target.player === "opponent";
+    effect.appliesTo.controller === "any" ||
+    (typeof target === "object" &&
+      target !== null &&
+      "player" in target &&
+      target.player === "opponent");
   return canonicalizeFutureApplicability({
     filter: effect.appliesTo.next,
     events,

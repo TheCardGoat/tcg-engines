@@ -1,5 +1,6 @@
 import type {
   GrandArchiveActivationState,
+  GrandArchiveMovePlacement,
   GrandArchiveObjectState,
   GrandArchivePhase,
   GrandArchiveZone,
@@ -35,10 +36,18 @@ export interface GrandArchiveEventMeta {
     | { readonly kind: "command"; readonly move: string }
     | { readonly kind: "rule"; readonly rule: string }
     | {
+        readonly kind: "cost-payment";
+        readonly costKind: "reserve" | "memory";
+        /** Present for an activation cost, including additional costs of that card. */
+        readonly activationCardId?: GrandArchiveObjectId;
+      }
+    | {
         readonly kind: "stack-item";
         readonly stackItemId: GrandArchiveStackItemId;
         /** Durable origin retained after the resolving item leaves the Effects Stack. */
         readonly stackItemKind?: GrandArchiveStackItem["kind"];
+        /** Only for the original compiled card's own move during resolution. */
+        readonly fromCompiled?: true;
         readonly controllerId?: GrandArchivePlayerId;
         /** Printed identity for activated and triggered ability stack items. */
         readonly abilityId?: string;
@@ -60,6 +69,12 @@ export type GrandArchiveStackItemFizzleReason =
  */
 export type GrandArchiveOrderedPrivatePlacementKnowledge = "owner-only" | "none";
 
+export type GrandArchiveZonePlacement =
+  | "top"
+  | "bottom"
+  | "unordered"
+  | Extract<GrandArchiveMovePlacement, { readonly kind: "position-from-top" }>;
+
 export type GrandArchiveProposedEvent = GrandArchiveEventMeta &
   (
     | {
@@ -68,7 +83,7 @@ export type GrandArchiveProposedEvent = GrandArchiveEventMeta &
         /** Separate a previously implicit base champion card without replacing its field object. */
         readonly separatedChampionBaseId?: GrandArchiveObjectId;
         /** Position within an ordered destination zone. */
-        readonly placement?: "top" | "bottom" | "unordered";
+        readonly placement?: GrandArchiveZonePlacement;
       }
     | {
         /** One simultaneous Summon action; replacement effects inspect and replace this batch. */
@@ -97,12 +112,14 @@ export type GrandArchiveProposedEvent = GrandArchiveEventMeta &
         /** The move performs the rules-defined Discard action, not merely the same zone change. */
         readonly discarded?: true;
         readonly newControllerId?: GrandArchivePlayerId;
+        /** The destination host had no loaded cards before this move. */
+        readonly hostBecameLoaded?: true;
         readonly hostId?: GrandArchiveObjectId;
         /** True when a resolving effect explicitly instructed this zone change. */
         readonly effectSpecified?: true;
         /** Source whose effect or explicit additional cost is responsible for this banishment. */
         readonly banishedBy?: GrandArchiveCardInstance["banishedBy"];
-        readonly placement?: "top" | "bottom" | "unordered";
+        readonly placement?: GrandArchiveZonePlacement;
         /** Visibility of this card's position within one simultaneous private placement. */
         readonly orderedPrivatePlacementKnowledge?: GrandArchiveOrderedPrivatePlacementKnowledge;
         readonly entryStates?: readonly GrandArchiveObjectState[];
@@ -131,6 +148,13 @@ export type GrandArchiveProposedEvent = GrandArchiveEventMeta &
         readonly previousObject?: import("../game/model.ts").GrandArchiveCardInstance;
         /** Layer-derived characteristics fixed at the same LKI checkpoint. */
         readonly previousCharacteristics?: import("../rules/state/continuous.ts").GrandArchiveDerivedCharacteristics;
+        /** Direct legal Links at departure, before the state-based sacrifices. */
+        readonly previousLinks?: readonly {
+          readonly objectId: GrandArchiveObjectId;
+          readonly incarnation: number;
+        }[];
+        /** Number of linked objects matching each On Leave or On Death ability. */
+        readonly previousLinkCounts?: Readonly<Record<string, number>>;
         /** Derived abilities at the field-departure checkpoint, including grants from other objects. */
         readonly previousAbilities?: ReturnType<
           typeof import("../game/card-runtime.ts").flattenGrandArchiveAbilities
@@ -167,6 +191,7 @@ export type GrandArchiveProposedEvent = GrandArchiveEventMeta &
       }
     | {
         readonly type: "object-state-changed";
+        readonly markedBy?: import("../game/model.ts").GrandArchiveCardInstance["markedBy"];
         readonly objectId: GrandArchiveObjectId;
         readonly state: GrandArchiveObjectState;
         readonly value: boolean;
@@ -274,7 +299,7 @@ export type GrandArchiveProposedEvent = GrandArchiveEventMeta &
       }
     | {
         readonly type: "damage-marked";
-        /** Damage source before resolution moves it out of its functional zone. */
+        /** Damage source's current or tracked last-known information at resolution. */
         readonly sourceSnapshot?: GrandArchiveCardInstance;
         readonly objectId: GrandArchiveObjectId;
         readonly amount: number;
@@ -284,6 +309,8 @@ export type GrandArchiveProposedEvent = GrandArchiveEventMeta &
         readonly preventable?: false;
         /** Damage to a Siegeable object is applied by removing durability instead of marking damage. */
         readonly asDurabilityLoss?: true;
+        /** Rule admission classifies damage to allies as temporary, not damage counters. */
+        readonly asTemporaryDamage?: true;
         /** Kernel-populated number of durability counters actually removed by this damage. */
         readonly durabilityRemoved?: number;
         /** Private Critical payments held until every replacement for this damage is settled. */
@@ -299,6 +326,8 @@ export type GrandArchiveProposedEvent = GrandArchiveEventMeta &
       }
     | {
         readonly type: "damage-prevented";
+        /** Concrete replacement that prevented this damage, distinct from its damage source. */
+        readonly preventionReplacementId?: string;
         readonly objectId: GrandArchiveObjectId;
         readonly amount: number;
         readonly sourceId?: GrandArchiveObjectId;
@@ -308,10 +337,24 @@ export type GrandArchiveProposedEvent = GrandArchiveEventMeta &
         readonly type: "object-controller-changed";
         readonly objectId: GrandArchiveObjectId;
         readonly controllerId: GrandArchivePlayerId;
+        /** Effective controller before the event, independent of any base control change. */
+        readonly previousControllerId?: GrandArchivePlayerId;
         /** Kernel-populated base controller before a non-continuous control change. */
         readonly previousBaseControllerId?: GrandArchivePlayerId;
         /** Present when state-based derivation changed only effective, not base, control. */
         readonly continuousDerivation?: { readonly effectId?: string };
+      }
+    | {
+        readonly type: "object-link-changed";
+        readonly objectId: GrandArchiveObjectId;
+        readonly previousHostId?: GrandArchiveObjectId;
+        readonly hostId: GrandArchiveObjectId;
+      }
+    | {
+        /** Losing Link removes only this outgoing relationship, without a zone change. */
+        readonly type: "object-link-ended";
+        readonly objectId: GrandArchiveObjectId;
+        readonly previousHostId: GrandArchiveObjectId;
       }
     | { readonly type: "object-transformed"; readonly objectId: GrandArchiveObjectId }
     | {
@@ -338,6 +381,8 @@ export type GrandArchiveProposedEvent = GrandArchiveEventMeta &
         readonly random: import("../game/model.ts").GrandArchiveRandomState;
         readonly result?: {
           readonly kind: "die-roll";
+          /** Unmodified faces, retained for audit when a modifier was offered. */
+          readonly rolled?: readonly number[];
           readonly sides: number;
           readonly results: readonly number[];
           readonly total: number;
@@ -346,6 +391,8 @@ export type GrandArchiveProposedEvent = GrandArchiveEventMeta &
     | {
         readonly type: "combat-started";
         readonly combat: import("../game/model.ts").GrandArchiveCombatState;
+        /** At declaration, before a response can change or remove a wielded weapon. */
+        readonly wieldedSubtypes?: readonly string[];
       }
     | {
         readonly type: "combat-step-changed";
@@ -361,8 +408,10 @@ export type GrandArchiveProposedEvent = GrandArchiveEventMeta &
         readonly previousDefenderId: GrandArchiveObjectId;
         readonly newDefenderId: GrandArchiveObjectId;
       }
+    | { readonly type: "combat-cleanup-started" }
     | { readonly type: "combat-ended" }
     | { readonly type: "phase-end-requested"; readonly phase: GrandArchivePhase }
+    | { readonly type: "extra-turn-granted"; readonly playerId: GrandArchivePlayerId }
     | { readonly type: "turn-end-requested" }
     | { readonly type: "termination-cleared" }
     | {
@@ -493,6 +542,7 @@ export type GrandArchiveProposedEvent = GrandArchiveEventMeta &
         readonly playerId: GrandArchivePlayerId;
         readonly playerIndex: number;
       }
+    | { readonly type: "pregame-decks-shuffled" }
     | { readonly type: "pregame-starting-cards-entered" }
     | { readonly type: "pregame-completed" }
     | {
@@ -519,6 +569,7 @@ export type GrandArchiveProposedEvent = GrandArchiveEventMeta &
     | { readonly type: "materialization-choice-consumed" }
     | {
         readonly type: "turn-started";
+        readonly extraTurns?: import("../game/model.ts").GrandArchiveTurnState["extraTurns"];
         readonly playerId: GrandArchivePlayerId;
         readonly turnNumber: number;
       }

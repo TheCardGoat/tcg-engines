@@ -105,7 +105,6 @@ export const capacitanceXPsycho: GrandArchiveCard<GrandArchiveAbilityDefinition,
               against: {
                 kind: "each",
                 collection: {
-                  zones: ["field", "effects-stack"],
                   player: "controller",
                 },
               },

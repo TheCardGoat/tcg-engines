@@ -272,11 +272,20 @@ function eventFilterMatches(
     !eventFilter.targetSelf || event.targetInstanceId === item.sourceInstanceId;
   const sourceSelfMatches =
     !eventFilter.sourceSelf || event.sourceInstanceId === item.sourceInstanceId;
+  const observed = {
+    basePower: event.koBasePower,
+    baseCost: event.baseCostAtActivation,
+    keywords: event.koKeywords,
+    attributes: event.koAttributes,
+  };
   const filtersMatch = (eventFilter.filters ?? []).every((filter) => {
-    const result = matchesTargetFilter(state, item.sourceInstanceId, event.instanceId, filter, {
-      basePower: event.koBasePower,
-      baseCost: event.baseCostAtActivation,
-    });
+    const result = matchesTargetFilter(
+      state,
+      item.sourceInstanceId,
+      event.instanceId,
+      filter,
+      observed,
+    );
     return result.supported && result.matches;
   });
   const sourceFiltersMatch = (eventFilter.sourceFilters ?? []).every((filter) => {
@@ -286,9 +295,7 @@ function eventFilterMatches(
       item.sourceInstanceId,
       event.sourceInstanceId,
       filter,
-      event.sourceInstanceId === event.instanceId
-        ? { basePower: event.koBasePower, baseCost: event.baseCostAtActivation }
-        : undefined,
+      event.sourceInstanceId === event.instanceId ? observed : undefined,
     );
     return result.supported && result.matches;
   });
@@ -299,9 +306,7 @@ function eventFilterMatches(
       item.sourceInstanceId,
       event.targetInstanceId,
       filter,
-      event.targetInstanceId === event.instanceId
-        ? { basePower: event.koBasePower, baseCost: event.baseCostAtActivation }
-        : undefined,
+      event.targetInstanceId === event.instanceId ? observed : undefined,
     );
     return result.supported && result.matches;
   });
@@ -1870,9 +1875,11 @@ export function processEffectBlock(
         : addLifeToHandCost.position;
     const life = getPlayer(state, item.controller).life;
     const ids =
-      position === "bottom"
-        ? life.slice(-addLifeToHandCost.amount)
-        : life.slice(0, addLifeToHandCost.amount);
+      addLifeToHandCost.amount === "all"
+        ? [...life]
+        : position === "bottom"
+          ? life.slice(-addLifeToHandCost.amount)
+          : life.slice(0, addLifeToHandCost.amount);
     if (ids.some((id) => faceUpLifeToHandReplacement(state, id))) {
       // 8-3-1-7: replacement processing is allowed, but does not pay the
       // printed Life-to-hand cost. 10-2-13-5 still spends the activation.
@@ -2512,14 +2519,19 @@ export function processQueuedEffectAction(
       !["sequence", "optional", "conditional"].includes(item.action.action))
   ) {
     const scheduling = ["delayed", "scheduleAtEndOfTurn"].includes(item.action.action);
-    const completedTargetIds = scheduling
-      ? item.previousActionTargetIds
-      : item.returnToDeckContinuation?.finalizeOwnerGroup &&
-          item.returnToDeckContinuation.remainingOwnerGroups.length === 0
-        ? item.returnToDeckContinuation.allTargetIds
-        : item.action.action === "ko"
-          ? movedCardIds
-          : item.selectedTargetIds;
+    // A forced single-card reveal needs no selection prompt. The reveal
+    // action has already bound the physical card to its own continuation.
+    const completedTargetIds =
+      item.action.action === "revealFromHand"
+        ? (item.selectedTargetIds ?? nextItem.previousActionTargetIds)
+        : scheduling
+          ? item.previousActionTargetIds
+          : item.returnToDeckContinuation?.finalizeOwnerGroup &&
+              item.returnToDeckContinuation.remainingOwnerGroups.length === 0
+            ? item.returnToDeckContinuation.allTargetIds
+            : item.action.action === "ko"
+              ? movedCardIds
+              : item.selectedTargetIds;
     nextItem.previousActionTargetIds = completedTargetIds?.length
       ? completedTargetIds
       : movedCardIds;

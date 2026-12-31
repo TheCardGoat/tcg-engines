@@ -6,10 +6,11 @@ export const genieMagicalResearcherEpicI18n: Record<Languages, I18nProperties> =
     version: "Magical Researcher",
     text: [
       {
-        title: "Boost 1",
+        title: "Boost 1 {I}",
       },
       {
-        title: "{I} INCREASING WISDOM This character gets +1 {L} for each card under him.",
+        title: "INCREASING WISDOM",
+        description: "This character gets +1 {L} for each card under him.",
       },
     ],
   },
@@ -60,11 +61,11 @@ export const genieMagicalResearcherEpicI18n: Record<Languages, I18nProperties> =
     version: "Investigador mágico",
     text: [
       {
-        title: "Impulso 1",
+        title: "Impulso 1 {I}",
       },
       {
-        title:
-          "{I} AUMENTO DE SABIDURÍA Este personaje obtiene +1 {L} por cada carta debajo de él.",
+        title: "AUMENTO DE SABIDURÍA",
+        description: "Este personaje obtiene +1 {L} por cada carta debajo de él.",
       },
     ],
   },

@@ -1,40 +1,24 @@
 ---
 official_source:
   publisher: "Bandai"
-  url: "https://www.gundam-gcg.com/en/pdf/comprehensiverules_en.pdf?260917="
+  url: "https://www.gundam-gcg.com/en/pdf/comprehensiverules_en.pdf?261016"
   relation: "current_index"
-  copy_version: "1.5.0"
+  retrieved_at: "2026-12-20"
+  copy_version: "1.10.0"
 ---
 
-# Multiplayer Battle
+# Multiplayer battles
 
-Reference for Battle Royale and Team Battle modes.  
-Source: Gundam Card Game Comprehensive Rules Ver. 1.5.0
+The [Gundam comprehensive rules, version 1.10.0](https://www.gundam-gcg.com/en/pdf/comprehensiverules_en.pdf?261016) describe these formats in section 12. The local engine supports standard two-player games. Keep multiplayer-only conditions inactive in that format.
 
----
+## Battle Royale
 
-## Modes (Section 12)
+Player One chooses the direction of play. Everyone else starts with an EX Resource. The player after the active player starts the action step. A player may block attacks on themselves or their own Units. A player can attack another player or that player's rested Unit.
 
-### Battle Royale
+Choose the victory rule before play. Under winner-takes-all, dealing the decisive battle damage to a player with an empty Shield area can end the game. Under last-player-standing, continue until one player remains (12-2-5).
 
-- 3+ players in a free-for-all.
-- Turn order rotates clockwise.
-- Each player has their own shield area, battle area, and resources.
-- A defeated player is eliminated; their cards are removed from the game.
-- Last player standing wins.
+## Team Battle
 
-### Team Battle
+A team goes through its turn together. Each player contributes four Shields to a shared Shield area with a single Base slot. Team Two gets one EX Resource per player. Each player keeps their own hand and pays their own costs.
 
-- Players form teams (e.g., 2v2).
-- Turn order alternates between teams.
-- Teams may share a **shield area** (team mode variant).
-- When a team's shared shields are depleted and they take battle damage, the team loses.
-
----
-
-## Key Differences from Standard Play
-
-- Multiple opponents mean attacks can target any opponent or any opponent's rested Units.
-- Turn order rotates rather than alternating.
-- Some card effects may reference "each opponent" or "all opponents" — resolve for each applicable player.
-- Team Battle introduces coordination between teammates but does not allow sharing of hand, resources, or battle area.
+A team can have six Units in total. A player may block for a teammate's Unit. Check whether the effect refers to friendly cards across the team or to the individual owner. A teammate's empty deck can defeat the team (12-3-9 to 12-3-15).

@@ -1,0 +1,3138 @@
+[
+  {
+    "id": "PRC-001",
+    "name": "Abnus Orzo",
+    "subtitle": "Tireless Investigator",
+    "type": "seeker",
+    "affiliation": "The Collective",
+    "pips": 1,
+    "traits": [
+      "Enforcer"
+    ],
+    "artists": [
+      "Evan Simonet"
+    ],
+    "councilLimit": 5,
+    "shardLimit": 10,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/abnus-orzo",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/abnus-orzo/de82bd362c-1794403145/card-400x-q90.webp",
+    "rulesSha256": "fac4a60932d0fb9400b4f1f6e4c06dff6ab0d0fc0ba6513ed82b160b04f4fe8b"
+  },
+  {
+    "id": "PRC-002",
+    "name": "Vesheve",
+    "subtitle": "Cryptographic Unraveler",
+    "type": "seeker",
+    "affiliation": "The Collective",
+    "pips": 2,
+    "traits": [
+      "Visionary"
+    ],
+    "artists": [
+      "Anselmi Hyytinen"
+    ],
+    "councilLimit": 5,
+    "shardLimit": 10,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/vesheve",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/vesheve/c47395d13e-1794403146/card-400x-q90.webp",
+    "rulesSha256": "164b51fcd7a89a5e4a4a73069259896ec8fb8c57fcaab79684b4b428f91aea7a"
+  },
+  {
+    "id": "PRC-003",
+    "name": "Chairman Bo Pax",
+    "subtitle": "Heir to Pax Industries",
+    "type": "seeker",
+    "affiliation": "Old Aidalon",
+    "pips": 1,
+    "traits": [
+      "Visionary"
+    ],
+    "artists": [
+      "Evan Simonet"
+    ],
+    "councilLimit": 5,
+    "shardLimit": 10,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/chairman-bo-pax",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/chairman-bo-pax/4cc85ec4d2-1794403146/card-400x-q90.webp",
+    "rulesSha256": "af58c5a44b679fae4ca1c45d596075f473d5a4accdc219f5f38d49f2716a4961"
+  },
+  {
+    "id": "PRC-004",
+    "name": "Captain Tal",
+    "subtitle": "Head of Security",
+    "type": "seeker",
+    "affiliation": "Old Aidalon",
+    "pips": 2,
+    "traits": [
+      "Enforcer"
+    ],
+    "artists": [
+      "Patri Balanovsky"
+    ],
+    "councilLimit": 5,
+    "shardLimit": 10,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/captain-tal",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/captain-tal/60a534eabe-1794403146/card-400x-q90.webp",
+    "rulesSha256": "363b2835230c6f1386f7afa293500bc100d063dc9751a0057c4f0260ea6eded0"
+  },
+  {
+    "id": "PRC-005",
+    "name": "Goldie Xin",
+    "subtitle": "Junk Collector",
+    "type": "seeker",
+    "affiliation": "Omniworks",
+    "pips": 1,
+    "traits": [
+      "Renegade"
+    ],
+    "artists": [
+      "Evan Simonet"
+    ],
+    "councilLimit": 5,
+    "shardLimit": 10,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/goldie-xin",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/goldie-xin/425bb2889f-1794403146/card-400x-q90.webp",
+    "rulesSha256": "f439087c42182155a7a462ae1b00593dba8bfb54875b311019d09f6a1d88b7bf"
+  },
+  {
+    "id": "PRC-006",
+    "name": "Curator Eido",
+    "subtitle": "Wandering Loomscribe",
+    "type": "seeker",
+    "affiliation": "Omniworks",
+    "pips": 2,
+    "traits": [
+      "Paragon"
+    ],
+    "artists": [
+      "Anna Przybylska",
+      "Andrew Navaro"
+    ],
+    "councilLimit": 5,
+    "shardLimit": 10,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/curator-eido",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/curator-eido/ec8f990eef-1794403146/card-400x-q90.webp",
+    "rulesSha256": "b9d78614cb1b9d0f91d583174eed6af666e0b7e61ce59aea5081de3797da6365"
+  },
+  {
+    "id": "PRC-007",
+    "name": "Marwa",
+    "subtitle": "Queen of Thieves",
+    "type": "seeker",
+    "affiliation": "The Remnants",
+    "pips": 1,
+    "traits": [
+      "Paragon"
+    ],
+    "artists": [
+      "Boell Oyino"
+    ],
+    "councilLimit": 5,
+    "shardLimit": 10,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/marwa",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/marwa/3268265762-1794403146/card-400x-q90.webp",
+    "rulesSha256": "84351201c28874e5878a2fa28a04bb6fc396d05cc7b78ffdb5fdb56d1c1503e7"
+  },
+  {
+    "id": "PRC-008",
+    "name": "Jayko & Ace",
+    "subtitle": "Boisterous Troublemakers",
+    "type": "seeker",
+    "affiliation": "The Remnants",
+    "pips": 2,
+    "traits": [
+      "Renegade"
+    ],
+    "artists": [
+      "Evan Simonet",
+      "Andrew Navaro"
+    ],
+    "councilLimit": 5,
+    "shardLimit": 10,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/jayko-and-ace",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/jayko-and-ace/b4e859839b-1794403146/card-400x-q90.webp",
+    "rulesSha256": "ce603d73183e6919bc793268caa5790d5180957cdeed46aefe979791e82c0343"
+  },
+  {
+    "id": "PRC-009",
+    "name": "Coroner Goodman",
+    "subtitle": "Slab Sleuth",
+    "type": "agent",
+    "affiliation": "The Collective",
+    "traits": [
+      "Renegade"
+    ],
+    "artists": [
+      "John Bivens",
+      "Joe Banner"
+    ],
+    "unique": true,
+    "cost": 1,
+    "barrier": 3,
+    "scrap": 2,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/coroner-goodman",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/coroner-goodman/793845b3fa-1794403146/card-400x-q90.webp",
+    "rulesSha256": "6a300345b7c2bf3256eb9252063bfd945205b173855837628cbeb6bbffcd799b"
+  },
+  {
+    "id": "PRC-010",
+    "name": "Counselor Vreenax",
+    "subtitle": "Planetary Exchequer",
+    "type": "agent",
+    "affiliation": "The Collective",
+    "traits": [
+      "Enforcer"
+    ],
+    "artists": [
+      "Ari Schneider"
+    ],
+    "unique": true,
+    "cost": 4,
+    "barrier": 4,
+    "scrap": 1,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/counselor-vreenax",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/counselor-vreenax/e0014209c7-1794403146/card-400x-q90.webp",
+    "rulesSha256": "73a1fd7a7225f5824052eecb40cb7d03fc8798c3584f58051027077013755a20"
+  },
+  {
+    "id": "PRC-011",
+    "name": "Doctor Twilight",
+    "subtitle": "Dream Surgeon",
+    "type": "agent",
+    "affiliation": "The Collective",
+    "traits": [
+      "Visionary"
+    ],
+    "artists": [
+      "Evan Simonet"
+    ],
+    "unique": true,
+    "cost": 4,
+    "barrier": 2,
+    "scrap": 4,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/doctor-twilight",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/doctor-twilight/a89a56e3a9-1794403146/card-400x-q90.webp",
+    "rulesSha256": "83e215f600347658aacee5b83e7cbef0a2b6be1928c76b1edca37ed32746b648"
+  },
+  {
+    "id": "PRC-012",
+    "name": "Nosmara",
+    "subtitle": "Undercover Agent",
+    "type": "agent",
+    "affiliation": "The Collective",
+    "traits": [
+      "Paragon"
+    ],
+    "artists": [
+      "Boell Oyino"
+    ],
+    "unique": true,
+    "cost": 3,
+    "barrier": 2,
+    "scrap": 2,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/nosmara",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/nosmara/d4e9f77607-1794403146/card-400x-q90.webp",
+    "rulesSha256": "cc5b143bfea1b48e2e9cb772203650f6786b0178167d275ab0fa98001cc3b5a2"
+  },
+  {
+    "id": "PRC-013",
+    "name": "Sergeant Cole",
+    "subtitle": "Precinct 204, 3rd Level",
+    "type": "agent",
+    "affiliation": "The Collective",
+    "traits": [
+      "Enforcer"
+    ],
+    "artists": [
+      "Evan Simonet"
+    ],
+    "unique": true,
+    "cost": 2,
+    "barrier": 3,
+    "scrap": 2,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/sergeant-cole",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/sergeant-cole/758eedda14-1794403146/card-400x-q90.webp",
+    "rulesSha256": "fc9fdcf673b76161c49b238c15e53d43838a75274da8c9bf31ffb9c43516de30"
+  },
+  {
+    "id": "PRC-014",
+    "name": "Vulu-Malu",
+    "subtitle": "Two Minds in One",
+    "type": "agent",
+    "affiliation": "The Collective",
+    "traits": [
+      "Visionary"
+    ],
+    "artists": [
+      "Jesús Benitez"
+    ],
+    "unique": true,
+    "cost": 3,
+    "barrier": 3,
+    "scrap": 2,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/vulu-malu",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/vulu-malu/023cdb6f17-1794403146/card-400x-q90.webp",
+    "rulesSha256": "24b9f2ff26b47bee0397a55bda7c92a348f588398db4b2578a2a5bad64d8a6bc"
+  },
+  {
+    "id": "PRC-015",
+    "name": "Frost",
+    "subtitle": "Pax Lictor",
+    "type": "agent",
+    "affiliation": "Old Aidalon",
+    "traits": [
+      "Enforcer"
+    ],
+    "artists": [
+      "Boell Oyino"
+    ],
+    "unique": true,
+    "cost": 2,
+    "barrier": 3,
+    "scrap": 2,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/frost",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/frost/31fa18e0bb-1794403146/card-400x-q90.webp",
+    "rulesSha256": "d93c893f1a989b2fb0bf77f379d3f235b06678867ed481360dd0b27046d36465"
+  },
+  {
+    "id": "PRC-016",
+    "name": "Gargala Larga",
+    "subtitle": "Imperator of Growth",
+    "type": "agent",
+    "affiliation": "Old Aidalon",
+    "traits": [
+      "Visionary"
+    ],
+    "artists": [
+      "Evan Simonet"
+    ],
+    "unique": true,
+    "cost": 3,
+    "barrier": 3,
+    "scrap": 1,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/gargala-larga",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/gargala-larga/ee0d91edca-1794403146/card-400x-q90.webp",
+    "rulesSha256": "dd33372ede14ba0ecbd491abcabbe1ddbe763b32d39e141dd9f8c76f4558aa25"
+  },
+  {
+    "id": "PRC-017",
+    "name": "Prime Treasurer Geel",
+    "subtitle": "Munificent Financier",
+    "type": "agent",
+    "affiliation": "Old Aidalon",
+    "traits": [
+      "Paragon"
+    ],
+    "artists": [
+      "Jesús Benitez"
+    ],
+    "unique": true,
+    "cost": 3,
+    "barrier": 2,
+    "scrap": 3,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/prime-treasurer-geel",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/prime-treasurer-geel/a0d48a3361-1794403146/card-400x-q90.webp",
+    "rulesSha256": "9364d681a7982edd80e223806c26f1d444b73de4426ebc1ee9b95598e6d84515"
+  },
+  {
+    "id": "PRC-018",
+    "name": "Renovator Warlan",
+    "subtitle": "ReDev Mogul",
+    "type": "agent",
+    "affiliation": "Old Aidalon",
+    "traits": [
+      "Enforcer"
+    ],
+    "artists": [
+      "Wayne O’Connor"
+    ],
+    "unique": true,
+    "cost": 3,
+    "barrier": 4,
+    "scrap": 2,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/renovator-warlan",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/renovator-warlan/42b2fbadb4-1794403146/card-400x-q90.webp",
+    "rulesSha256": "fbfa7b96def115d7cc3d0e038f78d6faa420a2f16fbf329f8a553a9332821519"
+  },
+  {
+    "id": "PRC-019",
+    "name": "Ulin Marr",
+    "subtitle": "Eccentric Architect",
+    "type": "agent",
+    "affiliation": "Old Aidalon",
+    "traits": [
+      "Visionary"
+    ],
+    "artists": [
+      "Boell Oyino"
+    ],
+    "unique": true,
+    "cost": 2,
+    "barrier": 4,
+    "scrap": 1,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/ulin-marr",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/ulin-marr/6fccb1d8f6-1794403146/card-400x-q90.webp",
+    "rulesSha256": "b3add9fd731f1fcbe3ccb1554989e9f94fb5e8eaccfed4e23705b952cd04f45d"
+  },
+  {
+    "id": "PRC-020",
+    "name": "Zeb Zed Zarlo",
+    "subtitle": "Editor-in-Chief",
+    "type": "agent",
+    "affiliation": "Old Aidalon",
+    "traits": [
+      "Enforcer"
+    ],
+    "artists": [
+      "Boell Oyino"
+    ],
+    "unique": true,
+    "cost": 3,
+    "barrier": 2,
+    "scrap": 3,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/zeb-zed-zarlo",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/zeb-zed-zarlo/469bbcafca-1794403146/card-400x-q90.webp",
+    "rulesSha256": "8192c6a2c8c15780430d781643b9920dfb29aaacde834a31c5b2bb9f0efea3bd"
+  },
+  {
+    "id": "PRC-021",
+    "name": "Auntie Ruth",
+    "subtitle": "Proprietor of the Hidden Tea House",
+    "type": "agent",
+    "affiliation": "Omniworks",
+    "traits": [
+      "Paragon"
+    ],
+    "artists": [
+      "Evan Simonet",
+      "Robert Brantseg"
+    ],
+    "unique": true,
+    "cost": 2,
+    "barrier": 3,
+    "scrap": 2,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/auntie-ruth",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/auntie-ruth/60c4fafbcc-1794403145/card-400x-q90.webp",
+    "rulesSha256": "43c71894633c4f35d46e8978fc01fd14e401e29157de2821beaf49258cafe5d7"
+  },
+  {
+    "id": "PRC-022",
+    "name": "Big Varna Gorvis",
+    "subtitle": "Friends in Every District",
+    "type": "agent",
+    "affiliation": "Omniworks",
+    "traits": [
+      "Paragon"
+    ],
+    "artists": [
+      "Boell Oyino"
+    ],
+    "unique": true,
+    "cost": 2,
+    "barrier": 3,
+    "scrap": 2,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/big-varna-gorvis",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/big-varna-gorvis/796e760991-1794403145/card-400x-q90.webp",
+    "rulesSha256": "434af08cb9eda7d5cb54ceec581400ec53845fa8fc0c9de7facaee2d88132b6b"
+  },
+  {
+    "id": "PRC-023",
+    "name": "Boss Bresloo",
+    "subtitle": "The Dealmaker",
+    "type": "agent",
+    "affiliation": "Omniworks",
+    "traits": [
+      "Enforcer"
+    ],
+    "artists": [
+      "Fernando Correa"
+    ],
+    "unique": true,
+    "cost": 4,
+    "barrier": 2,
+    "scrap": 3,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/boss-bresloo",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/boss-bresloo/60f5b137ce-1794403145/card-400x-q90.webp",
+    "rulesSha256": "fd566a22dd11771803a0a291383ca56e9cc3314e4993f4b394b611480fe073fa"
+  },
+  {
+    "id": "PRC-024",
+    "name": "Guildmaster Yanos",
+    "subtitle": "Affable Gaffer",
+    "type": "agent",
+    "affiliation": "Omniworks",
+    "traits": [
+      "Paragon"
+    ],
+    "artists": [
+      "Wayne O’Connor"
+    ],
+    "unique": true,
+    "cost": 3,
+    "barrier": 4,
+    "scrap": 1,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/guildmaster-yanos",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/guildmaster-yanos/38ade710c0-1794403146/card-400x-q90.webp",
+    "rulesSha256": "86a3ea35d36f7c03b9c9ba0c34e47df7fd20fc6ae9e852dc86a4048b6ed339dc"
+  },
+  {
+    "id": "PRC-025",
+    "name": "Recruiter Nilero",
+    "subtitle": "Effusive Inducer",
+    "type": "agent",
+    "affiliation": "Omniworks",
+    "traits": [
+      "Visionary"
+    ],
+    "artists": [
+      "Ari Schneider"
+    ],
+    "unique": true,
+    "cost": 3,
+    "barrier": 4,
+    "scrap": 2,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/recruiter-nilero",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/recruiter-nilero/c9d9cbca03-1794403146/card-400x-q90.webp",
+    "rulesSha256": "07454203b27c2666812a7d1641332a12da93de08eb99fcb9be6afbff4c987126"
+  },
+  {
+    "id": "PRC-026",
+    "name": "Rory & Bug",
+    "subtitle": "Quick-footed Couriers",
+    "type": "agent",
+    "affiliation": "Omniworks",
+    "traits": [
+      "Renegade"
+    ],
+    "artists": [
+      "Evan Simonet",
+      "Joe Banner"
+    ],
+    "unique": true,
+    "cost": 1,
+    "barrier": 3,
+    "scrap": 2,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/rory-and-bug",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/rory-and-bug/4684dd3eb7-1794403146/card-400x-q90.webp",
+    "rulesSha256": "3f355e5b6b9c7dc3fc97225ffb315a562997f81bf2ce28283011f4c230059a2c"
+  },
+  {
+    "id": "PRC-027",
+    "name": "“Baz” Illisk",
+    "subtitle": "Dragon’s Hoard Pitboss",
+    "type": "agent",
+    "affiliation": "The Remnants",
+    "traits": [
+      "Enforcer"
+    ],
+    "artists": [
+      "Anna Przybylska"
+    ],
+    "unique": true,
+    "cost": 2,
+    "barrier": 2,
+    "scrap": 3,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/baz-illisk",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/baz-illisk/b7649d8d28-1794403145/card-400x-q90.webp",
+    "rulesSha256": "ba37fdc25190c2ddd0012592c8ec275913c6b1b0db26905a7f85324dc9c16d5a"
+  },
+  {
+    "id": "PRC-028",
+    "name": "Rix Rewind",
+    "subtitle": "Hypnotic Operator",
+    "type": "agent",
+    "affiliation": "The Remnants",
+    "traits": [
+      "Renegade"
+    ],
+    "artists": [
+      "Ari Schneider"
+    ],
+    "unique": true,
+    "cost": 3,
+    "barrier": 3,
+    "scrap": 3,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/rix-rewind",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/rix-rewind/130409e7b9-1794403146/card-400x-q90.webp",
+    "rulesSha256": "4bed7348bcdfed1c3d53984b93264e13a59b0fd4b32d30707f71e310d3ed3c02"
+  },
+  {
+    "id": "PRC-029",
+    "name": "Kryzar the Rat",
+    "subtitle": "Navigator of the Cortex Maze",
+    "type": "agent",
+    "affiliation": "The Remnants",
+    "traits": [
+      "Visionary"
+    ],
+    "artists": [
+      "Evan Simonet",
+      "Joe Banner"
+    ],
+    "unique": true,
+    "cost": 4,
+    "barrier": 2,
+    "scrap": 4,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/kryzar-the-rat",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/kryzar-the-rat/a875bf35e7-1794403146/card-400x-q90.webp",
+    "rulesSha256": "898f6e63223dd04689259efb2d76772dc317a817dfafaaba8933d8e4c3aa0e04"
+  },
+  {
+    "id": "PRC-030",
+    "name": "Linza Ree",
+    "subtitle": "First-Class Filch",
+    "type": "agent",
+    "affiliation": "The Remnants",
+    "traits": [
+      "Renegade"
+    ],
+    "artists": [
+      "Ari Schneider"
+    ],
+    "unique": true,
+    "cost": 3,
+    "barrier": 4,
+    "scrap": 2,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/linza-ree",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/linza-ree/57f0ea92b1-1794403146/card-400x-q90.webp",
+    "rulesSha256": "8de308d3c8d91d2fc51bf8cacb56911843364f53ac252ecc27d6f1112c2b3fac"
+  },
+  {
+    "id": "PRC-031",
+    "name": "Maestro",
+    "subtitle": "Starlight Engineer",
+    "type": "agent",
+    "affiliation": "The Remnants",
+    "traits": [
+      "Visionary"
+    ],
+    "artists": [
+      "Anna Przybylska",
+      "Andrew Navaro"
+    ],
+    "unique": true,
+    "cost": 3,
+    "barrier": 4,
+    "scrap": 1,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/maestro",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/maestro/2f19623538-1794403146/card-400x-q90.webp",
+    "rulesSha256": "c66f8e4f8737b41fd336fc0b3934bb91866ad7a9fc2f843cf56287ea29c74961"
+  },
+  {
+    "id": "PRC-032",
+    "name": "Vapor X",
+    "subtitle": "Holomancer for Hire",
+    "type": "agent",
+    "affiliation": "The Remnants",
+    "traits": [
+      "Renegade"
+    ],
+    "artists": [
+      "Sage Kossman"
+    ],
+    "unique": true,
+    "cost": 2,
+    "barrier": 2,
+    "scrap": 2,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/vapor-x",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/vapor-x/6e88693e4a-1794403146/card-400x-q90.webp",
+    "rulesSha256": "3c52f1ffc0e2a159a892f6f9599bbb223b87871369a3387120995978b8bce1a5"
+  },
+  {
+    "id": "PRC-033",
+    "name": "Barbican Gate",
+    "type": "obstacle",
+    "affiliation": "The Collective",
+    "pips": 1,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Evan Simonet"
+    ],
+    "cost": 1,
+    "barrier": 1,
+    "scrap": 3,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/barbican-gate",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/barbican-gate/e2a7475bb7-1794403145/card-400x-q90.webp",
+    "rulesSha256": "0c31fd0b278c027015f948c215d3e2c41646adb81064ae7f89f49f20a21f6eca"
+  },
+  {
+    "id": "PRC-034",
+    "name": "Silent Interrogator",
+    "type": "obstacle",
+    "affiliation": "The Collective",
+    "pips": 1,
+    "traits": [
+      "Being",
+      "Contraption"
+    ],
+    "artists": [
+      "Anselmi Hyytinen"
+    ],
+    "cost": 0,
+    "barrier": 0,
+    "scrap": 2,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/silent-interrogator",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/silent-interrogator/5c072e557a-1794403146/card-400x-q90.webp",
+    "rulesSha256": "a909d308f4b04ae64ac89216049b9319da2cf094afe6e8f823c3ace7ef4d6cab"
+  },
+  {
+    "id": "PRC-035",
+    "name": "Detour Field",
+    "type": "obstacle",
+    "affiliation": "The Collective",
+    "pips": 2,
+    "traits": [
+      "Contraption"
+    ],
+    "artists": [
+      "Sonderflex",
+      "Katie Sartor-Duchene"
+    ],
+    "cost": 1,
+    "barrier": 0,
+    "scrap": 3,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/detour-field",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/detour-field/75562c4de8-1794403146/card-400x-q90.webp",
+    "rulesSha256": "45ee7916e31a94f670e352ed5a9e8ef1df18a234742a5d369499e15f2369116f"
+  },
+  {
+    "id": "PRC-036",
+    "name": "Vulgrine Prowlers",
+    "type": "obstacle",
+    "affiliation": "The Collective",
+    "pips": 2,
+    "traits": [
+      "Being"
+    ],
+    "artists": [
+      "Andrea Alemanno"
+    ],
+    "cost": 2,
+    "barrier": 2,
+    "scrap": 3,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/vulgrine-prowlers",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/vulgrine-prowlers/d2dca108d7-1794403146/card-400x-q90.webp",
+    "rulesSha256": "ed9b877884cd65e10c4dd051d8dfbc8e016a13f596ba3b427d469bb73c5b1431"
+  },
+  {
+    "id": "PRC-037",
+    "name": "Echopomp Embracer",
+    "type": "obstacle",
+    "affiliation": "The Collective",
+    "pips": 3,
+    "traits": [
+      "Being"
+    ],
+    "artists": [
+      "Jan Buragay"
+    ],
+    "cost": 3,
+    "barrier": 2,
+    "scrap": 4,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/echopomp-embracer",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/echopomp-embracer/7b2dc8eef0-1794403146/card-400x-q90.webp",
+    "rulesSha256": "5bf191f4736cea5532b2c34ec918117ea44367545c5b9e803bbe828a7b452374"
+  },
+  {
+    "id": "PRC-038",
+    "name": "Eye Enforcers",
+    "type": "obstacle",
+    "affiliation": "The Collective",
+    "pips": 3,
+    "traits": [
+      "Persona"
+    ],
+    "artists": [
+      "Evan Simonet"
+    ],
+    "cost": 4,
+    "barrier": 3,
+    "scrap": 4,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/eye-enforcers",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/eye-enforcers/ccd22d59da-1794403146/card-400x-q90.webp",
+    "rulesSha256": "ff0bc66c83587bef2fadd355091ae8876e5a8fc0dac0d2634dcdc49116209dcd"
+  },
+  {
+    "id": "PRC-039",
+    "name": "Echothread Analyst",
+    "type": "obstacle",
+    "affiliation": "The Collective",
+    "pips": 4,
+    "traits": [
+      "Persona"
+    ],
+    "artists": [
+      "Wayne O’Connor"
+    ],
+    "cost": 1,
+    "barrier": 2,
+    "scrap": 2,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/echothread-analyst",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/echothread-analyst/01d64a6455-1794403146/card-400x-q90.webp",
+    "rulesSha256": "b34d74a71b71a296127594d991c4b09f2b25f5b94eb9619f4f064c89ce084448"
+  },
+  {
+    "id": "PRC-040",
+    "name": "SRS Recursive Services",
+    "type": "obstacle",
+    "affiliation": "The Collective",
+    "pips": 4,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Anselmi Hyytinen"
+    ],
+    "cost": 1,
+    "barrier": 1,
+    "scrap": 3,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/srs-recursive-services",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/srs-recursive-services/100c86d48f-1794403146/card-400x-q90.webp",
+    "rulesSha256": "056757a67a5da3548e69b9ebd8265f67d031c0bb0529e19abf7b5b125f46ee48"
+  },
+  {
+    "id": "PRC-041",
+    "name": "Compliance Officer",
+    "type": "obstacle",
+    "affiliation": "The Collective",
+    "pips": 5,
+    "traits": [
+      "Persona"
+    ],
+    "artists": [
+      "Katie Sartor-Duchene"
+    ],
+    "cost": 5,
+    "barrier": 2,
+    "scrap": 6,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/compliance-officer",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/compliance-officer/0b65f2ad9b-1794403146/card-400x-q90.webp",
+    "rulesSha256": "29638e1197deee9ea615a803ba05985686854ed08c526a7deb1aeaf84fd848e6"
+  },
+  {
+    "id": "PRC-042",
+    "name": "Hox Doppelganger",
+    "type": "obstacle",
+    "affiliation": "The Collective",
+    "pips": 5,
+    "traits": [
+      "Persona"
+    ],
+    "artists": [
+      "Jan Buragay"
+    ],
+    "cost": 4,
+    "barrier": 3,
+    "scrap": 5,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/hox-doppelganger",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/hox-doppelganger/f01288a11f-1794403146/card-400x-q90.webp",
+    "rulesSha256": "d66d8b9089b3e8120fab37525abf8147715818ac01de015428ccae0a70ec9b1b"
+  },
+  {
+    "id": "PRC-043",
+    "name": "The Twilight Lounge",
+    "type": "obstacle",
+    "affiliation": "The Collective",
+    "pips": 6,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Anselmi Hyytinen"
+    ],
+    "unique": true,
+    "cost": 3,
+    "barrier": 1,
+    "scrap": 5,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/the-twilight-lounge",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/the-twilight-lounge/1df6e32f6b-1794403146/card-400x-q90.webp",
+    "rulesSha256": "a516ae040d786104b5de8917aee4b96f7217fff9c628fe56f33f15e87174bc27"
+  },
+  {
+    "id": "PRC-044",
+    "name": "First Bank of Aidalon",
+    "type": "obstacle",
+    "affiliation": "Old Aidalon",
+    "pips": 1,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Jason Slavin"
+    ],
+    "cost": 0,
+    "barrier": 0,
+    "scrap": 4,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/first-bank-of-aidalon",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/first-bank-of-aidalon/368a297aa4-1794403146/card-400x-q90.webp",
+    "rulesSha256": "5d99fc46a5a457d6cc5b835e58d34fe9dfeaa6407b495e59ebaff5be35a833ed"
+  },
+  {
+    "id": "PRC-045",
+    "name": "Rent-a-Sentry",
+    "type": "obstacle",
+    "affiliation": "Old Aidalon",
+    "pips": 1,
+    "traits": [
+      "Being",
+      "Contraption"
+    ],
+    "artists": [
+      "Harsha Vandayar"
+    ],
+    "cost": 0,
+    "barrier": 0,
+    "scrap": 4,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/rent-a-sentry",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/rent-a-sentry/3c91bd18b2-1794403146/card-400x-q90.webp",
+    "rulesSha256": "dc8aa1506cf6f5896c6efa2fa1db1552f161c70a24aca700d8e15841c0f408d3"
+  },
+  {
+    "id": "PRC-046",
+    "name": "Transit Station",
+    "type": "obstacle",
+    "affiliation": "Old Aidalon",
+    "pips": 2,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Evan Simonet",
+      "Joe Banner"
+    ],
+    "cost": 1,
+    "barrier": 1,
+    "scrap": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/transit-station",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/transit-station/026d07f9ae-1794403146/card-400x-q90.webp",
+    "rulesSha256": "d786542ea5c09bd3766da46d18e4927452c6ca87ca9bcc15bd0c4148ed026641"
+  },
+  {
+    "id": "PRC-047",
+    "name": "Ttakjaw Hive",
+    "type": "obstacle",
+    "affiliation": "Old Aidalon",
+    "pips": 2,
+    "traits": [
+      "Being",
+      "Location"
+    ],
+    "artists": [
+      "Anselmi Hyytinen",
+      "Joe Banner"
+    ],
+    "cost": 2,
+    "barrier": 2,
+    "scrap": 4,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/ttakjaw-hive",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/ttakjaw-hive/b75afb8cd1-1794403146/card-400x-q90.webp",
+    "rulesSha256": "96c16873b7ece22c7317dd450e1e2a5724d8ea0e8824f1c60725633aa7bfabcd"
+  },
+  {
+    "id": "PRC-048",
+    "name": "Commuter Shuttle",
+    "type": "obstacle",
+    "affiliation": "Old Aidalon",
+    "pips": 3,
+    "traits": [
+      "Contraption"
+    ],
+    "artists": [
+      "Fernando Correa"
+    ],
+    "cost": 0,
+    "barrier": 1,
+    "scrap": 4,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/commuter-shuttle",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/commuter-shuttle/7e6e159bc4-1794403146/card-400x-q90.webp",
+    "rulesSha256": "f81c6dde5b909b0e2c6a40a3c8e870845d3e554b80ad6ea28ca76612004f68b9"
+  },
+  {
+    "id": "PRC-049",
+    "name": "Rookery Muscle",
+    "type": "obstacle",
+    "affiliation": "Old Aidalon",
+    "pips": 3,
+    "traits": [
+      "Persona"
+    ],
+    "artists": [
+      "Fernando Correa"
+    ],
+    "cost": 3,
+    "barrier": 3,
+    "scrap": 4,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/rookery-muscle",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/rookery-muscle/eb453b138b-1794403146/card-400x-q90.webp",
+    "rulesSha256": "0ddf5b67820e77796b9110b6f0a388a9626e828faf189991ecb61bbd0fe378a8"
+  },
+  {
+    "id": "PRC-050",
+    "name": "Safety Squad Booth",
+    "type": "obstacle",
+    "affiliation": "Old Aidalon",
+    "pips": 4,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Fernando Correa"
+    ],
+    "cost": 1,
+    "barrier": 1,
+    "scrap": 3,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/safety-squad-booth",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/safety-squad-booth/2f776f1abb-1794403146/card-400x-q90.webp",
+    "rulesSha256": "51c71128664f27a9a1a19decd4f744ee3569bc6d387ec18d3b03022fcb330498"
+  },
+  {
+    "id": "PRC-051",
+    "name": "Vexing Vendor",
+    "type": "obstacle",
+    "affiliation": "Old Aidalon",
+    "pips": 4,
+    "traits": [
+      "Persona"
+    ],
+    "artists": [
+      "John Bivens"
+    ],
+    "cost": 4,
+    "barrier": 2,
+    "scrap": 4,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/vexing-vendor",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/vexing-vendor/e90f356eba-1794403146/card-400x-q90.webp",
+    "rulesSha256": "035e5126bc3d1e031a2ecc469acfaf7da4381bc17add243202a7a8a34e37106d"
+  },
+  {
+    "id": "PRC-052",
+    "name": "3Z News Crew",
+    "type": "obstacle",
+    "affiliation": "Old Aidalon",
+    "pips": 5,
+    "traits": [
+      "Persona"
+    ],
+    "artists": [
+      "Sage Kossman",
+      "Joe Banner"
+    ],
+    "cost": 4,
+    "barrier": 2,
+    "scrap": 4,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/3z-news-crew",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/3z-news-crew/520694d788-1794403145/card-400x-q90.webp",
+    "rulesSha256": "05f990df33fcbbd08c4ede4c15d8a3d39f6f41cf6b06387f90844815dac98746"
+  },
+  {
+    "id": "PRC-053",
+    "name": "Probabilities Exchange",
+    "type": "obstacle",
+    "affiliation": "Old Aidalon",
+    "pips": 5,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Anselmi Hyytinen",
+      "Joe Banner"
+    ],
+    "cost": 3,
+    "barrier": 1,
+    "scrap": 3,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/probabilities-exchange",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/probabilities-exchange/83548f6cf5-1794403146/card-400x-q90.webp",
+    "rulesSha256": "b452297160507399944f90b02d54ff59f4c9701af3749a7cfe361e080a6d2285"
+  },
+  {
+    "id": "PRC-054",
+    "name": "The Rookery",
+    "type": "obstacle",
+    "affiliation": "Old Aidalon",
+    "pips": 6,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Jason Slavin"
+    ],
+    "unique": true,
+    "cost": 4,
+    "barrier": 3,
+    "scrap": 5,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/the-rookery",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/the-rookery/f631180dfd-1794403146/card-400x-q90.webp",
+    "rulesSha256": "95b2345f44280b265160c77ae118dbb4eae08eb5c937cfba8451fd8a086599e4"
+  },
+  {
+    "id": "PRC-055",
+    "name": "Flooding Thoroughfare",
+    "type": "obstacle",
+    "affiliation": "Omniworks",
+    "pips": 1,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Chee Fong"
+    ],
+    "cost": 1,
+    "barrier": 1,
+    "scrap": 3,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/flooding-thoroughfare",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/flooding-thoroughfare/504f7f530f-1794403146/card-400x-q90.webp",
+    "rulesSha256": "b219669f35d5e2d591f5624a72686fcde093ba9500a17f6b9aa3ca73d7d3687a"
+  },
+  {
+    "id": "PRC-056",
+    "name": "Prized Gulk",
+    "type": "obstacle",
+    "affiliation": "Omniworks",
+    "pips": 1,
+    "traits": [
+      "Being"
+    ],
+    "artists": [
+      "Cat Shen",
+      "Joe Banner"
+    ],
+    "cost": 2,
+    "barrier": 1,
+    "scrap": 5,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/prized-gulk",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/prized-gulk/e279477458-1794403146/card-400x-q90.webp",
+    "rulesSha256": "4fcd7cfbd22ccf8b2b8f90af51524dae5d2a8f19e1bb4acf2766f86eeadf4424"
+  },
+  {
+    "id": "PRC-057",
+    "name": "Waterway Ferry",
+    "type": "obstacle",
+    "affiliation": "Omniworks",
+    "pips": 2,
+    "traits": [
+      "Contraption"
+    ],
+    "artists": [
+      "Evan Simonet"
+    ],
+    "cost": 1,
+    "barrier": 1,
+    "scrap": 3,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/waterway-ferry",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/waterway-ferry/cb2d2dd72f-1794403146/card-400x-q90.webp",
+    "rulesSha256": "03cb914973465d1a9f7f72ded6d53c10649d319148ee99fcda6c5cf108ed62cd"
+  },
+  {
+    "id": "PRC-058",
+    "name": "Wirecrawler",
+    "type": "obstacle",
+    "affiliation": "Omniworks",
+    "pips": 2,
+    "traits": [
+      "Being"
+    ],
+    "artists": [
+      "Cat Shen",
+      "Joe Banner"
+    ],
+    "cost": 2,
+    "barrier": 2,
+    "scrap": 3,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/wirecrawler",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/wirecrawler/c68d402d19-1794403146/card-400x-q90.webp",
+    "rulesSha256": "020168d4b3e0a970a85c58f47e6019074716aef3ac0212976ff8af7d7ff62214"
+  },
+  {
+    "id": "PRC-059",
+    "name": "Babbling Loomkeeper",
+    "type": "obstacle",
+    "affiliation": "Omniworks",
+    "pips": 3,
+    "traits": [
+      "Being",
+      "Contraption"
+    ],
+    "artists": [
+      "Anselmi Hyytinen",
+      "Joe Banner"
+    ],
+    "cost": 4,
+    "barrier": 1,
+    "scrap": 4,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/babbling-loomkeeper",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/babbling-loomkeeper/087f8bf733-1794403145/card-400x-q90.webp",
+    "rulesSha256": "a89dcbc5625a3c642995d3ca4d9fa1f7bd74ac774fb088fee9e4666da16ac2b8"
+  },
+  {
+    "id": "PRC-060",
+    "name": "Canal Network",
+    "type": "obstacle",
+    "affiliation": "Omniworks",
+    "pips": 3,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Evan Simonet"
+    ],
+    "cost": 3,
+    "barrier": 2,
+    "scrap": 5,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/canal-network",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/canal-network/ce4dd79ce1-1794403145/card-400x-q90.webp",
+    "rulesSha256": "7cdacf522e45e8e4f0e756f8bcf758daee1f6792e893ed28a3494e01f69227c8"
+  },
+  {
+    "id": "PRC-061",
+    "name": "Salvage Rats",
+    "type": "obstacle",
+    "affiliation": "Omniworks",
+    "pips": 4,
+    "traits": [
+      "Persona"
+    ],
+    "artists": [
+      "Sonderflex"
+    ],
+    "cost": 4,
+    "barrier": 2,
+    "scrap": 4,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/salvage-rats",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/salvage-rats/e01fb0fcae-1794403146/card-400x-q90.webp",
+    "rulesSha256": "ae5e79805eafbb1f0cfbd5f75d8eaf8cfd57e64cc0897140a90582b0c3b411a7"
+  },
+  {
+    "id": "PRC-062",
+    "name": "Waterfront Soakhouse",
+    "type": "obstacle",
+    "affiliation": "Omniworks",
+    "pips": 4,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Anna Przybylska"
+    ],
+    "cost": 2,
+    "barrier": 1,
+    "scrap": 2,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/waterfront-soakhouse",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/waterfront-soakhouse/d82f35d4d0-1794403146/card-400x-q90.webp",
+    "rulesSha256": "f27c51e9133568ce60fa191b8f2eccb0b0f0b4627f5515c21c5a18ae88a68cbb"
+  },
+  {
+    "id": "PRC-063",
+    "name": "Canalevator",
+    "type": "obstacle",
+    "affiliation": "Omniworks",
+    "pips": 5,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Jason Slavin",
+      "Joe Banner"
+    ],
+    "cost": 3,
+    "barrier": 1,
+    "scrap": 4,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/canalevator",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/canalevator/e2822ebfb8-1794403145/card-400x-q90.webp",
+    "rulesSha256": "e9d3a9669deb1b7708ff950cf9fdd07300a8d6272ba6f3ed2aac271ad4240ef8"
+  },
+  {
+    "id": "PRC-064",
+    "name": "Emperor Drejj",
+    "type": "obstacle",
+    "affiliation": "Omniworks",
+    "pips": 5,
+    "traits": [
+      "Being"
+    ],
+    "artists": [
+      "Chee Fong"
+    ],
+    "cost": 5,
+    "barrier": 2,
+    "scrap": 6,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/emperor-drejj",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/emperor-drejj/b12fe4603d-1794403146/card-400x-q90.webp",
+    "rulesSha256": "3767929fb0ad14ec5e9cae5584273ef45610f81174252bf6f4ea922426e11ff0"
+  },
+  {
+    "id": "PRC-065",
+    "name": "508 Dockyard",
+    "type": "obstacle",
+    "affiliation": "Omniworks",
+    "pips": 6,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Andrea Alemanno"
+    ],
+    "unique": true,
+    "cost": 4,
+    "barrier": 3,
+    "scrap": 5,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/508-dockyard",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/508-dockyard/b72c20d0c7-1794403145/card-400x-q90.webp",
+    "rulesSha256": "b5ead0eca887a46f58cafb13f92d647dcc6578d57d121f70bdcce6e73e2c46dc"
+  },
+  {
+    "id": "PRC-066",
+    "name": "Hired Lookout",
+    "type": "obstacle",
+    "affiliation": "The Remnants",
+    "pips": 1,
+    "traits": [
+      "Persona"
+    ],
+    "artists": [
+      "Wayne O’Connor"
+    ],
+    "cost": 1,
+    "barrier": 1,
+    "scrap": 3,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/hired-lookout",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/hired-lookout/37bd74d261-1794403146/card-400x-q90.webp",
+    "rulesSha256": "4e64ea5950ef39dbda5d9c5f49e1e842d933137d4eb358ec6717bd0ad948e3af"
+  },
+  {
+    "id": "PRC-067",
+    "name": "Yowling Tezu",
+    "type": "obstacle",
+    "affiliation": "The Remnants",
+    "pips": 1,
+    "traits": [
+      "Being"
+    ],
+    "artists": [
+      "Harsha Vandayar",
+      "Joe Banner"
+    ],
+    "cost": 2,
+    "barrier": 1,
+    "scrap": 4,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/yowling-tezu",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/yowling-tezu/f9ae945ce4-1794403146/card-400x-q90.webp",
+    "rulesSha256": "5e4327173def2c611ea56d610349e5fc6e33e8f37aa3295e505be12dcbbfa1cd"
+  },
+  {
+    "id": "PRC-068",
+    "name": "Big Rok Bouncer",
+    "type": "obstacle",
+    "affiliation": "The Remnants",
+    "pips": 2,
+    "traits": [
+      "Persona"
+    ],
+    "artists": [
+      "Anselmi Hyytinen"
+    ],
+    "cost": 2,
+    "barrier": 0,
+    "scrap": 4,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/big-rok-bouncer",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/big-rok-bouncer/26c46aabc3-1794403145/card-400x-q90.webp",
+    "rulesSha256": "aaea9c767bd95eda7540f9a2443ff8b8fd4d5e743dacc470e4a29a2a37b18c5a"
+  },
+  {
+    "id": "PRC-069",
+    "name": "Improvised Catwalk",
+    "type": "obstacle",
+    "affiliation": "The Remnants",
+    "pips": 2,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Harsha Vandayar"
+    ],
+    "cost": 2,
+    "barrier": 2,
+    "scrap": 3,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/improvised-catwalk",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/improvised-catwalk/e40a731fca-1794403146/card-400x-q90.webp",
+    "rulesSha256": "f1918d3143dfec8df94a2d3e83d57b5664502fb45aa2044a4ef856e87e549298"
+  },
+  {
+    "id": "PRC-070",
+    "name": "Orobo Pickpocket",
+    "type": "obstacle",
+    "affiliation": "The Remnants",
+    "pips": 3,
+    "traits": [
+      "Persona"
+    ],
+    "artists": [
+      "Ari Schneider"
+    ],
+    "cost": 0,
+    "barrier": 0,
+    "scrap": 2,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/orobo-pickpocket",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/orobo-pickpocket/118fc2b84e-1794403146/card-400x-q90.webp",
+    "rulesSha256": "90b7428937323ca76cc71c1820da97b04d7183b266bf87095eec8437643881c4"
+  },
+  {
+    "id": "PRC-071",
+    "name": "Wary Locals",
+    "type": "obstacle",
+    "affiliation": "The Remnants",
+    "pips": 3,
+    "traits": [
+      "Persona"
+    ],
+    "artists": [
+      "Sage Kossman"
+    ],
+    "cost": 3,
+    "barrier": 2,
+    "scrap": 4,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/wary-locals",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/wary-locals/e0aff09a61-1794403146/card-400x-q90.webp",
+    "rulesSha256": "06312314124c2956f4ce6f3c8dbe7989f51a5a612919e46b58f03ebb7e5440d4"
+  },
+  {
+    "id": "PRC-072",
+    "name": "Street Parade",
+    "type": "obstacle",
+    "affiliation": "The Remnants",
+    "pips": 4,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Matias Basla"
+    ],
+    "cost": 4,
+    "barrier": 3,
+    "scrap": 5,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/street-parade",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/street-parade/3fb3d779c5-1794403146/card-400x-q90.webp",
+    "rulesSha256": "b55b235d8061764b0be1a68378cd3e7dd4c7f97144b7d4df7ca66912660eda11"
+  },
+  {
+    "id": "PRC-073",
+    "name": "Silkline Skycab",
+    "type": "obstacle",
+    "affiliation": "The Remnants",
+    "pips": 4,
+    "traits": [
+      "Contraption"
+    ],
+    "artists": [
+      "Fernando Correa"
+    ],
+    "cost": 2,
+    "barrier": 1,
+    "scrap": 4,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/silkline-skycab",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/silkline-skycab/b9bf4c389f-1794403146/card-400x-q90.webp",
+    "rulesSha256": "898807b70ef26893f64dab4f681689e257069341a8bc6158797125a262a6a386"
+  },
+  {
+    "id": "PRC-074",
+    "name": "Auxiliary Cortex Inlet",
+    "type": "obstacle",
+    "affiliation": "The Remnants",
+    "pips": 5,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Chee Fong"
+    ],
+    "cost": 5,
+    "barrier": 2,
+    "scrap": 7,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/auxiliary-cortex-inlet",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/auxiliary-cortex-inlet/e278a9e67d-1794403145/card-400x-q90.webp",
+    "rulesSha256": "71ea18e615be6ec6937dd831dd65ef4870ece96e6281e5848edca4bf5aa408b7"
+  },
+  {
+    "id": "PRC-075",
+    "name": "Orobo Plaza",
+    "type": "obstacle",
+    "affiliation": "The Remnants",
+    "pips": 5,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Matias Basla"
+    ],
+    "cost": 1,
+    "barrier": 1,
+    "scrap": 3,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/orobo-plaza",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/orobo-plaza/99105a70db-1794403146/card-400x-q90.webp",
+    "rulesSha256": "01d542f31afdb827bed1ff4b5d3e4bfb9ddda917454088238c90696f9582dad8"
+  },
+  {
+    "id": "PRC-076",
+    "name": "The Honeycomb",
+    "type": "obstacle",
+    "affiliation": "The Remnants",
+    "pips": 6,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Akabane Boogie Woogie"
+    ],
+    "unique": true,
+    "cost": 4,
+    "barrier": 3,
+    "scrap": 4,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/the-honeycomb",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/the-honeycomb/00d8792dc6-1794403146/card-400x-q90.webp",
+    "rulesSha256": "e8483a6d90b1fe50edb2808b029032823a17f3af5930ba158846e44dd5b924e1"
+  },
+  {
+    "id": "PRC-077",
+    "name": "Shutterbug",
+    "type": "source",
+    "affiliation": "The Collective",
+    "pips": 1,
+    "traits": [
+      "Being"
+    ],
+    "artists": [
+      "Jan Buragay"
+    ],
+    "cost": 1,
+    "scrap": 3,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/shutterbug",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/shutterbug/5d0716ce47-1794403146/card-400x-q90.webp",
+    "rulesSha256": "50a0ca40aead1b3e2bf804e2abdf2109c896bb628d8847157a124cfa50d43481"
+  },
+  {
+    "id": "PRC-078",
+    "name": "Capricious Informant",
+    "type": "source",
+    "affiliation": "The Collective",
+    "pips": 1,
+    "traits": [
+      "Persona"
+    ],
+    "artists": [
+      "Evan Simonet",
+      "Robert Brantseg"
+    ],
+    "cost": 2,
+    "scrap": 4,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/capricious-informant",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/capricious-informant/14e7d70c9c-1794403146/card-400x-q90.webp",
+    "rulesSha256": "992967ba26b0e42d26f1ee97e3fa1d0abd9f95a89b4afbf1710a3260b24d2ac2"
+  },
+  {
+    "id": "PRC-079",
+    "name": "Inkoid Redactors",
+    "type": "source",
+    "affiliation": "The Collective",
+    "pips": 2,
+    "traits": [
+      "Being"
+    ],
+    "artists": [
+      "Anselmi Hyytinen"
+    ],
+    "cost": 1,
+    "scrap": 4,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/inkoid-redactors",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/inkoid-redactors/9732290e3c-1794403146/card-400x-q90.webp",
+    "rulesSha256": "df36a5163e6f6b4dd10c3bb0ab9261c614f08d63bc7c86653435d82b683bd66c"
+  },
+  {
+    "id": "PRC-080",
+    "name": "Presidio Commons",
+    "type": "source",
+    "affiliation": "The Collective",
+    "pips": 2,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Matias Basla"
+    ],
+    "cost": 1,
+    "scrap": 3,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/presidio-commons",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/presidio-commons/69c8b6b47a-1794403146/card-400x-q90.webp",
+    "rulesSha256": "ef0e702fb3740c7b6d7095199b4e35c234a8123386fd6401f013cfd1785df5db"
+  },
+  {
+    "id": "PRC-081",
+    "name": "Oculon Observer",
+    "type": "source",
+    "affiliation": "The Collective",
+    "pips": 3,
+    "traits": [
+      "Persona"
+    ],
+    "artists": [
+      "Jan Buragay"
+    ],
+    "cost": 2,
+    "scrap": 4,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/oculon-observer",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/oculon-observer/b950795ebc-1794403146/card-400x-q90.webp",
+    "rulesSha256": "3b714e9c64fd4c7ea13531e606e74b4e86ecdb8dc5c318e57330002cbf42485f"
+  },
+  {
+    "id": "PRC-082",
+    "name": "Private Exobridge",
+    "type": "source",
+    "affiliation": "The Collective",
+    "pips": 3,
+    "traits": [
+      "Contraption",
+      "Location"
+    ],
+    "artists": [
+      "Anselmi Hyytinen"
+    ],
+    "cost": 2,
+    "scrap": 4,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/private-exobridge",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/private-exobridge/eb345b46e3-1794403146/card-400x-q90.webp",
+    "rulesSha256": "b3e5b11baa2c1d9f3465d1d32b83819a094dde18611b5d25afc6e0af3ee4e894"
+  },
+  {
+    "id": "PRC-083",
+    "name": "Echothread Registry",
+    "type": "source",
+    "affiliation": "The Collective",
+    "pips": 4,
+    "traits": [
+      "Contraption"
+    ],
+    "artists": [
+      "Jason Slavin"
+    ],
+    "cost": 2,
+    "scrap": 3,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/echothread-registry",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/echothread-registry/d920435993-1794403146/card-400x-q90.webp",
+    "rulesSha256": "284d1da5ae68b589d718c4587e492e429eaa62b87bca3c6611aa1a782fdd0dd0"
+  },
+  {
+    "id": "PRC-084",
+    "name": "Containment Funnel",
+    "type": "source",
+    "affiliation": "The Collective",
+    "pips": 4,
+    "traits": [
+      "Contraption"
+    ],
+    "artists": [
+      "Harsha Vandayar"
+    ],
+    "cost": 3,
+    "scrap": 3,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/containment-funnel",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/containment-funnel/82e86fcf10-1794403146/card-400x-q90.webp",
+    "rulesSha256": "8158c9f0696fdf603a0df5379b2d0a6e013451920211cbfbd74df9ca3c15d5cf"
+  },
+  {
+    "id": "PRC-085",
+    "name": "Revoker Squad",
+    "type": "source",
+    "affiliation": "The Collective",
+    "pips": 5,
+    "traits": [
+      "Contraption",
+      "Persona"
+    ],
+    "artists": [
+      "Fernando Correa"
+    ],
+    "cost": 1,
+    "scrap": 2,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/revoker-squad",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/revoker-squad/d85ef119c2-1794403146/card-400x-q90.webp",
+    "rulesSha256": "b0cc0646d05290dd5b32fb838d5658ba0d4643c2a2fcd066d8c4946e403e4d16"
+  },
+  {
+    "id": "PRC-086",
+    "name": "Terminus Dispatcher",
+    "type": "source",
+    "affiliation": "The Collective",
+    "pips": 5,
+    "traits": [
+      "Persona"
+    ],
+    "artists": [
+      "Harsha Vandayar"
+    ],
+    "cost": 3,
+    "scrap": 4,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/terminus-dispatcher",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/terminus-dispatcher/ce1bb8d504-1794403146/card-400x-q90.webp",
+    "rulesSha256": "a3a0f3d8bb980663f0615ae3b9a4922e891a1c0935ee15abfaacff95d04f27c2"
+  },
+  {
+    "id": "PRC-087",
+    "name": "The Prime Assembly",
+    "type": "source",
+    "affiliation": "The Collective",
+    "pips": 6,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Matias Basla"
+    ],
+    "unique": true,
+    "cost": 3,
+    "scrap": 3,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/the-prime-assembly",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/the-prime-assembly/e776fe8ee5-1794403146/card-400x-q90.webp",
+    "rulesSha256": "da3fe3a79389e6b0fb0e1629fee3017c908410a4f8069f3e20fcf1abe5daa5b6"
+  },
+  {
+    "id": "PRC-088",
+    "name": "Exclusive CryoSpa",
+    "type": "source",
+    "affiliation": "Old Aidalon",
+    "pips": 1,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Anselmi Hyytinen"
+    ],
+    "cost": 0,
+    "scrap": 3,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/exclusive-cryospa",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/exclusive-cryospa/cde2384983-1794403146/card-400x-q90.webp",
+    "rulesSha256": "be0b63311c73a3d043dd10e320f9d87982afa427ed6d7f0c02e5eabb670db146"
+  },
+  {
+    "id": "PRC-089",
+    "name": "Shardwinner",
+    "type": "source",
+    "affiliation": "Old Aidalon",
+    "pips": 1,
+    "traits": [
+      "Persona"
+    ],
+    "artists": [
+      "Evan Simonet",
+      "Joe Banner"
+    ],
+    "cost": 3,
+    "scrap": 3,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/shardwinner",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/shardwinner/629808de87-1794403146/card-400x-q90.webp",
+    "rulesSha256": "7e726fed9e9d0a4e7fc4856f4fa6067862d625e9f96d52053e0980f6459dc4d0"
+  },
+  {
+    "id": "PRC-090",
+    "name": "Crispy Crawler",
+    "type": "source",
+    "affiliation": "Old Aidalon",
+    "pips": 2,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Jason Slavin",
+      "Joe Banner"
+    ],
+    "cost": 1,
+    "scrap": 3,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/crispy-crawler",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/crispy-crawler/e0558ca64d-1794403146/card-400x-q90.webp",
+    "rulesSha256": "9c4e14235cc1b014355b84277574bb475df776abbf1ff0b7b0a17faa2b381a0e"
+  },
+  {
+    "id": "PRC-091",
+    "name": "Bubblemap Kiosk",
+    "type": "source",
+    "affiliation": "Old Aidalon",
+    "pips": 2,
+    "traits": [
+      "Contraption"
+    ],
+    "artists": [
+      "Jason Slavin",
+      "Joe Banner"
+    ],
+    "cost": 2,
+    "scrap": 3,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/bubblemap-kiosk",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/bubblemap-kiosk/303bdd999e-1794403145/card-400x-q90.webp",
+    "rulesSha256": "91da1509f44f5dee11b0791601978755fe4e567e1aa2a791a3671c4495d6d76f"
+  },
+  {
+    "id": "PRC-092",
+    "name": "Disagreeable Inspector",
+    "type": "source",
+    "affiliation": "Old Aidalon",
+    "pips": 3,
+    "traits": [
+      "Persona"
+    ],
+    "artists": [
+      "Evan Simonet"
+    ],
+    "cost": 1,
+    "scrap": 2,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/disagreeable-inspector",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/disagreeable-inspector/f7ae9d2f22-1794403146/card-400x-q90.webp",
+    "rulesSha256": "76f4883c1bc1f8f6739b1041754e78325d55a073fa0aeb7ad016997cac12647b"
+  },
+  {
+    "id": "PRC-093",
+    "name": "Vitametric Scanner",
+    "type": "source",
+    "affiliation": "Old Aidalon",
+    "pips": 3,
+    "traits": [
+      "Contraption"
+    ],
+    "artists": [
+      "Anselmi Hyytinen",
+      "Joe Banner"
+    ],
+    "cost": 2,
+    "scrap": 4,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/vitametric-scanner",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/vitametric-scanner/d2dc3eeda0-1794403146/card-400x-q90.webp",
+    "rulesSha256": "603b3f2c7de27b4f208e29221de1a8c2afd3ffa85939b75fa40618bef08d8b36"
+  },
+  {
+    "id": "PRC-094",
+    "name": "Creative Accountant",
+    "type": "source",
+    "affiliation": "Old Aidalon",
+    "pips": 4,
+    "traits": [
+      "Persona"
+    ],
+    "artists": [
+      "Anselmi Hyytinen",
+      "Joe Banner"
+    ],
+    "cost": 1,
+    "scrap": 4,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/creative-accountant",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/creative-accountant/94fc8dff1b-1794403146/card-400x-q90.webp",
+    "rulesSha256": "b2a44bf631c85e6b3b49671b9a6c8be3b81e0d9891f99058d226fd027a18ef69"
+  },
+  {
+    "id": "PRC-095",
+    "name": "Ttakjaw Scavenger",
+    "type": "source",
+    "affiliation": "Old Aidalon",
+    "pips": 4,
+    "traits": [
+      "Being"
+    ],
+    "artists": [
+      "Anselmi Hyytinen",
+      "Joe Banner"
+    ],
+    "cost": 1,
+    "scrap": 3,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/ttakjaw-scavenger",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/ttakjaw-scavenger/d1455ef4b9-1794403146/card-400x-q90.webp",
+    "rulesSha256": "a31ecc763a7c93cbf9111d2bb1a829579435a6ee6a51ea6671dd7311147b0da0"
+  },
+  {
+    "id": "PRC-096",
+    "name": "Flustering Muckraker",
+    "type": "source",
+    "affiliation": "Old Aidalon",
+    "pips": 5,
+    "traits": [
+      "Persona"
+    ],
+    "artists": [
+      "Wayne O’Connor"
+    ],
+    "cost": 3,
+    "scrap": 3,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/flustering-muckraker",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/flustering-muckraker/baa04efb53-1794403146/card-400x-q90.webp",
+    "rulesSha256": "c1f3a41bc7d196389d2adc027bb5523a5b6de575011b16b43a2758c75611f05f"
+  },
+  {
+    "id": "PRC-097",
+    "name": "Celestial Ball",
+    "type": "source",
+    "affiliation": "Old Aidalon",
+    "pips": 5,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Anselmi Hyytinen"
+    ],
+    "cost": 3,
+    "scrap": 4,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/celestial-ball",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/celestial-ball/67b4c90627-1794403146/card-400x-q90.webp",
+    "rulesSha256": "f95c12cbed233f53d9212111c23bea21eee23dd589cc619ebd9438092bf5af21"
+  },
+  {
+    "id": "PRC-098",
+    "name": "Pax Observatory",
+    "type": "source",
+    "affiliation": "Old Aidalon",
+    "pips": 6,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Anselmi Hyytinen"
+    ],
+    "unique": true,
+    "cost": 5,
+    "scrap": 4,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/pax-observatory",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/pax-observatory/b6b9c1f0ca-1794403146/card-400x-q90.webp",
+    "rulesSha256": "b927b5454e3c26b813d2490e23853dc990869b338d5263a1780ceef0508d01eb"
+  },
+  {
+    "id": "PRC-099",
+    "name": "Hoarder’s Array",
+    "type": "source",
+    "affiliation": "Omniworks",
+    "pips": 1,
+    "traits": [
+      "Contraption"
+    ],
+    "artists": [
+      "Cory DeVore",
+      "Evan Simonet"
+    ],
+    "cost": 1,
+    "scrap": 3,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/hoarders-array",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/hoarders-array/237652de28-1794403146/card-400x-q90.webp",
+    "rulesSha256": "94df7b85ab580199304271703d8155aeb1fee2a17b6e141796d8c2786c57c364"
+  },
+  {
+    "id": "PRC-100",
+    "name": "Cargo Assessor",
+    "type": "source",
+    "affiliation": "Omniworks",
+    "pips": 1,
+    "traits": [
+      "Persona"
+    ],
+    "artists": [
+      "Harsha Vandayar"
+    ],
+    "cost": 2,
+    "scrap": 3,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/cargo-assessor",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/cargo-assessor/fb88b60a46-1794403146/card-400x-q90.webp",
+    "rulesSha256": "70a1c7cf0b09dc5f851f133bcc29d03b47b5a4222210114bdd482da9197557b3"
+  },
+  {
+    "id": "PRC-101",
+    "name": "Canalside Bazaar",
+    "type": "source",
+    "affiliation": "Omniworks",
+    "pips": 2,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Jason Slavin"
+    ],
+    "cost": 1,
+    "scrap": 2,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/canalside-bazaar",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/canalside-bazaar/bba86fe1bb-1794403146/card-400x-q90.webp",
+    "rulesSha256": "1cc754f500d567f9be47ba0d8f3205cddb06a8859db5f2c4bbf33b86c786ab44"
+  },
+  {
+    "id": "PRC-102",
+    "name": "Telemail Cluster",
+    "type": "source",
+    "affiliation": "Omniworks",
+    "pips": 2,
+    "traits": [
+      "Contraption"
+    ],
+    "artists": [
+      "Evan Simonet"
+    ],
+    "cost": 2,
+    "scrap": 4,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/telemail-cluster",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/telemail-cluster/d48cd59f58-1794403146/card-400x-q90.webp",
+    "rulesSha256": "6b1e8f4b02a2dc01bfd3cc316270c184fbe8970d7d8678be5539ed62e4d7c834"
+  },
+  {
+    "id": "PRC-103",
+    "name": "Lost Byway",
+    "type": "source",
+    "affiliation": "Omniworks",
+    "pips": 3,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Chee Fong"
+    ],
+    "cost": 3,
+    "scrap": 3,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/lost-byway",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/lost-byway/445d8e6497-1794403146/card-400x-q90.webp",
+    "rulesSha256": "5058ff184c7f6411e133904683bb6ce00169205d477db4d283ad167fb4db15f3"
+  },
+  {
+    "id": "PRC-104",
+    "name": "Mender Mycologists",
+    "type": "source",
+    "affiliation": "Omniworks",
+    "pips": 3,
+    "traits": [
+      "Persona"
+    ],
+    "artists": [
+      "Jan Buragay"
+    ],
+    "cost": 2,
+    "scrap": 4,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/mender-mycologists",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/mender-mycologists/19aa687d1c-1794403146/card-400x-q90.webp",
+    "rulesSha256": "743a4fa20b276a66eb5a7af3d9aea9d8003ba6f1fc606b0f3a075bb3e17602fc"
+  },
+  {
+    "id": "PRC-105",
+    "name": "Guild Liaison",
+    "type": "source",
+    "affiliation": "Omniworks",
+    "pips": 4,
+    "traits": [
+      "Persona"
+    ],
+    "artists": [
+      "Anselmi Hyytinen"
+    ],
+    "cost": 1,
+    "scrap": 4,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/guild-liaison",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/guild-liaison/849ceb24cf-1794403146/card-400x-q90.webp",
+    "rulesSha256": "6918319efa07e64aa44a09c44264ef7730e55013b13115099ac9c588323e3946"
+  },
+  {
+    "id": "PRC-106",
+    "name": "Sweeping Scavenger",
+    "type": "source",
+    "affiliation": "Omniworks",
+    "pips": 4,
+    "traits": [
+      "Being",
+      "Contraption"
+    ],
+    "artists": [
+      "Chee Fong"
+    ],
+    "cost": 2,
+    "scrap": 2,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/sweeping-scavenger",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/sweeping-scavenger/ee9ef805ab-1794403146/card-400x-q90.webp",
+    "rulesSha256": "b94424e191f2b06c701047c5463704b7097b766f0c050e6b28fa6a25416e24c1"
+  },
+  {
+    "id": "PRC-107",
+    "name": "Job Board",
+    "type": "source",
+    "affiliation": "Omniworks",
+    "pips": 5,
+    "traits": [
+      "Contraption"
+    ],
+    "artists": [
+      "Sonderflex",
+      "Katie Sartor-Duchene"
+    ],
+    "cost": 2,
+    "scrap": 3,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/job-board",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/job-board/af72b04f37-1794403146/card-400x-q90.webp",
+    "rulesSha256": "70907df290cd9027be34b1a6d334d10811e1fde5730e531195756f1b1c217581"
+  },
+  {
+    "id": "PRC-108",
+    "name": "Tunnel Runners",
+    "type": "source",
+    "affiliation": "Omniworks",
+    "pips": 5,
+    "traits": [
+      "Being",
+      "Persona"
+    ],
+    "artists": [
+      "Anselmi Hyytinen"
+    ],
+    "cost": 2,
+    "scrap": 3,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/tunnel-runners",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/tunnel-runners/98dbb0b7a4-1794403146/card-400x-q90.webp",
+    "rulesSha256": "47bbdf99c8c478d2bbffe3980b6de83f7903b41184eeb0010d517691bcd26b2d"
+  },
+  {
+    "id": "PRC-109",
+    "name": "Old Freighter’s Folly",
+    "type": "source",
+    "affiliation": "Omniworks",
+    "pips": 6,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Wayne O’Connor"
+    ],
+    "unique": true,
+    "cost": 3,
+    "scrap": 3,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/old-freighters-folly",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/old-freighters-folly/375685e36d-1794403146/card-400x-q90.webp",
+    "rulesSha256": "d9ea9d08f01f15fafd9510436b84180a66fa8d013f11804439e012b3197b802a"
+  },
+  {
+    "id": "PRC-110",
+    "name": "Stray Olo",
+    "type": "source",
+    "affiliation": "The Remnants",
+    "pips": 1,
+    "traits": [
+      "Being"
+    ],
+    "artists": [
+      "Katie Sartor-Duchene",
+      "Joe Banner"
+    ],
+    "cost": 0,
+    "scrap": 2,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/stray-olo",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/stray-olo/82ef1274e9-1794403146/card-400x-q90.webp",
+    "rulesSha256": "7bcde470f98c4a267010926a35403814c2ebb74b839d9b58d3d775e508cdde87"
+  },
+  {
+    "id": "PRC-111",
+    "name": "Dragon’s Hoard",
+    "type": "source",
+    "affiliation": "The Remnants",
+    "pips": 1,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Evan Simonet"
+    ],
+    "cost": 2,
+    "scrap": 3,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/dragons-hoard",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/dragons-hoard/28406b5c41-1794403146/card-400x-q90.webp",
+    "rulesSha256": "46b08a7312b058001952d871a72ca20420aa5ac756024588c6a1848d2a4d46be"
+  },
+  {
+    "id": "PRC-112",
+    "name": "Secluded Noodle Bar",
+    "type": "source",
+    "affiliation": "The Remnants",
+    "pips": 2,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Cory DeVore"
+    ],
+    "cost": 2,
+    "scrap": 4,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/secluded-noodle-bar",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/secluded-noodle-bar/73888db519-1794403146/card-400x-q90.webp",
+    "rulesSha256": "1be9d98516f33078933f29be9c4df2f4ae2efe04926768b35c4dc67dcbda79a3"
+  },
+  {
+    "id": "PRC-113",
+    "name": "Silkline Junction",
+    "type": "source",
+    "affiliation": "The Remnants",
+    "pips": 2,
+    "traits": [
+      "Contraption"
+    ],
+    "artists": [
+      "Fernando Correa"
+    ],
+    "cost": 2,
+    "scrap": 3,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/silkline-junction",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/silkline-junction/be548d71b8-1794403146/card-400x-q90.webp",
+    "rulesSha256": "5358adf81d387c847b88408ca2c2f784036f44b5ce227dea572873ee7d419a1f"
+  },
+  {
+    "id": "PRC-114",
+    "name": "Data Pin Ripper",
+    "type": "source",
+    "affiliation": "The Remnants",
+    "pips": 3,
+    "traits": [
+      "Persona"
+    ],
+    "artists": [
+      "Jan Buragay"
+    ],
+    "cost": 1,
+    "scrap": 3,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/data-pin-ripper",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/data-pin-ripper/649a7d0a0b-1794403146/card-400x-q90.webp",
+    "rulesSha256": "77440b0c72da9880294a4620079eeb33874fcc2c085d96faa153ad4690cbab6d"
+  },
+  {
+    "id": "PRC-115",
+    "name": "Honeycomb Hooligans",
+    "type": "source",
+    "affiliation": "The Remnants",
+    "pips": 3,
+    "traits": [
+      "Persona"
+    ],
+    "artists": [
+      "Akabane Boogie Woogie"
+    ],
+    "cost": 2,
+    "scrap": 3,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/honeycomb-hooligans",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/honeycomb-hooligans/6ccd887b9a-1794403146/card-400x-q90.webp",
+    "rulesSha256": "3dceeeb3f088ffe4232637031b4173ea653b1e01621718edd76d46a07e9e603f"
+  },
+  {
+    "id": "PRC-116",
+    "name": "Marauder’s Market",
+    "type": "source",
+    "affiliation": "The Remnants",
+    "pips": 4,
+    "traits": [
+      "Location"
+    ],
+    "artists": [
+      "Jason Slavin"
+    ],
+    "cost": 1,
+    "scrap": 4,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/marauders-market",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/marauders-market/26031625b9-1794403146/card-400x-q90.webp",
+    "rulesSha256": "086b02a85f7a8d3900f8d9e17f0e8c7ef8211b9507d6baf94026777877b0285e"
+  },
+  {
+    "id": "PRC-117",
+    "name": "Daring Aeroboarder",
+    "type": "source",
+    "affiliation": "The Remnants",
+    "pips": 4,
+    "traits": [
+      "Contraption",
+      "Persona"
+    ],
+    "artists": [
+      "Fernando Correa"
+    ],
+    "cost": 2,
+    "scrap": 4,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/daring-aeroboarder",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/daring-aeroboarder/0a2c8e37a8-1794403146/card-400x-q90.webp",
+    "rulesSha256": "5edf0c76dbaed468d753eef3a78f3461436e21e42b4c5bfe5d5330e6a8954ef6"
+  },
+  {
+    "id": "PRC-118",
+    "name": "Wall Wizards",
+    "type": "source",
+    "affiliation": "The Remnants",
+    "pips": 5,
+    "traits": [
+      "Persona"
+    ],
+    "artists": [
+      "Fernando Correa"
+    ],
+    "cost": 2,
+    "scrap": 3,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/wall-wizards",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/wall-wizards/30d912c169-1794403146/card-400x-q90.webp",
+    "rulesSha256": "0ec80a86f75b0dd3fb64264fffdef2632d2a5b3e1b12aeeb2417837d512389ef"
+  },
+  {
+    "id": "PRC-119",
+    "name": "Capsule-Man Vendo",
+    "type": "source",
+    "affiliation": "The Remnants",
+    "pips": 5,
+    "traits": [
+      "Contraption"
+    ],
+    "artists": [
+      "Sage Kossman",
+      "Joe Banner"
+    ],
+    "cost": 3,
+    "scrap": 2,
+    "collectCards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/capsule-man-vendo",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/capsule-man-vendo/c4a9976c08-1794403146/card-400x-q90.webp",
+    "rulesSha256": "c207cfc30e8f8f6c829d7d6cc681ec45e96819769f2e20781c142502f727bc73"
+  },
+  {
+    "id": "PRC-120",
+    "name": "The Starlight Special",
+    "type": "source",
+    "affiliation": "The Remnants",
+    "pips": 6,
+    "traits": [
+      "Contraption"
+    ],
+    "artists": [
+      "Fernando Correa"
+    ],
+    "unique": true,
+    "cost": 2,
+    "scrap": 3,
+    "collectShards": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/the-starlight-special",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/the-starlight-special/44b4a5eb80-1794403146/card-400x-q90.webp",
+    "rulesSha256": "3400699998f8baeaf141232c1c0998d8d8bc58ed53e9fa6a660b9d40bb3af320"
+  },
+  {
+    "id": "PRC-121",
+    "name": "Assigning a Specialist",
+    "type": "moment",
+    "affiliation": "The Collective",
+    "pips": 1,
+    "traits": [
+      "Favor"
+    ],
+    "artists": [
+      "Fernando Correa"
+    ],
+    "cost": 0,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/assigning-a-specialist",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/assigning-a-specialist/a3d63b17a1-1794403145/card-400x-q90.webp",
+    "rulesSha256": "b8d10243f11c7a7d55803a3ff1ed204ca217861159c02d2f54fc3f45712c4c68"
+  },
+  {
+    "id": "PRC-122",
+    "name": "Likely a Trap",
+    "type": "moment",
+    "affiliation": "The Collective",
+    "pips": 1,
+    "traits": [
+      "Scheme"
+    ],
+    "artists": [
+      "Evan Simonet",
+      "Joe Banner"
+    ],
+    "cost": 0,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/likely-a-trap",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/likely-a-trap/6b547ac0fc-1794403146/card-400x-q90.webp",
+    "rulesSha256": "ce25474fa8c0338fd16112ae05d74c2461c19314ad2c8813c4e7955da774ea2b"
+  },
+  {
+    "id": "PRC-123",
+    "name": "All According to Plan",
+    "type": "moment",
+    "affiliation": "The Collective",
+    "pips": 2,
+    "traits": [
+      "Scheme"
+    ],
+    "artists": [
+      "Sonderflex",
+      "Katie Sartor-Duchene"
+    ],
+    "cost": 0,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/all-according-to-plan",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/all-according-to-plan/4fb9293cb9-1794403145/card-400x-q90.webp",
+    "rulesSha256": "cad425b83fe7f0c4337f2c0b526556ae3c514c0ed3b75aab10f152c6b43b965f"
+  },
+  {
+    "id": "PRC-124",
+    "name": "Eyes in the Sky",
+    "type": "moment",
+    "affiliation": "The Collective",
+    "pips": 2,
+    "traits": [
+      "Event"
+    ],
+    "artists": [
+      "Anselmi Hyytinen"
+    ],
+    "cost": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/eyes-in-the-sky",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/eyes-in-the-sky/08114a5b4c-1794403146/card-400x-q90.webp",
+    "rulesSha256": "21221801e50963083c1a1a6d85c42b05f584c2779001b010ebfe7cb5f85f622e"
+  },
+  {
+    "id": "PRC-125",
+    "name": "Export Policy 61-A",
+    "type": "moment",
+    "affiliation": "The Collective",
+    "pips": 3,
+    "traits": [
+      "Contract"
+    ],
+    "artists": [
+      "Jason Slavin",
+      "Joe Banner"
+    ],
+    "cost": 0,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/export-policy-61-a",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/export-policy-61-a/ec9e9d67b8-1794403146/card-400x-q90.webp",
+    "rulesSha256": "776a7fbe42405dcdd2c1cc8c82967e5ee933439c570658a12d589bdfac250831"
+  },
+  {
+    "id": "PRC-126",
+    "name": "Thorough Investigation",
+    "type": "moment",
+    "affiliation": "The Collective",
+    "pips": 3,
+    "traits": [
+      "Skill"
+    ],
+    "artists": [
+      "Harsha Vandayar"
+    ],
+    "cost": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/thorough-investigation",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/thorough-investigation/23e64edd76-1794403146/card-400x-q90.webp",
+    "rulesSha256": "7fc23bfa5cd3b759d029e603cdbbf1f346414325a24f08fe77b1ae87200b2b69"
+  },
+  {
+    "id": "PRC-127",
+    "name": "Double Trouble",
+    "type": "moment",
+    "affiliation": "The Collective",
+    "pips": 4,
+    "traits": [
+      "Scheme"
+    ],
+    "artists": [
+      "Fernando Correa"
+    ],
+    "cost": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/double-trouble",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/double-trouble/cee225198f-1794403146/card-400x-q90.webp",
+    "rulesSha256": "dc8ac2d19373b1d5a16a699455808e462722dde1e3e4402c02098880f64d1d6b"
+  },
+  {
+    "id": "PRC-128",
+    "name": "Trading Secrets",
+    "type": "moment",
+    "affiliation": "The Collective",
+    "pips": 4,
+    "traits": [
+      "Favor"
+    ],
+    "artists": [
+      "Anna Przybylska"
+    ],
+    "cost": 0,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/trading-secrets",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/trading-secrets/8c782c0d83-1794403146/card-400x-q90.webp",
+    "rulesSha256": "42eb959f73bcb8bff4bc79aedc1fe788df5ea4b63f8ebed44d652f086cf8ee7e"
+  },
+  {
+    "id": "PRC-129",
+    "name": "Proper Procedures",
+    "type": "moment",
+    "affiliation": "The Collective",
+    "pips": 5,
+    "traits": [
+      "Contract"
+    ],
+    "artists": [
+      "Anselmi Hyytinen",
+      "Joe Banner"
+    ],
+    "cost": 2,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/proper-procedures",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/proper-procedures/f01bc847a7-1794403146/card-400x-q90.webp",
+    "rulesSha256": "8c5dd520427e0d16121fe5c7c2e5d233dcd1ab5937a9b5c527ef1d08a20abf1c"
+  },
+  {
+    "id": "PRC-130",
+    "name": "Public Appearance",
+    "type": "moment",
+    "affiliation": "The Collective",
+    "pips": 5,
+    "traits": [
+      "Event"
+    ],
+    "artists": [
+      "Matias Basla"
+    ],
+    "cost": 0,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/public-appearance",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/public-appearance/f3cfbcd670-1794403146/card-400x-q90.webp",
+    "rulesSha256": "49756a3015b66d68c525b31fb83333f9b3b77120f3dcd06216e610955acbc5fe"
+  },
+  {
+    "id": "PRC-131",
+    "name": "Confiscation Code 339",
+    "type": "moment",
+    "affiliation": "The Collective",
+    "pips": 6,
+    "traits": [
+      "Contract"
+    ],
+    "artists": [
+      "Sonderflex",
+      "Katie Sartor-Duchene"
+    ],
+    "cost": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/confiscation-code-339",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/confiscation-code-339/187ecefd00-1794403146/card-400x-q90.webp",
+    "rulesSha256": "d927fb1b0395989c76a159a45bbfa5665e684e9650d43743cc4626305394de2d"
+  },
+  {
+    "id": "PRC-132",
+    "name": "Buyout",
+    "type": "moment",
+    "affiliation": "Old Aidalon",
+    "pips": 1,
+    "traits": [
+      "Scheme"
+    ],
+    "artists": [
+      "Anna Przybylska"
+    ],
+    "cost": 0,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/buyout",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/buyout/52f0d7fc15-1794403145/card-400x-q90.webp",
+    "rulesSha256": "3565ccc93b3e37a1b02a47f421371778c4ac9e6b30593a0c90cb97aa7902a588"
+  },
+  {
+    "id": "PRC-133",
+    "name": "Increased Security",
+    "type": "moment",
+    "affiliation": "Old Aidalon",
+    "pips": 1,
+    "traits": [
+      "Contract"
+    ],
+    "artists": [
+      "Fernando Correa"
+    ],
+    "cost": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/increased-security",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/increased-security/95848d7d3b-1794403146/card-400x-q90.webp",
+    "rulesSha256": "c76a731bfc1d0934144a63ea23751d29d3c1120d4377febb79b9a39041f03627"
+  },
+  {
+    "id": "PRC-134",
+    "name": "Above the Noise",
+    "type": "moment",
+    "affiliation": "Old Aidalon",
+    "pips": 2,
+    "traits": [
+      "Favor"
+    ],
+    "artists": [
+      "Sonderflex"
+    ],
+    "cost": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/above-the-noise",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/above-the-noise/c3e06f9e62-1794403145/card-400x-q90.webp",
+    "rulesSha256": "08f23f97e0037bd917fc436583ef1ada31f1faa438bb8c810d376304c76b0a33"
+  },
+  {
+    "id": "PRC-135",
+    "name": "Bold New Flavor",
+    "type": "moment",
+    "affiliation": "Old Aidalon",
+    "pips": 2,
+    "traits": [
+      "Event"
+    ],
+    "artists": [
+      "Patri Balanovsky",
+      "Evan Simonet"
+    ],
+    "cost": 0,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/bold-new-flavor",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/bold-new-flavor/2c0ed4b94e-1794403145/card-400x-q90.webp",
+    "rulesSha256": "d98b551e1fe3c77f47a489796059d3fae910ad5e62f185410aa4b26e79d2ccdc"
+  },
+  {
+    "id": "PRC-136",
+    "name": "Closed-Door Meeting",
+    "type": "moment",
+    "affiliation": "Old Aidalon",
+    "pips": 3,
+    "traits": [
+      "Scheme"
+    ],
+    "artists": [
+      "Patri Balanovsky"
+    ],
+    "cost": 0,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/closed-door-meeting",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/closed-door-meeting/7a2d91c8af-1794403146/card-400x-q90.webp",
+    "rulesSha256": "4c707a636dea93fb5bb404ffee4e718a254ba2172202a20a26a4fd246f197fc6"
+  },
+  {
+    "id": "PRC-137",
+    "name": "Satisfaction Guaranteed",
+    "type": "moment",
+    "affiliation": "Old Aidalon",
+    "pips": 3,
+    "traits": [
+      "Contract"
+    ],
+    "artists": [
+      "Harsha Vandayar"
+    ],
+    "cost": 0,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/satisfaction-guaranteed",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/satisfaction-guaranteed/d09bb59c47-1794403146/card-400x-q90.webp",
+    "rulesSha256": "e8c324ce3d075c79a1947e7300759a2a08e9f0b690dae462f3f154b69d1d4980"
+  },
+  {
+    "id": "PRC-138",
+    "name": "Rapid Growth",
+    "type": "moment",
+    "affiliation": "Old Aidalon",
+    "pips": 4,
+    "traits": [
+      "Skill"
+    ],
+    "artists": [
+      "Anselmi Hyytinen",
+      "Joe Banner"
+    ],
+    "cost": 0,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/rapid-growth",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/rapid-growth/09fe18a377-1794403146/card-400x-q90.webp",
+    "rulesSha256": "9acae81c8c80aa272160895c82a412729fd70936f8928dc40b7768fa47481457"
+  },
+  {
+    "id": "PRC-139",
+    "name": "VIP Treatment",
+    "type": "moment",
+    "affiliation": "Old Aidalon",
+    "pips": 4,
+    "traits": [
+      "Favor"
+    ],
+    "artists": [
+      "Harsha Vandayar"
+    ],
+    "cost": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/vip-treatment",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/vip-treatment/2b44d1942f-1794403146/card-400x-q90.webp",
+    "rulesSha256": "515f722cfe7dc39bd8a21ec3340653d1acca396df11cf9a121d5d5eada0cc29b"
+  },
+  {
+    "id": "PRC-140",
+    "name": "Mass Production",
+    "type": "moment",
+    "affiliation": "Old Aidalon",
+    "pips": 5,
+    "traits": [
+      "Skill"
+    ],
+    "artists": [
+      "Sonderflex",
+      "Katie Sartor-Duchene"
+    ],
+    "cost": 0,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/mass-production",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/mass-production/d2aace4edb-1794403146/card-400x-q90.webp",
+    "rulesSha256": "f31e003666f9e510613b6e24b261b88d3937ce3b8ee1e1ddf7fdad56c71aeced"
+  },
+  {
+    "id": "PRC-141",
+    "name": "Upwardly Mobile",
+    "type": "moment",
+    "affiliation": "Old Aidalon",
+    "pips": 5,
+    "traits": [
+      "Favor"
+    ],
+    "artists": [
+      "Anna Przybylska"
+    ],
+    "cost": 0,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/upwardly-mobile",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/upwardly-mobile/dfbc8fb158-1794403146/card-400x-q90.webp",
+    "rulesSha256": "56daaa21cfd63c28412ff90989da9f0ada0e52e3e64f737c40836578b0bf2630"
+  },
+  {
+    "id": "PRC-142",
+    "name": "Forced Liquidation",
+    "type": "moment",
+    "affiliation": "Old Aidalon",
+    "pips": 6,
+    "traits": [
+      "Scheme"
+    ],
+    "artists": [
+      "Sonderflex",
+      "Katie Sartor-Duchene"
+    ],
+    "cost": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/forced-liquidation",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/forced-liquidation/92d0169fa2-1794403146/card-400x-q90.webp",
+    "rulesSha256": "862db38b7bc87b9b582c1bc1ec29171e5711cdfa6639728851301941182a84c5"
+  },
+  {
+    "id": "PRC-143",
+    "name": "Cooling Off",
+    "type": "moment",
+    "affiliation": "Omniworks",
+    "pips": 1,
+    "traits": [
+      "Favor"
+    ],
+    "artists": [
+      "Anna Przybylska"
+    ],
+    "cost": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/cooling-off",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/cooling-off/e58f8de696-1794403146/card-400x-q90.webp",
+    "rulesSha256": "7e647e08763dcce0df1a80a4abeeb76c728387e9ba42df4ea4baa8a2479eb3bd"
+  },
+  {
+    "id": "PRC-144",
+    "name": "Recalibrate",
+    "type": "moment",
+    "affiliation": "Omniworks",
+    "pips": 1,
+    "traits": [
+      "Skill"
+    ],
+    "artists": [
+      "Fernando Correa"
+    ],
+    "cost": 0,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/recalibrate",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/recalibrate/ae2e28f8e1-1794403146/card-400x-q90.webp",
+    "rulesSha256": "60a6e3458d73cffd9dff348901f6170b768091b6dc90f01da4a2cf1b569d4891"
+  },
+  {
+    "id": "PRC-145",
+    "name": "Prefab Construction",
+    "type": "moment",
+    "affiliation": "Omniworks",
+    "pips": 2,
+    "traits": [
+      "Contract"
+    ],
+    "artists": [
+      "Harsha Vandayar"
+    ],
+    "cost": 0,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/prefab-construction",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/prefab-construction/3abefca432-1794403146/card-400x-q90.webp",
+    "rulesSha256": "7b8c2f8d6799a7731cc7a81b5dd0ba4727e86f2ea576d34a614d4857b3643934"
+  },
+  {
+    "id": "PRC-146",
+    "name": "Threading Through",
+    "type": "moment",
+    "affiliation": "Omniworks",
+    "pips": 2,
+    "traits": [
+      "Skill"
+    ],
+    "artists": [
+      "Harsha Vandayar",
+      "Joe Banner"
+    ],
+    "cost": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/threading-through",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/threading-through/4b17f05467-1794403146/card-400x-q90.webp",
+    "rulesSha256": "c9643e33085f53a834cbf11973fa951c18c1406fcd4e105dfe8f4dfe1f3628bb"
+  },
+  {
+    "id": "PRC-147",
+    "name": "Calling in Favors",
+    "type": "moment",
+    "affiliation": "Omniworks",
+    "pips": 3,
+    "traits": [
+      "Favor"
+    ],
+    "artists": [
+      "Evan Simonet"
+    ],
+    "cost": 0,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/calling-in-favors",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/calling-in-favors/01466e3914-1794403145/card-400x-q90.webp",
+    "rulesSha256": "db958c938498bfa363ef1ab3aedd85ac14ff5510283724bb1a946a9a6f1f45b3"
+  },
+  {
+    "id": "PRC-148",
+    "name": "Infiltrate",
+    "type": "moment",
+    "affiliation": "Omniworks",
+    "pips": 3,
+    "traits": [
+      "Scheme"
+    ],
+    "artists": [
+      "Evan Simonet"
+    ],
+    "cost": 0,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/infiltrate",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/infiltrate/9747a55451-1794403146/card-400x-q90.webp",
+    "rulesSha256": "da5251666a883ca97f8bdcc97e196ab35327e747c650a58dbd9efe81a28ee4da"
+  },
+  {
+    "id": "PRC-149",
+    "name": "Furloughed",
+    "type": "moment",
+    "affiliation": "Omniworks",
+    "pips": 4,
+    "traits": [
+      "Event"
+    ],
+    "artists": [
+      "Wayne O’Connor"
+    ],
+    "cost": 0,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/furloughed",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/furloughed/ceca7cf869-1794403146/card-400x-q90.webp",
+    "rulesSha256": "2fed75ea4d0ea92708770c4c67bd765a019f7152106cb24afa3d0c48af46cbcb"
+  },
+  {
+    "id": "PRC-150",
+    "name": "Rummaging for Parts",
+    "type": "moment",
+    "affiliation": "Omniworks",
+    "pips": 4,
+    "traits": [
+      "Skill"
+    ],
+    "artists": [
+      "Fernando Correa"
+    ],
+    "cost": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/rummaging-for-parts",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/rummaging-for-parts/cbcc72d3c6-1794403146/card-400x-q90.webp",
+    "rulesSha256": "f3f47bba9ecc13e95be0aadc941efbbc5d9b4811b3afab2aa1b240d6e287cc50"
+  },
+  {
+    "id": "PRC-151",
+    "name": "Time and a Half",
+    "type": "moment",
+    "affiliation": "Omniworks",
+    "pips": 5,
+    "traits": [
+      "Contract"
+    ],
+    "artists": [
+      "Patri Balanovsky"
+    ],
+    "cost": 0,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/time-and-a-half",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/time-and-a-half/8aaec15110-1794403146/card-400x-q90.webp",
+    "rulesSha256": "5baedeec4a363d0e48cc33cf93a823a04c539b6221809b6b7f0a1a76bd2581a8"
+  },
+  {
+    "id": "PRC-152",
+    "name": "Routine Maintenance",
+    "type": "moment",
+    "affiliation": "Omniworks",
+    "pips": 5,
+    "traits": [
+      "Scheme"
+    ],
+    "artists": [
+      "Fernando Correa"
+    ],
+    "cost": 0,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/routine-maintenance",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/routine-maintenance/b64961395d-1794403146/card-400x-q90.webp",
+    "rulesSha256": "cd4ae67f6c11e8c55cf79c60a820c92593d4ab7dd49a0380f8ec74cdee74d75c"
+  },
+  {
+    "id": "PRC-153",
+    "name": "Passing the Buck",
+    "type": "moment",
+    "affiliation": "Omniworks",
+    "pips": 6,
+    "traits": [
+      "Scheme"
+    ],
+    "artists": [
+      "Anna Przybylska",
+      "Robert Brantseg"
+    ],
+    "cost": 2,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/passing-the-buck",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/passing-the-buck/862de2dd74-1794403146/card-400x-q90.webp",
+    "rulesSha256": "1022dd8e039607939aad5e199868fabaf0c7108f9a76d904ac839ab2c0cec228"
+  },
+  {
+    "id": "PRC-154",
+    "name": "Anonymous Tip",
+    "type": "moment",
+    "affiliation": "The Remnants",
+    "pips": 1,
+    "traits": [
+      "Favor"
+    ],
+    "artists": [
+      "Fernando Correa"
+    ],
+    "cost": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/anonymous-tip",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/anonymous-tip/9ed4e35fcb-1794403145/card-400x-q90.webp",
+    "rulesSha256": "ae3c88d58b5b08d4a62858d96c1a0877d0d4b45fd78c359f4962804de6538fcd"
+  },
+  {
+    "id": "PRC-155",
+    "name": "Unwavering Loyalty",
+    "type": "moment",
+    "affiliation": "The Remnants",
+    "pips": 1,
+    "traits": [
+      "Contract"
+    ],
+    "artists": [
+      "Anna Przybylska",
+      "Joe Banner"
+    ],
+    "cost": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/unwavering-loyalty",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/unwavering-loyalty/9a76b318bf-1794403146/card-400x-q90.webp",
+    "rulesSha256": "e4526353a6bcf6aeb34d95718fd4e7953ada4b2cb895548f38f9e004f6321f5c"
+  },
+  {
+    "id": "PRC-156",
+    "name": "Dodge",
+    "type": "moment",
+    "affiliation": "The Remnants",
+    "pips": 2,
+    "traits": [
+      "Skill"
+    ],
+    "artists": [
+      "Anna Przybylska"
+    ],
+    "cost": 0,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/dodge",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/dodge/e59732cf6b-1794403146/card-400x-q90.webp",
+    "rulesSha256": "90ee41f1c1e517cc1853319aca19f7882173aea50959c707858bd1682e028a9e"
+  },
+  {
+    "id": "PRC-157",
+    "name": "Fun Run",
+    "type": "moment",
+    "affiliation": "The Remnants",
+    "pips": 2,
+    "traits": [
+      "Skill"
+    ],
+    "artists": [
+      "Evan Simonet"
+    ],
+    "cost": 0,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/fun-run",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/fun-run/db12969efd-1794403146/card-400x-q90.webp",
+    "rulesSha256": "36b465bd14ae085d2a9e77910b4fc3ca8109204516f67a00fa88afee7df4f470"
+  },
+  {
+    "id": "PRC-158",
+    "name": "Fade into the Crowd",
+    "type": "moment",
+    "affiliation": "The Remnants",
+    "pips": 3,
+    "traits": [
+      "Skill"
+    ],
+    "artists": [
+      "Matias Basla"
+    ],
+    "cost": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/fade-into-the-crowd",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/fade-into-the-crowd/76d221a492-1794403146/card-400x-q90.webp",
+    "rulesSha256": "a1d9dcdc7849dc457057470ff0c5b42e941c3fad3e599b4feff11e01dd87c842"
+  },
+  {
+    "id": "PRC-159",
+    "name": "Finders Keepers",
+    "type": "moment",
+    "affiliation": "The Remnants",
+    "pips": 3,
+    "traits": [
+      "Scheme"
+    ],
+    "artists": [
+      "Sage Kossman"
+    ],
+    "cost": 0,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/finders-keepers",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/finders-keepers/df7da7f7f5-1794403146/card-400x-q90.webp",
+    "rulesSha256": "e8fb1aa8e8fd419514ad34dcbe2b4c93d8572ce53c634f994ca0bff76225ab04"
+  },
+  {
+    "id": "PRC-160",
+    "name": "Bump & Lift",
+    "type": "moment",
+    "affiliation": "The Remnants",
+    "pips": 4,
+    "traits": [
+      "Scheme"
+    ],
+    "artists": [
+      "Sonderflex"
+    ],
+    "cost": 0,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/bump-and-lift",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/bump-and-lift/6096880c92-1794403145/card-400x-q90.webp",
+    "rulesSha256": "0a6fff7fac333c72dff814a0df4f6e47414dd78ad1748814680b1da4d8b8a280"
+  },
+  {
+    "id": "PRC-161",
+    "name": "Mazed",
+    "type": "moment",
+    "affiliation": "The Remnants",
+    "pips": 4,
+    "traits": [
+      "Event"
+    ],
+    "artists": [
+      "Harsha Vandayar",
+      "Joe Banner"
+    ],
+    "cost": 0,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/mazed",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/mazed/d57a385340-1794403146/card-400x-q90.webp",
+    "rulesSha256": "d2d405d1e3361d9290c32aa896f15ea670cf86d16ef8b05628afba5e70509785"
+  },
+  {
+    "id": "PRC-162",
+    "name": "Crosswalk",
+    "type": "moment",
+    "affiliation": "The Remnants",
+    "pips": 5,
+    "traits": [
+      "Skill"
+    ],
+    "artists": [
+      "Sage Kossman"
+    ],
+    "cost": 0,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/crosswalk",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/crosswalk/8e254e2aef-1794403146/card-400x-q90.webp",
+    "rulesSha256": "423631cfaac3a2f5d06686d57d61b0b2cab6f968651c9ca784adb5627f4aa1ca"
+  },
+  {
+    "id": "PRC-163",
+    "name": "Smooth Handoff",
+    "type": "moment",
+    "affiliation": "The Remnants",
+    "pips": 5,
+    "traits": [
+      "Favor"
+    ],
+    "artists": [
+      "Evan Simonet"
+    ],
+    "cost": 1,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/smooth-handoff",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/smooth-handoff/83c4d6fc0a-1794403146/card-400x-q90.webp",
+    "rulesSha256": "cd838d8278f0c4f9792c7e773a1fab8da6fec28608027957dac4220a82d64857"
+  },
+  {
+    "id": "PRC-164",
+    "name": "Smash & Grab",
+    "type": "moment",
+    "affiliation": "The Remnants",
+    "pips": 6,
+    "traits": [
+      "Scheme"
+    ],
+    "artists": [
+      "Fernando Correa"
+    ],
+    "cost": 0,
+    "page": "https://decksmith.app/hubworldaidalon/cards/prime-collective/smash-and-grab",
+    "image": "https://decksmith.app/media/pages/hubworldaidalon/cards/prime-collective/smash-and-grab/f3982ce902-1794403146/card-400x-q90.webp",
+    "rulesSha256": "b23531e9c32ce9ccd5fca7d75c88d65a95c59828f5ee3f08be9821c13dd4de55"
+  }
+]

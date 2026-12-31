@@ -5,8 +5,8 @@ export const thePlankI18n: Record<Languages, I18nProperties> = {
     name: "The Plank",
     text: [
       {
-        title: "WALK! 2",
-        description: "{I}, Banish this item — Choose one:",
+        title: "WALK!",
+        description: "2 {I}, Banish this item — Choose one:",
       },
       {
         title: "• Banish chosen Hero character.",

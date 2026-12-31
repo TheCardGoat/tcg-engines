@@ -41,29 +41,6 @@ export const rampantBladehand: GrandArchiveCard<GrandArchiveAbilityDefinition, "
               },
             },
           },
-          targets: [
-            {
-              id: "target-1",
-              kind: "target",
-              declared: "announcement",
-              chooser: "controller",
-              count: {
-                kind: "exactly",
-                amount: 1,
-              },
-              unique: true,
-              candidates: {
-                kind: "object",
-                zones: ["field"],
-                relationship: "controlled-by",
-                player: "controller",
-                filter: {
-                  kind: "type",
-                  oneOf: ["WEAPON"],
-                },
-              },
-            },
-          ],
           restrictions: [
             {
               kind: "static",
@@ -84,14 +61,46 @@ export const rampantBladehand: GrandArchiveCard<GrandArchiveAbilityDefinition, "
                 {
                   kind: "attempt",
                   effect: {
-                    kind: "remove-counter",
-                    subject: {
-                      kind: "bound",
-                      binding: "target-1",
+                    kind: "choose",
+                    selection: {
+                      id: "counter-weapon",
+                      kind: "choice",
+                      declared: "resolution",
+                      chooser: "controller",
+                      count: {
+                        kind: "exactly",
+                        amount: 1,
+                      },
+                      candidates: {
+                        kind: "object",
+                        zones: ["field"],
+                        relationship: "controlled-by",
+                        player: "controller",
+                        filter: {
+                          kind: "all",
+                          filters: [
+                            {
+                              kind: "type",
+                              oneOf: ["WEAPON"],
+                            },
+                            {
+                              kind: "has-counter",
+                              counter: "durability",
+                            },
+                          ],
+                        },
+                      },
                     },
-                    counter: "durability",
-                    amount: 1,
-                    bindResultAs: "removed-counters",
+                    effect: {
+                      kind: "remove-counter",
+                      subject: {
+                        kind: "bound",
+                        binding: "counter-weapon",
+                      },
+                      counter: "durability",
+                      amount: 1,
+                      bindResultAs: "removed-counters",
+                    },
                   },
                   bindSucceededAs: "optional-action-succeeded",
                 },

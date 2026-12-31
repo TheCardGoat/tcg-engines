@@ -1,12 +1,12 @@
+import { CARD_TRANSFER_LANDING_PROGRESS } from "@tcg/simulator-runtime/animation";
+export { CARD_TRANSFER_LANDING_PROGRESS };
+
 export interface CardTransferRect {
   readonly left: number;
   readonly top: number;
   readonly width: number;
   readonly height: number;
 }
-
-/** Plain flights reach their destination before the final settle beat. */
-export const CARD_TRANSFER_LANDING_PROGRESS = 0.9;
 
 export interface CardTransferMotionInput {
   readonly source: CardTransferRect;
@@ -55,14 +55,8 @@ export interface CardTransferPose {
   readonly shadowOpacity: number;
 }
 
-/**
- * Clock correction for clones that mount after their step's window has already
- * partly elapsed (slow frames stall endpoint capture past `startAtMs`).
- * Without it the first pose tick computes a fully-elaped timeline and the
- * clone renders straight at its landed pose — a teleport. The late clone
- * instead plays its flight from the source across the remaining real time,
- * clamped to a minimum so it is always visible as movement.
- */
+/** A delayed mount starts from the source if possible. With very little
+ * time left, join the flight in progress so it still lands on the cue. */
 export function resolveLateMountClock(input: {
   readonly elapsedAtMountMs: number;
   readonly startAtMs: number;
@@ -71,11 +65,12 @@ export function resolveLateMountClock(input: {
 }): { readonly offsetMs: number; readonly durationMs: number } {
   const lateBy = Math.max(0, input.elapsedAtMountMs - input.startAtMs);
   if (lateBy <= 0) return { offsetMs: 0, durationMs: input.durationMs };
-  const remaining = input.durationMs - lateBy;
-  if (remaining <= 0) {
-    return { offsetMs: lateBy, durationMs: Math.max(input.minFlightMs ?? 240, 0) };
-  }
-  return { offsetMs: lateBy, durationMs: Math.max(input.minFlightMs ?? 240, remaining) };
+  const minimum = Math.min(
+    input.durationMs,
+    Math.max(0, input.minFlightMs ?? input.durationMs / 2),
+  );
+  const durationMs = Math.max(minimum, input.durationMs - lateBy);
+  return { offsetMs: input.durationMs - durationMs, durationMs };
 }
 
 export function resolveCardTransferPose(input: CardTransferMotionInput): CardTransferPose {

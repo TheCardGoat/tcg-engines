@@ -39,6 +39,22 @@ export const swuTieStriker = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010141_EN_TIE_Striker_f3ee8761d7.png",
     },
+    {
+      id: "3716213786",
+      artId: "swu-db:3716213786",
+      setCode: "ASH",
+      collectorNumber: "643",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/643.png",
+    },
+    {
+      id: "3790874735",
+      artId: "swu-db:3790874735",
+      setCode: "ASH",
+      collectorNumber: "405",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/405.png",
+    },
   ],
   abilities: [
     {

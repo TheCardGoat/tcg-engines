@@ -1,0 +1,724 @@
+/* Three board rows sit below two asymmetric, screen-anchored player bands.
+   All battlefield artwork/input bounds come from this measured board. */
+.riftbound-arena[data-layout="rows"] {
+  container-type: inline-size;
+  --resource-card-width: clamp(20px, min(4.8cqw, calc(var(--identity-opponent-band) * 0.8)), 68px);
+  --board-edge: clamp(12px, 1.2cqw, 20px);
+  --identity-space: clamp(140px, 20cqw, 230px);
+  --counter-gold: #d4b56e;
+  --counter-fill: linear-gradient(180deg, #193940, #071c23);
+}
+.riftbound-board {
+  position: absolute;
+  z-index: var(--tcg-layer-table);
+  isolation: isolate;
+  box-shadow:
+    inset 0 12px 18px #020b122e,
+    inset 0 -12px 18px #020b122e;
+}
+.riftbound-board-rows {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: var(--tcg-layer-table);
+  display: grid;
+  pointer-events: none;
+}
+.riftbound-base-row {
+  position: relative;
+  min-height: 0;
+  pointer-events: none;
+}
+.riftbound-base-row.is-rival {
+  grid-row: 1;
+}
+.riftbound-battlefield-row {
+  grid-row: 2;
+  pointer-events: none;
+}
+.riftbound-base-row.is-local {
+  grid-row: 3;
+}
+.riftbound-arena[data-layout="rows"] .riftbound-base-row .riftbound-rune-area {
+  /* Fit both rune rows between the field border and the outer base edge. */
+  --rune-width: min(
+    var(--resource-card-width),
+    calc((var(--base-row-height) - 24px) / (var(--rune-rows) * 1.4))
+  );
+  top: 8px;
+  bottom: auto;
+  left: max(28px, var(--board-edge));
+  right: auto;
+  width: calc(26% - max(28px, var(--board-edge)));
+  transform: none;
+}
+.riftbound-arena[data-layout="rows"] .riftbound-base-row.is-rival .riftbound-rune-area {
+  --rune-width: min(
+    var(--resource-card-width),
+    calc((var(--base-row-height) - var(--rail-top-inset) - 16px) / (var(--rune-rows) * 1.4))
+  );
+  top: var(--rail-top-inset);
+  bottom: auto;
+  right: max(28px, var(--board-edge));
+  left: auto;
+}
+.riftbound-arena[data-layout="rows"] .riftbound-rune-bank {
+  min-height: calc(var(--rune-width) * 1.4 + 4px);
+  padding-block: 2px;
+}
+.riftbound-arena[data-layout="rows"] .riftbound-rune-deck-target {
+  margin-bottom: 0;
+}
+.riftbound-arena[data-layout="rows"] .riftbound-rune-slot {
+  min-width: 0;
+}
+
+.riftbound-arena[data-layout="rows"] .riftbound-resource-piles {
+  top: auto;
+  bottom: 8px;
+  left: auto;
+  right: var(--board-edge);
+  transform: none;
+}
+.riftbound-arena[data-layout="rows"] .riftbound-resource-piles.is-rival {
+  top: var(--rail-top-inset);
+  bottom: auto;
+  left: var(--board-edge);
+  right: auto;
+}
+.riftbound-player-bands {
+  position: absolute;
+  inset: 0;
+  z-index: var(--tcg-layer-interaction);
+  pointer-events: none;
+}
+.riftbound-player-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+.riftbound-player-band.is-rival {
+  top: 0;
+  height: var(--opponent-band);
+  background: linear-gradient(#07131d66, transparent);
+  filter: drop-shadow(0 6px 6px #0008);
+}
+.riftbound-player-band.is-local {
+  bottom: 0;
+  height: var(--local-band);
+  background: linear-gradient(transparent, #07131d77);
+  filter: drop-shadow(0 -6px 8px #0009);
+}
+.riftbound-arena[data-layout="rows"] .riftbound-player-band .riftbound-flat-hand {
+  max-width: none;
+  width: auto;
+  transform: none;
+}
+.riftbound-arena[data-layout="rows"] .riftbound-player-band .riftbound-flat-hand.is-local {
+  left: var(--identity-space);
+  right: var(--identity-space);
+}
+.riftbound-arena[data-layout="rows"] .riftbound-player-band .riftbound-flat-hand.is-rival {
+  left: var(--identity-space);
+  right: var(--identity-space);
+}
+.riftbound-arena[data-layout="rows"] .riftbound-player-band .riftbound-corner-legend {
+  --identity-card-width: max(
+    38px,
+    min(
+      clamp(38px, 7.8cqw, 104px),
+      calc((var(--identity-local-band, var(--local-band)) - 48px) * 4 / 3)
+    )
+  );
+  --champion-card-width: var(--identity-card-width);
+  display: grid;
+  grid-template-columns: repeat(2, var(--identity-card-width));
+  align-items: end;
+  gap: 5px clamp(4px, 0.6cqw, 10px);
+  top: auto;
+  bottom: 8px;
+  right: auto;
+  left: 8px;
+  flex-direction: row;
+}
+.riftbound-arena[data-layout="rows"] .riftbound-player-band .riftbound-corner-legend.is-rival {
+  --identity-card-width: max(
+    38px,
+    min(
+      clamp(38px, 6.2cqw, 84px),
+      calc((var(--identity-opponent-band, var(--opponent-band)) - 48px) * 4 / 3)
+    )
+  );
+  left: auto;
+  right: 8px;
+  flex-direction: row-reverse;
+  top: 8px;
+  bottom: auto;
+}
+.riftbound-arena[data-layout="rows"] .riftbound-corner-legend {
+  isolation: isolate;
+}
+.riftbound-arena[data-layout="rows"] .riftbound-corner-legend .riftbound-empty-slot {
+  border-color: #b7a06a60;
+  border-radius: 6px;
+  background: #06191c80;
+}
+@media (max-height: 540px) {
+  .riftbound-arena[data-layout="rows"] .riftbound-player-band .riftbound-corner-legend.is-local {
+    --identity-card-width: max(
+      38px,
+      min(7.8cqw, calc((var(--identity-local-band, var(--local-band)) - 56px) * 4 / 3))
+    );
+  }
+  .riftbound-arena[data-layout="rows"] .riftbound-corner-legend.is-rival .riftbound-score-bar {
+    position: absolute;
+    right: calc(100% + 6px);
+    bottom: 0;
+    width: 56px;
+  }
+}
+
+.riftbound-arena[data-layout="rows"] .riftbound-turn-controls,
+.riftbound-arena[data-layout="rows"] .riftbound-turn-control {
+  left: auto;
+  right: 12px;
+  top: auto;
+  bottom: 12px;
+  transform: none;
+  max-width: calc(var(--identity-space) - 24px);
+}
+.riftbound-arena[data-layout="rows"] .riftbound-turn-controls {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: flex-end;
+}
+.riftbound-arena[data-layout="rows"] .riftbound-turn-control {
+  justify-items: end;
+}
+.riftbound-arena[data-layout="rows"] .riftbound-turn-action-row {
+  max-width: 100%;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+@media (max-width: 600px) {
+  .riftbound-arena[data-layout="rows"] .riftbound-turn-action-row {
+    display: grid;
+    grid-template-columns: 1fr 48px;
+    width: 100%;
+  }
+  .riftbound-arena[data-layout="rows"] .riftbound-turn-action-row .mantine-Button-root {
+    grid-column: 1 / -1;
+    min-width: 0;
+    width: 100%;
+  }
+}
+.riftbound-arena[data-layout="rows"] .riftbound-turn-action.riftbound-primary-button {
+  width: clamp(120px, 12cqw, 200px);
+  order: 1;
+}
+.riftbound-arena[data-layout="rows"] .riftbound-turn-action-content {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.riftbound-arena[data-layout="rows"] .riftbound-turn-controls {
+  max-width: min(300px, 48%);
+  flex-wrap: nowrap;
+}
+@media (max-width: 600px) {
+  .riftbound-arena[data-layout="rows"] .riftbound-turn-controls {
+    width: 120px;
+    flex-wrap: wrap;
+  }
+  .riftbound-arena[data-layout="rows"] .riftbound-turn-action.riftbound-primary-button {
+    width: 120px;
+    font-size: 16px;
+  }
+}
+.riftbound-arena[data-layout="rows"] .riftbound-field-summary {
+  --field-tab-width: clamp(56px, 10dvh, 90px);
+}
+.riftbound-arena[data-layout="rows"] .riftbound-field-identity {
+  left: calc(var(--field-tab-width) * 744 / 1038 / 2);
+  top: 50%;
+}
+.riftbound-arena[data-layout="rows"]
+  .riftbound-field-information[data-side="right"]
+  .riftbound-field-identity {
+  left: auto;
+  right: calc(var(--field-tab-width) * 744 / 1038 / 2);
+}
+.riftbound-arena[data-layout="rows"] .riftbound-field-environment {
+  border-radius: 0;
+}
+.riftbound-arena[data-layout="rows"] .riftbound-field-score-line {
+  min-height: clamp(20px, calc(var(--board-width) * 0.017), 28px);
+  padding: 2px 8px;
+  gap: 6px;
+  font-size: clamp(10px, calc(var(--board-width) * 0.0095), 15px);
+}
+.riftbound-arena[data-layout="rows"] .riftbound-field-score-line img {
+  width: clamp(12px, calc(var(--board-width) * 0.011), 18px);
+  height: clamp(12px, calc(var(--board-width) * 0.011), 18px);
+}
+
+.riftbound-arena[data-layout="rows"]
+  .riftbound-base-information[data-centered]
+  .riftbound-field-score-line {
+  top: 4px;
+  left: 0;
+  transform: translateX(-50%);
+}
+
+.riftbound-arena[data-layout="rows"]
+  .riftbound-base-information[data-centered]
+  .riftbound-field-score-line[data-local] {
+  top: auto;
+  bottom: 4px;
+}
+
+/* Clip the outer half of each edge card; reveal it inside the board on hover/focus.
+   Artwork and input targets are separate layers, so both follow the same target. */
+.riftbound-arena:not([data-field-count="3"]) .riftbound-field-identity {
+  left: 0;
+  clip-path: inset(-100vh 0);
+}
+.riftbound-arena:not([data-field-count="3"])
+  .riftbound-field-information[data-side="right"]
+  .riftbound-field-identity {
+  left: auto;
+  right: 0;
+}
+.riftbound-arena:not([data-field-count="3"]) .riftbound-field-card-tab {
+  transition: transform var(--tcg-motion-panel, 180ms) ease-out;
+}
+.riftbound-arena:not([data-field-count="3"]):has(
+    .riftbound-field-information[data-side="left"]
+      .riftbound-field-thumbnail:is(:hover, :focus-visible)
+  )
+  .riftbound-field-information[data-side="left"]
+  .riftbound-field-card-tab {
+  transform: translateX(calc(-50% + var(--field-tab-width) * 744 / 1038 / 2)) rotate(-90deg);
+}
+.riftbound-arena:not([data-field-count="3"]):has(
+    .riftbound-field-information[data-side="right"]
+      .riftbound-field-thumbnail:is(:hover, :focus-visible)
+  )
+  .riftbound-field-information[data-side="right"]
+  .riftbound-field-card-tab {
+  transform: translateX(calc(50% - var(--field-tab-width) * 744 / 1038 / 2)) rotate(90deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .riftbound-arena:not([data-field-count="3"]) .riftbound-field-card-tab {
+    transition: none;
+  }
+}
+
+/* A shared material and number scale for pile counts and battlefield totals. */
+.riftbound-arena[data-layout="rows"]
+  :is(
+    .riftbound-zone-count,
+    .riftbound-rune-deck span,
+    .riftbound-field-score-line,
+    .riftbound-resource-crest
+  ) {
+  border: 1px solid var(--counter-gold);
+  border-radius: 999px;
+  background: var(--counter-fill);
+  color: #efd49c;
+  box-shadow:
+    inset 0 0 0 2px #07181dcc,
+    inset 0 3px 0 #f4d89b3d,
+    0 2px 5px #0009,
+    0 0 5px #d4b56e1a;
+  font-variant-numeric: tabular-nums;
+  font-family: Georgia, serif;
+}
+.riftbound-arena[data-layout="rows"] :is(.riftbound-zone-count, .riftbound-rune-deck span) {
+  min-width: clamp(28px, 2.4cqw, 40px);
+  height: clamp(22px, 1.8cqw, 28px);
+  font-size: clamp(12px, calc(var(--board-width) * 0.011), 17px);
+}
+
+.riftbound-arena[data-layout="rows"] .riftbound-resource-ratio {
+  font-size: clamp(12px, calc(var(--board-width) * 0.01), 16px);
+}
+.riftbound-arena[data-layout="rows"] .riftbound-resource-ratio b {
+  font-size: clamp(18px, calc(var(--board-width) * 0.018), 28px);
+}
+
+/* Center pile badges on their card foot, matching the reference's card stacks. */
+.riftbound-arena[data-layout="rows"] .riftbound-resource-piles .riftbound-zone-count,
+.riftbound-arena[data-layout="rows"] .riftbound-rune-deck span {
+  left: 50%;
+  right: auto;
+  bottom: -7px;
+  transform: translateX(-50%);
+  padding-inline: 7px;
+}
+.riftbound-arena[data-layout="rows"] .riftbound-field-score-line {
+  padding-inline: 11px;
+  gap: 10px;
+}
+.riftbound-arena[data-layout="rows"] .riftbound-field-score-line > span + span {
+  padding-left: 7px;
+  border-left: 1px solid #d4b56e40;
+  color: #b8c8c4;
+}
+@media (max-width: 600px) {
+  .riftbound-arena[data-layout="rows"] .riftbound-field-score-line {
+    padding-inline: 7px;
+    gap: 5px;
+  }
+  .riftbound-arena[data-layout="rows"] .riftbound-field-score-line > span + span {
+    padding-left: 4px;
+  }
+}
+
+/* Move the totals toward the center gap so the rune banks stay clear. */
+.riftbound-arena[data-layout="rows"]:not([data-field-count="3"])
+  .riftbound-field-information[data-side="left"]
+  .riftbound-field-score-line {
+  left: calc(100% - var(--field-totals-offset, 28%));
+}
+.riftbound-arena[data-layout="rows"]:not([data-field-count="3"])
+  .riftbound-field-information[data-side="right"]
+  .riftbound-field-score-line {
+  left: var(--field-totals-offset, 28%);
+}
+@media (max-height: 540px) {
+  @container (min-width: 681px) {
+    .riftbound-field-information {
+      --field-totals-offset: 54%;
+    }
+  }
+}
+.riftbound-arena[data-layout="rows"]
+  .riftbound-field-information:not(.riftbound-base-information)
+  .riftbound-field-score-line {
+  transform: translate(-50%, -50%);
+  border-color: var(--rift-frame-corner);
+}
+.riftbound-arena[data-layout="rows"]
+  .riftbound-field-information
+  .riftbound-field-score-lines
+  button,
+.riftbound-arena[data-layout="rows"] .riftbound-field-status .riftbound-landscape-state,
+.riftbound-arena[data-layout="rows"] .riftbound-formation-confirm .riftbound-primary-button,
+.riftbound-arena[data-layout="rows"] .riftbound-turn-action-row > .riftbound-confirm-before-pass {
+  border-radius: 6px;
+  corner-shape: bevel;
+}
+.riftbound-arena[data-layout="rows"]
+  .riftbound-field-information:not(.riftbound-base-information)
+  .riftbound-field-score-line[data-local] {
+  transform: translate(-50%, 50%);
+}
+.riftbound-arena[data-layout="rows"]
+  .riftbound-field-information:is([data-active], [data-combat-active])
+  .riftbound-field-score-line {
+  border-color: #86745a;
+  box-shadow: none;
+}
+.riftbound-arena[data-layout="rows"] .riftbound-field-name {
+  top: 11px;
+}
+.riftbound-field-information[data-unit-lane] :is(.riftbound-field-name, .riftbound-field-rules) {
+  max-width: 64%;
+  right: auto;
+}
+.riftbound-field-information[data-unit-lane][data-side="right"]
+  :is(.riftbound-field-name, .riftbound-field-rules) {
+  left: auto;
+  right: 12px;
+}
+@media (max-width: 600px) {
+  /* Leave room for a centered ratio wider than a phone-sized rune deck. */
+  .riftbound-arena[data-layout="rows"] .riftbound-base-row .riftbound-rune-area {
+    left: 28px;
+  }
+  .riftbound-arena[data-layout="rows"] .riftbound-base-row.is-rival .riftbound-rune-area {
+    left: auto;
+    right: 28px;
+  }
+}
+
+/* Secondary pile sizes appear when interacting with that pile. */
+.riftbound-arena[data-layout="rows"] .riftbound-resource-piles .riftbound-zone-count {
+  opacity: 0;
+  pointer-events: none;
+}
+.riftbound-arena[data-layout="rows"]
+  .riftbound-resource-piles
+  .riftbound-card-zone:is(:hover, :focus-within)
+  .riftbound-zone-count {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (hover: none) {
+  .riftbound-arena[data-layout="rows"] .riftbound-resource-piles .riftbound-zone-count {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (min-width: 601px) {
+  /* Reserve the expanded action cluster and the fan's rotated outer edge. */
+  .riftbound-arena[data-layout="rows"][data-showdown-ui="true"]:not(
+      [data-docked-identities],
+      [data-phone]
+    )
+    .riftbound-player-band
+    .riftbound-flat-hand.is-local {
+    right: max(var(--identity-space), calc(var(--board-edge) + var(--pass-width) + 60px));
+  }
+}
+
+/* Decision emphasis follows the decider, not turn ownership or Showdown Focus.
+   Only lighting changes; the control keeps its dimensions and position. */
+.riftbound-arena[data-decision-owner="local"]
+  .riftbound-primary-button:not(:disabled, .riftbound-timing-action) {
+  border-color: #ffe4a3;
+  box-shadow:
+    inset 0 0 0 3px #172c31,
+    inset 0 0 0 4px #edcc8ab0,
+    0 0 14px #e2c48938;
+}
+.riftbound-arena[data-decision-owner="opponent"]
+  .riftbound-primary-button:not(.riftbound-timing-action) {
+  box-shadow:
+    inset 0 0 0 3px #172c31,
+    inset 0 0 0 4px #6d838344;
+}
+
+/* Mirror identity order without changing the left-to-right score fill. */
+.riftbound-corner-legend .identity-legend {
+  grid-row: 1;
+  grid-column: 1;
+}
+.riftbound-corner-legend .identity-champion {
+  grid-row: 1;
+  grid-column: 2;
+}
+.riftbound-corner-legend.is-rival .identity-legend {
+  grid-column: 2;
+}
+.riftbound-corner-legend.is-rival .identity-champion {
+  grid-column: 1;
+}
+.riftbound-corner-legend .riftbound-team-score {
+  grid-column: 1 / -1;
+}
+
+.riftbound-identity-card {
+  position: relative;
+  z-index: 4;
+}
+
+.riftbound-identity-portrait {
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  width: 100%;
+}
+.riftbound-corner-legend .riftbound-card-zone-label:not(:has(> button:enabled)) {
+  display: none;
+}
+
+.riftbound-identity-halo {
+  position: absolute;
+  pointer-events: none;
+  inset: -1px;
+  z-index: 4;
+  border: 1px solid color-mix(in srgb, var(--focus-color) 40%, white);
+  border-radius: 6px;
+  box-shadow:
+    0 0 5px var(--focus-color),
+    0 0 12px var(--focus-color),
+    inset 0 0 4px var(--focus-color);
+}
+
+/* The identity windows own their height, including the empty champion slot. */
+.riftbound-corner-legend .riftbound-zone-cards {
+  min-height: 0;
+}
+.riftbound-corner-legend .riftbound-empty-slot {
+  aspect-ratio: 4 / 3;
+}
+
+/* Match the unavailable-hand artwork treatment while the turn owner lacks Focus. */
+.riftbound-corner-legend:has(> .riftbound-score-bar[data-turn]):not(:has(.riftbound-identity-halo))
+  .identity-legend
+  .riftbound-identity-portrait {
+  filter: saturate(0.55) brightness(0.78);
+}
+
+/* Additional legends remain reachable without overflowing the champion or board edge. */
+.riftbound-corner-legend .identity-legend .riftbound-zone-cards:has(> :nth-child(2)) {
+  max-width: calc(var(--identity-card-width) + 8px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  pointer-events: auto;
+}
+
+/* Normal turn actions use the same primary and secondary control geometry as combat. */
+.riftbound-arena[data-layout="rows"] .riftbound-turn-action-row {
+  position: relative;
+  display: block;
+  width: clamp(120px, 12cqw, 200px);
+  height: 48px;
+  overflow: visible;
+}
+.riftbound-turn-action-row > .riftbound-primary-button {
+  width: 100%;
+  height: 48px;
+  font-size: clamp(16px, 1.4cqw, 22px);
+  white-space: nowrap;
+}
+.riftbound-turn-action-row .riftbound-showdown-tools {
+  gap: 0;
+}
+.riftbound-turn-action-row .riftbound-showdown-tools:is(:hover, :focus-within) {
+  gap: 6px;
+}
+.riftbound-turn-action-row .riftbound-showdown-tools:is(:hover, :focus-within) > * + * {
+  margin-left: 0;
+}
+@media (hover: none) {
+  .riftbound-turn-action-row .riftbound-showdown-tools {
+    gap: 6px;
+  }
+}
+
+/* A normal twelve-rune supply fits two readable rows of six. Large fixtures
+   retain the dense bank without imposing a rules limit on their state. */
+.riftbound-arena[data-layout="rows"] .riftbound-rune-area[data-rune-layout="standard"] {
+  --resource-card-width: clamp(28px, 4.2cqw, 42px);
+}
+
+/* Lift the existing corner groups vertically when the hand needs the bottom edge. */
+.riftbound-arena[data-docked-identities] {
+  --hand-rail-bottom: clamp(60px, 14dvh, 104px);
+  --action-width: clamp(120px, 12cqw, 160px);
+  --action-tools: 68px;
+}
+.riftbound-arena[data-docked-identities]:is(
+  [data-showdown-ui="true"],
+  :has(.riftbound-showdown-tools > :nth-child(2))
+) {
+  --action-tools: 112px;
+}
+.riftbound-arena[data-layout="rows"][data-docked-identities]
+  .riftbound-player-band
+  .riftbound-corner-legend {
+  --identity-card-width: clamp(34px, 5cqw, 52px);
+  bottom: var(--hand-rail-bottom);
+}
+.riftbound-arena[data-layout="rows"][data-docked-identities]
+  .riftbound-player-band
+  .riftbound-corner-legend.is-rival {
+  top: clamp(35px, 6dvh, 56px);
+  bottom: auto;
+}
+.riftbound-arena[data-layout="rows"][data-docked-identities]
+  .riftbound-player-band
+  .riftbound-flat-hand.is-local,
+.riftbound-arena[data-layout="rows"][data-docked-identities]
+  .riftbound-player-band
+  .riftbound-flat-hand.is-rival {
+  left: var(--board-edge);
+  right: var(--board-edge);
+}
+.riftbound-arena[data-layout="rows"][data-docked-identities]
+  :is(
+    .riftbound-turn-control,
+    .riftbound-turn-controls,
+    .riftbound-showdown-hud > .riftbound-showdown-action
+  ) {
+  right: var(--board-edge);
+  bottom: var(--hand-rail-bottom);
+  width: var(--action-width);
+  max-width: none;
+}
+.riftbound-arena[data-layout="rows"][data-docked-identities] .riftbound-resource-piles.is-local {
+  bottom: calc(var(--hand-rail-bottom) - var(--base-bottom-inset));
+}
+.riftbound-arena[data-layout="rows"][data-docked-identities]:is(
+    [data-showdown-ui="true"],
+    :has(
+      .riftbound-turn-action-row,
+      .riftbound-turn-controls,
+      .riftbound-showdown-hud > .riftbound-showdown-action
+    )
+  )
+  .riftbound-resource-piles.is-local {
+  right: calc(var(--board-edge) + var(--action-width) + var(--action-tools));
+}
+
+/* Reserve the corner for consent while the hand fan and piles share this edge. */
+.riftbound-arena[data-consent-pending] {
+  --consent-width: min(22rem, 49cqw);
+  --consent-clearance: 7rem;
+}
+.riftbound-arena[data-consent-pending]:has(
+  .riftbound-opponent-status + .riftbound-consent-secondary
+) {
+  --consent-clearance: 10rem;
+}
+.riftbound-arena[data-consent-pending] .riftbound-consent {
+  width: var(--consent-width);
+}
+.riftbound-arena[data-layout="rows"][data-consent-pending]:not([data-docked-identities])
+  .riftbound-player-band
+  .riftbound-flat-hand.is-local {
+  right: max(var(--identity-space), calc(var(--consent-width) + 18px));
+}
+.riftbound-arena[data-layout="rows"][data-consent-pending]:not([data-docked-identities])
+  .riftbound-resource-piles.is-local {
+  bottom: max(8px, calc(var(--consent-clearance) - var(--base-bottom-inset)));
+}
+.riftbound-arena[data-docked-identities][data-consent-pending] .riftbound-consent {
+  right: var(--board-edge);
+  bottom: var(--hand-rail-bottom);
+}
+.riftbound-arena[data-layout="rows"][data-docked-identities][data-consent-pending]
+  .riftbound-resource-piles.is-local {
+  right: calc(var(--board-edge) + var(--consent-width) + 8px);
+}
+
+/* Reserve the same corner for the painted plate throughout the match. */
+.riftbound-arena[data-layout="rows"][data-showdown-ui] {
+  --pass-width: clamp(196px, 16cqw, 244px);
+  --action-width: var(--pass-width);
+}
+.riftbound-arena[data-layout="rows"][data-showdown-ui]
+  :is(.riftbound-turn-control, .riftbound-showdown-hud > .riftbound-showdown-action) {
+  width: var(--pass-width);
+  max-width: none;
+  right: var(--board-edge, 20px);
+  bottom: var(--hand-rail-bottom, 34px);
+}
+.riftbound-arena[data-layout="rows"][data-showdown-ui]:not([data-docked-identities])
+  .riftbound-resource-piles.is-local {
+  bottom: max(8px, calc(34px + var(--pass-width) * 300 / 1104 + 12px - var(--base-bottom-inset)));
+}
+.riftbound-arena[data-layout="rows"][data-showdown-ui] .riftbound-turn-action-row {
+  width: 100%;
+}
+.riftbound-arena[data-showdown-ui] .riftbound-showdown-buttons > .riftbound-primary-button {
+  font-size: clamp(14px, 1.45cqw, 18px);
+  white-space: normal;
+  line-height: 1.1;
+  padding-inline: 10px;
+}
+.riftbound-showdown-buttons .riftbound-primary-label {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}

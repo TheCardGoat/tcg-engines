@@ -25,6 +25,7 @@ export const belittle = definePitchFamily(fabPitchFamilies["belittle"], {
           steps: [
             {
               type: "search",
+              reveal: true,
               zones: ["deck"],
               filter: { name: "Minnowism" },
               mayFail: true,

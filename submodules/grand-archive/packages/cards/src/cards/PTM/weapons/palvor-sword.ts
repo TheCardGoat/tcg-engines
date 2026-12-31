@@ -81,52 +81,24 @@ export const palvorSword: GrandArchiveCard<GrandArchiveAbilityDefinition, "card"
             },
           ],
           effect: {
-            kind: "sequence",
-            effects: [
-              {
-                kind: "move",
-                subject: {
-                  kind: "each",
-                  collection: {
-                    zones: ["graveyard"],
-                    player: {
-                      binding: "target-player",
-                    },
-                  },
+            kind: "move",
+            subject: {
+              kind: "each",
+              collection: {
+                zones: ["graveyard"],
+                player: {
+                  binding: "target-player",
                 },
-                from: "graveyard",
-                destination: {
-                  zone: "banishment",
-                },
-                facing: "face-down",
-                bindResultAs: "palvor-banished-cards",
               },
-              {
-                kind: "create-delayed-trigger",
-                trigger: {
-                  kind: "event",
-                  event: {
-                    name: "object-left-field",
-                    subject: {
-                      kind: "source",
-                    },
-                  },
-                },
-                effect: {
-                  kind: "move",
-                  subject: {
-                    kind: "bound",
-                    binding: "palvor-banished-cards",
-                  },
-                  from: "banishment",
-                  destination: {
-                    zone: "graveyard",
-                  },
-                  facing: "face-up",
-                },
-                limit: 1,
+            },
+            from: "graveyard",
+            destination: {
+              zone: "banishment",
+              untilSourceLeavesField: {
+                returnTo: "graveyard",
               },
-            ],
+            },
+            facing: "face-down",
           },
         },
       ],

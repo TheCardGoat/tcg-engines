@@ -2,6 +2,57 @@ import type { GrandArchiveAbilityDefinition, GrandArchiveAnyCard } from "@tcg/gr
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 import type { GrandArchiveTargetId } from "@tcg/grand-archive-engine/runtime";
 import { expect, it } from "vitest";
+import { cardScenario, copies } from "./card-scenario.ts";
+import { transferObjects } from "./entry-condition-response.ts";
+import { giantTortoise } from "../cards/DOA/allies/giant-tortoise.ts";
+
+/** Separate the battlefield controller from the owner of the destination zone. */
+export function proveBorrowedAllyReturn(
+  card: GrandArchiveAnyCard<GrandArchiveAbilityDefinition>,
+  cost: number,
+  destination: "hand" | "memory",
+  requiresControl: boolean,
+  drawIntoMemory: boolean,
+) {
+  for (const mode of ["own", "borrow", "respond", "other"]) {
+    it(`returns the ally to its owner's ${destination}, ${mode}`, () => {
+      const take = transferObjects("ALLY"),
+        give = transferObjects("ALLY", "opponent");
+      const { game, p, q, object, pay, activateFor } = cardScenario(card, {
+        level: 3,
+        reserve: cost + 1,
+        zones: { hand: [card, take, give], field: [giantTortoise], "main-deck": copies(4) },
+        opponent: { field: [giantTortoise] },
+      });
+      const owner = mode === "own" ? p : q;
+      const target = owner.card(giantTortoise),
+        top = p.zone("main-deck")[0]!;
+      const targets = { "target-1": [target.objectId] };
+      expect(() =>
+        p.activate(card, {
+          reservePayment: pay(cost),
+          targets: { "target-1": [p.zone("field")[0]!.objectId] },
+        }),
+      ).toThrow();
+      if (mode === "other" && requiresControl) {
+        expect(() => p.activate(card, { reservePayment: pay(cost), targets })).toThrow();
+        return;
+      }
+      if (mode === "borrow" || mode === "respond") {
+        p.activate(take);
+        passEffectsStack(game);
+        expect(object(target).controllerId).toBe(p.id);
+      }
+      activateFor(card, cost, { targets });
+      if (mode === "respond") p.activate(give);
+      passEffectsStack(game);
+      const returned = mode !== "respond" || !requiresControl;
+      expect(object(target).zone).toBe(returned ? destination : "field");
+      if (returned) expect(owner.zone(destination)).toContainEqual(target);
+      expect(object(top).zone).toBe(returned && drawIntoMemory ? "memory" : "main-deck");
+    });
+  }
+}
 import { woodlandSquirrels } from "../cards/DOA/allies/woodland-squirrels.ts";
 import {
   createClassBonusTestChampion,

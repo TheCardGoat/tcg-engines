@@ -43,6 +43,22 @@ export const swuGrandAdmiralSloaneHoldingTheEmpireTogether = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010007_EN_Grand_Admiral_Sloane_Leader_2d2b9c6a51.png",
     },
+    {
+      id: "2731955472",
+      artId: "swu-db:2731955472",
+      setCode: "ASH",
+      collectorNumber: "271",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/271.png",
+    },
+    {
+      id: "3011480363",
+      artId: "swu-db:3011480363",
+      setCode: "ASH",
+      collectorNumber: "773",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/773.png",
+    },
   ],
   abilities: [
     {

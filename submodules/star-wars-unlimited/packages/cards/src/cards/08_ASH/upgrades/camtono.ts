@@ -38,6 +38,22 @@ export const swuCamtono = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010229_EN_Camtono_6833891a35.png",
     },
+    {
+      id: "6274904532",
+      artId: "swu-db:6274904532",
+      setCode: "ASH",
+      collectorNumber: "493",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/493.png",
+    },
+    {
+      id: "7136368283",
+      artId: "swu-db:7136368283",
+      setCode: "ASH",
+      collectorNumber: "731",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/731.png",
+    },
   ],
   abilities: [
     ability.triggered(

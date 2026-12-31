@@ -1,25 +1,22 @@
 import type { SimulatorEntity, SimulatorZone } from "@tcg/simulator-contract";
+import type { ReactNode } from "react";
 
 import { cx } from "../class-names";
-import { AnimatedEntityCollection, AnimatedEntitySlot, SimulatorEntityVisual } from "../animation";
+import { AnimatedEntityCollection, AnimatedEntitySlot } from "../animation";
 import { EmptyZone } from "./EmptyZone";
 import { CardInspector } from "./CardInspector";
-import { CardInteractionFrame } from "./CardInteractionFrame";
-import {
-  cardInteractionStateFromFlags,
-  type CardInteractionStateResolver,
-} from "../interactions/card-interaction";
+import { type ZoneCardInput, ZoneCardFace, zoneCardAttributes } from "./ZoneCardFace";
+import { projectSimulatorEntityForFace } from "./entity-visibility";
 
-export interface CardGridProps {
+export interface CardGridProps extends ZoneCardInput {
+  /** Optional input adapter; keeps shared card art and selection feedback inside a host drag target. */
+  renderCard?: (entity: SimulatorEntity, visual: ReactNode) => ReactNode;
   entities: SimulatorEntity[];
   emptyLabel?: string;
   countLabel?: string;
   density?: "compact" | "normal" | "large";
   compact?: boolean;
   ariaLabel?: string;
-  selectedId?: string;
-  interactionStateFor?: CardInteractionStateResolver;
-  onSelect?: (entity: SimulatorEntity) => void;
   disabledEntityIds?: ReadonlySet<string>;
   /** Show the shared card inspector when a card is clicked. */
   inspectable?: boolean;
@@ -31,6 +28,8 @@ export interface CardGridProps {
   onPreviewEnd?: () => void;
   /** Keep card names visible when recognition is part of the choice. */
   showTitles?: boolean;
+  /** Override the visible card button name when the face and caption repeat the same information. */
+  getCardLabel?: (entity: SimulatorEntity) => string;
   /** Number of interchangeable copies represented by each displayed tile. */
   copyCounts?: ReadonlyMap<string, number>;
   /** Let a containing surface own scrolling when it needs a fixed vertical viewport. */
@@ -66,12 +65,25 @@ export function CardGrid({
   onPreviewChange,
   onPreviewEnd,
   showTitles = false,
+  getCardLabel,
   copyCounts,
   scrollable = true,
   animated = true,
   zone,
+  renderCard,
 }: CardGridProps) {
   const cardDensity = compact ? "mini" : density;
+  // Keep the visual's full accessible name for same-title variants.
+  // A title alone can hide differences such as pitch or ownership.
+  const titles = new Set<string>();
+  const repeated = new Set<string>();
+  if (getCardLabel) {
+    for (const entity of entities) {
+      if (entity.face === "hidden") continue;
+      if (titles.has(entity.title)) repeated.add(entity.title);
+      titles.add(entity.title);
+    }
+  }
   const gridClass = cx(
     "card-grid grid items-stretch gap-2",
     scrollable ? "overflow-auto" : "overflow-visible",
@@ -94,33 +106,33 @@ export function CardGrid({
       <AnimatedEntityCollection>
         {entities.length > 0 ? (
           entities.map((entity, index) => {
-            const interactionState =
-              interactionStateFor?.(entity) ??
-              cardInteractionStateFromFlags({ selected: entity.id === selectedId });
-            const visual = (
-              <CardInteractionFrame state={interactionState}>
-                <SimulatorEntityVisual entity={entity} density={cardDensity} />
-              </CardInteractionFrame>
-            );
-            const card = inspectable ? (
-              <CardInspector entity={entity}>{visual}</CardInspector>
-            ) : (
-              <button
-                type="button"
-                aria-pressed={interactionState.kind === "selected"}
+            const visible = entity.face !== "hidden";
+            const card = (
+              <ZoneCardFace
+                entity={entity}
+                density={cardDensity}
+                selectedId={selectedId}
+                interactionStateFor={interactionStateFor}
+                name={visible && !repeated.has(entity.title) ? getCardLabel?.(entity) : undefined}
                 disabled={disabledEntityIds.has(entity.id)}
-                onClick={() => onSelect?.(entity)}
-                className="group block w-full text-left disabled:cursor-not-allowed disabled:opacity-50"
+                onSelect={onSelect}
+                className="group w-full text-left disabled:cursor-not-allowed disabled:opacity-50"
+                renderControl={
+                  renderCard
+                    ? (visual) => renderCard(projectSimulatorEntityForFace(entity), visual)
+                    : inspectable && visible
+                      ? (visual) => <CardInspector entity={entity}>{visual}</CardInspector>
+                      : undefined
+                }
               >
-                {visual}
-                {showTitles && entity.face !== "hidden" ? (
+                {showTitles && visible ? (
                   <span className="mt-2 line-clamp-2 min-h-8 text-center text-xs font-bold leading-tight text-[var(--board-text,#f8fbff)] group-hover:text-[var(--game-accent,#f5e642)]">
                     {entity.title}
                   </span>
                 ) : null}
-              </button>
+              </ZoneCardFace>
             );
-            const copyCount = copyCounts?.get(entity.id) ?? 1;
+            const copyCount = visible ? (copyCounts?.get(entity.id) ?? 1) : 1;
             const copyLabel =
               copyCount > 1 ? (
                 <div className="card-grid-copy-count mt-1 text-center text-xs font-bold text-[var(--board-text,#f8fbff)]">
@@ -137,15 +149,11 @@ export function CardGrid({
                 : undefined,
               "aria-posinset": ariaLabel ? index + 1 : undefined,
               "aria-setsize": ariaLabel ? entities.length : undefined,
-              "data-card-id": entity.id,
-              "data-card-states": entity.states.join(" "),
+              ...zoneCardAttributes(entity),
               className: "min-w-0 w-full justify-self-start",
-              "data-card-layout-id": entity.id,
-              "data-entity-id": entity.id,
-              "data-sim-entity-id": entity.id,
-              onMouseEnter: onPreviewChange ? () => onPreviewChange(entity) : undefined,
+              onMouseEnter: visible && onPreviewChange ? () => onPreviewChange(entity) : undefined,
               onMouseLeave: onPreviewEnd,
-              onFocus: onPreviewChange ? () => onPreviewChange(entity) : undefined,
+              onFocus: visible && onPreviewChange ? () => onPreviewChange(entity) : undefined,
               onBlur: onPreviewEnd,
               role: ariaLabel ? "listitem" : undefined,
             };

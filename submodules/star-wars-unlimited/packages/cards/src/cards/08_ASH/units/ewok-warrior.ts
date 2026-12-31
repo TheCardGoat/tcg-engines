@@ -39,6 +39,22 @@ export const swuEwokWarrior = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010166_EN_Ewok_Warrior_3cf39f92ef.png",
     },
+    {
+      id: "7578526180",
+      artId: "swu-db:7578526180",
+      setCode: "ASH",
+      collectorNumber: "668",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/668.png",
+    },
+    {
+      id: "9429329943",
+      artId: "swu-db:9429329943",
+      setCode: "ASH",
+      collectorNumber: "430",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/430.png",
+    },
   ],
   abilities: [
     {

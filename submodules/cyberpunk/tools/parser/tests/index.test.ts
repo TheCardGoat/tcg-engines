@@ -2,6 +2,7 @@ import { access, mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { expect, test } from "vite-plus/test";
+import { prepareAuthoring } from "../src/authoring.ts";
 import {
   generateEngineTestFiles,
   loadGeneratedCards,
@@ -15,7 +16,37 @@ const generatedFilePath = resolve(import.meta.dirname, "../../../packages/cards/
 test("parser reads generated source without rewriting authored cards", async () => {
   const generatedCards = await loadGeneratedCards(generatedFilePath);
 
-  expect(parseStructuredCards(generatedCards).definition).toHaveLength(152);
+  const parsed = parseStructuredCards(generatedCards).definition;
+  expect(parsed).toHaveLength(155);
+  expect(parsed).toContainEqual(
+    expect.objectContaining({
+      slug: "lucyna-kushinada-fresh-beginnings",
+      set: expect.objectContaining({ code: "PRM01" }),
+    }),
+  );
+  expect(
+    parsed.find((card) => card.slug === "guts-rebecca-s-carnage")?.attachment?.target,
+  ).toMatchObject({ controller: "friendly", cardTypes: ["unit", "legend"] });
+  expect(
+    parsed.find((card) => card.slug === "lucyna-kushinada-fresh-beginnings")?.abilities,
+  ).toMatchObject([
+    {
+      trigger: { trigger: "call" },
+      effects: [
+        {
+          amount: 1,
+          conditions: [{ condition: "hasGigCount", maxValue: 1, comparison: "lt", value: 2 }],
+        },
+        {
+          amount: 2,
+          conditions: [{ condition: "hasGigCount", maxValue: 1, comparison: "gte", value: 2 }],
+        },
+      ],
+    },
+  ]);
+  expect(parsed.find((card) => card.slug === "david-martinez-built-different")?.abilities).toEqual(
+    [],
+  );
   expect(parsePromoCards(generatedCards).definition.length).toBeGreaterThan(0);
 });
 
@@ -166,4 +197,23 @@ test("the Spend-a-rival-Unit Play ability matches the authored card — no ready
     cardTypes: ["unit"],
   });
   expect(spend?.target).not.toHaveProperty("state");
+});
+
+test("prepares separate English, metadata and gameplay files with no writes to authored cards", async () => {
+  const source = await loadGeneratedCards(generatedFilePath);
+  const lucyna = source.find((c) => c.slug === "lucyna-kushinada-fresh-beginnings")!;
+  const first = prepareAuthoring(lucyna);
+  expect(first).toEqual(prepareAuthoring(lucyna));
+  expect(first.card).not.toContain("displayName");
+  expect(first.locale).toContain(lucyna.displayName);
+  expect(first.metadata.printings.map((p) => p.id)).toEqual(lucyna.printings.map((p) => p.id));
+  expect(first.card).toContain("hasGigCount");
+  expect(first.symbol).toBe("prm01LucynaKushinadaFreshBeginnings");
+  expect(() => prepareAuthoring({ ...lucyna, legality: "not-legal" })).toThrow("not released");
+  expect(() => prepareAuthoring({ ...lucyna, slug: "../escape" })).toThrow(
+    "Invalid canonical slug",
+  );
+  expect(() =>
+    prepareAuthoring({ ...lucyna, rulesText: "Review an unrecognized ability." }),
+  ).toThrow("needs rules review");
 });

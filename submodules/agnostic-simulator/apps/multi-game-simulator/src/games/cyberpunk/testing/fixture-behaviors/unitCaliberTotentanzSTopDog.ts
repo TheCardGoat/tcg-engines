@@ -1,3 +1,4 @@
+import { resolveAttackSteps } from "./cyberpunk-fixture-behavior";
 import {
   embracingPowerRetailStarterDeckMinotaur,
   welcomeToNightCityRetailCorpoSecurity,
@@ -29,9 +30,7 @@ export const unitCaliberTotentanzSTopDogBehavior: CyberpunkFixtureBehavior = {
     );
 
     await pom.attackUnit(caliber.instanceId, minotaur.instanceId, CYBERPUNK_P1);
-    await pom.resolveAttack(CYBERPUNK_P1);
-    await pom.resolveAttack(CYBERPUNK_P2, { pass: true });
-    await pom.resolveAttack(CYBERPUNK_P1);
+    await resolveAttackSteps(pom, CYBERPUNK_P2, CYBERPUNK_P1);
 
     await pom.expectTrashSize(CYBERPUNK_P1, 1);
     await pom.getCardInZoneByDefinitionId(

@@ -60,10 +60,22 @@ export const titheProclamation: GrandArchiveCard<GrandArchiveAbilityDefinition, 
               },
               amount: 3,
               condition: {
-                kind: "player-turn-count",
-                player: "event-actor",
-                operator: "gte",
-                value: 2,
+                kind: "not",
+                condition: {
+                  kind: "all",
+                  conditions: [
+                    {
+                      kind: "turn-player",
+                      player: "event-actor",
+                    },
+                    {
+                      kind: "player-turn-count",
+                      player: "event-actor",
+                      operator: "eq",
+                      value: 1,
+                    },
+                  ],
+                },
               },
               duration: {
                 kind: "while-source-in-functional-zone",

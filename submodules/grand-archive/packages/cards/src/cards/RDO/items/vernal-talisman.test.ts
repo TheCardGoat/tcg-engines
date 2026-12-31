@@ -99,3 +99,162 @@ describe("Vernal Talisman — preserved payment and Class Bonus entry draw", () 
         expect(q.zone("hand")).toHaveLength(0);
       });
 });
+
+import { teraSight } from "../../DOA/actions/tera-sight.ts";
+import { fireball } from "../../DOA/actions/fireball.ts";
+import { entryConditionResponse } from "../../../testing/entry-condition-response.ts";
+import { advanceToMain } from "../../../testing/decisions.ts";
+import { restoreImbuedEntry } from "../../../testing/imbued-entry.ts";
+
+/** @covers dW5uyngvJW-a3 */
+for (const actor of ["p1", "p2"])
+  for (const bonus of [false, true])
+    for (const route of [
+      "immediate",
+      "expired",
+      "nontera",
+      "opponent",
+      "nonspell",
+      "rested",
+    ] as const)
+      it(`${actor}: class=${bonus}, route=${route}`, () => {
+        const champion = enableAllTestElements(
+          createClassBonusTestChampion(vernalTalisman, bonus, "activation-discount"),
+        );
+        const setup = entryConditionResponse(`vernal-injure-${route}`, {
+          kind: "sequence",
+          effects: [
+            {
+              kind: "deal-damage",
+              source: { kind: "source" },
+              recipient: { kind: "champion", player: "controller" },
+              amount: 5,
+            },
+            {
+              kind: "deal-damage",
+              source: { kind: "source" },
+              recipient: { kind: "champion", player: "opponent" },
+              amount: 5,
+            },
+            {
+              kind: route === "rested" ? "rest" : "wake",
+              subject: {
+                kind: "each",
+                collection: {
+                  zones: ["field"],
+                  player: "controller",
+                  filter: { kind: "type", oneOf: ["ITEM"] },
+                },
+              },
+            },
+          ],
+        });
+        const empower = entryConditionResponse("vernal-later-empower", {
+          kind: "keyword-action",
+          action: "empower",
+          amount: 2,
+        });
+        const hand = [
+          teraSight,
+          teraSight,
+          teraSight,
+          empower,
+          empower,
+          fireball,
+          ...Array.from({ length: 5 }, () => woodlandSquirrels),
+        ];
+        const owner = {
+          champion,
+          zones: {
+            field: [vernalTalisman],
+            hand: [setup, ...hand],
+            "main-deck": Array.from({ length: 12 }, () => woodlandSquirrels),
+          },
+        };
+        const foe = {
+          champion,
+          zones: { hand, "main-deck": Array.from({ length: 12 }, () => woodlandSquirrels) },
+        };
+        let game = GrandArchiveTestEngine.startFixture({
+          firstPlayer: actor === "p1" ? "playerOne" : "playerTwo",
+          playerOne: { id: "p1", ...(actor === "p1" ? owner : foe) },
+          playerTwo: { id: "p2", ...(actor === "p2" ? owner : foe) },
+        });
+        const p = game.player(actor),
+          q = game.player(actor === "p1" ? "p2" : "p1"),
+          hero = p.card(champion).objectId,
+          foeHero = q.card(champion).objectId;
+        p.activate(setup);
+        passEffectsStack(game);
+        const before = structuredClone(game.state);
+        if (!bonus || route === "rested") {
+          expect(() => p.activateAbility(vernalTalisman, "dW5uyngvJW-a3")).toThrow();
+          expect(game.state).toEqual(before);
+          return;
+        }
+        p.activateAbility(vernalTalisman, "dW5uyngvJW-a3");
+        expect(game.state.objects[p.card(vernalTalisman).objectId]?.states.has("rested")).toBe(
+          true,
+        );
+        expect(game.markedDamage(hero)).toBe(5);
+        game = restoreImbuedEntry(game);
+        passEffectsStack(game);
+        expect(game.state.players[p.id]!.states.empower).toBe(3);
+        const paid = structuredClone(game.state);
+        expect(() => game.player(actor).activateAbility(vernalTalisman, "dW5uyngvJW-a3")).toThrow();
+        expect(game.state).toEqual(paid);
+        if (route === "expired") advanceToMain(game, p.id, game.state.turn.number);
+        if (route === "nonspell") {
+          game
+            .player(actor)
+            .activate(game.player(actor).cards(woodlandSquirrels, { zone: "hand" })[0]!, {
+              reservePayment: [],
+            });
+          passEffectsStack(game);
+        }
+        if (route === "nontera") {
+          game.player(actor).activate(fireball, {
+            reservePayment: game
+              .player(actor)
+              .cards(woodlandSquirrels, { zone: "hand" })
+              .slice(0, 2)
+              .map((c) => ({ kind: "card", cardId: c.objectId })),
+            targets: { "target-1": [foeHero] },
+          });
+          passEffectsStack(game);
+          expect(game.markedDamage(foeHero)).toBe(9);
+        }
+        if (route === "opponent") {
+          for (const card of [empower, teraSight]) {
+            game.player(actor).pass();
+            game.player(q.id).activate(game.player(q.id).cards(card, { zone: "hand" })[0]!, {
+              reservePayment: [],
+            });
+            passEffectsStack(game);
+          }
+          expect(game.markedDamage(foeHero)).toBe(5);
+        }
+        expect(game.markedDamage(hero)).toBe(5);
+        for (let cast = 0; cast < 3; cast++) {
+          if (cast > 0) {
+            game.player(actor).activate(game.player(actor).cards(empower, { zone: "hand" })[0]!, {
+              reservePayment: [],
+            });
+            passEffectsStack(game);
+          }
+          game = restoreImbuedEntry(game);
+          const spell = game.player(actor).cards(teraSight, { zone: "hand" })[0]!;
+          const prior = game.markedDamage(hero);
+          game.player(actor).activate(spell, { reservePayment: [] });
+          expect(game.markedDamage(hero)).toBe(prior);
+          const entry = game.state.stack.find((item) => item.sourceId === spell.objectId);
+          expect(entry?.activationStates.includes("empowered")).toBe(
+            cast > 0 || (route !== "nontera" && route !== "expired"),
+          );
+          game = restoreImbuedEntry(game);
+          passEffectsStack(game);
+          const recovered = route !== "expired" && (route !== "nontera" || cast > 0);
+          expect(game.markedDamage(hero)).toBe(recovered ? 4 : 5);
+        }
+        expect(game.state.stack).toHaveLength(0);
+      });

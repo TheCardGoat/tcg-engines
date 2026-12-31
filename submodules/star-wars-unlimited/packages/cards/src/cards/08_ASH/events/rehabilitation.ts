@@ -36,6 +36,22 @@ export const swuRehabilitation = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010200_EN_Rehabilitation_f80b498d9c.png",
     },
+    {
+      id: "2518546505",
+      artId: "swu-db:2518546505",
+      setCode: "ASH",
+      collectorNumber: "464",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/464.png",
+    },
+    {
+      id: "4038689611",
+      artId: "swu-db:4038689611",
+      setCode: "ASH",
+      collectorNumber: "702",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/702.png",
+    },
   ],
   abilities: [
     ability.action({

@@ -63,7 +63,7 @@ function sourceFetch(
   const urls: string[] = [];
   const values = new Map<string, unknown>([
     [
-      `${FAB_CUBE_GITHUB_API}/commits/${overrides.commitRef ?? "usurp-the-shadow-throne"}`,
+      `${FAB_CUBE_GITHUB_API}/commits/${overrides.commitRef ?? "outbreak"}`,
       overrides.commit ?? {
         sha,
         commit: { committer: { date: "2026-08-28T10:00:00.000Z" } },
@@ -96,7 +96,7 @@ describe("The FAB Cube source adapter", () => {
 
     expect(snapshot.schemaVersion).toBe(2);
     expect(snapshot.source).toBe("fab-cube");
-    expect(snapshot.sourceRef).toBe("usurp-the-shadow-throne");
+    expect(snapshot.sourceRef).toBe("outbreak");
     expect(snapshot.sourceVersion).toBe(sha);
     expect(snapshot.artifacts).toHaveLength(4);
     expect(snapshot.artifacts.every((entry) => /^[a-f0-9]{64}$/.test(entry.sha256))).toBe(true);

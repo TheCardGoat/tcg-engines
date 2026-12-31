@@ -25,6 +25,7 @@ export type ExternalSource =
   | "tcgPlayer"
   | "tcgcsv"
   | "cardNexus"
+  | "cardMarket"
   | "bandai"
   | "fabCube"
   | "goagain"
@@ -37,6 +38,7 @@ export const EXTERNAL_SOURCES = [
   "tcgPlayer",
   "tcgcsv",
   "cardNexus",
+  "cardMarket",
   "bandai",
   "fabCube",
   "goagain",

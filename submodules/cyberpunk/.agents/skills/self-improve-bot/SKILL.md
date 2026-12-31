@@ -1,9 +1,16 @@
 ---
 name: self-improve-bot
-description: Improve Cyberpunk bot heuristics with a player-then-coach loop — 10 iterations per authored deck, each writing a dump (moves and game logs), a reflection (lesson + flow-gap), and a journal row the next iteration starts from. Use when running /cyberpunk-self-improve.
+description: Improve Cyberpunk bot heuristics with a player-then-coach loop — 10 iterations per authored deck, each writing a dump (moves and game logs), a reflection (lesson + flow-gap), and a journal row the next iteration starts from. Use for heuristic lessons and the heuristic mode of /cyberpunk-self-improve. Learned-policy training uses ai-strategy-improve.
 ---
 
 # Self-Improve Cyberpunk Bot
+
+This skill owns the heuristic player/coach loop. For OpenSpiel campaigns,
+checkpoint training, calibration, or model selection, use
+the [OpenSpiel guide](../../../tools/openspiel/README.md). In the private
+checkout, also follow `$ai-strategy-improve` and its Cyberpunk reference.
+Do not apply the ten-deck coaching batch or
+heuristic keep gate to learned-policy training.
 
 The **player** is the shipped engine chooser. The **coach** is this skill.
 An LLM does not pick moves. Do not hill-climb unnamed `GreedyWeights`.

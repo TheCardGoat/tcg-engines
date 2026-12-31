@@ -31,7 +31,8 @@ export const alreadyDead = definePitchFamily(fabPitchFamilies["already-dead"], {
             kind: "any",
           },
           observes: {
-            kind: "none",
+            kind: "source",
+            selector: "object",
           },
         },
       },

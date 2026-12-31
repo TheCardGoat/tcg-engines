@@ -288,8 +288,8 @@ export interface FabPlayerState extends FabRulesAssets {
    */
   extraTurnsQueued: number;
   /**
-   * Active contract task text when a contract effect has registered
-   * (CR 8.5.39). Cleared when the contract completes or leaves.
+   * Most recently registered task for the visible combat chain.
+   * CR 8.5.39 completion is evaluated per attack, independently of this label.
    */
   activeContract: string | null;
   history: FabHistoryIndex;

@@ -4,79 +4,59 @@ import {
   FabTestEngine,
   expectFabCard,
   expectFabPlayer,
-  fabToken,
 } from "@tcg/flesh-and-blood-engine/testing";
 import { dash } from "../heroes/dash.ts";
 import { dromaiAshArtist } from "../heroes/dromai-ash-artist.ts";
+import { ash } from "../tokens/ash.ts";
 import { invokeYenduraiRed } from "./invoke-yendurai.ts";
 
-const ash = fabToken("ash");
-
-describe("Invoke Yendurai (UPR017) AAA", () => {
-  it("happy: transforms an ash into Yendurai and refunds an action point (go again)", () => {
+describe("Invoke Yendurai", () => {
+  function setup(ownMaterial = true) {
     const game = FabTestEngine.start(
       {
         hero: dromaiAshArtist,
         hand: [invokeYenduraiRed],
-        arena: [ash],
+        arena: ownMaterial ? [ash] : [],
         resourcePoints: 1,
-        actionPoints: 2,
-        deck: 4,
+        actionPoints: 1,
+        deck: 6,
       },
-      { hero: dash, hand: [], deck: 4 },
+      { hero: dash, arena: ownMaterial ? [] : [ash], hand: [], deck: 6 },
       FAB_MANUAL_HARNESS,
     );
-    const Dromai = game.as(dromaiAshArtist);
+    return { game, player: game.as(dromaiAshArtist) };
+  }
 
-    Dromai.play(invokeYenduraiRed);
+  it("transforms the material into Yendurai and returns an action point", () => {
+    const { game, player } = setup();
+    const material = player.ref(ash);
+    player.play(invokeYenduraiRed);
     game.passBoth();
 
-    expect(Dromai.zone("arena")).toContain(invokeYenduraiRed.canonicalId);
-    expect(Dromai.zone("arena")).not.toContain("token:ash");
-    expectFabCard(Dromai, invokeYenduraiRed).toHaveCounters(1, "endurance");
-    // 2 - 1 (play) + 1 (go again) = 2.
-    expectFabPlayer(Dromai).toHaveAP(2);
+    expectFabCard(player, invokeYenduraiRed)
+      .toBeIn("arena")
+      .toHaveName("Yendurai")
+      .toHavePower(3)
+      .toHaveCounters(1, "endurance");
+    expectFabCard(player, material).toBeUnder(invokeYenduraiRed);
+    expectFabPlayer(player).toHaveAP(1).toHaveResourceCount(0);
   });
 
-  it("boundary: with no ash under your control the Invoke cannot be played", () => {
-    const game = FabTestEngine.start(
-      {
-        hero: dromaiAshArtist,
-        hand: [invokeYenduraiRed],
-        resourcePoints: 1,
-        actionPoints: 2,
-        deck: 4,
-      },
-      { hero: dash, hand: [], deck: 4 },
-      FAB_MANUAL_HARNESS,
-    );
-    const Dromai = game.as(dromaiAshArtist);
+  it("cannot use the opponent's material even with the full cost available", () => {
+    const { game, player } = setup(false);
+    expect(() => player.play(invokeYenduraiRed)).toThrow();
 
-    expect(() => Dromai.play(invokeYenduraiRed)).toThrow();
-    expectFabCard(Dromai, invokeYenduraiRed).toBeIn("hand");
+    expectFabCard(player, invokeYenduraiRed).toBeIn("hand");
+    expectFabCard(game.as(dash), ash).toBeIn("arena");
+    expectFabPlayer(player).toHaveAP(1).toHaveResourceCount(1);
   });
 
-  it("timing: the transformed ash rides under Yendurai — it never reaches a public zone", () => {
-    const game = FabTestEngine.start(
-      {
-        hero: dromaiAshArtist,
-        hand: [invokeYenduraiRed],
-        arena: [ash],
-        resourcePoints: 1,
-        actionPoints: 2,
-        deck: 4,
-      },
-      { hero: dash, hand: [], deck: 4 },
-      FAB_MANUAL_HARNESS,
-    );
-    const Dromai = game.as(dromaiAshArtist);
+  it("uses the front face and leaves the material in place until resolution", () => {
+    const { player } = setup();
+    player.play(invokeYenduraiRed);
 
-    Dromai.play(invokeYenduraiRed);
-    game.passBoth();
-    game.helpers.untilIdle();
-
-    expect(Dromai.zone("graveyard")).not.toContain("token:ash");
-    expect(Dromai.zone("banished")).not.toContain("token:ash");
-    expect(Dromai.zone("arena")).toHaveLength(1); // only the flipped Yendurai
+    expectFabCard(player, invokeYenduraiRed).toBeIn("stack").toHaveName("Invoke Yendurai");
+    expectFabCard(player, ash).toBeIn("arena");
+    expectFabPlayer(player).toHaveAP(0);
   });
 });

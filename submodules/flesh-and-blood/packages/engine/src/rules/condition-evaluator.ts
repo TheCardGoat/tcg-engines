@@ -169,8 +169,8 @@ export function playerIdsForCanonicalPlayer(
   if (player === "defending-hero" || player === "attack-target") {
     return optionalPlayer(state.combat?.activeLink?.defendingPlayerId);
   }
-  if (player === "winner" || player === "loser") {
-    const bound = bindings[player];
+  if (typeof player === "object" || player === "winner" || player === "loser") {
+    const bound = bindings[typeof player === "object" ? player.binding : player];
     return typeof bound === "string" && state.playerIds.some((playerId) => playerId === bound)
       ? [bound]
       : [];

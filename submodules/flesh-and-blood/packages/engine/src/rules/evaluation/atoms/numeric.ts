@@ -12,6 +12,20 @@ import {
 } from "../atom-support.ts";
 import { assertNever } from "../assert-never.ts";
 
+/** CR 6.3.3. Scaling never creates a missing property. */
+export function scaleNumeric(
+  value: number | undefined,
+  operation: "multiply" | "divide",
+  factor: number,
+  rounding: "up" | "down" = "down",
+): number | undefined {
+  if (operation === "divide" && factor === 0) throw new FabRulesEvaluationError("division by zero");
+  if (value === undefined) return undefined;
+  if (operation === "multiply") return value * factor;
+  const quotient = value / factor;
+  return rounding === "up" ? Math.ceil(quotient) : Math.floor(quotient);
+}
+
 export function applyNumericAtom(
   entry: FabActiveContinuousAtom,
   subject: MutableObject,
@@ -44,18 +58,11 @@ export function applyNumericAtom(
       subject.properties.numeric[atom.property] = amount;
       break;
     case "multiply":
-      if (current !== undefined) subject.properties.numeric[atom.property] = current * amount;
+    case "divide": {
+      const value = scaleNumeric(current, atom.operation, amount, atom.rounding);
+      if (value !== undefined) subject.properties.numeric[atom.property] = value;
       break;
-    case "divide":
-      if (amount === 0) throw new FabRulesEvaluationError("division by zero");
-      // CR-style divide: amount is the divisor. Default floor (Kayo "rounded
-      // down"); `rounding: "up"` is Lyath "halved, rounded up" / Walk in My Shoes.
-      if (current !== undefined) {
-        const quotient = current / amount;
-        subject.properties.numeric[atom.property] =
-          atom.rounding === "up" ? Math.ceil(quotient) : Math.floor(quotient);
-      }
-      break;
+    }
     case "add":
       subject.properties.numeric[atom.property] = (current ?? 0) + amount;
       break;

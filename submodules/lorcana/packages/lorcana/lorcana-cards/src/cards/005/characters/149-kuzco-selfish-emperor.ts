@@ -40,8 +40,9 @@ export const kuzcoSelfishEmperor: CharacterCard = {
         "When you play this character, you may put chosen item or location into its player's inkwell facedown and exerted.",
     },
     {
-      title: "BY INVITE ONLY 4",
-      description: "{I} — Your other characters gain Resist +1 until the start of your next turn.",
+      title: "BY INVITE ONLY",
+      description:
+        "4 {I} — Your other characters gain Resist +1 until the start of your next turn.",
     },
   ],
   classifications: ["Storyborn", "King"],

@@ -1,6 +1,6 @@
 # Deck Building - By Topic Index
 
-**Comprehensive Rules Version 2.0.1** - Effective February 5, 2026
+**[Comprehensive Rules 2.3.0](https://files.disneylorcana.com/CRUpdate_EN_Oct-2026.pdf) index** - Effective October 16, 2026
 
 ## Overview
 
@@ -16,13 +16,15 @@ This topic covers the rules for building legal Disney Lorcana decks, including d
 | **How many ink types can I use?** | Up to 2                     |
 | **How many copies of a card?**    | Up to 4 with same full name |
 | **What is a "full name"?**        | Card name + version         |
-| **Are there banned cards?**       | See Set Release Notes       |
+| **Are there banned cards?**       | See current format review   |
 
 ---
 
 ## Deck Construction Rules
 
 **Rule refs:** 1.10, 2.1
+
+Apply a card’s deck construction exception only if the card is eligible for the deck under the other rules (1.10.1.3).
 
 ### Core Constructed Rules
 
@@ -130,27 +132,10 @@ This topic covers the rules for building legal Disney Lorcana decks, including d
 
 ## Set Rotation and Ban Lists
 
-### Current Sets
-
-As of February 2026:
-
-- **The First Chapter** (Set 1)
-- **Rise of the Floodborn** (Set 2)
-- **Into the Inklands** (Set 3)
-- **Ursula's Return** (Set 4)
-- **Shimmering Skies** (Set 5)
-- **Azurite Sea** (Set 6)
-- **Archazia's Island** (Set 7)
-- **Fabled** (Set 8)
-- **Winterspell** (Set 9)
-
-### Check Release Notes
-
-Each set's release notes may include:
-
-- Card errata
-- Clarifications for specific cards
-- Banned/restricted cards (if any)
+Read the [current format review](../../references/tournament-policy/current-formats.md)
+for eligible sets, reprints and the November 3, 2026 ban list. A format
+announcement can change eligibility between Tournament Rules editions.
+Check each format independently under CR 1.10.1.1.
 
 ---
 
@@ -188,7 +173,7 @@ Pack Rush uses different deck construction rules:
 - [ ] 2 or fewer ink types
 - [ ] No more than 4 of any full name
 - [ ] All cards are standard Disney Lorcana cards
-- [ ] Check set release notes for banned cards
+- [ ] Check the latest rotation and ban notices for this format
 
 **Full Name = Name + Version**
 
@@ -212,7 +197,7 @@ A: Yes! Each "Name - Version" is a different full name. Can have 4 of each versi
 A: These don't have versions. Same name = same full name, max 4 copies.
 
 **Q: Are there banned cards?**
-A: Check the latest set release notes. As of February 2026, consult official sources for current ban list.
+A: See the [current format review](../../references/tournament-policy/current-formats.md) and check for later publisher announcements.
 
 **Q: Can I use cards from any set?**
 A: Yes, all Disney Lorcana cards are legal in Constructed. Check for any set-specific rules in release notes.

@@ -6,10 +6,13 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
-    ".": { "types": "./src/index.ts", "default": "./src/index.ts" }
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
   },
   "scripts": {
-    "check-types": "tsc --noEmit",
+    "check-types": "bun check --no-script",
     "test": "vp test run --configLoader runner"
   },
   "dependencies": {

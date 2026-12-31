@@ -3,9 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import {
+  applyCommand,
   createMatch,
   createSt01MirrorPracticeConfig,
-  placeStartingLife,
 } from "@tcg/op-engine/practice-st01";
 
 import { OnePieceSimulatorProviders } from "../App.tsx";
@@ -15,7 +15,8 @@ import {
   buildOnePieceBoardFromState,
   buildOnePieceBoardFromFixture,
 } from "../data/projectVisualFixture.ts";
-import { getOnePieceVisualFixture } from "../data/visualFixtures.ts";
+import { getOnePieceVisualFixture, type OnePieceVisualFixtureId } from "../data/visualFixtures.ts";
+import { visibleBoardCardIds } from "../data/staticBoard.ts";
 import { OnePieceFixtureIndexPage, OnePieceFixturePage } from "../pages/FixtureRoutes.page.tsx";
 import { OnePiecePracticePage } from "../pages/Practice.page.tsx";
 import { installBrowserShims } from "../../../testing/browser-shims.ts";
@@ -42,7 +43,8 @@ describe("One Piece simulator board prototype", () => {
     expect(await screen.findByTestId("one-piece-shell")).not.toBeNull();
     expect(screen.getByTestId("one-piece-tabletop-board")).not.toBeNull();
     expect(screen.getByTestId("one-piece-phase-ribbon").textContent).toContain("Setup");
-    expect(screen.getByTestId("player-life").textContent).toContain("5");
+    expect(screen.getByTestId("player-life").getAttribute("data-count")).toBe("0");
+    expect(screen.getByTestId("player-deck-stack").getAttribute("data-count")).toBe("50");
     expect(screen.getByTestId("player-don-area").textContent).toContain("0/10");
     expect(screen.getByTestId("player-don-area").textContent).toContain("Deck 10");
     expect(screen.getByTestId("player-character-area").textContent).not.toContain("No characters");
@@ -103,12 +105,11 @@ describe("One Piece simulator board prototype", () => {
     expect(screen.getByTestId("player-don-area").textContent).toContain("2/10");
     expect(screen.getByTestId("player-don-area").textContent).toContain("Active DON!! 1");
     expect(screen.getByTestId("player-don-area").textContent).toContain("Rested DON!! 1");
-    expect(
-      screen.getByTestId("player-don-area").querySelectorAll("[aria-label^='Active DON ']"),
-    ).toHaveLength(1);
-    expect(
-      screen.getByTestId("player-don-area").querySelectorAll("[aria-label^='Rested DON ']"),
-    ).toHaveLength(1);
+    const donArea = screen.getByTestId("player-don-area");
+    expect(donArea.querySelector('[aria-label="Active DON!!: 1"]')).not.toBeNull();
+    expect(donArea.querySelector('[aria-label="Rested DON!!: 1"]')).not.toBeNull();
+    expect(donArea.querySelectorAll('[data-state="active"]')).toHaveLength(1);
+    expect(donArea.querySelectorAll('[data-state="rested"]')).toHaveLength(1);
 
     expect(container.querySelector("[data-zone-id='opponent-leader']")).not.toBeNull();
     expect(container.querySelector("[data-zone-id='player-leader']")).not.toBeNull();
@@ -130,24 +131,45 @@ describe("One Piece simulator board prototype", () => {
     expect(screen.getByTestId("player-trash-stack")).not.toBeNull();
   });
 
+  it("renders OP18 and EB05 beside supplied art without publisher image requests", () => {
+    const { container } = renderShell("op18-eb05-release");
+    for (const name of [
+      "Karoo",
+      "Kung Fu Jugon",
+      "Jewelry Bonney",
+      "Luffy, Now's Your Chance",
+      "Nami",
+    ]) {
+      expect(
+        screen.getAllByRole("button", { name: new RegExp("^" + name + ",") }).length,
+      ).toBeGreaterThan(0);
+    }
+    const images = Array.from(container.querySelectorAll("img"), (img) => img.src);
+    expect(images.some((src) => src.includes("/one-piece/cards/OP04/OP04-011.webp"))).toBe(true);
+    expect(images.some((src) => /onepiece-cardgame|optcgapi/.test(src))).toBe(false);
+  });
+
   it("does not render private opponent hand titles", () => {
     renderShell();
 
     expect(screen.getAllByLabelText("Hidden card").length).toBeGreaterThan(0);
   });
 
-  it("shows only the face-up card image while hovering a card", async () => {
+  it("shows printed text while the hovered card loads and then its artwork", async () => {
     renderShell();
 
     const nami = screen.getAllByLabelText("Nami, character, player")[0];
     fireEvent.mouseOver(nami);
 
     const preview = screen.getByTestId("one-piece-hover-preview");
-    expect(preview.textContent).toBe("");
+    expect(preview.textContent).toContain("Nami");
+    expect(preview.textContent).toContain("[When Attacking]");
     expect(preview.querySelector("img")?.getAttribute("src")).toBe(
-      "https://www.optcgapi.com/media/static/Card_Images/OP04-011.jpg",
+      "https://cdn.tcg.online/public/one-piece/cards/OP04/OP04-011.webp?artwork-cors=1",
     );
     expect(preview.querySelector("img")?.getAttribute("alt")).toBe("Nami");
+    fireEvent.load(preview.querySelector("img")!);
+    expect(preview.textContent).toBe("");
     expect(screen.queryByTestId("one-piece-selection")).toBeNull();
 
     fireEvent.mouseOut(nami);
@@ -242,9 +264,16 @@ describe("One Piece simulator board prototype", () => {
   });
 
   it("projects relevant setup history into categorized event log entries", () => {
-    const state = createMatch(createSt01MirrorPracticeConfig({ firstPlayer: "south" }));
-    placeStartingLife(state, "south");
-    placeStartingLife(state, "north");
+    let state = createMatch(createSt01MirrorPracticeConfig({ firstPlayer: "south" }));
+    for (const command of [
+      { type: "chooseJoKenPo", seat: "south", choice: "rock" },
+      { type: "chooseJoKenPo", seat: "north", choice: "scissors" },
+      { type: "chooseFirstPlayer", seat: "south", firstPlayer: "south" },
+    ] as const) {
+      const result = applyCommand(state, command);
+      expect(result.accepted, result.reason ?? "setup command rejected").toBe(true);
+      state = result.state;
+    }
     const board = buildOnePieceBoardFromState(
       state as Parameters<typeof buildOnePieceBoardFromState>[0],
       {
@@ -315,7 +344,26 @@ describe("One Piece simulator board prototype", () => {
     const zoro = board.entities.find(
       (entity) => entity.dataAttributes?.["data-card-printing-id"] === "OP04-015",
     );
-    expect(zoro?.imageUrl).toBe("https://www.optcgapi.com/media/static/Card_Images/OP04-015.jpg");
+    expect(zoro?.imageUrl).toBe("https://cdn.tcg.online/public/one-piece/cards/OP04/OP04-015.webp");
+  });
+
+  it("offers direct targets only for public cards with a visible face on the mat", () => {
+    const board = buildOnePieceBoardFromFixture(getOnePieceVisualFixture("main-phase-reference")!);
+    const entities = new Map(board.entities.map((entity) => [entity.id, entity]));
+    const ids = (id: string) => board.table.zones.find((zone) => zone.id === id)!.entityIds;
+    const disclosed = [...ids("player-deck"), ...ids("player-life")];
+    expect(disclosed).toHaveLength(2);
+    for (const id of disclosed) {
+      entities.set(id, { ...entities.get(id)!, face: "public" });
+    }
+    const visible = visibleBoardCardIds(board.table, entities);
+    for (const zone of ["player-hand", "player-characters", "player-trash", "opponent-leader"]) {
+      expect(ids(zone).length).toBeGreaterThan(0);
+      for (const id of ids(zone)) expect(visible.has(id)).toBe(true);
+    }
+    for (const id of [...disclosed, ...ids("opponent-hand"), ...ids("player-don-area")]) {
+      expect(visible.has(id)).toBe(false);
+    }
   });
 
   it("projects the default board as a fresh One Piece game setup", () => {
@@ -330,14 +378,15 @@ describe("One Piece simulator board prototype", () => {
     expect(zone("player-trash")?.count).toBe(0);
     expect(zone("player-characters")?.count).toBe(0);
     expect(zone("player-hand")?.count).toBe(5);
-    expect(zone("player-life")?.count).toBe(5);
+    expect(zone("player-life")?.count).toBe(0);
+    expect(zone("player-deck")?.count).toBe(45);
     expect(zone("player-don-area")?.count).toBe(0);
     expect(zone("player-don-deck")?.count).toBe(10);
     expect(playerLeader?.face).toBe("public");
     expect(playerLeader?.states).toContain("ready");
     expect(playerLeader?.states).not.toContain("attached");
     expect(playerLeader?.imageUrl).toBe(
-      "https://www.optcgapi.com/media/static/Card_Images/ST01-001.jpg",
+      "https://cdn.tcg.online/public/one-piece/cards/ST01/ST01-001.webp",
     );
     expect(board.donTokens.player.map((token) => token.value).join("/")).toBe("0/0/10");
   });
@@ -587,8 +636,8 @@ function renderOnePieceRoutes(initialEntry: string) {
   );
 }
 
-function renderShell() {
-  const fixture = getOnePieceVisualFixture("main-phase-reference");
+function renderShell(id: OnePieceVisualFixtureId = "main-phase-reference") {
+  const fixture = getOnePieceVisualFixture(id);
   const board = buildOnePieceBoardFromFixture(fixture!);
   return render(
     <OnePieceSimulatorProviders>

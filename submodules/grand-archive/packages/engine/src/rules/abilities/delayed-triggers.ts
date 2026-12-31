@@ -67,6 +67,8 @@ function validateDelayedTriggerDuration(duration: GrandArchiveDuration | undefin
     case "while-source-on-field":
     case "while-source-in-functional-zone":
       return;
+    case "next-attack-this-turn":
+    case "first-attack-next-turn":
     case "for-next-event":
     case "while-subjects-in-zone":
     case "while-condition":
@@ -85,6 +87,7 @@ function delayedAbility(
     kind: "triggered",
     text: "Delayed triggered effect.",
     trigger: effect.trigger,
+    ...(effect.targets ? { targets: effect.targets } : {}),
     effect: effect.effect,
   };
 }
@@ -166,6 +169,7 @@ export function createGrandArchiveDelayedTrigger(
     createdTurnNumber: context.state.turn.number,
     createdPhase: context.state.turn.phase,
     notBeforeTurnNumber,
+    ...(startsPlayer ? { startsOnNextTurnOf: startsPlayer } : {}),
     ...(effect.limit !== undefined
       ? { remainingUses: effect.limit }
       : effect.expires === undefined
@@ -178,9 +182,7 @@ export function grandArchiveDelayedTriggerIsActive(
   trigger: GrandArchiveDelayedTriggerInstance,
   state: GrandArchiveMatchState,
 ): boolean {
-  return (
-    state.turn.number >= trigger.notBeforeTurnNumber && durationStatus(trigger, state) === "active"
-  );
+  return durationStatus(trigger, state) === "active";
 }
 
 export function grandArchiveDelayedTriggerIsExpired(
@@ -194,14 +196,19 @@ function durationStatus(
   trigger: GrandArchiveDelayedTriggerInstance,
   state: GrandArchiveMatchState,
 ) {
-  if (state.turn.number < trigger.notBeforeTurnNumber) return "pending";
-  if (!trigger.duration) return "active";
   const delayedStart = state.eventHistory.find(
     (event): event is Extract<typeof event, { readonly type: "turn-started" }> =>
-      event.type === "turn-started" && event.turnNumber === trigger.notBeforeTurnNumber,
+      event.type === "turn-started" &&
+      (trigger.startsOnNextTurnOf
+        ? event.turnNumber > trigger.createdTurnNumber &&
+          event.playerId === trigger.startsOnNextTurnOf
+        : event.turnNumber === trigger.notBeforeTurnNumber),
   );
+  if (trigger.startsOnNextTurnOf ? !delayedStart : state.turn.number < trigger.notBeforeTurnNumber)
+    return "pending";
+  if (!trigger.duration) return "active";
   const durationInstance =
-    trigger.notBeforeTurnNumber > trigger.createdTurnNumber && delayedStart
+    delayedStart && delayedStart.turnNumber > trigger.createdTurnNumber
       ? {
           ...trigger,
           createdAtVersion: delayedStart.stateVersion,

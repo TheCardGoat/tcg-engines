@@ -35,7 +35,7 @@ export const iagoOutOfReachD23: CharacterCard = {
   },
   text: [
     {
-      title: "Self-Preservation",
+      title: "SELF-PRESERVATION",
       description:
         "While you have another exerted character in play, this character can't be challenged.",
     },

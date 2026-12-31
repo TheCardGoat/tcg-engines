@@ -10,7 +10,7 @@
     }
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun check --no-script",
     "test": "vitest run",
     "build": "tsc -p tsconfig.build.json",
     "scrape": "node --experimental-strip-types src/cli.ts"
@@ -18,8 +18,7 @@
   "dependencies": {
     "@tcg-engines/naruto-cards": "workspace:*",
     "cheerio": "^1.1.2",
-    "json5": "^2.2.3",
-    "playwright": "1.60.0"
+    "json5": "^2.2.3"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

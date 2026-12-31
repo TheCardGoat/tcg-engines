@@ -9,6 +9,7 @@ export const swuCrystalCaves = {
   id: "4352576521",
   rarity: "common",
   aspects: ["cunning"],
+  traits: ["ilum"],
   types: ["base"],
   setId: {
     set: "LOF",

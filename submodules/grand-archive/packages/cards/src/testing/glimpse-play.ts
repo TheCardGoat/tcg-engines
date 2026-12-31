@@ -9,6 +9,7 @@ import {
   createClassBonusTestChampion,
   grantTestChampionLevel,
 } from "./class-bonus-test-champion.ts";
+import { arrangeGlimpse } from "./glimpse-resolution.ts";
 import { passEffectsStack, answerDecision } from "./decisions.ts";
 
 export function proveGlimpsePlay({
@@ -117,4 +118,11 @@ export function proveGlimpsePlay({
         expect(q.zone("hand")).toHaveLength(0);
       });
     }
+}
+
+/** Reverse the looked-at cards to distinguish the chosen top from the original top. */
+export function reorderGlimpse(game: GrandArchiveTestEngine, playerId: string, amount: number) {
+  const ordered = arrangeGlimpse(game, playerId, amount, amount);
+  passEffectsStack(game);
+  return ordered;
 }

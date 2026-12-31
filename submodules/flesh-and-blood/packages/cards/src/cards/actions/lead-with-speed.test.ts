@@ -9,15 +9,19 @@ import { dash } from "../heroes/dash.ts";
 import { cintariSaber } from "../weapons/cintari-saber.ts";
 import { kassaiOfTheGoldenSand } from "../heroes/kassai-of-the-golden-sand.ts";
 import { snatchRed } from "./snatch.ts";
-import { leadWithSpeedRed } from "./lead-with-speed.ts";
+import { leadWithSpeedRed, leadWithSpeedYellow, leadWithSpeedBlue } from "./lead-with-speed.ts";
 
 describe("lead-with-speed family AAA", () => {
-  it("happy: next Brute or Warrior attack gets +3{p} and creates an Agility token", () => {
+  it.each([
+    { card: leadWithSpeedRed, expected: 5 },
+    { card: leadWithSpeedYellow, expected: 4 },
+    { card: leadWithSpeedBlue, expected: 3 },
+  ])("$card.slug increases a qualifying attack and creates Agility", ({ card, expected }) => {
     const game = FabTestEngine.start(
       {
         hero: kassaiOfTheGoldenSand,
         weapon1: [cintariSaber],
-        hand: [leadWithSpeedRed],
+        hand: [card],
         resourcePoints: 2,
         actionPoints: 1,
         deck: 6,
@@ -26,16 +30,16 @@ describe("lead-with-speed family AAA", () => {
     );
     const Kassai = game.as(kassaiOfTheGoldenSand);
 
-    Kassai.play(leadWithSpeedRed);
+    Kassai.play(card);
     game.helpers.resolveUntilIdle();
 
     expect(Kassai.zone("arena")).toContain("token:agility");
-    expectFabCard(Kassai, leadWithSpeedRed).toBeIn("graveyard");
+    expectFabCard(Kassai, card).toBeIn("graveyard");
     expectFabPlayer(Kassai).toHaveAP(1);
 
     Kassai.activateAttack(cintariSaber);
 
-    expectCombat(game).toHaveAttackPower(5);
+    expectCombat(game).toHaveAttackPower(expected);
   });
 
   it("boundary: a Generic attack does not get +3{p}", () => {

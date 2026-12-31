@@ -57,6 +57,14 @@ export const swuObiwanKenobiFollowingFate = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//0132315en_Obi_Wan_Kenobi_HYP_Foil_8828523977.png",
     },
+    {
+      id: "0445682902",
+      artId: "swu-db:0445682902",
+      setCode: "SOR",
+      collectorNumber: "315",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/315.png",
+    },
   ],
   abilities: [
     {

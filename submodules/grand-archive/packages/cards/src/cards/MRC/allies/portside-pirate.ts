@@ -30,8 +30,23 @@ export const portsidePirate: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
       abilities: [
         {
           id: "6p3p5iqigc-a1",
-          kind: "card-resolution",
+          kind: "activated",
           text: "[Class Bonus] Banish a card with floating memory from your graveyard: Put a buff counter on Portside Pirate and it gains stealth until end of turn. (This unit can’t be targeted by attacks unless permitted by true sight.)",
+          activation: "ability",
+          cost: {
+            kind: "select-and-move",
+            player: "controller",
+            from: "graveyard",
+            to: "banishment",
+            count: {
+              kind: "exactly",
+              amount: 1,
+            },
+            filter: {
+              kind: "has-keyword",
+              keyword: "floating-memory",
+            },
+          },
           restrictions: [
             {
               kind: "static",
@@ -43,28 +58,37 @@ export const portsidePirate: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
             },
           ],
           effect: {
-            kind: "banish",
-            player: "controller",
-            selection: {
-              id: "banished-cards",
-              kind: "choice",
-              declared: "resolution",
-              chooser: "controller",
-              count: {
-                kind: "exactly",
+            kind: "sequence",
+            effects: [
+              {
+                kind: "add-counter",
+                subject: {
+                  kind: "source",
+                },
+                counter: "buff",
                 amount: 1,
               },
-              candidates: {
-                kind: "card",
-                zones: ["hand"],
-                relationship: "zone-of",
-                player: "controller",
-                filter: {
-                  kind: "has-keyword",
-                  keyword: "floating-memory",
+              {
+                kind: "continuous",
+                subjects: {
+                  kind: "source",
+                },
+                affectedSet: "locked",
+                duration: {
+                  kind: "this-turn",
+                },
+                layer: {
+                  layer: "D",
+                  modifies: "ability",
+                },
+                change: {
+                  kind: "grant-keyword",
+                  keyword: {
+                    name: "stealth",
+                  },
                 },
               },
-            },
+            ],
           },
         },
       ],

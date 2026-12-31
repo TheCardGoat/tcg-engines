@@ -9,7 +9,7 @@ export const plutoGuardDogI18n: Record<Languages, I18nProperties> = {
         title: "Bodyguard",
       },
       {
-        title: "BRAVO",
+        title: "GOOD BOY",
         description: "While this character has no damage, he gets +4 {S}.",
       },
     ],
@@ -63,7 +63,7 @@ export const plutoGuardDogI18n: Record<Languages, I18nProperties> = {
         title: "Guardaespaldas",
       },
       {
-        title: "BRAVO",
+        title: "BUEN CHICO",
         description: "Si bien este personaje no tiene daño, obtiene +4 {S}.",
       },
     ],

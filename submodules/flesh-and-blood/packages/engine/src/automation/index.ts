@@ -114,6 +114,8 @@ export {
   type FabTournamentDeckEntry,
 } from "./deck-catalog.ts";
 
+export { reviewFabPracticeDecks } from "./validate-text-deck.ts";
+
 export { createFabPracticeMatch, type FabPracticeMatch } from "./create-practice-match.ts";
 
 export {

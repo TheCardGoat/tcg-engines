@@ -21,6 +21,7 @@ export const piercingAetherfuel: GrandArchiveCard<GrandArchiveAbilityDefinition,
         subtypes: ["RANGER", "SKILL"],
       },
       elements: ["FIRE"],
+      speed: "slow",
       stats: {},
       rulesText:
         "Draw a card, then discard a card. \n\n[Class Bonus] You may banish two fire element cards from your graveyard. If you do, your champion's next attack this turn using an Aetherwing weapon gains ”Combat damage dealt by this attack is unpreventable.”",

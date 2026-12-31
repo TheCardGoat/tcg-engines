@@ -1,3 +1,4 @@
+import { quotePaymentPitches } from "../../kernel/replacements/collect.ts";
 import type { FabAmount, FabCardFilter, FabCost } from "@tcg/flesh-and-blood-types";
 import type { FabRulesSnapshot } from "../../kernel/transaction-kernel.ts";
 import type { FabObjectRef } from "../continuous/ir.ts";
@@ -110,13 +111,13 @@ function genericOptionalCostIsPayable(
     if (typeof cost.amount !== "number") return true;
     const player = state.players[actorId];
     if (!player) return false;
-    const pitchAvailable = state.containers.zonesByPlayerId[actorId]!.hand.reduce(
-      (total, candidateId) => {
-        if (candidateId === playedInstanceId) return total;
-        return total + (evaluatedObject(state, view, candidateId)?.current.numeric.pitch ?? 0);
-      },
-      0,
-    );
+    const pitchAvailable = quotePaymentPitches(
+      state,
+      actorId,
+      [playedInstanceId],
+      "either",
+      view,
+    ).total;
     return (
       player.resourcePoints + player.chiPoints + pitchAvailable >= baseResourceCost + cost.amount
     );
@@ -507,34 +508,48 @@ export function instantiateBeginPlayLegalCommands(context: {
               actorId,
               attackInstanceId: instanceId,
             });
+            // A paid extra target and its cost are one declaration. Offer
+            // both legal damage orders, never a paid command missing a target.
+            const paid = optionalCostDeclaration.payload.paidOptionalCostAbilityIds;
+            const twoTargets =
+              quote.extraTargetCost &&
+              Array.isArray(paid) &&
+              paid.includes(quote.extraTargetCost.abilityId);
             for (const target of targets.candidates) {
-              const targetedQuote = view.quotePlay({
-                actorId,
-                instanceId,
-                from,
-                attackTargetId: target.targetId,
-                playPermissionId: permission.id,
-                ...declaration,
-              });
-              if (!targetedQuote.allowed) continue;
-              push({
-                move: "begin-play",
-                payload: {
-                  ...basePayload,
-                  ...optionalCostDeclaration.payload,
-                  target: target.targetId,
-                },
-                label: `Play ${name}${permissionLabel}${additionalCostLabel} → ${target.label}`,
-                sourceInstanceId: instanceId,
-                ...(targetedQuote.timing === "instant" && record
-                  ? {
-                      priorityYield: {
-                        kind: "instant-use" as const,
-                        canonicalId: record.canonicalId,
-                      },
-                    }
-                  : {}),
-              });
+              const extras = twoTargets
+                ? targets.candidates.filter((c) => c.targetId !== target.targetId)
+                : [undefined];
+              for (const extra of extras) {
+                const targetedQuote = view.quotePlay({
+                  actorId,
+                  instanceId,
+                  from,
+                  attackTargetId: target.targetId,
+                  ...(extra ? { additionalAttackTargetId: extra.targetId } : {}),
+                  playPermissionId: permission.id,
+                  ...declaration,
+                });
+                if (!targetedQuote.allowed) continue;
+                push({
+                  move: "begin-play",
+                  payload: {
+                    ...basePayload,
+                    ...optionalCostDeclaration.payload,
+                    target: target.targetId,
+                    ...(extra ? { additionalTarget: extra.targetId } : {}),
+                  },
+                  label: `Play ${name}${permissionLabel}${additionalCostLabel} → ${target.label}${extra ? ` then ${extra.label}` : ""}`,
+                  sourceInstanceId: instanceId,
+                  ...(targetedQuote.timing === "instant" && record
+                    ? {
+                        priorityYield: {
+                          kind: "instant-use" as const,
+                          canonicalId: record.canonicalId,
+                        },
+                      }
+                    : {}),
+                });
+              }
             }
           } else {
             push({

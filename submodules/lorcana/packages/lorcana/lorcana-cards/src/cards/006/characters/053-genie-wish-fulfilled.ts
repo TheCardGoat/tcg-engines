@@ -40,7 +40,7 @@ export const genieWishFulfilled: CharacterCard = {
       title: "Evasive",
     },
     {
-      title: "WHAT HAPPENS NOW?",
+      title: "WHAT COMES NEXT?",
       description: "When you play this character, draw a card.",
     },
   ],
@@ -54,8 +54,8 @@ export const genieWishFulfilled: CharacterCard = {
         type: "draw",
       },
       id: "n6c-2",
-      name: "WHAT HAPPENS NOW?",
-      text: "WHAT HAPPENS NOW? When you play this character, draw a card.",
+      name: "WHAT COMES NEXT?",
+      text: "WHAT COMES NEXT? When you play this character, draw a card.",
       trigger: {
         event: "play",
         on: "SELF",

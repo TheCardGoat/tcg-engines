@@ -75,7 +75,7 @@ describe("CR real-card: timing, gear, free play, defeat", () => {
   });
 
   it("lets only the effect controller look at a face-down Legend, then hides it again", () => {
-    cover("11.14.4", "5.7.4.3");
+    cover("11.18.4", "5.7.4.3");
     const engine = CyberpunkTestEngine.createWithFixture({
       field: [
         {
@@ -130,7 +130,7 @@ describe("CR real-card: timing, gear, free play, defeat", () => {
   });
 
   it("still draws when Floor It has no rival Unit to weaken", () => {
-    cover("2.4", "10.2.1", "10.6", "10.6.2", "11.5.2", "11.5.2.1", "3.18.2");
+    cover("2.4", "10.2.1", "10.6", "10.6.2", "11.8.2", "11.8.2.1", "3.18.2");
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         hand: [welcomeToNightCityRetailFloorIt],
@@ -160,7 +160,7 @@ describe("CR real-card: timing, gear, free play, defeat", () => {
   });
 
   it("fires DEFEATED when T-Bug loses a fight and lets you Call a Legend for free", () => {
-    cover("11.19", "11.19.1", "11.19.2", "9.18", "9.20", "5.7.4.3", "11.8.4");
+    cover("11.23", "11.23.1", "11.23.2", "11.4.2.2.1", "9.17", "5.7.4.3", "11.11.4");
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         field: [{ card: welcomeToNightCityRetailTBugAmateurPhilosopher, hasLag: false }],
@@ -192,7 +192,7 @@ describe("CR real-card: timing, gear, free play, defeat", () => {
   });
 
   it("does not let a 0-power Unit defeat another Unit in a fight", () => {
-    cover("9.19.2", "9.17.3", "9.19", "9.20");
+    cover("11.4.2.3.2", "11.4.1.3", "11.4.2.3", "9.17");
     const engine = CyberpunkTestEngine.createWithFixture(
       { field: [{ card: welcomeToNightCityRetailSecondhandBombus, hasLag: false }] },
       { field: [{ card: welcomeToNightCityRetailSketchyRipper, spent: true }] },
@@ -216,7 +216,7 @@ describe("CR real-card: timing, gear, free play, defeat", () => {
   });
 
   it("plays a Gear for free from River Ward's Spend ability", () => {
-    cover("11.8.4", "11.8.4.1", "11.1", "11.1.1", "11.1.1.1", "4.11", "4.11.1");
+    cover("11.11.4", "11.11.4.1", "11.1", "11.1.1", "11.1.1.1", "4.11", "4.11.1");
     const engine = CyberpunkTestEngine.createWithFixture({
       hand: [welcomeToNightCityRetailZetatechFaceplate],
       legendArea: [
@@ -243,7 +243,7 @@ describe("CR real-card: timing, gear, free play, defeat", () => {
   });
 
   it("moves Gear from a Legend onto a Unit", () => {
-    cover("11.6.6", "4.12", "4.11.3", "4.11.3.1", "3.18.3");
+    cover("11.9.1.3", "11.9.6", "4.12", "4.11.3", "4.11.3.1", "3.18.3");
     const engine = CyberpunkTestEngine.createWithFixture({
       field: [{ card: welcomeToNightCityRetailSwordwiseHuscle, spent: true }],
       legendArea: [
@@ -256,6 +256,9 @@ describe("CR real-card: timing, gear, free play, defeat", () => {
       ],
       eddies: 2,
     });
+    expect(
+      engine.getCard(welcomeToNightCityRetailKiroshiOptics, "legendArea", P1).meta.attachedToId,
+    ).toBe(engine.findCardId(welcomeToNightCityRetailPanamPalmerNomadCavalry, "legendArea", P1));
     engine.activateAbility(welcomeToNightCityRetailPanamPalmerNomadCavalry, 0, { as: P1 });
     engine.resolveEffectTarget(welcomeToNightCityRetailKiroshiOptics, { as: P1 });
     expect(
@@ -277,14 +280,14 @@ describe("CR real-card: timing, gear, free play, defeat", () => {
       "4.11.3.1",
       "4.11.3.2",
       "3.18.3",
-      "11.6.1.2",
-      "11.6.3",
+      "11.9.1.2",
+      "11.9.3",
       "10.12",
       "10.16.2",
-      "11.21.2",
-      "11.21.2.1",
-      "11.21.2.2",
-      "11.17",
+      "11.25.2",
+      "11.25.2.1",
+      "11.25.2.2",
+      "11.21",
       "10.17",
     );
     const engine = CyberpunkTestEngine.createWithFixture(
@@ -310,7 +313,7 @@ describe("CR real-card: timing, gear, free play, defeat", () => {
   });
 
   it("bottom-decks unchosen search cards", () => {
-    cover("11.12", "11.12.1", "11.12.1.1", "11.12.1.3", "11.13.3", "5.5.7");
+    cover("11.15", "11.15.1", "11.15.1.1", "11.15.1.3", "11.17.3", "5.5.7");
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         legendArea: [
@@ -350,7 +353,7 @@ describe("CR real-card: timing, gear, free play, defeat", () => {
   });
 
   it("lets the attacker choose which Gig to steal", () => {
-    cover("9.23.3", "9.23.3.1", "9.23.3.2", "6.7.2.1", "6.7.2.3", "5.12.1", "5.12.2");
+    cover("11.5.1.4", "11.5.1.4.1", "11.5.1.4.2", "11.5.1.4", "11.5.1.6", "5.12.1", "5.12.2");
     const engine = CyberpunkTestEngine.createWithFixture(
       { field: [{ card: welcomeToNightCityRetailSwordwiseHuscle, hasLag: false }] },
       {

@@ -5,14 +5,14 @@
   "provenance": {
     "source": "fab-cube",
     "sourceUrl": "https://github.com/the-fab-cube/flesh-and-blood-cards",
-    "sourceRef": "usurp-the-shadow-throne",
+    "sourceRef": "outbreak",
     "locale": "de-DE",
-    "fetchedAt": "2026-09-11T04:33:18.000Z",
-    "sourceVersion": "9fb8c73011311720bc7add61fb8eaab00b131bc3",
+    "fetchedAt": "2026-11-30T05:00:55.000Z",
+    "sourceVersion": "f30ed316a87721f16cdbf6c4dda539290d362f2d",
     "sha256": "579cceead22638f765708587fbfa937f72d8f95468ed672fe984915e2398d22c",
     "productionEligible": false
   },
-  "catalogSha256": "5d08485a19fdcbd7c82f048a8626027bf3703241c189905f41059eb2f19d4c64",
+  "catalogSha256": "4b9a31dce947232166ede60cd5774a8265c0c75d8fb8a6dc2169b53799bf5766",
   "printingsByCanonicalId": {
     "N77hdGp96fNQnzc79hqN9": [
       {
@@ -25,7 +25,9 @@
         "boardImageUrl": "https://cdn.tcg.online/public/fab/assets/board/934912e9d7f50ac8335be1979dfa7718af69481b6f61df3c1db91e9b37901db2.webp",
         "imageUrl": "https://cdn.tcg.online/public/fab/assets/full/0109c7195ee4a8e9e952453ff72c7739ca922c98e62e2e8baba04d5f02233cd1.webp",
         "locale": "de-DE",
-        "artists": ["Alexandra Malygina"],
+        "artists": [
+          "Alexandra Malygina"
+        ],
         "artVariationIds": [],
         "finish": "R",
         "edition": "N",
@@ -46,7 +48,9 @@
         "boardImageUrl": "https://cdn.tcg.online/public/fab/assets/board/8683c7f63233a607ac28c8650aedb2954c5d96733cb3d785d7d2af9e1650cca6.webp",
         "imageUrl": "https://cdn.tcg.online/public/fab/assets/full/d664e19aaa339f2518991ab6e0a600430cb8fbbf6f8ffa8edcf3e835748e3316.webp",
         "locale": "de-DE",
-        "artists": ["Adolfo Navarro"],
+        "artists": [
+          "Adolfo Navarro"
+        ],
         "artVariationIds": [],
         "finish": "R",
         "edition": "N",
@@ -67,7 +71,9 @@
         "boardImageUrl": "https://cdn.tcg.online/public/fab/assets/board/d4a1efab291be92d1b6fa02dd3c64c0caef6cfcc90df12b11861c43261cadf6f.webp",
         "imageUrl": "https://cdn.tcg.online/public/fab/assets/full/162ec4d953ffda2faeaa1ee3198fd9ea3a41eadd2681604a14912f32334aacc8.webp",
         "locale": "de-DE",
-        "artists": ["Maxim Kostin"],
+        "artists": [
+          "Maxim Kostin"
+        ],
         "artVariationIds": [],
         "finish": "R",
         "edition": "N",

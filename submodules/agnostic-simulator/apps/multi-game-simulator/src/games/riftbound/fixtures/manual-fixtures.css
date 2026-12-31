@@ -1,0 +1,114 @@
+/* Fixture controls occupy their own header, never a card or board hit target. */
+.riftbound-fixture-lab {
+  box-sizing: border-box;
+  height: 100dvh;
+  padding-top: 60px;
+  background: #101d26;
+}
+.riftbound-fixture-lab .riftbound-tabletop {
+  height: calc(100dvh - 60px);
+}
+.riftbound-fixture-guide {
+  position: fixed;
+  z-index: 110;
+  top: 0;
+  left: 0;
+  width: calc(100vw - 95px);
+  height: 60px;
+  box-sizing: border-box;
+  padding: 6px 9px;
+  color: #eee8dc;
+  background: #10222f;
+  font-size: 11px;
+  border-bottom: 1px solid #d3b47b66;
+}
+.riftbound-fixture-guide > div {
+  display: flex;
+  gap: 6px;
+  max-width: 560px;
+}
+.riftbound-fixture-guide select {
+  min-width: 0;
+  flex: 1;
+  background: #203340;
+  color: inherit;
+  border: 1px solid #ffffff22;
+  border-radius: 4px;
+}
+.riftbound-fixture-guide button {
+  border: 1px solid #b9a27777;
+  border-radius: 4px;
+  background: #30424a;
+  padding: 4px 6px;
+  white-space: nowrap;
+}
+.riftbound-fixture-guide details {
+  margin-top: 3px;
+}
+.riftbound-fixture-guide summary {
+  cursor: pointer;
+  color: #c5b283;
+  font-size: 10px;
+}
+.riftbound-fixture-guide details[open] p {
+  position: absolute;
+  top: 100%;
+  left: 8px;
+  width: min(480px, calc(100vw - 16px));
+  margin: 0;
+  padding: 10px;
+  border: 1px solid #c9ad7666;
+  background: #10222ff5;
+  box-sizing: border-box;
+  border-radius: 7px;
+  line-height: 1.4;
+}
+.riftbound-fixture-diagnostics {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.riftbound-fixture-diagnostics ol {
+  max-height: 150px;
+  overflow: auto;
+  padding-left: 18px;
+}
+.riftbound-fixture-diagnostics pre {
+  white-space: pre-wrap;
+  max-height: 220px;
+  overflow: auto;
+}
+.riftbound-fixture-observation {
+  position: fixed;
+  top: 7px;
+  right: 8px;
+  z-index: 115;
+  color: #d9d1bd;
+  background: #142731f5;
+  border: 1px solid #c6ad7655;
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 11px;
+}
+.riftbound-fixture-observation > summary {
+  cursor: pointer;
+}
+.riftbound-fixture-observation[open] {
+  top: 64px;
+  right: 8px;
+  width: min(360px, calc(100vw - 16px));
+  max-height: calc(100vh - 120px);
+  overflow: auto;
+}
+
+/* Normal play is edge-to-edge; QA chrome is opt-in and never part of the game UI. */
+.riftbound-fixture-lab[data-qa-open="false"] {
+  padding-top: 0;
+}
+.riftbound-fixture-lab[data-qa-open="false"] .riftbound-tabletop {
+  height: 100dvh;
+}
+.riftbound-fixture-lab[data-qa-open="false"] .riftbound-fixture-guide,
+.riftbound-fixture-lab[data-qa-open="false"] .riftbound-fixture-observation,
+.riftbound-fixture-lab[data-qa-open="false"] [aria-label="Practice frame diagnostics"] {
+  display: none;
+}

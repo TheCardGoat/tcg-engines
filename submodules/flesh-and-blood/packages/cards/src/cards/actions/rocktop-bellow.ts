@@ -3,7 +3,7 @@ import { goAgain, overpower } from "../shared/keywords.ts";
 import { definePitchFamily } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/rocktop-bellow.generated.ts";
 
-const nextAttack = { next: { typeBox: { subtypes: ["Attack"] as const } } };
+const nextAttack = { next: {}, events: ["attack"] as const };
 
 export const rocktopBellow = definePitchFamily(fabPitchFamilies["rocktop-bellow"], {
   parameters: {

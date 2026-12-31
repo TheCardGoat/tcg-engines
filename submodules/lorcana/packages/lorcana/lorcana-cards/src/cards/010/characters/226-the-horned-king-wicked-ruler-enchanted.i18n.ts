@@ -35,7 +35,8 @@ export const theHornedKingWickedRulerEnchantedI18n: Record<Languages, I18nProper
     version: "Monarque maléfique",
     text: [
       {
-        title: "<Alter> 2 {I}",
+        title:
+          "<Alter> 2 {I} (Vous pouvez payer 2 {I} pour jouer ce personnage sur l'un de vos personnages nommé Le Seigneur des Ténèbres.)",
       },
       {
         title: "Levez-vous!",
@@ -49,7 +50,8 @@ export const theHornedKingWickedRulerEnchantedI18n: Record<Languages, I18nProper
     version: "Sovrano Malvagio",
     text: [
       {
-        title: "<Trasformazione> 2 {I}",
+        title:
+          "<Trasformazione> 2 {I} (Puoi pagare 2 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Re Cornelius.)",
       },
       {
         title: "Levatevi!",

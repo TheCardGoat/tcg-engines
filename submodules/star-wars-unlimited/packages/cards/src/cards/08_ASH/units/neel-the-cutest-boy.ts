@@ -40,6 +40,22 @@ export const swuNeelTheCutestBoy = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010248_EN_Neel_c4bbd6e872.png",
     },
+    {
+      id: "3716935415",
+      artId: "swu-db:3716935415",
+      setCode: "ASH",
+      collectorNumber: "750",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/750.png",
+    },
+    {
+      id: "8178600094",
+      artId: "swu-db:8178600094",
+      setCode: "ASH",
+      collectorNumber: "512",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/512.png",
+    },
   ],
   abilities: [
     ability.whenPlayed({

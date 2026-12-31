@@ -6,9 +6,9 @@ export const hadesInfernalSchemerEnchantedI18n: Record<Languages, I18nProperties
     version: "Infernal Schemer",
     text: [
       {
-        title: "IS THERE",
+        title: "IS THERE A DOWNSIDE TO THIS?",
         description:
-          "A DOWNSIDE TO THIS? When you play this character, you may put chosen opposing character into their player's inkwell facedown.",
+          "When you play this character, you may put chosen opposing character into their player's inkwell facedown.",
       },
     ],
   },
@@ -24,24 +24,24 @@ export const hadesInfernalSchemerEnchantedI18n: Record<Languages, I18nProperties
     ],
   },
   fr: {
-    name: "HADÈS",
+    name: "Hadès",
     version: "Conspirateur infernal",
     text: [
       {
-        title: "Y AURAIT-IL UN OS LA-DESSOUS?",
+        title: "Y aurait-il un os là-dessous?",
         description:
           "Lorsque vous jouez ce personnage, vous pouvez choisir un personnage adverse et le placer, face cachée, dans la réserve d'encre de son propriétaire.",
       },
     ],
   },
   it: {
-    name: "Hades",
-    version: "Infernal Schemer",
+    name: "Ade",
+    version: "Cospiratore Infernale",
     text: [
       {
-        title: "Is There a Downside to This?",
+        title: "Dov'è la Fregatura?",
         description:
-          "When you play this character, you may put chosen opposing character into their player's inkwell facedown.",
+          "Quando giochi questo personaggio, puoi aggiungere un personaggio avversario a tua scelta al calamaio del suo giocatore, a faccia in giù.",
       },
     ],
   },

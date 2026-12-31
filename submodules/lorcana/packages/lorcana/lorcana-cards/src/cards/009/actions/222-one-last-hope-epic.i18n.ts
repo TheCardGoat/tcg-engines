@@ -7,7 +7,7 @@ export const oneLastHopeEpicI18n: Record<Languages, I18nProperties> = {
   },
   de: {
     name: "Bleibt nur eine Hoffnung",
-    text: "Ein Charakter deiner Wahl erhält bis zu Beginn deines nächsten Zuges <Robust> +2. Wenn du einen Held oder eine Heldin wählst, kann dieser Charakter in diesem Zug bereite Charaktere herausfordern. (Reduziere jeglichen Schaden, der dem Charakter zugefügt wird, um 2.)",
+    text: "Ein Charakter deiner Wahl erhält bis zu Beginn deines nächsten Zuges <Robust> +2. Wenn du einen Helden wählst, kann dieser Charakter in diesem Zug bereite Charaktere herausfordern. (Reduziere jeglichen Schaden, der dem Charakter zugefügt wird, um 2.)",
   },
   fr: {
     name: "Il me reste un espoir",
@@ -31,7 +31,7 @@ export const oneLastHopeEpicI18n: Record<Languages, I18nProperties> = {
       },
       {
         title:
-          "Un personaggio a tua scelta ottiene <Resistere> +2 fino all'inizio del tuo prossimo turno. Se quel personaggio è un Eroe, può anche sfidare i personaggi preparati per questo turno.",
+          "Un personaggio a tua scelta ottiene <Resistere> +2 fino all'inizio del tuo prossimo turno. Se viene scelto un personaggio Eroe, può anche sfidare i personaggi preparati per questo turno.",
       },
     ],
   },

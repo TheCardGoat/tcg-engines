@@ -66,27 +66,181 @@ export const goldenCheckmate: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
                   zones: ["field"],
                   player: "controller",
                   filter: {
-                    kind: "any",
+                    kind: "all",
                     filters: [
+                      {
+                        kind: "type",
+                        oneOf: ["ALLY", "CHAMPION"],
+                      },
                       {
                         kind: "subtype",
                         oneOf: ["PAWN"],
+                      },
+                    ],
+                  },
+                },
+              },
+              costKind: "reserve",
+              costOperation: "subtract",
+              amount: 2,
+              duration: {
+                kind: "while-source-in-functional-zone",
+              },
+            },
+            {
+              kind: "rule-modification",
+              mode: "modify-cost",
+              action: "activate",
+              subject: {
+                kind: "source",
+              },
+              condition: {
+                kind: "collection-exists",
+                collection: {
+                  zones: ["field"],
+                  player: "controller",
+                  filter: {
+                    kind: "all",
+                    filters: [
+                      {
+                        kind: "type",
+                        oneOf: ["ALLY", "CHAMPION"],
                       },
                       {
                         kind: "subtype",
                         oneOf: ["ROOK"],
                       },
+                    ],
+                  },
+                },
+              },
+              costKind: "reserve",
+              costOperation: "subtract",
+              amount: 2,
+              duration: {
+                kind: "while-source-in-functional-zone",
+              },
+            },
+            {
+              kind: "rule-modification",
+              mode: "modify-cost",
+              action: "activate",
+              subject: {
+                kind: "source",
+              },
+              condition: {
+                kind: "collection-exists",
+                collection: {
+                  zones: ["field"],
+                  player: "controller",
+                  filter: {
+                    kind: "all",
+                    filters: [
+                      {
+                        kind: "type",
+                        oneOf: ["ALLY", "CHAMPION"],
+                      },
                       {
                         kind: "subtype",
                         oneOf: ["KNIGHT"],
+                      },
+                    ],
+                  },
+                },
+              },
+              costKind: "reserve",
+              costOperation: "subtract",
+              amount: 2,
+              duration: {
+                kind: "while-source-in-functional-zone",
+              },
+            },
+            {
+              kind: "rule-modification",
+              mode: "modify-cost",
+              action: "activate",
+              subject: {
+                kind: "source",
+              },
+              condition: {
+                kind: "collection-exists",
+                collection: {
+                  zones: ["field"],
+                  player: "controller",
+                  filter: {
+                    kind: "all",
+                    filters: [
+                      {
+                        kind: "type",
+                        oneOf: ["ALLY", "CHAMPION"],
                       },
                       {
                         kind: "subtype",
                         oneOf: ["BISHOP"],
                       },
+                    ],
+                  },
+                },
+              },
+              costKind: "reserve",
+              costOperation: "subtract",
+              amount: 2,
+              duration: {
+                kind: "while-source-in-functional-zone",
+              },
+            },
+            {
+              kind: "rule-modification",
+              mode: "modify-cost",
+              action: "activate",
+              subject: {
+                kind: "source",
+              },
+              condition: {
+                kind: "collection-exists",
+                collection: {
+                  zones: ["field"],
+                  player: "controller",
+                  filter: {
+                    kind: "all",
+                    filters: [
+                      {
+                        kind: "type",
+                        oneOf: ["ALLY", "CHAMPION"],
+                      },
                       {
                         kind: "subtype",
                         oneOf: ["QUEEN"],
+                      },
+                    ],
+                  },
+                },
+              },
+              costKind: "reserve",
+              costOperation: "subtract",
+              amount: 2,
+              duration: {
+                kind: "while-source-in-functional-zone",
+              },
+            },
+            {
+              kind: "rule-modification",
+              mode: "modify-cost",
+              action: "activate",
+              subject: {
+                kind: "source",
+              },
+              condition: {
+                kind: "collection-exists",
+                collection: {
+                  zones: ["field"],
+                  player: "controller",
+                  filter: {
+                    kind: "all",
+                    filters: [
+                      {
+                        kind: "type",
+                        oneOf: ["ALLY", "CHAMPION"],
                       },
                       {
                         kind: "subtype",

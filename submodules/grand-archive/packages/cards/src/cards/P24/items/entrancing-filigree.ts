@@ -90,27 +90,16 @@ export const entrancingFiligree: GrandArchiveCard<GrandArchiveAbilityDefinition,
             },
           },
           effect: {
-            kind: "sequence",
-            effects: [
-              {
-                kind: "move",
-                subject: {
-                  kind: "tracked",
-                  key: "banished-object",
-                },
-                from: "banishment",
-                destination: {
-                  zone: "field",
-                },
-              },
-              {
-                kind: "rest",
-                subject: {
-                  kind: "tracked",
-                  key: "banished-object",
-                },
-              },
-            ],
+            kind: "move",
+            subject: {
+              kind: "tracked",
+              key: "banished-object",
+            },
+            from: "banishment",
+            destination: {
+              zone: "field",
+              entersWithStates: ["rested"],
+            },
           },
         },
       ],

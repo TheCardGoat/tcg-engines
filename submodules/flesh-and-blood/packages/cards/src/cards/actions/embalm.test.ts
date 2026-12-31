@@ -47,7 +47,20 @@ describe("Embalm (PEN193) AAA", () => {
     expectFabCard(Chane, embalmYellow).toBeIn("graveyard");
   });
 
-  it("pin: the go-again grant also applies from hand (§5 engine/from-banished-go-again-ungated)", () => {
+  it("playing from banishment grants go again even with no eligible attack to move", () => {
+    const game = FabTestEngine.start(
+      { hero: chane, banished: [embalmYellow], graveyard: [], actionPoints: 1, deck: 6 },
+      { hero: dash, hand: [], deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Chane = game.as(chane);
+    Chane.play(embalmYellow, { from: "banished" });
+    game.helpers.resolveUntilIdle();
+    expectFabPlayer(Chane).toHaveAP(1);
+    expectFabCard(Chane, embalmYellow).toBeIn("graveyard");
+  });
+
+  it("from hand, Embalm puts the attack on the bottom without refunding an action", () => {
     const game = FabTestEngine.start(
       {
         hero: chane,
@@ -68,9 +81,7 @@ describe("Embalm (PEN193) AAA", () => {
       entityTargetCanonicalId: markOfTheBeastYellow.canonicalId,
     });
 
-    // PIN: printed go again only rides the from-banished play — the
-    // refund also happens from hand (grant ungated).
-    expectFabPlayer(Chane).toHaveAP(1); // refunded — should not be
+    expectFabPlayer(Chane).toHaveAP(0);
     expect(Chane.zone("deck")[0]).toBe(markOfTheBeastYellow.canonicalId);
   });
 });

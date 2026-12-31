@@ -11,6 +11,7 @@
  * bursts → delete `bag` + TriggerQueue). This file is PR A of that plan.
  */
 
+import { markOncePerTurnUse } from "./once-per-turn.ts";
 import type {
   Card,
   CardEffect,
@@ -30,7 +31,6 @@ import type { RuntimeCard } from "../../types/base-card.ts";
 import type {
   DeckLookAnswer,
   GundamG,
-  GundamCardMeta,
   ReadonlyGundamG,
   PendingChoicePrompt,
   PendingEffect,
@@ -41,6 +41,7 @@ import type { AttributeFilter } from "@tcg/gundam-types";
 import {
   buildTargetResolutionContext,
   computeEffectiveCostInTrash,
+  computeEffectiveLevelInTrash,
   getAvailableResources,
   hasRestriction,
   isLinkUnit,
@@ -98,6 +99,21 @@ export function enqueuePendingEffect(
   framework: FrameworkWriteAPI,
   opts: EnqueueOptions = {},
 ): void {
+  // Rule 10-1-6-3. One printed ability triggers once when simultaneous
+  // events meet its condition. Separate cards and abilities remain independent.
+  const group = entry.trigger?.simultaneousGroupId;
+  if (
+    entry.kind === "triggered" &&
+    entry.effectIndex >= 0 &&
+    group !== undefined &&
+    g.pendingEffects.some(
+      (pending) =>
+        pending.sourceCardId === entry.sourceCardId &&
+        pending.effectIndex === entry.effectIndex &&
+        pending.trigger?.simultaneousGroupId === group,
+    )
+  )
+    return;
   // Inherit the currently-resolving head's `originatingMoveId` when the
   // caller didn't provide one. This is what makes rule 10-1-6-7 preempts
   // (cascading triggers spawned during another effect's resolution)
@@ -214,6 +230,11 @@ function pendingTargetResolutionOptions(pe: DeepReadonly<PendingEffect>) {
   return {
     sourceCardId: pe.sourceCardId,
     eventSourceCardId: pe.trigger?.sourceCardId as string | undefined,
+    deployedFromZone:
+      (pe.trigger?.type === "unitDeployed" || pe.trigger?.type === "baseDeployed") &&
+      typeof pe.trigger.fromZone === "string"
+        ? pe.trigger.fromZone
+        : undefined,
     ...((pe.sourceIdentityCardId ?? destroyedHostForPilot)
       ? { selfIdentityCardId: pe.sourceIdentityCardId ?? destroyedHostForPilot }
       : {}),
@@ -302,6 +323,31 @@ function effectQualificationMet(
 }
 
 /**
+ * Q530. An activated Main or Action is a Command effect even if its card
+ * is paired as a Pilot. This identity is scoped to the activation event.
+ * Ordinary in-play filters must still see the paired Pilot (3-4-6-3/4).
+ */
+export function matchesTriggerCard(
+  eventType: string | undefined,
+  card: RuntimeCard,
+  target: TargetFilter,
+  ctx: ReturnType<typeof buildTargetResolutionContext>,
+): boolean {
+  const matchCtx: typeof ctx =
+    eventType === "commandEffectActivated" && card.definition.type === "command"
+      ? {
+          ...ctx,
+          getCardType(candidate) {
+            return candidate.instanceId === card.instanceId
+              ? "command"
+              : ctx.getCardType(candidate);
+          },
+        }
+      : ctx;
+  return evaluateTargetFilter(target, [card], matchCtx).length > 0;
+}
+
+/**
  * Evaluate an effect's `activation.conditions` before enqueueing so we
  * don't park dead entries on the queue (rule 10-2-1). A non-matching
  * effect that happens to have a target filter would otherwise halt the
@@ -338,8 +384,7 @@ function effectConditionsMet(
       if (!event.cardId) return false;
       const eventCard = framework.cards.get(event.cardId);
       if (!eventCard) return false;
-      const matches = evaluateTargetFilter(condition.target, [eventCard], tgtCtx);
-      return matches.length > 0;
+      return matchesTriggerCard(event.type, eventCard, condition.target, tgtCtx);
     }
     if (condition.type === "eventSourceMatches") {
       const sourceCardId = event.sourceCardId as string | undefined;
@@ -348,6 +393,10 @@ function effectConditionsMet(
       if (!sourceCard) return false;
       const matches = evaluateTargetFilter(condition.target, [sourceCard], tgtCtx);
       return matches.length > 0;
+    }
+    if (condition.type === "eventAttackTargetsSelf") {
+      const selfId = sourceIdentityCardId(g, framework, sourceCardId);
+      return event.type === "attackDeclared" && selfId !== undefined && event.targetId === selfId;
     }
     if (condition.type === "eventAttackTargetsUnit") {
       return (
@@ -411,7 +460,31 @@ function effectConditionsMet(
   });
 }
 
-function sourceIdentityCardId(
+/**
+ * A paired Pilot's lower text is gained by its Unit (3-3-9-2).
+ * Count a Unit's payments both at activation and during resolution.
+ * Deployment and pairing costs use the same payment primitives but are
+ * separate from effect payments.
+ */
+export function recordUnitEffectPayment(
+  g: GundamG,
+  framework: FrameworkWriteAPI,
+  sourceCardId: string,
+  playerId: string,
+  amount: number,
+  originatingMoveId?: string,
+): void {
+  if (amount <= 0) return;
+  const cardId = sourceIdentityCardId(g, framework, sourceCardId);
+  if (!cardId || framework.cards.getDefinition(cardId)?.type !== "unit") return;
+  const paid = (g.turnMetadata.unitEffectResourcesPaid ??= {});
+  paid[playerId] = (paid[playerId] ?? 0) + amount;
+  const event = { type: "unitEffectCostPaid", cardId, playerId, paidResources: amount };
+  enqueueOwnCardTriggers(g, event, cardId, playerId, framework, { originatingMoveId });
+  enqueueObserverTriggers(g, event, framework, cardId, { originatingMoveId });
+}
+
+export function sourceIdentityCardId(
   g: GundamG,
   framework: FrameworkReadAPI,
   sourceCardId: string,
@@ -550,26 +623,6 @@ function collectActivateTimingReplays(
   return timings;
 }
 
-function markTriggeredOncePerTurnUse(
-  effect: CardEffect,
-  sourceCardId: string,
-  effectIndex: number,
-  framework: FrameworkWriteAPI,
-): boolean {
-  const oncePerTurn = effect.activation.restrictions?.some((r) => r.type === "oncePerTurn");
-  if (!oncePerTurn) return true;
-
-  const meta = framework.cards.getMeta(sourceCardId) as GundamCardMeta | undefined;
-  const uses = (meta?.abilityUsesThisTurn ?? {}) as Record<string, number>;
-  const key = String(effectIndex);
-  if ((uses[key] ?? 0) >= 1) return false;
-
-  framework.cards.patchMeta(sourceCardId, {
-    abilityUsesThisTurn: { ...uses, [key]: (uses[key] ?? 0) + 1 },
-  });
-  return true;
-}
-
 /**
  * Enqueue all of `sourceCardId`'s own triggered effects that match
  * `event.type`. Used when the triggering move already owns the source
@@ -615,7 +668,7 @@ export function enqueueOwnCardTriggers(
     // once-per-turn use or adding an unanswerable simulator prompt.
     if (!hasLegalRequiredTargets(effect, kind, g, controllerId, sourceCardId, framework, event))
       continue;
-    if (!markTriggeredOncePerTurnUse(effect, sourceCardId, i, framework)) continue;
+    if (!markOncePerTurnUse(effect, sourceCardId, i, framework)) continue;
     // Keep the printed Burst effect as-is. 【Burst】"Activate this card's
     // 【Main】/【Action】" must run through `activateTiming` so
     // `enqueueIndirectCommandActivation` still records
@@ -674,6 +727,7 @@ function explicitlyObservesAttackEvent(effect: CardEffect): boolean {
   return (
     effect.activation.conditions?.some((condition) => {
       switch ((condition as EffectCondition).type) {
+        case "eventAttackTargetsSelf":
         case "eventSourceIsSelf":
         case "eventSourceMatches":
         case "eventPlayerIsSelf":
@@ -813,7 +867,7 @@ export function enqueueObserverTriggers(
         const kind = opts.kind ?? deriveKind(effect);
         if (!hasLegalRequiredTargets(effect, kind, g, pid, observerCardId, framework, event))
           continue;
-        if (!markTriggeredOncePerTurnUse(effect, observerCardId, i, framework)) continue;
+        if (!markOncePerTurnUse(effect, observerCardId, i, framework)) continue;
         enqueuePendingEffect(
           g,
           {
@@ -1119,7 +1173,8 @@ function targetSelectionCanBeChosen(
   tgtCtx: ReturnType<typeof buildTargetResolutionContext>,
 ): boolean {
   const kind = classifyTargetFilter(filter);
-  const { min } = getFilterCountBounds(filter);
+  const { min, max } = getFilterCountBounds(filter, tgtCtx);
+  if (max < min) return false;
   if (min <= 0) return true;
   const candidates = evaluateTargetFilter(
     filter,
@@ -1278,7 +1333,7 @@ function directiveCanResolve(
     const legalTargetCount = evaluateTargetFilter(action.target, candidates, tgtCtx).filter(
       (unitId) => canPairPilotToUnit(unitId, runtime.g, runtime.framework),
     ).length;
-    return legalTargetCount >= filterCountBounds(action.target).minTargets;
+    return legalTargetCount >= getFilterCountBounds(action.target, tgtCtx).min;
   }
   if (action.action === "resolveThenQueue" && !action.first) {
     return hasLegalRequiredTargets(
@@ -1322,8 +1377,8 @@ function directiveCanResolve(
       if (definition?.type !== "unit") return false;
       if (
         action.levelAtMost !== undefined &&
-        typeof definition.level === "number" &&
-        definition.level > action.levelAtMost
+        computeEffectiveLevelInTrash(id, pe.controllerId, runtime.g, runtime.framework) >
+          action.levelAtMost
       ) {
         return false;
       }
@@ -1335,8 +1390,8 @@ function directiveCanResolve(
 
   const candidates = gatherTargetableCards(runtime.framework, Object.keys(runtime.g.players));
   return extractActionFilters(action).every((filter) => {
-    const { minTargets } = filterCountBounds(filter);
-    return evaluateTargetFilter(filter, candidates, tgtCtx).length >= minTargets;
+    const { min, max } = getFilterCountBounds(filter, tgtCtx);
+    return max >= min && evaluateTargetFilter(filter, candidates, tgtCtx).length >= min;
   });
 }
 
@@ -1688,18 +1743,7 @@ export function buildPendingChoicePrompt(
       action.count,
     );
     if (deckCards.length === 0) return undefined;
-    const tgtCtx = buildTargetResolutionContext(g, head.controllerId, framework, {
-      sourceCardId: head.sourceCardId,
-    });
-    const legalTutorCardIds = action.tutorFilter
-      ? (evaluateTargetFilter(
-          { ...action.tutorFilter, zone: action.tutorFilter.zone ?? "deck" },
-          deckCards
-            .map((id) => framework.cards.get(id))
-            .filter((card): card is RuntimeCard => card !== undefined),
-          tgtCtx,
-        ) as readonly string[])
-      : [];
+    const legalTutorCardIds = [...legalDeckLookTutorIds(head, action, deckCards, g, framework)];
 
     return {
       kind: "deckLook",
@@ -1713,6 +1757,7 @@ export function buildPendingChoicePrompt(
       remainingDestination: action.remainingDestination,
       randomizeRemainingToBottom: action.randomizeRemainingToBottom === true,
       tutorDestination: action.tutorDestination ?? "hand",
+      ...(action.tutorRequired ? { tutorRequired: true } : {}),
       legalTutorCardIds,
     };
   }
@@ -1804,7 +1849,14 @@ export function validateDeckLookAnswer(
     action.count,
   );
   const revealedSet = new Set(revealed);
-  const legalTutorIds = legalDeckLookTutorIds(pe, action.tutorFilter, revealed, g, framework);
+  const legalTutorIds = legalDeckLookTutorIds(pe, action, revealed, g, framework);
+  if (action.tutorRequired && legalTutorIds.size > 0 && answer.tutorCardId === undefined) {
+    return {
+      valid: false,
+      error: "Select one of the eligible cards",
+      errorCode: "INVALID_DECK_LOOK_TUTOR",
+    };
+  }
   if (answer.tutorCardId !== undefined && !legalTutorIds.has(answer.tutorCardId)) {
     return {
       valid: false,
@@ -1865,6 +1917,12 @@ export function validateDeckLookAnswer(
     };
   }
 
+  if (action.return === "trash") {
+    return toTrash.length === remaining.length
+      ? { valid: true }
+      : invalidDeckLookRoute("All non-tutored cards must go to trash");
+  }
+
   if (action.return === "topOrTrash") {
     if (toBottom.length > 0) {
       return invalidDeckLookRoute("topOrTrash cannot route cards to bottom");
@@ -1911,11 +1969,20 @@ export function validateDeckLookAnswer(
 
 function legalDeckLookTutorIds(
   pe: DeepReadonly<PendingEffect>,
-  tutorFilter: TargetFilter | undefined,
+  action: Extract<EffectAction, { action: "lookAtTopDeck" }>,
   revealedIds: readonly string[],
   g: ReadonlyGundamG,
   framework: FrameworkReadAPI,
 ): ReadonlySet<string> {
+  const { tutorFilter } = action;
+  if (
+    action.tutorDestination === "pair" &&
+    (!framework.zones
+      .getCards({ zone: "battleArea", playerId: pe.controllerId })
+      .includes(pe.sourceCardId) ||
+      !canPairPilotToUnit(pe.sourceCardId, g, framework))
+  )
+    return new Set();
   if (!tutorFilter) return new Set();
   const tgtCtx = buildTargetResolutionContext(
     g,
@@ -2007,6 +2074,7 @@ export function evaluateLegalTargets(
           : matchingTargetIds;
       const { minTargets, maxTargets } = filterCountBoundsForCandidates(
         filter,
+        tgtCtx,
         legalTargetIds.length,
         allowPartialWhenShort,
       );
@@ -2267,26 +2335,14 @@ function collectTargetSelectionFilters(
   return filters;
 }
 
-function filterCountBounds(filter: DeepReadonly<TargetFilter>): {
-  minTargets: number;
-  maxTargets: number;
-} {
-  const c = filter.count;
-  if (typeof c === "number") return { minTargets: c, maxTargets: c };
-  if (c && typeof c === "object" && "min" in c && "max" in c) {
-    return { minTargets: c.min, maxTargets: c.max };
-  }
-  // `undefined` / "all" fall through — findChoiceDirective already
-  // excludes those, but guard here so the helper is honest about bounds.
-  return { minTargets: 0, maxTargets: Number.POSITIVE_INFINITY };
-}
-
 function filterCountBoundsForCandidates(
   filter: DeepReadonly<TargetFilter>,
+  tgtCtx: ReturnType<typeof buildTargetResolutionContext>,
   legalTargetCount: number,
   allowPartialWhenShort: boolean,
 ): { minTargets: number; maxTargets: number } {
-  const bounds = filterCountBounds(filter);
+  const { min: minTargets, max: maxTargets } = getFilterCountBounds(filter, tgtCtx);
+  const bounds = { minTargets, maxTargets };
   const available = Math.min(legalTargetCount, bounds.maxTargets);
   // A range such as "choose 1 to 2" remains legal with one candidate, but
   // the player cannot select a nonexistent second card. Publishing max: 2

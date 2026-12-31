@@ -59,11 +59,8 @@ export const lexi = defineCard(fabCardIdentitiesByCanonicalId["GFc7t8wNTwC8rCFwr
                 },
                 duration: "this-turn",
                 appliesTo: {
-                  next: {
-                    typeBox: {
-                      subtypes: ["Attack"],
-                    },
-                  },
+                  next: {},
+                  events: ["attack"],
                 },
               },
             },

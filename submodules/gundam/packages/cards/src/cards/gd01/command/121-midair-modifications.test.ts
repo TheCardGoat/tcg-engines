@@ -36,6 +36,8 @@ describe("Midair Modifications (GD01-121)", () => {
     expectSuccess(p1.resolveEffect({ optionalAnswers: { [-1]: true } }));
     expect(p1.getBoardView().pendingChoice).toMatchObject({
       kind: "targetSelection",
+      minTargets: 1,
+      maxTargets: 1,
       legalTargetIds: [attackerId],
     });
     expectSuccess(p1.resolveEffect({ targets: [attackerId] }));

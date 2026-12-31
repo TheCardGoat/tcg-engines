@@ -60,7 +60,6 @@ export function beginFabEndTurnProcedure(
         stage: "end-phase",
         eventGroups: [],
         pitchOrders: {},
-        bloodDebtCandidateRefs: [],
         arsenalDecisionResolved: !chooseArsenal || arsenalCardId !== null,
         arsenalCardId,
         heaveDecisionResolved: false,

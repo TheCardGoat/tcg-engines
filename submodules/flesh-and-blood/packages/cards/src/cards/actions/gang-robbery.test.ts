@@ -7,6 +7,7 @@ import {
 } from "@tcg/flesh-and-blood-engine/testing";
 import { dash } from "../heroes/dash.ts";
 import { bravo } from "../heroes/bravo.ts";
+import { stingOfSorceryBlue } from "./sting-of-sorcery.ts";
 import { spectralShield } from "../tokens/spectral-shield.ts";
 import { nimblismBlue } from "./nimblism.ts";
 import { gangRobberyYellow } from "./gang-robbery.ts";
@@ -29,12 +30,15 @@ describe("Gang Robbery (SUP085) AAA", () => {
     expect(Bravo.zone("arena")).toContain(spectralShield.canonicalId);
     expect(Dash.zone("arena")).not.toContain(spectralShield.canonicalId);
     expectFabPlayer(Dash).toHaveLife(19);
+    Bravo.endTurn();
+    game.untilIdle();
+    expect(Bravo.zone("arena")).toContain(spectralShield.canonicalId);
   });
 
-  it("boundary: with no aura token, the attack still deals 1", () => {
+  it("a blocked attack does not steal a non-token aura", () => {
     const game = FabTestEngine.start(
       { hero: bravo, hand: [gangRobberyYellow], actionPoints: 1, deck: 6 },
-      { hero: dash, hand: [nimblismBlue], life: 20, deck: 6 },
+      { hero: dash, hand: [nimblismBlue], arena: [stingOfSorceryBlue], life: 20, deck: 6 },
       FAB_MANUAL_HARNESS,
     );
     const Bravo = game.as(bravo);
@@ -45,11 +49,18 @@ describe("Gang Robbery (SUP085) AAA", () => {
     game.closeCombat();
 
     expectFabPlayer(Dash).toHaveLife(20);
+    expect(Dash.zone("arena")).toContain(stingOfSorceryBlue.canonicalId);
   });
 
-  it("timing: stolen aura returns at end of turn", () => {
+  it("gains +3 immediately if the stolen token is the third aura", () => {
     const game = FabTestEngine.start(
-      { hero: bravo, hand: [gangRobberyYellow], actionPoints: 1, deck: 6 },
+      {
+        hero: bravo,
+        arena: [spectralShield, spectralShield],
+        hand: [gangRobberyYellow],
+        actionPoints: 1,
+        deck: 6,
+      },
       { hero: dash, hand: [], arena: [spectralShield], life: 20, deck: 6 },
       FAB_MANUAL_HARNESS,
     );
@@ -59,11 +70,7 @@ describe("Gang Robbery (SUP085) AAA", () => {
     Bravo.playAttack(gangRobberyYellow);
     game.advanceUntil({ stopAt: "defend", entityTargets: "minimum" });
     game.closeCombat({ optionals: "decline", entityTargets: "minimum" });
-    expect(Bravo.zone("arena")).toContain(spectralShield.canonicalId);
-
-    Bravo.endTurn();
-
-    expect(Dash.zone("arena")).toContain(spectralShield.canonicalId);
-    expect(Bravo.zone("arena")).not.toContain(spectralShield.canonicalId);
+    expectFabPlayer(Bravo).toHaveTokenCount("spectral-shield", 3);
+    expectFabPlayer(Dash).toHaveLife(16);
   });
 });

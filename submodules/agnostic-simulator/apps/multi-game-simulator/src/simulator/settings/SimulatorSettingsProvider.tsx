@@ -1,3 +1,4 @@
+import { PresentationSettingsProvider } from "@tcg/simulator-presentation/settings";
 import {
   createContext,
   useCallback,
@@ -6,10 +7,12 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { apiUrl } from "../../runtime/gameRuntimeApi";
 import { useSimulatorAuth } from "../providers";
 import {
+  DEFAULT_SIMULATOR_SETTINGS,
   clampSoundVolume,
   normalizeAnimationSpeed,
   normalizeCardInteractionMode,
@@ -55,6 +58,17 @@ const SimulatorSettingsContext = createContext<SimulatorSettingsContextValue>(
 );
 const SAVE_DEBOUNCE_MS = 500;
 
+function availableLocalStorage(): Storage | null {
+  try {
+    return typeof window === "undefined" ? null : window.localStorage;
+  } catch {
+    // Browser policy can deny the getter itself, before getItem/setItem runs.
+    return null;
+  }
+}
+
+const subscribeHydration = () => () => {};
+
 export function SimulatorSettingsProvider({
   children,
   initialSettings = null,
@@ -66,9 +80,7 @@ export function SimulatorSettingsProvider({
   const [settings, setSettings] = useState<SimulatorSettings>(() =>
     initialSettings
       ? normalizeSimulatorSettings(initialSettings)
-      : typeof window === "undefined"
-        ? normalizeSimulatorSettings(null)
-        : readLocalSimulatorSettings(window.localStorage),
+      : readLocalSimulatorSettings(availableLocalStorage()),
   );
   // Latest-settings mirror for async hydration, which must not clobber the
   // locally stored sound pack that the server payload does not carry.
@@ -92,7 +104,7 @@ export function SimulatorSettingsProvider({
     if (typeof window === "undefined") {
       return;
     }
-    writeLocalSimulatorSettings(window.localStorage, next);
+    writeLocalSimulatorSettings(availableLocalStorage(), next);
   }, []);
 
   const clearPendingSave = useCallback(() => {
@@ -113,16 +125,17 @@ export function SimulatorSettingsProvider({
       cardInteractionMode: initialCardInteractionMode,
       animationSpeed: initialAnimationSpeed,
     });
-    // The server settings payload carries no sound pack; keep whatever the
-    // player chose locally (including a game-seeded default applied in the
-    // same commit by a game provider).
+    // Sound packs are local preferences. A server refresh must preserve them.
     const storedPack =
       typeof window === "undefined"
         ? next.soundPack
-        : readLocalSimulatorSettings(window.localStorage).soundPack;
+        : readLocalSimulatorSettings(availableLocalStorage()).soundPack;
     skipNextSaveRef.current = true;
     setSettings((current) => {
-      const merged = { ...next, soundPack: current.soundPack ?? storedPack };
+      const merged = {
+        ...next,
+        soundPack: userEditVersionRef.current === 0 ? storedPack : current.soundPack,
+      };
       const unchanged =
         current.soundVolume === merged.soundVolume &&
         current.soundPack === merged.soundPack &&
@@ -303,19 +316,27 @@ export function SimulatorSettingsProvider({
     });
   }, []);
 
+  // The server cannot read local preferences. Hydrate its exact style and controls
+  // before publishing the stored values, without saving defaults over them.
+  const hydrated = useSyncExternalStore(
+    subscribeHydration,
+    () => true,
+    () => false,
+  );
+  const visibleSettings = hydrated || initialSettings ? settings : DEFAULT_SIMULATOR_SETTINGS;
   const value = useMemo<SimulatorSettingsContextValue>(
     () => ({
-      settings,
+      settings: visibleSettings,
       setSoundVolume,
       setSoundPack,
       setCardInteractionMode,
       setAnimationSpeed,
     }),
-    [settings, setAnimationSpeed, setCardInteractionMode, setSoundPack, setSoundVolume],
+    [visibleSettings, setAnimationSpeed, setCardInteractionMode, setSoundPack, setSoundVolume],
   );
 
   return (
-    <SimulatorSettingsContext.Provider value={value}>{children}</SimulatorSettingsContext.Provider>
+    <SimulatorSettingsBridgeProvider value={value}>{children}</SimulatorSettingsBridgeProvider>
   );
 }
 
@@ -330,7 +351,28 @@ export function SimulatorSettingsBridgeProvider({
   readonly children: React.ReactNode;
   readonly value: SimulatorSettingsContextValue;
 }) {
+  const parent = useSimulatorSettings();
+  const { settings, setSoundVolume } = value;
+  const previousVolume = useRef(DEFAULT_SIMULATOR_SETTINGS.soundVolume);
+  useEffect(() => {
+    if (settings.soundVolume > 0) previousVolume.current = settings.soundVolume;
+  }, [settings.soundVolume]);
+  const setSoundEnabled = useCallback(
+    (enabled: boolean) => setSoundVolume(enabled ? previousVolume.current : 0),
+    [setSoundVolume],
+  );
   return (
-    <SimulatorSettingsContext.Provider value={value}>{children}</SimulatorSettingsContext.Provider>
+    <SimulatorSettingsContext.Provider value={value}>
+      {parent === value ? (
+        children
+      ) : (
+        <PresentationSettingsProvider
+          speed={settings.animationSpeed}
+          audio={{ soundEnabled: settings.soundVolume > 0, setSoundEnabled }}
+        >
+          {children}
+        </PresentationSettingsProvider>
+      )}
+    </SimulatorSettingsContext.Provider>
   );
 }

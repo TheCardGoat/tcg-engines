@@ -1,6 +1,7 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
-import { shift } from "../../../helpers/abilities";
 import { honeyLemonIngeniousResearcherI18n } from "./144-honey-lemon-ingenious-researcher.i18n";
+
+import { shift } from "../../../helpers/abilities";
 
 export const honeyLemonIngeniousResearcher: CharacterCard = {
   id: "ATK",
@@ -30,12 +31,16 @@ export const honeyLemonIngeniousResearcher: CharacterCard = {
   willpower: 6,
   lore: 2,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_d66b36e4d5e84a7a8bd0c1b87ccff64a",
+    tcgPlayer: "722494",
+  },
   text: [
     {
       title: "Shift 5 {I}",
     },
     {
-      title: "Synthesize",
+      title: "SYNTHESIZE",
       description:
         "Whenever this character quests, you may return an item card from your discard to your hand. If you do, get 1 ink drop. (You may remove an ink drop to pay 1 {I}.)",
     },

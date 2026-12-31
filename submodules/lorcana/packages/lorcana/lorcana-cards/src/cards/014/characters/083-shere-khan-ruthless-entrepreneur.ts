@@ -29,9 +29,13 @@ export const shereKhanRuthlessEntrepreneur: CharacterCard = {
   willpower: 4,
   lore: 1,
   inkable: false,
+  externalIds: {
+    lorcast: "crd_497014e038724e319b12e0135ba28e9b",
+    tcgPlayer: "722433",
+  },
   text: [
     {
-      title: "Quietly Released",
+      title: "QUIETLY RELEASED",
       description:
         "When you play this character, put chosen opposing character with 3 {S} or less on the bottom of their player's deck.",
     },

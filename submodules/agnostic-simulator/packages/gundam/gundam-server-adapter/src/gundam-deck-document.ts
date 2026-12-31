@@ -225,12 +225,12 @@ export function applyGundamSetupPresentationToDocument(
   }
   const migrated = migration.document;
   if (migrated.game !== "gundam")
-    throw new Error(`Expected a Gundam deck, received ${migrated.game}`);
+    throw new Error(`Expected a Gundam deck, received ${String(migrated.game)}`);
   const current = gundamSetupPresentationFromDocument(migrated);
   return {
     ...(migrated as GundamDeckDocumentV2),
     appearance: {
-      ...(migrated.appearance ?? {}),
+      ...migrated.appearance,
       setup: { ...current, ...selections },
     },
   };
@@ -482,7 +482,10 @@ function validateGundamAppearance(document: GundamDeckDocumentV2): DeckDocumentD
     if (!printing || !accepted.has(printing.canonicalId)) {
       diagnostics.push({
         kind: "malformed",
-        message: `Invalid printing "${String(value)}" for Gundam setup slot "${key}".`,
+        message:
+          typeof value === "string"
+            ? `Invalid printing "${value}" for Gundam setup slot "${key}".`
+            : `Gundam setup slot "${key}" requires a printing ID string.`,
         path: `appearance.setup.${key}`,
       });
     }

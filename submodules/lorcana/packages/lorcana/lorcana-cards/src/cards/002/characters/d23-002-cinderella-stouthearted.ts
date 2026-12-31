@@ -44,9 +44,9 @@ export const cinderellaStoutheartedD23: CharacterCard = {
       title: "Resist +2",
     },
     {
-      title: "The Singing Sword",
+      title: "THE SINGING SWORD",
       description:
-        "Whenever you play a song, this character may challenge ready characters this turn.",
+        "Whenever you play a song, this character can challenge ready characters this turn.",
     },
   ],
   classifications: ["Floodborn", "Hero", "Princess", "Knight"],

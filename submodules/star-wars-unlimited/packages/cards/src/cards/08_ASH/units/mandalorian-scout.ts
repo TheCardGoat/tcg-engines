@@ -39,6 +39,22 @@ export const swuMandalorianScout = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010216_EN_Mandalorian_Scout_3947c0747f.png",
     },
+    {
+      id: "2817820087",
+      artId: "swu-db:2817820087",
+      setCode: "ASH",
+      collectorNumber: "718",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/718.png",
+    },
+    {
+      id: "8013082320",
+      artId: "swu-db:8013082320",
+      setCode: "ASH",
+      collectorNumber: "480",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/480.png",
+    },
   ],
   abilities: [
     ability.triggered(

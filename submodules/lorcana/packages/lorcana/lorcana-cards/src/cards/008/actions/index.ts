@@ -1,3 +1,5 @@
+export { downInNewOrleansC2Challenge as downInNewOrleansC2ChallengeC2012DownInNewOrleansChallenge } from "./c2-012-down-in-new-orleans-challenge";
+export { downInNewOrleansC2Challenge as downInNewOrleansC2ChallengeC2016DownInNewOrleansChallenge } from "./c2-016-down-in-new-orleans-challenge";
 export { pullTheLeverP2Challenge } from "./p2-031-pull-the-lever-challenge";
 export { candyDrift } from "./039-candy-drift";
 export { shesYourPerson } from "./040-shes-your-person";

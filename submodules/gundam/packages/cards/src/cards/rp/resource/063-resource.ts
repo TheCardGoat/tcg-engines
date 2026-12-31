@@ -1,4 +1,4 @@
-import type { CardEffect, ResourceCard } from "@tcg/gundam-types";
+import type { ResourceCard } from "@tcg/gundam-types";
 
 export const rpResource063: ResourceCard = {
   cardNumber: "RP-063",
@@ -34,21 +34,7 @@ export const rpResource063: ResourceCard = {
   level: 0,
   cost: 0,
   effect: "(Rest a Resource when paying a cost.)",
-  effects: [
-    {
-      type: "constant",
-      activation: {},
-      directives: [
-        {
-          action: {
-            action: "unparsedText",
-            text: "(Rest a Resource when paying a cost.)",
-          },
-        },
-      ],
-      sourceText: "(Rest a Resource when paying a cost.)",
-    },
-  ] as CardEffect[],
+  effects: [],
   keywordEffects: [],
   rarity: "promo",
 };

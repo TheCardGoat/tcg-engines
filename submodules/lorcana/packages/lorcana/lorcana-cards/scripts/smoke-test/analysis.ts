@@ -49,7 +49,6 @@ import {
   getCardFilePath,
   getSetCardNumber,
   normalizeTextFingerprint,
-  padCardNumber,
   toTextEntries,
 } from "./utils";
 import { normalizeCardTextContent } from "../utils/structured-card-text";
@@ -91,7 +90,7 @@ export function collectCardFilePaths(): Map<string, string> {
       if (!fs.existsSync(directoryPath)) continue;
 
       for (const fileName of fs.readdirSync(directoryPath)) {
-        if (!/^\d{3}-.*\.ts$/.test(fileName)) continue;
+        if (!fileName.endsWith(".ts")) continue;
         if (
           fileName.endsWith(".test.ts") ||
           fileName.endsWith(".spec.ts") ||
@@ -100,8 +99,13 @@ export function collectCardFilePaths(): Map<string, string> {
           continue;
         }
 
-        const cardNumber = fileName.slice(0, 3);
-        output.set(`${setCode}|${kindDirectory}|${cardNumber}`, path.join(directoryPath, fileName));
+        // A promo can share the collector number of a different regular
+        // card. The generated top-level id identifies this exact printing.
+        const file = path.join(directoryPath, fileName);
+        const id = /^  id: "([^"]+)",/m.exec(fs.readFileSync(file, "utf8"))?.[1];
+        if (!id) continue;
+        if (output.has(id)) throw new Error("Duplicate card id " + id + " in " + file);
+        output.set(id, file);
       }
     }
   }
@@ -245,6 +249,16 @@ export function analyzeCards(
       if (matchingEntry) {
         const leaked = abilityName.slice(matchingEntry.title.trim().length).trim();
         if (/^\([^)]+\)$/.test(leaked)) continue;
+        // An explicitly labeled shortcut is an additional command. Still
+        // require a separate printed activation with the exact title.
+        if (
+          ability.type === "activated" &&
+          ability.text?.startsWith("SHORTCUT:") &&
+          card.abilities?.some(
+            (other) => other.type === "activated" && other.name === matchingEntry.title,
+          )
+        )
+          continue;
         findings.push(
           makeFinding(
             card,

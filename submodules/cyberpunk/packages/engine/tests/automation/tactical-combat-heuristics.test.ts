@@ -85,7 +85,10 @@ describe("tactical combat heuristics — numerical pressure", () => {
 
   it("holds a weak attack at board parity", () => {
     const ctx = scenario(
-      { field: [{ card: small, spent: false, hasLag: false }] },
+      {
+        legendArea: FACE_UP_NON_GO_SOLO_LEGENDS,
+        field: [{ card: small, spent: false, hasLag: false }],
+      },
       { field: [{ card: blocker, spent: false }], gigArea: [{ dieType: "d6", faceValue: 2 }] },
     );
 
@@ -102,7 +105,10 @@ describe("tactical combat heuristics — numerical pressure", () => {
       keywords: ["blocker"],
     });
     const ctx = scenario(
-      { field: [{ card: small, spent: false, hasLag: false }] },
+      {
+        legendArea: FACE_UP_NON_GO_SOLO_LEGENDS,
+        field: [{ card: small, spent: false, hasLag: false }],
+      },
       {
         field: [
           { card: blocker, spent: false },
@@ -121,6 +127,7 @@ describe("tactical combat heuristics — numerical pressure", () => {
   it("leads with a small attacker when two ready Units pressure one blocker", () => {
     const ctx = scenario(
       {
+        legendArea: FACE_UP_NON_GO_SOLO_LEGENDS,
         field: [
           { card: small, spent: false, hasLag: false },
           { card: large, spent: false, hasLag: false },
@@ -144,6 +151,7 @@ describe("tactical combat heuristics — numerical pressure", () => {
   it("does not count a spent spare Unit as attacking pressure", () => {
     const ctx = scenario(
       {
+        legendArea: FACE_UP_NON_GO_SOLO_LEGENDS,
         field: [
           { card: small, spent: false, hasLag: false },
           { card: large, spent: true, hasLag: false },
@@ -161,6 +169,7 @@ describe("tactical combat heuristics — numerical pressure", () => {
   it("does not count a lagging spare Unit as attacking pressure", () => {
     const ctx = scenario(
       {
+        legendArea: FACE_UP_NON_GO_SOLO_LEGENDS,
         field: [
           { card: small, spent: false, hasLag: false },
           { card: large, spent: false, hasLag: true },
@@ -319,6 +328,7 @@ describe("tactical card heuristics — Maman Brigitte", () => {
   it("does not offer an unpaid discard when fewer than two Programs are eligible", () => {
     const engine = CyberpunkTestEngine.createWithFixture(
       {
+        legendArea: FACE_UP_NON_GO_SOLO_LEGENDS,
         hand: [
           welcomeToNightCityRetailMamanBrigitteSpiritOfDeath,
           welcomeToNightCityRetailCorporateSurveillance,

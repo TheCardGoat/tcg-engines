@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import type { RiftboundCatalog } from "@tcg/riftbound-types";
+import type { PopulatedRiftboundCatalog } from "@tcg/riftbound-types";
 import {
   assertProductionEligibleRiftboundCatalog,
   createRiftboundCatalogIndex,
   riftboundCatalog,
+  riftboundTranslations,
 } from "./index.ts";
 
-const catalog: RiftboundCatalog = {
+const catalog: PopulatedRiftboundCatalog = {
   schemaVersion: 1,
   game: "riftbound",
   provenance: {
@@ -50,13 +51,32 @@ const catalog: RiftboundCatalog = {
 };
 
 describe("Riftbound card catalog", () => {
-  it("ships an explicit empty catalog until approved data is generated", () => {
-    expect(riftboundCatalog.cards).toEqual([]);
-    expect(riftboundCatalog.sets).toEqual([]);
-    expect(riftboundCatalog.provenance).toBeNull();
-    expect(() => assertProductionEligibleRiftboundCatalog()).toThrow(
-      "authenticated Riot API provenance",
+  it("ships all released sets through Radiance with matching translations", () => {
+    expect(riftboundCatalog.sets.map((set) => set.id)).toEqual([
+      "OGN",
+      "OGS",
+      "RAD",
+      "SFD",
+      "UNL",
+      "VEN",
+    ]);
+    expect(riftboundCatalog.cards.length).toBeGreaterThan(1400);
+    expect(() => assertProductionEligibleRiftboundCatalog()).not.toThrow();
+    expect(riftboundTranslations?.catalogSha256).toBe(riftboundCatalog.provenance?.sha256);
+    expect(riftboundTranslations?.cards.map((card) => card.canonicalId)).toEqual(
+      riftboundCatalog.cards.map((card) => card.canonicalId),
     );
+    const index = createRiftboundCatalogIndex(riftboundCatalog);
+    expect(index.getCard("rad-009-167")?.cardType).toBe("unit");
+    expect(index.getCard("rad-047-167")?.cardType).toBe("spell");
+    for (const set of riftboundCatalog.sets) {
+      for (let number = 1; number <= (set.collectorNumberMax ?? 0); number += 1) {
+        expect(
+          index.cardsBySetCollectorNumber.has(`${set.id}:${String(number).padStart(3, "0")}`),
+          `${set.id}:${number}`,
+        ).toBe(true);
+      }
+    }
   });
 
   it("indexes canonical, printing, set, collector, and search metadata", () => {
@@ -79,9 +99,25 @@ describe("Riftbound card catalog", () => {
     }
   });
 
-  it("rejects local gallery data at the production boundary", () => {
+  it.each([
+    "https://example.com/en-us/card-gallery/",
+    "https://playriftbound.com.evil.example/en-us/card-gallery/",
+    "http://playriftbound.com/en-us/card-gallery/",
+    "https://playriftbound.com/en-us/news/",
+    "https://playriftbound.com/en-us/card-gallery/?source=other",
+    "invalid-url",
+  ])("rejects falsely approved gallery provenance: %s", (sourceUrl) => {
+    expect(() =>
+      assertProductionEligibleRiftboundCatalog({
+        ...catalog,
+        provenance: { ...catalog.provenance, productionEligible: true, sourceUrl },
+      }),
+    ).toThrow("approved official URL");
+  });
+
+  it("rejects catalogs not marked production eligible", () => {
     expect(() => assertProductionEligibleRiftboundCatalog(catalog)).toThrow(
-      "authenticated Riot API provenance",
+      "official Card Gallery",
     );
   });
 });

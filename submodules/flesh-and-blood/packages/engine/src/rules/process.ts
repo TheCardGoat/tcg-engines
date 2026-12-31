@@ -77,6 +77,7 @@ export interface FabDelayedTrigger {
 }
 
 export type FabDelayedTriggerExpiry =
+  | { readonly kind: "game" }
   | { readonly kind: "turn"; readonly turnNumber: number }
   | { readonly kind: "phase"; readonly turnNumber: number; readonly phase: string }
   | { readonly kind: "combat-chain"; readonly combatNumber: number }
@@ -126,6 +127,10 @@ export type FabPersistedPreventionCost =
     }
   | { readonly kind: "banish-soul-card" }
   | {
+      readonly kind: "banish-hand-or-arsenal-card";
+      readonly filter?: import("@tcg/flesh-and-blood-types").FabCardFilter;
+    }
+  | {
       readonly kind: "remove-named-counter";
       readonly counter: string;
       readonly amount: number;
@@ -143,7 +148,7 @@ export type FabPersistedPreventionFollowUp =
 
 /** Application semantics fixed when a floating replacement is registered. */
 export type FabPersistedReplacementApplicationPolicy =
-  | { readonly kind: "mandatory" }
+  | { readonly kind: "mandatory"; readonly cost?: { readonly kind: "banish-soul-card" } }
   | {
       readonly kind: "may-apply";
       readonly cost?: FabPersistedPreventionCost;
@@ -428,8 +433,6 @@ export interface FabEndTurnProcedure {
   readonly nextPlayerId: string;
   stage:
     | "end-phase"
-    | "decay"
-    | "blood-debt"
     | "heave"
     | "traverse"
     | "return-intimidated"
@@ -444,9 +447,6 @@ export interface FabEndTurnProcedure {
     | "complete";
   readonly eventGroups: FabProposedEventGroup[];
   readonly pitchOrders: Record<string, readonly string[]>;
-  /** Blood Debt cards eligible when the beginning-of-end-phase event occurs.
-   * Cards created later in that end phase were not present to trigger. */
-  bloodDebtCandidateRefs: readonly FabObjectRef[];
   /** CR 4.4.3b choice, retained only while this procedure is in flight. */
   arsenalDecisionResolved: boolean;
   arsenalCardId: string | null;
@@ -539,6 +539,7 @@ export interface FabPlayCardProcedure {
   readonly from: "hand" | "arsenal" | "banished" | "deck" | "graveyard";
   /** Exact CR 5.1.3d play permission declared by the player. */
   readonly playPermissionId: string;
+  readonly playLimits?: readonly import("./ability-limits.ts").FabPlayLimit[];
   stage:
     | "announce"
     | "method-and-costs"
@@ -554,12 +555,14 @@ export interface FabPlayCardProcedure {
   readonly declaredTargets: MutableFabTargetMap;
   /** CR 5.1.3a: chosen value for a variable additional play cost. */
   chosenX: number | null;
+  /** CR 5.1.3a. Signed constant before the cost floor, or a waived X cost. */
+  readonly variableCostBase?: number | "free";
   /** Exact objects declared for a variable destroy additional cost. */
   effectCostTargetIds: string[];
   /** Connected cost parameters and paid objects retained for resolution. */
   costBindings: FabEventBindings;
   readonly attackTarget: FabAttackTarget | null;
-  /** Optional extra hero targets when an additional-hero rule is active. */
+  /** Additional attack targets, in declaration order. */
   readonly additionalAttackTargets?: readonly FabAttackTarget[];
   readonly pitchedInstanceIds: string[];
   effectCostPaid: boolean;

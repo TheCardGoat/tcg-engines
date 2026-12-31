@@ -27,3 +27,4 @@ dist-ssr
 
 playwright-report/
 test-results/
+src/games/riftbound/fixtures/bot-review-game*.ts

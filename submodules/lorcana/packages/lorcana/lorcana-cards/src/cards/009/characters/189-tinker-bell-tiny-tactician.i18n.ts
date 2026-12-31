@@ -22,22 +22,22 @@ export const tinkerBellTinyTacticianI18n: Record<Languages, I18nProperties> = {
     ],
   },
   fr: {
-    name: "LA FÉE CLOCHETTE",
+    name: "La Fée Clochette",
     version: "Mini tacticienne",
     text: [
       {
-        title: "PLANS DE BATAILLE",
-        description: "{E} — Piochez une carte puis défaussez-en une.",
+        title: "Plans de bataille",
+        description: "{E} — Piochez une carte, puis défaussez une carte.",
       },
     ],
   },
   it: {
-    name: "Tinker Bell",
-    version: "Tiny Tactician",
+    name: "Trilli",
+    version: "Minuscola Stratega",
     text: [
       {
-        title: "Battle Plans",
-        description: "{E} — Draw a card, then choose and discard a card.",
+        title: "Piani di Battaglia",
+        description: "{E} — Pesca una carta, poi scegli e scarta una carta.",
       },
     ],
   },

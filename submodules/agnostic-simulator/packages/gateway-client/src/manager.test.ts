@@ -1286,63 +1286,68 @@ describe("gateway-client manager", () => {
   describe("packet logging", () => {
     afterEach(() => {
       Reflect.deleteProperty(globalThis, "localStorage");
+      vi.unstubAllGlobals();
       vi.restoreAllMocks();
     });
 
-    it("logs handshake, incoming packets, outgoing packets, and lifecycle when enabled", () => {
-      const store = installLocalStorageStub();
-      store.set("tcg:gateway-packet-log", "1");
-      const consoleLog = vi.spyOn(console, "log").mockImplementation(() => {});
-      const mgr = createGatewayConnectionManager({
-        gatewayOrigin: "wss://gateway.tcg.online",
-      });
-      mgr.setCredentials("lorcana", { ticket: "ticket-secret", token: "jwt-secret" });
-      const h = mgr.acquire("lorcana");
+    it.each(["storage", "query"])(
+      "logs redacted handshake and both packet directions via %s",
+      (preference) => {
+        const store = installLocalStorageStub();
+        if (preference === "storage") store.set("tcg:gateway-packet-log", "1");
+        else vi.stubGlobal("location", { search: "?gatewayLog=1", hostname: "tcg.online" });
+        const consoleLog = vi.spyOn(console, "log").mockImplementation(() => {});
+        const mgr = createGatewayConnectionManager({
+          gatewayOrigin: "wss://gateway.tcg.online",
+        });
+        mgr.setCredentials("lorcana", { ticket: "ticket-secret", token: "jwt-secret" });
+        const h = mgr.acquire("lorcana");
 
-      let authPayload: unknown;
-      authOpts().auth((data) => {
-        authPayload = data;
-      });
-      fakes[0].__emit("connect");
-      fakes[0].__emit("welcome", {
-        authenticated: true,
-        authenticationMethod: "ticket",
-        connectionId: "conn_1",
-      });
-      h.emit("heartbeat", { game: { gameId: "game_1", matchId: "match_1" } });
+        let authPayload: unknown;
+        authOpts().auth((data) => {
+          authPayload = data;
+        });
+        fakes[0].__emit("connect");
+        fakes[0].__emit("welcome", {
+          authenticated: true,
+          authenticationMethod: "ticket",
+          connectionId: "conn_1",
+        });
+        h.emit("heartbeat", { game: { gameId: "game_1", matchId: "match_1" } });
 
-      expect(authPayload).toEqual({ ticket: "ticket-secret", token: "jwt-secret" });
-      expect(consoleLog).toHaveBeenCalledWith(
-        "[gateway:handshake] /lorcana auth",
-        expect.objectContaining({
-          payload: { hasTicket: true, hasToken: true, requireAuth: false },
-        }),
-      );
-      expect(consoleLog).toHaveBeenCalledWith(
-        "[gateway:lifecycle] /lorcana connect",
-        expect.objectContaining({ event: "connect", namespace: "/lorcana" }),
-      );
-      expect(consoleLog).toHaveBeenCalledWith(
-        "[gateway:receive] /lorcana welcome",
-        expect.objectContaining({
-          payload: expect.objectContaining({ authenticated: true }),
-        }),
-      );
-      expect(consoleLog).toHaveBeenCalledWith(
-        "[gateway:send] /lorcana heartbeat",
-        expect.objectContaining({
-          payload: { game: { gameId: "game_1", matchId: "match_1" } },
-        }),
-      );
-      expect(
-        consoleLog.mock.calls.some((call) => JSON.stringify(call).includes("ticket-secret")),
-      ).toBe(false);
-      expect(
-        consoleLog.mock.calls.some((call) => JSON.stringify(call).includes("jwt-secret")),
-      ).toBe(false);
+        expect(authPayload).toEqual({ ticket: "ticket-secret", token: "jwt-secret" });
+        expect(consoleLog).toHaveBeenCalledWith(
+          "[gateway:handshake] /lorcana auth",
+          expect.objectContaining({
+            payload: { hasTicket: true, hasToken: true, requireAuth: false },
+          }),
+        );
+        expect(consoleLog).toHaveBeenCalledWith(
+          "[gateway:lifecycle] /lorcana connect",
+          expect.objectContaining({ event: "connect", namespace: "/lorcana" }),
+        );
+        expect(consoleLog).toHaveBeenCalledWith(
+          "[gateway:receive] /lorcana welcome",
+          expect.objectContaining({
+            payload: expect.objectContaining({ authenticated: true }),
+          }),
+        );
+        expect(consoleLog).toHaveBeenCalledWith(
+          "[gateway:send] /lorcana heartbeat",
+          expect.objectContaining({
+            payload: { game: { gameId: "game_1", matchId: "match_1" } },
+          }),
+        );
+        expect(
+          consoleLog.mock.calls.some((call) => JSON.stringify(call).includes("ticket-secret")),
+        ).toBe(false);
+        expect(
+          consoleLog.mock.calls.some((call) => JSON.stringify(call).includes("jwt-secret")),
+        ).toBe(false);
 
-      h.release();
-    });
+        h.release();
+      },
+    );
   });
 
   describe("handle.join / handle.leave", () => {

@@ -1,3 +1,4 @@
+import { visibleNumbers } from "../../../test-helpers/visible-zone-test-helpers.ts";
 import { describe, expect, it } from "vite-plus/test";
 import type { CardEffect } from "@tcg/gundam-types";
 import {
@@ -82,14 +83,13 @@ describe("White Ark (GD05-124)", () => {
       resourceArea: activeResources(2),
     });
     const p1 = engine.asPlayer(PLAYER_ONE);
-    const [topShieldId, bottomShieldId] = p1.getCardsInZone("shieldArea");
 
     expectSuccess(p1.deployBase(gd05WhiteArk124));
 
     expect(p1.getBoardView().pendingChoice).toBeUndefined();
     expect(p1.getCardZone(gd05WhiteArk124)).toBe(`baseSection:${PLAYER_ONE}`);
-    expect(p1.getCardZone(topShieldId!)).toBe(`hand:${PLAYER_ONE}`);
-    expect(p1.getCardZone(bottomShieldId!)).toBe(`shieldArea:${PLAYER_ONE}`);
+    expect(visibleNumbers(p1, "hand")).toEqual([topShield.cardNumber]);
+    expect(p1.shieldCount()).toBe(1);
   });
 
   function substitutionSetup(sourceTraits: string[]) {

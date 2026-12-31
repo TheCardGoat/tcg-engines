@@ -8,9 +8,39 @@ import { dash } from "../heroes/dash.ts";
 import { prism } from "../heroes/prism.ts";
 import { hazeBendingBlue } from "./haze-bending.ts";
 import { regurgitatingSlogRed } from "./regurgitating-slog.ts";
-import { coalescenceMirageRed } from "./coalescence-mirage.ts";
+import {
+  coalescenceMirageRed,
+  coalescenceMirageYellow,
+  coalescenceMirageBlue,
+} from "./coalescence-mirage.ts";
+import { spearsOfSurrealityRed } from "./spears-of-surreality.ts";
 
 describe("Coalescence Mirage (EVR144) AAA", () => {
+  it.each([coalescenceMirageRed, coalescenceMirageYellow, coalescenceMirageBlue])(
+    "ignores another attack being destroyed on the same chain ($slug)",
+    (card) => {
+      const game = FabTestEngine.start(
+        {
+          hero: prism,
+          hand: [card, spearsOfSurrealityRed, hazeBendingBlue],
+          resourcePoints: 5,
+          actionPoints: 2,
+          deck: 6,
+        },
+        { hero: dash, hand: [regurgitatingSlogRed], life: 20, deck: 6 },
+        FAB_MANUAL_HARNESS,
+      );
+      const actor = game.as(prism);
+      actor.playAttack(card);
+      game.advanceCombatTo("resolution");
+      actor.playAttack(spearsOfSurrealityRed);
+      game.as(dash).defendWith(regurgitatingSlogRed);
+      game.untilIdle({ optionals: "accept", entityTargets: "minimum", ordering: "listed" });
+      expectFabCard(actor, spearsOfSurrealityRed).toBeIn("graveyard");
+      expectFabCard(actor, hazeBendingBlue).toBeIn("hand");
+    },
+  );
+
   it("happy: phantasm-destroy puts a cost-0 Illusionist aura from hand into the arena", () => {
     const game = FabTestEngine.start(
       {

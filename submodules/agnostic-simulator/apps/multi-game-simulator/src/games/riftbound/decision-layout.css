@@ -1,0 +1,258 @@
+.riftbound-decision-layout {
+  --board-bg: #11191e;
+  --board-surface: #19252c;
+  --board-border: #40525b;
+  --board-text: #eeeae0;
+  --board-muted: #b0bfc4;
+  --game-accent: #d4b777;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  height: 100dvh;
+  overflow: hidden;
+  color: var(--board-text);
+  background: var(--board-bg);
+}
+.riftbound-decision-board {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.riftbound-decision-board .riftbound-tabletop {
+  height: 100%;
+}
+.riftbound-decision-rail {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 16px;
+  border-left: 1px solid var(--board-border);
+  background: linear-gradient(160deg, #1c2c34, #111b21 65%);
+}
+.riftbound-decision-rail button {
+  touch-action: manipulation;
+}
+.riftbound-decision-rail button:focus-visible,
+.riftbound-decision-rail summary:focus-visible {
+  outline: 2px solid var(--game-accent);
+  outline-offset: 3px;
+}
+.riftbound-decision-rail summary {
+  cursor: pointer;
+  padding-block: 8px;
+}
+.riftbound-decision-rail .choice-chips {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+.riftbound-decision-review {
+  animation: riftbound-decision-fade var(--tcg-motion-panel, 160ms) ease-out;
+}
+.riftbound-decision-review > header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.riftbound-decision-review > header::before {
+  content: "";
+  width: 3px;
+  height: 22px;
+  background: var(--game-accent);
+  border-radius: 2px;
+}
+.riftbound-decision-review footer {
+  position: sticky;
+  bottom: -16px;
+  padding-block: 12px;
+  background: #142027;
+  border-top: 1px solid var(--board-border);
+  z-index: 2;
+}
+.riftbound-decision-actions button {
+  transition:
+    background-color var(--tcg-motion-control, 140ms),
+    border-color var(--tcg-motion-control, 140ms);
+}
+.riftbound-decision-actions button:hover {
+  border-color: var(--game-accent);
+}
+.riftbound-decision-actions .mantine-Button-root {
+  justify-content: flex-start;
+}
+.riftbound-action-heading {
+  margin: 14px 0 6px;
+  color: var(--board-muted);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+@keyframes riftbound-decision-fade {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .riftbound-decision-layout *,
+  .riftbound-decision-layout *::before,
+  .riftbound-decision-layout *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+.riftbound-field-choices {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.riftbound-field-choices legend {
+  font-size: 12px;
+  margin-bottom: 6px;
+  color: var(--board-muted);
+}
+.riftbound-field-choices button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  background: var(--board-bg);
+  border: 1px solid var(--board-border);
+  border-radius: 8px;
+  color: inherit;
+  padding: 8px;
+  text-align: left;
+  cursor: pointer;
+}
+.riftbound-field-choices button[aria-pressed="true"] {
+  border-color: var(--game-accent);
+  background: #302d22;
+}
+.riftbound-field-choices .riftbound-readable-card {
+  width: 88px;
+  height: 62px;
+  object-fit: contain;
+  border-radius: 4px;
+}
+.riftbound-decision-collapse {
+  position: absolute;
+  top: 50%;
+  right: 320px;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--board-border);
+  border-right: 0;
+  border-radius: 6px 0 0 6px;
+  background: rgba(17, 27, 33, 0.92);
+  color: var(--board-muted);
+  cursor: pointer;
+  z-index: calc(var(--tcg-layer-focus, 40) + 2);
+  transition:
+    right var(--tcg-motion-control, 160ms) ease,
+    color var(--tcg-motion-control, 140ms) ease;
+}
+.riftbound-decision-collapse:hover,
+.riftbound-decision-collapse:focus-visible {
+  color: var(--game-accent);
+}
+.riftbound-decision-layout.is-collapsed .riftbound-decision-collapse {
+  right: 0;
+  border-right: 1px solid var(--board-border);
+  border-radius: 6px 0 0 6px;
+}
+.riftbound-decision-layout.is-collapsed {
+  grid-template-columns: minmax(0, 1fr) 0;
+}
+.riftbound-decision-layout.is-collapsed .riftbound-decision-rail {
+  border-left: 0;
+  padding: 0;
+}
+
+@media (max-width: 760px) {
+  .riftbound-decision-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) 42dvh;
+  }
+  .riftbound-decision-rail {
+    border-left: 0;
+    border-top: 1px solid var(--board-border);
+    padding: 12px;
+  }
+  .riftbound-decision-collapse {
+    top: auto;
+    bottom: calc(42dvh - 28px);
+    right: 0;
+    transform: none;
+  }
+  .riftbound-decision-layout.is-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) 0;
+  }
+  .riftbound-decision-layout.is-collapsed .riftbound-decision-rail {
+    overflow: hidden;
+    border-top: 0;
+  }
+  .riftbound-decision-layout.is-collapsed .riftbound-decision-collapse {
+    bottom: 0;
+  }
+}
+
+/* Keep the fixture handle off the action button and the turn indicator. */
+.riftbound-decision-layout.is-collapsed:has(.riftbound-arena[data-phone])
+  .riftbound-decision-collapse {
+  inset: 29% auto auto 0;
+  height: 34px;
+  width: 18px;
+  border-radius: 0 6px 6px 0;
+  transform: translateY(-50%) rotate(180deg);
+}
+
+/* Fixture navigation must leave both rune banks available for touch. */
+.riftbound-decision-layout.is-collapsed:has(.riftbound-arena[data-open-edge])
+  .riftbound-decision-collapse {
+  inset: 49% auto auto max(54px, 9.6%);
+}
+
+/* Keep the fixture handle outside the first payment choice. */
+body:has(.riftbound-card-action-surface[data-payment])
+  .riftbound-decision-layout.is-collapsed:has(.riftbound-arena[data-open-edge])
+  .riftbound-decision-collapse {
+  left: 0;
+}
+
+.riftbound-decision-board .riftbound-fixture-setup {
+  bottom: 1rem;
+  width: min(28rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  display: grid;
+  gap: 1rem;
+}
+
+.riftbound-fixture-setup .riftbound-field-choices {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.riftbound-fixture-setup .riftbound-field-choices button {
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  font-size: 0.8rem;
+}
+
+.riftbound-fixture-setup .riftbound-field-choices img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1038 / 744;
+}

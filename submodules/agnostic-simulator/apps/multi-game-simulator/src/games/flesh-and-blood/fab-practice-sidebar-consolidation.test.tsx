@@ -414,11 +414,13 @@ describe("FAB local-practice sidebar consolidation", () => {
     await vi.waitFor(() => {
       expect(playSurface.getAttribute("data-controlled-player")).toBe("player-1");
     });
-    expect(
-      within(screen.getByTestId("fab-hand-bottom"))
-        .getAllByTestId("card")
-        .map((card) => card.getAttribute("aria-label")),
-    ).toEqual(playerHandNames);
+    await waitFor(() =>
+      expect(
+        within(screen.getByTestId("fab-hand-bottom"))
+          .getAllByTestId("card")
+          .map((card) => card.getAttribute("aria-label")),
+      ).toEqual(playerHandNames),
+    );
     expect(screen.getByTestId("fab-mobile-bottom-rail").getAttribute("data-controlled-seat")).toBe(
       "human",
     );

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 
+import { fireball } from "../../DOA/actions/fireball.ts";
 import { woodlandSquirrels } from "../../DOA/allies/woodland-squirrels.ts";
 import { shiraLostSpirit } from "../../P24/champions/shira-lost-spirit.ts";
 import { morriganLostSpirit } from "./morrigan-lost-spirit.ts";
@@ -49,12 +50,20 @@ describe("Morrigan, Lost Spirit", () => {
       pregame: "resolve",
       playerOne: {
         champion: morriganLostSpirit,
-        zones: { memory: [woodlandSquirrels] },
+        zones: {
+          memory: [woodlandSquirrels],
+          "main-deck": Array.from({ length: 6 }, () => fireball),
+        },
       },
-      playerTwo: { champion: shiraLostSpirit },
+      playerTwo: {
+        champion: shiraLostSpirit,
+        zones: { "main-deck": Array.from({ length: 7 }, () => fireball) },
+      },
     });
     const player = game.player("player-one");
 
+    expect(game.state.status).toBe("playing");
+    expect(player.zone("hand")).toHaveLength(6);
     expect(player.cards(woodlandSquirrels, { zone: "memory" })).toHaveLength(1);
     expect(player.cards(woodlandSquirrels, { zone: "hand" })).toHaveLength(0);
   });

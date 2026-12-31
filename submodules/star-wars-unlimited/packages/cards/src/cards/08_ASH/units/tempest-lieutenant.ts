@@ -39,6 +39,22 @@ export const swuTempestLieutenant = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010143_EN_Tempest_Lieutenant_e62cfc1aa0.png",
     },
+    {
+      id: "2936517096",
+      artId: "swu-db:2936517096",
+      setCode: "ASH",
+      collectorNumber: "407",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/407.png",
+    },
+    {
+      id: "4355556305",
+      artId: "swu-db:4355556305",
+      setCode: "ASH",
+      collectorNumber: "645",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/645.png",
+    },
   ],
   abilities: [
     {

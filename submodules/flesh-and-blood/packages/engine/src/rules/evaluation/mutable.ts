@@ -27,6 +27,9 @@ export interface MutableObject {
   readonly input: FabRulesBaseObject;
   controllerId: string | null;
   properties: MutableProperties;
+  /** A continuous prohibition overrides earlier and later grants in this evaluation. */
+  preventClassAndTalentGains?: true;
+  preventAbilityGains?: true;
   copyable: FabBaseObjectProperties | null;
   /** Stage-7 result, kept separate once stage 8 starts mutating current values. */
   baseNumeric: Partial<Record<FabNumericProperty, number>>;

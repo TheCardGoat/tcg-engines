@@ -29,9 +29,13 @@ export const danteEnthusiasticStray: CharacterCard = {
   willpower: 2,
   lore: 1,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_a1ffacd860fd4d8ab7061ee3d4871e48",
+    tcgPlayer: "722393",
+  },
   text: [
     {
-      title: "Anything for You",
+      title: "ANYTHING FOR YOU",
       description:
         "When you play this character, chosen character gains Challenger +2 this turn. (They get +2 {S} while challenging.)",
     },

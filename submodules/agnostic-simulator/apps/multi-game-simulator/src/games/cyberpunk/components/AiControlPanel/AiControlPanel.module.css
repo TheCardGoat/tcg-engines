@@ -28,8 +28,8 @@
   padding: 6px 7px;
   cursor: pointer;
   transition:
-    background-color 120ms ease,
-    border-color 120ms ease;
+    background-color var(--tcg-motion-control, 120ms) ease,
+    border-color var(--tcg-motion-control, 120ms) ease;
 }
 
 .wrapperBtn:hover:not(:disabled) {

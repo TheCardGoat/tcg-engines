@@ -393,6 +393,46 @@ describe("canonical FAB trigger matcher", () => {
     ).toHaveLength(1);
   });
 
+  it("distinguishes an individual card from one or more cards in a single defense declaration", () => {
+    const attack = card("attack", "p2");
+    const defend = (id: number): CommittedEvent<"defend"> => {
+      const object = card(`defender-${id}`, "p1");
+      return {
+        ...pitchEvent(id, object),
+        name: "defend",
+        data: { actorId: "p1", object, destinationRef: null, attack, from: "hand", origin: "hand" },
+        batchIndex: id - 1,
+        batchSize: 2,
+        occurrence: {
+          occurrenceId: "occurrence-defend-pair",
+          kind: "multi",
+          index: id - 1,
+          size: 2,
+          namedEvent: null,
+        },
+      };
+    };
+    const observer = (grouping: "individual" | "multi-event") =>
+      source(
+        {
+          kind: "event",
+          event: { name: "defend", actor: { kind: "any" }, observes: { kind: "none" }, grouping },
+        },
+        { abilityId: grouping },
+      );
+    const result = collectEventTriggers(
+      createState(),
+      batch(defend(1), defend(2)),
+      [observer("individual"), observer("multi-event")],
+      context,
+    );
+    expect(result.pendingTriggers.map((trigger) => trigger.abilityId).sort()).toEqual([
+      "individual",
+      "individual",
+      "multi-event",
+    ]);
+  });
+
   it("matches filtered defend triggers against the persisted attack snapshot", () => {
     const state = createState();
     const defender = card("source-1", "p1", "arena");
@@ -758,6 +798,80 @@ describe("canonical FAB trigger matcher", () => {
     expect(nextTurn.pendingTriggers).toHaveLength(1);
   });
 
+  for (const priorObserver of [false, true]) {
+    it(`preserves draw ordinals before a source enters (existing observer: ${priorObserver})`, () => {
+      const state = createState();
+      const draw = (id: number, size = 1): CommittedEvent<"draw"> => {
+        const { playerId, object, destinationRef } = pitchEvent(id).data;
+        return {
+          ...pitchEvent(id),
+          name: "draw",
+          data: { playerId, object, destinationRef },
+          batchIndex: size > 1 ? id - 1 : 0,
+          batchSize: size,
+          occurrence: {
+            occurrenceId: size > 1 ? "occurrence-first-pair" : `occurrence-draw-${id}`,
+            kind: size > 1 ? "multi" : "single",
+            index: size > 1 ? id - 1 : 0,
+            size,
+            namedEvent: null,
+          },
+        };
+      };
+      const observer = (grouping: "individual" | "multi-event", ordinal: number) =>
+        source(
+          {
+            kind: "event",
+            event: {
+              name: "draw",
+              grouping,
+              actor: { kind: "player", player: "ability-controller" },
+              observes: { kind: "none" },
+            },
+          },
+          {
+            abilityId: `${grouping}-${ordinal}`,
+            limit: { count: 1, per: "turn", ordinals: [ordinal] },
+          },
+        );
+      const before = collectEventTriggers(
+        state,
+        batch(draw(1, 2), draw(2, 2)),
+        priorObserver ? [observer("individual", 1)] : [],
+        context,
+      );
+      state.triggerLimitUsage = { ...before.triggerLimitUsage };
+      const result = collectEventTriggers(
+        state,
+        batch(draw(3)),
+        [
+          observer("individual", 3),
+          observer("multi-event", 2),
+          observer("individual", 1),
+          observer("multi-event", 3),
+        ],
+        context,
+      );
+      expect(result.pendingTriggers.map((trigger) => trigger.abilityId).sort()).toEqual([
+        "individual-3",
+        "multi-event-2",
+      ]);
+
+      // The same ability leaves, misses one draw, and comes back this turn.
+      // Neither window resets when it is off the battlefield.
+      state.triggerLimitUsage = { ...result.triggerLimitUsage };
+      const missing = collectEventTriggers(state, batch(draw(4)), [], context);
+      state.triggerLimitUsage = { ...missing.triggerLimitUsage };
+      const returned = collectEventTriggers(
+        state,
+        batch(draw(5)),
+        [observer("multi-event", 3)],
+        context,
+      );
+      expect(returned.pendingTriggers).toEqual([]);
+    });
+  }
+
   it("counts a multi-event batch as one ordinal occurrence", () => {
     const state = createState();
     const triggerSource = source(
@@ -784,6 +898,46 @@ describe("canonical FAB trigger matcher", () => {
     );
     expect(result.pendingTriggers).toHaveLength(1);
   });
+
+  it.each([false, true])(
+    "CR 6.6.5d only includes earlier hero damage by the matching source (same=$0)",
+    (same) => {
+      const state = createState();
+      const first = dealtDamageEvent(1, 1);
+      const previous = collectEventTriggers(state, batch(first), [], context);
+      state.triggerLimitUsage = { ...previous.triggerLimitUsage };
+      const attack = card(same ? "damage-source" : "other-attack", "p1");
+      const trigger = source(
+        {
+          kind: "event",
+          event: {
+            name: "dealt-damage",
+            actor: { kind: "any" },
+            observes: { kind: "source", selector: "damage-source" },
+            target: { kind: "hero" },
+          },
+        },
+        {
+          source: attack,
+          limit: { count: 1, per: "turn", ordinals: [1] },
+          abilityId: "first-hit-by-this",
+        },
+      );
+      const second = dealtDamageEvent(2, 2);
+      const result = collectEventTriggers(
+        state,
+        batch({
+          ...second,
+          source: attack,
+          affected: [attack],
+          data: { ...second.data, source: attack },
+        }),
+        [trigger],
+        context,
+      );
+      expect(result.pendingTriggers).toHaveLength(same ? 0 : 1);
+    },
+  );
 
   it("keeps subject:self ordinals per instance so two copies each fire once", () => {
     const state = createState();

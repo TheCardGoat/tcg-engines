@@ -143,6 +143,7 @@ export const enrage: GrandArchiveCard<GrandArchiveAbilityDefinition, "card"> = {
                       ],
                       rounding: "down",
                     },
+                    amountTiming: "resolution",
                   },
                 },
                 limit: 1,

@@ -38,6 +38,22 @@ export const swuTheWayOfTheMandalor = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010263_EN_The_Way_of_the_Mand_alor_56e1e33315.png",
     },
+    {
+      id: "4174625305",
+      artId: "swu-db:4174625305",
+      setCode: "ASH",
+      collectorNumber: "765",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/765.png",
+    },
+    {
+      id: "4210040338",
+      artId: "swu-db:4210040338",
+      setCode: "ASH",
+      collectorNumber: "527",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/527.png",
+    },
   ],
   abilities: [
     ability.constant({

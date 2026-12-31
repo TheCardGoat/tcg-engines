@@ -3,6 +3,8 @@ import { readFabClock, fabRemainingMs } from "./clock.ts";
 import { azalea } from "@tcg/flesh-and-blood-cards/cards/heroes/azalea";
 import { azaleaAceInTheHole } from "@tcg/flesh-and-blood-cards/cards/heroes/azalea-ace-in-the-hole";
 import { riptideLurkerOfTheDeep } from "@tcg/flesh-and-blood-cards/cards/heroes/riptide-lurker-of-the-deep";
+import { skybodyKeikoi } from "@tcg/flesh-and-blood-cards/cards/equipment/skybody-keikoi";
+import { enigma } from "@tcg/flesh-and-blood-cards/cards/heroes/enigma";
 import { deathDealer } from "@tcg/flesh-and-blood-cards/cards/weapons/death-dealer";
 import { driftwoodQuiver } from "@tcg/flesh-and-blood-cards/cards/equipment/driftwood-quiver";
 import { browbeatBlue } from "@tcg/flesh-and-blood-cards/cards/actions/browbeat";
@@ -122,7 +124,7 @@ describe("fleshAndBloodServerAdapter", () => {
     const livingLegendHeroes =
       fleshAndBloodServerAdapter.matchmakingIdentity?.listOpponentIdentities("ll") ?? [];
     expect(blitzHeroes).toContainEqual(expect.objectContaining({ id: azalea.canonicalId }));
-    expect(blitzHeroes).not.toContainEqual(expect.objectContaining({ id: DASH_YOUNG_CANONICAL }));
+    expect(blitzHeroes).toContainEqual(expect.objectContaining({ id: DASH_YOUNG_CANONICAL }));
     expect(ccHeroes).not.toContainEqual(expect.objectContaining({ id: DASH_YOUNG_CANONICAL }));
     expect(ccHeroes).not.toContainEqual(
       expect.objectContaining({ id: azaleaAceInTheHole.canonicalId }),
@@ -254,6 +256,64 @@ describe("fleshAndBloodServerAdapter", () => {
       }),
     );
     expect(deck.reduce((sum, entry) => sum + entry.qty, 0)).toBe(33);
+  });
+
+  it("locks only legal arena cards and reveals no private deck or inventory (CR 4.1.4–6)", () => {
+    const pregame = fleshAndBloodServerAdapter.pregame;
+    if (!pregame?.selectionReveal) throw new Error("Missing arena presentation");
+    const pool = pregame.createPool({
+      formatId: "shapeshifter",
+      mainDeck: [
+        { cardId: riptideLurkerOfTheDeep.canonicalId, quantity: 1 },
+        { cardId: browbeatBlue.canonicalId, quantity: 30 },
+      ],
+      inventory: [
+        { cardId: driftwoodQuiver.canonicalId, quantity: 1 },
+        { cardId: deathDealer.canonicalId, quantity: 1 },
+      ],
+    });
+    const deck = [{ canonicalId: browbeatBlue.canonicalId, quantity: 30 }];
+    const current = pregame.createDefaultSelection(pool);
+    const first = pregame.selectionReveal.commit(pool, current, {
+      equipment: { weapon1: deathDealer.canonicalId },
+      deck: [{ canonicalId: "invalid-private-deck", quantity: 1 }],
+    });
+    expect(first).toEqual({ equipment: { weapon1: deathDealer.canonicalId }, deck });
+    const shown = pregame.selectionReveal.project(pool, first);
+    expect(shown).toEqual({
+      equipment: [{ slot: "weapon1", canonicalId: deathDealer.canonicalId, name: "Death Dealer" }],
+    });
+    expect(JSON.stringify(shown)).not.toContain(driftwoodQuiver.canonicalId);
+    expect(JSON.stringify(shown)).not.toContain(browbeatBlue.canonicalId);
+    expect(() =>
+      pregame.selectionReveal!.commit(pool, current, {
+        equipment: { arms: deathDealer.canonicalId },
+        deck,
+      }),
+    ).toThrow();
+    expect(pregame.selectionReveal.project(pool, { equipment: {}, deck })).toEqual({
+      equipment: [],
+    });
+  });
+
+  it("publishes only a face-down chest slot for a cloaked card after the simultaneous lock", () => {
+    const pregame = fleshAndBloodServerAdapter.pregame;
+    if (!pregame?.selectionReveal) throw new Error("Missing arena presentation");
+    const pool = pregame.createPool({
+      formatId: "shapeshifter",
+      mainDeck: [
+        { cardId: enigma.canonicalId, quantity: 1 },
+        { cardId: browbeatBlue.canonicalId, quantity: 30 },
+      ],
+      inventory: [{ cardId: skybodyKeikoi.canonicalId, quantity: 1 }],
+    });
+    const first = pregame.selectionReveal.commit(pool, pregame.createDefaultSelection(pool), {
+      equipment: { chest: skybodyKeikoi.canonicalId },
+      deck: [],
+    });
+    const shown = pregame.selectionReveal.project(pool, first);
+    expect(shown).toEqual({ equipment: [{ slot: "chest", faceDown: true }] });
+    expect(JSON.stringify(first)).toContain(skybodyKeikoi.canonicalId);
   });
 
   it("rejects legacy or runtime-enriched pregame pools at the persistence boundary", () => {
@@ -858,6 +918,65 @@ describe("fleshAndBloodServerAdapter", () => {
       instanceIds.every((instanceId) => cardsMaps.cardInstances[instanceId] === ALPHA_RAMPAGE_SLUG),
     );
     expect(zones.deck).toEqual(["face-down", "face-down"]);
+  });
+
+  it("protects the cloaked card across launch, persisted recovery, and a game end", async () => {
+    const cardsMaps = fleshAndBloodServerAdapter.buildCardInstances([
+      {
+        owner: PLAYER_1,
+        deck: [
+          { cardId: enigma.canonicalId, qty: 1 },
+          { cardId: skybodyKeikoi.canonicalId, qty: 1 },
+          { cardId: browbeatBlue.canonicalId, qty: 8 },
+        ],
+      },
+      {
+        owner: PLAYER_2,
+        deck: [
+          { cardId: "bravo", qty: 1 },
+          { cardId: NIMBLISM_BLUE_SLUG, qty: 8 },
+        ],
+      },
+    ]);
+    const input = {
+      gameSlug: "flesh-and-blood",
+      seed: "verify-cloaked",
+      player1Id: PLAYER_1,
+      player2Id: PLAYER_2,
+    } as const;
+    const engine = await fleshAndBloodServerAdapter.createServerEngine!({ ...input, cardsMaps });
+    const snapshot = fleshAndBloodServerAdapter.serializeEngine!(engine, cardsMaps);
+    const recovered = await fleshAndBloodServerAdapter.restoreEngine!(
+      JSON.parse(JSON.stringify(snapshot)),
+      input,
+    );
+    const check = (subject: typeof engine) => {
+      const own = subject.getViewerResources!({ role: "player", actorId: PLAYER_1 });
+      expect(JSON.stringify(own)).toContain(skybodyKeikoi.canonicalId);
+      for (const viewer of [
+        { role: "player", actorId: PLAYER_2 },
+        { role: "spectator" },
+        { role: "replay" },
+      ] as const) {
+        const view = subject.getViewerState!(viewer);
+        expect(view).toMatchObject({
+          players: { [PLAYER_1]: { zones: { chest: ["face-down"] } } },
+        });
+        const payload = JSON.stringify([view, subject.getViewerResources!(viewer)]);
+        expect(payload).not.toContain(skybodyKeikoi.canonicalId);
+        expect(payload).not.toContain("Skybody Keikoi");
+      }
+    };
+    check(engine);
+    check(recovered);
+    recovered.dispatch(
+      "concede",
+      PLAYER_1,
+      {},
+      { gameId: "verify-cloaked", sourceAuthority: "server" },
+    );
+    expect(recovered.hasGameEnded()).toBe(true);
+    check(recovered);
   });
 
   it("only exposes card resources whose identities are visible to the viewer", async () => {

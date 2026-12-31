@@ -173,6 +173,14 @@ describe("Win Conditions", () => {
 
       // The first time a friendly Arasaka unit attacks each turn, draw a card...
       engine.attackRival(goroUnit);
+      const pending = engine.getState().G.turnMetadata.pendingChoice;
+      if (!pending || pending.type !== "chooseTrigger")
+        throw new Error("Expected pending attack triggers");
+      const draw = pending.payload.options.find(
+        (option) => option.cardName === yorinobu.displayName,
+      );
+      if (!draw) throw new Error("Expected Yorinobu's draw trigger");
+      engine.executeMove("resolveTrigger", { args: { triggerId: draw.triggerId } }, P1);
 
       expect(engine.getCardsInZone("deck", P1)).toHaveLength(0);
       expect(engine.isGameOver()).toBe(true);

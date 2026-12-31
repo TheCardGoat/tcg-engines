@@ -29,9 +29,13 @@ export const fredAssemblingTheTeam: CharacterCard = {
   willpower: 2,
   lore: 1,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_2561f150ddf54a539c2054aacf993aab",
+    tcgPlayer: "722426",
+  },
   text: [
     {
-      title: "Brain Trust",
+      title: "BRAIN TRUST",
       description:
         "When you play this character, look at the top 4 cards of your deck. You may reveal a Super character card or an item card and put it into your hand. Put the rest on the bottom of your deck in any order.",
     },

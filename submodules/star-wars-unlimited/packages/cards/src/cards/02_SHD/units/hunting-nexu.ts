@@ -44,14 +44,6 @@ export const swuHuntingNexu = {
       imageUrl: "https://cdn.starwarsunlimited.com//0201168_EN_Hunting_Nexu_680652ee11.png",
     },
     {
-      id: "LOF_162",
-      artId: "6146",
-      setCode: "LOF",
-      collectorNumber: "162",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com//0201168_EN_Hunting_Nexu_680652ee11.png",
-    },
-    {
       id: "7263135192",
       artId: "6146",
       setCode: "SHD",

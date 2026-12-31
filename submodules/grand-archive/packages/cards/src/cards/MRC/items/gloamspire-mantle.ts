@@ -108,6 +108,10 @@ export const gloamspireMantle: GrandArchiveCard<GrandArchiveAbilityDefinition, "
                         kind: "type",
                         oneOf: ["PHANTASIA"],
                       },
+                      {
+                        kind: "type",
+                        oneOf: ["ALLY"],
+                      },
                     ],
                   },
                 },

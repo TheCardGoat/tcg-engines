@@ -14,34 +14,34 @@ export const pocahontasSteadfastTravelerEpicI18n: Record<Languages, I18nProperti
   },
   de: {
     name: "Pocahontas",
-    version: "Steadfast Traveler",
+    version: "Unerschütterliche Reisende",
     text: [
       {
-        title: "Wandering Spirit",
+        title: "Wandernde Seele",
         description:
-          "Whenever this character quests, if you played another character this turn, return a location card from your discard to your hand.",
+          "Jedes Mal, wenn dieser Charakter erkundet, falls du in diesem Zug mindestens einen anderen Charakter ausgespielt hast, nimm 1 Ortskarte aus deinem Ablagestapel zurück auf deine Hand.",
       },
     ],
   },
   fr: {
     name: "Pocahontas",
-    version: "Steadfast Traveler",
+    version: "Voyageuse infatigable",
     text: [
       {
-        title: "Wandering Spirit",
+        title: "Âme vagabonde",
         description:
-          "Whenever this character quests, if you played another character this turn, return a location card from your discard to your hand.",
+          "Chaque fois que ce personnage est envoyé à l'aventure, si vous avez joué un autre personnage ce tour-ci, renvoyez dans votre main une carte Lieu de votre défausse.",
       },
     ],
   },
   it: {
     name: "Pocahontas",
-    version: "Steadfast Traveler",
+    version: "Viaggiatrice Risoluta",
     text: [
       {
-        title: "Wandering Spirit",
+        title: "Spirito Vagabondo",
         description:
-          "Whenever this character quests, if you played another character this turn, return a location card from your discard to your hand.",
+          "Ogni volta che questo personaggio va all'avventura, se hai giocato un altro personaggio in questo turno, riprendi in mano una carta luogo dai tuoi scarti.",
       },
     ],
   },

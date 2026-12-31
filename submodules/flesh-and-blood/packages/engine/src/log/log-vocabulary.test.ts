@@ -112,6 +112,7 @@ const SAMPLE_VALUES = {
   "flesh-and-blood.search.found": { playerId: "alpha", cardName: "Nimblism" },
   "flesh-and-blood.look": { playerId: "alpha" },
   "flesh-and-blood.look.private": { playerId: "alpha", cardName: "Spinning Hook" },
+  "flesh-and-blood.cut": { playerId: "alpha" },
   "flesh-and-blood.opt": { playerId: "alpha" },
   "flesh-and-blood.opt.cards": {
     playerId: "alpha",

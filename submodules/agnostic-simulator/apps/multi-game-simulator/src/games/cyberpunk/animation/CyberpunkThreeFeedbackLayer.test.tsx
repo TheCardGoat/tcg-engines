@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { advanceTimers } from "../../../testing/advance-timers";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vite-plus/test";
 import { CyberpunkThreeFeedbackLayer } from "./CyberpunkThreeFeedbackLayer";
 
@@ -57,7 +58,7 @@ test("turn sweep stays visible after the nonblocking transition finishes", () =>
   view.rerender(<CyberpunkThreeFeedbackLayer enablePhaseSweep />);
   expect(screen.getByTestId("effect-canvas").getAttribute("data-active")).toBe("true");
 
-  act(() => vi.advanceTimersByTime(1_500));
+  advanceTimers(1_500);
   expect(screen.getByTestId("effect-canvas").getAttribute("data-active")).toBe("false");
 
   animation.runtime.activeTransition = { id: "turn-2", phase: "running" };

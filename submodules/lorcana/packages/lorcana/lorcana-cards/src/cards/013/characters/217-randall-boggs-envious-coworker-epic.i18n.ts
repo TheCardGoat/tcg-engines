@@ -58,14 +58,15 @@ export const randallBoggsEnviousCoworkerEpicI18n: Record<Languages, I18nProperti
   },
   es: {
     name: "Randall Boggs",
-    version: "Envious Coworker",
+    version: "Compañero de trabajo envidioso",
     text: [
       {
-        title: "<Evasive>",
+        title: "<Evasivo>",
       },
       {
-        title: "After-Hours Project",
-        description: "While all cards in your inkwell are exerted, this character gets +2 {L}.",
+        title: "Proyecto fuera de horario",
+        description:
+          "Mientras todas las cartas de tu tintero estén agotadas, este personaje obtiene +2 {L}.",
       },
     ],
   },

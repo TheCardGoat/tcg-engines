@@ -35,7 +35,16 @@ export const arielAdventurousCollector: CharacterCard = {
     lorcast: "crd_e6a1d03334964fb78033020d86a5f502",
     tcgPlayer: "651123",
   },
-  text: "Evasive INSPIRING VOICE Whenever you play a song, chosen character of yours gains Evasive until the start of your next turn.",
+  text: [
+    {
+      title: "Evasive",
+    },
+    {
+      title: "INSPIRING VOICE",
+      description:
+        "Whenever you play a song, chosen character of yours gains Evasive until the start of your next turn.",
+    },
+  ],
   classifications: ["Dreamborn", "Hero", "Princess"],
   abilities: [
     evasive,

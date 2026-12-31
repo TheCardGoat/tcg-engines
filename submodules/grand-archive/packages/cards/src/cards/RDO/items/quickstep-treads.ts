@@ -66,18 +66,22 @@ export const quickstepTreads: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
               action: "activate",
               subject: {
                 kind: "player",
-                player: "opponent",
+                player: "each-opponent",
               },
-              filter: {
+              condition: {
                 kind: "all",
-                filters: [
-                  {
-                    kind: "type",
-                    oneOf: ["CHAMPION"],
-                  },
+                conditions: [
                   {
                     kind: "object-state",
+                    subject: {
+                      kind: "champion",
+                      player: "controller",
+                    },
                     state: "distant",
+                  },
+                  {
+                    kind: "turn-player",
+                    player: "controller",
                   },
                 ],
               },

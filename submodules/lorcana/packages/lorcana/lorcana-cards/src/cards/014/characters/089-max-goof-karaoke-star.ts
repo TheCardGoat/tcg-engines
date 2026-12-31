@@ -31,6 +31,7 @@ export const maxGoofKaraokeStar: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_4dd1978db30c48c59bb51e42294a31ac",
+    tcgPlayer: "722439",
   },
   text: [
     {

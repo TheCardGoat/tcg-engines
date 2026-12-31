@@ -1,11 +1,14 @@
 import type { CardInteractionMode } from "@tcg/simulator-contract";
 import type { AnimationSpeed } from "@tcg/simulator-runtime/animation";
 import {
-  SIMULATOR_SOUND_PACKS,
+  DEFAULT_SOUND_PACK,
+  SIMULATOR_SOUND_PACK_STORAGE_KEY,
+  normalizeSoundPack,
   type SimulatorSoundPackId,
 } from "@tcg/simulator-presentation/audio/sound-packs";
 
 export type { AnimationSpeed, SimulatorSoundPackId };
+export { SIMULATOR_SOUND_PACK_STORAGE_KEY, normalizeSoundPack };
 
 export interface SimulatorSettings {
   soundVolume: number;
@@ -16,19 +19,15 @@ export interface SimulatorSettings {
 
 export const DEFAULT_SIMULATOR_SETTINGS: SimulatorSettings = {
   soundVolume: 75,
-  soundPack: "original",
+  soundPack: DEFAULT_SOUND_PACK,
   cardInteractionMode: "detailed",
   animationSpeed: "normal",
 };
 
 export const SIMULATOR_SOUND_VOLUME_STORAGE_KEY = "matchmaking.player.soundVolume";
-export const SIMULATOR_SOUND_PACK_STORAGE_KEY = "matchmaking.player.soundPack";
-export const SIMULATOR_SOUND_PACK_SEEDED_KEY = "matchmaking.player.soundPackSeeded";
 export const SIMULATOR_CARD_INTERACTION_MODE_STORAGE_KEY = "matchmaking.player.cardInteractionMode";
 export const SIMULATOR_ANIMATION_SPEED_STORAGE_KEY = "matchmaking.player.animationSpeed";
 export const LEGACY_CYBERPUNK_USER_CONFIG_STORAGE_KEY = "cyberpunk:userConfig";
-
-const SOUND_PACK_IDS: ReadonlySet<string> = new Set(SIMULATOR_SOUND_PACKS.map((pack) => pack.id));
 
 export function clampSoundVolume(
   value: unknown,
@@ -51,15 +50,6 @@ export function normalizeSimulatorSettings(raw: unknown): SimulatorSettings {
     cardInteractionMode: normalizeCardInteractionMode(candidate.cardInteractionMode),
     animationSpeed: normalizeAnimationSpeed(candidate.animationSpeed),
   };
-}
-
-export function normalizeSoundPack(
-  value: unknown,
-  fallback: SimulatorSoundPackId = DEFAULT_SIMULATOR_SETTINGS.soundPack,
-): SimulatorSoundPackId {
-  return typeof value === "string" && SOUND_PACK_IDS.has(value)
-    ? (value as SimulatorSoundPackId)
-    : fallback;
 }
 
 export function normalizeCardInteractionMode(

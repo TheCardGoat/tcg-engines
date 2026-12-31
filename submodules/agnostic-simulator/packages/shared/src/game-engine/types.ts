@@ -5,6 +5,8 @@ import type {
   DropReasonCode,
   EngineInteractionView,
   InteractionSubmission,
+  InteractionPreviewRequest,
+  InteractionPreviewResult,
   TimeoutFacts,
 } from "@tcg/protocol";
 
@@ -251,6 +253,7 @@ export interface TurnSkippedLogInput {
  * a clean "not supported" error to the gateway.
  */
 export interface ServerGameEngine {
+  readonly executionProfile?: import("../game-adapter/execution-profile.js").RuntimeExecutionProfile;
   /** Apply a player-driven move. Returns a fully-built dispatch result. */
   dispatch(
     moveType: string,
@@ -297,7 +300,7 @@ export interface ServerGameEngine {
     viewer: { role: "player"; actorId: string } | { role: "spectator" },
   ): AnimationPlanV2 | null;
 
-  /** Current player whose turn it is, or undefined if no time control / no active player. */
+  /** Player responsible for the next decision, including in untimed bot matches, when known. */
   getActivePlayerId(): string | undefined;
 
   /** Whether the game has reached a terminal state. */
@@ -335,6 +338,8 @@ export interface ServerGameEngine {
   createTurnSkippedLog?(input: TurnSkippedLogInput): EngineLogRecord;
 
   canUndo?(playerId: string): boolean;
+  /** Optional semantic Forward, subject to the same proposal policy as recovery. */
+  canForward?(playerId: string): boolean;
   undo?(playerId: string, context: DispatchContext, prevStateID?: number): DispatchResult;
   /** Whether this engine can restore the current turn's clean main-phase checkpoint. */
   canUndoToTurnStart?(playerId: string): boolean;
@@ -347,6 +352,12 @@ export interface ServerGameEngine {
 
   /** Build the current prompt/action projection for a seated actor. */
   getInteractionView?(actorId: string): EngineInteractionView | undefined;
+
+  /** Recompute a partial action without mutating match, RNG, history or persistence. */
+  previewInteraction?(
+    actorId: string,
+    request: InteractionPreviewRequest,
+  ): InteractionPreviewResult;
 
   /** Actor ids that should receive player-specific interaction views after an interaction. */
   getInteractionActorIds?(): readonly string[];
@@ -364,6 +375,8 @@ export interface ServerGameEngine {
  * accepted-move and engine-log records they build.
  */
 export interface DispatchContext {
+  /** Authoritative session permission, supplied by the server command processor. */
+  readonly correctionModeEnabled?: boolean;
   gameId: string;
   sourceAuthority: MoveHistorySourceAuthority;
 }
@@ -373,11 +386,20 @@ export interface DispatchContext {
  * starting a fresh game. Each adapter maps these into its engine's native
  * init params.
  */
+/** Server-selected seats. This is not a client request to grant an actor access. */
+export interface ServerEngineParticipant {
+  readonly actorId: string;
+  readonly teamId?: string;
+}
 export interface ServerEngineCreateInput {
+  readonly executionProfile?: import("../game-adapter/execution-profile.js").RuntimeExecutionProfile;
+  /** Adapter-owned context from the completed game in this series. */
+  seriesContext?: unknown;
   gameSlug: PlayableGameSlug;
   seed: string;
   player1Id: string;
   player2Id: string;
+  participants?: readonly ServerEngineParticipant[];
   cardsMaps: CardsMaps;
   matchID?: string;
   gameID?: string;
@@ -423,10 +445,12 @@ export interface ServerEngineCreateInput {
  * and snapshot to rebuild a runnable engine.
  */
 export interface ServerEngineRestoreContext {
+  readonly executionProfile?: import("../game-adapter/execution-profile.js").RuntimeExecutionProfile;
   gameSlug: PlayableGameSlug;
   seed: string;
   player1Id: string;
   player2Id: string;
+  participants?: readonly ServerEngineParticipant[];
   /** Optional historic decks for legacy snapshots that don't carry cardsMaps. */
   historicDecks?: HistoricDecksForRestore;
 }
@@ -444,7 +468,10 @@ export interface HistoricDecksForRestore {
  * snapshots without a slug are treated as Lorcana for backward compatibility.
  */
 export interface EngineSnapshot {
+  readonly executionProfile?: import("../game-adapter/execution-profile.js").RuntimeExecutionProfile;
   gameSlug?: PlayableGameSlug;
+  /** Game-owned persisted-state schema, independent of the command/state counter. */
+  snapshotSchemaVersion?: number;
   /** Authoritative state payload — opaque to the play module. */
   state: unknown;
   /** Length of the move history at the time of snapshot. */

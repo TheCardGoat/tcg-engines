@@ -36,12 +36,12 @@ export const jafarRoyalVizierI18n: Record<Languages, I18nProperties> = {
   },
   it: {
     name: "Jafar",
-    version: "Royal Vizier",
+    version: "Gran Visir",
     text: [
       {
-        title: "I Don't Trust Him, Sire",
+        title: "Non mi Fido di Lui, Sire",
         description:
-          "During your turn, this character gains <Evasive>. (They can challenge characters with Evasive.)",
+          "Durante il tuo turno, questo personaggio ottiene <Sfuggente>. (Può sfidare altri personaggi con Sfuggente.)",
       },
     ],
   },

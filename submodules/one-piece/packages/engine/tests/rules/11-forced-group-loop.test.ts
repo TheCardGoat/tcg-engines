@@ -1,16 +1,11 @@
-import { execFileSync } from "node:child_process";
+// Fresh Node probes load the full catalog before checking bounded loop resolution.
+import { runRuleFixture } from "./run-rule-fixture.ts";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vite-plus/test";
 import type { Action } from "@tcg/op-types";
 import { isDeterministicStateAction } from "../../src/engine/loop-transition.ts";
 import { OnePieceTestEngine } from "../../src/index.ts";
 
-const typesUrl = new URL("../../../types/src/index.ts", import.meta.url).href;
-const loader = `export async function resolve(specifier, context, nextResolve) {
-  if (specifier === '@tcg/op-types') return { url: ${JSON.stringify(typesUrl)}, shortCircuit: true };
-  return nextResolve(specifier, context);
-}`;
-const register = `import { register } from 'node:module'; register(${JSON.stringify(`data:text/javascript,${encodeURIComponent(loader)}`)}, ${JSON.stringify(import.meta.url)});`;
 const fixture = fileURLToPath(new URL("./11-forced-group-loop.fixture.ts", import.meta.url));
 
 test.each([
@@ -34,21 +29,10 @@ test.each([
 ] as const)(
   "11-1 forced group %s",
   (mode, expected) => {
-    const output = execFileSync(
-      process.execPath,
-      [
-        "--experimental-strip-types",
-        "--disable-warning=ExperimentalWarning",
-        "--import",
-        `data:text/javascript,${encodeURIComponent(register)}`,
-        fixture,
-        mode,
-      ],
-      { timeout: 8000, encoding: "utf8", maxBuffer: 1024 * 1024 },
-    );
+    const output = runRuleFixture(fixture, mode);
     expect(JSON.parse(output)).toMatchObject(expected);
   },
-  12000,
+  40_000,
 );
 
 test("grouped certification does not widen moving or qualified target profiles", () => {

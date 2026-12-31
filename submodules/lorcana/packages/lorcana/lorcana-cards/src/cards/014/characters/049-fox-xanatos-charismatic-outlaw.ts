@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { foxXanatosCharismaticOutlawI18n } from "./049-fox-xanatos-charismatic-outlaw.i18n";
+
 import { rush } from "../../../helpers/abilities/rush";
 
 export const foxXanatosCharismaticOutlaw: CharacterCard = {
@@ -32,6 +33,7 @@ export const foxXanatosCharismaticOutlaw: CharacterCard = {
   inkable: false,
   externalIds: {
     lorcast: "crd_7e74e3180a7b4ac7bc6254348cdc14ab",
+    tcgPlayer: "722399",
   },
   text: "Rush",
   classifications: ["Storyborn", "Ally"],

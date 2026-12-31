@@ -55,8 +55,20 @@ export const welcomeMerriment: GrandArchiveCard<GrandArchiveAbilityDefinition, "
                     binding: "participating-player",
                   },
                   filter: {
-                    kind: "type",
-                    oneOf: ["ALLY"],
+                    kind: "all",
+                    filters: [
+                      {
+                        kind: "type",
+                        oneOf: ["ALLY"],
+                      },
+                      {
+                        kind: "not",
+                        filter: {
+                          kind: "object-state",
+                          state: "rested",
+                        },
+                      },
+                    ],
                   },
                 },
               },

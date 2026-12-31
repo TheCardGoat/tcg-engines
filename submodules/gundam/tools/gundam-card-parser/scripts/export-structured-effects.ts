@@ -1,12 +1,14 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { execSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { dirname, isAbsolute, join, relative } from "node:path";
 import type { CardType } from "@tcg/gundam-types";
-import { CARDS_DIR, REPO_ROOT } from "./_helpers.ts";
+import { cardAuditSources } from "../../card-audit-sources.ts";
+import { REPO_ROOT } from "./_helpers.ts";
+import { hasIncompleteDirective } from "./effect-parser/coverage.ts";
 import { cleanHtml } from "./effect-parser/helpers.ts";
 import { parseHeader } from "./effect-parser/header.ts";
 import { extractPrintedKeyword, splitIntoSegments } from "./effect-parser/segments.ts";
-import { parseEffect } from "./parseEffect.ts";
+import { parseEffect, setupReminder } from "./parseEffect.ts";
 
 interface StructuredCardEffectRecord {
   cardNumber: string;
@@ -18,39 +20,13 @@ interface StructuredCardEffectRecord {
   parseStatus: "no-effect" | "keyword-only" | "parsed" | "fallback" | "empty" | "partial";
 }
 
-function walk(dir: string): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) return walk(path);
-    return [path];
-  });
-}
-
-function matchString(src: string, key: string): string | undefined {
-  const match = src.match(new RegExp(`${key}:\\s*"((?:\\\\.|[^"\\\\])*)"`));
-  return match ? JSON.parse(`"${match[1]}"`) : undefined;
-}
-
-function isMeaningfulEffect(rawEffect: string | undefined): boolean {
-  if (!rawEffect) return false;
-  const normalized = rawEffect
-    .replace(/<br\s*\/?>/gi, "")
-    .replace(/\s+/g, " ")
-    .trim();
-  if (!normalized || normalized === "-") return false;
-  if (/^\(Rest a Resource when paying a cost\.\)$/i.test(normalized)) return false;
-  if (/^\(At the start of the game, place 1 active EX Base\b/i.test(normalized)) return false;
-  if (/^\(At the start of the game, the second-turn player places 1\b/i.test(normalized)) {
-    return false;
-  }
-  return true;
-}
-
 function parseStatus(
+  type: CardType,
   rawEffect: string | undefined,
   effects: ReturnType<typeof parseEffect>,
 ): StructuredCardEffectRecord["parseStatus"] {
-  if (!isMeaningfulEffect(rawEffect)) return "no-effect";
+  if (!rawEffect?.trim() || rawEffect.trim() === "-" || setupReminder(rawEffect, type))
+    return "no-effect";
   const normalized = cleanHtml(rawEffect ?? "");
   const segments = splitIntoSegments(normalized);
   if (
@@ -74,6 +50,7 @@ function parseStatus(
     )
   )
     return "fallback";
+  if (hasIncompleteDirective(effects)) return "partial";
   return "parsed";
 }
 
@@ -85,34 +62,25 @@ const outPath = outArg
     })()
   : join(REPO_ROOT, "tools/gundam-card-parser/data/structured/card-effects.json");
 
-const records: StructuredCardEffectRecord[] = walk(CARDS_DIR)
-  .filter((file) => file.endsWith(".ts"))
-  .filter((file) => !file.endsWith(".test.ts"))
-  .filter((file) => !file.endsWith("/index.ts"))
-  // The cards tree also contains typed lookup/helper modules. Only source
-  // files that actually declare a card belong in the structured card export.
-  .filter((file) => /\bcardNumber\s*:/.test(readFileSync(file, "utf8")))
-  .map((file) => {
-    const src = readFileSync(file, "utf8");
-    const cardNumber = matchString(src, "cardNumber") ?? "UNKNOWN";
-    const name = matchString(src, "name") ?? "Unknown";
-    const type = (matchString(src, "type") ?? "unit") as CardType;
-    const rawEffect = matchString(src, "effect");
+// Use the runtime exports, including the shared tokens. A source text scan
+// skipped re-exports and could read metadata fields from nested objects.
+const records: StructuredCardEffectRecord[] = (await cardAuditSources())
+  .map(({ card, path }) => {
+    const { cardNumber, name, type, effect: rawEffect } = card;
     const effects = parseEffect(rawEffect, type);
     return {
       cardNumber,
       name,
       type,
-      filePath: relative(REPO_ROOT, file),
+      filePath: path,
       ...(rawEffect !== undefined ? { rawEffect } : {}),
       effects,
-      parseStatus: parseStatus(rawEffect, effects),
+      parseStatus: parseStatus(type, rawEffect, effects),
     };
   })
   .sort((a, b) => a.cardNumber.localeCompare(b.cardNumber) || a.filePath.localeCompare(b.filePath));
 
 const summary = {
-  generatedAt: new Date().toISOString(),
   cardsScanned: records.length,
   noEffect: records.filter((record) => record.parseStatus === "no-effect").length,
   keywordOnly: records.filter((record) => record.parseStatus === "keyword-only").length,
@@ -122,16 +90,36 @@ const summary = {
   empty: records.filter((record) => record.parseStatus === "empty").length,
 };
 
-mkdirSync(dirname(outPath), { recursive: true });
-writeFileSync(outPath, `${JSON.stringify({ summary, cards: records }, null, 2)}\n`);
+const checkOnly = process.argv.includes("--check");
 const relativeOutPath = relative(REPO_ROOT, outPath);
-if (!relativeOutPath.startsWith("..")) {
-  execSync(`vp fmt ${relativeOutPath}`, { cwd: REPO_ROOT, stdio: "ignore" });
-}
+const previous: unknown = existsSync(outPath) ? JSON.parse(readFileSync(outPath, "utf8")) : null;
+const stamp =
+  previous &&
+  typeof previous === "object" &&
+  "summary" in previous &&
+  previous.summary &&
+  typeof previous.summary === "object" &&
+  "generatedAt" in previous.summary
+    ? previous.summary.generatedAt
+    : undefined;
+const render = (generatedAt: string) => ({ summary: { generatedAt, ...summary }, cards: records });
+const unchanged =
+  typeof stamp === "string" &&
+  Number.isFinite(Date.parse(stamp)) &&
+  JSON.stringify(previous) === JSON.stringify(render(stamp));
 
-console.log(`Wrote ${relative(REPO_ROOT, outPath)}`);
+if (unchanged) {
+  console.log(`Current ${relativeOutPath}`);
+} else if (checkOnly) {
+  throw new Error(
+    `Stale structured card export ${relativeOutPath}. Run pnpm run export:structured-effects in tools/gundam-card-parser.`,
+  );
+} else {
+  mkdirSync(dirname(outPath), { recursive: true });
+  writeFileSync(outPath, `${JSON.stringify(render(new Date().toISOString()), null, 2)}\n`);
+  if (!relativeOutPath.startsWith("..")) {
+    execFileSync("vp", ["fmt", "--write", relativeOutPath], { cwd: REPO_ROOT, stdio: "ignore" });
+  }
+  console.log(`Wrote ${relativeOutPath}`);
+}
 console.log(JSON.stringify(summary, null, 2));
-
-if (!existsSync(outPath)) {
-  throw new Error(`Failed to write ${outPath}`);
-}

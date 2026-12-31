@@ -1,7 +1,9 @@
+import { grandArchiveViewerSeesResolvingCard } from "../game/visibility.ts";
 import { describeGrandArchiveStructuredDecision } from "../commands/legal-commands.ts";
 import { projectGrandArchiveCombatView, type GrandArchiveCombatView } from "./combat.ts";
 import type {
   GrandArchiveActivationState,
+  GrandArchiveKeywordName,
   GrandArchiveObjectState,
   GrandArchiveZone,
 } from "@tcg/grand-archive-types";
@@ -9,12 +11,20 @@ import type { GrandArchiveObjectId, GrandArchivePlayerId } from "../game/identit
 import { grandArchiveObjectFace } from "../game/card-runtime.ts";
 import type { GrandArchiveMatchProgram } from "../kernel/match-program.ts";
 import type { GrandArchiveMatchState, GrandArchiveStackItem } from "../game/model.ts";
-import { grandArchivePlayerHasState } from "../rules/state/player-continuous.ts";
+import {
+  grandArchivePlayerEffectiveStates,
+  grandArchivePlayerHasState,
+} from "../rules/state/player-continuous.ts";
+import { grandArchiveObjectActiveKeywords } from "../rules/abilities/intrinsic-keywords.ts";
 import { grandArchiveObjectEffectiveStates } from "../game/object-state.ts";
-import { collectGrandArchiveActionRules } from "../rules/state/rule-modifications.ts";
+import { grandArchiveObjectCurrentCharacteristics } from "../rules/state/continuous.ts";
+import {
+  collectGrandArchiveActionRules,
+  grandArchiveViewerKnowsBanishedCard,
+  ruleGrantsPermissionToPlayer,
+} from "../rules/state/rule-modifications.ts";
 import { grandArchivePlayerZoneObjectIds } from "../game/zone-ownership.ts";
 import { GRAND_ARCHIVE_PRIVATE_ZONES, GRAND_ARCHIVE_ZONES } from "../game/zones.ts";
-import { grandArchiveViewerRetainsBanishedIdentity } from "../game/visibility.ts";
 
 export interface GrandArchiveViewerObject {
   readonly id: GrandArchiveObjectId;
@@ -35,10 +45,19 @@ export interface GrandArchiveViewerObject {
   readonly name: string;
   readonly states: readonly GrandArchiveObjectState[];
   readonly activationStates: readonly GrandArchiveActivationState[];
+  /** Active keyword names only; effect bindings and private evaluation context stay server-side. */
+  readonly keywords: readonly {
+    readonly name: GrandArchiveKeywordName;
+    readonly value?: number | string;
+  }[];
   readonly activationVariables: Readonly<Partial<Record<"X" | "Y" | "Z", number>>>;
   readonly cascadeCounts: Readonly<Record<string, number>>;
   readonly counters: Readonly<Record<string, number>>;
+  /** Permanent counters, including inert counters on non-champions. */
   readonly damage: number;
+  readonly temporaryDamage: number;
+  /** Current functional type, including transformations and continuous effects. */
+  readonly damageLifetime: "champion" | "ally" | null;
 }
 
 export type GrandArchiveViewerZone =
@@ -61,6 +80,8 @@ export interface GrandArchiveViewerPlayer {
   readonly turnOrder: number;
   readonly lost: boolean;
   readonly conceded: boolean;
+  /** Public player properties, including active continuous state effects. */
+  readonly states: Readonly<Record<string, string | number | boolean>>;
   readonly mastery?: GrandArchiveMatchState["players"][GrandArchivePlayerId]["mastery"];
   readonly zones: Readonly<Record<GrandArchiveZone, GrandArchiveViewerZone>>;
 }
@@ -89,6 +110,7 @@ export interface GrandArchiveViewerState {
   readonly selfId: GrandArchivePlayerId;
   /** Player currently performing ordered pre-game actions, when that stage is active. */
   readonly pregamePlayerId: GrandArchivePlayerId | null;
+  readonly pregameStage?: NonNullable<GrandArchiveMatchState["pregame"]>["stage"];
   readonly turn: GrandArchiveMatchState["turn"];
   readonly opportunityHolderId: GrandArchivePlayerId | null;
   readonly decision: GrandArchiveViewerDecision | null;
@@ -119,42 +141,40 @@ type GrandArchiveReplacementDecision = Extract<
   { readonly kind: "choose-replacement" }
 >;
 
-type GrandArchiveDelegatedDefenderDecision = Extract<
-  NonNullable<GrandArchiveMatchState["decision"]>,
-  { readonly kind: "choose-delegated-defender" }
->;
-
 export type GrandArchiveViewerDecision =
-  | Exclude<
-      NonNullable<GrandArchiveMatchState["decision"]>,
-      GrandArchiveReplacementDecision | GrandArchiveDelegatedDefenderDecision
-    >
+  | Exclude<NonNullable<GrandArchiveMatchState["decision"]>, { readonly continuation: unknown }>
   | Omit<GrandArchiveReplacementDecision, "continuation">
   | Omit<
-      GrandArchiveDelegatedDefenderDecision,
-      | "reservePayment"
-      | "costSelections"
-      | "costPaymentOrders"
-      | "costOptionIndex"
-      | "payOptionalCost"
+      Extract<NonNullable<GrandArchiveMatchState["decision"]>, { kind: "share-reserve" }>,
+      "continuation"
     >;
 
 function projectDecision(
   decision: NonNullable<GrandArchiveMatchState["decision"]>,
 ): GrandArchiveViewerDecision {
-  if (decision.kind !== "choose-replacement" && decision.kind !== "choose-delegated-defender") {
+  if (
+    decision.kind !== "choose-replacement" &&
+    decision.kind !== "choose-delegated-defender" &&
+    decision.kind !== "share-reserve"
+  ) {
     return decision;
   }
   if (decision.kind === "choose-delegated-defender") {
-    const {
-      reservePayment: _reservePayment,
-      costSelections: _costSelections,
-      costPaymentOrders: _costPaymentOrders,
-      costOptionIndex: _costOptionIndex,
-      payOptionalCost: _payOptionalCost,
-      ...visible
-    } = decision;
-    return visible;
+    // Keep this projection explicit. The opposing player should only see
+    // the public declaration, even when reading an older saved decision.
+    return {
+      kind: decision.kind,
+      id: decision.id,
+      playerId: decision.playerId,
+      attackingPlayerId: decision.attackingPlayerId,
+      attackerId: decision.attackerId,
+      candidateIds: decision.candidateIds,
+      additionalTargetIds: decision.additionalTargetIds,
+      ...(decision.attackCardId ? { attackCardId: decision.attackCardId } : {}),
+      weaponIds: decision.weaponIds,
+      resolvedAttack: decision.resolvedAttack,
+      stateVersion: decision.stateVersion,
+    };
   }
   const { continuation: _privateContinuation, ...visible } = decision;
   return visible;
@@ -331,6 +351,7 @@ function projectObject(
   const object = state.objects[objectId];
   if (!object) throw new Error(`Zone contains missing object ${objectId}`);
   const face = grandArchiveObjectFace(program, object);
+  const types = grandArchiveObjectCurrentCharacteristics(program, state, object).types;
   return {
     id: object.id,
     incarnation: object.incarnation,
@@ -346,13 +367,71 @@ function projectObject(
     face: object.face,
     facing: object.facing,
     name: face.name,
-    states: [...grandArchiveObjectEffectiveStates(state, object)],
+    states: [...grandArchiveObjectEffectiveStates(program, state, object)],
     activationStates: [...object.activationStates],
+    keywords: grandArchiveObjectActiveKeywords(program, state, object).map((keyword) => ({
+      name: keyword.name,
+      ...("value" in keyword && typeof keyword.value === "number" ? { value: keyword.value } : {}),
+      ...("lineageName" in keyword ? { value: keyword.lineageName } : {}),
+      ...("subtype" in keyword ? { value: keyword.subtype } : {}),
+    })),
     activationVariables: object.activationVariables,
     cascadeCounts: object.cascadeCounts,
     counters: object.counters,
     damage: object.damage,
+    temporaryDamage: object.temporaryDamage,
+    damageLifetime: types.includes("CHAMPION")
+      ? "champion"
+      : types.includes("ALLY")
+        ? "ally"
+        : null,
   };
+}
+
+/** A suspended play may need the face the player just inspected in this resolution.
+ * Limit retention to that decision's source; never project the whole searched deck. */
+function viewerKnowsPendingPlaySource(
+  state: GrandArchiveMatchState,
+  viewerId: GrandArchivePlayerId,
+  objectId: GrandArchiveObjectId,
+): boolean {
+  const decision = state.decision;
+  const resolution = state.resolution;
+  if (
+    (decision?.kind !== "announce-effect-activation" &&
+      decision?.kind !== "announce-effect-materialization") ||
+    decision.playerId !== viewerId ||
+    decision.cardId !== objectId ||
+    !resolution ||
+    resolution.stackItemId !== decision.stackItemId
+  )
+    return false;
+  const object = state.objects[objectId];
+  if (!object) return false;
+  for (
+    let index = state.eventHistory.length - 1;
+    index >= resolution.startedEventHistoryIndex;
+    index--
+  ) {
+    const event = state.eventHistory[index]!;
+    // Identity knowledge must not survive a move or a hidden-zone reorder.
+    if (event.type === "object-moved" && event.objectId === objectId) return false;
+    if (
+      event.type === "zone-reordered" &&
+      event.playerId === object.ownerId &&
+      event.zone === object.zone
+    )
+      return false;
+    if (event.cause?.kind !== "stack-item" || event.cause.stackItemId !== resolution.stackItemId)
+      continue;
+    if (
+      (event.type === "cards-looked-at" || event.type === "cards-searched") &&
+      event.playerId === viewerId &&
+      event.objectIds.includes(objectId)
+    )
+      return true;
+  }
+  return false;
 }
 
 function viewerMayLookAtFaceDownObject(
@@ -365,12 +444,11 @@ function viewerMayLookAtFaceDownObject(
   if (!object) return false;
   if (object.facing === "face-up") return true;
   if (state.status === "finished" && object.revealAtEndOfGame) return true;
-  if (grandArchiveViewerRetainsBanishedIdentity(state, viewerId, objectId)) return true;
-  if (
-    object.zone !== "main-deck" &&
-    object.zone !== "banishment" &&
-    object.controllerId === viewerId
-  ) {
+  if (viewerKnowsPendingPlaySource(state, viewerId, objectId)) return true;
+  if (grandArchiveViewerSeesResolvingCard(state, viewerId, object)) return true;
+  if (object.zone === "banishment")
+    return grandArchiveViewerKnowsBanishedCard(program, state, viewerId, object);
+  if (object.zone !== "main-deck" && object.controllerId === viewerId) {
     return true;
   }
   return collectGrandArchiveActionRules({
@@ -388,7 +466,7 @@ function viewerMayLookAtFaceDownObject(
       candidateId: object.id,
       bindings: {},
     },
-  }).some((rule) => rule.effect.mode === "allow");
+  }).some((rule) => ruleGrantsPermissionToPlayer(rule, viewerId));
 }
 
 function projectPublicZone(
@@ -423,6 +501,7 @@ export function projectGrandArchiveViewerState(
     const zones: Record<GrandArchiveZone, GrandArchiveViewerZone> = {
       "main-deck": { visibility: "hidden", count: 0, revealedObjects: [] },
       "material-deck": { visibility: "hidden", count: 0, revealedObjects: [] },
+      "song-deck": { visibility: "hidden", count: 0, revealedObjects: [] },
       hand: { visibility: "hidden", count: 0, revealedObjects: [] },
       memory: { visibility: "hidden", count: 0, revealedObjects: [] },
       graveyard: { visibility: "visible", objects: [], hiddenCount: 0 },
@@ -464,6 +543,7 @@ export function projectGrandArchiveViewerState(
       turnOrder: player.turnOrder,
       lost: player.lost,
       conceded: player.conceded,
+      states: grandArchivePlayerEffectiveStates(program, state, playerId),
       ...(player.mastery ? { mastery: player.mastery } : {}),
       zones,
     };
@@ -476,8 +556,9 @@ export function projectGrandArchiveViewerState(
     winnerIds: state.winnerIds,
     gameStates: state.gameStates,
     selfId: viewerId,
+    ...(state.pregame ? { pregameStage: state.pregame.stage } : {}),
     pregamePlayerId:
-      state.status === "pregame" && state.pregame?.stage === "player-actions"
+      state.status === "pregame" && state.pregame && state.pregame.stage !== "starting-champions"
         ? (state.turnOrder[state.pregame.currentPlayerIndex] ?? null)
         : null,
     turn: state.turn,
@@ -507,7 +588,9 @@ export function projectGrandArchiveViewerState(
                       ? ("optional-effect" as const)
                       : decision.kind === "resolve-effect-payment" && decision.mayDecline
                         ? ("optional-payment" as const)
-                        : "minimum" in description && description.minimum === 0
+                        : "minimum" in description &&
+                            description.kind !== "number" &&
+                            description.minimum === 0
                           ? ("optional-selection" as const)
                           : description.kind === "semantic"
                             ? ("unavailable" as const)

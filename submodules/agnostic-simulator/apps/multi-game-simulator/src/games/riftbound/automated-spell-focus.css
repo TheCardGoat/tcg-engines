@@ -1,0 +1,154 @@
+@import "@tcg/simulator-presentation/layers.css";
+
+/* The stage overlays the board; it never reserves a column of playing space. */
+.riftbound-automated-playfield {
+  box-sizing: border-box;
+}
+.riftbound-automated-spell-plane {
+  --resolution-card-width: clamp(88px, min(9.2vw, 19vh), 124px);
+  --resolution-card-top: 30%;
+  --resolution-card-left-rail: calc(100% - var(--resolution-card-width) / 2 - 28px);
+  --resolution-card-right-rail: var(--resolution-card-left-rail);
+}
+.riftbound-automated-spell-plane [data-resolution-side="left"] {
+  --resolution-card-top: 20%;
+}
+.riftbound-pending-links {
+  z-index: 0;
+}
+.riftbound-automated-spell-plane [data-card-presentation-layer="focus"] {
+  z-index: 1;
+}
+.riftbound-automated-spell-plane [data-resolution-phase] .riftbound-floating-spell {
+  filter: drop-shadow(-12px 34px 18px rgb(0 0 0 / 65%)) drop-shadow(-3px 9px 4px rgb(0 0 0 / 45%))
+    drop-shadow(0 0 2px rgb(255 229 163 / 80%));
+}
+.riftbound-floating-spell .riftbound-card-text {
+  padding: 3%;
+  gap: 2px;
+}
+.riftbound-floating-spell .riftbound-card-text p {
+  padding: 4%;
+  line-height: 1.2;
+}
+.riftbound-floating-spell > [inert] {
+  transform: perspective(900px) rotateY(-10deg) rotateZ(2deg);
+  border-radius: 9px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .riftbound-floating-spell > [inert] {
+    transform: none;
+  }
+}
+/* Keep the public chain in the upper mat beside the opponent's hand.
+   The source and its caption share one footprint for both seats and all queue depths. */
+.riftbound-automated-spell-plane [data-resolution-stack] {
+  --chain-caption-width: clamp(125px, 10vw, 155px);
+  --resolution-card-width: clamp(44px, 8vh, 68px);
+  --resolution-card-top: calc(40px + var(--resolution-card-width) * 0.72);
+  --resolution-card-right-rail: min(
+    64%,
+    calc(
+      100% - clamp(150px, 12vw, 180px) - var(--chain-caption-width) - var(--resolution-card-width) /
+        2
+    )
+  );
+  --stack-step-x: clamp(14px, 2vw, 26px);
+  --stack-step-y: 0px;
+}
+.riftbound-automated-spell-plane
+  [data-resolution-stack]
+  .riftbound-floating-spell
+  > [data-stack-status] {
+  inset: 50% auto auto calc(100% + 6px);
+  translate: 0 -50%;
+  width: var(--chain-caption-width);
+  padding: 3px 4px;
+  pointer-events: none;
+  border: 0;
+  background: linear-gradient(90deg, #102229eb, #10222900);
+  box-shadow: inset 2px 0 #ad986985;
+  border-radius: 0;
+}
+.riftbound-automated-spell-plane [data-resolution-stack] [data-stack-status] svg {
+  display: none;
+}
+.riftbound-automated-spell-plane [data-resolution-stack] [data-stack-count] {
+  right: calc(
+    100% - var(--resolution-card-right-rail) + var(--resolution-card-width) / 2 +
+      var(--visible-depth) * var(--stack-step-x)
+  );
+  top: calc(var(--resolution-card-top) - 30px);
+  bottom: auto;
+}
+/* Let the exposed edge of each queued card accept hover, focus and inspection. */
+.riftbound-automated-spell-plane [data-stack-depth]:not([data-stack-depth="0"]) [data-stack-title] {
+  left: 2px;
+  right: auto;
+  max-width: calc(var(--stack-step-x) - 3px);
+  overflow: hidden;
+}
+.riftbound-automated-spell-plane [data-stack-depth][data-stack-preview="true"] [data-stack-title] {
+  max-width: none;
+}
+.riftbound-automated-spell-plane [data-stack-depth]:not([data-stack-depth="0"]) button {
+  inset: 0 auto 0 0;
+  width: var(--stack-step-x);
+  height: 100%;
+}
+
+.riftbound-automated-spell-plane [data-resolution-stack] [data-stack-depth] {
+  --resolution-card-top: inherit;
+  z-index: calc(10 - var(--stack-depth));
+}
+
+.riftbound-automated-spell-plane [data-resolution-stack] [data-stack-preview="true"] {
+  z-index: 12;
+}
+
+.riftbound-automated-spell-plane [data-resolution-stack] .riftbound-floating-spell {
+  border-radius: 8px;
+  background: #10151a;
+  filter: drop-shadow(-7px 16px 12px #000b);
+  box-shadow:
+    0 0 0 1px #b58e53,
+    0 0 12px #d1a25e2e;
+  rotate: calc((var(--stack-depth) - 1) * -1.15deg);
+}
+
+.riftbound-automated-spell-plane [data-resolution-stack] .riftbound-floating-spell > [inert] {
+  transform: none;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.riftbound-automated-spell-plane [data-stack-depth="0"] .riftbound-floating-spell,
+.riftbound-automated-spell-plane [data-stack-preview="true"] .riftbound-floating-spell {
+  box-shadow:
+    0 0 0 1px var(--stack-accent),
+    0 0 2px 2px color-mix(in srgb, var(--stack-accent) 40%, transparent),
+    0 0 24px color-mix(in srgb, var(--stack-accent) 27%, transparent);
+}
+
+.riftbound-automated-spell-plane [data-resolution-stack]:has([data-stack-title])::before {
+  content: "";
+  position: absolute;
+  right: calc(100% - var(--resolution-card-right-rail) - var(--resolution-card-width) / 2 - 30px);
+  top: var(--resolution-card-top);
+  translate: 0 -55%;
+  width: calc(var(--resolution-card-width) + var(--visible-depth) * var(--stack-step-x) + 74px);
+  height: calc(
+    var(--resolution-card-width) * 1.4 + var(--visible-depth) * var(--stack-step-y) + 74px
+  );
+  background: radial-gradient(ellipse at 67% 58%, #08141acc 5%, #0a181e77 36%, transparent 72%);
+  pointer-events: none;
+}
+
+.riftbound-chain-links {
+  z-index: 15;
+}
+
+.riftbound-automated-spell-plane:has([data-stack-count] > button[aria-expanded="true"])
+  .riftbound-chain-links {
+  visibility: hidden;
+}

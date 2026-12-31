@@ -1,5 +1,6 @@
 import type { PlayableGameSlug } from "@tcg/protocol/games";
 import type { TimeControlConfig, TimeControlMode } from "../game-engine/time-control.js";
+import type { RuntimeExecutionProfile } from "./execution-profile.js";
 
 export interface PlayCapabilities {
   matchmaking: boolean;
@@ -14,6 +15,9 @@ export interface PlayGameConfig {
   runtimeAuthority: "server" | "client";
   /** First entry is the hosted practice default; omitted preserves legacy client practice. */
   quickMatchAuthorities?: readonly ["server" | "client", ...("server" | "client")[]];
+  /** Execution profile a server-authority quick match must create with so the
+   * hosted bot path works; omitted games use the unprofiled default adapter. */
+  serverExecutionProfile?: RuntimeExecutionProfile;
   capabilities: PlayCapabilities;
   timeControl: PlayTimeControlPolicy;
 }
@@ -115,8 +119,15 @@ const PLAY_GAME_CONFIGS = {
     slug: "riftbound" as const,
     isActive: true,
     runtimeAuthority: "server" as const,
-    capabilities: definePlayCapabilities({ lobby: true }),
+    capabilities: definePlayCapabilities({ lobby: true, spectating: true }),
     timeControl: clocklessTimeControlPolicy(),
+    // Hosted practice bot seats resolve takeAutomatedAction only through the
+    // automated adapter; the unprofiled default stays manual tabletop.
+    serverExecutionProfile: {
+      id: "riftbound-automated",
+      version: 1,
+      authority: "rules-engine",
+    } as const,
   },
   "one-piece": {
     slug: "one-piece" as const,

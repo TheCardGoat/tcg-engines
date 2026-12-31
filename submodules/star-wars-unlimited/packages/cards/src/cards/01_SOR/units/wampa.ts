@@ -46,14 +46,6 @@ export const swuWampa = {
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_164_Wampa_3890f373aa.png",
     },
     {
-      id: "LOF_164",
-      artId: "255",
-      setCode: "LOF",
-      collectorNumber: "164",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_164_Wampa_3890f373aa.png",
-    },
-    {
       id: "9063454144",
       artId: "255",
       setCode: "SOR",
@@ -68,6 +60,14 @@ export const swuWampa = {
       collectorNumber: "427",
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//0132427en_Wampa_HYP_Foil_e145305934.png",
+    },
+    {
+      id: "0635185029",
+      artId: "swu-db:0635185029",
+      setCode: "SOR",
+      collectorNumber: "427",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/427.png",
     },
   ],
   abilities: [

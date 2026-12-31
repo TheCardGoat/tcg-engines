@@ -25,6 +25,10 @@ export const everythingElseIsObsolete: ActionCard = {
   rarity: "common",
   cost: 3,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_ee9c31f278db4b55bcebaef3782ec9a7",
+    tcgPlayer: "722513",
+  },
   text: "Look at the top 3 cards of your deck. Put one into your inkwell facedown and exerted, one on the top of your deck, and one on the bottom of your deck.",
   actionSubtype: "song",
   abilities: [

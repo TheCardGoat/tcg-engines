@@ -37,22 +37,34 @@ export const gloriousPresence: GrandArchiveCard<GrandArchiveAbilityDefinition, "
               action: "activate",
               subject: {
                 kind: "player",
-                player: "opponent",
+                player: "each-opponent",
               },
               filter: {
+                kind: "element-category",
+                value: "advanced",
+              },
+              condition: {
                 kind: "all",
-                filters: [
+                conditions: [
                   {
-                    kind: "type",
-                    oneOf: ["ALLY"],
-                  },
-                  {
-                    kind: "element-category",
-                    value: "advanced",
-                  },
-                  {
-                    kind: "subtype",
-                    oneOf: ["SHENJU"],
+                    kind: "collection-exists",
+                    collection: {
+                      zones: ["field"],
+                      player: "controller",
+                      filter: {
+                        kind: "all",
+                        filters: [
+                          {
+                            kind: "type",
+                            oneOf: ["ALLY"],
+                          },
+                          {
+                            kind: "subtype",
+                            oneOf: ["SHENJU"],
+                          },
+                        ],
+                      },
+                    },
                   },
                 ],
               },

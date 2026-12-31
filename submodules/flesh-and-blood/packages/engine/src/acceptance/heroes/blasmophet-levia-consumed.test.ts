@@ -18,7 +18,18 @@ import { describe, expect, it } from "vitest";
 import { blasmophetLeviaConsumed } from "../../../../cards/src/cards/demi-heroes/blasmophet-levia-consumed.ts";
 import { dabbleInDarknessRed } from "../../../../cards/src/cards/actions/dabble-in-darkness.ts";
 import { hungeringDemigonYellow } from "../../../../cards/src/cards/actions/hungering-demigon.ts";
-import { FabTestEngine } from "../../testing/test-engine.ts";
+import { fastingCarcassRed } from "../../../../cards/src/cards/actions/fasting-carcass.ts";
+import {
+  FabTestEngine,
+  FAB_MANUAL_HARNESS,
+  expectFabUnplayable,
+  expectFabPlayer,
+} from "../../testing/index.ts";
+import {
+  createFabMatchContext,
+  restoreFabMatchSnapshot,
+  serializeFabMatchSnapshot,
+} from "../../snapshot/match-context.ts";
 import { bravo, dash, nimblismBlue, snatchRed } from "../../rules/fixtures.ts";
 import { levia } from "../../../../cards/src/cards/heroes/levia.ts";
 import { leviaRedeemed } from "../../../../cards/src/cards/demi-heroes/levia-redeemed.ts";
@@ -90,36 +101,45 @@ describe("Blasmophet, Levia Consumed demi-hero (DTD164)", () => {
     expect(Bravo.zone("banished")).not.toContain(dabbleInDarknessRed.canonicalId);
   });
 
-  it("a2 once-per-turn: second blood-debt play from banished is rejected", () => {
-    // Use two zero-cost blood-debt cards
+  it("a2 once-per-turn survives a save with an action point and an eligible card left", async () => {
+    const cards = await loadFleshAndBloodStructuredCards([leviaRedeemed.canonicalId]);
+    const physicalLevia = cards.get(leviaRedeemed.canonicalId);
+    if (!physicalLevia) throw new Error("physical DTD164 was not registered");
     const game = FabTestEngine.start(
       {
-        hero: bravo,
-        arena: [blasmophetLeviaConsumed],
-        banished: [dabbleInDarknessRed, dabbleInDarknessRed],
-        deck: 4,
+        hero: levia,
+        inventory: [physicalLevia],
+        life: 14,
+        hand: [],
+        banished: [fastingCarcassRed, dabbleInDarknessRed],
+        deck: 12,
       },
-      { hero: dash, deck: 4 },
-      { autoPassPriority: false },
+      { hero: dash, hand: [], deck: 8 },
+      FAB_MANUAL_HARNESS,
     );
-    const Bravo = game.as(bravo);
+    const Levia = game.as(levia);
+    Levia.endTurn();
+    game.untilIdle({ optionals: "accept", ordering: "listed" });
+    game.as(dash).endTurn();
+    game.untilIdle();
+    expect(Levia.zone("heroZone")).toContain(physicalLevia.canonicalId);
+    Levia.play(fastingCarcassRed, { from: "banished" });
+    game.untilIdle();
+    expectFabPlayer(Levia).toHaveAP(1);
 
-    // First play should succeed
-    const first = Bravo.play(dabbleInDarknessRed, { from: "banished" });
-    expect(first.accepted).toBe(true);
-
-    // Resolve the combat/stack so we're back in main phase
-    game.passBoth();
-
-    // Second play should be rejected — once per turn limit
-    const second = Bravo.expectFailure({
-      move: "begin-play",
-      payload: {
-        instanceId: Bravo.findCardInZone("banished", dabbleInDarknessRed),
-        from: "banished",
-      },
-    });
-    expect(second.accepted).toBe(false);
+    const state = game.getState();
+    const restored = restoreFabMatchSnapshot(
+      JSON.parse(JSON.stringify(serializeFabMatchSnapshot(state))),
+      createFabMatchContext(state.cardDefinitions, state.publicCardIdentities),
+    );
+    const resumed = FabTestEngine.fromState(restored);
+    const transformed = resumed.as(physicalLevia);
+    expectFabPlayer(transformed).toHaveAP(1);
+    expectFabUnplayable(
+      () => transformed.play(dabbleInDarknessRed, { from: "banished" }),
+      /permission|limit/i,
+    );
+    expect(transformed.zone("banished")).toContain(dabbleInDarknessRed.canonicalId);
   });
 
   it("a2: non-blood-debt card cannot be played from banished", () => {

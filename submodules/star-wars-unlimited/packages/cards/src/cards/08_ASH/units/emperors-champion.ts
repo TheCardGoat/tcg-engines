@@ -39,6 +39,22 @@ export const swuEmperorsChampion = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010193_EN_Emperor_s_Champion_a869c6d666.png",
     },
+    {
+      id: "0710079899",
+      artId: "swu-db:0710079899",
+      setCode: "ASH",
+      collectorNumber: "457",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/457.png",
+    },
+    {
+      id: "9596271033",
+      artId: "swu-db:9596271033",
+      setCode: "ASH",
+      collectorNumber: "695",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/695.png",
+    },
   ],
   abilities: [
     {

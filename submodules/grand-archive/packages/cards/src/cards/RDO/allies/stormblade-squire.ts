@@ -41,22 +41,6 @@ export const stormbladeSquire: GrandArchiveCard<GrandArchiveAbilityDefinition, "
               },
             },
           },
-          variables: [
-            {
-              symbol: "X",
-              kind: "derived",
-              amount: {
-                kind: "property",
-                subject: {
-                  kind: "bound",
-                  binding: "banished-cards",
-                },
-                property: "reserve-cost",
-                basis: "last-known",
-                missing: "zero",
-              },
-            },
-          ],
           effect: {
             kind: "optional",
             player: "controller",
@@ -104,8 +88,14 @@ export const stormbladeSquire: GrandArchiveCard<GrandArchiveAbilityDefinition, "
                       operands: [
                         2,
                         {
-                          kind: "variable",
-                          symbol: "X",
+                          kind: "property",
+                          subject: {
+                            kind: "bound",
+                            binding: "banished-cards",
+                          },
+                          property: "reserve-cost",
+                          basis: "last-known",
+                          missing: "zero",
                         },
                       ],
                     },

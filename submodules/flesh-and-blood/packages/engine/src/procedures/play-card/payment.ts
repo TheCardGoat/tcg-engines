@@ -1,5 +1,6 @@
 import type { FabMatchState } from "../../state.ts";
-import { appendFabEventGroup, reduceFabEventJournal } from "../../kernel/event-journal.ts";
+import { previewPaymentJournal } from "../../kernel/replacements/pitch.ts";
+import { appendFabEventGroup } from "../../kernel/event-journal.ts";
 import type { FabDecisionAnswer, FabDecisionContinuation } from "../../rules/process.ts";
 import {
   reconcileFabContinuousEffectsForPreview,
@@ -14,7 +15,7 @@ import { advanced, failure, reversePlay } from "./types.ts";
 import { compileFabContinuousEffect } from "../../rules/continuous/compiler.ts";
 import { resolveContinuousExpiry } from "../../rules/proposals/shared.ts";
 import { finalizePlay } from "./finalize.ts";
-import { paymentCandidates } from "./helpers.ts";
+import { playPaymentQuote } from "./helpers.ts";
 import { createFabPaymentDecision } from "../../kernel/decision-builders.ts";
 import { publishFabDecision } from "../../kernel/decision-state.ts";
 import {
@@ -50,6 +51,7 @@ import {
   thenBenefitEffects,
   isVariableTapPlayCost,
   destroyPlayCostCandidates,
+  eachHeroDestroyPools,
   variableTapCostCandidates,
   zonePlayCostCandidates,
 } from "./effect-costs.ts";
@@ -89,7 +91,7 @@ export function resumeFabPlayPayment(
   ) {
     return failure(state, "That FAB payment card has already been used.", "invalid_play_payment");
   }
-  const preview = reduceFabEventJournal(state, procedure.eventGroups);
+  const preview = previewPaymentJournal(state, procedure.eventGroups);
   if (!preview.committed)
     return failure(state, "The tentative play journal cannot be reduced.", "invalid_play_journal");
   const paymentState = preview.state;
@@ -142,7 +144,7 @@ export function advancePlayAssetPayment(
   const procedure = process?.procedure;
   if (!process || procedure?.kind !== "play-card")
     return failure(state, "The play procedure is missing.", "stale_play_process");
-  const preview = reduceFabEventJournal(state, procedure.eventGroups);
+  const preview = previewPaymentJournal(state, procedure.eventGroups);
   if (!preview.committed)
     return failure(state, "The tentative play journal cannot be reduced.", "invalid_play_journal");
   const previewState = reconcileFabContinuousEffectsForPreview(
@@ -169,7 +171,8 @@ export function advancePlayAssetPayment(
     playPermission?.parameters.kind === "play-card"
       ? playPermission.parameters.costModification
       : null;
-  const evaluatedCost = announced.current.numeric.cost ?? 0;
+  const variableCost = (announced.base.costXMultiplier ?? 0) * (procedure.chosenX ?? 0);
+  const evaluatedCost = (announced.current.numeric.cost ?? 0) + variableCost;
   // CR 8.3.38b is part of the declared method, not a transient quote-only
   // modifier. Reconciliation must retain the doubled starting asset-cost.
   const declaredAssetCost =
@@ -205,15 +208,13 @@ export function advancePlayAssetPayment(
             : Math.max(0, declaredAssetCost);
   }
   const player = previewState.players[procedure.actorId]!;
-  const maximumResources =
-    player.chiPoints +
-    player.resourcePoints +
-    paymentCandidates(
-      previewState,
-      procedure.actorId,
-      procedure.object.instanceId,
-      procedure.pitchedInstanceIds,
-    ).reduce((total, candidate) => total + candidate.value, 0);
+  const quote = playPaymentQuote(
+    previewState,
+    procedure.actorId,
+    procedure.object.instanceId,
+    procedure.pitchedInstanceIds,
+  );
+  const maximumResources = player.chiPoints + player.resourcePoints + quote.total;
   if (maximumResources < procedure.resourceCost) {
     return reversePlay(state, process.processId, procedure.actorId, {
       code: "required_cost_unpayable",
@@ -227,12 +228,7 @@ export function advancePlayAssetPayment(
     });
   const remaining = Math.max(0, procedure.resourceCost - player.chiPoints - player.resourcePoints);
   if (remaining > 0) {
-    const candidates = paymentCandidates(
-      state,
-      procedure.actorId,
-      procedure.object.instanceId,
-      procedure.pitchedInstanceIds,
-    );
+    const { candidates } = quote;
     if (candidates.length === 0)
       return reversePlay(state, process.processId, procedure.actorId, {
         code: "required_cost_unpayable",
@@ -464,6 +460,20 @@ export function advancePlayEffectPayment(
       }
       continue;
     }
+    const pools = eachHeroDestroyPools(preview, procedure.actorId, cost);
+    if (
+      pools &&
+      (pools.length !== procedure.effectCostTargetIds.length ||
+        pools.some(
+          (pool, i) =>
+            !pool.candidates.some((item) => item.instanceId === procedure.effectCostTargetIds[i]),
+        ))
+    ) {
+      return reversePlay(state, process.processId, procedure.actorId, {
+        code: "required_cost_unpayable",
+        message: "Each eligible hero must destroy one matching permanent.",
+      });
+    }
     if (cost.type === "destroy") {
       const candidates = new Map(
         destroyPlayCostCandidates(preview, procedure.actorId, spec).map(
@@ -497,7 +507,7 @@ export function advancePlayEffectPayment(
               actorId: procedure.actorId,
               command: "play-effect-cost",
             },
-            controllerId: procedure.actorId,
+            controllerId: pools ? (target.controllerId ?? target.ownerId) : procedure.actorId,
             source: procedure.object,
             affected: [target],
             bindings: { usurped: target, attack: procedure.object },
@@ -516,7 +526,7 @@ export function advancePlayEffectPayment(
               actorId: procedure.actorId,
               command: "play-effect-cost",
             },
-            controllerId: procedure.actorId,
+            controllerId: pools ? (target.controllerId ?? target.ownerId) : procedure.actorId,
             source: procedure.object,
             affected: [target],
             bindings: {
@@ -621,6 +631,29 @@ export function advancePlayEffectPayment(
           const [picked] = pool.splice(index, 1);
           if (picked) paid.push(picked);
         }
+      } else if (
+        isRequiredBanishHandPlayCost(cost, spec.optional) ||
+        isRequiredBanishGraveyardPlayCost(cost, spec.optional)
+      ) {
+        const needed = banishPlayCostCount(cost) ?? procedure.chosenX;
+        const chosen = new Set(procedure.effectCostTargetIds);
+        const pool = zonePlayCostCandidates(
+          preview,
+          procedure.actorId,
+          procedure.object.instanceId,
+          from,
+          filter,
+        );
+        paid = pool.filter((card) => chosen.has(card.instanceId));
+        if (
+          paid.length !== needed ||
+          chosen.size !== needed ||
+          procedure.effectCostTargetIds.length !== needed
+        )
+          return reversePlay(state, process.processId, procedure.actorId, {
+            code: "required_cost_unpayable",
+            message: "The chosen cards cannot pay the banish cost.",
+          });
       } else {
         paid = procedure.effectCostTargetIds.flatMap((instanceId) => {
           const object = snapshotPlayCostObject(preview, procedure.actorId, instanceId);
@@ -862,7 +895,7 @@ export function advancePlayEffectPayment(
     procedure.costBindings = { ...procedure.costBindings, [PLAY_COST_THEN_APPLIED_KEY]: true };
   }
   procedure.effectCostPaid = true;
-  const paidPreview = reduceFabEventJournal(state, procedure.eventGroups);
+  const paidPreview = previewPaymentJournal(state, procedure.eventGroups);
   return paidPreview.committed
     ? finalizePlay(state, paidPreview.state, options)
     : failure(state, "The effect-cost journal cannot be reduced.", "invalid_play_journal");
@@ -882,6 +915,14 @@ function applyDeclaredPlayCostThenEffects(
     if (spec.optional || spec.role === "alternative-cost") {
       if (isPlayCostDeclared(procedure.costBindings, spec.abilityId) !== true) continue;
     }
+    // A paid attack target already belongs to this layer. It does not
+    // grant a second target to any later attack.
+    if (
+      spec.then.type === "rule-modification" &&
+      spec.then.action === "attack-target" &&
+      spec.then.target === "additional-target"
+    )
+      continue;
     let benefit = spec.then;
     if (benefit.type === "conditional") {
       const view = buildFabRulesView(preview);

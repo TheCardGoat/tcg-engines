@@ -1,93 +1,36 @@
 ---
 official_source:
   publisher: "Bandai"
-  url: "https://www.gundam-gcg.com/en/pdf/comprehensiverules_en.pdf?260917="
+  url: "https://www.gundam-gcg.com/en/pdf/comprehensiverules_en.pdf?261016"
   relation: "current_index"
-  copy_version: "1.5.0"
+  retrieved_at: "2026-12-20"
+  copy_version: "1.10.0"
 ---
 
-# Combat & Battles
+# Combat and battles
 
-Reference for attack declarations, battle steps, damage, shields, and blocking.  
-Source: Gundam Card Game Comprehensive Rules Ver. 1.5.0
+Use the [Gundam comprehensive rules, version 1.10.0](https://www.gundam-gcg.com/en/pdf/comprehensiverules_en.pdf?261016), sections 5-22, 8, 9 and 13-1.
 
----
+## Declaring an attack (section 8)
 
-## Declaring an Attack (Section 8)
+Rest an eligible active Unit. Normally choose the opponent or one of their rested Units. A Link can let a newly deployed Unit attack. A card effect can change the set of legal targets.
 
-- Only **Units** can attack.
-- A Unit must be **active** (not rested) to declare an attack.
-- Declaring an attack **rests** the attacking Unit.
-- Units **cannot attack on the turn they enter the field** unless an effect overrides this (e.g., entering via link).
+## Battle steps (section 8)
 
-### Valid Attack Targets
+1. Declare the attack and its target. Resolve attack triggers.
+2. The standby player may use Blocker once for this attack. The blocker rests and becomes the target. An attacker with High-Maneuver prevents that activation.
+3. In the [action step](effects-and-resolution.md#action-steps-section-9), the standby player acts first. Both players must pass in succession to finish the step.
+4. For a Unit battle, both sides normally deal battle damage equal to their AP at the same time. An attacker with First Strike deals damage first. If that destroys the other Unit, it cannot deal damage back.
+5. Finish battle effects before the next main-phase action. If an attacking Unit or target Unit leaves at an earlier step, check the battle-end rules in 8-2 to 8-4.
 
-- The **opponent player** directly.
-- An opponent's **rested Unit** in the battle area.
-- You **cannot** attack an active (ready) opponent Unit.
+## Shield mechanics
 
----
+A successful attack on a player checks the Base first, then the top Shield. A Shield destroyed by damage is revealed. Its owner may use Burst before it enters the trash. Suppression damages two Shields simultaneously if two are available. Losing the last Shield alone does not lose the game. A player with an empty Shield area loses if they take battle damage from a Unit (8-5-2 and 11-2).
 
-## Battle Steps (Section 8)
+## Damage and destruction
 
-Each attack resolves through five sequential steps:
+Damage reduced to zero counts as no damage (5-21). Check destruction and other automatic rules separately. Breach can damage the first card in the Shield area when the attacker destroys an enemy Unit with battle damage, including a mutual destruction (13-1-2).
 
-### 1. Attack Step
+## Battles without an attack step
 
-- The active player declares an attacker and a target.
-- The attacking Unit rests.
-- 【Attack】 trigger effects resolve.
-
-### 2. Block Step
-
-- The defending player may declare a **Blocker**.
-- A Unit with `<Blocker>` may rest itself to redirect the attack to itself.
-- If a blocker is declared, the attack target changes to the blocking Unit.
-
-### 3. Action Step
-
-- Players alternate performing actions (see [action-steps.md](../references/effects-and-resolution.md#action-steps-section-9) in effects reference).
-- Options: play an action-timing card, activate an 【Action】 or 【Activate·Action】 effect, or pass.
-- The step ends when both players pass consecutively.
-
-### 4. Damage Step
-
-- **Unit vs. Unit:** Both Units deal damage equal to their AP to each other simultaneously.
-  - A Unit whose accumulated damage meets or exceeds its HP is **destroyed** and sent to the trash.
-  - `<First Strike>` — The Unit with First Strike deals its damage first. If this destroys the opposing Unit, the opposing Unit does not deal damage back.
-- **Unit vs. Player (direct attack):** The attacking Unit deals damage to the opponent's **shields**.
-  - Remove 1 shield per hit. The removed shield is flipped face-up; if it has a 【Burst】 effect, the defending player may activate it.
-  - `<Breach N>` — After destroying an enemy Unit, deal N additional damage to shields.
-  - `<Suppression N>` — Hit N shields instead of 1.
-  - If the defending player has **no shields remaining** when they would take damage, they are **defeated**.
-
-### 5. End Step
-
-- Battle cleanup.
-- Proceed to the next action in the Main Phase or the next attack.
-
----
-
-## Shield Mechanics
-
-- Shields are placed face-down during setup (6 shields).
-- Bases occupy the shield area and absorb damage before regular shields.
-- When a shield is removed by battle damage, it is flipped face-up. If it has 【Burst】, the owner may resolve it immediately.
-- A player with 0 shields who takes battle damage **loses the game**.
-
----
-
-## Damage & Destruction
-
-- Damage is tracked via counters on Units.
-- When a Unit's accumulated damage ≥ HP, it is destroyed and sent to the trash.
-- Attached Pilots move with the Unit to the same destination.
-- Destruction is checked during **rules management** (Section 11).
-
----
-
-## Key Constraints
-
-- Resolve each attack fully before declaring the next.
-- `<Blocker>` redirects the attack — if the original target was the player, blocking converts it to a Unit fight; no shield damage occurs.
-- `<High-Maneuver>` prevents the attack from being blocked.
+A card can start a battle directly at the damage step. Skip Attack triggers. If an effect names two Units in order, use the first as attacker and the second as target. First Strike can still change damage order (5-22 and 13-1-5-4).

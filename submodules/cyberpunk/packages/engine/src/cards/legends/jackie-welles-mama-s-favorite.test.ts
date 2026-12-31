@@ -31,7 +31,7 @@ describe("Jackie Welles — Mama's Favorite", () => {
       printNumber: "073",
       rarity: "Rare",
       rulesText:
-        "{Go Solo} (Pay this Legend's cost to play it as a ready Unit. It can attack this turn. If it leaves the field, remove it from the game.)\nIf a friendly Unit would be defeated, you may spend 1 €$ to defeat this Legend instead. (Remove it from the game.)",
+        "{Go Solo} (Pay this Legend's cost to play it as a ready Unit. It can attack this turn. If it leaves the field, remove it from the game.)\nIf a friendly Unit would be defeated, you may pay 1 €$ to defeat this Legend instead. (Remove it from the game.)",
     });
     expect(jackie.abilities).toEqual([
       {
@@ -43,7 +43,7 @@ describe("Jackie Welles — Mama's Favorite", () => {
       },
       {
         kind: "static",
-        text: "If a friendly Unit would be defeated, you may spend 1 €$ to defeat this Legend instead. (Remove it from the game.)",
+        text: "If a friendly Unit would be defeated, you may pay 1 €$ to defeat this Legend instead. (Remove it from the game.)",
         effects: [
           {
             effect: "grantRule",

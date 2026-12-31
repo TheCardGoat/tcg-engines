@@ -16,7 +16,7 @@ export const sets: Record<string, SwuSetDefinition> = {
     id: "shd",
     code: "SHD",
     name: "Shadows of the Galaxy",
-    releaseDate: "2024-07-09",
+    releaseDate: "2024-07-12",
   },
   twi: {
     id: "twi",
@@ -28,13 +28,13 @@ export const sets: Record<string, SwuSetDefinition> = {
     id: "jtl",
     code: "JTL",
     name: "Jump to Lightspeed",
-    releaseDate: "2025-01-17",
+    releaseDate: "2025-03-14",
   },
   lof: {
     id: "lof",
     code: "LOF",
     name: "Legends of the Force",
-    releaseDate: "2025-03-14",
+    releaseDate: "2025-07-11",
   },
   law: {
     id: "law",
@@ -52,18 +52,31 @@ export const sets: Record<string, SwuSetDefinition> = {
     id: "ts26",
     code: "TS26",
     name: "Twin Suns 2026",
-    releaseDate: "2026-04-01",
+    releaseDate: "2026-05-08",
   },
   ash: {
     id: "ash",
     code: "ASH",
     name: "Ashes of the Empire",
-    releaseDate: "2026-07-01",
+    releaseDate: "2026-07-17",
   },
   ibh: {
     id: "ibh",
     code: "IBH",
     name: "Intro Battle: Hoth",
+    releaseDate: "2025-10-03",
+  },
+  hmw: {
+    id: "hmw",
+    code: "HMW",
+    name: "Homeworlds",
+    releaseDate: "2026-10-09",
+  },
+  ic27: {
+    id: "ic27",
+    code: "IC27",
+    name: "Icons 2027 Edition",
+    releaseDate: "2026-11-20",
   },
 };
 

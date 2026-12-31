@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { fabBoardTransfers, FAB_TRANSFER_DURATION_MS } from "./transfers";
+import { CARD_MOTION, cardMotionMs, compileAnimationPlan } from "@tcg/simulator-runtime/animation";
+import { fabBoardTransfers } from "./transfers";
 import { fabHiddenZoneTransfers } from "@tcg/flesh-and-blood-server-adapter/animation";
 import type { FabPresentationCard, FabPresentationZone } from "./state";
 
@@ -134,7 +135,7 @@ describe("FAB board transfers", () => {
             to === "stack"
               ? { kind: "entity", id: "a" }
               : { kind: "zone", id: `p1:${to}`, ownerId: "p1" },
-          durationMs: FAB_TRANSFER_DURATION_MS,
+          durationMs: CARD_MOTION.transfer,
         }),
       ]);
     },
@@ -162,6 +163,34 @@ describe("FAB board transfers", () => {
         }),
       ]),
     );
+  });
+
+  it("uses the last of the capped deal flights for the turn cue at each speed", () => {
+    const ids = Array.from({ length: 8 }, (_, i) => String(i));
+    const hints = fabHiddenZoneTransfers(
+      new Map(ids.map((id) => [id, { kind: "zone", id: "p1:deck", ownerId: "p1" }])),
+      new Map(ids.map((id) => [id, { kind: "zone", id: "p1:hand", ownerId: "p1" }])),
+      "deal",
+      { kind: "turn", fromPlayerId: "p2", toPlayerId: "p1", turnNumber: 2 },
+    );
+    const plan = fabBoardTransfers(
+      board(...ids.map((id) => card(id, "deck", true))),
+      board(...ids.map((id) => card(id, "hand"))),
+      "deal",
+      "p1",
+      hints,
+    );
+    if (!plan) throw new Error("Missing deal plan");
+    for (const speed of ["fast", "normal", "slow", "off"] as const) {
+      const { steps, audioCues } = compileAnimationPlan(plan, speed);
+      expect(steps[0]?.durationMs).toBe(cardMotionMs("transfer", speed));
+      expect(steps[1]?.startAtMs).toBe(cardMotionMs("stagger", speed));
+      expect(steps.at(-2)?.startAtMs).toBe(cardMotionMs("staggerCap", speed));
+      expect(audioCues.at(-1)).toMatchObject({
+        cue: "turn.change",
+        startAtMs: steps.at(-2)?.endAtMs,
+      });
+    }
   });
 
   it("uses independent anonymous endpoints for an opponent draw", () => {
@@ -244,6 +273,6 @@ describe("FAB board transfers", () => {
 
     expect(plan?.steps).toHaveLength(2);
     expect(plan?.steps.every((step) => step.startAtMs === 0)).toBe(true);
-    expect(plan?.steps.every((step) => step.durationMs === 440)).toBe(true);
+    expect(plan?.steps.every((step) => step.durationMs === CARD_MOTION.transfer)).toBe(true);
   });
 });

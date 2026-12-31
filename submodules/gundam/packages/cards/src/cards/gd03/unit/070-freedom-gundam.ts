@@ -61,18 +61,14 @@ export const gd03FreedomGundam070: UnitCard = {
   effects: [
     {
       type: "constant",
-      activation: {
-        conditions: [{ type: "selfIsRested" }],
-      },
+      activation: { conditions: [{ type: "selfIsRested" }] },
       directives: [
         {
           action: {
             action: "preventDamageToZone",
             protectedArea: { kind: "zone", zone: "shieldArea" },
-            unitFilter: {
-              owner: "opponent",
-              cardType: "unit",
-            },
+            damageType: "battle",
+            unitFilter: { owner: "opponent", cardType: "unit" },
             duration: "permanent",
           },
         },

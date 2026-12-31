@@ -1,0 +1,193 @@
+{
+  "expectedCues": ["card.draw", "resource.gain", "card.move", "turn.change"],
+  "revision": 2,
+  "fromRevision": 1,
+  "decision": {
+    "score": -12.192999999999998,
+    "nodes": 11,
+    "opponentNodes": 0,
+    "depth": 6,
+    "exhausted": false,
+    "informationPolicy": "oracle",
+    "enginePolicy": "expert-oracle-v5",
+    "profile": "expert-review-v49",
+    "limits": {
+      "maxNodes": 768,
+      "depth": 6,
+      "beamWidth": 3,
+      "candidatesPerNode": 24,
+      "reviewSafety": true
+    },
+    "durationMs": 12.800000000745058
+  },
+  "startedAt": 38075.599999997765,
+  "motion": [
+    {
+      "id": "card:42",
+      "kind": "rune-transfer",
+      "phase": "started",
+      "at": 38211.39999999851
+    },
+    {
+      "id": "card:46",
+      "kind": "rune-transfer",
+      "phase": "started",
+      "at": 38211.5
+    },
+    {
+      "id": "return:0:p2:hand:3",
+      "kind": "card-transfer",
+      "phase": "started",
+      "at": 38362.199999999255
+    },
+    {
+      "id": "0:card:26",
+      "kind": "card-flip",
+      "phase": "started",
+      "at": 38362.29999999702
+    },
+    {
+      "id": "0:p2:hand:3",
+      "kind": "card-transfer",
+      "phase": "started",
+      "at": 38362.29999999702
+    },
+    {
+      "id": "card:42",
+      "kind": "rune-transfer",
+      "phase": "settled",
+      "at": 38667.099999997765
+    },
+    {
+      "id": "card:46",
+      "kind": "rune-transfer",
+      "phase": "settled",
+      "at": 38728.89999999851
+    },
+    {
+      "id": "0:card:26",
+      "kind": "card-flip",
+      "phase": "settled",
+      "at": 38779
+    },
+    {
+      "id": "return:0:p2:hand:3",
+      "kind": "card-transfer",
+      "phase": "settled",
+      "at": 39116.39999999851
+    },
+    {
+      "id": "0:p2:hand:3",
+      "kind": "card-transfer",
+      "phase": "settled",
+      "at": 39974.89999999851
+    }
+  ],
+  "audio": [
+    {
+      "label": "played",
+      "payload": {
+        "cue": "turn.change",
+        "assetUrl": "https://cdn.tcg.online/public/riftbound/audio/fantasy-deck-builder/v1/turn-change.aa532f9e830a396b.mp3"
+      },
+      "at": 38146.39999999851
+    },
+    {
+      "label": "started",
+      "payload": {
+        "cue": "turn.change",
+        "contextState": "running",
+        "volume": 75
+      },
+      "at": 38311.79999999702
+    },
+    {
+      "label": "played",
+      "payload": {
+        "cue": "resource.gain",
+        "assetUrl": "https://cdn.tcg.online/public/riftbound/audio/fantasy-deck-builder/v1/resource-gain.364c9751647850fe.mp3"
+      },
+      "at": 38667
+    },
+    {
+      "label": "started",
+      "payload": {
+        "cue": "resource.gain",
+        "contextState": "running",
+        "volume": 75
+      },
+      "at": 38704.099999997765
+    },
+    {
+      "label": "played",
+      "payload": {
+        "cue": "resource.gain",
+        "assetUrl": "https://cdn.tcg.online/public/riftbound/audio/fantasy-deck-builder/v1/resource-gain.364c9751647850fe.mp3"
+      },
+      "at": 38728.79999999702
+    },
+    {
+      "label": "started",
+      "payload": {
+        "cue": "resource.gain",
+        "contextState": "running",
+        "volume": 75
+      },
+      "at": 38757.29999999702
+    },
+    {
+      "label": "played",
+      "payload": {
+        "cue": "card.draw",
+        "assetUrl": "https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/card-slide-3.ogg"
+      },
+      "at": 38779
+    },
+    {
+      "label": "started",
+      "payload": {
+        "cue": "card.draw",
+        "contextState": "running",
+        "volume": 75
+      },
+      "at": 38782
+    },
+    {
+      "label": "played",
+      "payload": {
+        "cue": "card.move",
+        "assetUrl": "https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/card-slide-1.ogg"
+      },
+      "at": 39116.29999999702
+    },
+    {
+      "label": "started",
+      "payload": {
+        "cue": "card.move",
+        "contextState": "running",
+        "volume": 75
+      },
+      "at": 39156.89999999851
+    },
+    {
+      "label": "played",
+      "payload": {
+        "cue": "card.draw",
+        "assetUrl": "https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/card-slide-3.ogg"
+      },
+      "at": 39974.89999999851
+    },
+    {
+      "label": "started",
+      "payload": {
+        "cue": "card.draw",
+        "contextState": "running",
+        "volume": 75
+      },
+      "at": 40017.5
+    }
+  ],
+  "note": "",
+  "reviewed": false,
+  "settledAt": 40269.199999999255
+}

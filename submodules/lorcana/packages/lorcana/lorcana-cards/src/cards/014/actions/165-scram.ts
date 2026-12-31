@@ -27,6 +27,7 @@ export const scram: ActionCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_fbad04e914b74e78958db0a46870584d",
+    tcgPlayer: "722515",
   },
   text: "Put chosen opposing character with cost 2 or less into their player's inkwell facedown and exerted.",
   abilities: [

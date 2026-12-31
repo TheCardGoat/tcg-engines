@@ -1,6 +1,6 @@
 # Card Zones - By Topic Index
 
-**Comprehensive Rules Version 2.0.1** - Effective February 5, 2026
+**[Comprehensive Rules 2.3.0](https://files.disneylorcana.com/CRUpdate_EN_Oct-2026.pdf) index** - Effective October 16, 2026
 
 ## Overview
 
@@ -140,7 +140,7 @@ The bag is a non-physical zone for triggered abilities.
 ### Key Points
 
 - Abilities added during resolving wait for next check
-- Game state check after each effect
+- Game state check after the complete action or ability
 - If player leaves game, their abilities in bag cease to exist
 
 ---

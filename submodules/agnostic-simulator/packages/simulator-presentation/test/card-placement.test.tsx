@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
-import { act } from "react";
-import { createRoot } from "react-dom/client";
+import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Group } from "three";
 
@@ -16,19 +15,35 @@ vi.mock("@react-three/fiber", () => ({
 }));
 import { useCardPose, type ScenePose } from "../src/three";
 
-let unmount = () => {};
 afterEach(() => {
-  unmount();
+  cleanup();
   vi.restoreAllMocks();
 });
-test("placement keeps the release pose, settles before turning, and lands once", async () => {
+test("a privacy reset snaps without starting a transfer that it immediately cancels", () => {
+  const object = new Group();
+  const onStart = vi.fn(() => vi.fn());
+  const onComplete = vi.fn();
+  function Pose({ concealed }: { concealed: boolean }) {
+    const ref = useCardPose(
+      { x: concealed ? 0 : 100, y: 0, z: 0, scale: 1, turn: 0 },
+      {
+        resetKey: concealed,
+        transition: { key: concealed, duration: 0.3, lift: 1, onStart, onComplete },
+      },
+    );
+    ref.current = object;
+    return null;
+  }
+  const { rerender } = render(<Pose concealed />);
+  rerender(<Pose concealed={false} />);
+  expect(object.position.x).toBe(100);
+  expect(onStart).not.toHaveBeenCalled();
+  expect(onComplete).not.toHaveBeenCalled();
+});
+test("placement keeps the release pose, settles before turning, and lands once", () => {
   vi.spyOn(document, "hidden", "get").mockReturnValue(false);
   const object = new Group();
   const onComplete = vi.fn();
-  const root = createRoot(document.createElement("div"));
-  unmount = () => {
-    act(() => root.unmount());
-  };
   const hand: ScenePose = { x: 0, y: -500, z: 85, scale: 180, turn: -0.1 };
   const resource: ScenePose = { x: 150, y: -300, z: 12, scale: 42, turn: Math.PI };
   function Pose({ target, keyId }: { target: ScenePose; keyId: string }) {
@@ -39,31 +54,27 @@ test("placement keeps the release pose, settles before turning, and lands once",
     ref.current = object;
     return null;
   }
-  await act(async () => root.render(<Pose target={hand} keyId="hand" />));
+  const { rerender } = render(<Pose target={hand} keyId="hand" />);
   object.position.set(90, -310, 85); // Existing mesh at the player's release point.
-  await act(async () => root.render(<Pose target={resource} keyId="resource" />));
+  rerender(<Pose target={resource} keyId="resource" />);
   expect(object.position.x).toBe(90);
   renderState.frame({}, 0.09);
   expect(object.rotation.z).toBeCloseTo(-0.1);
   expect(object.scale.x).toBeLessThan(180);
   expect(onComplete).not.toHaveBeenCalled();
-  renderState.frame({}, 0.28);
+  for (let frame = 0; frame < 24; frame++) renderState.frame({}, 1 / 60);
   expect(object.position.x).toBe(150);
   expect(object.rotation.z).toBeCloseTo(Math.PI);
   expect(object.scale.x).toBe(42);
   expect(onComplete).toHaveBeenCalledTimes(1);
   renderState.frame({}, 0.1);
-  await act(async () => root.render(<Pose target={resource} keyId="resource" />));
+  rerender(<Pose target={resource} keyId="resource" />);
   expect(onComplete).toHaveBeenCalledTimes(1);
 });
 
-test("reduced motion places immediately and completes once", async () => {
+test("reduced motion places immediately and completes once", () => {
   const object = new Group();
   const onComplete = vi.fn();
-  const root = createRoot(document.createElement("div"));
-  unmount = () => {
-    act(() => root.unmount());
-  };
   function Pose({ resource }: { resource: boolean }) {
     const ref = useCardPose(
       {
@@ -82,12 +93,12 @@ test("reduced motion places immediately and completes once", async () => {
     ref.current = object;
     return null;
   }
-  await act(async () => root.render(<Pose resource={false} />));
+  const { rerender } = render(<Pose resource={false} />);
   expect(onComplete).not.toHaveBeenCalled();
-  await act(async () => root.render(<Pose resource />));
+  rerender(<Pose resource />);
   expect(object.position.x).toBe(150);
   expect(object.scale.x).toBe(42);
   expect(onComplete).toHaveBeenCalledTimes(1);
-  await act(async () => root.render(<Pose resource />));
+  rerender(<Pose resource />);
   expect(onComplete).toHaveBeenCalledTimes(1);
 });

@@ -45,7 +45,8 @@ export const rapunzelFlynnRiderUnlikelyPairEnchantedI18n: Record<Languages, I18n
     version: "Paire improbable",
     text: [
       {
-        title: "<Alter> 3 {I}",
+        title:
+          "<Alter> 3 {I} (Vous pouvez payer 3 {I} pour jouer ce personnage sur l'un de vos personnages nommé Raiponce ou Flynn Rider.)",
       },
       {
         title: "Échange judicieux",
@@ -55,7 +56,7 @@ export const rapunzelFlynnRiderUnlikelyPairEnchantedI18n: Record<Languages, I18n
       {
         title: "Nouveau départ",
         description:
-          "Durant votre tour, chaque fois que vous défaussez une carte Personnage, vous pouvez jouer ce personnage-là depuis votre défausse.",
+          "Durant votre tour, chaque fois que vous défaussez une carte Personnage, vous pouvez jouer ce personnage-là depuis votre défausse. (Vous payez tous ses coûts.)",
       },
     ],
   },

@@ -243,7 +243,8 @@ export class FleshAndBloodServerEngine implements ServerGameEngine {
   ): DispatchResult {
     const undoneMoveId = scope === "last_move" ? this.getUndoCheckpoint()?.move : undefined;
     const checkpoint = scope === "last_move" ? this.getUndoCheckpoint() : this.turnStartCheckpoint;
-    const restoresTurnStart = checkpoint?.snapshot.stateID === this.turnStartCheckpoint?.snapshot.stateID;
+    const restoresTurnStart =
+      checkpoint?.snapshot.stateID === this.turnStartCheckpoint?.snapshot.stateID;
     const previousStateID = this.getStateID();
     if (
       !checkpoint ||

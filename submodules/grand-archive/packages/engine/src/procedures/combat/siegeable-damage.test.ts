@@ -172,6 +172,57 @@ function resolveCombat(
 }
 
 describe("Grand Archive Siegeable damage", () => {
+  it("spends exactly one Bulwark on a Siegeable domain per nonzero combat damage event", () => {
+    const fixture = setup([attacker, glacierRemnants], {
+      p1Main: [{ definition: attacker, count: 3 }],
+      p2Main: [{ definition: glacierRemnants, count: 1 }],
+    });
+    const objects = Object.values(fixture.state.objects);
+    const domain = objects.find((o) => o.definitionId === glacierRemnants.canonicalId)!;
+    const sources = objects.filter((o) => o.definitionId === attacker.canonicalId);
+    const kernel = rulesKernel(fixture.program);
+    const positioned = kernel.transact(fixture.state, [
+      ...[...sources, domain].map((o) => ({
+        type: "object-moved" as const,
+        objectId: o.id,
+        from: o.zone,
+        to: "field" as const,
+      })),
+      { type: "counter-changed", objectId: domain.id, counter: "bulwark", delta: 2 },
+      { type: "player-first-turn-completed", playerId: grandArchivePlayerId("p1") },
+    ]).state;
+    const hit = {
+      type: "damage-marked" as const,
+      objectId: domain.id,
+      amount: 2,
+      combatDamage: true,
+      sourceId: sources[0]!.id,
+    };
+    expect(
+      collectGrandArchiveReplacementCandidates(fixture.program, positioned, {
+        ...hit,
+        amount: 0,
+      }).map((c) => c.id),
+    ).not.toContain(`game:bulwark:${domain.id}`);
+    const direct = kernel.transact(positioned, [{ ...hit, combatDamage: false }]);
+    expect(direct.state.objects[domain.id]?.counters.bulwark).toBe(2);
+    const unpreventable = kernel.transact(positioned, [{ ...hit, preventable: false }]);
+    expect(unpreventable.state.objects[domain.id]?.counters).toMatchObject({
+      durability: 4,
+      bulwark: 1,
+    });
+    const runtime = new GrandArchiveMatchRuntime(fixture.program, positioned);
+    for (const [i, source] of sources.entries()) {
+      const events = resolveCombat(runtime, source.id, domain.id);
+      expect(events.filter((e) => e.type === "damage-prevented")).toHaveLength(i < 2 ? 1 : 0);
+      expect(events.filter((e) => e.type === "damage-marked")).toHaveLength(i < 2 ? 0 : 1);
+      expect(runtime.state.objects[domain.id]?.counters).toMatchObject({
+        bulwark: Math.max(1 - i, 0),
+        durability: i < 2 ? 6 : 4,
+      });
+    }
+  });
+
   it("enforces a catalog Siegeable subtype without printed reminder text", () => {
     const fixture = setup([attacker, glacierRemnants], {
       p1Main: [{ definition: attacker, count: 3 }],

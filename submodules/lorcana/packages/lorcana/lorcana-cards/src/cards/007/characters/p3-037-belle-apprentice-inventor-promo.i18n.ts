@@ -6,42 +6,42 @@ export const belleApprenticeInventorP3PromoI18n: Record<Languages, I18nPropertie
     version: "Apprentice Inventor",
     text: [
       {
-        title: "WHAT",
+        title: "WHAT A MESS",
         description:
-          "A MESS During your turn, you may banish chosen item of yours to play this character for free.",
+          "During your turn, you may banish chosen item of yours to play this character for free.",
       },
     ],
   },
   de: {
     name: "Belle",
-    version: "Apprentice Inventor",
+    version: "Auszubildende Erfinderin",
     text: [
       {
-        title: "What a Mess",
+        title: "Was für ein Chaos",
         description:
-          "During your turn, you may banish chosen item of yours to play this character for free.",
+          "In deinem Zug kannst du einen deiner Gegenstände wählen und verbannen, um diesen Charakter kostenlos auszuspielen.",
       },
     ],
   },
   fr: {
     name: "Belle",
-    version: "Apprentice Inventor",
+    version: "Apprentie inventrice",
     text: [
       {
-        title: "What a Mess",
+        title: "Quelle pagaille!",
         description:
-          "During your turn, you may banish chosen item of yours to play this character for free.",
+          "Durant votre tour, vous pouvez choisir l'un de vos objets et le bannir pour jouer ce personnage gratuitement.",
       },
     ],
   },
   it: {
     name: "Belle",
-    version: "Apprentice Inventor",
+    version: "Apprendista Inventrice",
     text: [
       {
-        title: "What a Mess",
+        title: "Che Disordine",
         description:
-          "During your turn, you may banish chosen item of yours to play this character for free.",
+          "Durante il tuo turno, puoi esiliare un tuo oggetto a tua scelta per giocare questo personaggio gratis.",
       },
     ],
   },

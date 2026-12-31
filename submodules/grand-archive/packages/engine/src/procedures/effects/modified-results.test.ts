@@ -207,7 +207,7 @@ describe("Grand Archive modified instruction results", () => {
       "target-1": [targetObject.id],
     });
 
-    expect(runtime.state.objects[targetObject.id]?.damage).toBe(3);
+    expect(runtime.state.objects[targetObject.id]?.temporaryDamage).toBe(3);
     expect(runtime.state.objects[fixture.sourceId]?.damage).toBe(2);
   });
 
@@ -221,6 +221,22 @@ describe("Grand Archive modified instruction results", () => {
 
     activateAndResolve(runtime, fixture.p1, fixture.sourceId, fixture.abilityId);
 
+    const decision = runtime.state.decision;
+    if (decision?.kind !== "resolve-counter-allocation") {
+      throw new Error("Expected Glacier Remnants' optional durability removal");
+    }
+    expect(runtime.state.objects[fixture.sourceId]?.damage).toBe(5);
+    expect(
+      runtime.execute(
+        {
+          move: "answer-decision",
+          decisionId: decision.id,
+          stateVersion: decision.stateVersion,
+          answer: { allocations: [{ objectId: fixture.sourceId, amount: 2 }] },
+        },
+        { playerId: fixture.p1 },
+      ).ok,
+    ).toBe(true);
     expect(runtime.state.objects[fixture.sourceId]?.counters.durability ?? 0).toBe(0);
     expect(runtime.state.objects[fixture.sourceId]?.damage).toBe(3);
   });
@@ -407,7 +423,7 @@ describe("Grand Archive modified instruction results", () => {
       ).ok,
     ).toBe(true);
 
-    expect(runtime.state.objects[targetObject.id]?.damage).toBe(6);
+    expect(runtime.state.objects[targetObject.id]?.temporaryDamage).toBe(6);
     expect(runtime.state.zones[fixture.p1].graveyard).toEqual(
       expect.arrayContaining(fractals.map((object) => object.id)),
     );

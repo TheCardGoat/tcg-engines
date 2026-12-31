@@ -39,6 +39,22 @@ export const swuPitDroidTeam = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010075_EN_Pit_Droid_Team_f1629f33be.png",
     },
+    {
+      id: "0457932189",
+      artId: "swu-db:0457932189",
+      setCode: "ASH",
+      collectorNumber: "339",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/339.png",
+    },
+    {
+      id: "0911832387",
+      artId: "swu-db:0911832387",
+      setCode: "ASH",
+      collectorNumber: "577",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/577.png",
+    },
   ],
   abilities: [
     ability.constant({

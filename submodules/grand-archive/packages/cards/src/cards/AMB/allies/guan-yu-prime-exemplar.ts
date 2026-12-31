@@ -48,7 +48,7 @@ export const guanYuPrimeExemplar: GrandArchiveCard<GrandArchiveAbilityDefinition
                 kind: "history",
                 event: "object-died",
                 window: "this-turn",
-                actor: "controller",
+                previousController: "controller",
                 filter: {
                   kind: "all",
                   filters: [
@@ -79,7 +79,7 @@ export const guanYuPrimeExemplar: GrandArchiveCard<GrandArchiveAbilityDefinition
                 kind: "history",
                 event: "object-died",
                 window: "this-turn",
-                actor: "controller",
+                previousController: "controller",
                 filter: {
                   kind: "all",
                   filters: [

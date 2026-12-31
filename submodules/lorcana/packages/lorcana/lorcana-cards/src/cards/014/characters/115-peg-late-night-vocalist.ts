@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { pegLatenightVocalistI18n } from "./115-peg-late-night-vocalist.i18n";
+
 import { singer } from "../../../helpers/abilities/singer";
 
 export const pegLatenightVocalist: CharacterCard = {
@@ -30,6 +31,10 @@ export const pegLatenightVocalist: CharacterCard = {
   willpower: 3,
   lore: 1,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_f28fa8145ac64444a2930e42d00cd5cb",
+    tcgPlayer: "722465",
+  },
   text: "Singer 4",
   classifications: ["Storyborn", "Ally"],
   abilities: [singer(4)],

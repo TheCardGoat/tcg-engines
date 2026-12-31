@@ -1,3 +1,6 @@
+import { cardScenario } from "../../../testing/card-scenario.ts";
+import { giantTortoise } from "../../DOA/allies/giant-tortoise.ts";
+import { nascentBlast } from "../../P24/actions/nascent-blast.ts";
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 import { deriveGrandArchiveNumericProperty } from "@tcg/grand-archive-engine/runtime";
 import { describe, expect, it } from "vitest";
@@ -10,8 +13,10 @@ import {
   createClassBonusTestChampion,
   enableAllTestElements,
   grantTestChampionLevel,
+  requireSingleFace,
 } from "../../../testing/class-bonus-test-champion.ts";
 import { passEffectsStack } from "../../../testing/decisions.ts";
+
 /** @covers xdgpdcD33h-a2 */
 describe("Virgil, Altered Future — level-gated Powercell cap", () => {
   for (const level of [0, 1, 2])
@@ -79,3 +84,42 @@ describe("Virgil, Altered Future — level-gated Powercell cap", () => {
           });
         }
 });
+
+/** @covers xdgpdcD33h-a3 */
+// This snapshot has no printed Program subtype. Use a typed targeting action as the control.
+const programBlast = {
+  ...nascentBlast,
+  canonicalId: "program-test-blast",
+  slug: "program-test-blast",
+  layout: {
+    kind: "single-faced" as const,
+    face: {
+      ...requireSingleFace(nascentBlast),
+      id: "program-test-blast:face:default",
+      catalogId: "program-test-blast",
+      name: "Program Test Blast",
+      typeLine: { ...requireSingleFace(nascentBlast).typeLine, subtypes: ["MAGE", "PROGRAM"] },
+    },
+  },
+} satisfies typeof nascentBlast;
+for (const program of [true, false])
+  for (const target of ["own", "other", "enemy"] as const)
+    it(`reduces Programs targeting this Virgil only, program=${program}, target=${target}`, () => {
+      const spell = program ? programBlast : nascentBlast;
+      const { game, p, q, object, activateFor } = cardScenario(virgilAlteredFuture, {
+        reserve: 4,
+        zones: { field: [virgilAlteredFuture, giantTortoise], hand: [spell] },
+        opponent: { field: [virgilAlteredFuture] },
+      });
+      const unit =
+        target === "own"
+          ? p.card(virgilAlteredFuture)
+          : target === "other"
+            ? p.card(giantTortoise)
+            : q.card(virgilAlteredFuture);
+      activateFor(spell, program && target === "own" ? 2 : 3, {
+        targets: { "target-1": [unit.objectId] },
+      });
+      passEffectsStack(game);
+      expect(object(unit).zone).toBe(target === "other" ? "field" : "graveyard");
+    });

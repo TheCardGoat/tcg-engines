@@ -416,6 +416,9 @@ export interface CardsPutOnBottomLogValues {
 }
 
 export interface PlayCardShiftLogValues {
+  /** Names visible when Shift resolved. Older logs contain only the instance IDs. */
+  cardName?: string;
+  shiftTargetName?: string;
   playerId: PlayerId;
   cardId: CardInstanceId;
   shiftTargetId: CardInstanceId;

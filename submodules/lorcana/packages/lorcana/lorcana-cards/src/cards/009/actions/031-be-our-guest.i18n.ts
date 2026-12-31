@@ -10,7 +10,7 @@ export const beOurGuestI18n: Record<Languages, I18nProperties> = {
     text: "Schaue dir die obersten 4 Karten deines Decks an. Du darfst 1 Charakterkarte daraus aufdecken und auf deine Hand nehmen. Lege die restlichen Karten in beliebiger Reihenfolge unter dein Deck.",
   },
   fr: {
-    name: "C'EST LA FÊTE",
+    name: "C'est la Fête",
     text: [
       {
         title:
@@ -18,13 +18,22 @@ export const beOurGuestI18n: Record<Languages, I18nProperties> = {
       },
       {
         title:
-          "Regardez les 4 premières cartes de votre pioche. Vous pouvez révéler une carte personnage parmi elles et l'ajouter à votre main. Remettez les autres sous votre pioche, dans l'ordre de votre choix.",
+          "Regardez les 4 cartes du dessus de votre pioche. Vous pouvez révéler une carte Personnage parmi elles et l'ajouter à votre main. Placez les autres sous votre pioche, dans l'ordre de votre choix.",
       },
     ],
   },
   it: {
-    name: "Be Our Guest",
-    text: "Look at the top 4 cards of your deck. You may reveal a character card and put it into your hand. Put the rest on the bottom of your deck in any order.",
+    name: "Stia Con Noi",
+    text: [
+      {
+        title:
+          "(Un personaggio con costo 2 o superiore può {E} per cantare questa canzone gratis.)",
+      },
+      {
+        title:
+          "Guarda le prime 4 carte del tuo mazzo. Puoi rivelare una carta personaggio e aggiungerla alla tua mano. Metti il resto in fondo al tuo mazzo in qualsiasi ordine.",
+      },
+    ],
   },
   es: {
     name: "Sea nuestro invitado",

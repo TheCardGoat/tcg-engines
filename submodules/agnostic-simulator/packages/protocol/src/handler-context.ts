@@ -4,7 +4,7 @@ import type { ServerToClientEvents } from "./events.js";
 /**
  * Adapter passed to inbox-side handlers so they don't import Socket.io
  * directly. Concrete implementation lives on game-server in
- * `apps/api/src/modules/play/inbox/handler-context.ts` and wraps the typed
+ * `packages/api-core/src/modules/play/inbox/handler-context.ts` and wraps the typed
  * `Server<ClientToServerEvents, ServerToClientEvents, ...>` instance.
  *
  * `reply` / `broadcast*` are typed against `ServerToClientEvents` so a typo
@@ -13,8 +13,7 @@ import type { ServerToClientEvents } from "./events.js";
 export interface HandlerContext<E extends EventName = EventName> {
   envelope: InboxEnvelope<E>;
 
-  /** Unicast back to the originating socket. Routed by the Streams adapter
-   *  to whichever ws-gateway instance owns that socket id. */
+  /** Send a reply to the originating socket in its local namespace. */
   reply<K extends keyof ServerToClientEvents>(
     event: K,
     data: Parameters<ServerToClientEvents[K]>[0],

@@ -20,7 +20,8 @@ catalog:
   "@discord/embedded-app-sdk": ^2.5.0
   "@dnd-kit/core": ^6.3.1
   "@floating-ui/dom": ^1.7.6
-  "@inlang/paraglide-js": ^2.16.0
+  "@inlang/paraglide-js": ^2.25.1
+  '@inlang/plugin-message-format': ^4.6.2
   "@mantine/core": 9.0.0
   "@mantine/dropzone": 9.0.0
   "@mantine/modals": 9.0.0

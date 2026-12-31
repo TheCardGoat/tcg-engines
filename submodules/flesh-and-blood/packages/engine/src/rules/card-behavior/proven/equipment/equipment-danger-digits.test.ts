@@ -9,8 +9,8 @@
  * Reasoning (hand-authored; case-by-case):
  * 1. Prior model used English residue subtypes (You/Control/That/Isn't) on
  *    combat-chain — dead targets. Remodel: on-stack Dagger in weapon zone.
- * 2. ENGINE: deal-damage.source is the chosen dagger; binds it + stamps
- *    damage-dealt-this-way; set-status hit emits hit event; destroy binding.
+ * 2. Deal damage from the chosen weapon. Record a hit only after
+ *    prevention, then destroy the bound weapon.
  * 3. Happy: open AR window with Snatch; seat Zephyr Needle in weapon1; AR
  *    destroy digits → choose needle → defending hero −1 life; needle + digits
  *    in GY; hit event for needle.
@@ -218,6 +218,7 @@ describe("danger-digits (ARK005)", () => {
         steps: [
           {
             type: "deal-damage",
+            sourceHitsIfDealt: true,
             amount: 1,
             target: { selector: "defending-hero" },
             source: {
@@ -225,19 +226,6 @@ describe("danger-digits (ARK005)", () => {
               zones: ["weapon"],
               filter: { typeBox: { subtypes: ["Dagger"] } },
               count: 1,
-            },
-          },
-          {
-            type: "conditional",
-            condition: {
-              type: "binding-numeric",
-              binding: "damage-dealt-this-way",
-              comparison: { op: "gt", value: 0 },
-            },
-            then: {
-              type: "set-status",
-              status: "hit",
-              target: { selector: "binding", binding: "it" },
             },
           },
           {

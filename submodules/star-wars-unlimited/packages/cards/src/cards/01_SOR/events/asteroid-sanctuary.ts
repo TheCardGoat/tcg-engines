@@ -55,6 +55,14 @@ export const swuAsteroidSanctuary = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//0132480en_Asteroid_Sanctuary_HYP_Foil_d34c669005.png",
     },
+    {
+      id: "9579145968",
+      artId: "swu-db:9579145968",
+      setCode: "SOR",
+      collectorNumber: "480",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/480.png",
+    },
   ],
   abilities: [
     {

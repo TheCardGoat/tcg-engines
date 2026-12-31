@@ -1,3 +1,5 @@
+import { renderCatalogMetadataLines } from "../scripts/_helpers.ts";
+import { parseEffect } from "../scripts/parseEffect.ts";
 import { describe, expect, test } from "vite-plus/test";
 import {
   NormalizationError,
@@ -11,6 +13,100 @@ import {
 import type { RawGundamCard } from "../src/types/scraper.ts";
 
 // ── Factory ────────────────────────────────────────────────────────────────────
+
+test("recognizes the printed activation timing for Support without promoting grants", () => {
+  const support = normalizeUnit(
+    makeRaw({ effect: "【Activate･Main】<Support 1> (Rest this Unit.)" }),
+  );
+  expect(support.keywordEffects).toEqual([{ keyword: "Support", value: 1 }]);
+  expect(
+    normalizeUnit(makeRaw({ effect: "【Deploy】This Unit gains <Support 1>." })).keywordEffects,
+  ).toEqual([]);
+});
+
+test("retains the AP limit when a link begins a damage-step-only battle", () => {
+  expect(
+    parseEffect(
+      "【When Linked】Choose 1 enemy Unit with 3 or less AP. Begin a battle between this Unit and it and only perform the damage step.",
+      "unit",
+    ),
+  ).toMatchObject([
+    {
+      activation: { timing: ["whenLinked"] },
+      directives: [
+        {
+          action: {
+            action: "beginDamageStepBattle",
+            target: { attributeFilters: [{ attribute: "ap", comparison: "lte", value: 3 }] },
+          },
+        },
+      ],
+    },
+  ]);
+});
+
+test("separates a leading keyword from an Each-player restriction", () => {
+  const card = normalizeUnit(
+    makeRaw({
+      effect:
+        "<Suppression> (Damage to Shields.)\nEach enemy player's rested Units with the lowest Lv. won't be set as active during the start phase of their turn.",
+    }),
+  );
+  expect(card.keywordEffects).toEqual([{ keyword: "Suppression" }]);
+  expect(parseEffect(card.effect, "unit")).toMatchObject([
+    {
+      sourceText: expect.stringMatching(/^Each enemy/),
+      directives: [
+        {
+          action: {
+            action: "preventActive",
+            target: { state: "rested", lowest: "level", count: "all" },
+          },
+        },
+      ],
+    },
+  ]);
+});
+
+test("the T-013 erratum supersedes the stale card list trait for every Hy-Gogg token printing", () => {
+  const token = makeRaw({
+    id: "T-013",
+    code: "T-013",
+    cardType: "UNIT TOKEN",
+    name: "Hy-Gogg",
+    trait: "(Zeon)",
+  });
+  expect(normalize(token).traits).toEqual(["cyclops team"]);
+  expect(normalize({ ...token, id: "T-013_p1" }).traits).toEqual(["cyclops team"]);
+  expect(normalize({ ...token, id: "T-013-p1", code: "" }).traits).toEqual(["cyclops team"]);
+  expect(normalize({ ...token, trait: "(Cyclops Team)" }).traits).toEqual(["cyclops team"]);
+  expect(
+    normalize({
+      ...token,
+      id: "GD03-024",
+      code: "GD03-024",
+      cardType: "UNIT",
+      trait: "(Zeon) (Cyclops Team)",
+    }).traits,
+  ).toEqual(["zeon", "cyclops team"]);
+});
+
+test("ST12-001 and its alternate apply the once-per-turn erratum once without mutating the snapshot", () => {
+  const original =
+    "【During Pair･Lv.5 or Higher Pilot】During your turn, when this Unit destroys an enemy Unit with damage, deal 2 damage to all enemy Units with 5 or less AP.";
+  const corrected = original.replace("】During", "】【Once per Turn】During");
+  for (const id of ["ST12-001", "ST12-001_p1", "ST12-001-p1"]) {
+    const raw = makeRaw({ id, code: "ST12-001", name: "Gundam Epyon", effect: original });
+    expect(normalize(raw)).toMatchObject({ effect: corrected, rulesText: corrected });
+    expect(normalize({ ...raw, code: "" }).effect).toBe(corrected);
+    expect(raw.effect).toBe(original);
+    expect(normalize({ ...raw, effect: corrected }).effect).toBe(corrected);
+    expect(normalize({ ...raw, effect: "【Deploy】Other text." }).effect).toBe(
+      "【Deploy】Other text.",
+    );
+    expect(normalize({ ...raw, id: "GD02-002", code: "GD02-002" }).effect).toBe(original);
+  }
+});
 
 function makeRaw(overrides: Partial<RawGundamCard> = {}): RawGundamCard {
   return {
@@ -133,7 +229,7 @@ describe("normalizeUnit", () => {
       },
       printNumber: "GD01-042",
       selectedPrintingId: "GD01-042",
-      imageUrl: "https://example.test/cards/GD01-042.webp",
+      imageUrl: "",
       sourceImageUrl: "https://example.test/cards/GD01-042.webp",
       legality: "legal",
     });
@@ -151,7 +247,7 @@ describe("normalizeUnit", () => {
         },
         rarity: "rare",
         finish: "parallel",
-        imageUrl: "https://example.test/cards/GD01-042.webp",
+        imageUrl: "",
         sourceImageUrl: "https://example.test/cards/GD01-042.webp",
         productName: "Included in Booster Packs [GD01]",
       },
@@ -489,6 +585,18 @@ describe("normalizeUnit", () => {
 describe("normalizePilot", () => {
   const base = (): RawGundamCard => makeRaw({ cardType: "pilot" });
 
+  test("writes alternate names to the generated card for Link checks", () => {
+    const card = normalizePilot({
+      ...base(),
+      name: "Ple-Twelve",
+      effect: "This card's name is also treated as [Marida Cruz].",
+    });
+    expect(card.alternateNames).toEqual(["Marida Cruz"]);
+    expect(renderCatalogMetadataLines(card)).toContain('  alternateNames: ["Marida Cruz"],');
+    expect(
+      renderCatalogMetadataLines(normalizePilot({ ...base(), effect: null })).join(""),
+    ).not.toContain("alternateNames");
+  });
   test("produces PilotCard with apBonus and hpBonus", () => {
     const card = normalizePilot({ ...base(), ap: 2, hp: 1 });
     expect(card).toMatchObject({

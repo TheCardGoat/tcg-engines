@@ -14,7 +14,7 @@ export const liarSCharm = definePitchFamily(fabPitchFamilies["liar-s-charm"], {
         stealToughnessVigorToken: {
           kind: "resolution",
           effect: {
-            type: "gain-control",
+            type: "steal",
             target: {
               selector: "object",
               declared: "at-resolution",
@@ -36,7 +36,6 @@ export const liarSCharm = definePitchFamily(fabPitchFamilies["liar-s-charm"], {
               count: 1,
             },
             controller: "controller",
-            duration: "this-turn",
           },
         },
         crowdBoos: {

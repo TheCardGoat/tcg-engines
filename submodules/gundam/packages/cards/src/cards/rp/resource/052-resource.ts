@@ -1,0 +1,43 @@
+import type { ResourceCard } from "@tcg/gundam-types";
+
+export const rpResource052: ResourceCard = {
+  cardNumber: "RP-052",
+  name: "Resource",
+  type: "resource",
+  traits: [],
+  id: "RP-052",
+  canonicalId: "RP-052",
+  externalIds: { bandai: "gundam:rp-052" },
+  slug: "resource-rp-052",
+  displayName: "Resource",
+  rulesText: "(Rest a Resource when paying a cost.)",
+  set: { code: "EVX07", name: "Other Product Card", packageId: "616701" },
+  printNumber: "RP-052",
+  printings: [
+    {
+      id: "RP-052",
+      artId: "RP-052",
+      setCode: "EVX07",
+      collectorNumber: "RP-052",
+      cardNumber: "RP-052",
+      set: { code: "EVX07", name: "Other Product Card", packageId: "616701" },
+      rarity: "promo",
+      finish: "standard",
+      imageUrl: "",
+      sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/RP-052.webp?261016",
+      productName: "Storage Box ＆ Resource Card Set [EVX07]",
+    },
+  ],
+  selectedPrintingId: "RP-052",
+  imageUrl: "",
+  sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/RP-052.webp?261016",
+  legality: "legal",
+  sourceTitle: "Mobile Suit Gundam: Iron-Blooded Orphans",
+  level: 0,
+  cost: 0,
+  effect: "(Rest a Resource when paying a cost.)",
+  effects: [],
+  keywordEffects: [],
+  rarity: "promo",
+};
+export const evx07Resource052 = rpResource052;

@@ -99,8 +99,7 @@ describe("Take Aim — next attack and Class Bonus Ranged", () => {
         });
         passEffectsStack(game);
         player.declareAttack(attacker, target);
-        expect(game.state.stack).toHaveLength(1);
-        passEffectsStack(game);
+        expect(game.state.stack).toHaveLength(0);
         game.resolveCombatWithoutRetaliation();
         const firstDamage = 3 + (classBonus && distant ? 2 : 0);
         expect(game.state.objects[target.objectId]!.damage).toBe(firstDamage);

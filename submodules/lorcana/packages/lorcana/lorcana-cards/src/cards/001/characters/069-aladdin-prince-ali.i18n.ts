@@ -18,8 +18,8 @@ export const aladdinPrinceAliI18n: Record<Languages, I18nProperties> = {
   },
   it: {
     name: "Aladdin",
-    version: "Prince Ali",
-    text: "<Ward> (Opponents can't choose this character except to challenge.)",
+    version: "Principe Ali",
+    text: "<Protetto>",
   },
   es: {
     name: "Aladino",

@@ -42,12 +42,12 @@ export const rozAlwaysWatchingEpicI18n: Record<Languages, I18nProperties> = {
     ],
   },
   es: {
-    name: "Roz",
-    version: "Always Watching",
+    name: "Rosa",
+    version: "Siempre mirando",
     text: [
       {
-        title: "Always",
-        description: "Each opponent plays with the top card of their deck faceup.",
+        title: "Siempre",
+        description: "Cada oponente juega con la carta superior de su mazo boca arriba.",
       },
     ],
   },

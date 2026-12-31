@@ -31,8 +31,8 @@ export const thePlank: ItemCard = {
   },
   text: [
     {
-      title: "WALK! 2",
-      description: "{I}, Banish this item — Choose one:",
+      title: "WALK!",
+      description: "2 {I}, Banish this item — Choose one:",
     },
     {
       title: "• Banish chosen Hero character.",

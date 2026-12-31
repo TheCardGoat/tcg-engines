@@ -8,6 +8,7 @@ export const swuRemnantScienceFacility = {
   id: "3488958204",
   rarity: "common",
   aspects: ["vigilance"],
+  traits: ["nevarro"],
   types: ["base"],
   setId: {
     set: "SHD",

@@ -50,8 +50,8 @@ export const riftboundDeckInterchangeAdapter = defineGameDeckInterchangeAdapter(
           label: "Sideboard",
           roles: ["validation", "runtime"],
           required: false,
-          maximumCards: 8,
-          allowedCardCounts: [0, 8],
+          // Tournament Rules 601.1.c.1 (2026-10-09): at most ten cards.
+          maximumCards: 10,
         },
       ],
     },

@@ -1,0 +1,20 @@
+{
+  "name": "@tcg/riftbound-openspiel",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Headless JSON-line engine server for training Riftbound bots with OpenSpiel",
+  "type": "module",
+  "scripts": {
+    "serve": "bun src/serve.ts",
+    "serve:node": "node --experimental-transform-types src/serve.ts",
+    "check-types": "bun check --no-script",
+    "test": "vp test run"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:",
+    "vitest": "catalog:"
+  }
+}

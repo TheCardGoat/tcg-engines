@@ -51,7 +51,7 @@ export function applyAtom(
       applyAbilityAtom(entry, subject, rules, atom);
       return;
     case "copy-abilities":
-      applyCopyAbilitiesAtom(entry, subject, objects, facts, atom);
+      applyCopyAbilitiesAtom(entry, subject, objects, facts, rules, atom);
       return;
     case "base-numeric":
       if (

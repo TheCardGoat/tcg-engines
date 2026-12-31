@@ -39,7 +39,7 @@ export const rafikiMysticalFighterI18n: Record<Languages, I18nProperties> = {
       {
         title: "Talent Ancestral",
         description:
-          "Lorsque ce personnage défie un personnage Hyène, il ne subit aucun dommage pour ce défi.",
+          "Chaque fois que ce personnage défie un personnage Hyène, il ne subit aucun dommage lors de ce défi.",
       },
     ],
   },

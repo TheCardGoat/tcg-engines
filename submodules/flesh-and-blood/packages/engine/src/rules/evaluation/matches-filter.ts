@@ -329,6 +329,18 @@ const FILTER_STATUS_HANDLERS: Partial<Record<FabStatusMarker, FilterStatusFn>> =
   // ARK007: "If it's attacking a Royal hero" on the latched contract attack.
   // Royal is a talent that often lives in types[] (Fang), same table as
   // hero-is-royal. Prospective latch must see the declared defending hero.
+  "attacking-an-infected-hero": (object, context, objects) => {
+    const hero = attackTargetHero(object, context, objects);
+    return (
+      !!hero &&
+      matchesFilter(
+        hero,
+        { controllerControls: { typeBox: { subtypes: ["Disease"] } } },
+        context,
+        objects,
+      )
+    );
+  },
   "attacking-a-royal-hero": (object, context, objects) => {
     const hero = attackTargetHero(object, context, objects);
     if (!hero) return false;
@@ -380,6 +392,17 @@ export function matchesFilter(
     ...p.names,
     ...(derivedName && !p.names.includes(derivedName) ? [derivedName] : []),
   ];
+  if (filter.namedBySource) {
+    const source = context.source && objects.get(refKey(context.source));
+    const marker = source?.input.markers.find(
+      (entry) => entry.kind === "status" && entry.value.startsWith("named-card:"),
+    );
+    if (
+      marker?.kind !== "status" ||
+      !objectNames.some((name) => namesMatch(name, marker.value.slice("named-card:".length)))
+    )
+      return false;
+  }
   if (filter.name === "chosen") {
     const chosenRefs =
       context.bindings.objects.it ??
@@ -563,7 +586,8 @@ export function matchesFilter(
   if (filter.defendingAgainst) {
     const combat = context.facts?.combat;
     const isDefending =
-      combat?.defending.some((ref) => refKey(ref) === refKey(object.input.ref)) ?? false;
+      (context.facts?.combatChainInstanceIds?.includes(object.input.ref.instanceId) ?? true) &&
+      combat?.defending.some((ref) => refKey(ref) === refKey(object.input.ref));
     const attack = combat ? objects.get(refKey(combat.attack)) : undefined;
     if (
       !isDefending ||
@@ -611,6 +635,15 @@ export function matchesFilter(
       return false;
     }
   }
+  if (
+    filter.banishedByYourBoostThisTurn &&
+    !context.facts?.playerBoostBanishesThisTurn?.[context.controllerId]?.some(
+      (card) =>
+        card.instanceId === object.input.ref.instanceId &&
+        card.incarnation === object.input.ref.incarnation,
+    )
+  )
+    return false;
   if (
     filter.banishedByIntimidateThisTurn &&
     !object.input.markers.some(

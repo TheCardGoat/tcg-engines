@@ -13,3 +13,7 @@ describe("Forgelight Blade Class Bonus", () => {
       expectedDamage: 1 + Number(classBonus),
     });
 });
+
+import { proveEntrySelfDamage } from "../../../testing/entry-self-damage.ts";
+/** @covers ly4wiffei7-a2 */
+describe("Forgelight Blade — entry damage", () => proveEntrySelfDamage(forgelightBlade, true));

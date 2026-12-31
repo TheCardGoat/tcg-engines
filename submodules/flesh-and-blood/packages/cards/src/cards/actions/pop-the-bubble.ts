@@ -13,7 +13,7 @@ export const popTheBubble = definePitchFamily(fabPitchFamilies["pop-the-bubble"]
         target: {
           selector: "object",
           declared: "on-stack",
-          zones: ["hero", "permanent"],
+          zones: ["hero"],
           count: 1,
         },
       },
@@ -23,7 +23,7 @@ export const popTheBubble = definePitchFamily(fabPitchFamilies["pop-the-bubble"]
       condition: {
         type: "source-damage-dealt",
         per: "turn",
-        comparison: { op: "gt", value: 3 },
+        comparison: { op: "gt", value: damage },
         toHero: true,
       },
       effect: {
@@ -31,7 +31,7 @@ export const popTheBubble = definePitchFamily(fabPitchFamilies["pop-the-bubble"]
         target: {
           selector: "object",
           declared: "at-resolution",
-          player: "opponent",
+          player: "target-controller",
           zones: ["permanent"],
           filter: {
             typeBox: {

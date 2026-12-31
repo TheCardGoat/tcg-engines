@@ -57,8 +57,15 @@ describe("Diana — distant entry and paid Aetherwing materialization", () => {
         expect(game.state.objects[chosen.objectId]!.zone).toBe("material-deck");
         if (distant) {
           const pending = game.state;
+          const declined = GrandArchiveTestEngine.fromState(
+            game.program,
+            structuredClone(game.state),
+          );
+          answerDecision(declined, "resolve-effect-choice", []);
+          expect(declined.state.decision).toBeNull();
+          expect(declined.state.objects[chosen.objectId]!.zone).toBe("material-deck");
+          expect(declined.player(p.id).zone("memory")).toHaveLength(3);
           for (const ids of [
-            [],
             [p.card(trainingSword).objectId],
             [q.card(weapon, { zone: "material-deck" }).objectId],
             [p.card(weapon, { zone: "banishment" }).objectId],

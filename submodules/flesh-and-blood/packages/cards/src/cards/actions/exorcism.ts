@@ -17,7 +17,7 @@ export const exorcism = definePitchFamily(fabPitchFamilies.exorcism, {
             amount: 3,
             target: { selector: "this-attack" },
             duration: "this-turn",
-            appliesTo: { next: { typeBox: { subtypes: ["Attack"] } } },
+            appliesTo: { next: {}, events: ["attack"] },
           },
           {
             type: "grant-property",
@@ -54,7 +54,7 @@ export const exorcism = definePitchFamily(fabPitchFamilies.exorcism, {
             },
             target: { selector: "this-attack" },
             duration: "this-turn",
-            appliesTo: { next: { typeBox: { subtypes: ["Attack"] } } },
+            appliesTo: { next: {}, events: ["attack"] },
           },
         ],
       },

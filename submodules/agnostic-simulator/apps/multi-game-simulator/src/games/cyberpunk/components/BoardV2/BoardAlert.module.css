@@ -89,8 +89,8 @@
   text-transform: uppercase;
   white-space: nowrap;
   transition:
-    filter 120ms ease,
-    transform 120ms ease;
+    filter var(--tcg-motion-control, 120ms) ease,
+    transform var(--tcg-motion-control, 120ms) ease;
 }
 
 .action:hover {
@@ -113,8 +113,8 @@
   color: #9fb2bb;
   background: #131c21;
   transition:
-    color 120ms ease,
-    border-color 120ms ease;
+    color var(--tcg-motion-control, 120ms) ease,
+    border-color var(--tcg-motion-control, 120ms) ease;
 }
 
 .close:hover {

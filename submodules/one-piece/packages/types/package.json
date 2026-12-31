@@ -37,7 +37,7 @@
     "build": "vp pack",
     "dev": "vp pack --watch",
     "test": "vp test run",
-    "check": "vp check",
+    "check": "bun fmt --no-script --check && bun lint --no-script",
     "prepublishOnly": "vp run build"
   },
   "dependencies": {

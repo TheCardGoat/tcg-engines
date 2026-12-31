@@ -1,0 +1,120 @@
+import type { CardEffect, UnitCard } from "@tcg/gundam-types";
+
+export const gd06GundamBael034: UnitCard = {
+  cardNumber: "GD06-034",
+  name: "Gundam Bael",
+  type: "unit",
+  color: "red",
+  traits: ["gjallarhorn", "gundam frame"],
+  id: "GD06-034",
+  canonicalId: "GD06-034",
+  externalIds: { bandai: "gundam:gd06-034" },
+  slug: "gundam-bael-gd06-034",
+  displayName: "Gundam Bael",
+  rulesText:
+    "<High-Maneuver> (This Unit can't be blocked.)\n【Deploy】If there are 4 or more (Gjallarhorn) cards in your trash, look at the top 4 cards of your deck. You may deploy 1 (Gjallarhorn)/(Tekkadan) Unit card that is Lv.6 or lower among them. Return the remaining cards randomly to the bottom of your deck.",
+  set: { code: "GD06", name: "Stardust Trails [GD06]", packageId: "616106" },
+  printNumber: "GD06-034",
+  printings: [
+    {
+      id: "GD06-034",
+      artId: "GD06-034",
+      setCode: "GD06",
+      collectorNumber: "GD06-034",
+      cardNumber: "GD06-034",
+      set: { code: "GD06", name: "Stardust Trails [GD06]", packageId: "616106" },
+      rarity: "legendRare",
+      finish: "standard",
+      imageUrl: "",
+      sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/GD06-034.webp?261016",
+      productName: "Stardust Trails [GD06]",
+    },
+    {
+      id: "GD06-034-p1",
+      artId: "GD06-034_p1",
+      setCode: "GD06",
+      collectorNumber: "GD06-034-p1",
+      cardNumber: "GD06-034",
+      set: { code: "GD06", name: "Stardust Trails [GD06]", packageId: "616106" },
+      rarity: "legendRare",
+      finish: "parallel",
+      imageUrl: "",
+      sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/GD06-034_p1.webp?261016",
+      productName: "Stardust Trails [GD06]",
+    },
+    {
+      id: "GD06-034-p2",
+      artId: "GD06-034_p2",
+      setCode: "GD06",
+      collectorNumber: "GD06-034-p2",
+      cardNumber: "GD06-034",
+      set: { code: "GD06", name: "Stardust Trails [GD06]", packageId: "616106" },
+      rarity: "legendRare",
+      finish: "parallel",
+      imageUrl: "",
+      sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/GD06-034_p2.webp?261016",
+      productName: "Stardust Trails [GD06]",
+    },
+  ],
+  selectedPrintingId: "GD06-034",
+  imageUrl: "",
+  sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/GD06-034.webp?261016",
+  legality: "legal",
+  sourceTitle: "Mobile Suit Gundam: Iron-Blooded Orphans",
+  level: 7,
+  cost: 6,
+  ap: 5,
+  hp: 5,
+  linkCondition: "[McGillis Fareed]",
+  battlefieldZones: ["space", "earth"],
+  effect:
+    "<High-Maneuver> (This Unit can't be blocked.)\n【Deploy】If there are 4 or more (Gjallarhorn) cards in your trash, look at the top 4 cards of your deck. You may deploy 1 (Gjallarhorn)/(Tekkadan) Unit card that is Lv.6 or lower among them. Return the remaining cards randomly to the bottom of your deck.",
+  effects: [
+    {
+      type: "triggered",
+      activation: { timing: ["deploy"] },
+      directives: [
+        {
+          condition: {
+            type: "cardInZone",
+            owner: "friendly",
+            zone: "trash",
+            comparison: "gte",
+            count: 4,
+            hasTrait: "gjallarhorn",
+          },
+          thenDirectives: [
+            {
+              action: {
+                action: "lookAtTopDeck",
+                count: 4,
+                return: "chooseTop",
+                randomizeRemainingToBottom: true,
+                tutorFilter: {
+                  owner: "friendly",
+                  count: 1,
+                  cardType: "unit",
+                  attributeFilters: [
+                    {
+                      attribute: "or",
+                      filters: [
+                        { attribute: "trait", comparison: "includes", value: "gjallarhorn" },
+                        { attribute: "trait", comparison: "includes", value: "tekkadan" },
+                      ],
+                    },
+                    { attribute: "level", comparison: "lte", value: 6 },
+                  ],
+                },
+                tutorDestination: "battleArea",
+              },
+            },
+          ],
+        },
+      ],
+      sourceText:
+        "【Deploy】If there are 4 or more (Gjallarhorn) cards in your trash, look at the top 4 cards of your deck. You may deploy 1 (Gjallarhorn)/(Tekkadan) Unit card that is Lv.6 or lower among them. Return the remaining cards randomly to the bottom of your deck.",
+    },
+  ] as CardEffect[],
+  keywordEffects: [{ keyword: "HighManeuver" }],
+  rarity: "legendRare",
+};

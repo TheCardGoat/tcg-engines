@@ -27,7 +27,8 @@ export const circleOfLifeI18n: Record<Languages, I18nProperties> = {
     name: "L'histoire de la vie",
     text: [
       {
-        title: "<À l'unisson> 8",
+        title:
+          "<À l'unisson> 8 (Vous pouvez {E} n'importe quel nombre de vos personnages ou de personnages de vos coéquipiers coûtant au total 8 ou plus pour chanter cette chanson gratuitement.)",
       },
       {
         title: "Jouez gratuitement un personnage de votre défausse.",

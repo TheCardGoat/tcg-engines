@@ -35,8 +35,8 @@ export const theIslandOfNomanisanSyndromesHeadquarters: LocationCard = {
   },
   text: [
     {
-      title: "RESEARCH",
-      description: "& DEVELOPMENT Robot characters get +1 {S} and +1 {W} while here.",
+      title: "RESEARCH & DEVELOPMENT",
+      description: "Robot characters get +1 {S} and +1 {W} while here.",
     },
     {
       title: "CHEAP SHOT",

@@ -1,0 +1,21 @@
+{
+  "name": "@tcg/alpha-clash-import-card-data",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "import": "node --experimental-transform-types src/cli.ts generate && cd ../.. && pnpm exec bun fmt --no-script packages/cards/src/generated/alpha-clash-card-data.json",
+    "check:printed-catalog": "node --experimental-transform-types src/cli.ts generate --check",
+    "check-types": "bun check --no-script",
+    "test": "vp test run"
+  },
+  "dependencies": {
+    "@tcg/alpha-clash-types": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

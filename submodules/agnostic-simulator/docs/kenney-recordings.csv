@@ -1,0 +1,128 @@
+Recording,Source pack,Assignment,Optional Kenney Sci-Fi preset,Riftbound overrides,Hubworld actions (Kenney Casino selected),Optional Kenney Casino preset,CDN URL
+card-fan-1.ogg,Casino,Assigned,deck.shuffle (Shuffle deck) / gain 0.6,,"deck.shuffle (Shuffle deck) / Start match, replace own cards / gain 0.6",deck.shuffle (Shuffle deck) / gain 0.6,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/card-fan-1.ogg
+card-fan-2.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/card-fan-2.ogg
+card-place-1.ogg,Casino,Assigned,card.play (Play card) / variant 2 of 2 / start 153 ms / duration 530 ms / gain 0.603,,"card.play (Play card) / stage, rush / variant 2 of 2 / start 153 ms / duration 530 ms / gain 0.603",card.play (Play card) / variant 2 of 2 / start 153 ms / duration 530 ms / gain 0.603,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/card-place-1.ogg
+card-place-2.ogg,Casino,Assigned,card.play (Play card) / variant 1 of 2 / start 193 ms / duration 260 ms / gain 1,,"card.play (Play card) / stage, rush / variant 1 of 2 / start 193 ms / duration 260 ms / gain 1",card.play (Play card) / variant 1 of 2 / start 193 ms / duration 260 ms / gain 1,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/card-place-2.ogg
+card-place-3.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/card-place-3.ogg
+card-place-4.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/card-place-4.ogg
+card-shove-1.ogg,Casino,Assigned,card.discard (Discard card) / variant 1 of 2 / start 110 ms / duration 650 ms / gain 1,,card.discard (Discard card) / archive / variant 1 of 2 / start 110 ms / duration 650 ms / gain 1,card.discard (Discard card) / variant 1 of 2 / start 110 ms / duration 650 ms / gain 1,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/card-shove-1.ogg
+card-shove-2.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/card-shove-2.ogg
+card-shove-3.ogg,Casino,Assigned,card.discard (Discard card) / variant 2 of 2 / start 110 ms / duration 575 ms / gain 1,,card.discard (Discard card) / archive / variant 2 of 2 / start 110 ms / duration 575 ms / gain 1,card.discard (Discard card) / variant 2 of 2 / start 110 ms / duration 575 ms / gain 1,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/card-shove-3.ogg
+card-shove-4.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/card-shove-4.ogg
+card-shuffle.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/card-shuffle.ogg
+card-slide-1.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/card-slide-1.ogg
+card-slide-2.ogg,Casino,Assigned,card.move (Move card) / variant 1 of 3 / start 55 ms / duration 520 ms / gain 0.48,,"card.move (Move card) / shift, continue, return to Network / variant 1 of 3 / start 55 ms / duration 520 ms / gain 0.48",card.move (Move card) / variant 1 of 3 / start 55 ms / duration 520 ms / gain 0.48,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/card-slide-2.ogg
+card-slide-3.ogg,Casino,Assigned,card.move (Move card) / variant 2 of 3 / start 65 ms / duration 525 ms / gain 0.53,,"card.move (Move card) / shift, continue, return to Network / variant 2 of 3 / start 65 ms / duration 525 ms / gain 0.53",card.move (Move card) / variant 2 of 3 / start 65 ms / duration 525 ms / gain 0.53,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/card-slide-3.ogg
+card-slide-4.ogg,Casino,Assigned,card.move (Move card) / variant 3 of 3 / start 87 ms / duration 365 ms / gain 0.7,,"card.move (Move card) / shift, continue, return to Network / variant 3 of 3 / start 87 ms / duration 365 ms / gain 0.7",card.move (Move card) / variant 3 of 3 / start 87 ms / duration 365 ms / gain 0.7,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/card-slide-4.ogg
+card-slide-5.ogg,Casino,Assigned,card.draw (Draw card) / gain 1,,"card.draw (Draw card) / draw, replacement draw / gain 1",card.draw (Draw card) / gain 1,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/card-slide-5.ogg
+card-slide-6.ogg,Casino,Assigned,card.reveal (Reveal card) / gain 1,,"card.reveal (Reveal card) / forge, discover, set aside / gain 1",card.reveal (Reveal card) / gain 1,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/card-slide-6.ogg
+card-slide-7.ogg,Casino,Assigned,card.ready (Ready card) / gain 1,,,card.ready (Ready card) / gain 1,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/card-slide-7.ogg
+card-slide-8.ogg,Casino,Assigned,card.exhaust (Exhaust card) / gain 1,,,card.exhaust (Exhaust card) / gain 1,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/card-slide-8.ogg
+cards-pack-open-1.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/cards-pack-open-1.ogg
+cards-pack-open-2.ogg,Casino,Assigned,,card.destroy (Destroy card) / gain 1,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/cards-pack-open-2.ogg
+cards-pack-take-out-1.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/cards-pack-take-out-1.ogg
+cards-pack-take-out-2.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/cards-pack-take-out-2.ogg
+chip-lay-1.ogg,Casino,Assigned,counter.land (Place counter) / gain 1,,counter.land (Place counter) / cache / gain 1,counter.land (Place counter) / gain 1,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/chip-lay-1.ogg
+chip-lay-2.ogg,Casino,Assigned,random.coin (Flip coin) / gain 1,,,random.coin (Flip coin) / gain 1,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/chip-lay-2.ogg
+chip-lay-3.ogg,Casino,Assigned,resource.spend (Spend resource) / gain 0.4,resource.spend (Spend resource) / gain 0.4,"resource.spend (Spend resource) / heat, payBarrier / gain 0.4",resource.spend (Spend resource) / gain 0.4,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/chip-lay-3.ogg
+chips-collide-1.ogg,Casino,Assigned,resource.steal (Steal resource) / gain 1,,,resource.steal (Steal resource) / gain 1,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/chips-collide-1.ogg
+chips-collide-2.ogg,Casino,Assigned,resource.gain (Gain resource) / gain 1,,"resource.gain (Gain resource) / gain, collect, take (secure) / gain 1",resource.gain (Gain resource) / gain 1,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/chips-collide-2.ogg
+chips-collide-3.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/chips-collide-3.ogg
+chips-collide-4.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/chips-collide-4.ogg
+chips-handle-1.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/chips-handle-1.ogg
+chips-handle-2.ogg,Casino,Assigned,counter.move (Move counter) / gain 1,,,counter.move (Move counter) / gain 1,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/chips-handle-2.ogg
+chips-handle-3.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/chips-handle-3.ogg
+chips-handle-4.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/chips-handle-4.ogg
+chips-handle-5.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/chips-handle-5.ogg
+chips-handle-6.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/chips-handle-6.ogg
+chips-stack-1.ogg,Casino,Assigned,,,,relation.change (Change control or attachment) / gain 1,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/chips-stack-1.ogg
+chips-stack-2.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/chips-stack-2.ogg
+chips-stack-3.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/chips-stack-3.ogg
+chips-stack-4.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/chips-stack-4.ogg
+chips-stack-5.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/chips-stack-5.ogg
+chips-stack-6.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/chips-stack-6.ogg
+dice-grab-1.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/dice-grab-1.ogg
+dice-grab-2.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/dice-grab-2.ogg
+dice-shake-1.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/dice-shake-1.ogg
+dice-shake-2.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/dice-shake-2.ogg
+dice-shake-3.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/dice-shake-3.ogg
+dice-throw-1.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/dice-throw-1.ogg
+dice-throw-2.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/dice-throw-2.ogg
+dice-throw-3.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/dice-throw-3.ogg
+die-throw-1.ogg,Casino,Assigned,random.die (Roll die) / variant 1 of 2 / start 150 ms / duration 375 ms / gain 1,random.die (Roll die) / variant 1 of 2 / start 150 ms / duration 375 ms / gain 1,,random.die (Roll die) / variant 1 of 2 / start 150 ms / duration 375 ms / gain 1,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/die-throw-1.ogg
+die-throw-2.ogg,Casino,Assigned,random.die (Roll die) / variant 2 of 2 / start 70 ms / duration 570 ms / gain 1,random.die (Roll die) / variant 2 of 2 / start 70 ms / duration 570 ms / gain 1,,random.die (Roll die) / variant 2 of 2 / start 70 ms / duration 570 ms / gain 1,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/die-throw-2.ogg
+die-throw-3.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/die-throw-3.ogg
+die-throw-4.ogg,Casino,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/die-throw-4.ogg
+computerNoise_000.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/computerNoise_000.ogg
+computerNoise_001.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/computerNoise_001.ogg
+computerNoise_002.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/computerNoise_002.ogg
+computerNoise_003.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/computerNoise_003.ogg
+doorClose_000.ogg,Sci-Fi,Assigned,status.remove (Remove status) / gain 1,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/doorClose_000.ogg
+doorClose_001.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/doorClose_001.ogg
+doorClose_002.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/doorClose_002.ogg
+doorOpen_000.ogg,Sci-Fi,Assigned,status.apply (Apply status) / gain 1,,"combat.start (Start combat) / delve, skipHeat / gain 1",,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/doorOpen_000.ogg
+doorOpen_001.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/doorOpen_001.ogg
+doorOpen_002.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/doorOpen_002.ogg
+engineCircular_000.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/engineCircular_000.ogg
+engineCircular_001.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/engineCircular_001.ogg
+engineCircular_002.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/engineCircular_002.ogg
+engineCircular_003.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/engineCircular_003.ogg
+engineCircular_004.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/engineCircular_004.ogg
+explosionCrunch_000.ogg,Sci-Fi,Assigned,card.destroy (Destroy card) / gain 0.23,,card.destroy (Destroy card) / take (scrap) / gain 0.23,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/explosionCrunch_000.ogg
+explosionCrunch_001.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/explosionCrunch_001.ogg
+explosionCrunch_002.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/explosionCrunch_002.ogg
+explosionCrunch_003.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/explosionCrunch_003.ogg
+explosionCrunch_004.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/explosionCrunch_004.ogg
+forceField_000.ogg,Sci-Fi,Assigned,damage.prevent (Prevent damage) / gain 0.12,,combat.block (Block) / avoid / gain 0.12,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/forceField_000.ogg
+forceField_001.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/forceField_001.ogg
+forceField_002.ogg,Sci-Fi,Assigned,effect.counter (Counter effect) / gain 0.12,effect.counter (Counter effect) / gain 0.12,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/forceField_002.ogg
+forceField_003.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/forceField_003.ogg
+forceField_004.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/forceField_004.ogg
+impactMetal_000.ogg,Sci-Fi,Assigned,relation.change (Change control or attachment) / gain 0.3,,relation.change (Change control or attachment) / gain 0.3 / profile only,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/impactMetal_000.ogg
+impactMetal_001.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/impactMetal_001.ogg
+impactMetal_002.ogg,Sci-Fi,Assigned,combat.hit (Combat hit) / gain 0.28,,combat.hit (Combat hit) / confront / gain 0.28,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/impactMetal_002.ogg
+impactMetal_003.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/impactMetal_003.ogg
+impactMetal_004.ogg,Sci-Fi,Assigned,combat.block (Block) / gain 0.32,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/impactMetal_004.ogg
+laserLarge_000.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/laserLarge_000.ogg
+laserLarge_001.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/laserLarge_001.ogg
+laserLarge_002.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/laserLarge_002.ogg
+laserLarge_003.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/laserLarge_003.ogg
+laserLarge_004.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/laserLarge_004.ogg
+laserRetro_000.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/laserRetro_000.ogg
+laserRetro_001.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/laserRetro_001.ogg
+laserRetro_002.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/laserRetro_002.ogg
+laserRetro_003.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/laserRetro_003.ogg
+laserRetro_004.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/laserRetro_004.ogg
+laserSmall_000.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/laserSmall_000.ogg
+laserSmall_001.ogg,Sci-Fi,Assigned,effect.trigger (Trigger ability) / gain 0.65,,"effect.trigger (Trigger ability) / ability, trigger, effect / gain 0.65",,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/laserSmall_001.ogg
+laserSmall_002.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/laserSmall_002.ogg
+laserSmall_003.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/laserSmall_003.ogg
+laserSmall_004.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/laserSmall_004.ogg
+lowFrequency_explosion_000.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/lowFrequency_explosion_000.ogg
+lowFrequency_explosion_001.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/lowFrequency_explosion_001.ogg
+slime_000.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/slime_000.ogg
+slime_001.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/slime_001.ogg
+spaceEngineLarge_000.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/spaceEngineLarge_000.ogg
+spaceEngineLarge_001.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/spaceEngineLarge_001.ogg
+spaceEngineLarge_002.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/spaceEngineLarge_002.ogg
+spaceEngineLarge_003.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/spaceEngineLarge_003.ogg
+spaceEngineLarge_004.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/spaceEngineLarge_004.ogg
+spaceEngineLow_000.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/spaceEngineLow_000.ogg
+spaceEngineLow_001.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/spaceEngineLow_001.ogg
+spaceEngineLow_002.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/spaceEngineLow_002.ogg
+spaceEngineLow_003.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/spaceEngineLow_003.ogg
+spaceEngineLow_004.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/spaceEngineLow_004.ogg
+spaceEngineSmall_000.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/spaceEngineSmall_000.ogg
+spaceEngineSmall_001.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/spaceEngineSmall_001.ogg
+spaceEngineSmall_002.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/spaceEngineSmall_002.ogg
+spaceEngineSmall_003.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/spaceEngineSmall_003.ogg
+spaceEngineSmall_004.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/spaceEngineSmall_004.ogg
+spaceEngine_000.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/spaceEngine_000.ogg
+spaceEngine_001.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/spaceEngine_001.ogg
+spaceEngine_002.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/spaceEngine_002.ogg
+spaceEngine_003.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/spaceEngine_003.ogg
+thrusterFire_000.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/thrusterFire_000.ogg
+thrusterFire_001.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/thrusterFire_001.ogg
+thrusterFire_002.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/thrusterFire_002.ogg
+thrusterFire_003.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/thrusterFire_003.ogg
+thrusterFire_004.ogg,Sci-Fi,Unassigned,,,,,https://cdn.tcg.online/public/audio/kenney/kenney_sci-fi-sounds/Audio/thrusterFire_004.ogg

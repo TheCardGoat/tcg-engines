@@ -27,7 +27,7 @@ export const mulanInjuredSoldierI18n: Record<Languages, I18nProperties> = {
     text: [
       {
         title: "Blessure au combat",
-        description: "Ce personnage entre en jeu avec 2 jetons Dommage.",
+        description: "Ce personnage entre en jeu avec 2 dommages.",
       },
     ],
   },

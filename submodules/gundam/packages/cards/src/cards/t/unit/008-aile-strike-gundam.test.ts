@@ -15,6 +15,24 @@ import { tAileStrikeGundam008 } from "./008-aile-strike-gundam.ts";
 
 describe("Aile Strike Gundam (T-008)", () => {
   describe("<Blocker> (Rest this Unit to change the attack target to it.)", () => {
+    it("uses the printed token to block before taking damage", () => {
+      const engine = GundamTestEngine.create(
+        { play: [createMockUnit({ ap: 2, hp: 5 })] },
+        { play: [{ card: tAileStrikeGundam008, isToken: true }], shieldArea: [createMockUnit()] },
+      );
+      const p = engine.asPlayer(PLAYER_ONE),
+        op = engine.asPlayer(PLAYER_TWO);
+      const token = op.getCardsInZone("battleArea")[0]!;
+      const attacker = p.getCardsInZone("battleArea")[0]!;
+      expectSuccess(p.enterBattle(attacker, "direct"));
+      expectSuccess(op.declareBlock(token));
+      expect(op.isExhausted(token)).toBe(true);
+      expectSuccess(op.passBattleAction());
+      expectSuccess(p.passBattleAction());
+      expect(op.getDamage(token)).toBe(2);
+      expect(p.getDamage(attacker)).toBe(3);
+      expect(op.shieldCount()).toBe(1);
+    });
     it("is deployed by Striker Pack as the active AP3/HP3 T-008 Blocker token", () => {
       const attacker = createMockUnit({ ap: 1, hp: 4 });
       const engine = GundamTestEngine.create(

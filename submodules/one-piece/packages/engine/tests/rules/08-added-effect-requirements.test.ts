@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { runRuleFixture } from "./run-rule-fixture.ts";
 import { fileURLToPath } from "node:url";
 import type { EffectBlock } from "@tcg/op-types";
 import { expect, test } from "vite-plus/test";
@@ -662,24 +662,10 @@ test("8-3-2-2: satisfying DON alone does not bypass another added condition", ()
   ));
 
 // A child-process timeout can stop a synchronous combinatorial regression.
-const typesUrl = new URL("../../../types/src/index.ts", import.meta.url).href;
-const loader = `export async function resolve(specifier, context, nextResolve) {
-  if (specifier === '@tcg/op-types') return { url: ${JSON.stringify(typesUrl)}, shortCircuit: true };
-  return nextResolve(specifier, context);
-}`;
-const register = `import { register } from 'node:module'; register(${JSON.stringify(`data:text/javascript,${encodeURIComponent(loader)}`)}, ${JSON.stringify(import.meta.url)});`;
 
 test("8-3-1-2: impossible large hand payments complete under an external watchdog", () => {
-  const output = execFileSync(
-    process.execPath,
-    [
-      "--experimental-strip-types",
-      "--disable-warning=ExperimentalWarning",
-      "--import",
-      `data:text/javascript,${encodeURIComponent(register)}`,
-      fileURLToPath(new URL("./08-added-effect-requirements.fixture.ts", import.meta.url)),
-    ],
-    { timeout: 8000, encoding: "utf8", maxBuffer: 1024 * 1024 },
+  const output = runRuleFixture(
+    fileURLToPath(new URL("./08-added-effect-requirements.fixture.ts", import.meta.url)),
   );
   expect(JSON.parse(output)).toEqual({ rejected: true, handCount: 40, trashCount: 0, prompts: 0 });
-}, 12000);
+}, 40_000);

@@ -79,6 +79,7 @@ export const unforgottenWill: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
           kind: "static",
           staticKind: "effects",
           text: "As long as Unforgotten Will is an omen, cards you activate with reserve cost 3 cost 1 more to activate.",
+          functionalZones: ["banishment"],
           effects: [
             {
               kind: "rule-modification",

@@ -1,8 +1,8 @@
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { useReducedMotion } from "motion/react";
+import { useSimulatorMotion } from "../../../simulator/settings/useSimulatorMotion";
 import { Group, Mesh, MeshBasicMaterial, QuadraticBezierCurve3, Vector3 } from "three";
-import type { EffectArrowProps } from "@tcg/simulator-ui";
+import { EffectArrow, TargetingArrow, type EffectArrowProps } from "@tcg/simulator-ui";
 import { useEngine, PLAYER_SIDE_TO_ID } from "../engine";
 import { SimulatorEffectCanvas } from "@tcg/simulator-presentation/canvas";
 
@@ -44,21 +44,54 @@ export function ProgramDataStreams({
   );
 }
 
-export function DataStreams({
-  connections,
-  playbackStartedAtMs,
-}: {
+interface DataStreamsProps {
   connections: readonly DataStreamConnection[];
   playbackStartedAtMs?: number;
-}) {
-  const reducedMotion = useReducedMotion() ?? false;
+}
+
+function StreamArrows({ connections, playbackStartedAtMs }: DataStreamsProps) {
+  // If the canvas fails mid-effect, keep the original playback clock.
+  const [mountedAt] = useState(() => performance.now());
+  const elapsed = Math.max(0, mountedAt - (playbackStartedAtMs ?? mountedAt));
+  return (
+    <svg width="100%" height="100%" data-stream-fallback="" aria-hidden>
+      {connections.map((connection) =>
+        connection.sustained ? (
+          <TargetingArrow
+            key={connection.id}
+            x1={connection.source.x}
+            y1={connection.source.y}
+            x2={connection.destination.x}
+            y2={connection.destination.y}
+            variant="attack"
+            color={connection.color}
+          />
+        ) : (
+          <EffectArrow
+            key={connection.id}
+            {...connection}
+            startAtMs={connection.startAtMs - elapsed}
+          />
+        ),
+      )}
+    </svg>
+  );
+}
+
+export function DataStreams({ connections, playbackStartedAtMs }: DataStreamsProps) {
+  const { reducedMotion } = useSimulatorMotion();
   return (
     <div
       data-data-stream-targeting=""
       aria-hidden="true"
       style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
     >
-      <SimulatorEffectCanvas active={connections.length > 0}>
+      <SimulatorEffectCanvas
+        active={connections.length > 0}
+        fallback={
+          <StreamArrows connections={connections} playbackStartedAtMs={playbackStartedAtMs} />
+        }
+      >
         {connections.map((connection) => (
           <Stream
             key={connection.id}

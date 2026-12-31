@@ -7,7 +7,11 @@ import { squizzyFloof } from "./cards/heroes/squizzy-floof.ts";
 import { crackedBaubleYellow } from "./cards/resources/cracked-bauble.ts";
 import { gold } from "./cards/tokens/gold.ts";
 import { STRUCTURED_CARDS_BY_CANONICAL_ID } from "./generated/card-registry.generated.ts";
-import { loadFleshAndBloodStructuredCards } from "./runtime-registry.ts";
+import { collectCreatedObjectSlugs } from "./created-object-dependencies.ts";
+import {
+  loadFleshAndBloodStructuredCards,
+  PHYSICAL_STRUCTURED_CARDS_BY_CANONICAL_ID,
+} from "./runtime-registry.ts";
 
 describe("generated structured FAB card registry", () => {
   it("returns a known structured card through its canonical catalog identity", async () => {
@@ -22,6 +26,19 @@ describe("generated structured FAB card registry", () => {
       highOctaneRed.canonicalId,
     );
     await expect(loadFleshAndBloodStructuredCards(["unknown-card"])).resolves.toEqual(new Map());
+  });
+
+  it("can prepare a match program with every card, both faces and every created object", async () => {
+    const registry = PHYSICAL_STRUCTURED_CARDS_BY_CANONICAL_ID;
+    const loaded = await loadFleshAndBloodStructuredCards([...registry.keys()]);
+    const missing: string[] = [];
+    for (const [id, card] of registry) {
+      if (!loaded.has(id)) missing.push(card.slug);
+      for (const token of collectCreatedObjectSlugs(card)) {
+        if (!loaded.has(`token:${token}`)) missing.push(`${card.slug} -> ${token}`);
+      }
+    }
+    expect(missing).toEqual([]);
   });
 
   it("preloads non-Token objects created by authored behavior", async () => {

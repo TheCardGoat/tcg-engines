@@ -24,12 +24,33 @@ export function nextGrandArchivePlayer(
   state: GrandArchiveMatchState,
   playerId: GrandArchivePlayerId,
 ): GrandArchivePlayerId {
-  const players = activeGrandArchivePlayers(state);
-  const index = players.indexOf(playerId);
-  if (index < 0) throw new Error(`${playerId} is not an active player`);
-  const next = players[(index + 1) % players.length];
+  const next = findActivePlayer(state, playerId, 1);
   if (!next) throw new Error("No active player remains");
   return next;
+}
+
+/** Pending effects can outlive the turn player or even the last survivor. */
+export function grandArchiveTurnOpportunityHolder(
+  state: GrandArchiveMatchState,
+): GrandArchivePlayerId | undefined {
+  return findActivePlayer(state, state.turn.playerId, 0);
+}
+
+function findActivePlayer(
+  state: GrandArchiveMatchState,
+  playerId: GrandArchivePlayerId,
+  firstOffset: 0 | 1,
+): GrandArchivePlayerId | undefined {
+  // Ending the Game 8 keeps the turn player's seat through the End phase
+  // even when that player has lost. Only the successor must still be active.
+  const { turnOrder } = state;
+  const index = turnOrder.indexOf(playerId);
+  if (index < 0) throw new Error(`${playerId} is not in turn order`);
+  for (let offset = firstOffset; offset < turnOrder.length + firstOffset; offset++) {
+    const candidate = turnOrder[(index + offset) % turnOrder.length];
+    if (candidate && state.players[candidate]?.lost === false) return candidate;
+  }
+  return undefined;
 }
 
 export function openGrandArchiveOpportunity(

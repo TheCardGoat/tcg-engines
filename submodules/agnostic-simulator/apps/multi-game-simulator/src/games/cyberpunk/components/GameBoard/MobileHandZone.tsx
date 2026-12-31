@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
+import { useSimulatorMotion } from "../../../../simulator/settings/useSimulatorMotion";
 import { AnimatedZoneSlot } from "@tcg/simulator-ui";
 import { Card } from "./Card";
 import { CardImage } from "./CardImage";
@@ -106,16 +107,20 @@ export function MobileHandZone({
     );
   }, []);
 
-  const scrollHand = useCallback((direction: -1 | 1) => {
-    const scroller = scrollerRef.current;
-    if (!scroller) {
-      return;
-    }
-    scroller.scrollBy({
-      left: direction * Math.max(72, Math.floor(scroller.clientWidth * 0.62)),
-      behavior: "smooth",
-    });
-  }, []);
+  const { reducedMotion } = useSimulatorMotion();
+  const scrollHand = useCallback(
+    (direction: -1 | 1) => {
+      const scroller = scrollerRef.current;
+      if (!scroller) {
+        return;
+      }
+      scroller.scrollBy({
+        left: direction * Math.max(72, Math.floor(scroller.clientWidth * 0.62)),
+        behavior: reducedMotion ? "instant" : "smooth",
+      });
+    },
+    [reducedMotion],
+  );
 
   useEffect(() => {
     const scroller = scrollerRef.current;

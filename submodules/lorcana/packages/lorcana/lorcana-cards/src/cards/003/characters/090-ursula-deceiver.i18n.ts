@@ -14,34 +14,34 @@ export const ursulaDeceiverI18n: Record<Languages, I18nProperties> = {
   },
   de: {
     name: "Ursula",
-    version: "Deceiver",
+    version: "Täuscherin",
     text: [
       {
-        title: "You'll Never Even Miss It",
+        title: "Du wirst es nicht mal vermissen",
         description:
-          "When you play this character, chosen opponent reveals their hand and discards a song card of your choice.",
+          "Wenn du diesen Charakter ausspielst, zeigt einer der gegnerischen Mitspielenden deiner Wahl alle Handkarten für alle sichtbar vor und wirft eine Liedkarte deiner Wahl ab.",
       },
     ],
   },
   fr: {
     name: "Ursula",
-    version: "Deceiver",
+    version: "Embobineuse",
     text: [
       {
-        title: "You'll Never Even Miss It",
+        title: "Une chose dont tu peux te passer",
         description:
-          "When you play this character, chosen opponent reveals their hand and discards a song card of your choice.",
+          "Lorsque vous jouez ce personnage, choisissez un adversaire qui révèle sa main et défausse une carte Chanson de votre choix.",
       },
     ],
   },
   it: {
     name: "Ursula",
-    version: "Deceiver",
+    version: "Ingannatrice",
     text: [
       {
-        title: "You'll Never Even Miss It",
+        title: "Una Cosa di Cui Puoi Fare a Meno",
         description:
-          "When you play this character, chosen opponent reveals their hand and discards a song card of your choice.",
+          "Quando giochi questo personaggio, un avversario a tua scelta rivela la sua mano e scarta una carta canzone a tua scelta.",
       },
     ],
   },

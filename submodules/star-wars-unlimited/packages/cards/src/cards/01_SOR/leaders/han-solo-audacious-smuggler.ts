@@ -44,6 +44,22 @@ export const swuHanSoloAudaciousSmuggler = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_017_Han_Solo_Leader_97fbf52c61.png",
     },
+    {
+      id: "1265833747",
+      artId: "swu-db:1265833747",
+      setCode: "SOR",
+      collectorNumber: "283",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/283.png",
+    },
+    {
+      id: "6260848269",
+      artId: "swu-db:6260848269",
+      setCode: "SOR",
+      collectorNumber: "267",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/267.png",
+    },
   ],
   abilities: [
     {

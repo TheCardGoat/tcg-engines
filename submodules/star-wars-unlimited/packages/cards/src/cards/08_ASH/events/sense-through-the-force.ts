@@ -37,6 +37,46 @@ export const swuSenseThroughTheForce = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010235_EN_Sense_Through_the_Force_6c956327e7.png",
     },
+    {
+      id: "0641770731",
+      artId: "swu-db:0641770731",
+      setCode: "ASH",
+      collectorNumber: "499",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/499.png",
+    },
+    {
+      id: "0777497197",
+      artId: "swu-db:0777497197",
+      setCode: "ASH",
+      collectorNumber: "907",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/907.png",
+    },
+    {
+      id: "4353485838",
+      artId: "swu-db:4353485838",
+      setCode: "ASH",
+      collectorNumber: "860",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/860.png",
+    },
+    {
+      id: "4964714099",
+      artId: "swu-db:4964714099",
+      setCode: "ASH",
+      collectorNumber: "737",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/737.png",
+    },
+    {
+      id: "7496409902",
+      artId: "swu-db:7496409902",
+      setCode: "ASH",
+      collectorNumber: "813",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/813.png",
+    },
   ],
   abilities: [
     ability.action({

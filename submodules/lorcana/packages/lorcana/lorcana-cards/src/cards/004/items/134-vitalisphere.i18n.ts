@@ -5,9 +5,9 @@ export const vitalisphereI18n: Record<Languages, I18nProperties> = {
     name: "Vitalisphere",
     text: [
       {
-        title: "EXTRACT OF RUBY 1",
+        title: "EXTRACT OF RUBY",
         description:
-          "{I}, Banish this item — Chosen character gains Rush and gets +2 {S} this turn. (They can challenge the turn they're played.)",
+          "1 {I}, Banish this item — Chosen character gains Rush and gets +2 {S} this turn. (They can challenge the turn they're played.)",
       },
     ],
   },

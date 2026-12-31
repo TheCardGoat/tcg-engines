@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { judyHoppsAlwaysVigilantI18n } from "./024-judy-hopps-always-vigilant.i18n";
+
 import { shift } from "../../../helpers/abilities/shift";
 
 export const judyHoppsAlwaysVigilant: CharacterCard = {
@@ -32,6 +33,7 @@ export const judyHoppsAlwaysVigilant: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_c0ecc42e2ece4bf393944a85ac0a8763",
+    tcgPlayer: "722374",
   },
   text: [
     {

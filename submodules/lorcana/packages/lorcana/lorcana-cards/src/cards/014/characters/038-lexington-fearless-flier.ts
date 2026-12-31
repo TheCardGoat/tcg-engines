@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { lexingtonFearlessFlierI18n } from "./038-lexington-fearless-flier.i18n";
+
 import { evasive } from "../../../helpers/abilities/evasive";
 import { stoneByDay } from "../../../helpers/abilities/stoneByDay";
 
@@ -33,6 +34,7 @@ export const lexingtonFearlessFlier: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_3d910edfd75c482f89e14aa58fef1f45",
+    tcgPlayer: "722388",
   },
   text: [
     {

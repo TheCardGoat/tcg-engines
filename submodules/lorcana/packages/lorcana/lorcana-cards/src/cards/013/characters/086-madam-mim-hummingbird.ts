@@ -40,8 +40,8 @@ export const madamMimHummingbird: CharacterCard = {
       title: "Evasive",
     },
     {
-      title: "JUST HOW",
-      description: "I LIKE IT All cards in your hand count as having {IW}.",
+      title: "JUST HOW I LIKE IT",
+      description: "All cards in your hand count as having {IW}.",
     },
   ],
   classifications: ["Dreamborn", "Villain", "Sorcerer"],

@@ -46,7 +46,7 @@ describe("Bleed Out family AAA", () => {
     // Link 2 on the open chain: Bleed Out costs 2 - 1 = 1.
     Ira.must.playAttack(bleedOutRed);
     game.advanceCombatTo("defend");
-    expectCombat(game).toHaveAttackPower(4); // printed power untouched
+    expectCombat(game).toHaveAttackPower(5); // 4 printed plus Ira’s second attack bonus
     expectFabPlayer(Ira).toHaveResourceCount(1); // 3 - 1 (dagger) - 1 (discounted)
   });
 

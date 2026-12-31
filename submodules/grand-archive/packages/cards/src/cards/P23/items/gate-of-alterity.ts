@@ -41,6 +41,7 @@ export const gateOfAlterity: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
             effects: [
               {
                 kind: "move",
+                bindResultAs: "gate-in-lineage",
                 subject: {
                   kind: "source",
                 },
@@ -56,7 +57,7 @@ export const gateOfAlterity: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
                 },
               },
               {
-                kind: "choose",
+                kind: "choose-value",
                 selection: {
                   id: "chosen-class",
                   kind: "choice",
@@ -72,11 +73,13 @@ export const gateOfAlterity: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
                     characteristic: "class",
                   },
                 },
+                trackAs: "chosen-class",
               },
               {
                 kind: "continuous",
                 subjects: {
-                  kind: "source",
+                  kind: "bound",
+                  binding: "gate-in-lineage",
                 },
                 affectedSet: "locked",
                 duration: {
@@ -93,13 +96,13 @@ export const gateOfAlterity: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
                     kind: "static",
                     staticKind: "effects",
                     text: "Inherited Effect: This object is the chosen class in addition to its other classes.",
-                    executionSource: "lineage-host",
                     functionalZones: ["inner-lineage"],
                     effects: [
                       {
                         kind: "continuous",
                         subjects: {
-                          kind: "ability-bearer",
+                          kind: "champion",
+                          player: "controller",
                         },
                         affectedSet: "dynamic",
                         duration: {

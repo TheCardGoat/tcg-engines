@@ -2,12 +2,42 @@ import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 import { describe, expect, it } from "vitest";
 import { balefulOblation } from "./baleful-oblation.ts";
 import { backdash } from "./backdash.ts";
+import { malevolentVow } from "./malevolent-vow.ts";
+import { piercingAetherfuel } from "./piercing-aetherfuel.ts";
+import { cardScenario } from "../../../testing/card-scenario.ts";
 import { condemnedTrinket } from "../items/condemned-trinket.ts";
 import { woodlandSquirrels } from "../../DOA/allies/woodland-squirrels.ts";
 import { giantTortoise } from "../../DOA/allies/giant-tortoise.ts";
 import { trainingSword } from "../../AMB/weapons/training-sword.ts";
 import { createLineageTestChampion } from "../../../testing/champion-lineage.ts";
 import { advanceToMain, answerDecision, passEffectsStack } from "../../../testing/decisions.ts";
+
+it("allows only Baleful Oblation to respond to the opponent's activation", () => {
+  const { p, q, game, pay, activateFor } = cardScenario(balefulOblation, {
+    name: "Ciel",
+    reserve: 4,
+    firstPlayer: "playerTwo",
+    zones: { hand: [balefulOblation, malevolentVow, piercingAetherfuel] },
+    opponent: { hand: [woodlandSquirrels] },
+  });
+  q.activate(woodlandSquirrels);
+  q.pass();
+  const before = game.state;
+  expect(() => p.activate(malevolentVow)).toThrow();
+  expect(() => p.activate(piercingAetherfuel, { reservePayment: pay(1) })).toThrow();
+  expect(game.state).toEqual(before);
+  const actions = p
+    .legalCommands()
+    .flatMap(({ command }) => (command.move === "activate-card" ? [command.cardId] : []));
+  expect(actions).not.toContain(p.card(piercingAetherfuel).objectId);
+  expect(actions).not.toContain(p.card(malevolentVow).objectId);
+  expect(actions).toContain(p.card(balefulOblation).objectId);
+  activateFor(balefulOblation, 3);
+  expect(game.state.stack).toHaveLength(2);
+  passEffectsStack(game);
+  expect(p.cards(balefulOblation, { zone: "graveyard" })).toHaveLength(1);
+  expect(q.cards(woodlandSquirrels, { zone: "field" })).toHaveLength(1);
+});
 
 /** @covers oye74ibwo8-a1 */
 describe("Baleful Oblation — Ciel activation discount", () => {
@@ -123,12 +153,12 @@ describe("Baleful Oblation — lowest owned omen cost and excluded champion", ()
         ];
         p.activate(balefulOblation, { reservePayment: payment(p, ciel ? 3 : 5) });
         for (const card of [...bigAllies, otherChampion])
-          expect(game.state.objects[card.objectId]!.damage).toBe(0);
+          expect(game.markedDamage(card.objectId)).toBe(0);
         passEffectsStack(game);
-        expect(game.state.objects[ownChampion.objectId]!.damage).toBe(0);
-        expect(game.state.objects[otherChampion.objectId]!.damage).toBe(scenario.damage);
+        expect(game.markedDamage(ownChampion.objectId)).toBe(0);
+        expect(game.markedDamage(otherChampion.objectId)).toBe(scenario.damage);
         for (const card of bigAllies)
-          expect(game.state.objects[card.objectId]!.damage).toBe(scenario.damage);
+          expect(game.markedDamage(card.objectId)).toBe(scenario.damage);
         for (const card of smallAllies)
           expect(game.state.objects[card.objectId]!.zone).toBe(
             scenario.damage ? "graveyard" : "field",
@@ -181,10 +211,10 @@ describe("Baleful Oblation — lowest owned omen cost and excluded champion", ()
       ]);
       passEffectsStack(game);
       for (const player of [p, q])
-        expect(
-          game.state.objects[player.card(giantTortoise, { zone: "field" }).objectId]!.damage,
-        ).toBe(lower.damage);
-      expect(game.state.objects[p.card(champion).objectId]!.damage).toBe(0);
-      expect(game.state.objects[q.card(champion).objectId]!.damage).toBe(lower.damage);
+        expect(game.markedDamage(player.card(giantTortoise, { zone: "field" }).objectId)).toBe(
+          lower.damage,
+        );
+      expect(game.markedDamage(p.card(champion).objectId)).toBe(0);
+      expect(game.markedDamage(q.card(champion).objectId)).toBe(lower.damage);
     });
 });

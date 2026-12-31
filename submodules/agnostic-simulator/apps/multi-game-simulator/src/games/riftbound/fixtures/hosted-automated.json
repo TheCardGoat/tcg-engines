@@ -1,0 +1,473 @@
+{
+  "actorId": "alice",
+  "view": {
+    "executionProfile": {
+      "id": "riftbound-automated",
+      "version": 1,
+      "authority": "rules-engine"
+    },
+    "stateVersion": 0,
+    "actorIdsByPlayer": {
+      "p1": "alice",
+      "p2": "bob"
+    },
+    "game": {
+      "winOnNextPoint": false,
+      "phase": "mulligan",
+      "turn": 0,
+      "turnPlayer": "p1",
+      "additionalTurns": [],
+      "priority": "p1",
+      "victoryScore": 8,
+      "preventEffectDamage": false,
+      "delayedTriggers": [],
+      "chosenTriggerModes": [],
+      "linkedBanishments": [],
+      "players": {
+        "p1": {
+          "sideboard": [],
+          "additionalLegends": [],
+          "points": 0,
+          "xp": 0,
+          "xpGainedThisTurn": 0,
+          "holdPointsThisTurn": 0,
+          "conqueredThisTurn": [],
+          "playedTags": [],
+          "finalizedSpells": [],
+          "finalizedKinds": [],
+          "nonTokenGearPlayedThisTurn": 0,
+          "discardedThisTurn": 0,
+          "skipConquerPoints": [],
+          "burnedThisTurn": 0,
+          "cardsDrawnThisTurn": 0,
+          "unitsDiedThisTurn": 0,
+          "unitsOrGearDiedThisTurn": 0,
+          "unitsDiedInBeginningThisTurn": 0,
+          "powerSpentThisTurn": 0,
+          "maximumSpellEnergySpentThisTurn": 0,
+          "enemyTargetsThisTurn": 0,
+          "enemyUnitTargetsThisTurn": 0,
+          "friendlySpellTargetLocations": [],
+          "unitOrGearFinalizationLocations": [],
+          "unitOrGearPlayLocations": [],
+          "nonTokenUnitPlayLocations": [],
+          "chosenChampion": "card:2",
+          "energy": 0,
+          "spellEnergy": 0,
+          "showdownEnergy": 0,
+          "spellPower": {},
+          "unitEnergy": 0,
+          "gearPower": {},
+          "permanentPlayPower": {},
+          "enterReady": false,
+          "enterReadyThisTurn": false,
+          "buffBonus": 0,
+          "nextSpellRepeat": 0,
+          "nextCardDiscounts": [],
+          "gearAbilitiesFinalizedThisTurn": 0,
+          "nextSpellDiscount": 0,
+          "nonTokenUnitCostIncrease": 0,
+          "nextSpellDamage": 0,
+          "cannotPlay": false,
+          "cannotPlaySpells": false,
+          "freeHide": false,
+          "playAllowances": [],
+          "power": {},
+          "deckCount": 35,
+          "runeDeckCount": 12,
+          "handCount": 4,
+          "hand": [
+            {
+              "id": "card:19",
+              "cardId": "ogn-029-298",
+              "owner": "p1",
+              "controller": "p1",
+              "zone": "hand",
+              "ready": true,
+              "damage": 0,
+              "buff": 0,
+              "stunned": false,
+              "version": 0,
+              "modifiers": [],
+              "granted": {}
+            },
+            {
+              "id": "card:34",
+              "cardId": "ven-140-166",
+              "owner": "p1",
+              "controller": "p1",
+              "zone": "hand",
+              "ready": true,
+              "damage": 0,
+              "buff": 0,
+              "stunned": false,
+              "version": 0,
+              "modifiers": [],
+              "granted": {}
+            },
+            {
+              "id": "card:30",
+              "cardId": "sfd-045-221",
+              "owner": "p1",
+              "controller": "p1",
+              "zone": "hand",
+              "ready": true,
+              "damage": 0,
+              "buff": 0,
+              "stunned": false,
+              "version": 0,
+              "modifiers": [],
+              "granted": {}
+            },
+            {
+              "id": "card:16",
+              "cardId": "ogn-058-298",
+              "owner": "p1",
+              "controller": "p1",
+              "zone": "hand",
+              "ready": true,
+              "damage": 0,
+              "buff": 0,
+              "stunned": false,
+              "version": 0,
+              "modifiers": [],
+              "granted": {}
+            }
+          ]
+        },
+        "p2": {
+          "points": 0,
+          "xp": 0,
+          "xpGainedThisTurn": 0,
+          "holdPointsThisTurn": 0,
+          "conqueredThisTurn": [],
+          "playedTags": [],
+          "finalizedSpells": [],
+          "finalizedKinds": [],
+          "nonTokenGearPlayedThisTurn": 0,
+          "discardedThisTurn": 0,
+          "skipConquerPoints": [],
+          "burnedThisTurn": 0,
+          "cardsDrawnThisTurn": 0,
+          "unitsDiedThisTurn": 0,
+          "unitsOrGearDiedThisTurn": 0,
+          "unitsDiedInBeginningThisTurn": 0,
+          "powerSpentThisTurn": 0,
+          "maximumSpellEnergySpentThisTurn": 0,
+          "enemyTargetsThisTurn": 0,
+          "enemyUnitTargetsThisTurn": 0,
+          "friendlySpellTargetLocations": [],
+          "unitOrGearFinalizationLocations": [],
+          "unitOrGearPlayLocations": [],
+          "nonTokenUnitPlayLocations": [],
+          "chosenChampion": "card:55",
+          "energy": 0,
+          "spellEnergy": 0,
+          "showdownEnergy": 0,
+          "spellPower": {},
+          "unitEnergy": 0,
+          "gearPower": {},
+          "permanentPlayPower": {},
+          "enterReady": false,
+          "enterReadyThisTurn": false,
+          "buffBonus": 0,
+          "nextSpellRepeat": 0,
+          "nextCardDiscounts": [],
+          "gearAbilitiesFinalizedThisTurn": 0,
+          "nextSpellDiscount": 0,
+          "nonTokenUnitCostIncrease": 0,
+          "nextSpellDamage": 0,
+          "cannotPlay": false,
+          "cannotPlaySpells": false,
+          "freeHide": false,
+          "playAllowances": [],
+          "power": {},
+          "deckCount": 35,
+          "runeDeckCount": 12,
+          "handCount": 4
+        }
+      },
+      "cards": [
+        {
+          "id": "card:1",
+          "cardId": "ven-189-166",
+          "owner": "p1",
+          "controller": "p1",
+          "zone": "legend",
+          "ready": true,
+          "damage": 0,
+          "buff": 0,
+          "stunned": false,
+          "version": 0,
+          "modifiers": [],
+          "granted": {},
+          "activatedAbilities": [
+            {
+              "id": 0,
+              "ability": {
+                "keyword": "empower",
+                "cost": {
+                  "energy": 3,
+                  "power": 1,
+                  "domains": []
+                },
+                "effects": [
+                  {
+                    "type": "empower",
+                    "to": "self"
+                  }
+                ]
+              }
+            },
+            {
+              "id": 1,
+              "ability": {
+                "timing": "action",
+                "exhaust": true,
+                "targets": [
+                  {
+                    "kind": "unit",
+                    "relation": "friendly",
+                    "inShowdown": true
+                  }
+                ],
+                "effects": [
+                  {
+                    "type": "if",
+                    "condition": "yourTurn",
+                    "effects": [
+                      {
+                        "type": "remember",
+                        "key": "withdrawn",
+                        "from": {
+                          "target": 0
+                        }
+                      },
+                      {
+                        "type": "moveToBase",
+                        "to": {
+                          "selected": "withdrawn"
+                        }
+                      },
+                      {
+                        "type": "if",
+                        "condition": "sourceEmpowered",
+                        "effects": [
+                          {
+                            "type": "ready",
+                            "to": {
+                              "selected": "withdrawn"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "card:2",
+          "cardId": "ven-021-166",
+          "owner": "p1",
+          "controller": "p1",
+          "zone": "champion",
+          "ready": true,
+          "damage": 0,
+          "buff": 0,
+          "stunned": false,
+          "version": 0,
+          "modifiers": [],
+          "granted": {},
+          "activatedAbilities": []
+        },
+        {
+          "id": "card:54",
+          "cardId": "ogs-019-024",
+          "owner": "p2",
+          "controller": "p2",
+          "zone": "legend",
+          "ready": true,
+          "damage": 0,
+          "buff": 0,
+          "stunned": false,
+          "version": 0,
+          "modifiers": [],
+          "granted": {},
+          "activatedAbilities": []
+        },
+        {
+          "id": "card:55",
+          "cardId": "unl-113-219",
+          "owner": "p2",
+          "controller": "p2",
+          "zone": "champion",
+          "ready": true,
+          "damage": 0,
+          "buff": 0,
+          "stunned": false,
+          "version": 0,
+          "modifiers": [],
+          "granted": {},
+          "activatedAbilities": []
+        }
+      ],
+      "hidden": [],
+      "battlefields": [
+        {
+          "id": "battlefield:0",
+          "cardId": "sfd-209-221",
+          "owner": "p1"
+        },
+        {
+          "id": "battlefield:1",
+          "cardId": "sfd-207-221",
+          "owner": "p2"
+        }
+      ],
+      "chain": [],
+      "pendingPlays": [],
+      "events": []
+    },
+    "effectiveMightByCard": {
+      "card:1": 0,
+      "card:2": 3,
+      "card:54": 0,
+      "card:55": 4
+    }
+  },
+  "interaction": {
+    "protocolVersion": 2,
+    "gameSlug": "riftbound",
+    "actorId": "alice",
+    "stateVersion": 0,
+    "status": "ready",
+    "actions": [
+      {
+        "id": "native:13",
+        "requestId": "alice:0:native:13",
+        "intent": "custom",
+        "text": {
+          "key": "riftbound.decision",
+          "params": {
+            "label": "mulligan"
+          }
+        },
+        "enabled": true,
+        "requiresPreview": true,
+        "inputs": [
+          {
+            "kind": "entity-selection",
+            "id": "cards",
+            "text": {
+              "key": "riftbound.decision",
+              "params": {
+                "label": "cards"
+              }
+            },
+            "required": true,
+            "role": "target",
+            "entityKinds": ["card"],
+            "min": 0,
+            "max": 2,
+            "ordered": true,
+            "candidates": [
+              {
+                "entity": {
+                  "kind": "card",
+                  "instanceId": "card:19"
+                },
+                "text": {
+                  "key": "riftbound.decision",
+                  "params": {
+                    "label": "Falling Star (your hand)"
+                  }
+                },
+                "enabled": true
+              },
+              {
+                "entity": {
+                  "kind": "card",
+                  "instanceId": "card:34"
+                },
+                "text": {
+                  "key": "riftbound.decision",
+                  "params": {
+                    "label": "Shuriken Flip (your hand)"
+                  }
+                },
+                "enabled": true
+              },
+              {
+                "entity": {
+                  "kind": "card",
+                  "instanceId": "card:30"
+                },
+                "text": {
+                  "key": "riftbound.decision",
+                  "params": {
+                    "label": "Not So Fast (your hand)"
+                  }
+                },
+                "enabled": true
+              },
+              {
+                "entity": {
+                  "kind": "card",
+                  "instanceId": "card:16"
+                },
+                "text": {
+                  "key": "riftbound.decision",
+                  "params": {
+                    "label": "Discipline (your hand)"
+                  }
+                },
+                "enabled": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "native:29",
+        "requestId": "alice:0:native:29",
+        "intent": "concede",
+        "text": {
+          "key": "riftbound.decision",
+          "params": {
+            "label": "concede"
+          }
+        },
+        "enabled": true,
+        "requiresPreview": true,
+        "inputs": [
+          {
+            "kind": "boolean",
+            "id": "$confirmConcession",
+            "required": true,
+            "text": {
+              "key": "riftbound.decision",
+              "params": {
+                "label": "Concede this game?"
+              }
+            },
+            "trueText": {
+              "key": "riftbound.decision",
+              "params": {
+                "label": "Concede game"
+              }
+            },
+            "falseText": {
+              "key": "riftbound.decision",
+              "params": {
+                "label": "Keep playing"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

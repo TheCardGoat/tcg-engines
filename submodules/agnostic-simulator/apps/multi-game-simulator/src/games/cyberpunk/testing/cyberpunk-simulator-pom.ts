@@ -527,25 +527,24 @@ export class CyberpunkSimulatorPom<
     }
     await this.takeControl(player);
     if (moveId === "activateAbility") {
+      // A primary click can immediately perform a sole legal action. Inspect
+      // the context menu instead, and never leave it covering the next card.
       const ids = await this.dom
-        .locator('[data-testid="card"][data-instance-id]')
+        .locator(
+          `[data-testid="card"][data-side="${this.sideForPlayer(player)}"][data-actionable="true"][data-face-down="false"]`,
+        )
         .getAttributeAll("data-instance-id");
       const candidates: string[] = [];
-      const seen = new Set<string>();
-      for (const id of ids) {
-        if (!id || seen.has(id)) continue;
-        seen.add(id);
-        await this.dom
-          .locator(`[data-testid="card"][data-instance-id=${cssString(id)}]`)
-          .first()
-          .click({ force: true });
-        const action = this.dom.getByTestId("card-action-activateAbility");
-        if ((await action.count()) === 0) {
-          continue;
+      for (const id of new Set(ids)) {
+        if (!id) continue;
+        const menu = await this.openCardMenu(id);
+        const commands = await menu
+          .locator('[data-action-availability="enabled"][data-command-ref^="activateAbility:"]')
+          .getAttributeAll("data-command-ref");
+        for (const command of commands) {
+          if (command) candidates.push(`${id}:${command.slice("activateAbility:".length)}`);
         }
-        for (const abilityIndex of await action.getAttributeAll("data-ability-index")) {
-          candidates.push(`${id}:${abilityIndex ?? "0"}`);
-        }
+        await this.dom.pressEscape();
       }
       return candidates;
     }
@@ -817,7 +816,9 @@ export class CyberpunkSimulatorPom<
       }, player);
     }
     await this.takeControl(player);
-    const chips = this.dom.locator('[data-testid^="choice-chip:"]');
+    const chips = this.interactionPanel
+      .interactionCardByMoveCommand(this.moveCommand("resolveTrigger"))
+      .locator('[data-testid^="choice-chip:"]');
     const [ids, sourceIds, names, optionalValues] = await Promise.all([
       chips.getAttributeAll("data-option-id"),
       chips.getAttributeAll("data-source-card-id"),
@@ -1077,9 +1078,14 @@ export class CyberpunkSimulatorPom<
       return;
     }
     await this.takeControl(as);
-    await this.boardForPlayer(as).handCardChoiceSurface(gearId).click({ force: true });
-    await this.dom.getByTestId("card-action-playCard").click({ force: true });
-    await this.choiceTarget(attachToId).clickJs();
+    const menu = await this.openCardMenu(gearId);
+    await menu.locator('[data-command-ref="playCard"][data-action-availability="enabled"]').click();
+    await this.dom
+      .locator(
+        `[data-testid="card"][data-selected-move="playCard"][data-instance-id=${cssString(attachToId)}]`,
+      )
+      .click({ position: { x: 10, y: 10 } });
+    await this.expectLastDispatch({ type: "playCard", as, cardId: gearId, attachToId });
   }
 
   async goSolo(cardId: string, as: PlayerId): Promise<void>;
@@ -1150,24 +1156,10 @@ export class CyberpunkSimulatorPom<
       return;
     }
     await this.takeControl(as!);
-    await this.dom
-      .locator(`[data-instance-id=${cssString(cardId)}]`)
-      .first()
-      .click({
-        force: true,
-      });
-    const action = this.dom.locator(
-      `[data-testid="card-action-activateAbility"][data-ability-index="${abilityIndex}"]`,
-    );
-    if ((await action.count()) === 0) {
-      const renderedAbilityIndexes = await this.dom
-        .getByTestId("card-action-activateAbility")
-        .getAttributeAll("data-ability-index");
-      throw new Error(
-        `Expected activateAbility index ${abilityIndex}, got ${renderedAbilityIndexes.join(", ")}.`,
-      );
-    }
-    await action.click({ force: true });
+    const menu = await this.openCardMenu(cardId);
+    const command = cssString(`activateAbility:${abilityIndex}`);
+    await menu.locator(`[data-command-ref=${command}][data-action-availability="enabled"]`).click();
+    await this.expectLastDispatch({ type: "activateAbility", cardId, abilityIndex, as: as! });
   }
 
   async resolveCardToPlay(cardId: string, as: PlayerId): Promise<void> {
@@ -1221,7 +1213,17 @@ export class CyberpunkSimulatorPom<
       );
       return;
     }
-    await this.runMultiCandidateMove(as, "resolveScry", selectedCardIds);
+    await this.takeControl(as);
+    for (const id of selectedCardIds) {
+      await this.dom
+        .locator(
+          `[data-testid="search-deck-card"][data-selectable="true"][data-card-id=${cssString(id)}]`,
+        )
+        .click();
+    }
+    await this.dom
+      .getByTestId(selectedCardIds.length ? "search-deck-confirm" : "search-deck-skip")
+      .click();
   }
 
   async resolveSearchDeck(selectedCardIds: ReadonlyArray<string>, as: PlayerId): Promise<void> {
@@ -1274,13 +1276,6 @@ export class CyberpunkSimulatorPom<
         await modalTarget.clickJs();
         return;
       }
-      const target = this.choiceTarget(targetIds[0]!);
-      if ((await target.count()) > 0) {
-        await target.click({ force: true });
-        return;
-      }
-      await this.runMultiCandidateMove(as, "resolveEffectTarget", targetIds);
-      return;
     }
     await this.runMultiCandidateMove(as, "resolveEffectTarget", targetIds);
   }
@@ -1311,12 +1306,12 @@ export class CyberpunkSimulatorPom<
       return;
     }
     await this.takeControl(as);
+    await this.dom.locator(`[data-testid="gig-die"][data-die-id=${cssString(dieId)}]`).click();
     await this.dom
-      .locator(`[data-testid="gig-die"][data-die-id=${cssString(dieId)}]`)
-      .click({ force: true });
-    await this.dom
-      .locator(`[data-testid="prompt-adjust-gig-option"][data-value=${cssString(String(value))}]`)
-      .clickJs();
+      .locator(
+        `[data-testid="gig-adjust-panel"][data-die-id=${cssString(dieId)}] [data-testid="gig-adjust-option"][data-value=${cssString(String(value))}]`,
+      )
+      .click();
   }
 
   async resolveAdjustGigPass(as: PlayerId): Promise<void> {
@@ -1329,6 +1324,32 @@ export class CyberpunkSimulatorPom<
       return;
     }
     await this.clickPromptVerb(as, "pass");
+  }
+
+  async resolveTriggerForCard(cardId: string, as: PlayerId): Promise<void> {
+    await this.expectPendingChoiceType(as, "chooseTrigger");
+    if (hasEngineHarness(this.harness)) {
+      const match = (await this.getPendingTriggerOptions(as)).find(
+        (option) => option.sourceCardId === cardId,
+      );
+      if (!match) throw new Error(`No pending trigger for ${cardId}.`);
+      await this.resolveTrigger(match.triggerId, as);
+      return;
+    }
+    await this.takeControl(as);
+    const card = this.dom.locator(
+      `[data-choice-type="resolveTrigger"][data-choice-eligible="true"][data-card-id=${cssString(cardId)}]:is(button, [role="button"])`,
+    );
+    const name = await card.getAttribute("data-card-name");
+    const options = this.dom.getByTestId("pending-effect-option");
+    if (name && (await options.count()) > 0) {
+      await this.dom
+        .locator(`[data-testid="pending-effect-option"][title=${cssString(name)}]`)
+        .click();
+    } else {
+      await card.click();
+    }
+    await this.expectLastDispatch({ type: "resolveTrigger", as });
   }
 
   async resolveTrigger(triggerId: string, as: PlayerId): Promise<void> {
@@ -1401,16 +1422,24 @@ export class CyberpunkSimulatorPom<
     }
   }
 
+  // AnimatePresence keeps outgoing cards and dice mounted during transfers.
+  // Check the zone count immediately and wait for the corresponding nodes to leave.
+  private async expectSettledCount(elements: SimulatorDomElement, expected: number): Promise<void> {
+    await this.dom.waitFor(async () => (await elements.count()) === expected, {
+      message: `Expected ${expected} elements after the zone animation finished.`,
+    });
+  }
+
   async expectHandSize(player: PlayerId, expected: number): Promise<void> {
     const board = this.boardForPlayer(player);
     await expectDomAttribute(board.handZone(), "data-count", String(expected));
-    await expectDomCount(board.handCards(), expected);
+    await this.expectSettledCount(board.handCards(), expected);
   }
 
   async expectFieldSize(player: PlayerId, expected: number): Promise<void> {
     const board = this.boardForPlayer(player);
     await expectDomAttribute(board.fieldZone(), "data-count", String(expected));
-    await expectDomCount(board.fieldUnits(), expected);
+    await this.expectSettledCount(board.fieldUnits(), expected);
   }
 
   async expectFixerDiceCount(player: PlayerId, expected: number): Promise<void> {
@@ -1419,14 +1448,14 @@ export class CyberpunkSimulatorPom<
 
     const fixerCollapsed = (await board.fixerZone().getAttribute("data-collapsed")) === "true";
     if (!fixerCollapsed) {
-      await expectDomCount(board.fixerDice(), expected);
+      await this.expectSettledCount(board.fixerDice(), expected);
     }
   }
 
   async expectGigCount(player: PlayerId, expected: number): Promise<void> {
     const board = this.boardForPlayer(player);
     await expectDomAttribute(board.gigRow(), "data-count", String(expected));
-    await expectDomCount(board.gigDice(), expected);
+    await this.expectSettledCount(board.gigDice(), expected);
   }
 
   async expectTrashSize(player: PlayerId, expected: number): Promise<void> {
@@ -1731,13 +1760,28 @@ export class CyberpunkSimulatorPom<
     await expectDomAttribute(board.fieldZone(), "data-count", String(fieldSize));
     await expectDomAttribute(board.fixerZone(), "data-count", String(fixerDiceCount));
     await expectDomAttribute(board.eddiesZone(), "data-count", String(eddies));
-    await expectDomCount(board.handCards(), handSize);
-    await expectDomCount(board.fieldUnits(), fieldSize);
+    await this.expectSettledCount(board.handCards(), handSize);
+    await this.expectSettledCount(board.fieldUnits(), fieldSize);
 
     const fixerCollapsed = (await board.fixerZone().getAttribute("data-collapsed")) === "true";
     if (!fixerCollapsed) {
-      await expectDomCount(board.fixerDice(), fixerDiceCount);
+      await this.expectSettledCount(board.fixerDice(), fixerDiceCount);
     }
+  }
+
+  private async openCardMenu(cardId: string): Promise<SimulatorDomElement> {
+    // Equipped Gear can cover the centre of its host. The title stays exposed.
+    const gear = this.dom.locator(
+      `[data-testid="attached-gear"][data-instance-id=${cssString(cardId)}]`,
+    );
+    if (await gear.count()) await gear.click({ button: "right" });
+    else
+      await this.dom
+        .locator(`[data-testid="card"][data-instance-id=${cssString(cardId)}]`)
+        .click({ button: "right", position: { x: 10, y: 10 } });
+    const menu = this.dom.locator("[data-card-context-menu]");
+    await menu.waitFor();
+    return menu;
   }
 
   private async clickPromptVerb(as: PlayerId, verb: string): Promise<void> {

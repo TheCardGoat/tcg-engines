@@ -12,31 +12,7 @@ import { weaveEarthRed } from "./weave-earth.ts";
 import { forgedForWarYellow } from "./forged-for-war.ts";
 import { channelTheTranquilDomainYellow } from "./channel-the-tranquil-domain.ts";
 
-/**
- * Channel the Tranquil Domain (SUP263) — Earth Action - Aura.
- *
- * Printed: "Go again\nWhen this enters the arena and at the start of your
- * action phase, put another target aura on the obttom [sic] of its owner's
- * deck.\nChannel Earth - At the beginning of your end phase, put a flow
- * counter on this, then destroy it unless you put an Earth card from your
- * pitch zone on the bottom of your deck for each flow counter on it."
- *
- * Rules: CR 5.3.4 move-card to deck bottom; printed "another target aura"
- * must not relocate the Channel itself; Channel upkeep per CR 1.10.4b.
- *
- * Fragment verdicts (plan §5):
- *   RESOLVED — a1 enter-arena relocation of another aura, go again, the a3
- *     Channel Earth escape (flow counter + Earth pitch to deck bottom), the
- *     a3 self-destroy when no Earth is available, and the a2 start-of-action-
- *     phase leg re-firing next turn.
- *   BLOCKED (card-definition defect) — a1/a2 "another target aura": the
- *     module's target filter scans plain `subtypes: ["Aura"]` with no
- *     self-exclusion, so the resolving Channel is itself a legal target and a
- *     lone Channel self-relocates to its owner's deck bottom. Printed
- *     "another" forbids this. Pinned in the boundary test; fix is a module
- *     re-encode (a not-this exclusion).
- */
-
+/** CR 5.1 and 5.3. The trigger must target an aura other than its source. */
 describe("Channel the Tranquil Domain (SUP263) AAA", () => {
   it("happy: entering the arena moves another aura to the bottom of its owner's deck", () => {
     const game = FabTestEngine.start(
@@ -66,7 +42,7 @@ describe("Channel the Tranquil Domain (SUP263) AAA", () => {
     expectFabPlayer(Bravo).toHaveAP(1);
   });
 
-  it("boundary (defect pin): with no other aura, the lone Channel relocates itself", () => {
+  it("with no other aura, the Channel stays in play", () => {
     const game = FabTestEngine.start(
       {
         hero: bravo,
@@ -83,11 +59,22 @@ describe("Channel the Tranquil Domain (SUP263) AAA", () => {
     Bravo.play(channelTheTranquilDomainYellow);
     game.helpers.resolveUntilIdle({ entityTargets: "minimum" });
 
-    // PINNED DEFECT (§5): "another target aura" should exclude the Channel
-    // itself, but the filter has no self-exclusion — the lone aura answers its
-    // own target request and self-relocates to its owner's deck bottom.
-    expect(Bravo.zone("deck")[0]).toBe(channelTheTranquilDomainYellow.canonicalId);
-    expect(Bravo.zone("arena")).not.toContain(channelTheTranquilDomainYellow.canonicalId);
+    expectFabCard(Bravo, channelTheTranquilDomainYellow).toBeIn("arena");
+    expect(Bravo.zone("deck")).not.toContain(channelTheTranquilDomainYellow.canonicalId);
+  });
+
+  it("another aura can belong to the opposing hero and goes to its owner's deck", () => {
+    const game = FabTestEngine.start(
+      { hero: bravo, hand: [channelTheTranquilDomainYellow], resourcePoints: 3, deck: 6 },
+      { hero: dash, arena: [solitaryCompanionBlue], deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Bravo = game.as(bravo);
+    const Dash = game.as(dash);
+    Bravo.play(channelTheTranquilDomainYellow);
+    game.helpers.resolveUntilIdle({ entityTargets: "minimum" });
+    expectFabCard(Bravo, channelTheTranquilDomainYellow).toBeIn("arena");
+    expect(Dash.zone("deck")[0]).toBe(solitaryCompanionBlue.canonicalId);
   });
 
   it("timing: the start-of-action-phase leg moves another aura again on the next turn", () => {

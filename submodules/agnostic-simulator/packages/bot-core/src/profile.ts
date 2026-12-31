@@ -1,4 +1,4 @@
-import type { BotCardHeuristicProfileV1 } from "./types.js";
+import type { BotCardHeuristicProfileV1 } from "#bot-core/types";
 
 export const BOT_CARD_AXIS_MIN = -100;
 export const BOT_CARD_AXIS_MAX = 100;

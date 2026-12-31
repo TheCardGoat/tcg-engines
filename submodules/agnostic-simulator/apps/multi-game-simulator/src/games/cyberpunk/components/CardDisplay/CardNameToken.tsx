@@ -1,11 +1,8 @@
+import { CardReference } from "@tcg/simulator-presentation/card-reference";
 import type { CSSProperties, HTMLAttributes } from "react";
-import { useCardPreview, type CardPreviewDetails } from "../CardPreview/CardPreviewContext";
-import {
-  useCardView,
-  useCardViewByName,
-  type CardColor,
-  type ZoneCardView,
-} from "../../engine/zoneViews";
+import { useCardPreview } from "../CardPreview/CardPreviewContext";
+import { useCardView, useCardViewByName, type CardColor } from "../../engine/zoneViews";
+import { cyberpunkZoneCardDetails } from "../GameBoard/CyberpunkCardFace";
 import { useHasHover } from "../../../../lib/media-query";
 import classes from "./CardNameToken.module.css";
 
@@ -62,14 +59,14 @@ export function CardNameToken({
 
   const namedReferenceIsRevealed = fallbackName === resolvedCard.name;
   const showPreview = () => {
-    if (!resolvedCard.imageUrl || (resolvedCard.faceDown && !namedReferenceIsRevealed)) return;
+    if (resolvedCard.identityHidden || (resolvedCard.faceDown && !namedReferenceIsRevealed)) return;
 
     show({
       imageUrl: resolvedCard.imageUrl,
       face: "public",
       alt: resolvedCard.name,
       color: resolvedCard.color,
-      details: toPreviewDetails(resolvedCard),
+      details: cyberpunkZoneCardDetails(resolvedCard),
     });
   };
 
@@ -86,11 +83,14 @@ export function CardNameToken({
   }
 
   return (
-    <CardNameText
-      name={resolvedCard.name}
-      color={resolvedCard.color}
-      role="button"
-      tabIndex={0}
+    <CardReference
+      card={{
+        id: resolvedCard.cardId,
+        label: resolvedCard.name,
+        imageUrl: resolvedCard.imageUrl,
+        identity: [{ label: resolvedCard.color, color: CARD_ACCENT[resolvedCard.color] }],
+      }}
+      previewMode="external"
       className={className}
       onMouseEnter={showPreview}
       onMouseLeave={hide}
@@ -110,36 +110,4 @@ export function CardNameToken({
       aria-label={`${hasHover ? "Preview" : "Inspect"} ${resolvedCard.name}`}
     />
   );
-}
-
-function toPreviewDetails(card: ZoneCardView): CardPreviewDetails {
-  return {
-    name: card.name,
-    cardType: card.cardType,
-    cost: card.cost,
-    effectiveCost: card.effectiveCost,
-    power: card.power,
-    effectivePower: card.effectivePower,
-    classifications: card.classifications,
-    keywords: card.keywords,
-    rules: [
-      ...card.keywords.map(formatPreviewKeyword),
-      ...(card.rulesText ? [card.rulesText] : []),
-      ...card.effectiveRules
-        .filter((rule) => !card.keywords.includes(rule))
-        .map((rule) => `Effective: ${formatPreviewKeyword(rule)}.`),
-    ],
-    costEffects: card.costEffects,
-    activeEffects: card.activeEffects,
-    hasSellTag: card.hasSellTag,
-  };
-}
-
-function formatPreviewKeyword(rule: string): string {
-  return rule
-    .replace(/([a-z])([A-Z])/g, "$1 $2")
-    .replace(/-/g, " ")
-    .trim()
-    .replace(/\s+/g, " ")
-    .toUpperCase();
 }

@@ -35,7 +35,8 @@ export const maxGoofChartTopperEnchantedI18n: Record<Languages, I18nProperties> 
     version: "En tête du hit-parade",
     text: [
       {
-        title: "<Alter> 4 {I}",
+        title:
+          "<Alter> 4 {I} (Vous pouvez payer 4 {I} pour jouer ce personnage sur l'un de vos personnages Max Dingo.)",
       },
       {
         title: "Numéro un du top",

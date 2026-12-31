@@ -98,6 +98,44 @@ describe("match-scoped presentation registry", () => {
   });
 });
 
+it("loads pregame cards by the pinned public revision without a combined deck manifest", async () => {
+  vi.stubGlobal("crypto", webcrypto);
+  const initial = envelope("f", "Unselected");
+  if (initial.kind !== "full") throw new Error("Missing test record");
+  const card = initial.bundle.records.card!;
+  const bytes = JSON.stringify({
+    records: {
+      card,
+      secret: {
+        ...card,
+        canonicalId: "secret",
+        slug: "secret",
+        name: "Private inventory",
+        printings: {},
+      },
+    },
+    aliases: {},
+  });
+  const revision = createHash("sha256").update(bytes).digest("hex");
+  const catalog = {
+    revision,
+    url: `https://cdn.tcg.online/public/fab/presentation/${revision}.json`,
+  };
+  const fetcher = vi.fn(async () => new Response(bytes));
+  vi.stubGlobal("fetch", fetcher);
+  try {
+    const registry = new FabPresentationRegistry(undefined, catalog);
+    await registry.ensure([{ canonicalId: "card" }]);
+    expect(fetcher).toHaveBeenCalledWith(catalog.url, expect.anything());
+    expect(registry.getSnapshot().resolver.nameForFabCardIdentity("card", undefined)).toBe(
+      "Unselected",
+    );
+    expect(Object.keys(registry.getRecords().records)).toEqual(["card"]);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
 it("recovers an omitted token once from the exact pinned artifact and installs it before notifying renders", async () => {
   vi.stubGlobal("crypto", webcrypto);
   const catalog = {
@@ -149,6 +187,72 @@ it("recovers an omitted token once from the exact pinned artifact and installs i
   }
 });
 
+it("keeps hero name lookups and unknown catalog IDs distinct after recovery", async () => {
+  vi.stubGlobal("crypto", webcrypto);
+  const registry = new FabPresentationRegistry();
+  const hero = { canonicalId: "pregame-player:Dorinthea Ironsong", name: "Dorinthea Ironsong" };
+  const unknown = { canonicalId: "012345678901234567890", name: hero.name };
+  try {
+    await registry.ensure([hero]);
+    expect(registry.getSnapshot().resolver.resolveFabCardArt(hero).boardImageUrl).toContain(
+      "/assets/board/",
+    );
+    expect(registry.getSnapshot().unavailableCanonicalIds).toEqual([]);
+
+    // A real catalog ID must win over the matching display name.
+    await registry.ensure([unknown]);
+    expect(
+      registry.getSnapshot().resolver.resolveFabCardArt(unknown).boardImageUrl,
+    ).toBeUndefined();
+    expect(registry.getSnapshot().unavailableCanonicalIds).toEqual([unknown.canonicalId]);
+
+    await registry.ensure([
+      { canonicalId: "pregame-opponent:Rhinar", name: "Rhinar, Reckless Rampage" },
+    ]);
+    expect(registry.getSnapshot().unavailableCanonicalIds).toEqual([unknown.canonicalId]);
+
+    const manifestId = registry.getBundle()?.manifestId;
+    expect(
+      registry.install({
+        kind: "reference",
+        manifestId,
+        supplements: {
+          records: {
+            [unknown.canonicalId]: {
+              ...unknown,
+              slug: "different-printing",
+              imageAspectRatio: 1,
+              keywords: [],
+              printings: {},
+            },
+          },
+          aliases: {},
+        },
+        bindings: { printingIdByInstanceId: {} },
+      }),
+    ).toBe(true);
+    expect(registry.getSnapshot().unavailableCanonicalIds).toEqual([]);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it("retries a missing fixture when its explicit presentation reference arrives", async () => {
+  vi.stubGlobal("crypto", webcrypto);
+  try {
+    const { fixturePresentationDefinitions } = await import("./fixture-presentation");
+    const registry = new FabPresentationRegistry();
+    const card = { canonicalId: "viz-blue-action", name: "Blue Action" };
+    await registry.ensure([card]);
+    expect(registry.getSnapshot().unavailableCanonicalIds).toEqual([card.canonicalId]);
+    await registry.ensure(fixturePresentationDefinitions([card]));
+    expect(registry.getSnapshot().unavailableCanonicalIds).toEqual([]);
+    expect(registry.getRecords().aliases[card.canonicalId]).toBe("cQD9DmppBQNGqb9CdqCRc");
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
 it("resolves real fixture references while leaving invented cards as placeholders", async () => {
   vi.stubGlobal("crypto", webcrypto);
   try {
@@ -157,10 +261,16 @@ it("resolves real fixture references while leaving invented cards as placeholder
     await registry.ensure(
       fixturePresentationDefinitions([
         { canonicalId: "viz-blue-action", name: "Nimblism (Blue)" },
+        { canonicalId: "fixture-aurum-aegis", name: "Aurum Aegis" },
         { canonicalId: "viz-blood-debt-6", name: "Blood Debt Brute (6+)" },
       ]),
     );
     expect(registry.getRecords().aliases["viz-blue-action"]).toBe("cQD9DmppBQNGqb9CdqCRc");
+    expect(registry.getSnapshot().unavailableCanonicalIds).toEqual([]);
+    expect(
+      registry.getSnapshot().resolver.resolveFabCardArt({ canonicalId: "fixture-aurum-aegis" })
+        .boardImageUrl,
+    ).toContain("/assets/board/");
     expect(
       registry.getSnapshot().resolver.resolveFabCardArt({ canonicalId: "viz-blue-action" })
         .boardImageUrl,

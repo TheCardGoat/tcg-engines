@@ -43,6 +43,21 @@ function engineNameFor(token: string): string | undefined {
  */
 export const DECK_ARCHETYPE_SIGNATURES: readonly DeckArchetypeSignature[] = [
   {
+    profileId: "meta-4y2r-smasher-tempo",
+    label: "Meta 4Y2R Smasher tempo",
+    require: { "Gorilla Arms": 1, "Augmented Negotiators": 1 },
+  },
+  {
+    profileId: "meta-4b2g-towerfall-control",
+    label: "Meta 4B2G Towerfall control",
+    require: { "Take Control": 1, "Valentino Street Racer": 1 },
+  },
+  {
+    profileId: "meta-4r2g-smasher-steel-dragon",
+    label: "Meta 4R2G Steel Dragon",
+    require: { "Padre: Man of the Cross": 1, "MaxTac AV": 1 },
+  },
+  {
     profileId: "authored-judy-top-deck-discount",
     label: "Judy top-deck discount",
     require: { "Judy Álvarez: Nothing to Doubt": 1 },

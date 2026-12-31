@@ -90,6 +90,8 @@ export interface CardDefeatedEvent {
    * Gear {Defeated} abilities can still resolve `selector: "host"` after detach.
    */
   hostId?: CardInstanceId;
+  /** Last facts of a defeated host whose attached Gear is also defeated. */
+  hostSnapshot?: DefeatedCardSnapshot;
 }
 
 export interface DefeatedCardSnapshot {
@@ -103,6 +105,8 @@ export interface DefeatedCardSnapshot {
   faceDown: boolean;
   hasLag: boolean;
   playedThisTurn?: boolean;
+  /** Optional for defeated events saved before this fact was recorded. */
+  hasStolenGigThisTurn?: boolean;
   cost: number;
   effectivePower: number;
   attachedGearIds: CardInstanceId[];

@@ -33,9 +33,13 @@ import { parseTargetFilter } from "./target-filter.ts";
  * shared recognizer ensures the two stay in sync.
  */
 export function extractPrintedKeyword(segment: string): KeywordEffectEntry | null {
-  const m = segment.match(
-    /^(?:<([A-Za-z][\w\s-]*?)(?:\s+(\d+))?>|\[([A-Za-z][\w\s-]*?)(?:\s+(\d+))?\])\s*(\((?:[^()]|\([^()]*\))*\))?\s*$/,
-  );
+  // Support prints the activation timing immediately before the keyword.
+  const m = segment
+    .trim()
+    .replace(/^【Activate[･·]Main】\s*(?=<Support\b)/i, "")
+    .match(
+      /^(?:<([A-Za-z][\w\s-]*?)(?:\s+(\d+))?>|\[([A-Za-z][\w\s-]*?)(?:\s+(\d+))?\])\s*(\((?:[^()]|\([^()]*\))*\))?\s*$/,
+    );
   if (!m) return null;
   const kw = parseKeywordEffectName(m[1] ?? m[3]);
   if (!kw) return null;
@@ -102,7 +106,7 @@ function lineStartsNewSegment(line: string, currentSeg: string): boolean {
   // Keyword reminder text can itself contain parentheses, which makes it
   // unsuitable for the strict `extractPrintedKeyword` matcher. A following
   // timing sentence is nevertheless a distinct effect.
-  if (/^<[^>]+>/.test(currentSeg) && /^(?:This|When|At the end|During|While|【)/i.test(line)) {
+  if (/^<[^>]+>/.test(currentSeg) && /^(?:Each|This|When|At the end|During|While|【)/i.test(line)) {
     return true;
   }
 
@@ -156,6 +160,63 @@ function lineStartsNewSegment(line: string, currentSeg: string): boolean {
 // ─────────────────────────────────────────────────────────────────────────────
 // Constant effect parsing
 // ─────────────────────────────────────────────────────────────────────────────
+
+export function isAlternateNameSegment(trimmed: string): boolean {
+  return /^This card['’]s name is also treated as \[[^\]]+\]\.?(?:\s*<br>)?$/i.test(trimmed);
+}
+
+/** Keep a dropped prerequisite visible to the review queue. Never grant the
+ * rest of an unrecognized conditional bonus unconditionally. */
+export function unparsedConstant(sourceText: string): CardEffect {
+  return {
+    type: "constant",
+    activation: {},
+    directives: [{ action: { action: "unparsedText", text: sourceText } }],
+    sourceText,
+  };
+}
+
+function parseWhileConstant(
+  conditionText: string,
+  body: string,
+  sourceText: string,
+  outer: EffectCondition[] = [],
+): CardEffect {
+  const condition = parseCondition(conditionText);
+  const steps = parseSteps(body);
+  const { isBattling } = parseTargetFilter(conditionText);
+  // Some combat qualifications live on the granted keyword's target.
+  if (
+    !condition &&
+    !(
+      isBattling &&
+      steps.length > 0 &&
+      steps.every(
+        (d) =>
+          "action" in d && d.action.action === "grantKeyword" && d.action.target.owner === "self",
+      )
+    )
+  )
+    return unparsedConstant(sourceText);
+  const conditions = condition ? [...outer, condition] : outer;
+  const directives = isBattling
+    ? steps.map((d) => {
+        if (
+          !("action" in d) ||
+          d.action.action !== "grantKeyword" ||
+          d.action.target.owner !== "self"
+        )
+          return d;
+        return { ...d, action: { ...d.action, target: { ...d.action.target, isBattling } } };
+      })
+    : steps;
+  return {
+    type: "constant",
+    activation: conditions.length ? { conditions } : {},
+    directives,
+    sourceText,
+  };
+}
 
 function parseConstantEffect(
   segment: string,
@@ -219,6 +280,7 @@ function parseConstantEffect(
           action: {
             action: "preventDamageToZone",
             protectedArea: { kind: "zone", zone: "shieldArea" },
+            damageType: "battle",
             unitFilter: { owner: "opponent", cardType: "unit" },
             duration: "permanent",
           },
@@ -375,32 +437,7 @@ function parseConstantEffect(
         .replace(/\s+\([^)]*\)\s*$/, "")
         .replace(/\.$/, "");
 
-      const cond = parseCondition(condText);
-      const steps = parseSteps(effectBody);
-      const battlingTarget = parseTargetFilter(condText);
-      const directives = battlingTarget.isBattling
-        ? steps.map((directive) => {
-            if (
-              !("action" in directive) ||
-              directive.action.action !== "grantKeyword" ||
-              directive.action.target.owner !== "self"
-            )
-              return directive;
-            return {
-              ...directive,
-              action: {
-                ...directive.action,
-                target: { ...directive.action.target, isBattling: battlingTarget.isBattling },
-              },
-            };
-          })
-        : steps;
-      return {
-        type: "constant",
-        activation: cond ? { conditions: [cond] } : {},
-        directives,
-        sourceText,
-      };
+      return parseWhileConstant(condText, effectBody, sourceText);
     }
   }
 
@@ -452,35 +489,7 @@ function parseConstantEffect(
           sourceText,
         };
       }
-      const cond = parseCondition(whileM[1]);
-      if (cond) conditions.push(cond);
-      const battlingTarget = parseTargetFilter(whileM[1]);
-      rest = whileM[2].trim();
-
-      const steps = parseSteps(rest);
-      const directives = battlingTarget.isBattling
-        ? steps.map((directive) => {
-            if (
-              !("action" in directive) ||
-              directive.action.action !== "grantKeyword" ||
-              directive.action.target.owner !== "self"
-            )
-              return directive;
-            return {
-              ...directive,
-              action: {
-                ...directive.action,
-                target: { ...directive.action.target, isBattling: battlingTarget.isBattling },
-              },
-            };
-          })
-        : steps;
-      return {
-        type: "constant",
-        activation: { conditions },
-        directives,
-        sourceText,
-      };
+      return parseWhileConstant(whileM[1], whileM[2].trim(), sourceText, conditions);
     }
     const steps = parseSteps(rest);
     return {
@@ -497,13 +506,15 @@ function parseConstantEffect(
   const duringOpponentTurnM = segment.match(/^[Dd]uring your opponent'?s? turn[,.]?\s*(.*)/s);
   if (duringOpponentTurnM) {
     const rest = duringOpponentTurnM[1];
-    const steps = parseSteps(rest);
+    const conditions: EffectCondition[] = [{ type: "isTurn", whose: "opponent" }];
+    const whileClause = rest.match(/^while\s+([^,]+),\s*(.*)$/is);
+    if (whileClause) {
+      return parseWhileConstant(whileClause[1], whileClause[2].trim(), sourceText, conditions);
+    }
     return {
       type: "constant",
-      activation: {
-        conditions: [{ type: "isTurn", whose: "opponent" }],
-      },
-      directives: steps,
+      activation: { conditions },
+      directives: parseSteps(rest),
       sourceText,
     };
   }
@@ -690,6 +701,63 @@ function parseFreeStandingWhenEffect(segment: string): CardEffect | null {
       sourceText: segment,
     };
   }
+
+  const traitDamage = segment.match(
+    /^When your \(([^)]+)\) cards deal damage to enemy Units, increase the damage dealt by (\d+)\.?$/i,
+  );
+  if (traitDamage)
+    return {
+      type: "constant",
+      activation: {},
+      sourceText: segment,
+      directives: [
+        {
+          action: {
+            action: "increaseDamage",
+            amount: Number(traitDamage[2]),
+            source: {
+              owner: "friendly",
+              attributeFilters: [
+                { attribute: "trait", comparison: "includes", value: traitDamage[1].toLowerCase() },
+              ],
+            },
+            target: { owner: "opponent", cardType: "unit" },
+          },
+        },
+      ],
+    };
+
+  const hostDiscount = segment.match(
+    /^When playing this card from your hand and pairing it with a (?:Unit with the \[([^\]]+)\] link condition|\(([^)]+)\) Unit that is Lv\.(\d+) or higher), it gets cost -(\d+)\.?$/i,
+  );
+  if (hostDiscount)
+    return {
+      type: "constant",
+      activation: {},
+      sourceText: segment,
+      directives: [
+        {
+          action: {
+            action: "pairingCostReduction",
+            amount: Number(hostDiscount[4]),
+            unit: {
+              owner: "friendly",
+              cardType: "unit",
+              attributeFilters: hostDiscount[1]
+                ? [{ attribute: "linkName", comparison: "includes", value: hostDiscount[1] }]
+                : [
+                    {
+                      attribute: "trait",
+                      comparison: "includes",
+                      value: hostDiscount[2].toLowerCase(),
+                    },
+                    { attribute: "level", comparison: "gte", value: Number(hostDiscount[3]) },
+                  ],
+            },
+          },
+        },
+      ],
+    };
 
   const namedHostPairingCostOverrideM = segment.match(
     /^When playing this card from your hand and pairing it with a Unit with "([^"]+)" in its card name, play this card as if it has (\d+) cost\.?$/i,
@@ -898,6 +966,9 @@ function parseFreeStandingWhenEffect(segment: string): CardEffect | null {
   if (!whenM) return null;
 
   const triggerText = whenM[1].trim();
+  const damageWithRestedUnit = triggerText.match(
+    /^this Base receives battle damage while you have a rested \(([^)]+)\) Unit in play$/i,
+  );
   const body = whenM[2].trim();
   const triggerLower = triggerText.toLowerCase();
   let timing: EffectTiming | undefined;
@@ -1246,6 +1317,16 @@ function parseFreeStandingWhenEffect(segment: string): CardEffect | null {
     timing = "onSetActiveByEffect";
   } else if (/this Unit recovers? HP/i.test(triggerText)) {
     timing = "whenHealed";
+  } else if (damageWithRestedUnit) {
+    timing = "onBattleDamageReceived";
+    conditions.push({
+      type: "unitCount",
+      owner: "friendly",
+      comparison: "gte",
+      count: 1,
+      state: "rested",
+      hasTrait: damageWithRestedUnit[1].toLowerCase(),
+    });
   } else if (/this (?:Unit|Base) receives? battle damage from an enemy/i.test(triggerText)) {
     timing = "onBattleDamageReceived";
   } else if (/this Unit receives? enemy battle damage/i.test(triggerText)) {
@@ -1338,27 +1419,6 @@ function parseFreeStandingWhenEffect(segment: string): CardEffect | null {
         },
       ]
     : parseSteps(directiveBody);
-  const exResourceExiledDamageReductionM = directiveBody.match(
-    /^you may choose (\d+) of your Units?\. During this turn, when it receives enemy damage, reduce it by (\d+)\.?$/i,
-  );
-  if (timing === "onExResourceExiled" && exResourceExiledDamageReductionM) {
-    directives = [
-      {
-        optional: true,
-        action: {
-          action: "reduceNextDamage",
-          amount: Number.parseInt(exResourceExiledDamageReductionM[2], 10),
-          duration: "thisTurn",
-          source: "enemy",
-          target: {
-            owner: "friendly",
-            cardType: "unit",
-            count: Number.parseInt(exResourceExiledDamageReductionM[1], 10),
-          },
-        },
-      },
-    ];
-  }
   if (
     timing === "onBattleDamageDealtToUnit" &&
     /^destroy that enemy Unit\.?$/i.test(directiveBody)
@@ -1463,6 +1523,12 @@ function parseFreeStandingWhenEffect(segment: string): CardEffect | null {
     });
   }
 
+  // The shield-area event includes Breach effect damage. Only filter
+  // those hits out when the card specifically calls for battle damage.
+  if (/destroys? an enemy (?:shield area )?card with battle damage/i.test(triggerText)) {
+    conditions.push({ type: "eventDamageType", damageType: "battle" });
+  }
+
   return {
     type: "triggered",
     activation: {
@@ -1496,6 +1562,272 @@ export function parseSegment(
   // Ignore empty or dash
   if (!trimmed || trimmed === "-") return null;
 
+  if (
+    /^【During Pair】\s*【Once per Turn】When this Unit would receive battle damage from an enemy Unit with AP equal to or less than it, it doesn['’]?t receive that damage\.?$/i.test(
+      trimmed,
+    )
+  ) {
+    return {
+      type: "constant",
+      activation: { conditions: [{ type: "duringPair" }], restrictions: [{ type: "oncePerTurn" }] },
+      directives: [
+        {
+          action: {
+            action: "preventDamage",
+            target: { owner: "self", cardType: "unit" },
+            unitFilter: {
+              owner: "opponent",
+              cardType: "unit",
+              attributeFilters: [
+                { attribute: "ap", comparison: "lte", value: { ref: "source", stat: "ap" } },
+              ],
+            },
+            source: "enemy",
+            damageType: "battle",
+          },
+        },
+      ],
+      sourceText: trimmed,
+    };
+  }
+
+  const startTurnProtection = trimmed.match(
+    /^If (another friendly \([^)]+\) Unit is in play) at the start of your opponent['’]s turn, during this turn, when a friendly shield area card receives enemy effect damage, reduce it by (\d+)\.?$/i,
+  );
+  if (startTurnProtection) {
+    const condition = parseCondition(startTurnProtection[1]);
+    if (condition)
+      return {
+        type: "triggered",
+        activation: {
+          timing: ["startOfTurn"],
+          conditions: [{ type: "isTurn", whose: "opponent" }, condition],
+        },
+        directives: [
+          {
+            action: {
+              action: "reduceDamageToZone",
+              duration: "thisTurn",
+              protectedArea: { kind: "shieldArea" },
+              source: "enemy",
+              damageType: "effect",
+              amount: Number.parseInt(startTurnProtection[2], 10),
+            },
+          },
+        ],
+        sourceText: trimmed,
+      };
+  }
+  const grantEndTurnReady = trimmed.match(
+    /^【Deploy】If (another friendly \([^)]+\) Unit is in play), this Unit gains the following effect during this turn[:：]\s*■\s*(At the end of the turn, choose (\d+) of your Resources?\. Set (?:it|them) as active\.?)$/i,
+  );
+  if (grantEndTurnReady) {
+    const condition = parseCondition(grantEndTurnReady[1]);
+    if (condition)
+      return {
+        type: "triggered",
+        activation: { timing: ["deploy"], conditions: [condition] },
+        directives: [
+          {
+            action: {
+              action: "createDelayedTrigger",
+              duration: "thisTurn",
+              eventType: "turnEnded",
+              eventCardFilter: { owner: "self", cardType: "unit" },
+              effect: {
+                type: "triggered",
+                activation: { timing: ["endOfTurn"] },
+                // Q518–519: an active Resource or EX Resource may be chosen.
+                directives: [
+                  {
+                    action: {
+                      action: "setActive",
+                      target: {
+                        owner: "friendly",
+                        zone: "resourceArea",
+                        count: Number.parseInt(grantEndTurnReady[3], 10),
+                      },
+                    },
+                  },
+                ],
+                sourceText: grantEndTurnReady[2],
+              },
+            },
+          },
+        ],
+        sourceText: trimmed,
+      };
+  }
+
+  // The command must finish and reach the trash before the second choice.
+  // An effect that invokes the command while it is paired cannot pay that cost.
+  const pairAfter = trimmed.match(
+    /^(【(Main|Action)】.+?)\s+After activating this card['’]s 【\2】,?\s*you may pair this card from your trash with one of your (?:\(([^)]+)\) )?Units?\.?$/is,
+  );
+  if (pairAfter) {
+    const command = parseSegment(pairAfter[1], pairAfter[1], cardType);
+    if (command?.type === "command") {
+      const trait = pairAfter[3];
+      return {
+        ...command,
+        afterResolution: [
+          {
+            optional: true,
+            action: {
+              action: "pairSourceFromZone",
+              requiredZone: "trash",
+              target: {
+                owner: "friendly",
+                cardType: "unit",
+                count: 1,
+                ...(trait
+                  ? {
+                      attributeFilters: [
+                        { attribute: "trait", comparison: "includes", value: trait.toLowerCase() },
+                      ],
+                    }
+                  : {}),
+              },
+            },
+          },
+        ],
+        sourceText: trimmed,
+      };
+    }
+  }
+
+  const destroyedAnyCard = trimmed.match(
+    /^During your turn, when one of your \(([^)]+)\) Units destroys an enemy card with damage, (.+)$/i,
+  );
+  if (destroyedAnyCard) {
+    return {
+      type: "triggered",
+      activation: {
+        timing: [
+          "onDestroyByBattle",
+          "onUnitDestroyedByEffectDamage",
+          "onShieldAreaCardDestroyByBattle",
+        ],
+        conditions: [
+          { type: "isTurn", whose: "friendly" },
+          {
+            type: "eventSourceMatches",
+            target: {
+              owner: "friendly",
+              cardType: "unit",
+              attributeFilters: [
+                {
+                  attribute: "trait",
+                  comparison: "includes",
+                  value: destroyedAnyCard[1].toLowerCase(),
+                },
+              ],
+            },
+          },
+          { type: "eventDefeatedCardMatches", target: { owner: "opponent" } },
+        ],
+      },
+      directives: parseSteps(destroyedAnyCard[2]),
+      sourceText: trimmed,
+    };
+  }
+  const destroyedByDamage = trimmed.match(
+    /^(?:【During Pair·Lv\.(\d+) or Higher Pilot】\s*)?(【Once per Turn】\s*)?During your turn, when this Unit destroys an enemy Unit with damage, (.+)$/i,
+  );
+  if (destroyedByDamage) {
+    const level = destroyedByDamage[1];
+    return {
+      type: "triggered",
+      activation: {
+        timing: ["onDestroyByBattle", "onUnitDestroyedByEffectDamage"],
+        ...(level
+          ? {
+              qualification: {
+                attribute: "level",
+                comparison: "gte",
+                value: Number.parseInt(level, 10),
+              },
+            }
+          : {}),
+        ...(destroyedByDamage[2] ? { restrictions: [{ type: "oncePerTurn" }] } : {}),
+        conditions: [
+          ...(level ? [{ type: "duringPair" } as const] : []),
+          { type: "isTurn", whose: "friendly" },
+          { type: "eventSourceIsSelf" },
+          { type: "eventDefeatedCardMatches", target: { owner: "opponent", cardType: "unit" } },
+        ],
+      },
+      directives: parseSteps(destroyedByDamage[3]),
+      sourceText: trimmed,
+    };
+  }
+  const lethalEffectDuringAttack = trimmed.match(
+    /^【Once per Turn】When an enemy Unit is destroyed with effect damage while this Unit is attacking, (.+)$/i,
+  );
+  if (lethalEffectDuringAttack) {
+    return {
+      type: "triggered",
+      activation: {
+        timing: ["onUnitDestroyedByEffectDamage"],
+        restrictions: [{ type: "oncePerTurn" }],
+        conditions: [
+          { type: "selfIsAttacking" },
+          { type: "eventDefeatedCardMatches", target: { owner: "opponent", cardType: "unit" } },
+        ],
+      },
+      directives: parseSteps(lethalEffectDuringAttack[1]),
+      sourceText: trimmed,
+    };
+  }
+
+  const attackedDraw = trimmed.match(
+    /^(【Once per Turn】\s*)?When this Unit is attacked, draw (\d+)\.?$/i,
+  );
+  if (attackedDraw) {
+    return {
+      type: "triggered",
+      activation: {
+        timing: ["attack"],
+        conditions: [{ type: "eventAttackTargetsSelf" }],
+        ...(attackedDraw[1] ? { restrictions: [{ type: "oncePerTurn" as const }] } : {}),
+      },
+      directives: [{ action: { action: "draw", count: Number(attackedDraw[2]) } }],
+      sourceText: trimmed,
+    };
+  }
+  if (
+    /^【Once per Turn】\s*When this Unit activates\s*<Blocker>, set it as active\.?$/i.test(trimmed)
+  ) {
+    // A block event's card is the attacker. Its source is the blocker.
+    return {
+      type: "triggered",
+      activation: {
+        timing: ["onBlocked"],
+        conditions: [{ type: "eventSourceIsSelf" }],
+        restrictions: [{ type: "oncePerTurn" }],
+      },
+      directives: [
+        { action: { action: "setActive", target: { owner: "self", cardType: "unit" } } },
+      ],
+      sourceText: trimmed,
+    };
+  }
+
+  const friendlyPilotTokens = trimmed.match(
+    /^【Once per Turn】During your turn, when you pair a Pilot with one of your Units, (deploy .+ Unit tokens?\.?)$/i,
+  );
+  if (friendlyPilotTokens) {
+    return {
+      type: "triggered",
+      activation: {
+        timing: ["whenPaired"],
+        conditions: [{ type: "eventPlayerIsSelf" }, { type: "isTurn", whose: "friendly" }],
+        restrictions: [{ type: "oncePerTurn" }],
+      },
+      directives: parseSteps(friendlyPilotTokens[1]),
+      sourceText: trimmed,
+    };
+  }
   const friendlyUnitDestroyedByEffectDrawM = trimmed.match(
     /^(【Once per Turn】\s*)?When one of your Units is destroyed by an effect, draw (\d+)\.?$/i,
   );
@@ -1894,6 +2226,7 @@ export function parseSegment(
               count: Number.parseInt(restFriendlyAndEnemyM[3], 10),
             },
           },
+          sharesTargetChoiceWithPrevious: true,
         },
       ],
       sourceText: trimmed,
@@ -2530,14 +2863,14 @@ export function parseSegment(
   }
 
   const chooseOneM = trimmed.match(
-    /^【(Main|Action)】When playing this card, choose 1 of the following effects and activate it:\s*■\s*(.+?)\s*■\s*(.+?)\s*$/is,
+    /^【(Main|Action)】(?:\/【(Action)】)?When playing this card, choose 1 of the following effects and activate it[：:]\s*■\s*(.+?)\s*■\s*(.+?)\s*$/is,
   );
   if (chooseOneM) {
     const timing = chooseOneM[1].toLowerCase() as "main" | "action";
-    const optionTexts = [chooseOneM[2].trim(), chooseOneM[3].trim()];
+    const optionTexts = [chooseOneM[3].trim(), chooseOneM[4].trim()];
     return {
       type: "command",
-      activation: { timing: [timing] },
+      activation: { timing: chooseOneM[2] ? ["main", "action"] : [timing] },
       directives: [
         {
           kind: "chooseOne",
@@ -2628,8 +2961,35 @@ export function parseSegment(
 
   // Card identity metadata is normalized into `alternateNames`, not emitted
   // as a runtime CardEffect.
-  if (/^This card['’]s name is also treated as \[[^\]]+\]\.?(?:\s*<br>)?$/i.test(trimmed)) {
+  if (isAlternateNameSegment(trimmed)) {
     return null;
+  }
+
+  if (
+    /^Each enemy player's rested Units with the lowest Lv\. won't be set as active during the start phase of their turn\.$/i.test(
+      trimmed,
+    )
+  ) {
+    return {
+      type: "constant",
+      activation: {},
+      directives: [
+        {
+          action: {
+            action: "preventActive",
+            target: {
+              owner: "opponent",
+              cardType: "unit",
+              zone: "battleArea",
+              state: "rested",
+              lowest: "level",
+              count: "all",
+            },
+          },
+        },
+      ],
+      sourceText: trimmed,
+    };
   }
 
   if (extractPrintedKeyword(trimmed)) return null;
@@ -2822,6 +3182,19 @@ export function parseSegment(
     const isActivated = header.timings.some(
       (t) => t === "activate:main" || t === "activate:action",
     );
+    // A payment clause left by parseHeader must never fall through to
+    // e.g. parseSingleAction("Destroy …") as a free, unrelated ability.
+    if (
+      isActivated &&
+      /^(?:destroy|rest|discard|exile|return|pay|place|[①-⑳])[^：:]*[：:]/i.test(header.rest)
+    ) {
+      return {
+        type: "activated",
+        activation: { timing: header.timings },
+        directives: [{ action: { action: "unparsedText", text: header.rest } }],
+        sourceText: trimmed,
+      };
+    }
     const isCommand = !isActivated && header.timings.some((t) => t === "main" || t === "action");
     const isBurst = header.timings[0] === "burst";
 
@@ -2833,6 +3206,19 @@ export function parseSegment(
       effectType = "constant";
 
     let effectBody = leadingTurn.body;
+    // A turn qualifier at the end of a continuous team bonus modifies its
+    // duration, not who owns the Units ("All your ... during your opponent's turn").
+    const trailingTurn = effectBody.match(
+      /^(All (?:your|friendly) .+ Units get (?:AP|HP)[+-]\d+) during your( opponent['’]s)? turn\.?$/i,
+    );
+    if (effectType === "constant" && trailingTurn) {
+      activationConditions.push({
+        type: "isTurn",
+        whose: trailingTurn[2] ? "opponent" : "friendly",
+      });
+      effectBody = trailingTurn[1];
+    }
+
     let destroyedWithBattleDamage = false;
     if (header.developmentCount !== undefined) {
       effectBody = effectBody
@@ -2939,7 +3325,27 @@ export function parseSegment(
       const leadingIf = effectBody.match(/^if\s+(.+?),\s*(.*)$/is);
       if (leadingIf && !/^when\b/i.test(leadingIf[2])) {
         const condition = parseCondition(leadingIf[1]);
+        // A Destroyed gate can depend on the Unit or its Pilot still in play.
+        // Capture those facts when the event occurs (10-1-6-4, Q432).
         if (
+          header.timings.includes("destroyed") &&
+          condition &&
+          ((condition.type === "and" &&
+            condition.conditions.some((c) => c.type === "unitCount") &&
+            /^draw \d+\.?$/i.test(leadingIf[2])) ||
+            (condition.type === "unitCount" && /^you may choose\b/i.test(leadingIf[2])) ||
+            ((condition.type === "isTurn" || condition.type === "duringLink") &&
+              /^return (?:this Unit's|its) paired Pilot to its owner's hand\. Then, discard \d+/i.test(
+                leadingIf[2],
+              )))
+        ) {
+          // The beta wording uses During Pair followed by "if this is a Link Unit".
+          // A Link already requires a Pilot. Check that relationship at destruction.
+          const pair = activationConditions.findIndex((entry) => entry.type === "duringPair");
+          if (condition.type === "duringLink" && pair >= 0) activationConditions[pair] = condition;
+          else activationConditions.push(condition);
+          effectBody = leadingIf[2].trim();
+        } else if (
           cardType === "pilot" &&
           condition?.type === "selfHasTrait" &&
           !header.timings.includes("destroyed")
@@ -3185,7 +3591,11 @@ export function parseSegment(
         /^When this Unit destroys an enemy shield area card with battle damage,/i.test(effectBody)
       ) {
         activation.timing = ["onShieldAreaCardDestroyByBattle"];
-        activation.conditions = [...(activation.conditions ?? []), { type: "eventCardIsSelf" }];
+        activation.conditions = [
+          ...(activation.conditions ?? []),
+          { type: "eventCardIsSelf" },
+          { type: "eventDamageType", damageType: "battle" },
+        ];
       }
       const deployTarget = {
         owner: "friendly" as const,
@@ -3281,10 +3691,10 @@ export function parseSegment(
     }
 
     const copyKeywordsFromTrashM = effectBody.match(
-      /^Choose 1 Unit card with ((?:<[\w\s-]+>\/?)+) from your trash\. During this turn, this Unit gets AP\+(\d+) and all ((?:<[\w\s-]+>\/?)+) on that Unit card\.?$/i,
+      /^Choose 1 Unit card with ((?:<[\w\s-]+>\/?)+) from (your|any player['’]s) trash\. During this turn, this Unit gets AP\+(\d+) and all ((?:<[\w\s-]+>\/?)+) on that Unit card\.?$/i,
     );
     if (copyKeywordsFromTrashM) {
-      const [, sourceKeywordText, apAmount, copiedKeywordText] = copyKeywordsFromTrashM;
+      const [, sourceKeywordText, owner, apAmount, copiedKeywordText] = copyKeywordsFromTrashM;
       const sourceKeywords = Array.from(sourceKeywordText!.matchAll(/<([^>]+)>/g))
         .map((match) => parseKeywordEffectName(match[1].trim()))
         .filter((keyword): keyword is NonNullable<typeof keyword> => keyword !== undefined);
@@ -3297,7 +3707,7 @@ export function parseSegment(
         sourceKeywords.every((keyword, index) => keyword === copiedKeywords[index])
       ) {
         const source = {
-          owner: "friendly" as const,
+          owner: owner.toLowerCase() === "your" ? ("friendly" as const) : ("any" as const),
           cardType: "unit" as const,
           zone: "trash" as const,
           count: 1,
@@ -3468,11 +3878,17 @@ export function parseSegment(
           type: effectType,
           activation: {
             ...buildActivation(),
-            conditions: [
-              ...activationConditions,
-              ...(attackingPlayerText ? [{ type: "isAttackingPlayer" as const }] : []),
-              enemyEligibility,
-            ],
+            // 10-1-8-1-2: a later "If you do" target cannot block playing
+            // a Command. Its targets are checked when the exile resolves.
+            ...(effectType !== "command" || attackingPlayerText
+              ? {
+                  conditions: [
+                    ...activationConditions,
+                    ...(attackingPlayerText ? [{ type: "isAttackingPlayer" as const }] : []),
+                    ...(effectType !== "command" ? [enemyEligibility] : []),
+                  ],
+                }
+              : {}),
           },
           directives: [
             {
@@ -3828,6 +4244,12 @@ export function parseSegment(
           (/^there are \d+ or more .*cards? in your trash$/i.test(leadingIf[1]) &&
             /^choose\b/i.test(leadingIf[2])) ||
           /^it is your opponent'?s turn$/i.test(leadingIf[1]) ||
+          (/^a friendly Unit paired with a Pilot has destroyed an enemy Unit with battle damage this turn$/i.test(
+            leadingIf[1],
+          ) &&
+            /^choose\b/i.test(leadingIf[2])) ||
+          (/^you have drawn with an effect during this turn$/i.test(leadingIf[1]) &&
+            /^choose\b/i.test(leadingIf[2])) ||
           /^you have (?:a|an|\d+) Unit with "[^"]+" in its card name that is Lv\.?\s*\d+ or higher in play$/i.test(
             leadingIf[1],
           ));

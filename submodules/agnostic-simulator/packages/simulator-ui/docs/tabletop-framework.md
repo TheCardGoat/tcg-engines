@@ -1,236 +1,160 @@
 # Tabletop UI framework
 
-This is the component and renderer design for `@tcg/simulator-ui`. It is based on
-the current Cyberpunk V2 implementation in this checkout, inspected on 2026-10-03.
-It extends the existing library. It does not introduce another engine or UI toolkit.
+Start with the player action. Check the [component library](../src/components),
+the [presentation package](../../simulator-presentation/README.md) and
+[another game](../../../apps/multi-game-simulator/src/games) before adding a component.
+Share a behavior when the games agree on its inputs and result. Keep the table
+layout, labels and card rules with the game.
 
-## Delivery and scope
+## Ownership
 
-- Existing shared components form the initial library listed below.
-- `TabletopDie` and `TabletopDieButton` are implemented and exported. Cyberpunk's
-  `DieDisplay` uses the shared face for its shape, image, and font modes.
-- Storybook's **Simulator UI / Tabletop Library** shows dice states and a shared
-  card/counter/dice composition under Cyberpunk and Gundam themes. This demonstrates
-  presentation reuse, not a second game's rules integration.
-- The 3D scene extraction below is a migration design, not a completed migration.
-  Current Cyberpunk meshes, layout, camera, and texture loading remain game-local.
-- 60 FPS is an acceptance target. This document is not a frame-rate certification.
+| Owner                         | Responsibility                                                                                                                                  |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Game engine                   | Accepted state, legal commands, random outcomes, timers and visibility                                                                          |
+| Game adapter                  | Project a view for one seat. Supply public card faces, counts, legal candidates and stable IDs. Convert a confirmed choice to a native command. |
+| Game board                    | Place zones, select artwork, name markers, arrange the HUD and decide which objects a player may inspect.                                       |
+| `@tcg/simulator-ui`           | HTML controls, input, card zones, focus, panels, selection and animation anchors                                                                |
+| `@tcg/simulator-presentation` | Card geometry, camera helpers, textures, 3D surfaces, poses, token artwork, motion and sound                                                    |
 
-### Live catalog and source inventory
+Use `SimulatorEntity`, `SimulatorZone` and `SimulatorCounter` from
+`@tcg/simulator-contract`. The interaction protocol carries the available choices.
+A preview, drag or animation cannot change the match state. Only the engine can
+accept a command. Keep draft state and visual state separate from accepted state.
 
-`/component-catalog` renders actual components for Cyberpunk, Flesh and Blood,
-Gundam, Naruto, One Piece, Grand Archive, Riftbound, and Alpha Clash. Lorcana's
-dedicated simulator is outside this workspace's catalog.
+## Shared controls
 
-The Inventory family lists exported runtime components and compositions from
-the shared library and game UI sources. It follows export barrels to implementation
-files and excludes types, tests, and Storybook examples. Providers and whole pages
-are included; the total is not a count of independent visual primitives. Generate
-and verify the inventory from `apps/multi-game-simulator`:
+| Player action                  | Reuse                                                                                                         | Supply from the game                                            |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Read or select a card          | `CardFace`, `SimulatorEntityVisualProvider`, `CardInteractionFrame`                                           | Public face, skin, inspection and legal action                  |
+| Arrange a hand or row          | `CardFan`, `HandZone`, `CompactHandZone`, `CardGrid`, `CardRow`                                               | Order, density and available space                              |
+| Use a fixed position           | `SingleCardZone`, `FixedSlotCardZone`, `CardSlot`, `EmptyZone`                                                | Slot order, capacity and empty label                            |
+| Read or open a pile            | `DeckStackZone`, `DiscardPileZone`, `CardStack`, `DeckRevealShelf`                                            | Count, visible top card and permitted action                    |
+| Show a concealed count         | `FaceDownCards`                                                                                               | Public count, display limit and anonymous back artwork          |
+| Show an attachment or resource | `TabletopAttachmentStack`, `ResourceCardZone`, `TokenRow`                                                     | Legal relationships, orientation and payment semantics          |
+| Read counters                  | `TabletopCounterBadge`, `CardCounterRow`, `CounterBadge`, `CounterToken`                                      | Values, names, visibility and which counter must remain visible |
+| Select a die or show a coin    | `TabletopDie`, `TabletopDieButton`, `TabletopCoin`, `TurnOrderCoin`                                           | Value, symbol, result and legal input                           |
+| Choose targets or pay costs    | `InteractionWorkspace`, `useInteractionBoard`, `InteractionDraftPrompt`                                       | Current viewer, request, visible IDs and submit callback        |
+| Inspect or move                | `CardContextMenuController`, `CardInspector`, `CardDetailSheet`, `PointerDragDropSurface`, `TargetingOverlay` | Input policy, permitted destinations and details                |
+| Read the match                 | `SimulatorViewportShell`, `SimulatorMatchSidebar`, `MobilePlayerRail`, `TurnIndicator`, `ClockReadout`        | Seat arrangement, turn state, clocks and actions                |
+| Review or reconnect            | `EventLogPanel`, `ChatPanel`, `MatchHistoryPanel`, `ConnectionPanel`, `PostGameModal`                         | Viewer-safe records, status and available recovery actions      |
+
+### Card controls and privacy
+
+- Use `CardZone` for standard dispatch by layout. Use a specific zone when the
+  host supplies extra layout constraints. Set `fill` only inside a sized slot.
+  The zone owns its animation anchor, including when empty. A wrapper for spacing
+  must not register the same anchor a second time.
+- Give a card one active input owner. Passive faces do not need a button.
+  A custom control owns keyboard access and its accessible name. A custom face
+  renderer receives a projected face. Keep the original target in a callback
+  when a game allows a face-down choice.
+- For a count alone, use `FaceDownCards`. Its callback receives a slot index
+  and visible count. Use registered entities instead when individual cards must
+  move, receive focus or be selected. Project hidden faces before building image
+  URLs, titles, data attributes, prompts, logs and motion snapshots.
+- Scope `ZoneCardTargetsContext` to active board zones. Supply the result of
+  `useInteractionBoard`. An eligible public card can then answer the current
+  draft. Inspectors and duplicate previews stay outside this scope. Provide a
+  prompt picker for candidates that the board cannot display.
+- Use `createSimulatorAnimationScope` for accepted transitions. The command gate
+  controls when input resumes. When the viewer changes, avoid a transfer that
+  combines the previous viewer’s private source with the next viewer’s destination.
+
+### 2D and 3D
+
+The game owns its camera, coordinates, hit areas and board geometry. Use
+`TabletopCanvas` for the renderer and `useSceneTextures` for the visible artwork.
+Pass only URLs that the current viewer may see. The cache deduplicates loads,
+cancels obsolete requests and disposes textures. The `ready` set describes
+the current view. Keep the HTML face until all visible layers of a stack are
+ready. Recompute the fallback positions after a resize.
+
+Use `SceneCard` for a standard 3D face or `SleevedSceneCard` for a raised rim.
+The two use the same outline and texture coordinates. Keep the DOM control
+aligned with the visible mesh. A renderer failure must leave the match and its
+input state available. Use `onUnavailable` for a board-specific recovery action,
+or `fallback` for an inline alternative. Retry by remounting only the canvas.
+See [shared counters](../../../docs/simulator-counters.md) for overlay placement.
+
+## Game examples
+
+| Game             | Shared behavior                                           | Game-owned composition                                        |
+| ---------------- | --------------------------------------------------------- | ------------------------------------------------------------- |
+| Alpha Clash      | 3D cards, counter tokens and canvas recovery              | Arena placements, combat and zone overflow                    |
+| Cyberpunk        | Sleeved 3D cards, piles, dice and projected HTML fallback | Gear layers, Gig strip, Fixer actions and camera              |
+| Flesh and Blood  | Single slots, piles and counter summaries                 | Equipment, combat chain and item activations                  |
+| Grand Archive    | 3D card poses, counter summaries and renderer retry       | Lineage, damage placement and the counter inspector           |
+| Gundam           | Deck, discard, damage markers and concealed backs         | Shield positions, unit pairings and resource row              |
+| Hubworld Aidalon | 3D cards, fan, opening grid and concealed backs           | Council, location lanes and portrait layout                   |
+| Lorcana          | 3D cards, fan, hand concealment, piles and damage         | Ink, lore, exertion and per-area fallback                     |
+| Naruto           | Concealed backs and inline markers                        | Leader, support and character slots                           |
+| One Piece        | Card zones, markers, input drafts and decision prompts    | Mirrored player mats, Life stacks, DON!! and practice handoff |
+| Riftbound        | 3D cards, choice grids, die face and opening coin         | Battlefield layout, priority and the decision after the toss  |
+
+## Live catalog and source inventory
+
+Open `/component-catalog` in the local multi-game simulator.
+
+- **Inventory** lists runtime exports from both shared packages and each game.
+  It includes compositions and providers. The direct-use filter counts named
+  imports rendered in game JSX, including aliases. It excludes tests, examples
+  and indirect use through wrappers. A source reference alone cannot establish
+  runtime behavior. The owner distinguishes same-named exports.
+- **Shared library** opens isolated examples with a selected game renderer and
+  public fixture data. The card-set selector lists the games that supply this
+  adapter. A shared example does not count as a production game fixture.
+- **Production board** loads a game’s own fixture or local practice route on
+  request. Use the phone control to test the narrow layout. Unload the board
+  before moving to the next game. **All games** compares the available views.
+- **Counters** compares the HTML and 3D faces at different values and rotations.
+  Storybook also includes **Simulator UI / Tabletop Library**.
+
+After changing a public export or direct use, run these commands from
+`apps/multi-game-simulator`.
 
 ```sh
 node scripts/catalog-inventory.mjs
 node scripts/catalog-inventory.mjs --check
 ```
 
-Registered fixtures are separate from production adoption and verified states.
-Missing fixtures remain visible rather than being counted as covered by a source
-file or by a link to an unrelated whole-board example.
-
-The catalog is production-first. Isolated card and zone examples import the
-components used by each game board and supply existing fixture data. The card
-workbench requires an explicit game renderer. It does not substitute generic
-zones, counter badges, turn indicators, or new shared mobile compositions.
-
-The Production board family mounts the existing visual-fixture route in a live
-embedded browsing context. That route supplies the same board, providers, skin,
-and interaction wiring used by the fixture page. Loading is explicit so compare
-mode does not start eight simulators at once. Alpha Clash renders its production
-LiveBoard directly with local fixture data. Board previews are actual rendering,
-not captured images. Missing isolated previews remain visible as gaps.
-
-The earlier shared-library demonstrations are not production game coverage and
-are no longer exposed by this catalog. New reusable components need adoption by
-a production board before this catalog can claim that game's usage. Inventory
-registration no longer treats these demonstrations as game previews.
-
-Browser checks of this correction confirm that Cyberpunk V2 loads its existing
-combat board and One Piece loads its resource-board fixture. Focused routing and
-card-control tests verify the production-only family list and explicit renderers.
-Full native component/state coverage and frame-performance qualification remain
-unproven.
-
-Remaining completion work includes the rest of the shared/native component
-fixtures and state permutations, consistent game skin slots, scene extraction,
-production adoption, and the performance acceptance matrix below.
-
-## Current UI analysis
-
-Source roots, relative to `agnostic-simulator`:
-
-- `UI`: `packages/simulator-ui/src`
-- `CP`: `apps/multi-game-simulator/src/games/cyberpunk`
-- `V2`: `CP/components/BoardV2`
-- `Board`: `CP/components/GameBoard`
-
-The populated `retailCombatGigBench?ui=v2&ai=off` board was inspected in the in-app
-browser. The central field, hand fan, edge piles, dice lanes, resource totals,
-clock console, and primary action create a clear game surface. Reuse those
-relationships. Keep card art, metal housings, dice faces, and type treatment in
-the Cyberpunk skin.
-
-The current implementation uses a landscape world, with a perspective WebGL
-scene and DOM interaction plane. `V2/Scene.tsx` uses `frameloop="demand"` and
-`dpr={[1, 2]}`. It updates card motion in `useFrame` and subscribes to drag motion.
-`V2/viewport.ts` and `layout.ts` align the scene and DOM. These are useful starting
-points, but they are not yet generic APIs. The current source takes precedence
-over older portrait-layout notes and earlier DPR limits in the V2 README.
-
-Main extraction risks:
-
-1. `CyberpunkBoardV2.tsx` combines game providers, eligibility, layout, and visuals.
-   Moving the complete component into the shared package would move game rules
-   and state assumptions with it.
-2. `Scene.tsx` imports `CardDragSource` and `CardInteractionAppearance` from the
-   game. Shared meshes must accept presentation data and generic drag motion.
-3. A scaled board can make controls smaller than their intended touch size.
-   Camera fit alone is not a mobile interaction strategy.
-4. Cards have both scene and DOM representations. Transfers, hover, selection,
-   and hidden identities need one visual owner and one input owner per object.
-5. Existing shared components are numerous but not a uniform skin API. For
-   example, `TabletopActionButton` still has fixed surface colors. Do not claim
-   every existing control is fully themeable.
-
-## Component inventory
-
-“Shared” means implemented in `UI`, not that Cyberpunk V2 uses it everywhere.
-“Extract” means a proposed boundary; it is not an exported component yet.
-
-| Family | Current sources | Shared API or extraction boundary | Status |
-| --- | --- | --- | --- |
-| Viewport and tools | `V2/MatchViewportV2.tsx`; `UI/components/SimulatorViewportShell.tsx` | Shell, rails, drawer, sidebar portals | Shared; game composition stays local |
-| Table and camera | `V2/Scene.tsx`, `viewport.ts`, `useFlatBoardLayout.ts` | Proposed `TabletopScene` and one projection service | Extract |
-| Surface skin | `V2/boardSurface.ts`, `BoardSurfacePicker.tsx` | Surface image/material descriptor; preference storage stays outside renderer | Extract |
-| Texture lifecycle | `V2/BoardTextureLoader.ts` | Shared scene asset cache, bounded retry, disposal and failure fallback | Extract with scene |
-| Card face and privacy | `UI/components/CardFace.tsx`, `ViewerSafeCardImage.tsx`, `entity-visibility.ts` | `CardFace`, `ViewerSafeCardImage`, face projection | Shared |
-| Physical cards | `V2/Scene.tsx` (`CardMesh`); `Board/Card.tsx` | Proposed `TabletopCardMesh`; existing `CardInteractionFrame` owns DOM input | Mesh extraction needed |
-| Card placement | `UI/components/CardSlot.tsx`, `FixedSlotCardZone.tsx`, `CardGrid.tsx`, `CardRow.tsx` | Slots, fixed lanes, grid, row | Shared DOM blocks |
-| Hands | `V2/layout.ts`; `UI/components/CardFan.tsx`, `HandZone.tsx`, `CompactHandZone.tsx` | Shared fan and hand controls; world-space layout remains separate | Shared DOM; extract world placement |
-| Empty and single zones | `UI/components/ZoneFrame.tsx`, `EmptyZone.tsx`, `SingleCardZone.tsx` | Labeled, bounded zones and empty states | Shared |
-| Piles and reveals | `Board/DeckZone.tsx`, `TrashZone.tsx`; `UI/components/CardStack.tsx`, `DeckStackZone.tsx`, `DiscardPileZone.tsx`, `DeckRevealShelf.tsx` | Stack and reveal shelf; game supplies viewer-safe contents | Shared DOM; mesh stack extraction needed |
-| Attachments | `UI/components/TabletopAttachmentStack.tsx`; `V2/layout.ts`, `V2/Scene.tsx`, `Board/Card.tsx` | Shared DOM attachment layout and inspection; world offsets remain game-local | DOM shared; scene extraction and production adoption remain |
-| Dice | `Board/DieDisplay.tsx`, `CP/components/DieAssets/dieAssets.ts` | `TabletopDie`, `TabletopDieButton` | Shared face/control added; Cyberpunk skins retained |
-| Dice lanes | `Board/GigsRow.tsx`, `GigZone.tsx`, `FixerZone.tsx`, `CenterRow.tsx` | Reuse flex/zone composition; extract layout only after a second consumer | Game semantics remain local |
-| Counters | `UI/components/TabletopCounterBadge.tsx`, `SeatSummary.tsx` | Label, value, compact/circle/pill display | Shared; values supplied by adapter |
-| Tokens and resources | `UI/components/TokenRow.tsx`, `ResourceCardZone.tsx`; `Board/EddiesZone.tsx` | Token row and resource zone | Shared; spending/payment remains local |
-| Player identity | `V2/PlayerNameplate.tsx`; `UI/components/SeatSummary.tsx`, `SimulatorMatchSidebar.tsx` | Participant view and status data; world-space plate proposed | Shared HUD; plate extraction needed |
-| Turn and priority | `Board` pass/clock controls; `UI/components/TurnIndicator.tsx`, `PriorityRing.tsx`, `ClockReadout.tsx`, `ChessClock.tsx` | Readout and emphasis; game supplies active seat and action | Shared primitives |
-| Primary action | `UI/components/TabletopActionButton.tsx`; V2 action artwork | Button input plus skin slots for normal, pending, disabled, confirm | Shared input; skin API still incomplete |
-| Inspection and menus | `CP/components/CardContext`; `UI/components/CardInspector.tsx`, `CardDetailSheet.tsx`, `CardContextMenu.tsx` | Inspection, accessible menus and game-owned visual identity | Shared |
-| Drag/drop | `Board/DragDropContext.tsx`; `UI/components/PointerDragDropSurface.tsx`, `PointerDraggable.tsx`, `PointerDroppable.tsx`, `drag-motion.ts` | Input mechanics, drag motion and disposition | Shared; legal destinations stay local |
-| Targets and combat intent | `UI/components/TargetingOverlay.tsx`, `TargetingArrow.tsx`, `CombatIntentOverlay.tsx` | Candidate emphasis and intent arrows | Shared; candidate calculation stays local |
-| Choices and payment | `CP/components/CyberpunkInteractionPanel.tsx`; `UI/components/InteractionResolutionPrompt.tsx`, `ChoiceModal.tsx`, `ChoiceChips.tsx` | Prompt, selection and confirmation | Shared controls; costs and labels stay local |
-| Transfers and feedback | `CP/animation`; `UI/animation` | Animation scope, anchors, entity slots, spatial renderer hooks, value deltas | Shared runtime with game renderers |
-| Logs, chat and history | `UI/components/EventLogPanel.tsx`, `ChatPanel.tsx`, `MatchHistoryPanel.tsx` | Collapsible operational surfaces | Shared |
-| Connection and completion | `UI/components/ConnectionPanel.tsx`, `DropClaimControl.tsx`, `PostGameModal.tsx`, `SimulatorRouteStatus.tsx` | Status, recovery and completion presentation | Shared; authority remains outside UI |
-| Accessibility | `UI/components/AccessibilityAnnouncer.tsx`, `KeyboardNavigator.tsx` | Announcements, focus and keyboard navigation | Shared; each composition must verify use |
-
-## Framework boundaries
-
-```text
-Game engine: authoritative state, legality, random outcomes, clocks
-    ↓
-Game adapter: viewer-safe entities, zones, counters, interaction candidates
-    ↓
-Game composition: zone arrangement, labels, skin, callbacks
-    ↓
-Shared UI: cards, dice, counters, zones, prompts, input, accessibility
-    ↔ shared animation scope: accepted transitions and semantic anchors
-    ↓
-DOM renderer                         Optional scene renderer
-controls, text, dialogs, focus        table, card meshes, physical motion
-```
-
-Use the existing `SimulatorEntity`, `SimulatorZone`, `SimulatorCounter`, and
-interaction contracts in `simulator-contract`. `EntityKind` already includes
-`die` and `token`; do not create a parallel “universal game state”. Presentation
-props can be smaller than the contract, as with `TabletopDie`.
-
-Separate three state lifetimes:
-
-- Authoritative state: accepted game versions, public values and permitted actions.
-- Interaction draft: hovered object, selected candidates, an uncommitted drag.
-- Presentation state: interpolation, texture readiness, transfer snapshots.
-
-Only the first changes rules state. A roll animation cannot produce a result.
-A drop cannot create a legal action. No hidden identity may reach a texture URL,
-DOM label, tooltip, log, or transition snapshot.
-
-Current animation entry point: `createSimulatorAnimationScope`. Use its spatial
-transfer/state-change renderers and `useAnimationNode` registrations. Do not
-add another scheduler or assume an older animation surface is still the owner.
-Keep command gates tied to the existing transition policy, not a local timeout.
-
-### Proposed scene interface
-
-Extract a separate optional scene entry point only when the first mesh migration
-lands. Keep Three.js out of the DOM-only dependency path. The interface needs:
-
-| Input | Responsibility |
-| --- | --- |
-| Object ID and viewer-safe face | Stable identity and permitted artwork only |
-| Rect, rotation, depth and attachment offsets | Game layout output in documented world units |
-| Selected, hovered, targetable and muted appearance | Presentation flags mapped by the game |
-| Shared drag motion and semantic animation reference | One motion owner across scene and DOM |
-| Camera/surface/quality configuration | Presentation only; no fixed Cyberpunk seats or zones |
-| Projection output | Same matrix and rectangles for DOM hits and rendered objects |
-| Failure and disposal callbacks | Recoverable UI and bounded GPU resource lifetime |
-
-The renderer must not import a game engine, native action ID, card definition,
-`humanSide`, Gig concept, or payment selection. Keep the Cyberpunk 1600 × 900
-arrangement as one composition, not the universal table layout.
+Add preview mappings in
+[fixture-registry.ts](../../../apps/multi-game-simulator/src/components/component-catalog/fixture-registry.ts)
+only for components that the example renders. Keep missing previews visible.
 
 ## Design system
 
-Use Mantine for dialogs, menus and standard controls. Use existing simulator
-components for game objects. Follow root `DESIGN.md` for density and hierarchy.
-Extend `styles/theme.css` rather than adding a second global palette.
+Use Mantine for dialogs, menus and standard controls. Follow `DESIGN.md` for
+density and hierarchy. Extend `styles/theme.css` for shared tokens.
 
-| Token or rule | Use |
-| --- | --- |
-| `--board-surface`, `--board-surface-soft` | Readable panels and passive zones |
-| `--board-text`, `--board-muted` | Primary and secondary text |
-| `--board-border`, `--board-border-strong` | Quiet boundaries and emphasis |
-| `--game-accent` | Selection and primary action; never the only state signal |
-| `--tabletop-die-size` | Optional die-face size; interactive wrapper retains a 44px minimum |
-| Card aspect ratio | Preserve source artwork; layout owns size, not image distortion |
-| Spacing | 4/8/12/16px rhythm; compact operational surfaces |
-| Focus | Visible 3px outline outside the control; never clipped by a face mask |
-| Layers | Table → objects → interaction cues → transient effects → dialogs |
+| Token or rule                                 | Use                                                                                    |
+| --------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `--board-surface`, `--board-surface-soft`     | Readable panels and passive zones                                                      |
+| `--board-text`, `--board-muted`               | Primary and secondary text                                                             |
+| `--board-border`, `--board-border-strong`     | Quiet boundaries and emphasis                                                          |
+| `--game-accent`                               | Selection and primary action. Add text, shape or icon cues.                            |
+| `--tabletop-die-size`, `--tabletop-coin-size` | Size the face independently from its hit area. Keep interactive targets at least 44px. |
+| Card aspect ratio                             | Preserve source artwork when the slot changes size.                                    |
+| Spacing                                       | Use a 4/8/12/16px rhythm for operational surfaces.                                     |
+| Focus                                         | Keep a visible outline clear of face masks and scrolling clips.                        |
+| Layers                                        | Table → objects → interaction cues → transient effects → dialogs                       |
 
-A skin supplies artwork, font, accent and surface variables. It does not supply
-rules, event listeners, or another state store. Each object needs idle, focused,
-selected, targetable, disabled, pending and failure cases where applicable.
-Differentiate states with text, shape, border or icon as well as color.
-
-Keep the normal playfield clear. Show tools in the existing drawer/sidebar.
-Use one obvious primary action, with its current verb supplied by the game.
-At narrow widths, reflow HUD controls or use rail portals; do not just shrink
-their hit areas with the world. Cards can stay small if inspection is easy.
-Every drag action needs a click/tap or keyboard path to the same decision.
+Keep tools in the existing drawer or sidebar. Give drag actions a keyboard
+or tap path to the same decision. Use the game’s verb for the primary action.
+Test empty, dense, hidden, selected, disabled, failed and reduced-motion views
+where applicable. Exercise a second game after changing a shared default.
 
 ## Motion and 60 FPS contract
 
 The target is a 16.67ms frame budget on a 60Hz display during active motion.
-Idle demand rendering should not draw continuously. A target is not a guarantee:
+Idle demand rendering should not draw continuously. To verify this target,
 measure the shipping composition on named devices and record failures.
 
-Proposed engineering budgets (acceptance criteria, not current measurements):
+Use the following budgets for performance tests.
 
 - Reserve roughly 8ms for main-thread work and 8ms for rendering/compositing per
-  active frame. These are diagnostic allocations; CPU and GPU work can overlap.
+  active frame. These are diagnostic allocations. CPU and GPU work can overlap.
 - Give immediate local press/selection feedback within 100ms. Network completion
-  is separate; keep a pending indicator until the accepted result arrives.
+  is separate. Keep a pending indicator until the accepted result arrives.
 - Use 100–160ms for control feedback, 160–240ms for menu transitions, and
   220–400ms for ordinary card transfers. Major effects must remain skippable.
 - Animate DOM `transform` and `opacity`. Avoid per-frame width, position, layout
@@ -241,7 +165,7 @@ Proposed engineering budgets (acceptance criteria, not current measurements):
   only while motion is active. Stop invalidation after convergence.
 - Cap DPR by quality tier. Reduce shadows and effects before reducing card
   readability. Avoid decoding a large texture in the middle of a drag.
-- Reduced motion removes travel, shake and spin; preserve destination state,
+- Reduced motion removes travel, shake and spin. Preserve destination state,
   readable result and focus. Use the existing animation speed controls too.
 - Finish or cancel transitions safely on reconnect, replay seek, route change,
   object removal and unmount. Decorative effects must not intercept input.
@@ -249,7 +173,7 @@ Proposed engineering budgets (acceptance criteria, not current measurements):
 ### Performance acceptance run
 
 Record browser version, device, power mode, viewport, DPR, build SHA and cold/warm
-asset state. Use a production build for frame-rate acceptance; a development
+asset state. Use a production build for frame-rate acceptance. A development
 fixture is useful for diagnosis only.
 
 1. Use `retailCombatGigBench`, `retailGearLegendBench`, and `handFanOverflow` with
@@ -269,41 +193,3 @@ fixture is useful for diagnosis only.
 
 Do not use a screenshot, jsdom test, average requestAnimationFrame rate, or an
 idle FPS counter as proof of WebGL animation performance.
-
-## Adoption order and completion gates
-
-1. **Library baseline (this change):** inventory, shared dice, Cyberpunk face
-   adoption and Storybook examples. Existing cards/counters/zones remain the base.
-2. **Scene primitives:** extract projection, texture lifecycle, card mesh and
-   stack mesh behind the proposed interface. Move one Cyberpunk zone first.
-   Require identical browser placement, keyboard action and privacy behavior.
-3. **Reusable compositions:** extract attachment layout and HUD skin slots.
-   Prove a second game with different zones, orientation and resource semantics.
-   Only then stabilize the scene API; do not promote speculative game models.
-4. **Performance qualification:** run the trace matrix above, repair measured
-   bottlenecks and retain traces with the exact build. Keep each migration small.
-
-For each new primitive, add a Storybook case for empty, dense, hidden, disabled,
-selected, reduced-motion and asset-failure states where relevant. Test behavior
-through public input; verify visual changes in the browser. A component is ready
-for wider use only after both its semantic behavior and rendered states are checked.
-
-## Evidence limits
-
-Validation for this delivery:
-
-- `pnpm run typecheck` in `packages/simulator-ui`: passed.
-- `TabletopDie.test.tsx`: 3 tests passed (zero/symbol/unresolved values, skin
-  semantics, enabled/disabled input and controlled selection).
-- Cyberpunk `CenterRow.gig-die-popover.test.tsx` and
-  `CenterRow.gig-die-order.test.tsx`: 3 tests passed.
-- Focused formatting and component lint: passed.
-- In-app browser: shared library at 1280 × 720 and 390 × 844; click and
-  Tab/Space selection; dark/light theme composition; Cyberpunk shape dice retained.
-
-The local simulator was already running on port 5193. Docker was unavailable.
-The V2 populated board was rendered in the in-app browser. This is local fixture
-evidence, not hosted multiplayer, mobile-device or 60 FPS performance proof.
-The workspace contains concurrent animation edits; those remain outside this
-change. No engine, game rules, network protocol or deployment changes are needed
-for this initial library work.

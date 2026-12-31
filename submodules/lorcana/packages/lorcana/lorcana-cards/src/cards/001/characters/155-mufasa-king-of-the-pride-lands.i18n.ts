@@ -10,12 +10,12 @@ export const mufasaKingOfThePrideLandsI18n: Record<Languages, I18nProperties> = 
     version: "König des Geweihten Landes",
   },
   fr: {
-    name: "MUFASA",
+    name: "Mufasa",
     version: "Roi de la Terre des Lions",
   },
   it: {
     name: "Mufasa",
-    version: "King of the Pride Lands",
+    version: "Re delle Terre del Branco",
   },
   es: {
     name: "Mufasa",

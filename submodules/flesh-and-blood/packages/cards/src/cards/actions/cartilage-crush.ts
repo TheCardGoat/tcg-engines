@@ -15,11 +15,8 @@ export const cartilageCrush = definePitchFamily(fabPitchFamilies["cartilage-crus
         },
         duration: "until-end-of-their-next-turn",
         appliesTo: {
-          next: {
-            typeBox: {
-              types: ["Action"],
-            },
-          },
+          next: { hasStatus: "another" },
+          events: ["action"],
           ordinal: 1,
         },
       },

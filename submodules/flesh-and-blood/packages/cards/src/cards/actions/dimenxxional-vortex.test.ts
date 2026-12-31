@@ -59,6 +59,27 @@ describe("Dimenxxional Vortex (DTD171) AAA", () => {
     expect(Dash.zone("arsenal")).toHaveLength(0);
   });
 
+  it("costs one resource from banishment and empties both arsenals", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: levia,
+        hand: [],
+        banished: [dimenxxionalVortex],
+        arsenal: [nimblismBlue],
+        resourcePoints: 1,
+        deck: 6,
+      },
+      { hero: dash, hand: [], arsenal: [snatchRed], deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Levia = game.as(levia);
+    Levia.play(dimenxxionalVortex, { from: "banished" });
+    game.helpers.resolveUntilIdle({ entityTargets: "minimum" });
+    expectFabPlayer(Levia).toHaveResourceCount(0);
+    expectFabCard(Levia, nimblismBlue).toBeBanished();
+    expectFabCard(game.as(dash), snatchRed).toBeBanished();
+  });
+
   it("timing: Blood Debt taxes 1 at end of turn while it remains public-banished", () => {
     const game = FabTestEngine.start(
       {

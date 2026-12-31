@@ -11,8 +11,8 @@ export const aliceGrowingGirlI18n: Record<Languages, I18nProperties> = {
           "Your other characters gain Support. (Whenever they quest, you may add their {S} to another chosen character's {S} this turn.)",
       },
       {
-        title: "WHAT DID",
-        description: "I DO? While this character has 10 {S} or more, she gets +4 {L}.",
+        title: "WHAT DID I DO?",
+        description: "While this character has 10 {S} or more, she gets +4 {L}.",
       },
     ],
   },
@@ -42,22 +42,22 @@ export const aliceGrowingGirlI18n: Record<Languages, I18nProperties> = {
       },
       {
         title: "Qu'ai-je fait?",
-        description: "Tant que ce personnage a au moins 10 {S}, il gagne +4 {L}.",
+        description: "Tant que ce personnage a 10 {S} ou plus, il gagne +4 {L}.",
       },
     ],
   },
   it: {
     name: "Alice",
-    version: "Growing Girl",
+    version: "Bambina in Crescita",
     text: [
       {
-        title: "Good Advice",
+        title: "Ottimi Consigli",
         description:
-          "Your other characters gain <Support>. (Whenever they quest, you may add their {S} to another chosen character's {S} this turn.)",
+          "I tuoi altri personaggi ottengono <Aiutante>. (Ogni volta che vanno all'avventura, puoi aggiungere la loro {S} alla {S} di un altro personaggio a tua scelta per questo turno.)",
       },
       {
-        title: "What Did I Do?",
-        description: "While this character has 10 {S} or more, she gets +4 {L}.",
+        title: "Cosa Ho Fatto?",
+        description: "Mentre questo personaggio ha 10 {S} o superiore, riceve +4 {L}.",
       },
     ],
   },

@@ -3,14 +3,16 @@ official_source:
   publisher: "Legend Story Studios"
   url: "https://rules.fabtcg.com/en/trp/05-gameplay-logistics/"
   relation: "exact_document"
-  retrieved_at: "2026-09-26"
+  retrieved_at: "2026-12-20"
 ---
 
 # 5 Gameplay Logistics
 
+Project notes include a summary of the December 2026 review. Use the linked publisher document for exact wording.
+
 ## 5.1 Game Information
 
-There are five categories of information in a game: Visible, Public, Assisted, Historical, and Private.
+The six categories are Visible, Public, Unverified, Assisted, Historical and Private.
 
 **Visible information** is information about that game state that is physically represented. Players are responsible for maintaining the physical representation of cards and tokens they own, counters on those cards and tokens, and their own record of hero life totals. Visible public information consists of:
 - State of cards.
@@ -27,6 +29,8 @@ There are five categories of information in a game: Visible, Public, Assisted, H
 - Current turn player, phase of the game, and step of combat.
 - The game score of the current match.
 
+**Unverified information** is a fact that lets a player take an action that would otherwise be illegal. The player knows the fact, but the other players cannot all check it at that time. The acting player must remember the permission from the ability or effect.
+
 **Assisted information** is information unrelated to the game state. Players are not required to recall assisted information, but it may be requested from a Judge. Assisted information consists of:
 - Printed properties of any card or token in Flesh and Blood.
 - Game rules.
@@ -41,11 +45,11 @@ There are five categories of information in a game: Visible, Public, Assisted, H
 - Printed properties of private cards that have not been seen by all players.
 - Details of private decisions, effects, or events.
 
-Players are responsible for recalling Visible and Public information, but not for Assisted, Historical, or Private information. Players must answer questions about Visible and Public information completely and honestly. If a Player notices that Visible or Public information is incorrect, they are responsible for pointing it out.
+Players are responsible for recalling Visible, Public and Unverified information, but not for Assisted, Historical, or Private information. Players must answer questions about Visible, Public and Unverified information completely and honestly. If a Player notices that Visible, Public or Unverified information is incorrect, they are responsible for pointing it out.
 
-Players have the privilege to know Visible, Public, and Assisted information, but not Historical or Private information. Judges must provide any requested Assisted information if logistically possible.
+Players have the privilege to know Visible, Public, Unverified, and Assisted information, but not Historical or Private information. Judges must provide any requested Assisted information if logistically possible. After the game, show the relevant cards to an opponent or official who requests verification under 3.4.
 
-Players may not misrepresent (or mislead another Player about) Visible, Public, Assisted, or Historical information.
+Players may not misrepresent (or mislead another Player about) Visible, Public, Unverified, Assisted, or Historical information.
 
 Players may not misrepresent (or mislead another Player that) a type of information is a different type of information.
 
@@ -55,6 +59,7 @@ Players may not misrepresent (or mislead another Player that) a type of informat
 - A Player has a Frost Fang in their hand (private information). They reveal Frost Fang to pay an ice fusion cost, showing the card to all other Players (visible information). After the reveal, all Players are responsible for recalling that an Ice card was revealed to pay the ice fusion cost (public information) but do not have to recall exactly what card was revealed (historical information).
 - A Player plays Twin Twisters (visible information) and chooses the second mode to get +1{p} (public information). The opponent calls a judge and asks about the card text of Spinning Wheel Kick (assisted information).
 - A Player accidentally drops the cards in their hand (private information). Even if the opponent sees all of the cards' faces this way, it is still considered private information - it does not become public or historical information.
+- Equipping a card face down relies on Cloaked. The permission is Unverified. The other properties remain Private. At the end of the game the opponent can request the card to check that permission.
 
 ## 5.2 Shortcuts
 
@@ -210,7 +215,7 @@ At competitive and professional REL, Players and Spectators are expected to rema
 
 A player may identify a card by name (or name and pitch), or they may provide a description or partial name that could only reasonably apply to one card (or card cycle in some cases). If a Player or Judge thinks the description or partial name is ambiguous, they must request further clarification before they assist with providing card information.
 
-The official text for any card is the English text of the latest printing of that card, subject to any errata published. Players have the right to request the official text, which should be honored if logistically possible. Players may not use errors in the official card text to abuse the rules. The Head Judge is the final authority for card interpretations and may overrule official card text if an error is discovered.
+Use the true text for the card or macro at [Card Vault](https://cardvault.fabtcg.com/). Supply it to players who ask when feasible. Players cannot exploit errors. The Head Judge decides disputes and can override an error.
 
 ## 5.11 Card Shuffling
 
@@ -226,9 +231,11 @@ If a Player had the opportunity to see the faces of any of the cards being shuff
 
 For simply determining random values by rolling dice, see ^[4.8].
 
-If a Player is instructed to select one or more random cards from a set of cards, the Player should use dice to select those cards at random.^[4.8] To do so, the Player must announce what values of the dice correspond to what cards in the set before they roll the dice. If the possible values of the dice (or equivalent) do not equal the number of possible cards in the set, the player may, within reason, assign certain values to indicate a reroll of the dice. In all cases, all cards must have an equal likelihood of being randomly selected.
+If a Player is instructed to select one or more random cards from a set of cards, the Player must use dice to select those cards at random.^[4.8] To do so, the Player must announce what values of the dice correspond to what cards in the set before they roll the dice. If the possible values of the dice (or equivalent) do not equal the number of possible cards in the set, the player may, within reason, assign certain values to indicate a reroll of the dice. In all cases, all cards must have an equal likelihood of being randomly selected.
 
 If no cards in the set are considered marked when they are face-down^[5.13], the Player may instead shuffle the set and have an opponent choose the card(s) while they are face-down.
+
+For this method with Visible cards, an unmarked randomization aid may replace a marked card. Identify the card uniquely by its English true-text name and pitch, if it has one. Show no other card details. Remove the aid when this selection ends.
 
 ## 5.13 Marked cards
 

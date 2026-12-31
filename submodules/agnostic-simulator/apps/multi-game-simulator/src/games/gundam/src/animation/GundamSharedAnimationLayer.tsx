@@ -1,6 +1,5 @@
 import { GUNDAM_FULL_CARD_ASPECT_RATIO } from "../components/ui/card/card-image-format.ts";
 import {
-  GUNDAM_ANIMATION_DURATION_MS,
   gundamPacketAnimationToAnimationPlans,
   prepareGundamSharedAnimationSteps,
   gundamLifecycleAnimationSteps,
@@ -79,7 +78,6 @@ export function GundamSharedAnimationLayer({
       viewerSeatId={viewerSeatId}
       animationSpeed={animationSpeed}
       liveCatchUp={live}
-      layoutDurationMs={GUNDAM_ANIMATION_DURATION_MS.layout}
       onScheduleAudio={scheduleAnimationSteps}
       onCancelAudio={cancelScheduledCues}
     >

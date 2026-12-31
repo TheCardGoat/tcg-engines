@@ -1,15 +1,50 @@
-import { describe, expect, it } from "bun:test";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
+import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import {
   collectValidatedTests,
   collectCardFiles,
   findLegacyMatch,
   generateLegacyCardMapRows,
-  LEGACY_CARDS_ROOT,
-  NEW_CARDS_ROOT,
   normalizeKind,
   normalizeSlug,
 } from "../generate-legacy-card-map";
+
+// The retired Lorcanito repository and its audit files are external inputs.
+// Exercise the same directory layout without requiring an extra checkout.
+const root = fs.mkdtempSync(path.join(os.tmpdir(), "legacy-card-map-"));
+const LEGACY_CARDS_ROOT = path.join(root, "legacy");
+const NEW_CARDS_ROOT = path.join(root, "cards");
+beforeAll(() => {
+  for (const file of [
+    "cards/001/actions/029-just-in-time.test.ts",
+    "cards/001/actions/064-friends-on-the-other-side.ts",
+    "cards/001/actions/index.ts",
+    "cards/001/actions/actions.ts",
+    "cards/001/characters/characters.ts",
+    "cards/001/characters/test-helpers.ts",
+    "cards/001/characters/176-cerberus-three-headed-dog.ts",
+    "cards/002/actions/063-im-stuck.ts",
+    "cards/002/characters/205-cinderella-ballroom-sensation-enchanted.ts",
+    "cards/008/characters/004-goofy-groundbreaking-chef.ts",
+    "cards/008/characters/004-goofy-groundbreaking-chef.test.ts",
+    "legacy/008/character/004-goofy-groundbreaking-chef.ts",
+    "legacy/008/character/004-goofy-groundbreaking-chef.test.ts",
+    "legacy/001/characters/176-cerberus-threeheaded-dog.ts",
+    "legacy/002/actions/063-im-stuck.ts",
+    "legacy/001/songs/064-friends-on-the-other-side.ts",
+  ]) {
+    const target = path.join(root, file);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, "");
+  }
+  fs.writeFileSync(
+    path.join(NEW_CARDS_ROOT, "AUDIT_INVENTORY.md"),
+    "- [x] **001/actions/029-just-in-time.test.ts**\n- [ ] **008/characters/004-goofy-groundbreaking-chef.test.ts**",
+  );
+});
+afterAll(() => fs.rmSync(root, { recursive: true, force: true }));
 
 describe("generate-legacy-card-map", () => {
   it("normalizes known kind aliases", () => {
@@ -44,7 +79,7 @@ describe("generate-legacy-card-map", () => {
       path.join(LEGACY_CARDS_ROOT, "008/character/004-goofy-groundbreaking-chef.test.ts"),
     );
     expect(row?.match_type).toBe("exact");
-    expect(["true", "false"]).toContain(row?.validated_by_llm);
+    expect(row?.validated_by_llm).toBe("false");
   });
 
   it("reads validated tests from checked audit inventory entries", () => {

@@ -2,8 +2,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { normalizeSupporterPerkTier } from "@tcg/shared/supporter-perks";
 
 /**
- * Cyberpunk playmat presets. Ids match the platform catalog in
- * platform/apps/web/src/lib/features/settings/game-visual-settings.ts.
+ * Cyberpunk playmat IDs match the visual settings catalog in the web app.
  * `default` keeps the solid board. Any other unknown id falls back to it.
  */
 const CYBERPUNK_PLAYMAT_ASSET_BASE = "https://cdn.tcg.online/public/cyberpunk/simulator/playmats";

@@ -25,7 +25,7 @@ import { sparkOfGeniusYellow } from "./spark-of-genius.ts";
  *     the card; card-text references to X read that declared value), CR 1.12.2
  *     (declaration process), CR 8.3 (Boost — boosted-this-turn status).
  *   behaviorConstraints:
- *     - The card's resource cost is the declared X (catalog cost is X-only).
+ *     - The printed XX costs twice the declared X (CR 2.2.2a).
  *     - "cost X" without a qualifier is EXACT equality: the searched card must
  *       be a Mechanologist item whose printed cost equals the declared X.
  *     - The found item is put into the arena (not the hand), then the deck is
@@ -60,7 +60,7 @@ describe("Spark of Genius (ARC009) AAA", () => {
           brutalAssaultBlue,
           hyperDriverRed,
         ],
-        resourcePoints: 1,
+        resourcePoints: 2,
         actionPoints: 1,
       },
       { hero: azalea, hand: [], deck: 6 },
@@ -69,6 +69,7 @@ describe("Spark of Genius (ARC009) AAA", () => {
     const Dash = game.as(dash);
 
     Dash.play(sparkOfGeniusYellow, { xValue: 1 });
+    expectFabPlayer(Dash).toHaveResourceCount(0);
     game.helpers.resolveUntilIdle({ entityTargetCanonicalId: hyperDriverRed.canonicalId });
 
     // The driver was searched out of the deck and seated in the arena.
@@ -92,7 +93,7 @@ describe("Spark of Genius (ARC009) AAA", () => {
           brutalAssaultBlue,
           hyperDriverRed,
         ],
-        resourcePoints: 2,
+        resourcePoints: 4,
         actionPoints: 1,
       },
       { hero: azalea, hand: [], deck: 6 },
@@ -104,6 +105,7 @@ describe("Spark of Genius (ARC009) AAA", () => {
     // Mechanologist item — only the cost-1 driver is an item, so X=2 matches
     // nothing and the mayFail search no-ops without aborting the resolution.
     Dash.play(sparkOfGeniusYellow, { xValue: 2 });
+    expectFabPlayer(Dash).toHaveResourceCount(0);
     game.helpers.resolveUntilIdle({ entityTargets: "minimum" });
 
     expect(Dash.zone("arena")).toHaveLength(0);
@@ -124,7 +126,7 @@ describe("Spark of Genius (ARC009) AAA", () => {
           brutalAssaultBlue,
           brutalAssaultBlue,
         ],
-        resourcePoints: 1,
+        resourcePoints: 2,
         actionPoints: 2,
       },
       { hero: azalea, hand: [], deck: 6 },
@@ -138,6 +140,7 @@ describe("Spark of Genius (ARC009) AAA", () => {
     game.helpers.resolveRestOfCombat();
 
     Dash.play(sparkOfGeniusYellow, { xValue: 1 });
+    expectFabPlayer(Dash).toHaveResourceCount(0);
     game.helpers.resolveUntilIdle({ entityTargetCanonicalId: hyperDriverRed.canonicalId });
 
     expectFabCard(Dash, hyperDriverRed).toBeIn("arena");

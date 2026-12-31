@@ -1,0 +1,5105 @@
+[
+  {
+    "id": "GD02-129_p2",
+    "code": "GD02-129",
+    "name": "Argama",
+    "rarity": "R +",
+    "cardType": "BASE",
+    "level": "3",
+    "cost": 1,
+    "color": "White",
+    "ap": null,
+    "hp": 5,
+    "effect": "【Burst】Deploy this card.\n【Deploy】Add 1 of your Shields to your hand.\n\nThis Base can't receive enemy effect damage.",
+    "zone": "Space Earth",
+    "trait": "(AEUG) (Warship)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD02-129_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD02-129_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Z Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd02",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD05-123_p1",
+    "code": "GD05-123",
+    "name": "Archangel",
+    "rarity": "U +",
+    "cardType": "BASE",
+    "level": "2",
+    "cost": 1,
+    "color": "Blue",
+    "ap": null,
+    "hp": 5,
+    "effect": "【Burst】Deploy this card.\n【Deploy】Add 1 of your Shields to your hand.\n\nDuring your opponent's turn, friendly (Orb) Units can't receive 2 or less enemy effect damage.",
+    "zone": "Space Earth",
+    "trait": "(Orb) (Warship)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD05-123_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD05-123_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd05",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD05-125_p1",
+    "code": "GD05-125",
+    "name": "Ra Cailum",
+    "rarity": "U +",
+    "cardType": "BASE",
+    "level": "3",
+    "cost": 1,
+    "color": "Green",
+    "ap": null,
+    "hp": 5,
+    "effect": "【Burst】Deploy this card.\n【Deploy】Add 1 of your Shields to your hand.\n\n【Activate･Main】Rest this Base：Choose 1 friendly (Londo Bell) Unit. During this turn, when it receives enemy damage, reduce it by 1.",
+    "zone": "Space",
+    "trait": "(Earth Federation) (Londo Bell) (Warship)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD05-125_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD05-125_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam: Char's Counterattack",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd05",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD05-128_p1",
+    "code": "GD05-128",
+    "name": "Gundam Fight",
+    "rarity": "C +",
+    "cardType": "BASE",
+    "level": "3",
+    "cost": 1,
+    "color": "Red",
+    "ap": null,
+    "hp": 5,
+    "effect": "【Burst】Deploy this card.\n【Deploy】Add 1 of your Shields to your hand.\n\n【Activate･Main】Rest this Base：If a friendly (MF) Link Unit is in play, choose 1 friendly Unit. It gets AP+2 during this turn.",
+    "zone": "Earth",
+    "trait": "(Stronghold)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD05-128_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD05-128_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Fighter G Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd05",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD05-129_p1",
+    "code": "GD05-129",
+    "name": "Axis",
+    "rarity": "R +",
+    "cardType": "BASE",
+    "level": "4",
+    "cost": 1,
+    "color": "Purple",
+    "ap": null,
+    "hp": 6,
+    "effect": "【Burst】Deploy this card.\n【Deploy】Add 1 of your Shields to your hand.\n\n【Activate･Main】Rest this Base：If one of your Units has been destroyed by one of your (Neo Zeon) card's effects during this turn, deploy 1 (Neo Zeon) Unit card that is Lv.3 or lower from your hand.",
+    "zone": "Space",
+    "trait": "(Neo Zeon) (Stronghold)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD05-129_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD05-129_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam: Char's Counterattack",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd05",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-001",
+    "code": "GD06-001",
+    "name": "Gundam GP01Fb",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 4,
+    "color": "Blue",
+    "ap": 3,
+    "hp": 5,
+    "effect": "【Once per Turn】When this Unit is attacked, draw 1.\n【During Pair】This Unit gains<High-Maneuver>.\n\r\n(This Unit can't be blocked.)",
+    "zone": "Space",
+    "trait": "(Earth Federation) (Albion Squad)",
+    "link": "[Kou Uraki]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-001.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-001.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-001_p1",
+    "code": "GD06-001",
+    "name": "Gundam GP01Fb",
+    "rarity": "LR +",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 4,
+    "color": "Blue",
+    "ap": 3,
+    "hp": 5,
+    "effect": "【Once per Turn】When this Unit is attacked, draw 1.\n【During Pair】This Unit gains<High-Maneuver>.",
+    "zone": "Space",
+    "trait": "(Earth Federation) (Albion Squad)",
+    "link": "[Kou Uraki]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-001_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-001_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-002",
+    "code": "GD06-002",
+    "name": "Infinite Justice Gundam",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "7",
+    "cost": 6,
+    "color": "Blue",
+    "ap": 5,
+    "hp": 5,
+    "effect": "【Once per Turn】During your turn, when this Unit destroys an enemy card with battle damage, choose 1 of your (Orb) Units. It recovers 3 HP.\n【Deploy】You may choose 3 Unit cards from your trash. Exile them from the game. If you do, choose 1 active enemy Unit. Return it to its owner's hand.",
+    "zone": "Space Earth",
+    "trait": "(Orb)",
+    "link": "[Athrun Zala]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-002.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-002.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-002_p1",
+    "code": "GD06-002",
+    "name": "Infinite Justice Gundam",
+    "rarity": "LR +",
+    "cardType": "UNIT",
+    "level": "7",
+    "cost": 6,
+    "color": "Blue",
+    "ap": 5,
+    "hp": 5,
+    "effect": "【Once per Turn】During your turn, when this Unit destroys an enemy card with battle damage, choose 1 of your (Orb) Units. It recovers 3 HP.\n【Deploy】You may choose 3 Unit cards from your trash. Exile them from the game. If you do, choose 1 active enemy Unit. Return it to its owner's hand.",
+    "zone": "Space Earth",
+    "trait": "(Orb)",
+    "link": "[Athrun Zala]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-002_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-002_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-002_p2",
+    "code": "GD06-002",
+    "name": "Infinite Justice Gundam",
+    "rarity": "LR ++",
+    "cardType": "UNIT",
+    "level": "7",
+    "cost": 6,
+    "color": "Blue",
+    "ap": 5,
+    "hp": 5,
+    "effect": "【Once per Turn】During your turn, when this Unit destroys an enemy card with battle damage, choose 1 of your (Orb) Units. It recovers 3 HP.\n【Deploy】You may choose 3 Unit cards from your trash. Exile them from the game. If you do, choose 1 active enemy Unit. Return it to its owner's hand.",
+    "zone": "Space Earth",
+    "trait": "(Orb)",
+    "link": "[Athrun Zala]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-002_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-002_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-003",
+    "code": "GD06-003",
+    "name": "GQuuuuuuX (Omega Psycommu Released)",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 4,
+    "color": "Blue",
+    "ap": 2,
+    "hp": 5,
+    "effect": "Increase this Unit's AP by an amount equal to the number of cards in your hand.\n【Attack】If another friendly (Alphacide) Unit is in play and you have 5 or less cards in your hand, draw 1.",
+    "zone": "Space Earth",
+    "trait": "(Alphacide)",
+    "link": "[Amate Yuzuriha (Machu)]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-003.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-003.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-003_p1",
+    "code": "GD06-003",
+    "name": "GQuuuuuuX (Omega Psycommu Released)",
+    "rarity": "LR +",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 4,
+    "color": "Blue",
+    "ap": 2,
+    "hp": 5,
+    "effect": "Increase this Unit's AP by an amount equal to the number of cards in your hand.\n【Attack】If another friendly (Alphacide) Unit is in play and you have 5 or less cards in your hand, draw 1.",
+    "zone": "Space Earth",
+    "trait": "(Alphacide)",
+    "link": "[Amate Yuzuriha (Machu)]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-003_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-003_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-004",
+    "code": "GD06-004",
+    "name": "Gundam GP01",
+    "rarity": "R",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 2,
+    "color": "Blue",
+    "ap": 4,
+    "hp": 3,
+    "effect": "【During Link】【Destroyed】If it is your turn, return this Unit's paired Pilot to its owner's hand. Then, discard 1.",
+    "zone": "Earth",
+    "trait": "(Earth Federation) (Albion Squad)",
+    "link": "[Kou Uraki]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-004.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-004.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-004_p1",
+    "code": "GD06-004",
+    "name": "Gundam GP01",
+    "rarity": "R +",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 2,
+    "color": "Blue",
+    "ap": 4,
+    "hp": 3,
+    "effect": "【During Link】【Destroyed】If it is your turn, return this Unit's paired Pilot to its owner's hand. Then, discard 1.",
+    "zone": "Earth",
+    "trait": "(Earth Federation) (Albion Squad)",
+    "link": "[Kou Uraki]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-004_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-004_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-005",
+    "code": "GD06-005",
+    "name": "Akatsuki (Shiranui)",
+    "rarity": "R",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 5,
+    "color": "Blue",
+    "ap": 5,
+    "hp": 4,
+    "effect": "【Attack】You may choose 1 damaged enemy Unit that is Lv.5 or lower. Return it to its owner's hand.",
+    "zone": "Space Earth",
+    "trait": "(Orb)",
+    "link": "(Orb) Trait / [Mu La Flaga]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-005.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-005.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-005_p1",
+    "code": "GD06-005",
+    "name": "Akatsuki (Shiranui)",
+    "rarity": "R +",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 5,
+    "color": "Blue",
+    "ap": 5,
+    "hp": 4,
+    "effect": "【Attack】You may choose 1 damaged enemy Unit that is Lv.5 or lower. Return it to its owner's hand.",
+    "zone": "Space Earth",
+    "trait": "(Orb)",
+    "link": "(Orb) Trait / [Mu La Flaga]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-005_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-005_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-006",
+    "code": "GD06-006",
+    "name": "GQuuuuuuX (Omega Psycommu)",
+    "rarity": "R",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 3,
+    "color": "Blue",
+    "ap": 4,
+    "hp": 2,
+    "effect": "【Deploy】If another friendly (Alphacide) Unit is in play, you may choose 1 enemy Unit with 3 or less HP. Return it to its owner's hand.",
+    "zone": "Space Earth",
+    "trait": "(Alphacide)",
+    "link": "[Amate Yuzuriha (Machu)] / [Nyaan]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-006.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-006.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-006_p1",
+    "code": "GD06-006",
+    "name": "GQuuuuuuX (Omega Psycommu)",
+    "rarity": "LKR +",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 3,
+    "color": "Blue",
+    "ap": 4,
+    "hp": 2,
+    "effect": "【Deploy】If another friendly (Alphacide) Unit is in play, you may choose 1 enemy Unit with 3 or less HP. Return it to its owner's hand.",
+    "zone": "Space Earth",
+    "trait": "(Alphacide)",
+    "link": "[Amate Yuzuriha (Machu)] / [Nyaan]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-006_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-006_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-007",
+    "code": "GD06-007",
+    "name": "Kikeroga (MS Mode) (GQ)",
+    "rarity": "R",
+    "cardType": "UNIT",
+    "level": "7",
+    "cost": 5,
+    "color": "Blue",
+    "ap": 4,
+    "hp": 6,
+    "effect": "<Repair 2> (At the end of your turn, this Unit recovers the specified number of HP.)\n【Deploy】Choose 1 rested enemy Unit. Deal 2 damage to it.",
+    "zone": "Space",
+    "trait": "(Zeon)",
+    "link": "[Challia Bull]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-007.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-007.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-008",
+    "code": "GD06-008",
+    "name": "Powered GM",
+    "rarity": "U",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Blue",
+    "ap": 2,
+    "hp": 4,
+    "effect": "【Attack】If a friendly (Earth Federation) Base is in play, this Unit gets AP+2 during this turn.",
+    "zone": "Space Earth",
+    "trait": "(Earth Federation)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-008.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-008.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-009",
+    "code": "GD06-009",
+    "name": "GM Custom",
+    "rarity": "U",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Blue",
+    "ap": 2,
+    "hp": 4,
+    "effect": "【Deploy】You may choose 1 enemy Unit with 1 HP. Return it to its owner's hand.",
+    "zone": "Space Earth",
+    "trait": "(Earth Federation) (Albion Squad)",
+    "link": "(Albion Squad) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-009.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-009.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-009_p1",
+    "code": "GD06-009",
+    "name": "GM Custom",
+    "rarity": "LKU +",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Blue",
+    "ap": 2,
+    "hp": 4,
+    "effect": "【Deploy】You may choose 1 enemy Unit with 1 HP. Return it to its owner's hand.",
+    "zone": "Space Earth",
+    "trait": "(Earth Federation) (Albion Squad)",
+    "link": "(Albion Squad) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-009_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-009_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-010",
+    "code": "GD06-010",
+    "name": "GM Cannon Ⅱ",
+    "rarity": "U",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Blue",
+    "ap": 2,
+    "hp": 3,
+    "effect": "【When Linked】Draw 1.",
+    "zone": "Space Earth",
+    "trait": "(Earth Federation) (Albion Squad)",
+    "link": "(Albion Squad) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-010.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-010.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-011",
+    "code": "GD06-011",
+    "name": "Red Gundam",
+    "rarity": "U",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 4,
+    "color": "Blue",
+    "ap": 4,
+    "hp": 4,
+    "effect": "【When Linked】All your Units gain<Repair 1> during this turn.\n\r\n(At the end of your turn, this Unit recovers the specified number of HP.)",
+    "zone": "Space Earth",
+    "trait": "-",
+    "link": "(Newtype) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-011.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-011.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-012",
+    "code": "GD06-012",
+    "name": "Z'Gok",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 2,
+    "color": "Blue",
+    "ap": 3,
+    "hp": 4,
+    "effect": "-",
+    "zone": "Earth",
+    "trait": "(Zeon) (Marine)",
+    "link": "(Zeon) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-012.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-012.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-013",
+    "code": "GD06-013",
+    "name": "Zaku Ⅱ F2 (EFSF)",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "1",
+    "cost": 1,
+    "color": "Blue",
+    "ap": 1,
+    "hp": 2,
+    "effect": "-",
+    "zone": "Space Earth",
+    "trait": "(Earth Federation)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-013.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-013.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-014",
+    "code": "GD06-014",
+    "name": "GM Type C",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "2",
+    "cost": 1,
+    "color": "Blue",
+    "ap": 2,
+    "hp": 1,
+    "effect": "While 3 or more enemy Units are in play, this Unit gains<Blocker>.\n\r\n(Rest this Unit to change the attack target to it.)",
+    "zone": "Space Earth",
+    "trait": "(Earth Federation)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-014.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-014.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-015",
+    "code": "GD06-015",
+    "name": "Waldfeld's Gaia Gundam",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 3,
+    "color": "Blue",
+    "ap": 3,
+    "hp": 5,
+    "effect": "【During Pair･(Orb) Pilot】This Unit gains<Blocker>.\n\r\n(Rest this Unit to change the attack target to it.)",
+    "zone": "Space Earth",
+    "trait": "(Orb)",
+    "link": "[Andrew Waldfeld]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-015.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-015.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-016",
+    "code": "GD06-016",
+    "name": "Dom Trooper",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Blue",
+    "ap": 3,
+    "hp": 3,
+    "effect": "-",
+    "zone": "Space Earth",
+    "trait": "(Orb)",
+    "link": "(Orb) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-016.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-016.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-017",
+    "code": "GD06-017",
+    "name": "GQuuuuuuX",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Blue",
+    "ap": 2,
+    "hp": 4,
+    "effect": "While another friendly (Alphacide) Unit is in play, this Unit gains<Blocker>.\n\r\n(Rest this Unit to change the attack target to it.)",
+    "zone": "Space Earth",
+    "trait": "(Alphacide)",
+    "link": "[Amate Yuzuriha (Machu)]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-017.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-017.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-018",
+    "code": "GD06-018",
+    "name": "Elpeo Ple's Qubeley Mk-Ⅱ",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Green",
+    "ap": 3,
+    "hp": 2,
+    "effect": "<Breach 1> (During your turn, when this Unit destroys an enemy Unit with battle damage, deal the specified amount of damage to the first card in that opponent's shield area.)\n【During Pair】【Activate･Action】【Once per Turn】Choose 1 of your (Neo Zeon)/(Long-Range Weapon) Units or 1 of your (Neo Zeon) Bases. During this battle, battle damage this Unit would receive is dealt to that Unit/Base instead.",
+    "zone": "Space Earth",
+    "trait": "(Neo Zeon)",
+    "link": "[Elpeo Ple]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-018.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-018.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-018_p1",
+    "code": "GD06-018",
+    "name": "Elpeo Ple's Qubeley Mk-Ⅱ",
+    "rarity": "LR +",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Green",
+    "ap": 3,
+    "hp": 2,
+    "effect": "<Breach 1>\n【During Pair】【Activate･Action】【Once per Turn】Choose 1 of your (Neo Zeon)/(Long-Range Weapon) Units or 1 of your (Neo Zeon) Bases. During this battle, battle damage this Unit would receive is dealt to that Unit/Base instead.",
+    "zone": "Space Earth",
+    "trait": "(Neo Zeon)",
+    "link": "[Elpeo Ple]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-018_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-018_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-019",
+    "code": "GD06-019",
+    "name": "Turn X",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "8",
+    "cost": 7,
+    "color": "Green",
+    "ap": 5,
+    "hp": 6,
+    "effect": "Enemy Units choose one of your rested Unit tokens as their attack target if possible when attacking.\n【Attack】If you have no (Ghingnham Fleet) Unit tokens in play, deploy 1 rested [Turn X (Arms)]((Ghingnham Fleet) (Long-Range Weapon)･AP2･HP3) Unit token and 1 rested [Turn X (Legs)]((Ghingnham Fleet) (Long-Range Weapon)･AP3･HP2) Unit token.",
+    "zone": "Space Earth",
+    "trait": "(Ghingnham Fleet)",
+    "link": "[Gym Ghingnham]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-019.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-019.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-019_p1",
+    "code": "GD06-019",
+    "name": "Turn X",
+    "rarity": "LR +",
+    "cardType": "UNIT",
+    "level": "8",
+    "cost": 7,
+    "color": "Green",
+    "ap": 5,
+    "hp": 6,
+    "effect": "Enemy Units choose one of your rested Unit tokens as their attack target if possible when attacking.\n【Attack】If you have no (Ghingnham Fleet) Unit tokens in play, deploy 1 rested [Turn X (Arms)]((Ghingnham Fleet) (Long-Range Weapon)･AP2･HP3) Unit token and 1 rested [Turn X (Legs)]((Ghingnham Fleet) (Long-Range Weapon)･AP3･HP2) Unit token.",
+    "zone": "Space Earth",
+    "trait": "(Ghingnham Fleet)",
+    "link": "[Gym Ghingnham]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-019_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-019_p1.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-020",
+    "code": "GD06-020",
+    "name": "Hamma-Hamma",
+    "rarity": "R",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 3,
+    "color": "Green",
+    "ap": 3,
+    "hp": 4,
+    "effect": "During your turn, when one of your (Neo Zeon) Units destroys an enemy card with damage, this Unit recovers 1 HP.",
+    "zone": "Space Earth",
+    "trait": "(Neo Zeon)",
+    "link": "[Mashymre Cello]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-020.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-020.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-020_p1",
+    "code": "GD06-020",
+    "name": "Hamma-Hamma",
+    "rarity": "R +",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 3,
+    "color": "Green",
+    "ap": 3,
+    "hp": 4,
+    "effect": "During your turn, when one of your (Neo Zeon) Units destroys an enemy card with damage, this Unit recovers 1 HP.",
+    "zone": "Space Earth",
+    "trait": "(Neo Zeon)",
+    "link": "[Mashymre Cello]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-020_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-020_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-021",
+    "code": "GD06-021",
+    "name": "Turn X (Top)",
+    "rarity": "R",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "Green",
+    "ap": 2,
+    "hp": 2,
+    "effect": "【Deploy】Choose 1 of your Unit tokens. Deploy 1 rested Unit token of the same kind.",
+    "zone": "Space Earth",
+    "trait": "(Ghingnham Fleet)",
+    "link": "[Gym Ghingnham]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-021.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-021.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-021_p1",
+    "code": "GD06-021",
+    "name": "Turn X (Top)",
+    "rarity": "R +",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "Green",
+    "ap": 2,
+    "hp": 2,
+    "effect": "【Deploy】Choose 1 of your Unit tokens. Deploy 1 rested Unit token of the same kind.",
+    "zone": "Space Earth",
+    "trait": "(Ghingnham Fleet)",
+    "link": "[Gym Ghingnham]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-021_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-021_p1.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-022",
+    "code": "GD06-022",
+    "name": "Merrybell's Bandit",
+    "rarity": "R",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 4,
+    "color": "Green",
+    "ap": 4,
+    "hp": 4,
+    "effect": "【When Linked】Choose 1 enemy Unit with 3 or less AP. Begin a battle between this Unit and it and only perform the damage step.",
+    "zone": "Space Earth",
+    "trait": "(Ghingnham Fleet)",
+    "link": "(Moonrace) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-022.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-022.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-022_p1",
+    "code": "GD06-022",
+    "name": "Merrybell's Bandit",
+    "rarity": "LKR +",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 4,
+    "color": "Green",
+    "ap": 4,
+    "hp": 4,
+    "effect": "【When Linked】Choose 1 enemy Unit with 3 or less AP. Begin a battle between this Unit and it and only perform the damage step.",
+    "zone": "Space Earth",
+    "trait": "(Ghingnham Fleet)",
+    "link": "(Moonrace) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-022_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-022_p1.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-023",
+    "code": "GD06-023",
+    "name": "Galluss J",
+    "rarity": "U",
+    "cardType": "UNIT",
+    "level": "1",
+    "cost": 1,
+    "color": "Green",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Deploy】Rest this Unit. Then, choose 1 of your (Neo Zeon) Units that is Lv.3 or higher. It gets AP+1 during this turn. If you increase a Link Unit's AP with this effect, set this Unit as active.",
+    "zone": "Space Earth",
+    "trait": "(Neo Zeon)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-023.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-023.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-024",
+    "code": "GD06-024",
+    "name": "R-Jarja",
+    "rarity": "U",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 4,
+    "color": "Green",
+    "ap": 4,
+    "hp": 4,
+    "effect": "【Destroyed】Choose 1 enemy Unit with<Blocker> and 3 or less AP. Destroy it.",
+    "zone": "Space Earth",
+    "trait": "(Neo Zeon)",
+    "link": "[Chara Soon]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-024.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-024.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-025",
+    "code": "GD06-025",
+    "name": "Re-GZ",
+    "rarity": "U",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 2,
+    "color": "Green",
+    "ap": 3,
+    "hp": 4,
+    "effect": "-",
+    "zone": "Space Earth",
+    "trait": "(Earth Federation) (Londo Bell)",
+    "link": "(Londo Bell) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-025.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-025.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam: Char's Counterattack",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-026",
+    "code": "GD06-026",
+    "name": "Stero's Mahiroo",
+    "rarity": "U",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "Green",
+    "ap": 3,
+    "hp": 4,
+    "effect": "【Attack】If you have 3 or more other (Ghingnham Fleet)/(Long-Range Weapon) Units in play, choose 1 of your Units. It gets AP+1 and<Repair 2> during this turn.\n\r\n(At the end of your turn, this Unit recovers the specified number of HP.)",
+    "zone": "Space Earth",
+    "trait": "(Ghingnham Fleet)",
+    "link": "(Moonrace) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-026.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-026.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-027",
+    "code": "GD06-027",
+    "name": "Mashymre's Zssa",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Green",
+    "ap": 3,
+    "hp": 2,
+    "effect": "【Deploy】Choose 1 of your (Neo Zeon) Units. During this turn, it may choose an active enemy Unit with 4 or less AP as its attack target.",
+    "zone": "Space Earth",
+    "trait": "(Neo Zeon)",
+    "link": "[Mashymre Cello]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-027.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-027.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-028",
+    "code": "GD06-028",
+    "name": "Gaza D",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "2",
+    "cost": 1,
+    "color": "Green",
+    "ap": 2,
+    "hp": 2,
+    "effect": "-",
+    "zone": "Space Earth",
+    "trait": "(Neo Zeon)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-028.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-028.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-029",
+    "code": "GD06-029",
+    "name": "Elpeo Ple's Qubeley Mk-Ⅱ",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "Green",
+    "ap": 4,
+    "hp": 3,
+    "effect": "<Breach 3> (During your turn, when this Unit destroys an enemy Unit with battle damage, deal the specified amount of damage to the first card in that opponent's shield area.)",
+    "zone": "Space Earth",
+    "trait": "(Neo Zeon)",
+    "link": "[Elpeo Ple]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-029.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-029.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-029_p1",
+    "code": "GD06-029",
+    "name": "Elpeo Ple's Qubeley Mk-Ⅱ",
+    "rarity": "LKC +",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "Green",
+    "ap": 4,
+    "hp": 3,
+    "effect": "<Breach 3>",
+    "zone": "Space Earth",
+    "trait": "(Neo Zeon)",
+    "link": "[Elpeo Ple]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-029_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-029_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-030",
+    "code": "GD06-030",
+    "name": "Mahiroo",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Green",
+    "ap": 2,
+    "hp": 4,
+    "effect": "While you have 3 or more other (Ghingnham Fleet)/(Long-Range Weapon) Units in play, this Unit gets AP+2.",
+    "zone": "Space Earth",
+    "trait": "(Ghingnham Fleet)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-030.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-030.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-031",
+    "code": "GD06-031",
+    "name": "Zssan",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "2",
+    "cost": 2,
+    "color": "Green",
+    "ap": 3,
+    "hp": 2,
+    "effect": "-",
+    "zone": "Space Earth",
+    "trait": "(Ghingnham Fleet)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-031.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-031.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-032",
+    "code": "GD06-032",
+    "name": "Bellona",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "1",
+    "cost": 1,
+    "color": "Green",
+    "ap": null,
+    "hp": 1,
+    "effect": "【Destroyed】Look at the top 2 cards of your deck. You may reveal 1 (Ghingnham Fleet)/(Dianna Counter) Unit card among them and add it to your hand. Return the remaining cards randomly to the bottom of your deck.",
+    "zone": "Space",
+    "trait": "(Ghingnham Fleet)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-032.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-032.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-033",
+    "code": "GD06-033",
+    "name": "ZZ Gundam",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "9",
+    "cost": 8,
+    "color": "Red",
+    "ap": 7,
+    "hp": 7,
+    "effect": "When your (AEUG) cards deal damage to enemy Units, increase the damage dealt by 1.\n【Deploy】Deal 2 damage to all enemy Units.",
+    "zone": "Space Earth",
+    "trait": "(AEUG) (Gundam Team)",
+    "link": "[Judau Ashta]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-033.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-033.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-033_p1",
+    "code": "GD06-033",
+    "name": "ZZ Gundam",
+    "rarity": "LR +",
+    "cardType": "UNIT",
+    "level": "9",
+    "cost": 8,
+    "color": "Red",
+    "ap": 7,
+    "hp": 7,
+    "effect": "When your (AEUG) cards deal damage to enemy Units, increase the damage dealt by 1.\n【Deploy】Deal 2 damage to all enemy Units.",
+    "zone": "Space Earth",
+    "trait": "(AEUG) (Gundam Team)",
+    "link": "[Judau Ashta]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-033_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-033_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-034",
+    "code": "GD06-034",
+    "name": "Gundam Bael",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "7",
+    "cost": 6,
+    "color": "Red",
+    "ap": 5,
+    "hp": 5,
+    "effect": "<High-Maneuver> (This Unit can't be blocked.)\n【Deploy】If there are 4 or more (Gjallarhorn) cards in your trash, look at the top 4 cards of your deck. You may deploy 1 (Gjallarhorn)/(Tekkadan) Unit card that is Lv.6 or lower among them. Return the remaining cards randomly to the bottom of your deck.",
+    "zone": "Space Earth",
+    "trait": "(Gjallarhorn) (Gundam Frame)",
+    "link": "[McGillis Fareed]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-034.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-034.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam IRON-BLOODED ORPHANS",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-034_p1",
+    "code": "GD06-034",
+    "name": "Gundam Bael",
+    "rarity": "LR +",
+    "cardType": "UNIT",
+    "level": "7",
+    "cost": 6,
+    "color": "Red",
+    "ap": 5,
+    "hp": 5,
+    "effect": "<High-Maneuver>\n【Deploy】If there are 4 or more (Gjallarhorn) cards in your trash, look at the top 4 cards of your deck. You may deploy 1 (Gjallarhorn)/(Tekkadan) Unit card that is Lv.6 or lower among them. Return the remaining cards randomly to the bottom of your deck.",
+    "zone": "Space Earth",
+    "trait": "(Gjallarhorn) (Gundam Frame)",
+    "link": "[McGillis Fareed]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-034_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-034_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam IRON-BLOODED ORPHANS",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-034_p2",
+    "code": "GD06-034",
+    "name": "Gundam Bael",
+    "rarity": "LR ++",
+    "cardType": "UNIT",
+    "level": "7",
+    "cost": 6,
+    "color": "Red",
+    "ap": 5,
+    "hp": 5,
+    "effect": "<High-Maneuver>\n【Deploy】If there are 4 or more (Gjallarhorn) cards in your trash, look at the top 4 cards of your deck. You may deploy 1 (Gjallarhorn)/(Tekkadan) Unit card that is Lv.6 or lower among them. Return the remaining cards randomly to the bottom of your deck.",
+    "zone": "Space Earth",
+    "trait": "(Gjallarhorn) (Gundam Frame)",
+    "link": "[McGillis Fareed]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-034_p2.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-034_p2.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam IRON-BLOODED ORPHANS",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-035",
+    "code": "GD06-035",
+    "name": "Zeta Gundam",
+    "rarity": "R",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 4,
+    "color": "Red",
+    "ap": 4,
+    "hp": 4,
+    "effect": "【Once per Turn】During your turn, when this Unit destroys an enemy Unit with battle damage, choose 1 enemy Unit with 3 or less AP. Deal 2 damage to it.",
+    "zone": "Space Earth",
+    "trait": "(AEUG) (Gundam Team)",
+    "link": "(AEUG) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-035.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-035.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-035_p1",
+    "code": "GD06-035",
+    "name": "Zeta Gundam",
+    "rarity": "R +",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 4,
+    "color": "Red",
+    "ap": 4,
+    "hp": 4,
+    "effect": "【Once per Turn】During your turn, when this Unit destroys an enemy Unit with battle damage, choose 1 enemy Unit with 3 or less AP. Deal 2 damage to it.",
+    "zone": "Space Earth",
+    "trait": "(AEUG) (Gundam Team)",
+    "link": "(AEUG) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-035_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-035_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-036",
+    "code": "GD06-036",
+    "name": "Gundam Vidar",
+    "rarity": "R",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 2,
+    "color": "Red",
+    "ap": 3,
+    "hp": 4,
+    "effect": "【When Linked】Choose 1 enemy Unit. Deal 1 damage to it.",
+    "zone": "Space Earth",
+    "trait": "(Gjallarhorn) (Gundam Frame)",
+    "link": "[Gaelio Bauduin]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-036.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-036.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam IRON-BLOODED ORPHANS",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-036_p1",
+    "code": "GD06-036",
+    "name": "Gundam Vidar",
+    "rarity": "LKR +",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 2,
+    "color": "Red",
+    "ap": 3,
+    "hp": 4,
+    "effect": "【When Linked】Choose 1 enemy Unit. Deal 1 damage to it.",
+    "zone": "Space Earth",
+    "trait": "(Gjallarhorn) (Gundam Frame)",
+    "link": "[Gaelio Bauduin]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-036_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-036_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam IRON-BLOODED ORPHANS",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-037",
+    "code": "GD06-037",
+    "name": "Reginlaze Julia",
+    "rarity": "R",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 4,
+    "color": "Red",
+    "ap": 4,
+    "hp": 4,
+    "effect": "During your turn, while this Unit is battling a damaged enemy Unit, it gains<First Strike>.\n\r\n(While this Unit is attacking, it deals damage before the enemy Unit.)\n【During Pair】Enemy Units can't be set as active by enemy effects.",
+    "zone": "Space Earth",
+    "trait": "(Gjallarhorn)",
+    "link": "[Julieta Juris]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-037.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-037.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam IRON-BLOODED ORPHANS",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-037_p1",
+    "code": "GD06-037",
+    "name": "Reginlaze Julia",
+    "rarity": "LKR +",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 4,
+    "color": "Red",
+    "ap": 4,
+    "hp": 4,
+    "effect": "During your turn, while this Unit is battling a damaged enemy Unit, it gains<First Strike>.\n【During Pair】Enemy Units can't be set as active by enemy effects.",
+    "zone": "Space Earth",
+    "trait": "(Gjallarhorn)",
+    "link": "[Julieta Juris]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-037_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-037_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam IRON-BLOODED ORPHANS",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-038",
+    "code": "GD06-038",
+    "name": "Gundam Kimaris Vidar",
+    "rarity": "R",
+    "cardType": "UNIT",
+    "level": "7",
+    "cost": 6,
+    "color": "Red",
+    "ap": 5,
+    "hp": 5,
+    "effect": "<Breach 3> (During your turn, when this Unit destroys an enemy Unit with battle damage, deal the specified amount of damage to the first card in that opponent's shield area.)\n【When Paired】Choose 1 enemy Unit with the highest Lv. Deal 3 damage to it.",
+    "zone": "Space Earth",
+    "trait": "(Gjallarhorn) (Gundam Frame)",
+    "link": "[Gaelio Bauduin]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-038.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-038.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam IRON-BLOODED ORPHANS",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-038_p1",
+    "code": "GD06-038",
+    "name": "Gundam Kimaris Vidar",
+    "rarity": "R +",
+    "cardType": "UNIT",
+    "level": "7",
+    "cost": 6,
+    "color": "Red",
+    "ap": 5,
+    "hp": 5,
+    "effect": "<Breach 3>\n【When Paired】Choose 1 enemy Unit with the highest Lv. Deal 3 damage to it.",
+    "zone": "Space Earth",
+    "trait": "(Gjallarhorn) (Gundam Frame)",
+    "link": "[Gaelio Bauduin]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-038_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-038_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam IRON-BLOODED ORPHANS",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-039",
+    "code": "GD06-039",
+    "name": "Neo Core Fighter",
+    "rarity": "U",
+    "cardType": "UNIT",
+    "level": "2",
+    "cost": 2,
+    "color": "Red",
+    "ap": 1,
+    "hp": 2,
+    "effect": "【Activate･Main】Destroy 2 of your (Gundam Team) Units with unique card names that are Lv.3 and this Unit：Deploy 1 (Gundam Team) Unit card that is Lv.8 or higher from your hand.",
+    "zone": "Space Earth",
+    "trait": "(AEUG) (Gundam Team)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-039.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-039.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-040",
+    "code": "GD06-040",
+    "name": "Gundam Mk-Ⅱ",
+    "rarity": "U",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 2,
+    "color": "Red",
+    "ap": 3,
+    "hp": 4,
+    "effect": "-",
+    "zone": "Space Earth",
+    "trait": "(AEUG) (Gundam Team)",
+    "link": "(AEUG) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-040.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-040.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-040_p1",
+    "code": "GD06-040",
+    "name": "Gundam Mk-Ⅱ",
+    "rarity": "LKU +",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 2,
+    "color": "Red",
+    "ap": 3,
+    "hp": 4,
+    "effect": "-",
+    "zone": "Space Earth",
+    "trait": "(AEUG) (Gundam Team)",
+    "link": "(AEUG) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-040_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-040_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-041",
+    "code": "GD06-041",
+    "name": "Neo Lorrnoke's Windam (Jet Striker)",
+    "rarity": "U",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "Red",
+    "ap": 3,
+    "hp": 4,
+    "effect": "【Deploy】Choose 1 enemy Unit with 5 or less AP. Deal 1 damage to it.",
+    "zone": "Space Earth",
+    "trait": "(Earth Alliance) (Phantom Pain)",
+    "link": "[Neo Lorrnoke]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-041.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-041.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-042",
+    "code": "GD06-042",
+    "name": "Destroy Gundam (MA Mode)",
+    "rarity": "U",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 6,
+    "color": "Red",
+    "ap": 4,
+    "hp": 6,
+    "effect": "【Deploy】Look at the top 4 cards of your deck. You may pair 1 (Biological CPU) Pilot card among them with this Unit. Return the remaining cards randomly to the bottom of your deck.",
+    "zone": "Space Earth",
+    "trait": "(Earth Alliance) (Phantom Pain)",
+    "link": "(Biological CPU) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-042.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-042.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-043",
+    "code": "GD06-043",
+    "name": "Julieta's Reginlaze",
+    "rarity": "U",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "Red",
+    "ap": 4,
+    "hp": 3,
+    "effect": "【During Link】During your turn, all other (Gjallarhorn) Units get AP+1.",
+    "zone": "Space Earth",
+    "trait": "(Gjallarhorn)",
+    "link": "(Gjallarhorn) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-043.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-043.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam IRON-BLOODED ORPHANS",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-044",
+    "code": "GD06-044",
+    "name": "Core Top",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Red",
+    "ap": 3,
+    "hp": 3,
+    "effect": "-",
+    "zone": "Space Earth",
+    "trait": "(AEUG) (Gundam Team)",
+    "link": "(Gundam Team) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-044.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-044.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-045",
+    "code": "GD06-045",
+    "name": "Core Base",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Red",
+    "ap": 3,
+    "hp": 2,
+    "effect": "【Destroyed】Choose 1 enemy Unit that is Lv.5 or lower. Deal 1 damage to it.",
+    "zone": "Space Earth",
+    "trait": "(AEUG) (Gundam Team)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-045.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-045.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-046",
+    "code": "GD06-046",
+    "name": "Hyaku-Shiki",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "Red",
+    "ap": 4,
+    "hp": 3,
+    "effect": "【Attack】Choose 1 of your other (Gundam Team) Units. It gets AP+2 during this turn.",
+    "zone": "Space Earth",
+    "trait": "(AEUG) (Gundam Team)",
+    "link": "(Gundam Team) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-046.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-046.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-047",
+    "code": "GD06-047",
+    "name": "Windam",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "2",
+    "cost": 1,
+    "color": "Red",
+    "ap": 2,
+    "hp": 2,
+    "effect": "-",
+    "zone": "Space Earth",
+    "trait": "(Earth Alliance) (Phantom Pain)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-047.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-047.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-048",
+    "code": "GD06-048",
+    "name": "Helmwige Reincar",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Red",
+    "ap": 2,
+    "hp": 3,
+    "effect": "【Deploy】Choose 1 enemy Unit that is Lv.2 or lower. Deal 1 damage to it. If there are 4 or more (Gjallarhorn) cards in your trash, choose 1 enemy Unit instead.",
+    "zone": "Space Earth",
+    "trait": "(Gjallarhorn)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-048.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-048.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam IRON-BLOODED ORPHANS",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-049",
+    "code": "GD06-049",
+    "name": "Gundam GP02A",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 4,
+    "color": "Purple",
+    "ap": 4,
+    "hp": 3,
+    "effect": "【When Paired】If there are 10 or more (Zeon) Unit cards in your trash, destroy every enemy player's Base.\n【Destroyed】Look at the top 3 cards of your deck. You may reveal 1 (Delaz Fleet) Unit card among them and add it to your hand. Place the remaining cards into your trash.",
+    "zone": "Space Earth",
+    "trait": "(Zeon) (Delaz Fleet)",
+    "link": "[Anavel Gato]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-049.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-049.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-049_p1",
+    "code": "GD06-049",
+    "name": "Gundam GP02A",
+    "rarity": "LR +",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 4,
+    "color": "Purple",
+    "ap": 4,
+    "hp": 3,
+    "effect": "【When Paired】If there are 10 or more (Zeon) Unit cards in your trash, destroy every enemy player's Base.\n【Destroyed】Look at the top 3 cards of your deck. You may reveal 1 (Delaz Fleet) Unit card among them and add it to your hand. Place the remaining cards into your trash.",
+    "zone": "Space Earth",
+    "trait": "(Zeon) (Delaz Fleet)",
+    "link": "[Anavel Gato]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-049_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-049_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-050",
+    "code": "GD06-050",
+    "name": "Legend Gundam",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 5,
+    "color": "Purple",
+    "ap": 4,
+    "hp": 5,
+    "effect": "While you have a (ZAFT) Link Unit in play, this card in your trash gets Lv. -3 and cost -3.\n【Deploy】Choose 1 enemy Unit that is Lv.3 or lower. Destroy it. If you deploy this Unit from your trash, choose 1 to 2 enemy Units that are Lv.3 or lower instead.",
+    "zone": "Space Earth",
+    "trait": "(ZAFT) (Minerva Squad)",
+    "link": "[Rey Za Burrel]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-050.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-050.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-050_p1",
+    "code": "GD06-050",
+    "name": "Legend Gundam",
+    "rarity": "LR +",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 5,
+    "color": "Purple",
+    "ap": 4,
+    "hp": 5,
+    "effect": "While you have a (ZAFT) Link Unit in play, this card in your trash gets Lv. -3 and cost -3.\n【Deploy】Choose 1 enemy Unit that is Lv.3 or lower. Destroy it. If you deploy this Unit from your trash, choose 1 to 2 enemy Units that are Lv.3 or lower instead.",
+    "zone": "Space Earth",
+    "trait": "(ZAFT) (Minerva Squad)",
+    "link": "[Rey Za Burrel]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-050_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-050_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-051",
+    "code": "GD06-051",
+    "name": "GFreD",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 5,
+    "color": "Purple",
+    "ap": 5,
+    "hp": 4,
+    "effect": "【Activate･Main】【Once per Turn】②, rest this Unit：Choose 1 (Alphacide) Unit card that is Lv.5 or lower from your trash. Deploy it.\n【Deploy】If another friendly (Alphacide) Unit is in play, this Unit gains the following effect during this turn:\n\r\n■At the end of the turn, choose 2 of your Resources. Set them as active.",
+    "zone": "Space Earth",
+    "trait": "(Zeon) (Alphacide)",
+    "link": "[Nyaan]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-051.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-051.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-051_p1",
+    "code": "GD06-051",
+    "name": "GFreD",
+    "rarity": "LR +",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 5,
+    "color": "Purple",
+    "ap": 5,
+    "hp": 4,
+    "effect": "【Activate･Main】【Once per Turn】②, rest this Unit：Choose 1 (Alphacide) Unit card that is Lv.5 or lower from your trash. Deploy it.\n【Deploy】If another friendly (Alphacide) Unit is in play, this Unit gains the following effect during this turn:\n\n■At the end of the turn, choose 2 of your Resources. Set them as active.",
+    "zone": "Space Earth",
+    "trait": "(Zeon) (Alphacide)",
+    "link": "[Nyaan]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-051_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-051_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-052",
+    "code": "GD06-052",
+    "name": "Val Walo",
+    "rarity": "R",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 4,
+    "color": "Purple",
+    "ap": 4,
+    "hp": 4,
+    "effect": "While there are 5 or more (Zeon) Unit cards in your trash, this Unit gains<High-Maneuver>.\n\r\n(This Unit can't be blocked.)\n【Deploy】Place the top card of your deck into your trash. If you place a (Zeon) card with this effect, choose 1 enemy Unit with 4 or less AP. Rest it.",
+    "zone": "Space",
+    "trait": "(Zeon) (Civilian)",
+    "link": "[Kelley Layzner]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-052.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-052.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-052_p1",
+    "code": "GD06-052",
+    "name": "Val Walo",
+    "rarity": "R +",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 4,
+    "color": "Purple",
+    "ap": 4,
+    "hp": 4,
+    "effect": "While there are 5 or more (Zeon) Unit cards in your trash, this Unit gains<High-Maneuver>.\n【Deploy】Place the top card of your deck into your trash. If you place a (Zeon) card with this effect, choose 1 enemy Unit with 4 or less AP. Rest it.",
+    "zone": "Space",
+    "trait": "(Zeon) (Civilian)",
+    "link": "[Kelley Layzner]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-052_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-052_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-053",
+    "code": "GD06-053",
+    "name": "Xavier's Gyan Hakuji-Packs (GQ)",
+    "rarity": "R",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 3,
+    "color": "Purple",
+    "ap": 4,
+    "hp": 4,
+    "effect": "<Blocker> (Rest this Unit to change the attack target to it.)\n【Destroyed】Choose 1 of your Resources. Set it as active.",
+    "zone": "Space Earth",
+    "trait": "(Zeon)",
+    "link": "[Xavier Olivette]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-053.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-053.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-053_p1",
+    "code": "GD06-053",
+    "name": "Xavier's Gyan Hakuji-Packs (GQ)",
+    "rarity": "R +",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 3,
+    "color": "Purple",
+    "ap": 4,
+    "hp": 4,
+    "effect": "<Blocker>\n【Destroyed】Choose 1 of your Resources. Set it as active.",
+    "zone": "Space Earth",
+    "trait": "(Zeon)",
+    "link": "[Xavier Olivette]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-053_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-053_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-054",
+    "code": "GD06-054",
+    "name": "GFreD",
+    "rarity": "R",
+    "cardType": "UNIT",
+    "level": "7",
+    "cost": 6,
+    "color": "Purple",
+    "ap": 6,
+    "hp": 5,
+    "effect": "<Suppression> (Damage to Shields by an attack is dealt to the first 2 cards simultaneously.)\n【Deploy】You may choose 1 of your Units and 1 enemy Unit. Deal 1 damage to them.",
+    "zone": "Space Earth",
+    "trait": "(Zeon) (Alphacide)",
+    "link": "[Nyaan]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-054.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-054.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-054_p1",
+    "code": "GD06-054",
+    "name": "GFreD",
+    "rarity": "LKR +",
+    "cardType": "UNIT",
+    "level": "7",
+    "cost": 6,
+    "color": "Purple",
+    "ap": 6,
+    "hp": 5,
+    "effect": "<Suppression>\n【Deploy】You may choose 1 of your Units and 1 enemy Unit. Deal 1 damage to them.",
+    "zone": "Space Earth",
+    "trait": "(Zeon) (Alphacide)",
+    "link": "[Nyaan]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-054_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-054_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-055",
+    "code": "GD06-055",
+    "name": "Gundam GP02A",
+    "rarity": "U",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 2,
+    "color": "Purple",
+    "ap": 4,
+    "hp": 3,
+    "effect": "【During Pair】【Attack】You may deal 1 damage to this Unit. If you do, this Unit gains<Breach 2> during this battle.\n\r\n(During your turn, when this Unit destroys an enemy Unit with battle damage, deal the specified amount of damage to the first card in that opponent's shield area.)",
+    "zone": "Space Earth",
+    "trait": "(Zeon) (Delaz Fleet)",
+    "link": "[Anavel Gato]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-055.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-055.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-055_p1",
+    "code": "GD06-055",
+    "name": "Gundam GP02A",
+    "rarity": "LKU +",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 2,
+    "color": "Purple",
+    "ap": 4,
+    "hp": 3,
+    "effect": "【During Pair】【Attack】You may deal 1 damage to this Unit. If you do, this Unit gains<Breach 2> during this battle.",
+    "zone": "Space Earth",
+    "trait": "(Zeon) (Delaz Fleet)",
+    "link": "[Anavel Gato]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-055_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-055_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-056",
+    "code": "GD06-056",
+    "name": "Xamel",
+    "rarity": "U",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "Purple",
+    "ap": 3,
+    "hp": 4,
+    "effect": "【Attack】You may pay ②. If you do, choose 1 enemy Unit that is Lv.2 or lower. Destroy it.",
+    "zone": "Earth",
+    "trait": "(Zeon) (Delaz Fleet)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-056.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-056.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-057",
+    "code": "GD06-057",
+    "name": "Karius' Rick Dom Ⅱ",
+    "rarity": "U",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Purple",
+    "ap": 3,
+    "hp": 3,
+    "effect": "While you have another (Delaz Fleet) Unit in play, this Unit gains<Blocker>.\n\r\n(Rest this Unit to change the attack target to it.)",
+    "zone": "Space",
+    "trait": "(Zeon) (Delaz Fleet)",
+    "link": "[Karius]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-057.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-057.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-058",
+    "code": "GD06-058",
+    "name": "Blast Impulse Gundam",
+    "rarity": "U",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 2,
+    "color": "Purple",
+    "ap": 3,
+    "hp": 2,
+    "effect": "On the turn this Unit is deployed, it may choose a rested enemy Unit as its attack target and attack it.",
+    "zone": "Space Earth",
+    "trait": "(ZAFT) (Minerva Squad)",
+    "link": "[Lunamaria Hawke]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-058.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-058.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-059",
+    "code": "GD06-059",
+    "name": "Dom Tropen",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Purple",
+    "ap": 3,
+    "hp": 3,
+    "effect": "-",
+    "zone": "Earth",
+    "trait": "(Zeon) (Delaz Fleet)",
+    "link": "(Delaz Fleet) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-059.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-059.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-060",
+    "code": "GD06-060",
+    "name": "Zaku Ⅱ F2",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "2",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 2,
+    "hp": 1,
+    "effect": "While there are 4 or more (Zeon) Unit cards in your trash, this Unit gets AP+1.",
+    "zone": "Space Earth",
+    "trait": "(Zeon) (Delaz Fleet)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-060.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-060.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-061",
+    "code": "GD06-061",
+    "name": "Dra-C",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "1",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 1,
+    "hp": 1,
+    "effect": "【Activate･Main】<Support 1> (Rest this Unit. 1 other friendly Unit gets AP+(specified amount) during this turn.)",
+    "zone": "Space",
+    "trait": "(Zeon) (Delaz Fleet)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-061.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-061.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-062",
+    "code": "GD06-062",
+    "name": "Gyan Hakuji-Packs (GQ)",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Purple",
+    "ap": 4,
+    "hp": 3,
+    "effect": "-",
+    "zone": "Space Earth",
+    "trait": "(Zeon)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-062.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-062.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-063",
+    "code": "GD06-063",
+    "name": "GFreD",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "2",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 2,
+    "hp": 2,
+    "effect": "-",
+    "zone": "Space Earth",
+    "trait": "(Zeon) (Alphacide)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-063.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-063.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-064",
+    "code": "GD06-064",
+    "name": "Altron Gundam (EW)",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 3,
+    "color": "White",
+    "ap": 3,
+    "hp": 4,
+    "effect": "<Blocker> (Rest this Unit to change the attack target to it.)\nWhile an enemy Unit that is Lv.5 or higher is in play, this Unit gets AP+3.",
+    "zone": "Space Earth",
+    "trait": "(G Team) (Mariemaia Army)",
+    "link": "[Chang Wufei]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-064.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-064.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Wing: Endless Waltz",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-064_p1",
+    "code": "GD06-064",
+    "name": "Altron Gundam (EW)",
+    "rarity": "LR +",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 3,
+    "color": "White",
+    "ap": 3,
+    "hp": 4,
+    "effect": "<Blocker>\nWhile an enemy Unit that is Lv.5 or higher is in play, this Unit gets AP+3.",
+    "zone": "Space Earth",
+    "trait": "(G Team) (Mariemaia Army)",
+    "link": "[Chang Wufei]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-064_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-064_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Wing: Endless Waltz",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-065",
+    "code": "GD06-065",
+    "name": "SUMO Gold Type",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 4,
+    "color": "White",
+    "ap": 4,
+    "hp": 5,
+    "effect": "<Blocker> (Rest this Unit to change the attack target to it.)\n【Activate･Main】【Once per Turn】④：Set all your (Dianna Counter)/(Militia) Units with<Blocker> as active. They can't attack during this turn.",
+    "zone": "Space Earth",
+    "trait": "(Dianna Counter)",
+    "link": "[Harry Ord]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-065.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-065.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-065_p1",
+    "code": "GD06-065",
+    "name": "SUMO Gold Type",
+    "rarity": "LR +",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 4,
+    "color": "White",
+    "ap": 4,
+    "hp": 5,
+    "effect": "<Blocker>\n【Activate･Main】【Once per Turn】④：Set all your (Dianna Counter)/(Militia) Units with<Blocker> as active. They can't attack during this turn.",
+    "zone": "Space Earth",
+    "trait": "(Dianna Counter)",
+    "link": "[Harry Ord]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-065_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-065_p1.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-066",
+    "code": "GD06-066",
+    "name": "Shadow Gundam",
+    "rarity": "R",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 4,
+    "color": "White",
+    "ap": 5,
+    "hp": 4,
+    "effect": "<Blocker> (Rest this Unit to change the attack target to it.)\n【During Link】【Attack】Activate 【Action】 on the card paired with this Unit.",
+    "zone": "Space Earth",
+    "trait": "(MF)",
+    "link": "(Gundam Fighter) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-066.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-066.webp?261016"
+    },
+    "sourceTitle": "Mobile Fighter G Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-066_p1",
+    "code": "GD06-066",
+    "name": "Shadow Gundam",
+    "rarity": "R +",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 4,
+    "color": "White",
+    "ap": 5,
+    "hp": 4,
+    "effect": "<Blocker>\n【During Link】【Attack】Activate 【Action】 on the card paired with this Unit.",
+    "zone": "Space Earth",
+    "trait": "(MF)",
+    "link": "(Gundam Fighter) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-066_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-066_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Fighter G Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-067",
+    "code": "GD06-067",
+    "name": "Gundam Sandrock Custom (EW)",
+    "rarity": "R",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 4,
+    "color": "White",
+    "ap": 3,
+    "hp": 5,
+    "effect": "<Blocker> (Rest this Unit to change the attack target to it.)\n【When Paired･Lv.4 or Higher Pilot】Choose 1 rested enemy Unit with 3 or less HP. It won't be set as active during the start phase of your opponent's next turn.",
+    "zone": "Space Earth",
+    "trait": "(G Team)",
+    "link": "[Quatre Raberba Winner]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-067.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-067.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Wing: Endless Waltz",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-068",
+    "code": "GD06-068",
+    "name": "Gundam Heavyarms Custom (EW)",
+    "rarity": "R",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "White",
+    "ap": 4,
+    "hp": 3,
+    "effect": "【Deploy】Choose 1 enemy Unit that is Lv.3 or lower. Rest it. If you have another (G Team)/(Preventer) Unit in play, that enemy Unit gets AP-2 during this turn.",
+    "zone": "Space Earth",
+    "trait": "(G Team)",
+    "link": "[Trowa Barton]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-068.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-068.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Wing: Endless Waltz",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-068_p1",
+    "code": "GD06-068",
+    "name": "Gundam Heavyarms Custom (EW)",
+    "rarity": "R +",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "White",
+    "ap": 4,
+    "hp": 3,
+    "effect": "【Deploy】Choose 1 enemy Unit that is Lv.3 or lower. Rest it. If you have another (G Team)/(Preventer) Unit in play, that enemy Unit gets AP-2 during this turn.",
+    "zone": "Space Earth",
+    "trait": "(G Team)",
+    "link": "[Trowa Barton]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-068_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-068_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Wing: Endless Waltz",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-069",
+    "code": "GD06-069",
+    "name": "SUMO Silver Type",
+    "rarity": "R",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "White",
+    "ap": 4,
+    "hp": 3,
+    "effect": "<Blocker> (Rest this Unit to change the attack target to it.)\n【Activate･Action】【Once per Turn】①：Choose 1 of your damaged (Dianna Counter) Units. It recovers 1 HP.",
+    "zone": "Space Earth",
+    "trait": "(Dianna Counter)",
+    "link": "(Moonrace) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-069.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-069.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-069_p1",
+    "code": "GD06-069",
+    "name": "SUMO Silver Type",
+    "rarity": "LKR +",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "White",
+    "ap": 4,
+    "hp": 3,
+    "effect": "<Blocker>\n【Activate･Action】【Once per Turn】①：Choose 1 of your damaged (Dianna Counter) Units. It recovers 1 HP.",
+    "zone": "Space Earth",
+    "trait": "(Dianna Counter)",
+    "link": "(Moonrace) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-069_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-069_p1.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-070",
+    "code": "GD06-070",
+    "name": "Eagail",
+    "rarity": "R",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 5,
+    "color": "White",
+    "ap": 5,
+    "hp": 3,
+    "effect": "【Deploy】Deploy 1 [Gozzo]((Dianna Counter)･AP0･HP3･<Blocker>) Unit token.\n【Attack】If you have paid a total of ③ or more for your Units' effects this turn, choose 1 enemy Unit. It gets AP-5 during this battle.",
+    "zone": "Space Earth",
+    "trait": "(Dianna Counter)",
+    "link": "[Corin Nander]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-070.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-070.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-070_p1",
+    "code": "GD06-070",
+    "name": "Eagail",
+    "rarity": "LKR +",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 5,
+    "color": "White",
+    "ap": 5,
+    "hp": 3,
+    "effect": "【Deploy】Deploy 1 [Gozzo]((Dianna Counter)･AP0･HP3･<Blocker>) Unit token.\n【Attack】If you have paid a total of ③ or more for your Units' effects this turn, choose 1 enemy Unit. It gets AP-5 during this battle.",
+    "zone": "Space Earth",
+    "trait": "(Dianna Counter)",
+    "link": "[Corin Nander]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-070_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-070_p1.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-071",
+    "code": "GD06-071",
+    "name": "Shining Gundam (Meikyo Shisui)",
+    "rarity": "U",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 5,
+    "color": "White",
+    "ap": 4,
+    "hp": 4,
+    "effect": "【Once per Turn】During your turn, when you activate a (Special Move) Command's 【Main】/【Action】, choose 1 enemy Unit. It gets AP-2 during this turn. If you do, this Unit gets AP+2.",
+    "zone": "Space Earth",
+    "trait": "(MF) (Shuffle Alliance)",
+    "link": "[Domon Kasshu]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-071.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-071.webp?261016"
+    },
+    "sourceTitle": "Mobile Fighter G Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-072",
+    "code": "GD06-072",
+    "name": "Gundam Deathscythe Hell (EW)",
+    "rarity": "U",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 3,
+    "color": "White",
+    "ap": 5,
+    "hp": 3,
+    "effect": "【During Pair】【Destroyed】If you have another (G Team)/(Preventer) Unit in play, you may choose 1 Command card that is Lv.5 or lower from your trash. Add it to your hand.",
+    "zone": "Space Earth",
+    "trait": "(G Team)",
+    "link": "[Duo Maxwell]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-072.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-072.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Wing: Endless Waltz",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-072_p1",
+    "code": "GD06-072",
+    "name": "Gundam Deathscythe Hell (EW)",
+    "rarity": "LKU +",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 3,
+    "color": "White",
+    "ap": 5,
+    "hp": 3,
+    "effect": "【During Pair】【Destroyed】If you have another (G Team)/(Preventer) Unit in play, you may choose 1 Command card that is Lv.5 or lower from your trash. Add it to your hand.",
+    "zone": "Space Earth",
+    "trait": "(G Team)",
+    "link": "[Duo Maxwell]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-072_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-072_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Wing: Endless Waltz",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-073",
+    "code": "GD06-073",
+    "name": "Wing Gundam Zero (EW)",
+    "rarity": "U",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 2,
+    "color": "White",
+    "ap": 4,
+    "hp": 3,
+    "effect": "【During Pair】【Once per Turn】When this Unit destroys an enemy shield area card with battle damage, choose 1 enemy Unit that is Lv.3 or lower. Rest it.",
+    "zone": "Space Earth",
+    "trait": "(G Team)",
+    "link": "[Heero Yuy]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-073.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-073.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Wing: Endless Waltz",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-074",
+    "code": "GD06-074",
+    "name": "Flat",
+    "rarity": "U",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 2,
+    "color": "White",
+    "ap": 4,
+    "hp": 3,
+    "effect": "-",
+    "zone": "Space Earth",
+    "trait": "(Dianna Counter)",
+    "link": "(Moonrace) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-074.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-074.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-075",
+    "code": "GD06-075",
+    "name": "Serpent",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "White",
+    "ap": 4,
+    "hp": 3,
+    "effect": "-",
+    "zone": "Space Earth",
+    "trait": "(Mariemaia Army)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-075.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-075.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Wing: Endless Waltz",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-076",
+    "code": "GD06-076",
+    "name": "WaDom",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 4,
+    "color": "White",
+    "ap": 4,
+    "hp": 4,
+    "effect": "【Deploy】Choose 1 enemy Unit with 4 or less HP. Rest it.",
+    "zone": "Space Earth",
+    "trait": "(Dianna Counter)",
+    "link": "(Moonrace) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-076.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-076.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-077",
+    "code": "GD06-077",
+    "name": "Cannon Illfuto",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "White",
+    "ap": 3,
+    "hp": 3,
+    "effect": "<Blocker> (Rest this Unit to change the attack target to it.)",
+    "zone": "Space Earth",
+    "trait": "(Dianna Counter)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-077.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-077.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-078",
+    "code": "GD06-078",
+    "name": "WaD",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "1",
+    "cost": 1,
+    "color": "White",
+    "ap": 1,
+    "hp": 1,
+    "effect": "【Activate･Main】③, rest this Unit：If you have another (Dianna Counter) Unit in play, choose 1 enemy Unit that is Lv.4 or lower. Rest it.",
+    "zone": "Space Earth",
+    "trait": "(Dianna Counter)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-078.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-078.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-079",
+    "code": "GD06-079",
+    "name": "Muttowooo",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "2",
+    "cost": 2,
+    "color": "White",
+    "ap": 3,
+    "hp": 2,
+    "effect": "-",
+    "zone": "Space Earth",
+    "trait": "(Dianna Counter)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-079.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-079.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-080",
+    "code": "GD06-080",
+    "name": "Kou Uraki",
+    "rarity": "R",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Blue",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【Activate･Action】【Once per Turn】If you have drawn with an effect during this turn, choose 1 of your Units. It recovers 2 HP.",
+    "zone": "-",
+    "trait": "(Earth Federation) (Albion Squad)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-080.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-080.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-080_p1",
+    "code": "GD06-080",
+    "name": "Kou Uraki",
+    "rarity": "R +",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Blue",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【Activate･Action】【Once per Turn】If you have drawn with an effect during this turn, choose 1 of your Units. It recovers 2 HP.",
+    "zone": "-",
+    "trait": "(Earth Federation) (Albion Squad)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-080_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-080_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-081",
+    "code": "GD06-081",
+    "name": "Amate Yuzuriha (Machu)",
+    "rarity": "R",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Blue",
+    "ap": 1,
+    "hp": 2,
+    "effect": "【Burst】Add this card to your hand.\nWhile this Unit is (Alphacide), it gains<Repair 2>.\n\r\n(At the end of your turn, this Unit recovers the specified number of HP.)",
+    "zone": "-",
+    "trait": "(Alphacide) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-081.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-081.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-081_p1",
+    "code": "GD06-081",
+    "name": "Amate Yuzuriha (Machu)",
+    "rarity": "R +",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Blue",
+    "ap": 1,
+    "hp": 2,
+    "effect": "【Burst】Add this card to your hand.\nWhile this Unit is (Alphacide), it gains<Repair 2>.",
+    "zone": "-",
+    "trait": "(Alphacide) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-081_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-081_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-082",
+    "code": "GD06-082",
+    "name": "Athrun Zala",
+    "rarity": "U",
+    "cardType": "PILOT",
+    "level": "5",
+    "cost": 1,
+    "color": "Blue",
+    "ap": 2,
+    "hp": 2,
+    "effect": "【Burst】Add this card to your hand.\n【When Paired】Choose 1 rested enemy Unit. Deal 1 damage to it.",
+    "zone": "-",
+    "trait": "(Orb) (Coordinator)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-082.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-082.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-083",
+    "code": "GD06-083",
+    "name": "Challia Bull (GQ)",
+    "rarity": "C",
+    "cardType": "PILOT",
+    "level": "5",
+    "cost": 1,
+    "color": "Blue",
+    "ap": 2,
+    "hp": 2,
+    "effect": "【Burst】Add this card to your hand.\n【During Link】While this Unit has<Repair>, it gains<High-Maneuver>.\n\r\n(This Unit can't be blocked.)",
+    "zone": "-",
+    "trait": "(Zeon) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-083.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-083.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-084",
+    "code": "GD06-084",
+    "name": "Elpeo Ple",
+    "rarity": "R",
+    "cardType": "PILOT",
+    "level": "3",
+    "cost": 1,
+    "color": "Green",
+    "ap": 2,
+    "hp": 0,
+    "effect": "【Burst】Add this card to your hand.\n【When Paired】During this turn, this Unit gains the same number of<Breach 1> as the number of (Neo Zeon)/(Long-Range Weapon) Units you have in play.\n\r\n(During your turn, when this Unit destroys an enemy Unit with battle damage, deal the specified amount of damage to the first card in that opponent's shield area.)",
+    "zone": "-",
+    "trait": "(Neo Zeon) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-084.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-084.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-084_p1",
+    "code": "GD06-084",
+    "name": "Elpeo Ple",
+    "rarity": "R +",
+    "cardType": "PILOT",
+    "level": "3",
+    "cost": 1,
+    "color": "Green",
+    "ap": 2,
+    "hp": 0,
+    "effect": "【Burst】Add this card to your hand.\n【When Paired】During this turn, this Unit gains the same number of<Breach 1> as the number of (Neo Zeon)/(Long-Range Weapon) Units you have in play.",
+    "zone": "-",
+    "trait": "(Neo Zeon) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-084_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-084_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-085",
+    "code": "GD06-085",
+    "name": "Gym Ghingnham",
+    "rarity": "U",
+    "cardType": "PILOT",
+    "level": "5",
+    "cost": 1,
+    "color": "Green",
+    "ap": 2,
+    "hp": 2,
+    "effect": "【Burst】Add this card to your hand.\n【During Link】All your (Ghingnham Fleet) Units get AP+1 during your opponent's turn.",
+    "zone": "-",
+    "trait": "(Ghingnham Fleet) (Moonrace)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-085.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-085.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-086",
+    "code": "GD06-086",
+    "name": "Mashymre Cello",
+    "rarity": "C",
+    "cardType": "PILOT",
+    "level": "3",
+    "cost": 1,
+    "color": "Green",
+    "ap": 0,
+    "hp": 2,
+    "effect": "When playing this card from your hand and pairing it with a Unit with the [Mashymre Cello] link condition, it gets cost -1.\n\r\n【Burst】Add this card to your hand.",
+    "zone": "-",
+    "trait": "(Neo Zeon)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-086.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-086.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-087",
+    "code": "GD06-087",
+    "name": "Merrybell Gadget",
+    "rarity": "C",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Green",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【Attack】Choose 1 of your (Ghingnham Fleet) Units. During this turn, it may choose an active enemy Unit that is Lv.4 or lower as its attack target.",
+    "zone": "-",
+    "trait": "(Ghingnham Fleet) (Moonrace)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-087.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-087.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-088",
+    "code": "GD06-088",
+    "name": "Judau Ashta",
+    "rarity": "R",
+    "cardType": "PILOT",
+    "level": "5",
+    "cost": 1,
+    "color": "Red",
+    "ap": 2,
+    "hp": 2,
+    "effect": "【Burst】Add this card to your hand.\n【During Link】【Destroyed】Choose 1 (Gundam Team) Unit card that is Lv.2 or lower from your trash. Add it to your hand.",
+    "zone": "-",
+    "trait": "(AEUG) (Gundam Team) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-088.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-088.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-088_p1",
+    "code": "GD06-088",
+    "name": "Judau Ashta",
+    "rarity": "R +",
+    "cardType": "PILOT",
+    "level": "5",
+    "cost": 1,
+    "color": "Red",
+    "ap": 2,
+    "hp": 2,
+    "effect": "【Burst】Add this card to your hand.\n【During Link】【Destroyed】Choose 1 (Gundam Team) Unit card that is Lv.2 or lower from your trash. Add it to your hand.",
+    "zone": "-",
+    "trait": "(AEUG) (Gundam Team) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-088_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-088_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-089",
+    "code": "GD06-089",
+    "name": "McGillis Fareed",
+    "rarity": "U",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Red",
+    "ap": 1,
+    "hp": 2,
+    "effect": "【Burst】Add this card to your hand.\n【During Link】When this Unit destroys an enemy shield area card with battle damage, choose 1 of your (Gjallarhorn) Units. During this turn, it may choose an active enemy Unit that is Lv.5 or lower as its attack target.",
+    "zone": "-",
+    "trait": "(Gjallarhorn) (Alaya-Vijnana)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-089.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-089.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam IRON-BLOODED ORPHANS",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-090",
+    "code": "GD06-090",
+    "name": "Vidar",
+    "rarity": "U",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Red",
+    "ap": 2,
+    "hp": 1,
+    "effect": "This card's name is also treated as [Gaelio Bauduin].\n\r\n【Burst】Add this card to your hand.\n【Attack】If you have 2 or more (Gjallarhorn) Units in play, choose 1 enemy Unit with 5 or less AP. Deal 1 damage to it.",
+    "zone": "-",
+    "trait": "(Gjallarhorn) (Alaya-Vijnana)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-090.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-090.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam IRON-BLOODED ORPHANS",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-091",
+    "code": "GD06-091",
+    "name": "Roux Louka",
+    "rarity": "C",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Red",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\nWhile this Unit is (AEUG), it gains<Breach 1>.\n\r\n(During your turn, when this Unit destroys an enemy Unit with battle damage, deal the specified amount of damage to the first card in that opponent's shield area.)",
+    "zone": "-",
+    "trait": "(AEUG) (Gundam Team) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-091.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-091.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-092",
+    "code": "GD06-092",
+    "name": "Neo Lorrnoke",
+    "rarity": "C",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Red",
+    "ap": 1,
+    "hp": 2,
+    "effect": "This card's name is also treated as [Mu La Flaga].\n\r\n【Burst】Add this card to your hand.\n【When Paired】If this is a (Phantom Pain)/(Orb) Unit, choose 1 enemy Unit whose AP is equal to or less than this Unit. Deal 1 damage to it.",
+    "zone": "-",
+    "trait": "(Earth Alliance) (Phantom Pain) (Orb)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-092.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-092.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-093",
+    "code": "GD06-093",
+    "name": "Anavel Gato",
+    "rarity": "R",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【Attack】During this battle, when this Unit receives battle damage from an enemy Unit whose Lv. is equal to or lower than it, reduce it by 2.",
+    "zone": "-",
+    "trait": "(Zeon) (Delaz Fleet)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-093.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-093.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-093_p1",
+    "code": "GD06-093",
+    "name": "Anavel Gato",
+    "rarity": "R +",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【Attack】During this battle, when this Unit receives battle damage from an enemy Unit whose Lv. is equal to or lower than it, reduce it by 2.",
+    "zone": "-",
+    "trait": "(Zeon) (Delaz Fleet)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-093_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-093_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-094",
+    "code": "GD06-094",
+    "name": "Nyaan",
+    "rarity": "R",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【When Paired】Choose 1 friendly Unit. It gains the following effect during this turn:\n\r\n■When this Unit deals battle damage to an enemy Unit that is Lv.4 or lower, destroy that enemy Unit.",
+    "zone": "-",
+    "trait": "(Zeon) (Alphacide) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-094.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-094.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-094_p1",
+    "code": "GD06-094",
+    "name": "Nyaan",
+    "rarity": "R +",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【When Paired】Choose 1 friendly Unit. It gains the following effect during this turn:\n\n■When this Unit deals battle damage to an enemy Unit that is Lv.4 or lower, destroy that enemy Unit.",
+    "zone": "-",
+    "trait": "(Zeon) (Alphacide) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-094_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-094_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-095",
+    "code": "GD06-095",
+    "name": "Kelley Layzner",
+    "rarity": "U",
+    "cardType": "PILOT",
+    "level": "3",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 1,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【Attack】You may deal 1 damage to this Unit. If you do, choose 1 of your (Zeon) Units. It gets AP+2 during this turn.",
+    "zone": "-",
+    "trait": "(Zeon) (Civilian)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-095.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-095.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-096",
+    "code": "GD06-096",
+    "name": "Xavier Olivette",
+    "rarity": "C",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【During Link】【Attack】Place the top card of your deck into your trash. If you place a (Zeon)/(Alphacide) card with this effect, all enemy Units get AP-1 during this battle.",
+    "zone": "-",
+    "trait": "(Zeon) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-096.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-096.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-097",
+    "code": "GD06-097",
+    "name": "Harry Ord",
+    "rarity": "R",
+    "cardType": "PILOT",
+    "level": "5",
+    "cost": 1,
+    "color": "White",
+    "ap": 2,
+    "hp": 2,
+    "effect": "【Burst】Add this card to your hand.\n【Once per Turn】When this Unit activates<Blocker>, set it as active.",
+    "zone": "-",
+    "trait": "(Dianna Counter) (Moonrace)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-097.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-097.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-097_p1",
+    "code": "GD06-097",
+    "name": "Harry Ord",
+    "rarity": "R +",
+    "cardType": "PILOT",
+    "level": "5",
+    "cost": 1,
+    "color": "White",
+    "ap": 2,
+    "hp": 2,
+    "effect": "【Burst】Add this card to your hand.\n【Once per Turn】When this Unit activates<Blocker>, set it as active.",
+    "zone": "-",
+    "trait": "(Dianna Counter) (Moonrace)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-097_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-097_p1.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-098",
+    "code": "GD06-098",
+    "name": "Duo Maxwell",
+    "rarity": "U",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "White",
+    "ap": 1,
+    "hp": 2,
+    "effect": "【Burst】Add this card to your hand.\n【During Link】While this Unit is rested, friendly Bases can't receive damage from enemy Units whose Lv. are equal to or lower than this Unit.",
+    "zone": "-",
+    "trait": "(G Team) (Operation Meteor)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-098.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-098.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Wing: Endless Waltz",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-099",
+    "code": "GD06-099",
+    "name": "Chang Wufei",
+    "rarity": "C",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "White",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【Attack】Choose 1 enemy Unit that is Lv.5 or higher. It gets AP-3 during this battle.",
+    "zone": "-",
+    "trait": "(G Team) (Operation Meteor) (Mariemaia Army)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-099.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-099.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Wing: Endless Waltz",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-100",
+    "code": "GD06-100",
+    "name": "Corin Nander",
+    "rarity": "C",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "White",
+    "ap": 3,
+    "hp": 0,
+    "effect": "When playing this card from your hand and pairing it with a (Dianna Counter) Unit that is Lv.5 or higher, it gets cost -1.\n\r\n【Burst】Add this card to your hand.",
+    "zone": "-",
+    "trait": "(Dianna Counter) (Moonrace)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-100.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-100.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-101",
+    "code": "GD06-101",
+    "name": "The Gundam Says",
+    "rarity": "R",
+    "cardType": "COMMAND",
+    "level": "6",
+    "cost": 2,
+    "color": "Blue",
+    "ap": null,
+    "hp": null,
+    "effect": "【Burst】Choose 1 enemy Unit with 5 or less HP. Return it to its owner's hand.\n【Main】/【Action】Choose 1 enemy Unit with 5 or less HP. Return it to its owner's hand. Then, if a friendly (Alphacide) Link Unit is in play, draw 1.",
+    "zone": "-",
+    "trait": "(Alphacide)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-101.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-101.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-102",
+    "code": "GD06-102",
+    "name": "A Miracle",
+    "rarity": "U",
+    "cardType": "COMMAND",
+    "level": "3",
+    "cost": 3,
+    "color": "Blue",
+    "ap": null,
+    "hp": null,
+    "effect": "【Burst】Add this card to your hand.\n【Action】If it is your opponent's turn and no enemy Units have attacked this turn, draw 2.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-102.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-102.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-103",
+    "code": "GD06-103",
+    "name": "Restore the Front Line",
+    "rarity": "C",
+    "cardType": "COMMAND",
+    "level": "3",
+    "cost": 1,
+    "color": "Blue",
+    "ap": 2,
+    "hp": 0,
+    "effect": "【Main】Choose 1 rested enemy Unit. Deal 1 damage to it.\n【Pilot】[South Burning]",
+    "zone": "-",
+    "trait": "(Earth Federation) (Albion Squad)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-103.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-103.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-104",
+    "code": "GD06-104",
+    "name": "Steady Support",
+    "rarity": "C",
+    "cardType": "COMMAND",
+    "level": "2",
+    "cost": 1,
+    "color": "Blue",
+    "ap": 1,
+    "hp": 0,
+    "effect": "【Main】/【Action】Choose 1 enemy Unit with 3 or less HP. Return it to its owner's hand.\n【Pilot】[Chuck Keith]",
+    "zone": "-",
+    "trait": "(Earth Federation) (Albion Squad)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-104.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-104.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-105",
+    "code": "GD06-105",
+    "name": "Grace Under Pressure",
+    "rarity": "R",
+    "cardType": "COMMAND",
+    "level": "5",
+    "cost": 3,
+    "color": "Green",
+    "ap": null,
+    "hp": null,
+    "effect": "【Main】Deploy 1 [Gundam Calibarn]((Academy)･AP5･HP3･<High-Maneuver>) Unit token or 1 [Gundam Aerial Rebuild]((Quiet Zero)･AP3･HP5･<Breach 3>) Unit token.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-105.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-105.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam the Witch from Mercury",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-105_p1",
+    "code": "GD06-105",
+    "name": "Grace Under Pressure",
+    "rarity": "R +",
+    "cardType": "COMMAND",
+    "level": "5",
+    "cost": 3,
+    "color": "Green",
+    "ap": null,
+    "hp": null,
+    "effect": "【Main】Deploy 1 [Gundam Calibarn]((Academy)･AP5･HP3･<High-Maneuver>) Unit token or 1 [Gundam Aerial Rebuild]((Quiet Zero)･AP3･HP5･<Breach 3>) Unit token.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-105_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-105_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam the Witch from Mercury",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-106",
+    "code": "GD06-106",
+    "name": "Presence Detected",
+    "rarity": "U",
+    "cardType": "COMMAND",
+    "level": "4",
+    "cost": 1,
+    "color": "Green",
+    "ap": null,
+    "hp": null,
+    "effect": "【Action】During this battle, your shield area cards can't receive damage from enemy Units with 6 or less AP.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-106.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-106.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-107",
+    "code": "GD06-107",
+    "name": "Wheel Spoke Formation",
+    "rarity": "C",
+    "cardType": "COMMAND",
+    "level": "3",
+    "cost": 1,
+    "color": "Green",
+    "ap": 1,
+    "hp": 0,
+    "effect": "【Main】If you have a (Ghingnham Fleet) Unit in play, choose 1 enemy Unit with<Blocker> and 3 or less AP. Destroy it.\n【Pilot】[Sweatson Stero]",
+    "zone": "-",
+    "trait": "(Ghingnham Fleet) (Moonrace)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-107.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-107.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-108",
+    "code": "GD06-108",
+    "name": "On Edge",
+    "rarity": "C",
+    "cardType": "COMMAND",
+    "level": "4",
+    "cost": 1,
+    "color": "Green",
+    "ap": 1,
+    "hp": 1,
+    "effect": "【Main】All friendly (Neo Zeon) Units that are Lv.4 or lower get AP+2 during this turn.\n【Pilot】[Chara Soon]",
+    "zone": "-",
+    "trait": "(Neo Zeon)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-108.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-108.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-109",
+    "code": "GD06-109",
+    "name": "God of War Ghingnham",
+    "rarity": "C",
+    "cardType": "COMMAND",
+    "level": "4",
+    "cost": 1,
+    "color": "Green",
+    "ap": null,
+    "hp": null,
+    "effect": "【Main】Deploy 1 rested [Turn X (Arms)]((Ghingnham Fleet) (Long-Range Weapon)･AP2･HP3) Unit token or 1 rested [Turn X (Legs)]((Ghingnham Fleet) (Long-Range Weapon)･AP3･HP2) Unit token.",
+    "zone": "-",
+    "trait": "(Ghingnham Fleet)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-109.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-109.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-110",
+    "code": "GD06-110",
+    "name": "Familial Love",
+    "rarity": "R",
+    "cardType": "COMMAND",
+    "level": "2",
+    "cost": 1,
+    "color": "Red",
+    "ap": null,
+    "hp": null,
+    "effect": "【Burst】Add this card to your hand.\n【Action】Choose 1 of your Units. It gets AP+2 during this battle. Then, if you have 3 or less cards in your hand, draw 1.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-110.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-110.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-110_p1",
+    "code": "GD06-110",
+    "name": "Familial Love",
+    "rarity": "R +",
+    "cardType": "COMMAND",
+    "level": "2",
+    "cost": 1,
+    "color": "Red",
+    "ap": null,
+    "hp": null,
+    "effect": "【Burst】Add this card to your hand.\n【Action】Choose 1 of your Units. It gets AP+2 during this battle. Then, if you have 3 or less cards in your hand, draw 1.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-110_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-110_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-111",
+    "code": "GD06-111",
+    "name": "Steely Loyalty",
+    "rarity": "R",
+    "cardType": "COMMAND",
+    "level": "5",
+    "cost": 1,
+    "color": "Red",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Action】If there are 4 or more (Gjallarhorn) cards in your trash, choose 1 enemy Unit. Deal 2 damage to it.\n【Pilot】[Julieta Juris]",
+    "zone": "-",
+    "trait": "(Gjallarhorn)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-111.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-111.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam IRON-BLOODED ORPHANS",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-112",
+    "code": "GD06-112",
+    "name": "Rivalry with Roux",
+    "rarity": "C",
+    "cardType": "COMMAND",
+    "level": "3",
+    "cost": 1,
+    "color": "Red",
+    "ap": 1,
+    "hp": 1,
+    "effect": "【Action】Choose 1 enemy Unit battling a friendly (AEUG) Unit. Deal 2 damage to it.\n【Pilot】[Elle Vianno]",
+    "zone": "-",
+    "trait": "(AEUG) (Gundam Team) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-112.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-112.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-113",
+    "code": "GD06-113",
+    "name": "Unsanctioned Ordnance",
+    "rarity": "C",
+    "cardType": "COMMAND",
+    "level": "5",
+    "cost": 4,
+    "color": "Red",
+    "ap": null,
+    "hp": null,
+    "effect": "【Burst】Choose 1 enemy Unit. Deal 2 damage to it.\n【Main】/【Action】Choose 1 damaged enemy Unit. Deal 5 damage to it.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-113.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-113.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam IRON-BLOODED ORPHANS",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-114",
+    "code": "GD06-114",
+    "name": "Alphaciders",
+    "rarity": "R",
+    "cardType": "COMMAND",
+    "level": "4",
+    "cost": 1,
+    "color": "Purple",
+    "ap": null,
+    "hp": null,
+    "effect": "【Action】When playing this card, choose 1 of the following effects and activate it:\n\r\n■Choose 1 friendly (Alphacide) Unit. During this battle, when it receives enemy battle damage, reduce it by 3.\n\r\n■Choose 1 enemy Unit that is Lv.2 or lower. Destroy it.",
+    "zone": "-",
+    "trait": "(Alphacide)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-114.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-114.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-115",
+    "code": "GD06-115",
+    "name": "Teaching New Techniques",
+    "rarity": "U",
+    "cardType": "COMMAND",
+    "level": "4",
+    "cost": 3,
+    "color": "Purple",
+    "ap": null,
+    "hp": null,
+    "effect": "【Main】Choose 1 enemy Unit that is Lv.4 or lower. Destroy it. Then, deploy 1 [Sazabi]((Neo Zeon)･AP4･HP4) Unit token. The destroyed Unit's owner deploys 1 [Nu Gundam]((Londo Bell)･AP3･HP3･<First Strike>) Unit token.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-115.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-115.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam: Char's Counterattack",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-116",
+    "code": "GD06-116",
+    "name": "Afterglow of Zeon",
+    "rarity": "C",
+    "cardType": "COMMAND",
+    "level": "5",
+    "cost": 5,
+    "color": "Purple",
+    "ap": null,
+    "hp": null,
+    "effect": "【Burst】Add this card to your hand.\n【Main】Choose 1 purple (Zeon) Unit card that is Lv.5 or lower from your trash. Deploy it.",
+    "zone": "-",
+    "trait": "(Zeon) (Delaz Fleet)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-116.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-116.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-117",
+    "code": "GD06-117",
+    "name": "Veterans Joining Forces",
+    "rarity": "C",
+    "cardType": "COMMAND",
+    "level": "3",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 1,
+    "hp": 1,
+    "effect": "【Action】Choose 1 rested friendly (Delaz Fleet) Unit. Change a battling enemy Unit's attack target to it.\n【Pilot】[Karius]",
+    "zone": "-",
+    "trait": "(Zeon) (Delaz Fleet)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-117.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-117.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-118",
+    "code": "GD06-118",
+    "name": "Infinite Variations",
+    "rarity": "R",
+    "cardType": "COMMAND",
+    "level": "5",
+    "cost": 2,
+    "color": "White",
+    "ap": null,
+    "hp": null,
+    "effect": "【Main】/【Action】Choose a number of enemy Units up to the number of white Units with<Blocker> you have in play. They get AP-2 during this turn.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-118.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-118.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-118_p1",
+    "code": "GD06-118",
+    "name": "Infinite Variations",
+    "rarity": "R +",
+    "cardType": "COMMAND",
+    "level": "5",
+    "cost": 2,
+    "color": "White",
+    "ap": null,
+    "hp": null,
+    "effect": "【Main】/【Action】Choose a number of enemy Units up to the number of white Units with<Blocker> you have in play. They get AP-2 during this turn.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-118_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-118_p1.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-119",
+    "code": "GD06-119",
+    "name": "Sturm und Drang",
+    "rarity": "U",
+    "cardType": "COMMAND",
+    "level": "5",
+    "cost": 1,
+    "color": "White",
+    "ap": 1,
+    "hp": 2,
+    "effect": "【Action】Choose 1 enemy Unit with 3 or less HP. Rest it. After activating this card's 【Action】, you may pair this card from your trash with one of your (MF) Units.\n【Pilot】[Schwarz Bruder]",
+    "zone": "-",
+    "trait": "(Gundam Fighter) (Special Move) (DG Cells)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-119.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-119.webp?261016"
+    },
+    "sourceTitle": "Mobile Fighter G Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-120",
+    "code": "GD06-120",
+    "name": "Hoping for Peace",
+    "rarity": "C",
+    "cardType": "COMMAND",
+    "level": "4",
+    "cost": 1,
+    "color": "White",
+    "ap": null,
+    "hp": null,
+    "effect": "【Burst】Choose 1 enemy Unit with 5 or less HP. Rest it.\n【Main】/【Action】Choose 1 enemy Unit. Rest it.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-120.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-120.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Wing: Endless Waltz",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-121",
+    "code": "GD06-121",
+    "name": "Crybaby Poe",
+    "rarity": "C",
+    "cardType": "COMMAND",
+    "level": "3",
+    "cost": 1,
+    "color": "White",
+    "ap": 1,
+    "hp": 0,
+    "effect": "【Action】Choose 1 enemy Unit. It gets AP-2 during this battle. If it has<High-Maneuver>, AP-6 instead.\n【Pilot】[Poe Aijee]",
+    "zone": "-",
+    "trait": "(Dianna Counter) (Moonrace)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-121.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-121.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-122",
+    "code": "GD06-122",
+    "name": "Albion",
+    "rarity": "U",
+    "cardType": "BASE",
+    "level": "2",
+    "cost": 1,
+    "color": "Blue",
+    "ap": null,
+    "hp": 4,
+    "effect": "【Burst】Deploy this card.\n【Deploy】Add 1 of your Shields to your hand. Then, choose 1 enemy Unit that is Lv.2 or lower. Return it to its owner's hand.",
+    "zone": "Space Earth",
+    "trait": "(Earth Federation) (Albion Squad) (Warship)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-122.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-122.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-123",
+    "code": "GD06-123",
+    "name": "Endra",
+    "rarity": "U",
+    "cardType": "BASE",
+    "level": "4",
+    "cost": 2,
+    "color": "Green",
+    "ap": null,
+    "hp": 5,
+    "effect": "【Burst】Deploy this card.\n【Deploy】Add 1 of your Shields to your hand. Then, if it is your turn and you have a (Neo Zeon) Unit paired with a Pilot that is Lv.3 or lower in play, choose 1 enemy Unit with<Blocker> and 3 or less AP. Destroy it.",
+    "zone": "Space Earth",
+    "trait": "(Neo Zeon) (Warship)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-123.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-123.webp?261016"
+    },
+    "sourceTitle": "Mobile Fighter G Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-124",
+    "code": "GD06-124",
+    "name": "Aspite",
+    "rarity": "C",
+    "cardType": "BASE",
+    "level": "3",
+    "cost": 1,
+    "color": "Green",
+    "ap": null,
+    "hp": 5,
+    "effect": "【Burst】Deploy this card.\n【Deploy】Add 1 of your Shields to your hand.\n\r\n【Activate･Main】Rest this Base：If you have 3 or more (Ghingnham Fleet)/(Long-Range Weapon) Units in play, all your (Ghingnham Fleet) Units get AP+1 during this turn.",
+    "zone": "Space Earth",
+    "trait": "(Ghingnham Fleet) (Warship)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-124.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-124.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-125",
+    "code": "GD06-125",
+    "name": "Argama",
+    "rarity": "U",
+    "cardType": "BASE",
+    "level": "5",
+    "cost": 1,
+    "color": "Red",
+    "ap": null,
+    "hp": 6,
+    "effect": "【Burst】Deploy this card.\n【Deploy】Add 1 of your Shields to your hand.\n\r\n【Once per Turn】When this Base receives battle damage while you have a rested (AEUG) Unit in play, choose 1 enemy Unit. Deal 1 damage to it.",
+    "zone": "Space Earth",
+    "trait": "(AEUG) (Warship)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-125.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-125.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam ZZ",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-126",
+    "code": "GD06-126",
+    "name": "Skipjack-class Warship",
+    "rarity": "C",
+    "cardType": "BASE",
+    "level": "3",
+    "cost": 1,
+    "color": "Red",
+    "ap": null,
+    "hp": 5,
+    "effect": "【Burst】Deploy this card.\n【Deploy】Add 1 of your Shields to your hand. Then, if a friendly (Gjallarhorn) Unit is in play, choose 1 damaged enemy Unit. Deal 1 damage to it.",
+    "zone": "Space",
+    "trait": "(Gjallarhorn) (Warship)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-126.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-126.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam IRON-BLOODED ORPHANS",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-127",
+    "code": "GD06-127",
+    "name": "Yomagn'tho",
+    "rarity": "U",
+    "cardType": "BASE",
+    "level": "4",
+    "cost": 2,
+    "color": "Purple",
+    "ap": null,
+    "hp": 5,
+    "effect": "【Burst】Deploy this card.\n【Deploy】Add 1 of your Shields to your hand. Then, if it is your turn, place the top 2 cards of your deck into your trash. If you place an (Alphacide) card with this effect, choose 1 enemy Unit with 2 or less AP. Destroy it.",
+    "zone": "Space",
+    "trait": "(Zeon) (Stronghold)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-127.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-127.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-128",
+    "code": "GD06-128",
+    "name": "Gwaden",
+    "rarity": "C",
+    "cardType": "BASE",
+    "level": "3",
+    "cost": 1,
+    "color": "Purple",
+    "ap": null,
+    "hp": 5,
+    "effect": "【Burst】Deploy this card.\n【Deploy】Add 1 of your Shields to your hand.\n\r\n【Activate･Main】Rest this Base：Choose 1 friendly (Zeon) Unit. During this turn, when it receives enemy battle damage, reduce it by 1.",
+    "zone": "Space",
+    "trait": "(Zeon) (Delaz Fleet) (Warship)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-128.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-128.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0083",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-129",
+    "code": "GD06-129",
+    "name": "5th Luna",
+    "rarity": "C",
+    "cardType": "BASE",
+    "level": "4",
+    "cost": 3,
+    "color": "Purple",
+    "ap": null,
+    "hp": 2,
+    "effect": "【Burst】Deploy this card.\n【Deploy】Add 1 of your Shields to your hand.\n\r\n【Destroyed】If you have any Shields in play, deploy 1 [Axis]((Neo Zeon)･AP0･HP5) Base token.",
+    "zone": "Space",
+    "trait": "(Stronghold)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-129.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-129.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam: Char's Counterattack",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "GD06-130",
+    "code": "GD06-130",
+    "name": "Soleil",
+    "rarity": "U",
+    "cardType": "BASE",
+    "level": "5",
+    "cost": 1,
+    "color": "White",
+    "ap": null,
+    "hp": 6,
+    "effect": "【Burst】Deploy this card.\n【Deploy】Add 1 of your Shields to your hand. Then, choose 1 enemy Unit with no paired Pilot. Reduce its AP by an amount equal to the number of friendly (Dianna Counter)/(Militia) Units during this turn.",
+    "zone": "Space Earth",
+    "trait": "(Dianna Counter) (Warship)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/GD06-130.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/GD06-130.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "gd06",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "T-030",
+    "code": "T-030",
+    "name": "Gozzo",
+    "rarity": "C",
+    "cardType": "UNIT TOKEN",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": 3,
+    "effect": "<Blocker> (Rest this Unit to change the attack target to it.)",
+    "zone": "-",
+    "trait": "(Dianna Counter)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/T-030.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/T-030.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "t",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "T-031",
+    "code": "T-031",
+    "name": "Turn X (Arms)",
+    "rarity": "C",
+    "cardType": "UNIT TOKEN",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": 2,
+    "hp": 3,
+    "effect": "-",
+    "zone": "-",
+    "trait": "(Ghingnham Fleet) (Long-Range Weapon)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/T-031.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/T-031.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "t",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "T-032",
+    "code": "T-032",
+    "name": "Turn X (Legs)",
+    "rarity": "C",
+    "cardType": "UNIT TOKEN",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": 3,
+    "hp": 2,
+    "effect": "-",
+    "zone": "-",
+    "trait": "(Ghingnham Fleet) (Long-Range Weapon)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/T-032.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/T-032.webp?261016"
+    },
+    "sourceTitle": "∀ Gundam",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "t",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "T-033",
+    "code": "T-033",
+    "name": "Sazabi",
+    "rarity": "C",
+    "cardType": "UNIT TOKEN",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": 4,
+    "hp": 4,
+    "effect": "-",
+    "zone": "-",
+    "trait": "(Neo Zeon)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/T-033.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/T-033.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam: Char's Counterattack",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "t",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "T-034",
+    "code": "T-034",
+    "name": "Nu Gundam",
+    "rarity": "C",
+    "cardType": "UNIT TOKEN",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": 3,
+    "hp": 3,
+    "effect": "<First Strike> (While this Unit is attacking, it deals damage before the enemy Unit.)",
+    "zone": "-",
+    "trait": "(Londo Bell)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/T-034.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/T-034.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam: Char's Counterattack",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "t",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "T-035",
+    "code": "T-035",
+    "name": "Gundam Calibarn",
+    "rarity": "C",
+    "cardType": "UNIT TOKEN",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": 5,
+    "hp": 3,
+    "effect": "<High-Maneuver> (This Unit can't be blocked.)",
+    "zone": "-",
+    "trait": "(Academy)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/T-035.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/T-035.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam the Witch from Mercury",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "t",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "T-036",
+    "code": "T-036",
+    "name": "Gundam Aerial Rebuild",
+    "rarity": "C",
+    "cardType": "UNIT TOKEN",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": 3,
+    "hp": 5,
+    "effect": "<Breach 3> (During your turn, when this Unit destroys an enemy Unit with battle damage, deal the specified amount of damage to the first card in that opponent's shield area.)",
+    "zone": "-",
+    "trait": "(Quiet Zero)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/T-036.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/T-036.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam the Witch from Mercury",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "t",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  },
+  {
+    "id": "T-037",
+    "code": "T-037",
+    "name": "Axis",
+    "rarity": "C",
+    "cardType": "BASE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": 5,
+    "effect": "-",
+    "zone": "-",
+    "trait": "(Neo Zeon)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/T-037.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/T-037.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam: Char's Counterattack",
+    "getIt": "Stardust Trails [GD06]",
+    "set": {
+      "id": "t",
+      "name": "Stardust Trails [GD06]",
+      "packageId": "616106"
+    }
+  }
+]

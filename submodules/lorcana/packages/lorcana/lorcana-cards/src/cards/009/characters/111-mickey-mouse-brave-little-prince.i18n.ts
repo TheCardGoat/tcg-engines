@@ -23,7 +23,8 @@ export const mickeyMouseBraveLittlePrinceI18n: Record<Languages, I18nProperties>
     version: "Tapferer Kleiner Prinz",
     text: [
       {
-        title: "<Gestaltwandel> 5 {I}",
+        title:
+          "<Gestaltwandel> 5 {I} (Du kannst 5 {I} zahlen, um diesen Charakter auf einen deiner Micky-Maus-Charaktere auszuspielen.)",
       },
       {
         title: "<Wendig>",
@@ -40,7 +41,8 @@ export const mickeyMouseBraveLittlePrinceI18n: Record<Languages, I18nProperties>
     version: "Brave petit prince",
     text: [
       {
-        title: "<Alter> 5 {I}",
+        title:
+          "<Alter> 5 {I} (Vous pouvez payer 5 {I} pour jouer ce personnage sur l'un de vos personnages Mickey Mouse.)",
       },
       {
         title: "<Insaisissable>",
@@ -57,7 +59,8 @@ export const mickeyMouseBraveLittlePrinceI18n: Record<Languages, I18nProperties>
     version: "Eroico Principe",
     text: [
       {
-        title: "<Trasformazione> 5 {I}",
+        title:
+          "<Trasformazione> 5 {I} (Puoi pagare 5 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Topolino.)",
       },
       {
         title: "<Sfuggente>",

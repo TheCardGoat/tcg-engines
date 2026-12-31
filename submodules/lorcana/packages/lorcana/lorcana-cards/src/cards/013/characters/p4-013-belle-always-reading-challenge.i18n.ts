@@ -45,12 +45,12 @@ export const belleAlwaysReadingP4ChallengeI18n: Record<Languages, I18nProperties
     ],
   },
   es: {
-    name: "Belle",
-    version: "Always Reading",
+    name: "Beldad",
+    version: "Siempre leyendo",
     text: [
       {
-        title: "Dreaming of More",
-        description: "You pay 1 {I} less to shift a character on top of this character.",
+        title: "Soñando con más",
+        description: "Pagas 1 {I} menos para colocar un personaje encima de este personaje.",
       },
     ],
   },

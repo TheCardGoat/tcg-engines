@@ -529,8 +529,7 @@ export class GundamServerEngine implements ServerGameEngine {
       timestamp: Date.now(),
       sourceAuthority: context.sourceAuthority,
       newStateID: stateVersion,
-      transitionType:
-        moveType === "undo" || moveType === "undoToTurnStart" ? "undo" : "move",
+      transitionType: moveType === "undo" || moveType === "undoToTurnStart" ? "undo" : "move",
       ...(moveType === "undo" || moveType === "undoToTurnStart"
         ? { undoneStateID: result.processedCommand.prevStateID }
         : {}),

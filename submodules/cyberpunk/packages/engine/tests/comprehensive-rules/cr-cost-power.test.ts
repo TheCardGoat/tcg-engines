@@ -121,7 +121,7 @@ describe("CR real-card: negative power, replacement cost, pending lockout", () =
   });
 
   it("undoes an invalid play and returns to the previous legal state", () => {
-    cover("11.4.1.2");
+    cover("11.7.1.2");
     const engine = CyberpunkTestEngine.createWithFixture({
       hand: [welcomeToNightCityRetailWeGottaLiveTogether],
       legendArea: [],
@@ -148,7 +148,7 @@ describe("CR real-card: negative power, replacement cost, pending lockout", () =
   });
 
   it("allows any number of Eddies and further effect sells after a hand sell", () => {
-    cover("5.8.2.2");
+    cover("5.8.2.1");
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         hand: [welcomeToNightCityRetailBootlegBlackSapphireShow, welcomeToNightCityRetailFloorIt],
@@ -286,7 +286,7 @@ describe("CR real-card: negative power, replacement cost, pending lockout", () =
   });
 
   it("reads 'this Unit' on equipped Gear as the host, not the Gear", () => {
-    cover("10.1.3");
+    cover("10.1.4");
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         field: [

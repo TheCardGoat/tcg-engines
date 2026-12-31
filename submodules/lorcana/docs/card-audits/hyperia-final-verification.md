@@ -18,7 +18,7 @@ The inventory contains all 207 entries exported by the Hyperia catalog. Exact dy
 
 Shared node_modules link to another working copy. Temporary tsconfig paths and local Vite aliases resolved the engine, types, cards, card-model and bot-core exports to the PR checkout for final checks. A source comparison also parsed the emitted JavaScript syntax trees, ignoring comments, formatting and redundant parentheses: no executable differences exist between the linked packages and PR sources. Chief Bogo's removed type assertion and engine type-field ordering are erased during emission. This retains earlier browser proof without assuming that different source text is equivalent. Temporary aliases and caches are local scratch files and are not part of the PR.
 
-Per-card printed text, test paths and browser outcomes are in [the inventory](hyperia-city-inventory.csv); repairs and branch closures are in [the audit status](hyperia-audit-status.md) and [completion reconciliation](hyperia-completion-reconciliation.md). The final screenshot is `/tmp/hyperia-hector-exact-final.png` and the reproducible page is `/tests/set14-audit-hector-cost-one`.
+Per-card printed text, test paths and browser outcomes are in [the inventory](hyperia-city-inventory.csv). See [completion reconciliation](hyperia-completion-reconciliation.md) for repairs and branch closures.
 
 These results close the requested local ability audit. They do not establish production deployment or exhaustive correctness for every possible cross-card combination. The engine's existing skipped/TODO tests remain visible above.
 

@@ -1,0 +1,278 @@
+.hwa[data-live][data-opening] {
+  background: #31202d var(--skyrail-carriage) center / cover no-repeat;
+}
+.hwa-opening {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: clamp(12px, 2.8vh, 30px);
+  padding: clamp(44px, 7vh, 84px) 3vw clamp(16px, 4vh, 42px);
+  background: linear-gradient(180deg, #1d15283b, #20152852 32%, #231526bd 48%, #25152252 75%);
+  color: #fff1d2;
+}
+.hwa-matchup {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.25vw, 22px);
+}
+.hwa-opening-seeker {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+  color: #fff1cf;
+  text-shadow: 0 2px 3px #201324;
+  padding: 3px 14px 3px 3px;
+  background: linear-gradient(90deg, #211827f2 60%, #281825a8);
+  border: 0;
+  border-block: 1px solid #bc9662;
+  text-align: left;
+  cursor: zoom-in;
+}
+.hwa-opening-seeker:focus-visible {
+  outline: 2px solid #ffd372;
+  outline-offset: 3px;
+}
+.hwa-opening-seeker:nth-child(2) {
+  order: 2;
+  flex-direction: row-reverse;
+  text-align: right;
+  padding: 3px 3px 3px 14px;
+}
+.mantine-Tooltip-tooltip.hwa-seeker-preview {
+  width: min(295px, 85vw, 40dvh);
+  padding: 0;
+  background: transparent;
+  border-radius: 5%;
+  box-shadow: 0 8px 26px #1c102cc9;
+}
+.hwa-seeker-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: inherit;
+}
+.hwa-opening-portrait {
+  position: relative;
+  flex: none;
+  width: clamp(35px, 5vw, 76px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 3px ridge #e4ac59;
+  background: #684747;
+}
+.hwa-opening-portrait img {
+  position: absolute;
+  width: 169%;
+  max-width: none;
+  left: -14%;
+  top: -1%;
+}
+.hwa-opening-seeker small {
+  display: block;
+  font: bold clamp(9px, 0.85vw, 13px)/1.2 system-ui;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f1c887;
+}
+.hwa-opening-seeker strong {
+  font: bold clamp(14px, 1.65vw, 26px)/1.15 var(--rail-serif);
+}
+.hwa-versus {
+  order: 1;
+  color: #ffe49e;
+  font: italic bold clamp(17px, 2vw, 29px)/1 var(--rail-serif);
+  text-shadow: 0 2px 4px #251426;
+}
+.hwa-opening-heading {
+  text-align: center;
+  text-shadow:
+    0 2px 5px #1a101e,
+    0 0 15px #1b1220;
+}
+.hwa-opening-heading h2 {
+  font: bold clamp(29px, 4.7vw, 72px)/1 var(--rail-serif);
+  letter-spacing: -0.035em;
+}
+.hwa-opening-heading p {
+  margin: 0.55em 0 0;
+  font:
+    500 clamp(13px, 1.3vw, 19px)/1.3 "Barlow",
+    system-ui,
+    sans-serif;
+}
+.hwa-opening-cards {
+  width: 100%;
+}
+.hwa-opening-cards .card-grid {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(5px, 1.05vw, 19px);
+  min-height: 0;
+}
+.hwa-opening-cards [role="listitem"] {
+  flex: 0 0 min(16.6vw, 27vh, 242px);
+  width: auto;
+}
+.hwa-opening-cards .hwa-card-tile {
+  width: 100%;
+}
+.hwa-opening-cards .hwa-hand-hit {
+  display: block;
+  width: 100%;
+  padding: 0;
+  line-height: 0;
+}
+.hwa-opening-cards .hwa-hand-hit:focus-visible {
+  transform: none;
+  outline: 2px solid #fff4ca;
+  outline-offset: 3px;
+  border-radius: 5%;
+}
+.hwa-opening-cards .hwa-card-tile > span {
+  display: none;
+}
+.hwa-opening-cards .sim-card-face {
+  border: 0;
+  border-radius: 5%;
+  box-shadow: 1px 5px 8px #170f22a6;
+}
+.hwa-dealt-card {
+  position: relative;
+}
+.hwa-opening-cards .hwa-hand-hit[aria-pressed="true"] {
+  outline: 3px solid #ffd077;
+  outline-offset: 1px;
+  border-radius: 5%;
+  box-shadow:
+    0 0 0 5px #673a3e,
+    0 4px 14px #201223;
+}
+.hwa-opening-cards .hwa-hand-hit[aria-pressed="true"]:focus-visible {
+  outline-style: dashed;
+}
+.hwa-opening-cards .hwa-hand-hit[aria-pressed="true"] .sim-card-face {
+  outline: 0;
+  transform: none;
+}
+.hwa-opening-cards .hwa-hand-hit[aria-pressed="true"] .sim-card-image {
+  filter: saturate(0.18) brightness(0.76);
+}
+.hwa-replace-stamp {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 17%;
+  translate: -50% 0;
+  rotate: -5deg;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  padding: 0.32em 0.45em;
+  background: #61263c;
+  color: #ffebbe;
+  border: 3px double #ffd077;
+  font: bold clamp(11px, 1.4vw, 22px)/1 var(--rail-serif);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  box-shadow: 1px 3px 4px #31182caa;
+}
+.hwa-replace-stamp svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+.hwa-boarding-ticket {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 18px;
+  border: 3px double #865737;
+  color: #372036;
+  background: linear-gradient(110deg, #fbd28b, #fff1ce 42%, #eeb664);
+  box-shadow: inset 0 0 0 1px #ffefbd;
+  clip-path: polygon(
+    5% 0,
+    95% 0,
+    100% 20%,
+    100% 40%,
+    98% 50%,
+    100% 60%,
+    100% 80%,
+    95% 100%,
+    5% 100%,
+    0 80%,
+    0 60%,
+    2% 50%,
+    0 40%,
+    0 20%
+  );
+  font: bold clamp(17px, 1.8vw, 27px)/1.2 var(--rail-serif);
+}
+.hwa-boarding-ticket svg:last-child {
+  padding-left: 9px;
+  width: 28px;
+  border-left: 1px dashed #95613c;
+}
+.hwa-boarding-ticket:hover,
+.hwa-boarding-ticket:focus-visible {
+  background: #fff0bb;
+  box-shadow: inset 0 0 0 3px #754125;
+}
+@media (max-width: 650px) and (orientation: portrait) {
+  .hwa-opening {
+    padding: 45px 10px 16px;
+    gap: clamp(12px, 2.4vh, 22px);
+  }
+  .hwa-opening-seeker {
+    padding-right: 6px;
+    gap: 4px;
+  }
+  .hwa-opening-seeker:nth-child(2) {
+    padding-left: 6px;
+  }
+  .hwa-opening-portrait {
+    width: 32px;
+    border-width: 2px;
+  }
+  .hwa-matchup {
+    gap: 5px;
+  }
+  .hwa-opening-cards [role="listitem"] {
+    flex-basis: min(29vw, 19.8vh, 160px);
+  }
+  .hwa-opening-cards .card-grid {
+    gap: 10px 6px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .hwa-opening {
+    padding: 8px 3vw;
+    gap: 5px;
+  }
+  .hwa-opening-portrait {
+    width: 28px;
+    border-width: 2px;
+  }
+  .hwa-opening-heading h2 {
+    font-size: 26px;
+  }
+  .hwa-opening-heading p {
+    margin: 2px 0;
+    font-size: 12px;
+  }
+  .hwa-boarding-ticket {
+    font-size: 16px;
+    padding: 5px 14px;
+  }
+}

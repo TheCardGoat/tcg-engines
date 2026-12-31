@@ -127,6 +127,17 @@ const NON_KEYWORD_CATALOG_TAGS = new Set([
 ]);
 
 describe("FAB keyword icon catalog", () => {
+  it("distinguishes Veil on an attack from the Cure action", () => {
+    const veil = resolveFabKeyword("Veil");
+    const cure = resolveFabKeyword("Cure");
+    expect(veil).toMatchObject({ id: "veil", shortCode: "VEI", combatRelevant: true });
+    expect(cure).toMatchObject({ id: "cure", shortCode: "CUR", combatRelevant: false });
+    expect(veil.Lucide).not.toBe(cure.Lucide);
+    expect(veil.hint).toContain("one card of each color");
+    expect(cure.hint).toContain("disease");
+    expect(sortFabKeywordsForChain(["Cure", "Veil"])).toEqual([veil]);
+  });
+
   it("gives Clash and Ambush distinct registered icon definitions", () => {
     const fallback = resolveFabKeyword("not-a-real-keyword");
     const clash = resolveFabKeyword("Clash");

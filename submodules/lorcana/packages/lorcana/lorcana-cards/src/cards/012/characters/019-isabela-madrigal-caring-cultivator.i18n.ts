@@ -20,7 +20,8 @@ export const isabelaMadrigalCaringCultivatorI18n: Record<Languages, I18nProperti
     version: "Gütige Gärtnerin",
     text: [
       {
-        title: "<Gestaltwandel> 4 {I}",
+        title:
+          "<Gestaltwandel> 4 {I} (Du kannst 4 {I} zahlen, um diesen Charakter auf einen deiner Isabela-Madrigal-Charaktere auszuspielen.)",
       },
       {
         title: "Tu nichts Falsches",
@@ -34,7 +35,8 @@ export const isabelaMadrigalCaringCultivatorI18n: Record<Languages, I18nProperti
     version: "Jardinière attentionnée",
     text: [
       {
-        title: "<Alter> 4 {I}",
+        title:
+          "<Alter> 4 {I} (Vous pouvez payer 4 {I} pour jouer ce personnage sur l'un de vos personnages nommé Isabela Madrigal.)",
       },
       {
         title: "Parfaite à tous niveaux",
@@ -48,7 +50,8 @@ export const isabelaMadrigalCaringCultivatorI18n: Record<Languages, I18nProperti
     version: "Coltivatrice Premurosa",
     text: [
       {
-        title: "<Trasformazione> 4 {I}",
+        title:
+          "<Trasformazione> 4 {I} (Puoi pagare 4 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Isabela Madrigal.)",
       },
       {
         title: "Grandi Virtù",

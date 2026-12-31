@@ -22,7 +22,7 @@ const allyItem = createMockItem({
 });
 
 describe("Nick Wilde - Sly Fox", () => {
-  describe("CAN'T TOUCH ME — While you have an item in play, this character can't be challenged.", () => {
+  describe("YOU CAN'T TOUCH ME — While you have an item in play, this character can't be challenged.", () => {
     it("cannot be challenged while an item is in play", () => {
       const testEngine = LorcanaMultiplayerTestEngine.createWithFixture(
         {

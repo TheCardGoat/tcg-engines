@@ -38,6 +38,22 @@ export const swuPointlessToResist = {
       rarity: "uncommon",
       imageUrl: "https://cdn.starwarsunlimited.com//08010054_EN_Pointless_to_Resist_adced43581.png",
     },
+    {
+      id: "7970234243",
+      artId: "swu-db:7970234243",
+      setCode: "ASH",
+      collectorNumber: "318",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/318.png",
+    },
+    {
+      id: "9547294375",
+      artId: "swu-db:9547294375",
+      setCode: "ASH",
+      collectorNumber: "556",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/556.png",
+    },
   ],
   abilities: [
     ability.constant({

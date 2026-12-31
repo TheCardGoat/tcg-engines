@@ -40,6 +40,22 @@ export const swuMandalorianSuperCommandos = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010240_EN_Mandalorian_Super_Commandos_6921a48b8d.png",
     },
+    {
+      id: "6050931017",
+      artId: "swu-db:6050931017",
+      setCode: "ASH",
+      collectorNumber: "742",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/742.png",
+    },
+    {
+      id: "8576111387",
+      artId: "swu-db:8576111387",
+      setCode: "ASH",
+      collectorNumber: "504",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/504.png",
+    },
   ],
   abilities: [
     ability.constant({

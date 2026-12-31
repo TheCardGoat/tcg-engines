@@ -18,6 +18,7 @@ export interface FleshAndBloodCatalogSourceFields {
   readonly color?: string;
   readonly pitch?: string;
   readonly cost?: number;
+  readonly costXMultiplier?: number;
   readonly power?: number;
   readonly defense?: number;
   readonly health?: number;
@@ -103,7 +104,7 @@ const DEFAULT_FORMAT_LEGALITY: FleshAndBloodFormatLegality = {
   restricted: false,
 };
 
-function hydrateFormatLegality(
+export function hydrateFormatLegality(
   legality: SparseFleshAndBloodFormatLegality | undefined,
 ): FleshAndBloodFormatLegality {
   return { ...DEFAULT_FORMAT_LEGALITY, ...legality };
@@ -172,19 +173,15 @@ export function hydrateFleshAndBloodCatalog(
   return {
     ...catalog,
     provenance: catalog.provenance,
-    cards: catalog.cards.map(
-      (card): FleshAndBloodCatalogCard => ({
-        ...hydrateFleshAndBloodCardData(card),
-        printings: card.printings.map(
-          (printing): FleshAndBloodPrinting => ({
-            ...printing,
-            artVariationIds: printing.artVariationIds ?? [],
-            imageRotationDegrees: printing.imageRotationDegrees ?? 0,
-            edition: printing.edition ?? "N",
-          }),
-        ),
-      }),
-    ),
+    cards: catalog.cards.map((card): FleshAndBloodCatalogCard => ({
+      ...hydrateFleshAndBloodCardData(card),
+      printings: card.printings.map((printing): FleshAndBloodPrinting => ({
+        ...printing,
+        artVariationIds: printing.artVariationIds ?? [],
+        imageRotationDegrees: printing.imageRotationDegrees ?? 0,
+        edition: printing.edition ?? "N",
+      })),
+    })),
   };
 }
 
@@ -251,14 +248,12 @@ export function hydrateFleshAndBloodCatalogSourceParts(
       }
       return {
         ...hydrateFleshAndBloodSourceCardData(card),
-        printings: printings.map(
-          (printing): FleshAndBloodPrinting => ({
-            ...printing,
-            artVariationIds: printing.artVariationIds ?? [],
-            imageRotationDegrees: printing.imageRotationDegrees ?? 0,
-            edition: printing.edition ?? "N",
-          }),
-        ),
+        printings: printings.map((printing): FleshAndBloodPrinting => ({
+          ...printing,
+          artVariationIds: printing.artVariationIds ?? [],
+          imageRotationDegrees: printing.imageRotationDegrees ?? 0,
+          edition: printing.edition ?? "N",
+        })),
       };
     }),
   };

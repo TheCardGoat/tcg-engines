@@ -9,7 +9,11 @@ import {
   createClassBonusTestChampion,
   enableAllTestElements,
 } from "../../../testing/class-bonus-test-champion.ts";
-import { passEffectsStack } from "../../../testing/decisions.ts";
+import { passEffectsStack, advanceToMain } from "../../../testing/decisions.ts";
+import { deriveGrandArchiveNumericProperty } from "@tcg/grand-archive-engine/runtime";
+import { reclaim } from "../../DOA/actions/reclaim.ts";
+import { tempestDownfall } from "../../MRC/actions/tempest-downfall.ts";
+import { firetunedAutomaton } from "../../ALC/allies/firetuned-automaton.ts";
 /** @covers WI5oMtzP3W-a1 */
 describe("AquaTech Blade X — controlled VelTech item materialization discount", () => {
   for (const matching of [false, true])
@@ -85,11 +89,6 @@ describe("AquaTech Blade X — controlled VelTech item materialization discount"
       }
 });
 
-import { deriveGrandArchiveNumericProperty } from "@tcg/grand-archive-engine/runtime";
-import { reclaim } from "../../DOA/actions/reclaim.ts";
-import { tempestDownfall } from "../../MRC/actions/tempest-downfall.ts";
-import { firetunedAutomaton } from "../../ALC/allies/firetuned-automaton.ts";
-import { advanceToMain } from "../../../testing/decisions.ts";
 /** @covers WI5oMtzP3W-a2 */
 describe("AquaTech Blade X — Cascade and floating-memory payment", () => {
   for (const matching of [false, true]) {
@@ -164,12 +163,18 @@ describe("AquaTech Blade X — Cascade and floating-memory payment", () => {
         if (stage > 1) advanceToMain(game, p.id, game.state.turn.number);
         expect(power()).toBe(1);
         expect(game.state.objects[source.objectId]!.states.has("rested")).toBe(false);
-        p.activateAbility(source, "WI5oMtzP3W-a2", {
-          costSelections: [[payments[stage - 1]!.objectId]],
-        });
-        expect(game.state.objects[payments[stage - 1]!.objectId]!.zone).toBe("banishment");
-        expect(game.state.objects[source.objectId]!.states.has("rested")).toBe(true);
-        if (stage < 4) {
+        const activate = () =>
+          p.activateAbility(source, "WI5oMtzP3W-a2", {
+            costSelections: [[payments[stage - 1]!.objectId]],
+          });
+        if (stage === 4) {
+          const exhausted = game.state;
+          expect(activate).toThrow(/no legal cascade mode/i);
+          expect(game.state).toEqual(exhausted);
+        } else {
+          activate();
+          expect(game.state.objects[payments[stage - 1]!.objectId]!.zone).toBe("banishment");
+          expect(game.state.objects[source.objectId]!.states.has("rested")).toBe(true);
           const paid = game.state;
           expect(() =>
             p.activateAbility(source, "WI5oMtzP3W-a2", {

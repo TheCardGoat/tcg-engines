@@ -39,7 +39,7 @@ export const stitchRockStarP1Challenge: CharacterCard = {
       title: "Shift 4",
     },
     {
-      title: "Adoring Fans",
+      title: "ADORING FANS",
       description:
         "Whenever you play a character with cost 2 or less, you may exert them to draw a card.",
     },

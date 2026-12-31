@@ -34,7 +34,7 @@ export const mickeyMouseNightWatch: CharacterCard = {
   },
   text: [
     {
-      title: "SUPPORT",
+      title: "BACKUP",
       description: "Your Pluto characters get Resist +1.",
     },
   ],
@@ -60,8 +60,8 @@ export const mickeyMouseNightWatch: CharacterCard = {
         value: 1,
       },
       id: "byr-1",
-      name: "SUPPORT",
-      text: "SUPPORT Your Pluto characters get Resist +1.",
+      name: "BACKUP",
+      text: "BACKUP Your Pluto characters get Resist +1.",
       type: "static",
     },
   ],

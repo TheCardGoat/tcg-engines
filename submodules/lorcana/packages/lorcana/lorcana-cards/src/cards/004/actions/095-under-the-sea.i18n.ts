@@ -37,7 +37,7 @@ export const underTheSeaI18n: Record<Languages, I18nProperties> = {
       },
       {
         title:
-          "Remettez tous les personnages adverses avec 2 {S} ou moins sous la pioche de leur propriétaire, dans l'ordre de votre choix.",
+          "Placez tous les personnages adverses avec 2 {S} ou moins sous la pioche de leur propriétaire, dans l'ordre de votre choix.",
       },
     ],
   },

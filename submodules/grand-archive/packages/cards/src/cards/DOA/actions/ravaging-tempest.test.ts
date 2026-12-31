@@ -1,3 +1,5 @@
+import { cardScenario, copies } from "../../../testing/card-scenario.ts";
+import { transferObjects } from "../../../testing/entry-condition-response.ts";
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 import { describe, expect, it } from "vitest";
 import { ravagingTempest } from "./ravaging-tempest.ts";
@@ -64,4 +66,24 @@ describe("Ravaging Tempest's global banishment and controller draws", () => {
           expect(player.cards(champion, { zone: "field" })).toHaveLength(1);
         }
       });
+});
+
+it("draws for the last controller of each banished ally", () => {
+  const borrow = transferObjects("ALLY");
+  const { game, p, q, object, pay } = cardScenario(ravagingTempest, {
+    matching: false,
+    reserve: 8,
+    zones: { field: [giantTortoise], hand: [borrow, ravagingTempest], "main-deck": copies(5) },
+    opponent: { field: [giantTortoise, giantTortoise], "main-deck": copies(5) },
+  });
+  const borrowed = q.cards(giantTortoise);
+  p.activate(borrow);
+  passEffectsStack(game);
+  for (const ref of borrowed) expect(object(ref).controllerId).toBe(p.id);
+  p.activate(ravagingTempest, { reservePayment: pay(8) });
+  passEffectsStack(game);
+  expect(q.zone("banishment")).toHaveLength(2);
+  expect(p.zone("banishment")).toHaveLength(1);
+  expect(p.zone("hand")).toHaveLength(3);
+  expect(q.zone("hand")).toHaveLength(0);
 });

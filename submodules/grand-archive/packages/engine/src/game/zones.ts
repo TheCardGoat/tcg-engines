@@ -4,6 +4,7 @@ import type { GrandArchiveObjectId } from "./identity.ts";
 export const GRAND_ARCHIVE_ZONES = [
   "main-deck",
   "material-deck",
+  "song-deck",
   "hand",
   "memory",
   "graveyard",
@@ -19,6 +20,7 @@ export const GRAND_ARCHIVE_ZONES = [
 export const GRAND_ARCHIVE_PRIVATE_ZONES = [
   "main-deck",
   "material-deck",
+  "song-deck",
   "hand",
   "memory",
   "pantheon",
@@ -31,6 +33,7 @@ export function createEmptyGrandArchiveZones(): Record<
   return {
     "main-deck": [],
     "material-deck": [],
+    "song-deck": [],
     hand: [],
     memory: [],
     graveyard: [],

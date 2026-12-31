@@ -36,6 +36,20 @@ function planFor(action: RiftboundClientMatchActionV1) {
 const base = { actorId: "p1", actionId: "action", at: 1 } as const;
 
 describe("Riftbound animation adapter", () => {
+  it("routes transfers to the second shared battlefield and private base", () => {
+    for (const [zone, ownerId] of [
+      ["battlefieldTwo", "shared"],
+      ["base", "p1"],
+    ] as const) {
+      expect(planFor({ ...base, type: "move_card", cardId: "unit", zone })?.steps[0]).toMatchObject(
+        {
+          type: "entityTransfer",
+          to: { kind: "zone", id: `${ownerId}:${zone}`, ownerId },
+        },
+      );
+    }
+  });
+
   it("maps real manual-tabletop actions without state-diff inference", () => {
     expect(
       planFor({ ...base, type: "rotate", cardId: "unit", rotation: 90 })?.steps[0],

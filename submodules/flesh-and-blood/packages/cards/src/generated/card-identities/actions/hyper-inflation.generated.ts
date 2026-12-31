@@ -17,21 +17,23 @@ export const fabPitchFamilies: FabPitchFamilyCatalog = {
         subtypes: ["Attack"],
       },
       cost: 0,
-      power: 4,
       defense: 3,
     },
     variants: {
       yellow: {
         canonicalId: "6RmpNRmdhQFNjJTqtRwbK",
         slug: "hyper-inflation-yellow",
+        power: 3,
       },
       blue: {
         canonicalId: "BKJbdNkwdHcnC987TRDwg",
         slug: "hyper-inflation-blue",
+        power: 2,
       },
       red: {
         canonicalId: "wFqQ8FbrPHqHWjBkQCm8R",
         slug: "hyper-inflation-red",
+        power: 4,
       },
     },
   },

@@ -13,34 +13,34 @@ export const rapunzelAppreciativeArtistI18n: Record<Languages, I18nProperties> =
   },
   de: {
     name: "Rapunzel",
-    version: "Appreciative Artist",
+    version: "Wertschätzende Künstlerin",
     text: [
       {
-        title: "Perceptive Partner",
+        title: "Einfühlsame Partnerin",
         description:
-          "While you have a character named Pascal in play, this character gains <Ward>. (Opponents can't choose them except to challenge.)",
+          "Solange du mindestens einen Pascal-Charakter im Spiel hast, erhält dieser Charakter <Behütet>.",
       },
     ],
   },
   fr: {
-    name: "Rapunzel",
-    version: "Appreciative Artist",
+    name: "Raiponce",
+    version: "Artiste sensible",
     text: [
       {
-        title: "Perceptive Partner",
+        title: "Partenaire perspicace",
         description:
-          "While you have a character named Pascal in play, this character gains <Ward>. (Opponents can't choose them except to challenge.)",
+          "Tant que vous avez un personnage Pascal en jeu, ce personnage-ci gagne <Hors d'atteinte>.",
       },
     ],
   },
   it: {
     name: "Rapunzel",
-    version: "Appreciative Artist",
+    version: "Artista Entusiasta",
     text: [
       {
-        title: "Perceptive Partner",
+        title: "Compagno Perspicace",
         description:
-          "While you have a character named Pascal in play, this character gains <Ward>. (Opponents can't choose them except to challenge.)",
+          "Mentre hai in gioco un personaggio chiamato Pascal, questo personaggio ottiene <Protetto>. (Gli avversari non possono sceglierlo se non per sfidarlo.)",
       },
     ],
   },

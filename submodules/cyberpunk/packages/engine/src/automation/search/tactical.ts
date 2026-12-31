@@ -1395,9 +1395,9 @@ function gigOwner(ctx: DecisionContext, dieId: string): string | undefined {
 function choiceSourceName(ctx: DecisionContext): string | undefined {
   const choice = ctx.prompt.choice;
   if (!choice || choice.type !== "chooseTarget") return undefined;
-  const sourceId = choice.payload.source?.cardId;
-  if (!sourceId) return undefined;
-  return findCard(ctx.view, sourceId)?.cardName ?? undefined;
+  // Resolving Programs are outside game areas, but their revealed source is
+  // carried by the player-safe prompt.
+  return choice.payload.source?.displayName;
 }
 
 /**

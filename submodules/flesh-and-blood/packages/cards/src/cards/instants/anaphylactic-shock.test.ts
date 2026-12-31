@@ -84,7 +84,7 @@ describe("Anaphylactic Shock (HNT016) AAA", () => {
     expectFabPlayer(Dash).toHaveLife(20);
   });
 
-  it("happy: an opposing ally that dealt damage loses life without taxing its hero", () => {
+  it("ally damage makes the ally and its controlling hero each lose 1 life", () => {
     const game = FabTestEngine.start(
       {
         hero: dromai,
@@ -108,7 +108,7 @@ describe("Anaphylactic Shock (HNT016) AAA", () => {
     game.untilIdle();
 
     expect(Dromai.cardsIn("arena", aetherAshwing)).toHaveLength(0);
-    expectFabPlayer(Dromai).toHaveLife(20);
+    expectFabPlayer(Dromai).toHaveLife(19);
   });
 
   it("timing: playing this before damage is dealt does not tax the attacker", () => {

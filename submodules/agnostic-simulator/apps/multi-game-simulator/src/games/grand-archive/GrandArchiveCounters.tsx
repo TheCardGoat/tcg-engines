@@ -1,3 +1,4 @@
+import { CardCounterRow } from "@tcg/simulator-ui";
 import { Popover } from "@mantine/core";
 import type { SimulatorEntityDecoration } from "@tcg/simulator-contract";
 import {
@@ -20,6 +21,8 @@ import { useLayoutEffect, useRef, useState } from "react";
 
 const ICONS: Readonly<Record<string, LucideIcon>> = {
   damage: Droplet,
+  "temporary-damage": Droplet,
+  "damage-counters": Droplet,
   buff: CirclePlus,
   debuff: CircleMinus,
   bulwark: Shield,
@@ -36,20 +39,14 @@ export function isGrandArchiveCounter(decoration: SimulatorEntityDecoration): bo
   return decoration.id.startsWith("ga:counter:");
 }
 
-function CounterSeal({
-  counter,
-  temporaryDamage = false,
-}: {
-  readonly counter: SimulatorEntityDecoration;
-  readonly temporaryDamage?: boolean;
-}) {
+function CounterSeal({ counter }: { readonly counter: SimulatorEntityDecoration }) {
   const kind = counter.id.slice("ga:counter:".length);
   const Icon = ICONS[kind] ?? Tag;
   return (
     <span className="ga-counter-seal" data-counter-kind={kind}>
       <Icon size={14} aria-hidden="true" />
       <strong>{counter.content.kind === "text" ? counter.content.text : ""}</strong>
-      {kind === "damage" && temporaryDamage ? <Clock size={10} aria-hidden="true" /> : null}
+      {kind === "temporary-damage" ? <Clock size={10} aria-hidden="true" /> : null}
     </span>
   );
 }
@@ -58,13 +55,11 @@ function CounterSeal({
 export function GrandArchiveCounters({
   title,
   counters,
-  temporaryDamage,
   onUnmountFocus,
 }: {
   readonly onUnmountFocus: () => void;
   readonly title: string;
   readonly counters: readonly SimulatorEntityDecoration[];
-  readonly temporaryDamage: boolean;
 }) {
   const [opened, setOpened] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -81,16 +76,15 @@ export function GrandArchiveCounters({
       }
     };
   }, [onUnmountFocus]);
-  const damage = counters.find((counter) => counter.id === "ga:counter:damage");
-  const secondary = counters.filter((counter) => counter !== damage);
-  const visible = secondary.slice(0, damage ? 1 : 2);
-  const hiddenCount = secondary.length - visible.length;
+  const damage = counters.find(
+    (counter) => counter.id === "ga:counter:damage" || counter.id === "ga:counter:temporary-damage",
+  );
   return (
     <Popover
       opened={opened}
       onChange={setOpened}
       position="bottom-end"
-      middlewares={{ flip: true, shift: { padding: 12 } }}
+      middlewares={{ flip: true, shift: { padding: 12, crossAxis: true } }}
       withArrow
       withinPortal
       trapFocus
@@ -111,13 +105,16 @@ export function GrandArchiveCounters({
             setOpened(!opened);
           }}
         >
-          <span className="ga-counter-dock__seals" aria-hidden="true">
-            {hiddenCount > 0 ? <span className="ga-counter-overflow">+{hiddenCount}</span> : null}
-            {visible.map((counter) => (
-              <CounterSeal key={counter.id} counter={counter} />
-            ))}
-            {damage ? <CounterSeal counter={damage} temporaryDamage={temporaryDamage} /> : null}
-          </span>
+          <CardCounterRow
+            className="ga-counter-dock__seals"
+            counters={counters}
+            limit={2}
+            pinnedId={damage?.id}
+            overflowClassName="ga-counter-overflow"
+            overflowPosition="start"
+          >
+            {(counter) => <CounterSeal counter={counter} />}
+          </CardCounterRow>
         </button>
       </Popover.Target>
       <Popover.Dropdown

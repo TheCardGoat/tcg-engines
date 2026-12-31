@@ -75,12 +75,18 @@ describe("projectSimulator", () => {
 
   it("keeps printed keyword markers without duplicate keyword badges", () => {
     const matchState = getScenario("openingMain").build().getState();
-    for (const [slug, marker] of [["floor-it", "{Quick}"], ["secondhand-bombus", "{Blocker}"]]) {
-      const card = Object.values(matchState.G.cardIndex).find(card => defOf(card).slug === slug);
+    for (const [slug, marker] of [
+      ["floor-it", "{Quick}"],
+      ["secondhand-bombus", "{Blocker}"],
+    ]) {
+      const card = Object.values(matchState.G.cardIndex).find((card) => defOf(card).slug === slug);
       expect(card).toBeDefined();
-      const rules = projectEntityForCard(String(card!.instanceId), matchState, "player")?.details?.rules ?? [];
-      expect(rules.some(rule => rule.text?.toLowerCase().includes(marker.toLowerCase()))).toBe(true);
-      expect(rules.filter(rule => rule.kind === "keyword")).toEqual([]);
+      const rules =
+        projectEntityForCard(String(card!.instanceId), matchState, "player")?.details?.rules ?? [];
+      expect(rules.some((rule) => rule.text?.toLowerCase().includes(marker.toLowerCase()))).toBe(
+        true,
+      );
+      expect(rules.filter((rule) => rule.kind === "keyword")).toEqual([]);
     }
   });
 
@@ -301,6 +307,11 @@ describe("projectSimulator", () => {
   });
 
   it("keeps animation zone descriptors aligned with projected zone roles", () => {
+    expect(cyberpunkCardZoneToSimulatorZone("resolving", "player")).toMatchObject({
+      id: "p-resolving",
+      role: "custom",
+      visibility: "public",
+    });
     expect(cyberpunkCardZoneToSimulatorZone("legendArea", "player").role).toBe("leader");
     expect(cyberpunkCardZoneToSimulatorZone("gigArea", "player").role).toBe("score");
   });

@@ -12,6 +12,7 @@ export const swuAllianceOutpost = {
   id: "3469239154",
   rarity: "rare",
   aspects: ["vigilance"],
+  traits: ["lowick"],
   types: ["base"],
   setId: {
     set: "LAW",

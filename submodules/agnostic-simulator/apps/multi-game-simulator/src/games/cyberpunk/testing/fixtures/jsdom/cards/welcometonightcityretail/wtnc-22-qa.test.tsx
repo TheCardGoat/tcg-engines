@@ -155,8 +155,12 @@ describe("WTNC 22-card visual QA boards", () => {
 
       await waitFor(() => {
         expectEqual("selected Padre source", sourceButton.dataset.selected, "true");
-        expectEqual("same-player target disabled", samePlayerButton.ariaDisabled, "true");
-        expectEqual("other-player target enabled", otherPlayerButton.ariaDisabled, "false");
+        expectEqual(
+          "same-player Gig is inspectable only",
+          samePlayerButton.dataset.interactive,
+          "false",
+        );
+        expectEqual("other-player Gig is a target", otherPlayerButton.dataset.interactive, "true");
       });
       const targetSequence = view.container.querySelector<HTMLElement>(
         '[data-testid="prompt-banner-sequence"]',
@@ -168,6 +172,14 @@ describe("WTNC 22-card visual QA boards", () => {
       fireEvent.click(samePlayerButton);
       await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseTarget");
       expectEqual("Padre source stays selected", sourceButton.dataset.selected, "true");
+      fireEvent.click(otherPlayerButton);
+      await waitFor(() => pom.expectPendingChoiceType(CYBERPUNK_P1, null));
+      const after = await pom.getGigDice(CYBERPUNK_P2);
+      expectEqual(
+        "Padre copies the source value to the rival Gig",
+        after.find((die) => die.id === otherPlayerTarget.id)?.faceValue,
+        source.faceValue,
+      );
     } finally {
       view.unmount();
     }

@@ -44,14 +44,6 @@ export const swuRebelPathfinder = {
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_239_Rebel_Pathfinder_0380a1a328.png",
     },
     {
-      id: "SEC_250",
-      artId: "383",
-      setCode: "SEC",
-      collectorNumber: "250",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_239_Rebel_Pathfinder_0380a1a328.png",
-    },
-    {
       id: "7924005895",
       artId: "383",
       setCode: "SOR",

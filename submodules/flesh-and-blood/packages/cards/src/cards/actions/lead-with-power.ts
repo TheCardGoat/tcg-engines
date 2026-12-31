@@ -1,11 +1,12 @@
 import { goAgain } from "../shared/keywords.ts";
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/lead-with-power.generated.ts";
 
 export const leadWithPower = definePitchFamily(fabPitchFamilies["lead-with-power"], {
+  parameters: pitchMap({ red: 3, yellow: 2, blue: 1 }),
   supertypeSets: [["Brute"], ["Guardian"]],
   keywords: [goAgain],
-  abilities: () => ({
+  abilities: (bonus) => ({
     modifyNumericPowerThisTurn: {
       kind: "resolution",
 
@@ -13,7 +14,7 @@ export const leadWithPower = definePitchFamily(fabPitchFamilies["lead-with-power
         type: "modify-numeric",
         property: "power",
         op: "add",
-        amount: 3,
+        amount: bonus,
         target: {
           selector: "this-attack",
         },

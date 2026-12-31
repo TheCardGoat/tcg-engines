@@ -31,6 +31,7 @@ export const showTime = definePitchFamily(fabPitchFamilies["show-time"], {
           steps: [
             {
               type: "search",
+              reveal: true,
               zones: ["deck"],
               // Guardian is a class (typeBox.supertypes). Catalog prints often
               // stash it in types[] (class-as-type); matches-filter unions the

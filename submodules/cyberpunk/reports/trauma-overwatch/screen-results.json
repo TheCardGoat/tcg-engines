@@ -1,0 +1,2992 @@
+{
+  "options": {
+    "candidates": [
+      {
+        "id": "trauma-overwatch",
+        "title": "Trauma Overwatch",
+        "archetype": "gear-control",
+        "legends": [
+          "jackie-welles-mama-s-favorite",
+          "panam-palmer-nomad-cavalry",
+          "river-ward-detective-on-the-hunt"
+        ],
+        "mainDeck": [
+          "corpo-security",
+          "corpo-security",
+          "dexter-deshawn-one-last-chance",
+          "dexter-deshawn-one-last-chance",
+          "maxtac-av",
+          "maxtac-av",
+          "panam-palmer-strength-through-family",
+          "panam-palmer-strength-through-family",
+          "panam-palmer-strength-through-family",
+          "pepe-najarro-working-doubles",
+          "pepe-najarro-working-doubles",
+          "pepe-najarro-working-doubles",
+          "trauma-team-operatives",
+          "trauma-team-operatives",
+          "trauma-team-operatives",
+          "valentino-street-racer",
+          "mandibular-upgrade",
+          "overwatch-panam-s-gift",
+          "overwatch-panam-s-gift",
+          "overwatch-panam-s-gift",
+          "riot-shield",
+          "riot-shield",
+          "riot-shield",
+          "sandevistan",
+          "sandevistan",
+          "sandevistan",
+          "zetatech-faceplate",
+          "zetatech-faceplate",
+          "zetatech-faceplate",
+          "don-t-fear-the-reaper",
+          "don-t-fear-the-reaper",
+          "don-t-fear-the-reaper",
+          "fool-on-the-hill",
+          "fool-on-the-hill",
+          "fool-on-the-hill",
+          "peace-offering",
+          "peace-offering",
+          "the-heist",
+          "the-heist",
+          "the-heist"
+        ],
+        "coveredSlugs": [
+          "corpo-security",
+          "dexter-deshawn-one-last-chance",
+          "maxtac-av",
+          "panam-palmer-strength-through-family",
+          "pepe-najarro-working-doubles",
+          "trauma-team-operatives",
+          "valentino-street-racer",
+          "mandibular-upgrade",
+          "overwatch-panam-s-gift",
+          "riot-shield",
+          "sandevistan",
+          "zetatech-faceplate",
+          "don-t-fear-the-reaper",
+          "fool-on-the-hill",
+          "peace-offering",
+          "the-heist"
+        ],
+        "pilotId": "generic-tactical"
+      },
+      {
+        "id": "trauma-overwatch-specialist",
+        "title": "Trauma Overwatch",
+        "archetype": "gear-control",
+        "legends": [
+          "jackie-welles-mama-s-favorite",
+          "panam-palmer-nomad-cavalry",
+          "river-ward-detective-on-the-hunt"
+        ],
+        "mainDeck": [
+          "corpo-security",
+          "corpo-security",
+          "dexter-deshawn-one-last-chance",
+          "dexter-deshawn-one-last-chance",
+          "maxtac-av",
+          "maxtac-av",
+          "panam-palmer-strength-through-family",
+          "panam-palmer-strength-through-family",
+          "panam-palmer-strength-through-family",
+          "pepe-najarro-working-doubles",
+          "pepe-najarro-working-doubles",
+          "pepe-najarro-working-doubles",
+          "trauma-team-operatives",
+          "trauma-team-operatives",
+          "trauma-team-operatives",
+          "valentino-street-racer",
+          "mandibular-upgrade",
+          "overwatch-panam-s-gift",
+          "overwatch-panam-s-gift",
+          "overwatch-panam-s-gift",
+          "riot-shield",
+          "riot-shield",
+          "riot-shield",
+          "sandevistan",
+          "sandevistan",
+          "sandevistan",
+          "zetatech-faceplate",
+          "zetatech-faceplate",
+          "zetatech-faceplate",
+          "don-t-fear-the-reaper",
+          "don-t-fear-the-reaper",
+          "don-t-fear-the-reaper",
+          "fool-on-the-hill",
+          "fool-on-the-hill",
+          "fool-on-the-hill",
+          "peace-offering",
+          "peace-offering",
+          "the-heist",
+          "the-heist",
+          "the-heist"
+        ],
+        "coveredSlugs": [
+          "corpo-security",
+          "dexter-deshawn-one-last-chance",
+          "maxtac-av",
+          "panam-palmer-strength-through-family",
+          "pepe-najarro-working-doubles",
+          "trauma-team-operatives",
+          "valentino-street-racer",
+          "mandibular-upgrade",
+          "overwatch-panam-s-gift",
+          "riot-shield",
+          "sandevistan",
+          "zetatech-faceplate",
+          "don-t-fear-the-reaper",
+          "fool-on-the-hill",
+          "peace-offering",
+          "the-heist"
+        ],
+        "pilotId": "trauma-overwatch"
+      },
+      {
+        "id": "trauma-faster",
+        "title": "Trauma Overwatch — faster",
+        "archetype": "gear-control",
+        "legends": [
+          "jackie-welles-mama-s-favorite",
+          "panam-palmer-nomad-cavalry",
+          "river-ward-detective-on-the-hunt"
+        ],
+        "mainDeck": [
+          "corpo-security",
+          "corpo-security",
+          "dexter-deshawn-one-last-chance",
+          "dexter-deshawn-one-last-chance",
+          "valentino-street-racer",
+          "valentino-street-racer",
+          "maxtac-squadron",
+          "maxtac-squadron",
+          "panam-palmer-strength-through-family",
+          "pepe-najarro-working-doubles",
+          "pepe-najarro-working-doubles",
+          "pepe-najarro-working-doubles",
+          "trauma-team-operatives",
+          "trauma-team-operatives",
+          "trauma-team-operatives",
+          "valentino-street-racer",
+          "mandibular-upgrade",
+          "overwatch-panam-s-gift",
+          "overwatch-panam-s-gift",
+          "overwatch-panam-s-gift",
+          "riot-shield",
+          "riot-shield",
+          "riot-shield",
+          "sandevistan",
+          "sandevistan",
+          "sandevistan",
+          "zetatech-faceplate",
+          "zetatech-faceplate",
+          "zetatech-faceplate",
+          "don-t-fear-the-reaper",
+          "don-t-fear-the-reaper",
+          "don-t-fear-the-reaper",
+          "fool-on-the-hill",
+          "fool-on-the-hill",
+          "fool-on-the-hill",
+          "peace-offering",
+          "peace-offering",
+          "the-heist",
+          "the-heist",
+          "the-heist"
+        ],
+        "coveredSlugs": [
+          "corpo-security",
+          "dexter-deshawn-one-last-chance",
+          "valentino-street-racer",
+          "maxtac-squadron",
+          "panam-palmer-strength-through-family",
+          "pepe-najarro-working-doubles",
+          "trauma-team-operatives",
+          "mandibular-upgrade",
+          "overwatch-panam-s-gift",
+          "riot-shield",
+          "sandevistan",
+          "zetatech-faceplate",
+          "don-t-fear-the-reaper",
+          "fool-on-the-hill",
+          "peace-offering",
+          "the-heist"
+        ],
+        "pilotId": "generic-tactical"
+      },
+      {
+        "id": "trauma-cheaper-gear",
+        "title": "Trauma Overwatch — cheaper-gear",
+        "archetype": "gear-control",
+        "legends": [
+          "jackie-welles-mama-s-favorite",
+          "panam-palmer-nomad-cavalry",
+          "river-ward-detective-on-the-hunt"
+        ],
+        "mainDeck": [
+          "corpo-security",
+          "corpo-security",
+          "dexter-deshawn-one-last-chance",
+          "dexter-deshawn-one-last-chance",
+          "maxtac-av",
+          "maxtac-av",
+          "panam-palmer-strength-through-family",
+          "panam-palmer-strength-through-family",
+          "panam-palmer-strength-through-family",
+          "pepe-najarro-working-doubles",
+          "pepe-najarro-working-doubles",
+          "pepe-najarro-working-doubles",
+          "trauma-team-operatives",
+          "trauma-team-operatives",
+          "trauma-team-operatives",
+          "valentino-street-racer",
+          "mandibular-upgrade",
+          "corpo-security",
+          "overwatch-panam-s-gift",
+          "overwatch-panam-s-gift",
+          "riot-shield",
+          "riot-shield",
+          "riot-shield",
+          "mandibular-upgrade",
+          "mandibular-upgrade",
+          "sandevistan",
+          "zetatech-faceplate",
+          "zetatech-faceplate",
+          "zetatech-faceplate",
+          "don-t-fear-the-reaper",
+          "don-t-fear-the-reaper",
+          "don-t-fear-the-reaper",
+          "fool-on-the-hill",
+          "fool-on-the-hill",
+          "fool-on-the-hill",
+          "peace-offering",
+          "peace-offering",
+          "the-heist",
+          "the-heist",
+          "the-heist"
+        ],
+        "coveredSlugs": [
+          "corpo-security",
+          "dexter-deshawn-one-last-chance",
+          "maxtac-av",
+          "panam-palmer-strength-through-family",
+          "pepe-najarro-working-doubles",
+          "trauma-team-operatives",
+          "valentino-street-racer",
+          "mandibular-upgrade",
+          "overwatch-panam-s-gift",
+          "riot-shield",
+          "sandevistan",
+          "zetatech-faceplate",
+          "don-t-fear-the-reaper",
+          "fool-on-the-hill",
+          "peace-offering",
+          "the-heist"
+        ],
+        "pilotId": "generic-tactical"
+      },
+      {
+        "id": "trauma-faster-cheaper-gear",
+        "title": "Trauma Overwatch — faster-cheaper-gear",
+        "archetype": "gear-control",
+        "legends": [
+          "jackie-welles-mama-s-favorite",
+          "panam-palmer-nomad-cavalry",
+          "river-ward-detective-on-the-hunt"
+        ],
+        "mainDeck": [
+          "corpo-security",
+          "corpo-security",
+          "dexter-deshawn-one-last-chance",
+          "dexter-deshawn-one-last-chance",
+          "valentino-street-racer",
+          "valentino-street-racer",
+          "maxtac-squadron",
+          "maxtac-squadron",
+          "panam-palmer-strength-through-family",
+          "pepe-najarro-working-doubles",
+          "pepe-najarro-working-doubles",
+          "pepe-najarro-working-doubles",
+          "trauma-team-operatives",
+          "trauma-team-operatives",
+          "trauma-team-operatives",
+          "valentino-street-racer",
+          "mandibular-upgrade",
+          "corpo-security",
+          "overwatch-panam-s-gift",
+          "overwatch-panam-s-gift",
+          "riot-shield",
+          "riot-shield",
+          "riot-shield",
+          "mandibular-upgrade",
+          "mandibular-upgrade",
+          "sandevistan",
+          "zetatech-faceplate",
+          "zetatech-faceplate",
+          "zetatech-faceplate",
+          "don-t-fear-the-reaper",
+          "don-t-fear-the-reaper",
+          "don-t-fear-the-reaper",
+          "fool-on-the-hill",
+          "fool-on-the-hill",
+          "fool-on-the-hill",
+          "peace-offering",
+          "peace-offering",
+          "the-heist",
+          "the-heist",
+          "the-heist"
+        ],
+        "coveredSlugs": [
+          "corpo-security",
+          "dexter-deshawn-one-last-chance",
+          "valentino-street-racer",
+          "maxtac-squadron",
+          "panam-palmer-strength-through-family",
+          "pepe-najarro-working-doubles",
+          "trauma-team-operatives",
+          "mandibular-upgrade",
+          "overwatch-panam-s-gift",
+          "riot-shield",
+          "sandevistan",
+          "zetatech-faceplate",
+          "don-t-fear-the-reaper",
+          "fool-on-the-hill",
+          "peace-offering",
+          "the-heist"
+        ],
+        "pilotId": "generic-tactical"
+      },
+      {
+        "id": "trauma-faster-answers",
+        "title": "Trauma Overwatch — faster-answers",
+        "archetype": "gear-control",
+        "legends": [
+          "jackie-welles-mama-s-favorite",
+          "panam-palmer-nomad-cavalry",
+          "river-ward-detective-on-the-hunt"
+        ],
+        "mainDeck": [
+          "corpo-security",
+          "corpo-security",
+          "dexter-deshawn-one-last-chance",
+          "dexter-deshawn-one-last-chance",
+          "valentino-street-racer",
+          "valentino-street-racer",
+          "maxtac-squadron",
+          "maxtac-squadron",
+          "panam-palmer-strength-through-family",
+          "pepe-najarro-working-doubles",
+          "pepe-najarro-working-doubles",
+          "pepe-najarro-working-doubles",
+          "trauma-team-operatives",
+          "trauma-team-operatives",
+          "trauma-team-operatives",
+          "valentino-street-racer",
+          "mandibular-upgrade",
+          "overwatch-panam-s-gift",
+          "overwatch-panam-s-gift",
+          "overwatch-panam-s-gift",
+          "riot-shield",
+          "riot-shield",
+          "riot-shield",
+          "sandevistan",
+          "sandevistan",
+          "sandevistan",
+          "zetatech-faceplate",
+          "zetatech-faceplate",
+          "zetatech-faceplate",
+          "don-t-fear-the-reaper",
+          "don-t-fear-the-reaper",
+          "don-t-fear-the-reaper",
+          "fool-on-the-hill",
+          "fool-on-the-hill",
+          "fool-on-the-hill",
+          "peace-offering",
+          "peace-offering",
+          "memory-relapse",
+          "memory-relapse",
+          "the-heist"
+        ],
+        "coveredSlugs": [
+          "corpo-security",
+          "dexter-deshawn-one-last-chance",
+          "valentino-street-racer",
+          "maxtac-squadron",
+          "panam-palmer-strength-through-family",
+          "pepe-najarro-working-doubles",
+          "trauma-team-operatives",
+          "mandibular-upgrade",
+          "overwatch-panam-s-gift",
+          "riot-shield",
+          "sandevistan",
+          "zetatech-faceplate",
+          "don-t-fear-the-reaper",
+          "fool-on-the-hill",
+          "peace-offering",
+          "memory-relapse",
+          "the-heist"
+        ],
+        "pilotId": "generic-tactical"
+      },
+      {
+        "id": "trauma-less-search",
+        "title": "Trauma Overwatch — less-search",
+        "archetype": "gear-control",
+        "legends": [
+          "jackie-welles-mama-s-favorite",
+          "panam-palmer-nomad-cavalry",
+          "river-ward-detective-on-the-hunt"
+        ],
+        "mainDeck": [
+          "corpo-security",
+          "corpo-security",
+          "dexter-deshawn-one-last-chance",
+          "dexter-deshawn-one-last-chance",
+          "maxtac-av",
+          "maxtac-av",
+          "panam-palmer-strength-through-family",
+          "panam-palmer-strength-through-family",
+          "panam-palmer-strength-through-family",
+          "pepe-najarro-working-doubles",
+          "pepe-najarro-working-doubles",
+          "pepe-najarro-working-doubles",
+          "trauma-team-operatives",
+          "trauma-team-operatives",
+          "trauma-team-operatives",
+          "valentino-street-racer",
+          "mandibular-upgrade",
+          "overwatch-panam-s-gift",
+          "overwatch-panam-s-gift",
+          "overwatch-panam-s-gift",
+          "riot-shield",
+          "riot-shield",
+          "riot-shield",
+          "sandevistan",
+          "sandevistan",
+          "sandevistan",
+          "zetatech-faceplate",
+          "zetatech-faceplate",
+          "zetatech-faceplate",
+          "don-t-fear-the-reaper",
+          "don-t-fear-the-reaper",
+          "don-t-fear-the-reaper",
+          "fool-on-the-hill",
+          "fool-on-the-hill",
+          "fool-on-the-hill",
+          "peace-offering",
+          "peace-offering",
+          "memory-relapse",
+          "memory-relapse",
+          "memory-relapse"
+        ],
+        "coveredSlugs": [
+          "corpo-security",
+          "dexter-deshawn-one-last-chance",
+          "maxtac-av",
+          "panam-palmer-strength-through-family",
+          "pepe-najarro-working-doubles",
+          "trauma-team-operatives",
+          "valentino-street-racer",
+          "mandibular-upgrade",
+          "overwatch-panam-s-gift",
+          "riot-shield",
+          "sandevistan",
+          "zetatech-faceplate",
+          "don-t-fear-the-reaper",
+          "fool-on-the-hill",
+          "peace-offering",
+          "memory-relapse"
+        ],
+        "pilotId": "generic-tactical"
+      },
+      {
+        "id": "trauma-spread-threats",
+        "title": "Trauma Overwatch — spread-threats",
+        "archetype": "gear-control",
+        "legends": [
+          "jackie-welles-mama-s-favorite",
+          "panam-palmer-nomad-cavalry",
+          "river-ward-detective-on-the-hunt"
+        ],
+        "mainDeck": [
+          "corpo-security",
+          "corpo-security",
+          "dexter-deshawn-one-last-chance",
+          "dexter-deshawn-one-last-chance",
+          "maxtac-av",
+          "maxtac-av",
+          "offduty-malfini",
+          "offduty-malfini",
+          "panam-palmer-strength-through-family",
+          "pepe-najarro-working-doubles",
+          "pepe-najarro-working-doubles",
+          "pepe-najarro-working-doubles",
+          "trauma-team-operatives",
+          "trauma-team-operatives",
+          "trauma-team-operatives",
+          "valentino-street-racer",
+          "mandibular-upgrade",
+          "overwatch-panam-s-gift",
+          "overwatch-panam-s-gift",
+          "overwatch-panam-s-gift",
+          "riot-shield",
+          "riot-shield",
+          "riot-shield",
+          "field-operator",
+          "field-operator",
+          "sandevistan",
+          "zetatech-faceplate",
+          "zetatech-faceplate",
+          "zetatech-faceplate",
+          "don-t-fear-the-reaper",
+          "don-t-fear-the-reaper",
+          "don-t-fear-the-reaper",
+          "fool-on-the-hill",
+          "fool-on-the-hill",
+          "fool-on-the-hill",
+          "peace-offering",
+          "peace-offering",
+          "the-heist",
+          "the-heist",
+          "the-heist"
+        ],
+        "coveredSlugs": [
+          "corpo-security",
+          "dexter-deshawn-one-last-chance",
+          "maxtac-av",
+          "offduty-malfini",
+          "panam-palmer-strength-through-family",
+          "pepe-najarro-working-doubles",
+          "trauma-team-operatives",
+          "valentino-street-racer",
+          "mandibular-upgrade",
+          "overwatch-panam-s-gift",
+          "riot-shield",
+          "field-operator",
+          "sandevistan",
+          "zetatech-faceplate",
+          "don-t-fear-the-reaper",
+          "fool-on-the-hill",
+          "peace-offering",
+          "the-heist"
+        ],
+        "pilotId": "generic-tactical"
+      },
+      {
+        "id": "trauma-extra-bodies",
+        "title": "Trauma Overwatch — extra-bodies",
+        "archetype": "gear-control",
+        "legends": [
+          "jackie-welles-mama-s-favorite",
+          "panam-palmer-nomad-cavalry",
+          "river-ward-detective-on-the-hunt"
+        ],
+        "mainDeck": [
+          "corpo-security",
+          "corpo-security",
+          "dexter-deshawn-one-last-chance",
+          "dexter-deshawn-one-last-chance",
+          "maxtac-av",
+          "maxtac-av",
+          "panam-palmer-strength-through-family",
+          "panam-palmer-strength-through-family",
+          "panam-palmer-strength-through-family",
+          "pepe-najarro-working-doubles",
+          "pepe-najarro-working-doubles",
+          "pepe-najarro-working-doubles",
+          "trauma-team-operatives",
+          "trauma-team-operatives",
+          "trauma-team-operatives",
+          "valentino-street-racer",
+          "mandibular-upgrade",
+          "maxtac-squadron",
+          "maxtac-squadron",
+          "overwatch-panam-s-gift",
+          "riot-shield",
+          "riot-shield",
+          "riot-shield",
+          "valentino-street-racer",
+          "valentino-street-racer",
+          "sandevistan",
+          "zetatech-faceplate",
+          "zetatech-faceplate",
+          "zetatech-faceplate",
+          "don-t-fear-the-reaper",
+          "don-t-fear-the-reaper",
+          "don-t-fear-the-reaper",
+          "fool-on-the-hill",
+          "fool-on-the-hill",
+          "fool-on-the-hill",
+          "peace-offering",
+          "peace-offering",
+          "the-heist",
+          "the-heist",
+          "the-heist"
+        ],
+        "coveredSlugs": [
+          "corpo-security",
+          "dexter-deshawn-one-last-chance",
+          "maxtac-av",
+          "panam-palmer-strength-through-family",
+          "pepe-najarro-working-doubles",
+          "trauma-team-operatives",
+          "valentino-street-racer",
+          "mandibular-upgrade",
+          "maxtac-squadron",
+          "overwatch-panam-s-gift",
+          "riot-shield",
+          "sandevistan",
+          "zetatech-faceplate",
+          "don-t-fear-the-reaper",
+          "fool-on-the-hill",
+          "peace-offering",
+          "the-heist"
+        ],
+        "pilotId": "generic-tactical"
+      }
+    ],
+    "rivals": [
+      {
+        "id": "authored-rry-detonate-gear-curve",
+        "archetype": "authored-botlab",
+        "title": "RRY — Detonate gear curve",
+        "legends": ["v-streetkid", "dexter-deshawn-off-the-grid", "muamar-reyes-el-capitan"],
+        "mainDeck": [
+          "dexter-deshawn-one-last-chance",
+          "dexter-deshawn-one-last-chance",
+          "la-llorona-ghost-of-the-past",
+          "la-llorona-ghost-of-the-past",
+          "6th-street-recruits",
+          "6th-street-recruits",
+          "6th-street-recruits",
+          "meredith-stout-stone-cold-corpo",
+          "meredith-stout-stone-cold-corpo",
+          "meredith-stout-stone-cold-corpo",
+          "trauma-team-operatives",
+          "trauma-team-operatives",
+          "trauma-team-operatives",
+          "yorinobu-arasaka-steel-dragon",
+          "yorinobu-arasaka-steel-dragon",
+          "yorinobu-arasaka-steel-dragon",
+          "mantis-blades",
+          "mantis-blades",
+          "mantis-blades",
+          "satori-sword-of-saburo",
+          "satori-sword-of-saburo",
+          "zetatech-faceplate",
+          "zetatech-faceplate",
+          "zetatech-faceplate",
+          "all-is-lost",
+          "all-is-lost",
+          "detonate",
+          "detonate",
+          "industrial-assembly",
+          "industrial-assembly",
+          "industrial-assembly",
+          "the-heist",
+          "the-heist",
+          "bonnie-and-clyde",
+          "bonnie-and-clyde",
+          "bonnie-and-clyde",
+          "over-the-edge",
+          "over-the-edge",
+          "carnage-at-the-colosseum",
+          "carnage-at-the-colosseum"
+        ],
+        "coveredSlugs": [
+          "6th-street-recruits",
+          "all-is-lost",
+          "bonnie-and-clyde",
+          "carnage-at-the-colosseum",
+          "detonate",
+          "dexter-deshawn-one-last-chance",
+          "industrial-assembly",
+          "la-llorona-ghost-of-the-past",
+          "mantis-blades",
+          "meredith-stout-stone-cold-corpo",
+          "over-the-edge",
+          "satori-sword-of-saburo",
+          "the-heist",
+          "trauma-team-operatives",
+          "yorinobu-arasaka-steel-dragon",
+          "zetatech-faceplate"
+        ],
+        "pilotId": "authored-rry-detonate-gear-curve"
+      },
+      {
+        "id": "meta-4b2g-towerfall-control",
+        "archetype": "authored-botlab",
+        "title": "Meta — 4 Blue / 2 Green Towerfall control",
+        "legends": [
+          "alt-cunningham-soulkiller-architect",
+          "hanako-arasaka-daughter-of-the-emperor",
+          "jackie-welles-pour-one-out-for-me"
+        ],
+        "mainDeck": [
+          "jacked-in-voodoo-boy",
+          "jacked-in-voodoo-boy",
+          "jacked-in-voodoo-boy",
+          "lizzy-wizzy-delicate-weapon",
+          "lizzy-wizzy-delicate-weapon",
+          "maman-brigitte-spirit-of-death",
+          "maman-brigitte-spirit-of-death",
+          "pepe-najarro-working-doubles",
+          "pepe-najarro-working-doubles",
+          "placide-voodoo-sentinel",
+          "psycho-squad",
+          "valentino-street-racer",
+          "riot-shield",
+          "chrome-reverie",
+          "chrome-reverie",
+          "chrome-reverie",
+          "floor-it",
+          "les-elemens",
+          "les-elemens",
+          "les-elemens",
+          "memory-relapse",
+          "nocturne-op55-n1",
+          "nocturne-op55-n1",
+          "nocturne-op55-n1",
+          "peace-offering",
+          "peace-offering",
+          "peace-offering",
+          "pyramid-song",
+          "pyramid-song",
+          "pyramid-song",
+          "take-control",
+          "three-mouths-one-desire",
+          "three-mouths-one-desire",
+          "three-mouths-one-desire",
+          "towerfall",
+          "towerfall",
+          "towerfall",
+          "trust-no-one",
+          "trust-no-one",
+          "trust-no-one"
+        ],
+        "coveredSlugs": [
+          "chrome-reverie",
+          "floor-it",
+          "jacked-in-voodoo-boy",
+          "les-elemens",
+          "lizzy-wizzy-delicate-weapon",
+          "maman-brigitte-spirit-of-death",
+          "memory-relapse",
+          "nocturne-op55-n1",
+          "peace-offering",
+          "pepe-najarro-working-doubles",
+          "placide-voodoo-sentinel",
+          "psycho-squad",
+          "pyramid-song",
+          "riot-shield",
+          "take-control",
+          "three-mouths-one-desire",
+          "towerfall",
+          "trust-no-one",
+          "valentino-street-racer"
+        ],
+        "pilotId": "meta-4b2g-towerfall-control"
+      },
+      {
+        "id": "meta-4r2g-smasher-steel-dragon",
+        "archetype": "authored-botlab",
+        "title": "Meta — 4 Red / 2 Green Smasher Steel Dragon",
+        "legends": ["adam-smasher-ender-of-legends", "padre-man-of-the-cross", "v-streetkid"],
+        "mainDeck": [
+          "6th-street-recruits",
+          "6th-street-recruits",
+          "animals-wrecker",
+          "animals-wrecker",
+          "field-operator",
+          "maelstrom-zealots",
+          "maxtac-av",
+          "meredith-stout-stone-cold-corpo",
+          "meredith-stout-stone-cold-corpo",
+          "pepe-najarro-working-doubles",
+          "pepe-najarro-working-doubles",
+          "pepe-najarro-working-doubles",
+          "valentino-street-racer",
+          "yorinobu-arasaka-steel-dragon",
+          "yorinobu-arasaka-steel-dragon",
+          "yorinobu-arasaka-steel-dragon",
+          "mantis-blades",
+          "mantis-blades",
+          "mantis-blades",
+          "riot-shield",
+          "satori-sword-of-saburo",
+          "satori-sword-of-saburo",
+          "satori-sword-of-saburo",
+          "bonnie-and-clyde",
+          "bonnie-and-clyde",
+          "carnage-at-the-colosseum",
+          "carnage-at-the-colosseum",
+          "carnage-at-the-colosseum",
+          "detonate",
+          "detonate",
+          "industrial-assembly",
+          "industrial-assembly",
+          "memory-relapse",
+          "memory-relapse",
+          "memory-relapse",
+          "over-the-edge",
+          "peace-offering",
+          "peace-offering",
+          "synapse-burnout",
+          "synapse-burnout"
+        ],
+        "coveredSlugs": [
+          "6th-street-recruits",
+          "animals-wrecker",
+          "bonnie-and-clyde",
+          "carnage-at-the-colosseum",
+          "detonate",
+          "field-operator",
+          "industrial-assembly",
+          "maelstrom-zealots",
+          "mantis-blades",
+          "maxtac-av",
+          "memory-relapse",
+          "meredith-stout-stone-cold-corpo",
+          "over-the-edge",
+          "peace-offering",
+          "pepe-najarro-working-doubles",
+          "riot-shield",
+          "satori-sword-of-saburo",
+          "synapse-burnout",
+          "valentino-street-racer",
+          "yorinobu-arasaka-steel-dragon"
+        ],
+        "pilotId": "meta-4r2g-smasher-steel-dragon"
+      }
+    ],
+    "seed": "trauma-overwatch/updated-list/screen-1",
+    "pairs": [12, 12, 12],
+    "pilot": "tactical",
+    "workers": 8,
+    "chunkSize": 3
+  },
+  "ranks": [
+    {
+      "id": "trauma-overwatch",
+      "score": 0.4583333333333333,
+      "worst": 0.4166666666666667,
+      "invalid": 0,
+      "matchup": [
+        {
+          "rival": "authored-rry-detonate-gear-curve",
+          "wins": 10,
+          "games": 24,
+          "invalid": 0,
+          "winsFirst": 6,
+          "winsSecond": 4
+        },
+        {
+          "rival": "meta-4b2g-towerfall-control",
+          "wins": 13,
+          "games": 24,
+          "invalid": 0,
+          "winsFirst": 6,
+          "winsSecond": 7
+        },
+        {
+          "rival": "meta-4r2g-smasher-steel-dragon",
+          "wins": 10,
+          "games": 24,
+          "invalid": 0,
+          "winsFirst": 6,
+          "winsSecond": 4
+        }
+      ]
+    },
+    {
+      "id": "trauma-faster-cheaper-gear",
+      "score": 0.4444444444444444,
+      "worst": 0.2916666666666667,
+      "invalid": 0,
+      "matchup": [
+        {
+          "rival": "authored-rry-detonate-gear-curve",
+          "wins": 7,
+          "games": 24,
+          "invalid": 0,
+          "winsFirst": 3,
+          "winsSecond": 4
+        },
+        {
+          "rival": "meta-4b2g-towerfall-control",
+          "wins": 14,
+          "games": 24,
+          "invalid": 0,
+          "winsFirst": 7,
+          "winsSecond": 7
+        },
+        {
+          "rival": "meta-4r2g-smasher-steel-dragon",
+          "wins": 11,
+          "games": 24,
+          "invalid": 0,
+          "winsFirst": 6,
+          "winsSecond": 5
+        }
+      ]
+    },
+    {
+      "id": "trauma-extra-bodies",
+      "score": 0.4166666666666667,
+      "worst": 0.25,
+      "invalid": 0,
+      "matchup": [
+        {
+          "rival": "authored-rry-detonate-gear-curve",
+          "wins": 6,
+          "games": 24,
+          "invalid": 0,
+          "winsFirst": 4,
+          "winsSecond": 2
+        },
+        {
+          "rival": "meta-4b2g-towerfall-control",
+          "wins": 14,
+          "games": 24,
+          "invalid": 0,
+          "winsFirst": 7,
+          "winsSecond": 7
+        },
+        {
+          "rival": "meta-4r2g-smasher-steel-dragon",
+          "wins": 10,
+          "games": 24,
+          "invalid": 0,
+          "winsFirst": 7,
+          "winsSecond": 3
+        }
+      ]
+    },
+    {
+      "id": "trauma-less-search",
+      "score": 0.40277777777777773,
+      "worst": 0.3333333333333333,
+      "invalid": 0,
+      "matchup": [
+        {
+          "rival": "authored-rry-detonate-gear-curve",
+          "wins": 10,
+          "games": 24,
+          "invalid": 0,
+          "winsFirst": 5,
+          "winsSecond": 5
+        },
+        {
+          "rival": "meta-4b2g-towerfall-control",
+          "wins": 11,
+          "games": 24,
+          "invalid": 0,
+          "winsFirst": 6,
+          "winsSecond": 5
+        },
+        {
+          "rival": "meta-4r2g-smasher-steel-dragon",
+          "wins": 8,
+          "games": 24,
+          "invalid": 0,
+          "winsFirst": 5,
+          "winsSecond": 3
+        }
+      ]
+    },
+    {
+      "id": "trauma-cheaper-gear",
+      "score": 0.3888888888888889,
+      "worst": 0.20833333333333334,
+      "invalid": 0,
+      "matchup": [
+        {
+          "rival": "authored-rry-detonate-gear-curve",
+          "wins": 5,
+          "games": 24,
+          "invalid": 0,
+          "winsFirst": 4,
+          "winsSecond": 1
+        },
+        {
+          "rival": "meta-4b2g-towerfall-control",
+          "wins": 13,
+          "games": 24,
+          "invalid": 0,
+          "winsFirst": 7,
+          "winsSecond": 6
+        },
+        {
+          "rival": "meta-4r2g-smasher-steel-dragon",
+          "wins": 10,
+          "games": 24,
+          "invalid": 0,
+          "winsFirst": 4,
+          "winsSecond": 6
+        }
+      ]
+    },
+    {
+      "id": "trauma-faster",
+      "score": 0.375,
+      "worst": 0.25,
+      "invalid": 0,
+      "matchup": [
+        {
+          "rival": "authored-rry-detonate-gear-curve",
+          "wins": 6,
+          "games": 24,
+          "invalid": 0,
+          "winsFirst": 3,
+          "winsSecond": 3
+        },
+        {
+          "rival": "meta-4b2g-towerfall-control",
+          "wins": 12,
+          "games": 24,
+          "invalid": 0,
+          "winsFirst": 5,
+          "winsSecond": 7
+        },
+        {
+          "rival": "meta-4r2g-smasher-steel-dragon",
+          "wins": 9,
+          "games": 24,
+          "invalid": 0,
+          "winsFirst": 5,
+          "winsSecond": 4
+        }
+      ]
+    },
+    {
+      "id": "trauma-spread-threats",
+      "score": 0.375,
+      "worst": 0.16666666666666666,
+      "invalid": 0,
+      "matchup": [
+        {
+          "rival": "authored-rry-detonate-gear-curve",
+          "wins": 4,
+          "games": 24,
+          "invalid": 0,
+          "winsFirst": 3,
+          "winsSecond": 1
+        },
+        {
+          "rival": "meta-4b2g-towerfall-control",
+          "wins": 12,
+          "games": 24,
+          "invalid": 0,
+          "winsFirst": 6,
+          "winsSecond": 6
+        },
+        {
+          "rival": "meta-4r2g-smasher-steel-dragon",
+          "wins": 11,
+          "games": 24,
+          "invalid": 0,
+          "winsFirst": 7,
+          "winsSecond": 4
+        }
+      ]
+    },
+    {
+      "id": "trauma-faster-answers",
+      "score": 0.34722222222222227,
+      "worst": 0.20833333333333334,
+      "invalid": 0,
+      "matchup": [
+        {
+          "rival": "authored-rry-detonate-gear-curve",
+          "wins": 5,
+          "games": 24,
+          "invalid": 0,
+          "winsFirst": 3,
+          "winsSecond": 2
+        },
+        {
+          "rival": "meta-4b2g-towerfall-control",
+          "wins": 12,
+          "games": 24,
+          "invalid": 0,
+          "winsFirst": 5,
+          "winsSecond": 7
+        },
+        {
+          "rival": "meta-4r2g-smasher-steel-dragon",
+          "wins": 8,
+          "games": 24,
+          "invalid": 0,
+          "winsFirst": 4,
+          "winsSecond": 4
+        }
+      ]
+    },
+    {
+      "id": "trauma-overwatch-specialist",
+      "score": 0.25,
+      "worst": 0.125,
+      "invalid": 0,
+      "matchup": [
+        {
+          "rival": "authored-rry-detonate-gear-curve",
+          "wins": 3,
+          "games": 24,
+          "invalid": 0,
+          "winsFirst": 1,
+          "winsSecond": 2
+        },
+        {
+          "rival": "meta-4b2g-towerfall-control",
+          "wins": 9,
+          "games": 24,
+          "invalid": 0,
+          "winsFirst": 4,
+          "winsSecond": 5
+        },
+        {
+          "rival": "meta-4r2g-smasher-steel-dragon",
+          "wins": 6,
+          "games": 24,
+          "invalid": 0,
+          "winsFirst": 4,
+          "winsSecond": 2
+        }
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "baseline": "trauma-overwatch-specialist",
+      "lift": 0.20833333333333334,
+      "low": 0.1111111111111111,
+      "high": 0.3055555555555556
+    },
+    {
+      "baseline": "trauma-faster",
+      "lift": 0.08333333333333333,
+      "low": -0.041666666666666664,
+      "high": 0.20833333333333334
+    },
+    {
+      "baseline": "trauma-cheaper-gear",
+      "lift": 0.06944444444444445,
+      "low": -0.05555555555555555,
+      "high": 0.18055555555555555
+    },
+    {
+      "baseline": "trauma-faster-cheaper-gear",
+      "lift": 0.013888888888888893,
+      "low": -0.11111111111111112,
+      "high": 0.1388888888888889
+    },
+    {
+      "baseline": "trauma-faster-answers",
+      "lift": 0.1111111111111111,
+      "low": -0.013888888888888893,
+      "high": 0.23611111111111113
+    },
+    {
+      "baseline": "trauma-less-search",
+      "lift": 0.05555555555555555,
+      "low": 0,
+      "high": 0.11111111111111112
+    },
+    {
+      "baseline": "trauma-spread-threats",
+      "lift": 0.08333333333333333,
+      "low": -0.027777777777777776,
+      "high": 0.19444444444444445
+    },
+    {
+      "baseline": "trauma-extra-bodies",
+      "lift": 0.041666666666666664,
+      "low": -0.08333333333333333,
+      "high": 0.1527777777777778
+    }
+  ],
+  "cells": [
+    {
+      "candidate": "trauma-overwatch",
+      "rival": "authored-rry-detonate-gear-curve",
+      "results": [
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        }
+      ]
+    },
+    {
+      "candidate": "trauma-overwatch",
+      "rival": "meta-4b2g-towerfall-control",
+      "results": [
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        }
+      ]
+    },
+    {
+      "candidate": "trauma-overwatch",
+      "rival": "meta-4r2g-smasher-steel-dragon",
+      "results": [
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        }
+      ]
+    },
+    {
+      "candidate": "trauma-overwatch-specialist",
+      "rival": "authored-rry-detonate-gear-curve",
+      "results": [
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        }
+      ]
+    },
+    {
+      "candidate": "trauma-overwatch-specialist",
+      "rival": "meta-4b2g-towerfall-control",
+      "results": [
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        }
+      ]
+    },
+    {
+      "candidate": "trauma-overwatch-specialist",
+      "rival": "meta-4r2g-smasher-steel-dragon",
+      "results": [
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        }
+      ]
+    },
+    {
+      "candidate": "trauma-faster",
+      "rival": "authored-rry-detonate-gear-curve",
+      "results": [
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        }
+      ]
+    },
+    {
+      "candidate": "trauma-faster",
+      "rival": "meta-4b2g-towerfall-control",
+      "results": [
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        }
+      ]
+    },
+    {
+      "candidate": "trauma-faster",
+      "rival": "meta-4r2g-smasher-steel-dragon",
+      "results": [
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        }
+      ]
+    },
+    {
+      "candidate": "trauma-cheaper-gear",
+      "rival": "authored-rry-detonate-gear-curve",
+      "results": [
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        }
+      ]
+    },
+    {
+      "candidate": "trauma-cheaper-gear",
+      "rival": "meta-4b2g-towerfall-control",
+      "results": [
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        }
+      ]
+    },
+    {
+      "candidate": "trauma-cheaper-gear",
+      "rival": "meta-4r2g-smasher-steel-dragon",
+      "results": [
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        }
+      ]
+    },
+    {
+      "candidate": "trauma-faster-cheaper-gear",
+      "rival": "authored-rry-detonate-gear-curve",
+      "results": [
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        }
+      ]
+    },
+    {
+      "candidate": "trauma-faster-cheaper-gear",
+      "rival": "meta-4b2g-towerfall-control",
+      "results": [
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        }
+      ]
+    },
+    {
+      "candidate": "trauma-faster-cheaper-gear",
+      "rival": "meta-4r2g-smasher-steel-dragon",
+      "results": [
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        }
+      ]
+    },
+    {
+      "candidate": "trauma-faster-answers",
+      "rival": "authored-rry-detonate-gear-curve",
+      "results": [
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        }
+      ]
+    },
+    {
+      "candidate": "trauma-faster-answers",
+      "rival": "meta-4b2g-towerfall-control",
+      "results": [
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        }
+      ]
+    },
+    {
+      "candidate": "trauma-faster-answers",
+      "rival": "meta-4r2g-smasher-steel-dragon",
+      "results": [
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        }
+      ]
+    },
+    {
+      "candidate": "trauma-less-search",
+      "rival": "authored-rry-detonate-gear-curve",
+      "results": [
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        }
+      ]
+    },
+    {
+      "candidate": "trauma-less-search",
+      "rival": "meta-4b2g-towerfall-control",
+      "results": [
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        }
+      ]
+    },
+    {
+      "candidate": "trauma-less-search",
+      "rival": "meta-4r2g-smasher-steel-dragon",
+      "results": [
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        }
+      ]
+    },
+    {
+      "candidate": "trauma-spread-threats",
+      "rival": "authored-rry-detonate-gear-curve",
+      "results": [
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        }
+      ]
+    },
+    {
+      "candidate": "trauma-spread-threats",
+      "rival": "meta-4b2g-towerfall-control",
+      "results": [
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        }
+      ]
+    },
+    {
+      "candidate": "trauma-spread-threats",
+      "rival": "meta-4r2g-smasher-steel-dragon",
+      "results": [
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        }
+      ]
+    },
+    {
+      "candidate": "trauma-extra-bodies",
+      "rival": "authored-rry-detonate-gear-curve",
+      "results": [
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        }
+      ]
+    },
+    {
+      "candidate": "trauma-extra-bodies",
+      "rival": "meta-4b2g-towerfall-control",
+      "results": [
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        }
+      ]
+    },
+    {
+      "candidate": "trauma-extra-bodies",
+      "rival": "meta-4r2g-smasher-steel-dragon",
+      "results": [
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        }
+      ]
+    }
+  ]
+}

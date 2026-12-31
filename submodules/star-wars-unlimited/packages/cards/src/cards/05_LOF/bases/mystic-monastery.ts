@@ -9,6 +9,7 @@ export const swuMysticMonastery = {
   id: "9434212852",
   rarity: "rare",
   aspects: ["command"],
+  traits: ["mortis"],
   types: ["base"],
   setId: {
     set: "LOF",

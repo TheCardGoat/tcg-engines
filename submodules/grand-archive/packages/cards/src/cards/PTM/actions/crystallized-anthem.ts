@@ -51,16 +51,30 @@ export const crystallizedAnthem: GrandArchiveCard<GrandArchiveAbilityDefinition,
               scope: "per-object",
             },
             afterApply: {
-              kind: "add-counter",
-              subject: {
-                kind: "mastery",
-                player: "controller",
-                name: "Fractured Memories",
+              kind: "conditional",
+              condition: {
+                kind: "compare",
+                comparison: {
+                  left: {
+                    kind: "modified-ability-result-amount",
+                    metric: "damage-prevented",
+                  },
+                  operator: "gt",
+                  right: 0,
+                },
               },
-              counter: {
-                named: "sheen",
+              then: {
+                kind: "add-counter",
+                subject: {
+                  kind: "mastery",
+                  player: "controller",
+                  name: "Fractured Memories",
+                },
+                counter: {
+                  named: "sheen",
+                },
+                amount: 2,
               },
-              amount: 2,
             },
             duration: {
               kind: "this-turn",
@@ -105,6 +119,7 @@ export const crystallizedAnthem: GrandArchiveCard<GrandArchiveAbilityDefinition,
               },
               change: {
                 kind: "numeric",
+                amountTiming: "resolution",
                 property: "power",
                 operation: "add",
                 amount: {

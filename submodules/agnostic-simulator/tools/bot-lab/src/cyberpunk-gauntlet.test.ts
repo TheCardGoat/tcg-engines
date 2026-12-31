@@ -1,3 +1,4 @@
+import { AUTOMATED_ACTION_STRATEGIES } from "@tcg/cyberpunk-engine";
 import { expect, it } from "vite-plus/test";
 import {
   gauntletStrategies,
@@ -51,8 +52,13 @@ it("does not credit wins that come from an automation concession", () => {
 });
 
 it("includes all distinct registered and experimental strategies and excludes the default alias", () => {
-  expect(gauntletStrategies).toHaveLength(14);
-  expect(new Set(gauntletStrategies.map((strategy) => strategy.id)).size).toBe(14);
+  const ids = gauntletStrategies.map((strategy) => strategy.id);
+  const registered = AUTOMATED_ACTION_STRATEGIES.map(({ id }) => id).filter(
+    (id) => id !== "default",
+  );
+  const expected = [...registered, "monte-carlo", "monte-carlo-greedy", "mcts", "mcts-greedy"];
+  expect(new Set(ids)).toEqual(new Set(expected));
+  expect(new Set(ids).size).toBe(ids.length);
   expect(gauntletStrategies.some((strategy) => strategy.id === "default")).toBe(false);
   expect(
     gauntletStrategies.find((strategy) => strategy.id === "tactical-ability-aware"),
@@ -77,7 +83,9 @@ it("accepts explicit authored decks and rejects invalid or repeated ids", () => 
     2,
     "new-decks/screen",
   );
-  expect(schedule).toHaveLength(1092);
+  const strategies = gauntletStrategies.length;
+  // Two seeds per deck and both seat orders for each pair.
+  expect(schedule).toHaveLength(ids.length * 2 * strategies * (strategies - 1));
   expect(new Set(schedule.map((game) => game.deckA))).toEqual(new Set(ids));
   expect(schedule.every((game) => game.deckA === game.deckB)).toBe(true);
 });

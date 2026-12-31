@@ -54,6 +54,7 @@ type FabNormalizedCardDefinitionInput = FabCardDefinitionInputBase & {
   readonly traits?: never;
   readonly pitch?: never;
   readonly cost?: never;
+  readonly costXMultiplier?: never;
   readonly power?: never;
   readonly defense?: never;
   readonly health?: never;
@@ -75,6 +76,7 @@ export type FabLooseCardDefinitionInput = FabCardDefinitionInputBase & {
   readonly pitch?: number | string;
   /** Printed resource cost. 0 is a valid printed cost. */
   readonly cost?: number;
+  readonly costXMultiplier?: number;
   readonly power?: number;
   /** 0 is a valid printed defense; absent means no defense property. */
   readonly defense?: number;
@@ -106,6 +108,7 @@ const FAB_LOOSE_DEFINITION_KEYS = [
   "traits",
   "pitch",
   "cost",
+  "costXMultiplier",
   "power",
   "defense",
   "health",
@@ -225,7 +228,7 @@ export function declaredSplitBaseProperties(
 
 type FabSharedPrintedProperties = Pick<
   FabCardDefinitionInput,
-  "color" | "pitch" | "cost" | "power" | "defense" | "health" | "intelligence"
+  "color" | "pitch" | "cost" | "costXMultiplier" | "power" | "defense" | "health" | "intelligence"
 >;
 
 function sharedPrintedProperties(
@@ -235,6 +238,7 @@ function sharedPrintedProperties(
     color: definition.base.color ?? undefined,
     pitch: definition.base.numeric.pitch,
     cost: definition.base.numeric.cost,
+    costXMultiplier: definition.base.costXMultiplier,
     power: definition.base.numeric.power,
     defense: definition.base.numeric.defense,
     health: definition.base.numeric.life,
@@ -258,6 +262,7 @@ function faceBaseProperties(
     color: shared.color,
     pitch: shared.pitch,
     cost: shared.cost,
+    costXMultiplier: shared.costXMultiplier,
     power: shared.power,
     defense: shared.defense,
     health: shared.health,
@@ -282,6 +287,7 @@ function pairedFaceBaseProperties(
     color: face.color ?? shared.color,
     pitch: face.numeric?.pitch ?? shared.pitch,
     cost: face.numeric?.cost ?? shared.cost,
+    costXMultiplier: shared.costXMultiplier,
     power: face.numeric?.power ?? shared.power,
     defense: face.numeric?.defense ?? shared.defense,
     health: face.numeric?.life ?? shared.health,
@@ -415,8 +421,16 @@ const triggerEventSpec = (
 
 /** Runtime mirror of the closed trigger DSL. Compile-time and admission both fail closed. */
 const FAB_TRIGGER_EVENT_SPECS = {
-  attack: triggerEventSpec(["attack"], undefined, undefined, ["target", "fused", "amount"]),
+  attack: triggerEventSpec(["attack"], undefined, undefined, [
+    "target",
+    "fused",
+    "amount",
+    "lethalDamageTarget",
+  ]),
   "attack-target-declared": triggerEventSpec(["attack"], undefined, undefined, ["target"]),
+  "declare-triggered-layer": triggerEventSpec(["trigger-source"], undefined, undefined, [
+    "lethalDamageTarget",
+  ]),
   hit: triggerEventSpec(["attack"], undefined, undefined, ["target", "fused", "amount"]),
   "deal-damage": triggerEventSpec(
     ["damage-source", "damage-target"],
@@ -440,13 +454,14 @@ const FAB_TRIGGER_EVENT_SPECS = {
     ["defender", "defended-attack"],
     ["defender", "defended-attack"],
     [],
-    ["origin", "cohort", "defendedAttack", "bindDefendedAttackAs", "amount", "target"],
+    ["origin", "cohort", "defendedAttack", "bindDefendedAttackAs", "amount", "target", "grouping"],
   ),
-  play: triggerEventSpec(["played-card"], undefined, undefined, ["from"]),
+  play: triggerEventSpec(["played-card"], undefined, undefined, ["from", "lethalDamageTarget"]),
   pitch: triggerEventSpec(["pitched-card"], undefined, undefined, ["amount"]),
   discard: triggerEventSpec(["discarded-card"], undefined, undefined, ["random", "amount"]),
-  draw: triggerEventSpec(["drawn-card"], undefined, undefined, ["amount"]),
+  draw: triggerEventSpec(["drawn-card"], undefined, undefined, ["amount", "grouping"]),
   banish: triggerEventSpec(["moved-object"], undefined, undefined, [
+    "byActivatedAbilityOrActionCard",
     "from",
     "excludeFrom",
     "to",
@@ -456,6 +471,7 @@ const FAB_TRIGGER_EVENT_SPECS = {
     "reason",
   ]),
   destroy: triggerEventSpec(["moved-object"], undefined, undefined, [
+    "firstTokenOfNameThisTurn",
     "from",
     "excludeFrom",
     "to",
@@ -466,7 +482,12 @@ const FAB_TRIGGER_EVENT_SPECS = {
   ]),
   search: triggerEventSpec([], [], ["found-cards"], ["amount"]),
   boost: triggerEventSpec(["boosted-card"], ["boosted-card", "banished-card"], [], ["amount"]),
-  fuse: triggerEventSpec(["fused-card"], ["fused-card"], ["revealed-cards"], ["amount"]),
+  fuse: triggerEventSpec(
+    ["fused-card"],
+    ["fused-card"],
+    ["revealed-cards"],
+    ["amount", "fusedSupertype"],
+  ),
   charge: triggerEventSpec(["charging-card"], ["charging-card", "charged-card"]),
   "clash-win": triggerEventSpec(["revealed-card"]),
   "clash-lose": triggerEventSpec(["revealed-card"]),
@@ -530,10 +551,15 @@ const FAB_TRIGGER_EVENT_SPECS = {
     "reason",
   ]),
   "turn-face-up": triggerEventSpec(["object"]),
-  activate: triggerEventSpec(["activated-card"], undefined, undefined, ["abilityType"]),
+  awaken: triggerEventSpec(["object"]),
+  activate: triggerEventSpec(["activated-card"], undefined, undefined, [
+    "abilityType",
+    "lethalDamageTarget",
+  ]),
   "beat-chest": triggerEventSpec(["object"], ["object"], ["discarded-cards"], ["amount"]),
   clash: triggerEventSpec([]),
   "move-zone": triggerEventSpec(["moved-object"], undefined, undefined, [
+    "byActivatedAbilityOrActionCard",
     "from",
     "excludeFrom",
     "to",
@@ -543,7 +569,7 @@ const FAB_TRIGGER_EVENT_SPECS = {
     "reason",
   ]),
   "crowd-cheers": triggerEventSpec([]),
-  protect: triggerEventSpec([]),
+  protect: triggerEventSpec([], [], [], ["protectedHero"]),
   "crowd-boos": triggerEventSpec([]),
   "go-again": triggerEventSpec(["object"]),
   "gain-keyword": triggerEventSpec(["object"], undefined, undefined, ["keyword"]),
@@ -565,6 +591,7 @@ const FAB_TRIGGER_EVENT_SPECS = {
   ),
   "gain-life": triggerEventSpec([], [], [], ["amount"]),
   "lose-life": triggerEventSpec([], [], [], ["amount", "source"]),
+  cut: triggerEventSpec([], [], [], ["amount"]),
   opt: triggerEventSpec([], [], [], ["amount"]),
   reveal: triggerEventSpec(["revealed-card"], undefined, undefined, ["amount"]),
   look: triggerEventSpec(["looked-at-card"], undefined, undefined, ["amount"]),
@@ -695,6 +722,25 @@ function assertTriggerPattern(definition: FabCardDefinitionInput, value: unknown
     if (!allowedPatternKeys.has(key)) {
       throw invalidTriggerProgram(definition, `${eventName} does not support constraint ${key}`);
     }
+  }
+  if (value.lethalDamageTarget !== undefined && value.lethalDamageTarget !== "another-hero") {
+    throw invalidTriggerProgram(definition, "invalid lethal damage target");
+  }
+  if (
+    eventName === "lose-life" &&
+    value.source !== undefined &&
+    value.source !== "wager" &&
+    value.source !== "blood-debt"
+  ) {
+    throw invalidTriggerProgram(definition, "invalid life-loss source");
+  }
+  if (
+    (eventName === "draw" || eventName === "defend") &&
+    value.grouping !== undefined &&
+    value.grouping !== "individual" &&
+    value.grouping !== "multi-event"
+  ) {
+    throw invalidTriggerProgram(definition, `${eventName} has an unknown event grouping`);
   }
   if (!isRecord(value.actor) || !["any", "none", "player"].includes(String(value.actor.kind))) {
     throw invalidTriggerProgram(definition, "event pattern lacks an explicit actor");
@@ -830,6 +876,31 @@ function assertValidFabCardLayout(definition: FabCardDefinitionInput): void {
 /** Catalog/initialization diagnostic over immutable normalized base properties. */
 export function baseKeywordNames(def: FabRegisteredCardDefinition | undefined): string[] {
   return def?.base.keywords.map((keyword) => keyword.name) ?? [];
+}
+
+/** CR 4.1.5, 8.3.36. Evaluate printed Cloaked and the starting hero's
+ * continuous grant when the selected cards enter their equipment zones.
+ * This is a setup decision, never an instruction to re-hide a revealed card. */
+export function startsEquippedFaceDown(
+  card: FabRegisteredCardDefinition,
+  hero: FabRegisteredCardDefinition | undefined,
+): boolean {
+  if (baseKeywordNames(card).includes("cloaked")) return true;
+  if (!card.base.typeBox.types.includes("Equipment")) return false;
+  return (
+    hero?.base.abilities.some((ability) => {
+      if (ability.kind !== "static" || ability.staticKind !== "continuous") return false;
+      const effect = ability.effect;
+      return (
+        effect?.type === "grant-property" &&
+        effect.property.kind === "keyword" &&
+        effect.property.keyword.name === "cloaked" &&
+        effect.target?.selector === "object" &&
+        effect.target.player === "controller" &&
+        effect.target.filter?.typeBox?.types?.includes("Equipment") === true
+      );
+    }) ?? false
+  );
 }
 
 /** Catalog/initialization diagnostic; rules consumers must use FabRulesView. */

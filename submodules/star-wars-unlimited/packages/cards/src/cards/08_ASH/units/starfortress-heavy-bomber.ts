@@ -39,6 +39,22 @@ export const swuStarfortressHeavyBomber = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010174_EN_Star_Fortress_Heavy_Bomber_411dfd42bb.png",
     },
+    {
+      id: "8088612870",
+      artId: "swu-db:8088612870",
+      setCode: "ASH",
+      collectorNumber: "438",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/438.png",
+    },
+    {
+      id: "9401454737",
+      artId: "swu-db:9401454737",
+      setCode: "ASH",
+      collectorNumber: "676",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/676.png",
+    },
   ],
   abilities: [
     {

@@ -33,7 +33,13 @@ export const camiloMadrigalPrankster: CharacterCard = {
     lorcast: "crd_b07f766507574745ae00ade904bd2558",
     tcgPlayer: "649996",
   },
-  text: "MANY FORMS At the start of your turn, you may choose one:\n- This character gets +1 {L} this turn.\n- This character gains Challenger +2 this turn.",
+  text: [
+    {
+      title: "MANY FORMS",
+      description:
+        "At the start of your turn, you may choose one:\n- This character gets +1 {L} this turn.\n- This character gains Challenger +2 this turn.",
+    },
+  ],
   classifications: ["Storyborn", "Ally", "Madrigal"],
   abilities: [
     {

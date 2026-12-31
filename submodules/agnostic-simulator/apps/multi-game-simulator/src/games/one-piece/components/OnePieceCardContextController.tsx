@@ -3,14 +3,15 @@ import type {
   PotentialCardCommandDescriptor,
 } from "@tcg/op-engine/practice-st01";
 import type { SimulatorCardAction } from "@tcg/simulator-contract";
-import { CardContextMenuController } from "@tcg/simulator-ui";
+import { CardContextMenuController, useInteractionDraft } from "@tcg/simulator-ui";
 import { useCallback, useMemo, type ReactNode } from "react";
 
 import { useSimulatorSettings } from "../../../simulator/settings/index.ts";
-import type { OnePieceStaticBoard } from "../data/staticBoard.ts";
+import type { OnePieceSeatId, OnePieceStaticBoard } from "../data/staticBoard.ts";
 
 interface OnePieceCardContextControllerProps {
   readonly board: OnePieceStaticBoard;
+  readonly controlledSeatId: OnePieceSeatId;
   readonly actions: readonly LegalCommandDescriptor[];
   readonly cardActions: readonly PotentialCardCommandDescriptor[];
   readonly onAction?: (action: LegalCommandDescriptor) => void;
@@ -66,6 +67,7 @@ const ACTION_PRESENTATION: Record<
 
 export function OnePieceCardContextController({
   board,
+  controlledSeatId,
   actions,
   cardActions,
   onAction,
@@ -94,7 +96,7 @@ export function OnePieceCardContextController({
   const actionsForEntity = useCallback(
     (entityId: string): readonly SimulatorCardAction[] => {
       const entity = entityById.get(entityId);
-      if (!entity || entity.face === "hidden" || entity.ownerId !== "player") return [];
+      if (!entity || entity.face === "hidden" || entity.ownerId !== controlledSeatId) return [];
       const descriptors = cardActionsByEntity.get(entityId) ?? [];
       const normalized = descriptors.map((descriptor) =>
         normalizeCardAction(descriptor, entityId, commandRef(descriptor)),
@@ -124,7 +126,7 @@ export function OnePieceCardContextController({
       }
       return normalized;
     },
-    [cardActionsByEntity, entityById],
+    [cardActionsByEntity, controlledSeatId, entityById],
   );
 
   const executeAction = useCallback(
@@ -136,15 +138,18 @@ export function OnePieceCardContextController({
     [descriptorById, onAction],
   );
 
-  const promptActive = actions.some(
-    (action) =>
-      action.type === "resolvePrompt" ||
-      action.type === "chooseJoKenPo" ||
-      action.type === "chooseFirstPlayer" ||
-      action.type === "mulligan" ||
-      action.type === "keepHand" ||
-      action.type === "startGame",
-  );
+  const draft = useInteractionDraft();
+  const promptActive =
+    draft.active ||
+    actions.some(
+      (action) =>
+        action.type === "resolvePrompt" ||
+        action.type === "chooseJoKenPo" ||
+        action.type === "chooseFirstPlayer" ||
+        action.type === "mulligan" ||
+        action.type === "keepHand" ||
+        action.type === "startGame",
+    );
 
   return (
     <CardContextMenuController

@@ -6,7 +6,11 @@ import { runResolver } from "../ai-player.ts";
 import { semanticViewHash } from "../public-view-hash.ts";
 import { greedyStrategy } from "../strategies/greedy.ts";
 import type { AIStrategy, DecisionContext, EngineHandle, MoveDecision } from "../types.ts";
-import { evaluateBoard } from "./evaluate-board.ts";
+import {
+  CHOOMBATTLER_INFORMED_BOARD_WEIGHTS,
+  evaluateBoard,
+  type BoardEvaluationWeights,
+} from "./evaluate-board.ts";
 import { enumerateCandidateActions, enumerateChoiceActions } from "./shared.ts";
 
 type Action = Extract<MoveDecision, { kind: "command" }>;
@@ -58,6 +62,15 @@ export interface ExpertOracleOptions {
   maxNodes?: number;
   /** Value of each field Unit independent of its power; zero reproduces v9. */
   unitDevelopmentWeight?: number;
+  /** Board evaluation weights; defaults to the shipped evaluation. The
+   * Choombattler-informed variant ships as `choombattlerTunedOracleStrategy`. */
+  evaluationWeights?: BoardEvaluationWeights;
+  /** Registry id; defaults to "expert-oracle". */
+  name?: string;
+  /** Points per own field unit while going second in turns 1-5: the going-
+   * second seat needs early bodies to absorb the first player's aggro window
+   * (the Rogue AI's Go Solo + attack spike lands turns 4-6). 0 = off. */
+  secondPlayerDefense?: number;
 }
 
 function oracleView(engine: EngineHandle, player: PlayerId): FilteredMatchView {
@@ -98,9 +111,15 @@ function actions(ctx: DecisionContext): Action[] {
 
 // These weights are ours. The external bot's fitted constants are not portable
 // across different feature definitions, engines, and card pools.
-function score(engine: EngineHandle, root: PlayerId, unitDevelopmentWeight: number): number {
+function score(
+  engine: EngineHandle,
+  root: PlayerId,
+  unitDevelopmentWeight: number,
+  evaluationWeights?: BoardEvaluationWeights,
+  secondPlayerDefense = 0,
+): number {
   const view = oracleView(engine, root);
-  const base = evaluateBoard(view, root);
+  const base = evaluateBoard(view, root, evaluationWeights);
   if (view.gameEnded) return base;
   const handValue = (id: string) => {
     const player = view.players[id];
@@ -120,6 +139,20 @@ function score(engine: EngineHandle, root: PlayerId, unitDevelopmentWeight: numb
           unitDevelopmentWeight
       : 0;
   };
+  // Seat-aware opening: the going-second seat earns points for early bodies
+  // (prospective blockers) through the rival's aggro window, turns 1-5.
+  let secondPlayerBonus = 0;
+  if (
+    secondPlayerDefense > 0 &&
+    view.players[root]?.firstPlayer === false &&
+    view.turnNumber <= 5
+  ) {
+    const field = view.players[root]?.zones.field;
+    const unitCount = Array.isArray(field)
+      ? field.filter((card) => card.type === "unit").length
+      : 0;
+    secondPlayerBonus = Math.min(unitCount, 4) * secondPlayerDefense;
+  }
   return (
     base +
     handValue(root) -
@@ -129,7 +162,8 @@ function score(engine: EngineHandle, root: PlayerId, unitDevelopmentWeight: numb
     development(root) -
     Object.keys(view.players)
       .filter((id) => id !== root)
-      .reduce((sum, id) => sum + development(id), 0)
+      .reduce((sum, id) => sum + development(id), 0) +
+    secondPlayerBonus
   );
 }
 
@@ -157,6 +191,9 @@ export function createExpertOracleStrategy(options: ExpertOracleOptions = {}): A
     Number.isFinite(options.unitDevelopmentWeight)
       ? Math.max(0, options.unitDevelopmentWeight)
       : 40;
+  const evaluationWeights = options.evaluationWeights;
+  const name = options.name;
+  const secondPlayerDefense = positive(options.secondPlayerDefense, 0);
   // A fresh search at a pending choice must remember the live board that
   // opened it. Otherwise activate -> decline can look useful in each search
   // separately even though the real bot never advances. Scope history to the
@@ -242,7 +279,13 @@ export function createExpertOracleStrategy(options: ExpertOracleOptions = {}): A
           child = resolved;
         }
         if (seen.has(key(child, root))) continue;
-        const value = score(child, who, unitDevelopmentWeight);
+        const value = score(
+          child,
+          who,
+          unitDevelopmentWeight,
+          evaluationWeights,
+          secondPlayerDefense,
+        );
         if (value > bestScore) {
           best = child;
           bestScore = value;
@@ -259,7 +302,18 @@ export function createExpertOracleStrategy(options: ExpertOracleOptions = {}): A
         seen.add(hash);
         const next = actor(child, root);
         if (!next || boundary(child) || next === root)
-          return { ...line, engine: child, score: score(child, root, unitDevelopmentWeight), seen };
+          return {
+            ...line,
+            engine: child,
+            score: score(
+              child,
+              root,
+              unitDevelopmentWeight,
+              evaluationWeights,
+              secondPlayerDefense,
+            ),
+            seen,
+          };
         const reply = response(child, next, limit, seen);
         if (!reply) return undefined;
         child = reply;
@@ -311,7 +365,10 @@ export function createExpertOracleStrategy(options: ExpertOracleOptions = {}): A
         child = reply;
         seen.add(key(child, root));
       }
-      evaluated.push({ ...line, score: score(child, root, unitDevelopmentWeight) });
+      evaluated.push({
+        ...line,
+        score: score(child, root, unitDevelopmentWeight, evaluationWeights, secondPlayerDefense),
+      });
     }
     const ranked = rank(evaluated, replies);
     const best = ranked[0];
@@ -334,7 +391,7 @@ export function createExpertOracleStrategy(options: ExpertOracleOptions = {}): A
     };
   };
   return {
-    name: "expert-oracle",
+    name: name ?? "expert-oracle",
     decideAction: decide,
     decideChoice: {
       scry: (_choice, ctx) => decide(ctx),
@@ -355,3 +412,69 @@ export function createExpertOracleStrategy(options: ExpertOracleOptions = {}): A
 }
 
 export const expertOracleStrategy = createExpertOracleStrategy();
+
+/**
+ * Expert oracle with board weights shaped by the decoded Choombattler Expert
+ * evaluation (hand tax, ready-power emphasis, deck-out cliff, unit-count
+ * material). Opt-in/testOnly until it passes the paired bot-lab gate.
+ */
+export const choombattlerTunedOracleStrategy = createExpertOracleStrategy({
+  evaluationWeights: CHOOMBATTLER_INFORMED_BOARD_WEIGHTS,
+  name: "expert-oracle-choombattler",
+});
+
+/**
+ * Bounded variant for bulk training seats: same Choombattler-informed weights
+ * with a node budget that keeps every per-decision search sub-second. The
+ * full-search variant can explode on pathological states, which would hang
+ * server-side bulk generation.
+ */
+export const choombattlerFastOracleStrategy = createExpertOracleStrategy({
+  evaluationWeights: CHOOMBATTLER_INFORMED_BOARD_WEIGHTS,
+  name: "oracle-fast",
+  beamWidth: 3,
+  depthLimit: 6,
+  replyLines: 2,
+  maxNodes: 800,
+});
+
+/**
+ * Deep-search variant targeting the Choombattler Expert worker: doubled
+ * beam/depth budget plus the Choombattler-informed board weights, tuned from
+ * logged loss patterns (we lose the gig race and die around turns 9-12, so
+ * unit-body and ready-power carry extra weight vs the shipped defaults).
+ * ~6-10x slower per decision than the shipped oracle; opt-in for reference
+ * matches, not production.
+ */
+export const choombattlerDeepOracleStrategy = createExpertOracleStrategy({
+  evaluationWeights: CHOOMBATTLER_INFORMED_BOARD_WEIGHTS,
+  name: "expert-oracle-choombattler-deep",
+  beamWidth: 9,
+  depthLimit: 20,
+  replyLines: 6,
+  maxNodes: 3500,
+  unitDevelopmentWeight: 55,
+  secondPlayerDefense: 60,
+});
+
+/**
+ * Deep v2: same doubled search as the deep variant with defense-weighted
+ * board eval (higher blocker coverage and deck-out panic) targeting the
+ * Rogue AI's turn-4-12 aggro window, where the v1 deep variant loses most
+ * of its games.
+ */
+export const choombattlerDeepV2OracleStrategy = createExpertOracleStrategy({
+  evaluationWeights: {
+    ...CHOOMBATTLER_INFORMED_BOARD_WEIGHTS,
+    blockerCoverage: 34,
+    deckPanic: 220,
+    handSize: -16,
+    readyPower: 24,
+  },
+  name: "expert-oracle-choombattler-deep-v2",
+  beamWidth: 9,
+  depthLimit: 20,
+  replyLines: 6,
+  maxNodes: 3500,
+  unitDevelopmentWeight: 55,
+});

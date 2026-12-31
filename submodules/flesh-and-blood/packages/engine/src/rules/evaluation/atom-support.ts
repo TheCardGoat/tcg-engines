@@ -235,6 +235,21 @@ export function record(
     atomId: entry.atom.atomId,
   });
   if (operation === "prevented") return;
+  // A full stage-one copy replaces the text box in one application. Give
+  // each copied property its actual source so the reconciler can introduce
+  // its static effects at that stage, just as it does for stage-six grants.
+  if (property === "copyable-properties") {
+    const source = { operation: "copy", effectId: entry.effectId, atomId: entry.atom.atomId };
+    for (const { name } of subject.properties.keywords) {
+      subject.provenance.push({ ...source, property: `keyword:${name}` });
+    }
+    for (const { id } of subject.properties.abilities) {
+      subject.provenance.push({ ...source, property: `ability:${id}` });
+    }
+  }
+  // A single copy atom grants several keywords and abilities. Keep the
+  // provenance of each, but only submit its final value for reconciliation.
+  if (entry.atom.kind === "copy-abilities" && operation === "grant") return;
   subject.applications.push(
     createApplication(
       entry,

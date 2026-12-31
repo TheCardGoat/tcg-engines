@@ -31,6 +31,7 @@ export const duchessCosmopolitanCat: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_2252afcd4e864c989912035aa9591f1f",
+    tcgPlayer: "722503",
   },
   text: [
     {

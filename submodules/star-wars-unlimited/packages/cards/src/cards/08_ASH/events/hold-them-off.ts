@@ -36,6 +36,22 @@ export const swuHoldThemOff = {
       rarity: "uncommon",
       imageUrl: "https://cdn.starwarsunlimited.com//08010139_EN_Hold_Them_Off_2d24abc3e1.png",
     },
+    {
+      id: "5425088122",
+      artId: "swu-db:5425088122",
+      setCode: "ASH",
+      collectorNumber: "403",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/403.png",
+    },
+    {
+      id: "8834852299",
+      artId: "swu-db:8834852299",
+      setCode: "ASH",
+      collectorNumber: "641",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/641.png",
+    },
   ],
   abilities: [
     ability.action({

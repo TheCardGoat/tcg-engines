@@ -1,5 +1,5 @@
 import { getCard } from "@tcg/star-wars-unlimited-cards";
-import type { SwuCardDefinition, SwuZone } from "@tcg/star-wars-unlimited-types";
+import type { SwuCardDefinition, SwuKeyword, SwuZone } from "@tcg/star-wars-unlimited-types";
 import { addCardToState, createInitialState, registerDefinition } from "../state.ts";
 import type { CreateMatchOptions } from "../state.ts";
 import type { MatchState, PlayerId, RuntimeCard } from "../types.ts";
@@ -25,7 +25,7 @@ export interface FixtureCardState {
   readonly shield?: number;
   readonly temporaryPower?: number;
   readonly temporaryHp?: number;
-  readonly keywords?: readonly string[];
+  readonly keywords?: readonly SwuKeyword[];
   readonly traits?: readonly string[];
   readonly upgrades?: readonly FixtureCardEntry[];
   readonly capturedCards?: readonly FixtureCardEntry[];
@@ -50,6 +50,7 @@ export interface PlayerFixture {
 
 export interface SwuTestFixture {
   readonly id?: string;
+  readonly seed?: number;
   readonly activePlayer?: PlayerId;
   readonly phase?: MatchState["phase"];
   readonly phaseHistory?: Partial<MatchState["phaseHistory"]>;
@@ -111,8 +112,17 @@ function addFixtureCard(
     keywords: [...(fixtureState?.keywords ?? definition.keywords ?? [])],
     traits: [...(fixtureState?.traits ?? definition.traits ?? [])],
   });
-  const explicitInstanceId = fixtureState?.instanceId ?? fixtureState?.alias;
+  const runtime = withFixtureId(state, card, fixtureState?.instanceId ?? fixtureState?.alias);
+  for (const entry of fixtureState?.upgrades ?? []) {
+    const upgrade = addFixtureCard(state, owner, zone, entry);
+    runtime.upgrades.push(upgrade.instanceId);
+  }
+  return runtime;
+}
+function withFixtureId(state: MatchState, card: RuntimeCard, explicitInstanceId?: string) {
   if (explicitInstanceId) {
+    if (Object.hasOwn(state.cards, explicitInstanceId) && explicitInstanceId !== card.instanceId)
+      throw new Error("Repeated fixture card ID " + explicitInstanceId);
     delete state.cards[card.instanceId];
     state.cards[explicitInstanceId] = { ...card, instanceId: explicitInstanceId };
     return state.cards[explicitInstanceId];
@@ -232,7 +242,27 @@ function applyPlayerFixture(
       ? fixture.resource
       : normalizeEntries(fixture.resource).length;
   player.resources = resourceCount;
-  player.readyResources = fixture.readyResources ?? resourceCount;
+  const resources = Object.values(state.cards).filter(
+    (c) => c.controller === playerId && c.zone === "resource",
+  );
+  player.readyResources = fixture.readyResources ?? resources.filter((c) => !c.exhausted).length;
+  if (fixture.readyResources !== undefined)
+    resources.forEach((card, i) => {
+      card.exhausted = i >= player.readyResources;
+    });
+  for (const zone of ["leader", "base"] as const) {
+    const entry = fixture[zone];
+    const current = Object.values(state.cards).find((c) => c.owner === playerId && c.zone === zone);
+    if (!current || !entry || !isFixtureCardState(entry)) continue;
+    current.exhausted = entry.exhausted ?? false;
+    current.damage = entry.damage ?? 0;
+    const host = withFixtureId(state, current, entry.instanceId ?? entry.alias);
+    if (zone === "base")
+      for (const attachment of entry.upgrades ?? []) {
+        const upgrade = addFixtureCard(state, playerId, zone, attachment);
+        host.upgrades.push(upgrade.instanceId);
+      }
+  }
 }
 
 export function createFixtureState(fixture: SwuTestFixture = {}): MatchState {
@@ -259,7 +289,18 @@ export function createFixtureState(fixture: SwuTestFixture = {}): MatchState {
   };
   const state = createInitialState({
     id: fixture.id ?? "swu-test-match",
-    firstPlayer,
+    // Initiative can belong to the inactive player during an action phase.
+    firstPlayer:
+      playerOne.hasInitiative !== undefined
+        ? playerOne.hasInitiative
+          ? P1
+          : P2
+        : playerTwo.hasInitiative !== undefined
+          ? playerTwo.hasInitiative
+            ? P2
+            : P1
+          : firstPlayer,
+    seed: fixture.seed ?? 1,
     players,
   });
 
@@ -268,6 +309,7 @@ export function createFixtureState(fixture: SwuTestFixture = {}): MatchState {
   }
 
   state.phase = fixture.phase ?? "action";
+  if (state.phase !== "setup") delete state.setupStep;
   state.phaseHistory = {
     ...state.phaseHistory,
     ...fixture.phaseHistory,

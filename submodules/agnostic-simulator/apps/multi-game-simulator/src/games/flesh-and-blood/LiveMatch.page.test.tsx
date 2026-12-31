@@ -1,3 +1,4 @@
+import { webcrypto } from "node:crypto";
 import type { GatewayConnectionState } from "@tcg/gateway-client";
 import { LIVE_MATCH_HEARTBEAT_INTERVAL_MS } from "@tcg/game-page-contract";
 import { FabPresentationCatalogProvider } from "./FabPresentationCatalog";
@@ -244,18 +245,19 @@ function liveRoute(concede: boolean) {
   };
 }
 
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 404 }));
+  // Keep correlation IDs deterministic while the registry verifies the catalog hash.
+  vi.stubGlobal("crypto", { randomUUID: () => "correlation-1", subtle: webcrypto.subtle });
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
 describe.sequential("FAB live concession", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 404 }));
-    vi.stubGlobal("crypto", { randomUUID: () => "correlation-1" });
-  });
-
-  afterEach(() => {
-    cleanup();
-    vi.unstubAllGlobals();
-  });
-
   it("requests hosted undo, consumes the restored state, and clears availability", () => {
     const route = liveRoute(true);
     mocks.route.mockReturnValue({
@@ -1208,9 +1210,7 @@ describe.sequential("FAB live concession", () => {
 });
 
 describe("FAB live session routing", () => {
-  afterEach(cleanup);
   it("waits for session preparation and renders cancellation without joining a game", () => {
-    vi.clearAllMocks();
     mocks.route.mockReturnValue({ error: null, session: { phase: "starting" } });
     const { rerender } = render(
       <MantineProvider>
@@ -1230,25 +1230,13 @@ describe("FAB live session routing", () => {
     );
     expect(screen.getByText("Opponent left preparation.")).not.toBeNull();
     expect(
-      (screen.getByRole("link", { name: "Return to matchmaking" }) as HTMLAnchorElement)
-        .pathname,
+      (screen.getByRole("link", { name: "Return to matchmaking" }) as HTMLAnchorElement).pathname,
     ).toBe("/flesh-and-blood/matchmaking");
     expect(mocks.join).not.toHaveBeenCalled();
   });
 });
 
 describe("FAB live pregame projection", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 404 }));
-    vi.stubGlobal("crypto", { randomUUID: () => "correlation-1" });
-  });
-
-  afterEach(() => {
-    cleanup();
-    vi.unstubAllGlobals();
-  });
-
   it("renders a JSON-round-tripped owner pool hydrated from real authored cards", () => {
     const resolved = resolvePracticeDeckSelection(
       "cc-las-vegas-3rd-dorinthea",
@@ -1288,22 +1276,11 @@ describe("FAB live pregame projection", () => {
     );
 
     expect(screen.getByRole("button", { name: "Confirm selection" })).not.toBeNull();
-    expect(screen.getByText("Dorinthea Ironsong")).not.toBeNull();
+    expect(screen.getByRole("button", { name: /Dorinthea Ironsong/ })).not.toBeNull();
   });
 });
 
 describe("FAB live match wire-state conversion", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 404 }));
-    vi.stubGlobal("crypto", { randomUUID: () => "correlation-1" });
-  });
-
-  afterEach(() => {
-    cleanup();
-    vi.unstubAllGlobals();
-  });
-
   it("applies fresh reveal resources atomically and replaces rather than merges snapshots", () => {
     const route = liveRoute(true);
     const emptyZones = Object.fromEntries(

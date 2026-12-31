@@ -30,6 +30,14 @@ export const swuAdvantage = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010_T02_EN_Advantage_a4945d4f67.png",
     },
+    {
+      id: "2649210672",
+      artId: "swu-db:2649210672",
+      setCode: "ASH",
+      collectorNumber: "T05",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/T05.png",
+    },
   ],
   abilities: [
     ability.triggered(

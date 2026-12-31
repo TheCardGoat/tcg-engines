@@ -37,7 +37,8 @@ export const aladdinGenieMischievousPalsEnchantedI18n: Record<Languages, I18nPro
     version: "Potes facétieux",
     text: [
       {
-        title: "<Alter> 3 {I}",
+        title:
+          "<Alter> 3 {I} (Vous pouvez payer 3 {I} pour jouer ce personnage sur l'un de vos personnages nommé Aladdin ou Génie.)",
       },
       {
         title: "Tour de passe-passe",

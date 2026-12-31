@@ -83,11 +83,7 @@ describe("Ruinous Pillars of Qidao — West to East sacrifice", () => {
     changeShiftingCurrents(game, "west");
     expect(game.state.objects[source.objectId]!.zone).toBe("field");
     changeShiftingCurrents(game, "east");
-    if (game.state.decision?.kind === "announce-triggered-ability") {
-      answerDecision(game, "announce-triggered-ability", {
-        targets: { "target-1": [ally.objectId] },
-      });
-    }
+    expect(game.state.decision).toBeNull();
     expect(
       game.state.stack.some(
         (item) => item.kind === "triggered-ability" && item.ability.id === "pmx99jrukm-a2",
@@ -95,6 +91,32 @@ describe("Ruinous Pillars of Qidao — West to East sacrifice", () => {
     ).toBe(true);
     passEffectsStack(game);
     expect(game.state.objects[source.objectId]!.zone).not.toBe("field");
+    expect(game.state.objects[ally.objectId]!.zone).toBe("field");
+    expect(game.state.decision?.kind).toBe("announce-triggered-ability");
+    expect(() =>
+      answerDecision(game, "announce-triggered-ability", {
+        targets: { "target-1": [opponent.zone("field")[0]!.objectId] },
+      }),
+    ).toThrow();
+    answerDecision(game, "announce-triggered-ability", {
+      targets: { "target-1": [ally.objectId] },
+    });
+    passEffectsStack(game);
     expect(game.state.objects[ally.objectId]!.zone).toBe("graveyard");
+  });
+
+  it("still sacrifices the domain when there is no non-champion target", () => {
+    const game = startWithShiftingCurrentsNorth({
+      lineage: [kongmingLevel(1)],
+      playerOneZones: { field: [ruinousPillarsOfQidao] },
+      playerTwoZones: { field: [] },
+    });
+    const domain = game.player("player-one").card(ruinousPillarsOfQidao);
+    changeShiftingCurrents(game, "west");
+    changeShiftingCurrents(game, "east");
+    passEffectsStack(game);
+    expect(game.state.objects[domain.objectId]!.zone).not.toBe("field");
+    expect(game.state.stack).toHaveLength(0);
+    expect(game.state.decision).toBeNull();
   });
 });

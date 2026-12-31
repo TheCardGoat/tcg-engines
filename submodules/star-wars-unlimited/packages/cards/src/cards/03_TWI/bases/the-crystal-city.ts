@@ -8,6 +8,7 @@ export const swuTheCrystalCity = {
   id: "7303722102",
   rarity: "common",
   aspects: ["vigilance"],
+  traits: ["christophsis"],
   types: ["base"],
   setId: {
     set: "TWI",

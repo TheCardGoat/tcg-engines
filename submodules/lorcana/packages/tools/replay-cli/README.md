@@ -103,4 +103,4 @@ then `--open` to verify the moment in the UI and check the opponent's side.
 
 - Skill: [`.agents/skills/replay-debugging`](../../../.agents/skills/replay-debugging/SKILL.md)
 - Command: [`.agents/commands/replay-debug.md`](../../../.agents/commands/replay-debug.md)
-- Triage flow: [`.claude/commands/triage-player-report.md`](../../../.claude/commands/triage-player-report.md)
+- Triage flow: [`.agents/commands/triage-player-report.md`](../../../.agents/commands/triage-player-report.md)

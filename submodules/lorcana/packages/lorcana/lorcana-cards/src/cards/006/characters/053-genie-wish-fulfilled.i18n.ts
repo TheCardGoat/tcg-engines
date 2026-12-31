@@ -9,7 +9,7 @@ export const genieWishFulfilledI18n: Record<Languages, I18nProperties> = {
         title: "Evasive",
       },
       {
-        title: "WHAT HAPPENS NOW?",
+        title: "WHAT COMES NEXT?",
         description: "When you play this character, draw a card.",
       },
     ],
@@ -61,7 +61,7 @@ export const genieWishFulfilledI18n: Record<Languages, I18nProperties> = {
         title: "Evasivo",
       },
       {
-        title: "¿QUÉ PASA AHORA?",
+        title: "¿QUÉ VIENE DESPUÉS?",
         description: "Cuando juegues con este personaje, roba una carta.",
       },
     ],

@@ -3,7 +3,10 @@ import { FabTestEngine, FAB_MANUAL_HARNESS } from "@tcg/flesh-and-blood-engine/t
 import { dash } from "../heroes/dash.ts";
 import { bravo } from "../heroes/bravo.ts";
 import { torrentOfTempoYellow } from "./torrent-of-tempo.ts";
-import { rushingRiverRed } from "./rushing-river.ts";
+import { snatchRed } from "./snatch.ts";
+import { nimblismBlue } from "./nimblism.ts";
+import { brutalAssaultBlue } from "./brutal-assault.ts";
+import { rushingRiverRed, rushingRiverYellow, rushingRiverBlue } from "./rushing-river.ts";
 
 /**
  * Rushing River (CRU060) — Ninja Action - Attack, cost 0, power 3, def 3,
@@ -24,12 +27,6 @@ import { rushingRiverRed } from "./rushing-river.ts";
  *   go again arrives ONLY with the armed combo (grant-property), never
  *   as a card-level keyword (removed 2026-08-19: unprinted).
  *
- * Engine gap (plan §5 row, this batch): the granted trigger's counts use
- * `attacks-hit-this-combat-chain`, which the engine's count evaluator does
- * not implement — resolving the hit throws "Unsupported FAB target count
- * for CRU060-a1". The on-hit draw/put clause is therefore pinned as a
- * misbehavior (throw) rather than asserted; provable fragments (combo
- * +1{p}, go again, printed stats, combo gating) are asserted normally.
  */
 
 /** Seat the armed combo on an open chain: Torrent of Tempo (link 1). */
@@ -63,27 +60,60 @@ describe("Rushing River (CRU060) AAA", () => {
     expect(link?.keywords ?? []).toContain("go-again"); // Granted by the armed combo.
   });
 
-  it("combo hit: draw X then put X from hand on top, X=2 attacks that have hit", () => {
+  it("draws two before choosing which two of three cards to return and in what order", () => {
     const game = FabTestEngine.start(
       {
         hero: bravo,
-        hand: [torrentOfTempoYellow, rushingRiverRed],
+        hand: [torrentOfTempoYellow, rushingRiverRed, snatchRed],
         resourcePoints: 2,
         actionPoints: 2,
-        deck: 6,
+        deck: [nimblismBlue, brutalAssaultBlue],
       },
-      { hero: dash, hand: [], deck: 6 },
+      { hero: dash, hand: [], life: 20, deck: 6 },
       FAB_MANUAL_HARNESS,
     );
     const Bravo = playTorrentLead(game);
-
     Bravo.playAttack(rushingRiverRed);
-    game.helpers.resolveRestOfCombat();
-    game.helpers.resolveUntilIdle({ entityTargets: "minimum" });
-
-    expect(Bravo.zone("hand")).toHaveLength(0);
-    expect(Bravo.zone("deck")).toHaveLength(6);
+    game.untilIdle({ entityTargets: "pause" });
+    const q = Bravo.expectDecision("entity-target");
+    expect(q.min).toBe(2);
+    expect(q.max).toBe(2);
+    expect(Bravo.zone("hand")).toHaveLength(3);
+    Bravo.target(snatchRed, brutalAssaultBlue);
+    game.untilIdle({ ordering: "listed" });
+    expect(Bravo.zone("hand")).toEqual([nimblismBlue.canonicalId]);
+    expect(Bravo.zone("deck")).toEqual([snatchRed.canonicalId, brutalAssaultBlue.canonicalId]);
   });
+
+  it.each([
+    { river: rushingRiverYellow, bottom: brutalAssaultBlue, top: nimblismBlue },
+    { river: rushingRiverBlue, bottom: nimblismBlue, top: brutalAssaultBlue },
+  ])(
+    "lets the player order both cards even with no other cards in hand ($river.slug)",
+    ({ river, top, bottom }) => {
+      const game = FabTestEngine.start(
+        {
+          hero: bravo,
+          hand: [torrentOfTempoYellow, river],
+          resourcePoints: 2,
+          actionPoints: 2,
+          deck: [nimblismBlue, brutalAssaultBlue],
+        },
+        { hero: dash, hand: [], life: 20, deck: 6 },
+        FAB_MANUAL_HARNESS,
+      );
+      const Bravo = playTorrentLead(game);
+      Bravo.playAttack(river);
+      const order = game.advanceToDecision(Bravo, "ordering");
+      expect(order.entries).toHaveLength(2);
+      expect(Bravo.zone("hand")).toHaveLength(2);
+      const orderedIds = [Bravo.ref(bottom).instanceId, Bravo.ref(top).instanceId];
+      game.answerDecision(Bravo.id, { kind: "ordering", orderedIds });
+      game.untilIdle({ ordering: "listed" });
+      expect(Bravo.zone("hand")).toHaveLength(0);
+      expect(Bravo.zone("deck")).toEqual([bottom.canonicalId, top.canonicalId]);
+    },
+  );
 
   it("boundary: solo Rushing River (no combo) hits for printed 3{p}, keeps the action point spent, and draws nothing", () => {
     const game = FabTestEngine.start(

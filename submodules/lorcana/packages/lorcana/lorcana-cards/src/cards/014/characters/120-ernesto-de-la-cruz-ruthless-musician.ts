@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { ernestoDeLaCruzRuthlessMusicianI18n } from "./120-ernesto-de-la-cruz-ruthless-musician.i18n";
+
 import { singer } from "../../../helpers/abilities/singer";
 
 export const ernestoDeLaCruzRuthlessMusician: CharacterCard = {
@@ -32,6 +33,7 @@ export const ernestoDeLaCruzRuthlessMusician: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_88b54a70ed1c4bbc96dc741952224222",
+    tcgPlayer: "722470",
   },
   text: [
     {

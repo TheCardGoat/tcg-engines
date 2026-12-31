@@ -80,6 +80,27 @@ bun run src/automation/benchmark.ts --games=12 --decks=red-aggro,blue-control --
 RUN_OP_BOT_BATCHES=1 vp test run src/automation
 ```
 
+### Release matches
+
+Run this optional check from `packages/engine` after changing sets, deck
+rules or prompts. The monthly run includes the short regression tests.
+
+```sh
+bun run src/automation/playtest/release-matches.ts --sets EB05,OP18,ST37,ST38 --from 0 --rounds 24
+```
+
+Use enough products to build a legal Standard deck for each Leader. Each
+round rotates opponents, card selection, first player and bot policies.
+For a failure at `refresh-7-2`, repeat the same products with `--from 7
+--rounds 1`. The last number is the Leader index. Keep the same catalog
+revision for a comparison.
+
+The run requires a rules win, legal commands, no judge intervention, valid
+final state and player views, and an identical replay after JSON transport.
+Investigate `withoutPlayCommand` with focused tests. Counter events and
+other cards that use a different command can appear in that list even
+when they resolved in battle.
+
 ### Bot-lab (gauntlet / tournament)
 
 The cross-game CLI is `pnpm bot-lab` (from repo root) or

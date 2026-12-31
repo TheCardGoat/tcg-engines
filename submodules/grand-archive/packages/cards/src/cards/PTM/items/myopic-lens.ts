@@ -63,15 +63,9 @@ export const myopicLens: GrandArchiveCard<GrandArchiveAbilityDefinition, "card">
               action: "glimpse",
             },
             operation: {
-              kind: "replace-with",
-              effect: {
-                kind: "keyword-action",
-                action: "glimpse",
-                player: {
-                  binding: "target-player",
-                },
-                amount: 2,
-              },
+              kind: "modify-amount",
+              operation: "set",
+              amount: 2,
             },
             duration: {
               kind: "for-next-event",

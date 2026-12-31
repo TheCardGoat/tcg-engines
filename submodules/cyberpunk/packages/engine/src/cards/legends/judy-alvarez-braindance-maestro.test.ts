@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
   welcomeToNightCityRetailCarnageAtTheColosseum,
+  welcomeToNightCityRetailBootlegBlackSapphireShow,
   welcomeToNightCityRetailFieldOperator,
   welcomeToNightCityRetailFloorIt,
   welcomeToNightCityRetailJudyAlvarezBraindanceMaestro,
@@ -20,22 +21,6 @@ const fieldOperator = welcomeToNightCityRetailFieldOperator;
 const malfini = welcomeToNightCityRetailOffdutyMalfini;
 const program = welcomeToNightCityRetailRebootOptics;
 const gear = welcomeToNightCityRetailKiroshiOptics;
-
-function resolveJudyPlayTrigger(engine: CyberpunkTestEngine): void {
-  const choice = engine.getState().G.turnMetadata.pendingChoice;
-  if (!choice || choice.type !== "chooseTrigger") {
-    throw new Error("Expected a trigger-order choice after playing the BRAINDANCE Program.");
-  }
-  const judyTrigger = choice.payload.options.find(
-    (option) => option.cardName === judy.displayName && option.abilityIndex === 0,
-  );
-  if (!judyTrigger) throw new Error("Expected Judy's BRAINDANCE trigger in the trigger queue.");
-  engine.executeMove(
-    "resolveTrigger",
-    { args: { triggerId: judyTrigger.triggerId } },
-    choice.chooserId,
-  );
-}
 
 describe("Judy Álvarez — Braindance Maestro", () => {
   it("is the exact blue Ganger Mox Techie Legend with both printed abilities", () => {
@@ -109,7 +94,6 @@ describe("Judy Álvarez — Braindance Maestro", () => {
     const operatorPower = getEffectivePower(engine.getState(), operatorCard.instanceId);
 
     engine.playCard(braindance, { as: P1 });
-    resolveJudyPlayTrigger(engine);
 
     const choice = engine.getState().G.turnMetadata.pendingChoice;
     if (!choice || choice.type !== "chooseTarget")
@@ -124,6 +108,27 @@ describe("Judy Álvarez — Braindance Maestro", () => {
     engine.resolveEffectTargetIds([zealotsCard.instanceId], { as: P1 });
     expect(getEffectivePower(engine.getState(), zealotsCard.instanceId)).toBe(zealotsPower + 1);
     expect(getEffectivePower(engine.getState(), operatorCard.instanceId)).toBe(operatorPower);
+  });
+
+  it("resolves the Program before Judy's pending play trigger", () => {
+    const show = welcomeToNightCityRetailBootlegBlackSapphireShow;
+    const engine = CyberpunkTestEngine.createWithFixture(
+      {
+        hand: [show],
+        legendArea: [{ card: judy, faceDown: false }],
+        field: [zealots, fieldOperator],
+        deck: [malfini],
+        eddies: 5,
+      },
+      undefined,
+      { preserveDeckOrder: true },
+    );
+    engine.playCard(show, { as: P1 });
+    expect(engine.getCardsInZone("trash", P1).map((card) => card.definitionId)).toContain(show.id);
+    expect(engine.getCardsInZone("eddieArea", P1).map((card) => card.definitionId)).toContain(
+      malfini.id,
+    );
+    expect(engine.getState().G.turnMetadata.pendingChoice).toMatchObject({ type: "chooseTarget" });
   });
 
   it("does not trigger for a Program without the BRAINDANCE classification", () => {
@@ -153,7 +158,6 @@ describe("Judy Álvarez — Braindance Maestro", () => {
     const basePower = getEffectivePower(engine.getState(), unit.instanceId);
 
     engine.playCard(braindance, { as: P1 });
-    resolveJudyPlayTrigger(engine);
     engine.resolveEffectTargetIds([unit.instanceId], { as: P1 });
     expect(getEffectivePower(engine.getState(), unit.instanceId)).toBe(basePower + 1);
     engine.completeTurn({ as: P1 });

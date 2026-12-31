@@ -165,8 +165,13 @@ export const peerTheDepths: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
                   kind: "bound",
                   binding: "banished-card",
                 },
+                actor: {
+                  binding: "target-opponent",
+                },
+                affectedSet: "locked",
+                fromZone: "banishment",
                 duration: {
-                  kind: "until-end-of-turn",
+                  kind: "until-end-of-next-turn",
                   whose: {
                     binding: "target-opponent",
                   },
@@ -180,8 +185,13 @@ export const peerTheDepths: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
                   kind: "bound",
                   binding: "banished-card",
                 },
+                actor: {
+                  binding: "target-opponent",
+                },
+                affectedSet: "locked",
+                fromZone: "banishment",
                 duration: {
-                  kind: "until-end-of-turn",
+                  kind: "until-end-of-next-turn",
                   whose: {
                     binding: "target-opponent",
                   },

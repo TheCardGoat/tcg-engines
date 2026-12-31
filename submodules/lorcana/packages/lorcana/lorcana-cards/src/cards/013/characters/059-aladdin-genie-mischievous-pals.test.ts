@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { LorcanaMultiplayerTestEngine, createMockCharacter } from "@tcg/lorcana-engine/testing";
 import { aladdinGenieMischievousPals } from "./059-aladdin-genie-mischievous-pals";
+import { aladdinGenieMischievousPalsEnchanted } from "./232-aladdin-genie-mischievous-pals-enchanted";
 
 const aladdinShiftBase = createMockCharacter({
   id: "aladdin-genie-mischievous-pals-shift-base",
@@ -69,3 +70,55 @@ describe("Aladdin & Genie - Mischievous Pals", () => {
     }
   });
 });
+
+// SLEIGHT OF HAND's "any number" includes zero. Accepting that choice completes
+// its first instruction; declining the initial may does not. CR 6.1.3–6.1.5.1.
+for (const card of [aladdinGenieMischievousPals, aladdinGenieMischievousPalsEnchanted]) {
+  describe(`${card.id}: SLEIGHT OF HAND zero-card choice`, () => {
+    for (const keepCard of [false, true]) {
+      it(`draws one after accepting zero with ${keepCard ? "a card" : "no cards"} left in hand`, () => {
+        const engine = LorcanaMultiplayerTestEngine.createWithFixture({
+          hand: keepCard ? [card, bottomCardOne] : [card],
+          inkwell: card.cost,
+          deck: [drawnCards[0]!],
+        });
+        try {
+          const player = engine.asPlayerOne();
+          expect(player.playCard(card)).toBeSuccessfulCommand();
+          expect(
+            player.resolvePendingByCard(card, {
+              resolveOptional: true,
+              targets: [],
+            }),
+          ).toBeSuccessfulCommand();
+          expect(engine.asServer().getCardZone(drawnCards[0]!)).toBe("hand");
+          if (keepCard) expect(engine.asServer().getCardZone(bottomCardOne)).toBe("hand");
+          expect(player.getBagCount()).toBe(0);
+          expect(player.getPendingEffects()).toHaveLength(0);
+        } finally {
+          engine.dispose();
+        }
+      });
+    }
+
+    it("does not draw when the initial optional effect is declined", () => {
+      const engine = LorcanaMultiplayerTestEngine.createWithFixture({
+        hand: [card, bottomCardOne],
+        inkwell: card.cost,
+        deck: [drawnCards[0]!],
+      });
+      try {
+        const player = engine.asPlayerOne();
+        expect(player.playCard(card)).toBeSuccessfulCommand();
+        expect(
+          player.resolvePendingByCard(card, { resolveOptional: false }),
+        ).toBeSuccessfulCommand();
+        expect(engine.asServer().getCardZone(drawnCards[0]!)).toBe("deck");
+        expect(engine.asServer().getCardZone(bottomCardOne)).toBe("hand");
+        expect(player.getBagCount()).toBe(0);
+      } finally {
+        engine.dispose();
+      }
+    });
+  });
+}

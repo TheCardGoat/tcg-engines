@@ -129,8 +129,15 @@ describe("Supply Drone — recollection materialization", () => {
               zone: "material-deck",
             });
             if (index === 0) {
+              const declined = GrandArchiveTestEngine.fromState(
+                game.program,
+                structuredClone(game.state),
+              );
+              answerDecision(declined, "resolve-effect-choice", []);
+              expect(declined.state.decision).toBeNull();
+              expect(declined.state.objects[selected.objectId]!.zone).toBe("material-deck");
+              expect(declined.player(player.id).zone("memory")).toHaveLength(memory.length);
               for (const invalid of [
-                [],
                 [player.card(baubleOfAbundance).objectId],
                 [player.card(slateWhetstone).objectId],
                 [player.card(oneMemoryBullet).objectId],

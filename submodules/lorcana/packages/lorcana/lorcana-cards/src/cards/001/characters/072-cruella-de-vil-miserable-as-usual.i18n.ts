@@ -14,29 +14,29 @@ export const cruellaDeVilMiserableAsUsualI18n: Record<Languages, I18nProperties>
   },
   de: {
     name: "Cruella De Vil",
-    version: "Miserable As Usual",
+    version: "Miserabel wie immer",
     text: [
       {
-        title: "You'll Be Sorry!",
+        title: "Das wird euch noch Leidtun!",
         description:
-          "When this character is challenged and banished, you may return chosen character to their player's hand.",
+          "Wenn dieser Charakter durch eine Herausforderung verbannt wird, darfst du einen Charakter deiner Wahl zurück auf die zugehörige Hand schicken.",
       },
     ],
   },
   fr: {
-    name: "Cruella De Vil",
-    version: "Miserable As Usual",
+    name: "CRUELLA D'ENFER",
+    version: "Cruelle Diablesse",
     text: [
       {
-        title: "You'll Be Sorry!",
+        title: "VOUS LES REGRETTEREZ!",
         description:
-          "When this character is challenged and banished, you may return chosen character to their player's hand.",
+          "Lorsque ce personnage est défié et banni, vous pouvez choisir un personnage que son propriétaire reprend en main.",
       },
     ],
   },
   it: {
     name: "Cruella De Vil",
-    version: "Miserable As Usual",
+    version: "Miserable as Usual",
     text: [
       {
         title: "You'll Be Sorry!",

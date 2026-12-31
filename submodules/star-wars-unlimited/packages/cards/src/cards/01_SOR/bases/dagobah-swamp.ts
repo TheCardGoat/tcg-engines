@@ -8,6 +8,7 @@ export const swuDagobahSwamp = {
   id: "3810584393",
   rarity: "common",
   aspects: ["vigilance"],
+  traits: ["dagobah"],
   types: ["base"],
   setId: {
     set: "SOR",

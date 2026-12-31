@@ -38,7 +38,12 @@ import type {
 } from "@tcg/shared/game-engine";
 import { createRandomAPI } from "@tcg/engine-core";
 import { validateInteractionSubmission } from "@tcg/protocol";
-import { buildOnePieceInteractionView, onePieceSubmissionToPayload } from "./interaction-protocol";
+import { onePieceStepPresentation } from "./animation";
+import {
+  buildOnePieceInteractionView,
+  buildOnePiecePlayerCommand,
+  onePieceSubmissionToPayload,
+} from "./interaction-protocol";
 import {
   hasOnePieceUndoBarrier,
   type OnePieceUndoCheckpoint,
@@ -54,6 +59,9 @@ export class OnePieceServerEngine implements ServerGameEngine {
       turnStart: null,
       turnStartStateID: null,
     },
+    // The native ID allocator advances for every card, event and log entry.
+    // Hosted play advances once per accepted command, including an undo.
+    private stateVersion = 0,
   ) {}
 
   getUndoState(): OnePieceUndoState {
@@ -94,7 +102,7 @@ export class OnePieceServerEngine implements ServerGameEngine {
       };
     }
 
-    const command = buildEngineCommand(moveType, seat, payload);
+    const command = buildOnePiecePlayerCommand(moveType, seat, payload);
     if (!command) {
       return {
         success: false,
@@ -115,7 +123,9 @@ export class OnePieceServerEngine implements ServerGameEngine {
       };
     }
 
+    const previousStateID = this.stateVersion;
     this.state = result.state;
+    const stateVersion = ++this.stateVersion;
     const sameTurn =
       before.status === "active" &&
       before.phase === "main" &&
@@ -129,8 +139,9 @@ export class OnePieceServerEngine implements ServerGameEngine {
         actorId,
         moveId: moveType,
         state: structuredClone(before),
+        stateVersion: previousStateID,
       };
-      if (before.idCounter === this.undoState.turnStartStateID && !this.undoState.turnStart) {
+      if (previousStateID === this.undoState.turnStartStateID && !this.undoState.turnStart) {
         this.undoState.turnStart = checkpoint;
       }
       this.undoState.checkpoints = capUndoCheckpoints([...this.undoState.checkpoints, checkpoint]);
@@ -141,10 +152,9 @@ export class OnePieceServerEngine implements ServerGameEngine {
         result.state.status === "active" &&
         result.state.phase === "main" &&
         (before.status !== "active" || before.turnNumber !== result.state.turnNumber)
-          ? result.state.idCounter
+          ? stateVersion
           : null;
     }
-    const stateVersion = this.getStateID();
     const timestamp = Date.now();
     const acceptedMoveRecord: AcceptedMoveRecord = {
       gameId: context.gameId,
@@ -241,14 +251,13 @@ export class OnePieceServerEngine implements ServerGameEngine {
 
     const current = this.state;
     const restored = structuredClone(checkpoint.state);
-    const restoredTurnStart =
-      checkpoint.state.idCounter === this.undoState.turnStart?.state.idCounter;
-    restored.idCounter = previousStateID + 1;
+    const restoredTurnStart = checkpoint.stateVersion === this.undoState.turnStart?.stateVersion;
+    restored.idCounter = Math.max(restored.idCounter, current.idCounter);
     restored.eventSequence = Math.max(restored.eventSequence, current.eventSequence);
     restored.logSequence = Math.max(restored.logSequence, current.logSequence);
     restored.capabilitySequence = Math.max(restored.capabilitySequence, current.capabilitySequence);
     this.state = restored;
-    const stateVersion = restored.idCounter;
+    const stateVersion = ++this.stateVersion;
     if (scope === "turn_start") {
       this.undoState.checkpoints = [];
       this.undoState.turnStart = null;
@@ -285,7 +294,7 @@ export class OnePieceServerEngine implements ServerGameEngine {
         transitionType: "undo",
         newStateID: stateVersion,
         undoneStateID: previousStateID,
-        restoredCheckpointStateID: checkpoint.state.idCounter,
+        restoredCheckpointStateID: checkpoint.stateVersion,
         ...(scope === "last_move" ? { undoneMoveId: checkpoint.moveId } : {}),
       },
       engineLogRecords: [
@@ -313,7 +322,7 @@ export class OnePieceServerEngine implements ServerGameEngine {
   }
 
   getStateID(): number {
-    return this.state.idCounter;
+    return this.stateVersion;
   }
 
   getState(): unknown {
@@ -485,7 +494,7 @@ function onePieceAnimationPlan(
     const data = animation.data;
     const base = {
       id: `${animation.id}:${index}`,
-      durationMs: animation.duration,
+      ...onePieceStepPresentation(animation, index, animations),
     };
     switch (data.kind) {
       case "cardMove":
@@ -529,7 +538,7 @@ function onePieceAnimationPlan(
           },
         ];
       case "generic":
-        return [{ ...base, type: "hold", durationMs: animation.duration }];
+        return [{ ...base, type: "hold" }];
     }
   });
   if (steps.length === 0) return null;
@@ -724,116 +733,6 @@ function actorToPlayerId(actor: GameLogEntry["actor"], seatToPlayerId: Record<Ma
     return seatToPlayerId[actor] ?? actor;
   }
   return actor;
-}
-
-function buildEngineCommand(
-  moveType: string,
-  seat: MatchSeat,
-  payload: Record<string, unknown>,
-): EngineCommand | null {
-  switch (moveType) {
-    case "chooseJoKenPo":
-      if (
-        payload.choice !== "rock" &&
-        payload.choice !== "paper" &&
-        payload.choice !== "scissors"
-      ) {
-        return null;
-      }
-      return { type: "chooseJoKenPo", seat, choice: payload.choice };
-    case "chooseFirstPlayer":
-      if (payload.firstPlayer !== "south" && payload.firstPlayer !== "north") {
-        return null;
-      }
-      return { type: "chooseFirstPlayer", seat, firstPlayer: payload.firstPlayer };
-    case "mulligan":
-      return { type: "mulligan", seat };
-    case "keepHand":
-      return { type: "keepHand", seat };
-    case "startGame":
-      return { type: "startGame", seat };
-    case "endTurn":
-      return { type: "endTurn", seat };
-    case "concede":
-      return { type: "concede", seat };
-    case "playCard":
-      return {
-        type: "playCard",
-        seat,
-        instanceId: typeof payload.instanceId === "string" ? payload.instanceId : "",
-        slotIndex: typeof payload.slotIndex === "number" ? payload.slotIndex : undefined,
-      };
-    case "attachDon":
-      return {
-        type: "attachDon",
-        seat,
-        targetId: typeof payload.targetId === "string" ? payload.targetId : "",
-        amount: typeof payload.amount === "number" ? payload.amount : undefined,
-      };
-    case "declareAttack":
-      return {
-        type: "declareAttack",
-        seat,
-        attackerId: typeof payload.attackerId === "string" ? payload.attackerId : "",
-        targetId: typeof payload.targetId === "string" ? payload.targetId : "",
-      };
-    case "activateEffect":
-      return {
-        type: "activateEffect",
-        seat,
-        sourceInstanceId:
-          typeof payload.sourceInstanceId === "string" ? payload.sourceInstanceId : "",
-        trigger:
-          payload.trigger === "activateMain" || payload.trigger === "main"
-            ? payload.trigger
-            : "main",
-        trashHandIds: Array.isArray(payload.trashHandIds)
-          ? payload.trashHandIds.filter((id): id is string => typeof id === "string")
-          : undefined,
-      };
-    case "resolvePrompt":
-      return {
-        type: "resolvePrompt",
-        seat,
-        promptId: typeof payload.promptId === "string" ? payload.promptId : "",
-        optionId: typeof payload.optionId === "string" ? payload.optionId : undefined,
-        selectedIds: Array.isArray(payload.selectedIds)
-          ? payload.selectedIds.filter((id): id is string => typeof id === "string")
-          : undefined,
-        confirm: typeof payload.confirm === "boolean" ? payload.confirm : undefined,
-        iterations: typeof payload.iterations === "number" ? payload.iterations : undefined,
-      };
-    case "judgeResolvePrompt":
-      return {
-        type: "judgeResolvePrompt",
-        seat: "judge",
-        promptId: typeof payload.promptId === "string" ? payload.promptId : "",
-        note: typeof payload.note === "string" ? payload.note : "",
-      };
-    case "judgeMoveCard":
-      return {
-        type: "judgeMoveCard",
-        seat: "judge",
-        instanceId: typeof payload.instanceId === "string" ? payload.instanceId : "",
-        owner: payload.owner === "south" || payload.owner === "north" ? payload.owner : "south",
-        zone: payload.zone as Exclude<CardZone, "leader">,
-        slotIndex: typeof payload.slotIndex === "number" ? payload.slotIndex : undefined,
-        deckPosition:
-          payload.deckPosition === "top" || payload.deckPosition === "bottom"
-            ? payload.deckPosition
-            : undefined,
-        note: typeof payload.note === "string" ? payload.note : undefined,
-      };
-    case "judgeSetWinner":
-      return {
-        type: "judgeSetWinner",
-        seat: "judge",
-        winner: payload.winner === "south" || payload.winner === "north" ? payload.winner : "south",
-        note: typeof payload.note === "string" ? payload.note : undefined,
-      };
-    default:
-      return null;
-  }
 }
 
 function isJudgeOnlyMove(moveType: string): moveType is JudgeCommand["type"] {

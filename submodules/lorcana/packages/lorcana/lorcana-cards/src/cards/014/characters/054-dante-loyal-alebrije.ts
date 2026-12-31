@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { danteLoyalAlebrijeI18n } from "./054-dante-loyal-alebrije.i18n";
+
 import { evasive } from "../../../helpers/abilities/evasive";
 import { shift } from "../../../helpers/abilities/shift";
 
@@ -31,6 +32,10 @@ export const danteLoyalAlebrije: CharacterCard = {
   willpower: 4,
   lore: 2,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_499fa9b3134642e1923ec6b9b9a20a3c",
+    tcgPlayer: "722404",
+  },
   text: [
     {
       title: "Shift 4 {I}",
@@ -39,7 +44,7 @@ export const danteLoyalAlebrije: CharacterCard = {
       title: "Evasive",
     },
     {
-      title: "Trash to Treasure",
+      title: "TRASH TO TREASURE",
       description: "While you have 10 or more cards in your discard, this character gets +2 {L}.",
     },
   ],

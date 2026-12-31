@@ -7,9 +7,10 @@ import { expectEqual } from "@cyberpunk/testing/fixture-behaviors/cyberpunk-fixt
 test("gameStart starts both players in setup with six cards, private legends, fixer dice, and no gigs", async ({
   page,
 }) => {
-  await page.goto("/cyberpunk/simulator/tests/gameStart?ai=off&auto-advance-attack=off");
-
-  const pom = await createPlaywrightCyberpunkSimulatorPom(page, { skipStructuralState: true });
+  const pom = await createPlaywrightCyberpunkSimulatorPom(page, {
+    fixture: { scenarioId: "gameStart" },
+    skipStructuralState: true,
+  });
 
   expectEqual("initial phase", await pom.getPhase(), "setup");
 
@@ -25,9 +26,7 @@ test("gameStart starts both players in setup with six cards, private legends, fi
 test("gameStart first player mulligans their hand and the game stays in setup for the second player", async ({
   page,
 }) => {
-  await page.goto("/cyberpunk/simulator/tests/gameStart?ai=off&auto-advance-attack=off");
-
-  const pom = await createPlaywrightCyberpunkSimulatorPom(page);
+  const pom = await createPlaywrightCyberpunkSimulatorPom(page, { scenarioId: "gameStart" });
 
   const first = await pom.getActivePlayerId();
 
@@ -42,9 +41,7 @@ test("gameStart first player mulligans their hand and the game stays in setup fo
 test("gameStart second player keeps their hand and the game advances to the start phase", async ({
   page,
 }) => {
-  await page.goto("/cyberpunk/simulator/tests/gameStart?ai=off&auto-advance-attack=off");
-
-  const pom = await createPlaywrightCyberpunkSimulatorPom(page);
+  const pom = await createPlaywrightCyberpunkSimulatorPom(page, { scenarioId: "gameStart" });
 
   const first = await pom.getActivePlayerId();
   const second = await pom.getOpponentOf(first);

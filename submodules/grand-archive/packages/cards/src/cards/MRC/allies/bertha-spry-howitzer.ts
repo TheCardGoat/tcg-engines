@@ -155,20 +155,33 @@ export const berthaSpryHowitzer: GrandArchiveCard<GrandArchiveAbilityDefinition,
                   },
                 },
                 effect: {
-                  kind: "activate-card",
-                  subject: {
-                    kind: "bound",
-                    binding: "activated-ranger-action",
+                  kind: "conditional",
+                  condition: {
+                    kind: "collection-exists",
+                    collection: {
+                      binding: "activated-ranger-action",
+                    },
                   },
-                  payCosts: false,
+                  then: {
+                    kind: "optional",
+                    player: "controller",
+                    allOrNothing: true,
+                    effect: {
+                      kind: "activate-card",
+                      subject: {
+                        kind: "bound",
+                        binding: "activated-ranger-action",
+                      },
+                      payCosts: false,
+                    },
+                  },
                 },
               },
               {
                 kind: "move",
                 subject: {
-                  kind: "binding-remainder",
+                  kind: "bound",
                   binding: "looked-cards",
-                  excluding: "activated-ranger-action",
                 },
                 from: "main-deck",
                 destination: {

@@ -59,6 +59,8 @@ export const sowingThorns = definePitchFamily(fabPitchFamilies["sowing-thorns"],
               type: "optional",
               effect: {
                 type: "search",
+                reveal: true,
+                shuffle: true,
                 zones: ["deck"],
                 filter: {
                   and: [
@@ -89,10 +91,6 @@ export const sowingThorns = definePitchFamily(fabPitchFamilies["sowing-thorns"],
                 },
               },
             },
-          },
-          {
-            type: "shuffle",
-            zone: "deck",
           },
         ],
       },

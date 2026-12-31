@@ -9,9 +9,9 @@ export const shereKhanFierceAndFuriousI18n: Record<Languages, I18nProperties> = 
         title: "Shift 5 {I}",
       },
       {
-        title: "WILD RAGE 1",
+        title: "WILD RAGE",
         description:
-          "{I}, Deal 1 damage to this character — Ready this character. He can't quest for the rest of this turn.",
+          "1 {I}, Deal 1 damage to this character — Ready this character. He can't quest for the rest of this turn.",
       },
     ],
   },

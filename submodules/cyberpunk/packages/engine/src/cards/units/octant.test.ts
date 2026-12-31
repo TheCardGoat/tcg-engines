@@ -64,7 +64,7 @@ describe("Octant", () => {
         eddies: 6,
         gigArea: [
           { dieType: "d8", faceValue: 8 },
-          { dieType: "d6", faceValue: 7 },
+          { dieType: "d10", faceValue: 7 },
         ],
       },
       {
@@ -100,17 +100,30 @@ describe("Octant", () => {
   });
 
   it("never reduces the play cost below 1 €$", () => {
-    const engine = CyberpunkTestEngine.createWithFixture({
-      hand: [octant],
-      eddies: 1,
-    });
-    const qualifyingDice = ["d8", "d10", "d12", "d20", "d8", "d10", "d12"] as const;
-    for (const [index, dieType] of qualifyingDice.entries()) {
-      engine.judgeAddGigDie(P1, dieType, 8 + index, {
-        id: `octant-floor-gig-${index}`,
-        as: P1,
-      });
-    }
+    // Seven qualifying Gigs require dice stolen from the rival. The d4 and
+    // d6 have already left the friendly fixer before the d20 is claimed.
+    const engine = CyberpunkTestEngine.createWithFixture(
+      {
+        hand: [octant],
+        eddies: 1,
+        gigArea: [
+          { dieType: "d8", faceValue: 8 },
+          { dieType: "d10", faceValue: 9 },
+          { dieType: "d12", faceValue: 10 },
+          { dieType: "d20", faceValue: 11 },
+          { dieType: "d8", faceValue: 8, source: "rival" },
+          { dieType: "d10", faceValue: 10, source: "rival" },
+          { dieType: "d12", faceValue: 12, source: "rival" },
+        ],
+      },
+      {
+        gigArea: [
+          { dieType: "d4", faceValue: 1, source: "rival" },
+          { dieType: "d6", faceValue: 2, source: "rival" },
+        ],
+      },
+    );
+    expect(engine.getGigDice(P1)).toHaveLength(7);
 
     const octantId = engine.findCardId(octant, "hand", P1);
     expect(computeEffectiveCost(engine.getState(), octantId, P1)).toBe(1);
@@ -125,7 +138,7 @@ describe("Octant", () => {
       eddies: 7,
       gigArea: [
         { dieType: "d4", faceValue: 4 },
-        { dieType: "d6", faceValue: 7 },
+        { dieType: "d8", faceValue: 7 },
       ],
     });
 

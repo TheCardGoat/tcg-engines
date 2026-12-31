@@ -19,14 +19,18 @@
     "./practice": "./src/practice.ts",
     "./animation": "./src/animation.ts",
     "./priority-owner": "./src/priority-owner.ts",
-    "./deck-share-stats": "./src/deck-share-stats.ts"
+    "./deck-share-stats": "./src/deck-share-stats.ts",
+    "./api": {
+      "types": "./src/api.ts",
+      "default": "./src/api.ts"
+    }
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun check --no-script",
     "format": "bun x oxfmt --write ./src",
     "lint": "bun x oxlint --fix ./src",
-    "check-types": "tsc --noEmit",
-    "test": "vp test run --configLoader runner --passWithNoTests"
+    "check-types": "bun check --no-script",
+    "test": "vp test run --configLoader runner --maxWorkers=1 --passWithNoTests"
   },
   "dependencies": {
     "@tcg/cyberpunk-cards": "link:../../../../cyberpunk/packages/cards",

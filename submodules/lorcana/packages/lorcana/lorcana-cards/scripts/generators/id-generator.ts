@@ -6,6 +6,7 @@
  * No separate mapping file: IDs live only on cards.
  */
 
+import { createHash } from "node:crypto";
 import type { CanonicalCard, PipelineIdMapping } from "../types";
 
 /** 62 chars: 0-9, a-z, A-Z (case-sensitive) */
@@ -13,49 +14,29 @@ const ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ
 const BASE = ALPHABET.length;
 
 /** Card ID length: short IDs must be exactly 3 characters. */
-const CARD_IRD_LENGTH = 3;
+const CARD_ID_LENGTH = 3;
 
-/**
- * Generate a random 3-character short ID (case-sensitive).
- */
-function generateRandomShortId(): string {
-  const bytes = new Uint8Array(CARD_IRD_LENGTH);
-  if (typeof crypto !== "undefined" && crypto.getRandomValues) {
-    crypto.getRandomValues(bytes);
-  } else {
-    for (let i = 0; i < CARD_IRD_LENGTH; i++) {
-      bytes[i] = Math.floor(Math.random() * 256);
-    }
-  }
-  let result = "";
-  for (let i = 0; i < CARD_IRD_LENGTH; i++) {
-    result += ALPHABET[bytes[i] % BASE];
-  }
-  if (result.length !== CARD_IRD_LENGTH) {
-    throw new Error(`Generated short ID must be ${CARD_IRD_LENGTH} chars, got: ${result.length}`);
-  }
-  return result;
-}
-
+/** New printings must get the same short ID even on a clean checkout. */
 function generateUniqueShortId(usedIds: Set<string>, printingId: string): string {
-  const maxAttempts = 1000;
-  let shortId = generateRandomShortId();
-
-  for (let attempts = 0; usedIds.has(shortId); attempts += 1) {
-    if (attempts >= maxAttempts) {
-      throw new Error(`Too many collisions for printing: ${printingId}`);
+  const capacity = BASE ** CARD_ID_LENGTH;
+  const seed = createHash("sha256").update(printingId).digest().readUInt32BE();
+  for (let attempt = 0; attempt < capacity; attempt++) {
+    let value = (seed + attempt) % capacity;
+    let id = "";
+    for (let digit = 0; digit < CARD_ID_LENGTH; digit++) {
+      id = ALPHABET[value % BASE] + id;
+      value = Math.floor(value / BASE);
     }
-    shortId = generateRandomShortId();
+    if (!usedIds.has(id)) return id;
   }
-
-  return shortId;
+  throw new Error("No short IDs available for " + printingId);
 }
 
 /**
  * Collect the 3-char ids that existing printings still own and must keep.
- * Random generation must never hand these out to a different printing,
+ * New printings must never hand these out to a different printing,
  * otherwise identity-registry validation detects shortId drift and the
- * pipeline fails (a later new printing can randomly steal an id that an
+ * pipeline fails (a later new printing can take an id that an
  * earlier-ordered existing printing still intends to reuse).
  */
 function collectReservedExistingIds(
@@ -64,11 +45,11 @@ function collectReservedExistingIds(
 ): Set<string> {
   const reserved = new Set<string>();
   for (const id of Object.values(existingSourceCardIds ?? {})) {
-    if (id && id.length === CARD_IRD_LENGTH) reserved.add(id);
+    if (id && id.length === CARD_ID_LENGTH) reserved.add(id);
   }
   for (const card of Object.values(existingCanonicalCards ?? {})) {
     const id = (card as { id?: unknown }).id;
-    if (typeof id === "string" && id.length === CARD_IRD_LENGTH) reserved.add(id);
+    if (typeof id === "string" && id.length === CARD_ID_LENGTH) reserved.add(id);
   }
   return reserved;
 }
@@ -87,10 +68,12 @@ export function assignPrintingIds(
   getFullNameFromCard: (card: { name?: string; subtitle?: string }) => string,
   existingCanonicalCards?: Record<string, CanonicalCard>,
   existingSourceCardIds?: Record<string, string>,
+  historicalIds: Iterable<string> = [],
 ): PipelineIdMapping {
   const byPrintingId: Record<string, string> = {};
   const usedIds = new Set<string>();
   const reservedIds = collectReservedExistingIds(existingCanonicalCards, existingSourceCardIds);
+  for (const id of historicalIds) reservedIds.add(id);
 
   let idx = 0;
   for (const { card } of printingItems) {
@@ -100,7 +83,7 @@ export function assignPrintingIds(
 
     const existingId =
       existingSourceCardIds?.[printingId] ?? existingCanonicalCards?.[printingId]?.id;
-    const valid = existingId && existingId.length === CARD_IRD_LENGTH;
+    const valid = existingId && existingId.length === CARD_ID_LENGTH;
     let shortId: string;
     if (valid && !usedIds.has(existingId)) {
       shortId = existingId;
@@ -175,7 +158,7 @@ export function extendWithPrintingIds(
       const shortId = card.id;
 
       // Only consider valid 3-char IDs (regenerate condition 1)
-      if (shortId.length !== CARD_IRD_LENGTH) continue;
+      if (shortId.length !== CARD_ID_LENGTH) continue;
 
       // Check if this printing still exists in current items
       const idx = printingIdsInOrder.indexOf(printingId);

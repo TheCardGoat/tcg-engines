@@ -31,6 +31,7 @@ export const goGoTomagoExtremeTester: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_3b26991f57c24178b9fa26567f742e5a",
+    tcgPlayer: "722422",
   },
   text: [
     {

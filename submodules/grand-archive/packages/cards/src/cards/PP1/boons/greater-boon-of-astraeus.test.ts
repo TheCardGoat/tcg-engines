@@ -1,3 +1,7 @@
+import { pantheon } from "../../../testing/pantheon.ts";
+import { lesserBoonOfAstraeus } from "./lesser-boon-of-astraeus.ts";
+import { spiritOfWater } from "../../DOA/champions/spirit-of-water.ts";
+import { spiritOfWind } from "../../DOA/champions/spirit-of-wind.ts";
 import { describe, expect, it } from "vitest";
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 import type { GrandArchivePantheonPlayerSetup } from "@tcg/grand-archive-engine/runtime";
@@ -99,14 +103,38 @@ describe("Greater Boon of Astraeus — this turn's own suppression count", () =>
       p.execute({
         move: "bestow-boon",
         cardId: boon.objectId,
-        reservePayment: hand.slice(0, 5).map((c) => ({ kind: "card", cardId: c.objectId })),
+        reservePayment: hand.slice(0, 6).map((c) => ({ kind: "card", cardId: c.objectId })),
       });
       passEffectsStack(game);
       const draw = typeof mode === "number" ? Math.min(2, mode) : 0;
       expect(game.state.objects[boon.objectId]!.facing).toBe("face-up");
-      expect(p.zone("hand")).toHaveLength(hand.length - 5 + draw);
+      expect(p.zone("hand")).toHaveLength(hand.length - 6 + draw);
       expect(p.zone("main-deck")).toEqual(deck.slice(draw));
       for (const ref of deck.slice(0, draw)) expect(p.zone("hand")).toContainEqual(ref);
       expect(q.zone("main-deck")).toEqual(otherDeck);
     });
 });
+
+/** @covers B9RzxSut57-a1 */
+for (const lesserGained of [true, false])
+  for (const wind of [true, false])
+    it(`counts only gained Wind boons and the champion lineage, Wind starter=${wind}, other boon gained=${lesserGained}`, () => {
+      const starter = enableAllTestElements(wind ? spiritOfWind : spiritOfWater);
+      const { p, command, pay, pass, bestow } = pantheon(greaterBoonOfAstraeus, {
+        championLine: [starter],
+        lesser: lesserBoonOfAstraeus,
+        reserve: 10,
+      });
+      if (lesserGained) {
+        p.execute({
+          move: "bestow-boon",
+          cardId: p.card(lesserBoonOfAstraeus).objectId,
+          reservePayment: pay(2),
+        });
+        pass();
+      }
+      const cost = 6 - Number(wind) - Number(lesserGained);
+      expect(p.tryExecute(command(cost + 1)).ok).toBe(false);
+      bestow(cost);
+      expect(p.zone("memory")).toHaveLength(cost + (lesserGained ? 2 : 0));
+    });

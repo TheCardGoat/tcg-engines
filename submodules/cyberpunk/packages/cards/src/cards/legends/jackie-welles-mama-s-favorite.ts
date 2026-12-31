@@ -28,7 +28,7 @@ export const welcomeToNightCityRetailJackieWellesMamaSFavorite = defineCyberpunk
       }),
       {
         kind: "static",
-        text: "If a friendly Unit would be defeated, you may spend 1 €$ to defeat this Legend instead. (Remove it from the game.)",
+        text: "If a friendly Unit would be defeated, you may pay 1 €$ to defeat this Legend instead. (Remove it from the game.)",
         effects: [
           {
             effect: "grantRule",

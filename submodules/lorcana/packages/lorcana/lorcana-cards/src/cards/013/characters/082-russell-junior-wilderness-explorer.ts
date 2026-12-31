@@ -55,29 +55,17 @@ export const russellJuniorWildernessExplorer: CharacterCard = {
         type: "optional",
         chooser: "CONTROLLER",
         effect: {
-          type: "sequence",
-          steps: [
-            {
-              type: "move-to-location",
-              character: "ANOTHER_CHOSEN_CHARACTER_OF_YOURS",
-              location: {
-                selector: "chosen",
-                count: 1,
-                owner: "you",
-                zones: ["play"],
-                cardTypes: ["location"],
-              },
-              cost: "free",
-            },
-            {
-              type: "move-to-location",
-              character: "SELF",
-              location: {
-                ref: "previous-target",
-              },
-              cost: "free",
-            },
-          ],
+          type: "move-to-location",
+          includeSelf: true,
+          character: "ANOTHER_CHOSEN_CHARACTER_OF_YOURS",
+          location: {
+            selector: "chosen",
+            count: 1,
+            owner: "you",
+            zones: ["play"],
+            cardTypes: ["location"],
+          },
+          cost: "free",
         },
       },
     },

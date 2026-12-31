@@ -66,7 +66,6 @@ export const nightframeHoundsBike: GrandArchiveCard<GrandArchiveAbilityDefinitio
               candidates: {
                 kind: "stack-item",
                 itemTypes: ["ability", "card-activation"],
-                abilityKinds: ["activated", "triggered"],
                 targeting: {
                   subject: {
                     kind: "linked-object",
@@ -77,6 +76,7 @@ export const nightframeHoundsBike: GrandArchiveCard<GrandArchiveAbilityDefinitio
             effect: {
               kind: "for-each",
               collection: {
+                kind: "stack-items",
                 binding: "targeting-stack-items",
               },
               bindEachAs: "targeting-stack-item",
@@ -112,45 +112,58 @@ export const nightframeHoundsBike: GrandArchiveCard<GrandArchiveAbilityDefinitio
               subject: {
                 kind: "event-object",
                 filter: {
-                  kind: "type",
-                  oneOf: ["ACTION"],
+                  kind: "any",
+                  filters: [
+                    {
+                      kind: "all",
+                      filters: [
+                        {
+                          kind: "type",
+                          oneOf: ["ACTION"],
+                        },
+                        {
+                          kind: "speed",
+                          oneOf: ["fast"],
+                        },
+                      ],
+                    },
+                    {
+                      kind: "has-keyword",
+                      keyword: "fast-activation",
+                    },
+                  ],
                 },
               },
             },
           },
-          targets: [
-            {
-              id: "target-1",
-              kind: "target",
-              declared: "announcement",
-              chooser: "controller",
-              count: {
-                kind: "exactly",
-                amount: 1,
-              },
-              unique: true,
-              candidates: {
-                kind: "object",
-                zones: ["field"],
-                filter: {
-                  kind: "type",
-                  oneOf: ["ALLY"],
+          effect: {
+            kind: "conditional",
+            condition: {
+              kind: "compare",
+              comparison: {
+                left: {
+                  kind: "counter-count",
+                  subject: {
+                    kind: "linked-object",
+                  },
+                  counter: "buff",
                 },
+                operator: "lte",
+                right: 2,
               },
             },
-          ],
-          effect: {
-            kind: "optional",
-            player: "controller",
-            allOrNothing: true,
-            effect: {
-              kind: "add-counter",
-              subject: {
-                kind: "bound",
-                binding: "target-1",
+            then: {
+              kind: "optional",
+              player: "controller",
+              allOrNothing: true,
+              effect: {
+                kind: "add-counter",
+                subject: {
+                  kind: "linked-object",
+                },
+                counter: "buff",
+                amount: 1,
               },
-              counter: "buff",
-              amount: 1,
             },
           },
         },

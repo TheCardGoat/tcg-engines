@@ -1,6 +1,7 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
-import { alert } from "../../../helpers/abilities/alert";
 import { napoleonPatientWatchdogI18n } from "./179-napoleon-patient-watchdog.i18n";
+
+import { alert } from "../../../helpers/abilities/alert";
 
 export const napoleonPatientWatchdog: CharacterCard = {
   id: "t66",
@@ -32,6 +33,7 @@ export const napoleonPatientWatchdog: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_116f3c8f3d3e4234a3fd146c61d8904f",
+    tcgPlayer: "722529",
   },
   text: [
     {

@@ -19,10 +19,8 @@ export const barkObscenities = definePitchFamily(fabPitchFamilies["bark-obscenit
         },
         duration: "this-turn",
         appliesTo: {
+          events: ["attack"],
           next: {
-            typeBox: {
-              subtypes: ["Attack"],
-            },
             hasStatus: "targets-a-guardian-hero",
           },
         },

@@ -39,6 +39,22 @@ export const swuHeightenedAwareness = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010227_EN_Heightened_Awareness_d211c5b11d.png",
     },
+    {
+      id: "5704438780",
+      artId: "swu-db:5704438780",
+      setCode: "ASH",
+      collectorNumber: "729",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/729.png",
+    },
+    {
+      id: "6417909167",
+      artId: "swu-db:6417909167",
+      setCode: "ASH",
+      collectorNumber: "491",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/491.png",
+    },
   ],
   abilities: [
     ability.triggered(

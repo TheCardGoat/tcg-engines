@@ -1,0 +1,48 @@
+import type { UnitCard } from "@tcg/gundam-types";
+
+export const gd06DraC061: UnitCard = {
+  cardNumber: "GD06-061",
+  name: "Dra-C",
+  type: "unit",
+  color: "purple",
+  traits: ["zeon", "delaz fleet"],
+  id: "GD06-061",
+  canonicalId: "GD06-061",
+  externalIds: { bandai: "gundam:gd06-061" },
+  slug: "dra-c-gd06-061",
+  displayName: "Dra-C",
+  rulesText:
+    "【Activate･Main】<Support 1> (Rest this Unit. 1 other friendly Unit gets AP+(specified amount) during this turn.)",
+  set: { code: "GD06", name: "Stardust Trails [GD06]", packageId: "616106" },
+  printNumber: "GD06-061",
+  printings: [
+    {
+      id: "GD06-061",
+      artId: "GD06-061",
+      setCode: "GD06",
+      collectorNumber: "GD06-061",
+      cardNumber: "GD06-061",
+      set: { code: "GD06", name: "Stardust Trails [GD06]", packageId: "616106" },
+      rarity: "common",
+      finish: "standard",
+      imageUrl: "",
+      sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/GD06-061.webp?261016",
+      productName: "Stardust Trails [GD06]",
+    },
+  ],
+  selectedPrintingId: "GD06-061",
+  imageUrl: "",
+  sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/GD06-061.webp?261016",
+  legality: "legal",
+  sourceTitle: "Mobile Suit Gundam 0083",
+  level: 1,
+  cost: 1,
+  ap: 1,
+  hp: 1,
+  battlefieldZones: ["space"],
+  effect:
+    "【Activate･Main】<Support 1> (Rest this Unit. 1 other friendly Unit gets AP+(specified amount) during this turn.)",
+  effects: [],
+  keywordEffects: [{ keyword: "Support", value: 1 }],
+  rarity: "common",
+};

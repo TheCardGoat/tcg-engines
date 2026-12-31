@@ -1,0 +1,74 @@
+[
+  {
+    "code": "SOR",
+    "definitions": 254,
+    "printings": 950,
+    "metadataSha256": "c350fccee3ed04fa1481a1b8074965948236f10f7c3732f838fff7d7fa90d8a8"
+  },
+  {
+    "code": "SHD",
+    "definitions": 264,
+    "printings": 962,
+    "metadataSha256": "ce85d3bb6fc20a3cff5e4716439681755933be2d6e08719d2c949149f76331d5"
+  },
+  {
+    "code": "TWI",
+    "definitions": 259,
+    "printings": 957,
+    "metadataSha256": "e57c984c484f6e3020dd8d273af77c1d32922a703dba100a0ffc5c3ed5d46ba3"
+  },
+  {
+    "code": "JTL",
+    "definitions": 266,
+    "printings": 1130,
+    "metadataSha256": "0c3dc75ce36712c137df09efc87408ed13bc692d1bc2f7bad3323cb0e5ddceb9"
+  },
+  {
+    "code": "LOF",
+    "definitions": 267,
+    "printings": 1166,
+    "metadataSha256": "01ec26d09aa615f8926f567a73eab3d98a9a28057ef513d9d072cdafb02b3d38"
+  },
+  {
+    "code": "IBH",
+    "definitions": 104,
+    "printings": 104,
+    "metadataSha256": "b23b217666a0e5a3325319d27ba645e96244ff1bb35bd885e3cdf0e03d065143"
+  },
+  {
+    "code": "SEC",
+    "definitions": 266,
+    "printings": 1155,
+    "metadataSha256": "bb20fecaf8c3fb07788b3ed192c37fb29f1f5dd0420742d024ccd3386a477a99"
+  },
+  {
+    "code": "LAW",
+    "definitions": 267,
+    "printings": 907,
+    "metadataSha256": "a7c0f41a929a0558b10a944f617d1d338cc3c3b070c305fab392854de6af1b6a"
+  },
+  {
+    "code": "TS26",
+    "definitions": 88,
+    "printings": 88,
+    "metadataSha256": "257e32e6229e7c3de05d9ef8711109c511de59872ed67c9bcfe37e94edf5a634"
+  },
+  {
+    "code": "ASH",
+    "definitions": 267,
+    "printings": 931,
+    "metadataSha256": "420874d5f15bc7303afec45638b541986c3743e5ca55d6e676b808d9d2943cc6"
+  },
+  {
+    "code": "HMW",
+    "definitions": 277,
+    "printings": 954,
+    "metadataSha256": "2607e33b873bc41a08f1cf9a5a81cd493ed1749ee103f25ae608b760230f853a"
+  },
+  {
+    "code": "IC27",
+    "definitions": 196,
+    "printings": 568,
+    "metadataSha256": "f2a83daf981785e1d5ba6f8a9dc2017d97e8c0aa3be42e7c3f69c4755c1362c2"
+  }
+]

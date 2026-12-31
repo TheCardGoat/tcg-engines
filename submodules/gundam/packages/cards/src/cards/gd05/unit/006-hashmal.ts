@@ -67,24 +67,18 @@ export const gd05Hashmal006: UnitCard = {
       type: "triggered",
       activation: {
         timing: ["onDestroyByBattle", "onShieldAreaCardDestroyByBattle"],
-        conditions: [{ type: "isTurn", whose: "friendly" }, { type: "eventCardIsSelf" }],
-        restrictions: [
-          {
-            type: "oncePerTurn",
-          },
+        conditions: [
+          { type: "isTurn", whose: "friendly" },
+          { type: "eventCardIsSelf" },
+          { type: "eventDamageType", damageType: "battle" },
         ],
+        restrictions: [{ type: "oncePerTurn" }],
       },
       directives: [
         {
           action: {
             action: "deployToken",
-            token: {
-              name: "Pluma",
-              traits: ["calamity war"],
-              ap: 2,
-              hp: 1,
-              deployState: "active",
-            },
+            token: { name: "Pluma", traits: ["calamity war"], ap: 2, hp: 1, deployState: "active" },
           },
         },
       ],

@@ -1,3 +1,4 @@
+import { normalizeOptionalCardsMaps, emptyCardsMaps } from "./snapshot";
 import {
   createPlayerId,
   getLorcanaServerAuthoritativeSnapshot,
@@ -103,14 +104,16 @@ export async function lorcanaRestoreEngine(
   const undoStack = extractUndoStack(snapshot.metadata);
   const turnStartCheckpoint = extractUndoStack({
     undoStack:
-      snapshot.metadata && typeof snapshot.metadata === "object" &&
+      snapshot.metadata &&
+      typeof snapshot.metadata === "object" &&
       "turnStartCheckpoint" in snapshot.metadata &&
       snapshot.metadata.turnStartCheckpoint !== null
         ? [snapshot.metadata.turnStartCheckpoint]
         : [],
   })?.[0];
   const turnStartStateID =
-    snapshot.metadata && typeof snapshot.metadata === "object" &&
+    snapshot.metadata &&
+    typeof snapshot.metadata === "object" &&
     "turnStartStateID" in snapshot.metadata &&
     typeof snapshot.metadata.turnStartStateID === "number" &&
     Number.isInteger(snapshot.metadata.turnStartStateID)
@@ -141,9 +144,7 @@ export async function lorcanaRestoreEngine(
 /**
  * Lorcana implementation of {@link GameAdapter.extractCardsMapsFromSnapshot}.
  */
-export function lorcanaExtractCardsMapsFromSnapshot(snapshot: EngineSnapshot): CardsMaps {
-  return normalizeOptionalCardsMaps(snapshot.cardsMaps) ?? emptyCardsMaps();
-}
+export { lorcanaExtractCardsMapsFromSnapshot } from "./snapshot";
 
 /**
  * Translate the universal {@link TimeControlConfig} into Lorcana's native
@@ -222,30 +223,6 @@ function unwrap(engine: ServerGameEngine): LorcanaServer {
 
 function normalizeCardsMaps(value: unknown): CardsMaps {
   return normalizeOptionalCardsMaps(value) ?? emptyCardsMaps();
-}
-
-function emptyCardsMaps(): CardsMaps {
-  return { cardInstances: {}, owners: {} };
-}
-
-function normalizeOptionalCardsMaps(value: unknown): CardsMaps | undefined {
-  if (!value || typeof value !== "object") return undefined;
-  const candidate = value as Partial<CardsMaps>;
-  return {
-    cardInstances:
-      candidate.cardInstances && typeof candidate.cardInstances === "object"
-        ? { ...candidate.cardInstances }
-        : {},
-    owners:
-      candidate.owners && typeof candidate.owners === "object"
-        ? Object.fromEntries(
-            Object.entries(candidate.owners).map(([ownerId, instanceIds]) => [
-              ownerId,
-              Array.isArray(instanceIds) ? [...instanceIds] : [],
-            ]),
-          )
-        : {},
-  };
 }
 
 function extractUndoStack(

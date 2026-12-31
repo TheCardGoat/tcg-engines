@@ -223,6 +223,8 @@ export function groupByFullName(
  */
 export interface ParsedCardIdentifier {
   cardNumber: number;
+  /** Printed number when the numeric sort key would lose a suffix. */
+  collectorNumber?: string;
   totalCards: number;
   setNumber: number | null;
   language: string;
@@ -234,30 +236,21 @@ export interface ParsedCardIdentifier {
 }
 
 export function parseCardIdentifier(identifier: string): ParsedCardIdentifier | null {
-  // Match pattern: "1/204 EN 10" or "205/204 EN 10"
-  const standard = identifier.match(/^(\d+)\/(\d+)\s+(\w+)(?:\s+(\d+))?$/);
-  if (standard) {
-    return {
-      cardNumber: Number.parseInt(standard[1], 10),
-      totalCards: Number.parseInt(standard[2], 10),
-      language: standard[3],
-      setNumber: standard[4] ? Number.parseInt(standard[4], 10) : null,
-    };
-  }
-
-  // Promo / challenge sheet: "43/P3 EN 12" or "3/PD1 EN 13" (denominator is a sheet code).
-  const promo = identifier.match(/^(\d+)\/([A-Z]+\d+)\s+(\w+)(?:\s+(\d+))?$/i);
-  if (promo) {
-    return {
-      cardNumber: Number.parseInt(promo[1], 10),
-      totalCards: 0,
-      language: promo[3],
-      setNumber: promo[4] ? Number.parseInt(promo[4], 10) : null,
-      promoSheetCode: promo[2].toUpperCase(),
-    };
-  }
-
-  return null;
+  // The original First Chapter D23 promos put the sheet after the language.
+  const legacy = /^1TFC\s+(\w+)\s+(\d+)\/P1$/i.exec(identifier);
+  const normalized = legacy ? legacy[2] + "/P1 " + legacy[1] + " 1" : identifier;
+  const match = /^(\d+)([a-z]?)\/(\d+|[a-z]+\d*)\s+(\w+)(?:\s+(\d+))?$/i.exec(normalized);
+  if (!match) return null;
+  const [, number, suffix, denominator, language, set] = match;
+  const sheet = /^[a-z]/i.test(denominator);
+  return {
+    cardNumber: Number(number),
+    ...(suffix ? { collectorNumber: number + suffix } : {}),
+    totalCards: sheet ? 0 : Number(denominator),
+    language,
+    setNumber: set ? Number(set) : null,
+    ...(sheet ? { promoSheetCode: denominator.toUpperCase() } : {}),
+  };
 }
 
 /**
@@ -295,7 +288,7 @@ export function getSpecialRarity(
   card: InputCard,
 ): "enchanted" | "epic" | "iconic" | "promo" | "challenge" | null {
   if (card.rarity === "ENCHANTED") return "enchanted";
-  if (card.special_rarity_id === "PROMO") return "promo";
+  if (card.special_rarity_id === "PROMO" || /^1TFC\s/i.test(card.card_identifier)) return "promo";
   if (card.special_rarity_id === "EPIC") return "epic";
   if (card.special_rarity_id === "ICONIC") return "iconic";
   if (card.special_rarity_id === "CHALLENGE") return "challenge";
@@ -320,7 +313,7 @@ export function getSpecialRarity(
  */
 export function generatePrintingId(
   setId: string,
-  cardNumber: number,
+  cardNumber: number | string,
   specialRarity?: string | null,
   promoSheetCode?: string | null,
 ): string {

@@ -40,6 +40,22 @@ export const swuRyderAzadiRestoredGovernor = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010077_EN_Ryder_Azadi_e2c33fd5b1.png",
     },
+    {
+      id: "3936976413",
+      artId: "swu-db:3936976413",
+      setCode: "ASH",
+      collectorNumber: "579",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/579.png",
+    },
+    {
+      id: "5180343656",
+      artId: "swu-db:5180343656",
+      setCode: "ASH",
+      collectorNumber: "341",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/341.png",
+    },
   ],
   abilities: [
     {

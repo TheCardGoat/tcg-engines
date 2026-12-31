@@ -55,27 +55,8 @@ export interface NormalizedTextEntry {
   fullText: string;
 }
 
-export type RecursiveValue =
-  | string
-  | number
-  | boolean
-  | null
-  | undefined
-  | RecursiveObject
-  | RecursiveValue[];
-
-export interface RecursiveObject {
-  type?: string;
-  keyword?: string;
-  keywords?: RecursiveValue;
-  grantsRush?: boolean;
-  trigger?: RecursiveValue;
-  events?: RecursiveValue;
-  effect?: RecursiveValue;
-  ability?: RecursiveValue;
-  abilities?: RecursiveValue;
-  [key: string]: RecursiveValue;
-}
+// Card data is traversed recursively. Check each node and field before use.
+export type RecursiveObject = Record<string, unknown>;
 
 export interface AbilitySignals {
   abilityCount: number;

@@ -40,8 +40,8 @@ export const naniCaringSister: CharacterCard = {
       title: "Support",
     },
     {
-      title: "I AM SO SORRY 2",
-      description: "{I} — Chosen character gets -1 {S} until the start of your next turn.",
+      title: "I AM SO SORRY",
+      description: "2 {I} — Chosen character gets -1 {S} until the start of your next turn.",
     },
   ],
   classifications: ["Storyborn", "Hero"],

@@ -49,6 +49,20 @@ export function handleGrandArchiveAnswerDecision(
         command,
         playerId,
       });
+    case "share-reserve":
+      return grandArchiveDecisionContinuationRegistry[decision.kind]({
+        match: context,
+        decision,
+        command,
+        playerId,
+      });
+    case "pay-delegated-attack":
+      return grandArchiveDecisionContinuationRegistry[decision.kind]({
+        match: context,
+        decision,
+        command,
+        playerId,
+      });
     case "choose-delegated-defender":
       return grandArchiveDecisionContinuationRegistry[decision.kind]({
         match: context,

@@ -9,6 +9,7 @@
  * Target contract: docs/architecture/foundation-types.md
  */
 
+import type { FabSupertype } from "../base-object-properties.ts";
 import type { FabAbilityType } from "./ability.ts";
 import type { FabCondition } from "./condition.ts";
 import type { FabCardFilter } from "./filter.ts";
@@ -20,6 +21,7 @@ export type FabBindingName = string;
 export const FAB_OBSERVABLE_EVENT_NAMES = [
   "attack",
   "attack-target-declared",
+  "declare-triggered-layer",
   "hit",
   "deal-damage",
   "dealt-damage",
@@ -58,6 +60,7 @@ export const FAB_OBSERVABLE_EVENT_NAMES = [
   "fragment",
   "equip",
   "turn-face-up",
+  "awaken",
   "activate",
   "beat-chest",
   "clash",
@@ -72,6 +75,7 @@ export const FAB_OBSERVABLE_EVENT_NAMES = [
   "transform",
   "gain-life",
   "lose-life",
+  "cut",
   "opt",
   "reveal",
   "look",
@@ -147,6 +151,7 @@ export type FabTriggerObservation<
 export interface FabTriggerObservationByEvent {
   readonly attack: FabTriggerObservation<"attack">;
   readonly "attack-target-declared": FabTriggerObservation<"attack">;
+  readonly "declare-triggered-layer": FabTriggerObservation<"trigger-source">;
   readonly hit: FabTriggerObservation<"attack">;
   readonly "deal-damage": FabTriggerObservation<
     "damage-source" | "damage-target",
@@ -197,6 +202,7 @@ export interface FabTriggerObservationByEvent {
   readonly fragment: FabTriggerObservation<"object">;
   readonly equip: FabTriggerObservation<"moved-object">;
   readonly "turn-face-up": FabTriggerObservation<"object">;
+  readonly awaken: FabTriggerObservation<"object">;
   readonly activate: FabTriggerObservation<"activated-card">;
   readonly "beat-chest": FabTriggerObservation<"object", "object", "discarded-cards">;
   readonly clash: FabTriggerObservation<never>;
@@ -214,6 +220,7 @@ export interface FabTriggerObservationByEvent {
   >;
   readonly "gain-life": FabTriggerObservation<never>;
   readonly "lose-life": FabTriggerObservation<never>;
+  readonly cut: FabTriggerObservation<never>;
   readonly opt: FabTriggerObservation<never>;
   readonly reveal: FabTriggerObservation<"revealed-card">;
   readonly look: FabTriggerObservation<"looked-at-card">;
@@ -312,6 +319,8 @@ export type FabDefendCohortConstraint =
     };
 
 export interface FabDefendTriggerConstraints {
+  /** "A card defends" observes each card. "One or more" observes the shared declaration. */
+  readonly grouping?: "individual" | "multi-event";
   readonly origin?: readonly (
     | FabZone
     | "head"
@@ -329,14 +338,18 @@ export interface FabDefendTriggerConstraints {
 }
 
 export interface FabTriggerConstraintsByEvent {
-  readonly attack: FabAttackTriggerConstraints;
+  readonly attack: FabAttackTriggerConstraints & { readonly lethalDamageTarget?: "another-hero" };
+  readonly "declare-triggered-layer": { readonly lethalDamageTarget?: "another-hero" };
   readonly "attack-target-declared": Pick<FabAttackTriggerConstraints, "target">;
   readonly hit: FabAttackTriggerConstraints;
   readonly "deal-damage": FabDamageTriggerConstraints;
   readonly "dealt-damage": FabDamageTriggerConstraints;
   readonly prevent: FabDamageTriggerConstraints;
   readonly defend: FabDefendTriggerConstraints;
-  readonly play: { readonly from?: readonly FabZone[] };
+  readonly play: {
+    readonly from?: readonly FabZone[];
+    readonly lethalDamageTarget?: "another-hero";
+  };
   readonly pitch: { readonly amount?: FabComparison };
   readonly discard: { readonly random?: boolean; readonly amount?: FabComparison };
   readonly draw: {
@@ -344,11 +357,21 @@ export interface FabTriggerConstraintsByEvent {
     /** Individual cards ("draw a card") or the shared draw multi-event ("one or more"). */
     readonly grouping?: "individual" | "multi-event";
   };
-  readonly banish: FabZoneTransitionTriggerConstraints;
-  readonly destroy: FabZoneTransitionTriggerConstraints;
+  readonly banish: FabZoneTransitionTriggerConstraints & {
+    /** The move must come from an activated ability or an action card effect. */
+    readonly byActivatedAbilityOrActionCard?: true;
+  };
+  readonly destroy: FabZoneTransitionTriggerConstraints & {
+    /** First destruction of a token with this name by any player this turn. */
+    readonly firstTokenOfNameThisTurn?: true;
+  };
   readonly search: { readonly amount?: FabComparison };
   readonly boost: { readonly amount?: FabComparison };
-  readonly fuse: { readonly amount?: FabComparison };
+  readonly fuse: {
+    readonly amount?: FabComparison;
+    /** CR 8.3.17a. The supertype listed in the Fusion cost and paid for by a reveal. */
+    readonly fusedSupertype?: FabSupertype;
+  };
   readonly charge: Record<never, never>;
   readonly "clash-win": Record<never, never>;
   readonly "clash-lose": Record<never, never>;
@@ -381,12 +404,19 @@ export interface FabTriggerConstraintsByEvent {
   readonly fragment: Record<never, never>;
   readonly equip: FabZoneTransitionTriggerConstraints;
   readonly "turn-face-up": Record<never, never>;
-  readonly activate: { readonly abilityType?: FabAbilityType };
+  readonly awaken: Record<never, never>;
+  readonly activate: {
+    readonly abilityType?: FabAbilityType;
+    readonly lethalDamageTarget?: "another-hero";
+  };
   readonly "beat-chest": { readonly amount?: FabComparison };
   readonly clash: Record<never, never>;
-  readonly "move-zone": FabZoneTransitionTriggerConstraints;
+  readonly "move-zone": FabZoneTransitionTriggerConstraints & {
+    /** The move must come from an activated ability or an action card effect. */
+    readonly byActivatedAbilityOrActionCard?: true;
+  };
   readonly "crowd-cheers": Record<never, never>;
-  readonly protect: Record<never, never>;
+  readonly protect: { readonly protectedHero?: "another-hero" };
   readonly "crowd-boos": Record<never, never>;
   readonly "go-again": Record<never, never>;
   readonly "gain-keyword": { readonly keyword?: string };
@@ -402,7 +432,12 @@ export interface FabTriggerConstraintsByEvent {
    */
   readonly transform: { readonly transformPartner?: FabCardFilter };
   readonly "gain-life": { readonly amount?: FabComparison };
-  readonly "lose-life": { readonly amount?: FabComparison; readonly source?: string };
+  readonly "lose-life": {
+    readonly amount?: FabComparison;
+    /** Rule which caused this loss, distinct from the card's instance ID. */
+    readonly source?: "blood-debt" | "wager";
+  };
+  readonly cut: { readonly amount?: FabComparison };
   readonly opt: { readonly amount?: FabComparison };
   readonly reveal: { readonly amount?: FabComparison };
   readonly look: { readonly amount?: FabComparison };

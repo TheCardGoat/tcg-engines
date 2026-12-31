@@ -11,23 +11,23 @@ describe("transitionFabPracticeState fallback", () => {
   it("updates synchronously when View Transitions are unsupported", () => {
     const update = vi.fn();
 
-    transitionFabPracticeState("setup-to-sideboard", update);
+    transitionFabPracticeState("setup-to-sideboard", update, "normal");
 
     expect(update).toHaveBeenCalledOnce();
   });
 
-  it("updates synchronously when reduced motion is requested", () => {
+  it.each(["normal", "off"] as const)("skips pregame motion when disabled (%s)", (speed) => {
     Object.defineProperty(document, "startViewTransition", {
       configurable: true,
       value: vi.fn(),
     });
     Object.defineProperty(window, "matchMedia", {
       configurable: true,
-      value: vi.fn().mockReturnValue({ matches: true }),
+      value: vi.fn().mockReturnValue({ matches: speed === "normal" }),
     });
     const update = vi.fn();
 
-    transitionFabPracticeState("sideboard-to-match", update);
+    transitionFabPracticeState("sideboard-to-match", update, speed);
 
     expect(update).toHaveBeenCalledOnce();
     expect(document.startViewTransition).not.toHaveBeenCalled();

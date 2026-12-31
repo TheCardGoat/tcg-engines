@@ -1,3 +1,5 @@
+import { cardMotionMs } from "@tcg/simulator-runtime/animation";
+import { usePresentationSettings } from "@tcg/simulator-presentation/settings";
 import { AnimatePresence, motion } from "motion/react";
 
 interface GrandArchiveAgencySignalProps {
@@ -12,6 +14,7 @@ export function GrandArchiveAgencySignal({
   side,
   statusLabel,
 }: GrandArchiveAgencySignalProps) {
+  const { speed } = usePresentationSettings();
   return (
     <AnimatePresence initial={false}>
       {active ? (
@@ -24,7 +27,7 @@ export function GrandArchiveAgencySignal({
           initial={{ opacity: 0, transform: "translate3d(-50%, 0, 0) scaleX(0.72)" }}
           animate={{ opacity: 1, transform: "translate3d(-50%, 0, 0) scaleX(1)" }}
           exit={{ opacity: 0, transform: "translate3d(-50%, 0, 0) scaleX(0.86)" }}
-          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: cardMotionMs("panel", speed) / 1000, ease: [0.16, 1, 0.3, 1] }}
         >
           <span className="ga-agency-signal__pointer" aria-hidden="true" />
         </motion.div>

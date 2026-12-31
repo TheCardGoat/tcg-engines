@@ -54,7 +54,8 @@ describe("Jachin Due (GD03-127)", () => {
     const p1 = engine.asPlayer(PLAYER_ONE);
     const [zaftId, nonZaftId] = p1.getCardsInZone("battleArea");
 
-    expectSuccess(p1.deployBase(gd03JachinDue127, { targets: [zaftId!] }));
+    expectSuccess(p1.deployBase(gd03JachinDue127));
+    expectSuccess(p1.resolveEffect({ targets: [zaftId!] }));
 
     expect(p1.getCardZone(returnedShield)).toBe(`hand:${PLAYER_ONE}`);
     expect(p1.getCardZone(gd03JachinDue127)).toBe(`baseSection:${PLAYER_ONE}`);
@@ -72,7 +73,7 @@ describe("Jachin Due (GD03-127)", () => {
     const nonZaft = createMockUnit({ traits: ["earth alliance"] });
     const engine = GundamTestEngine.create({
       hand: [gd03JachinDue127],
-      play: [nonZaft],
+      play: [nonZaft, createMockUnit({ traits: ["zaft"] })],
       resourceArea: activeResources(6),
       shieldArea: [createMockUnit({ name: "Shield" })],
     });
@@ -81,6 +82,9 @@ describe("Jachin Due (GD03-127)", () => {
 
     expectFailure(p1.deployBase(gd03JachinDue127, { targets: [nonZaftId] }), "INVALID_TARGET");
     expect(p1.getCardZone(gd03JachinDue127)).toBe(`hand:${PLAYER_ONE}`);
+    expectSuccess(p1.deployBase(gd03JachinDue127));
+    expect(p1.getHand()).toHaveLength(1);
+    expectFailure(p1.resolveEffect({ targets: [nonZaftId] }), "ILLEGAL_TARGET");
     expect(p1.getVisibleCard(nonZaftId)?.effectiveAp).toBe(2);
   });
 });

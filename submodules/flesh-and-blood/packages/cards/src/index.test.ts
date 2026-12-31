@@ -10,6 +10,22 @@ import {
 } from "./index.ts";
 import { burnUpShockRed } from "./cards/actions/burn-up-shock.ts";
 import cardIdentitySourceJson from "./generated/flesh-and-blood-card-data.json" with { type: "json" };
+import {
+  allFleshAndBloodCards,
+  fleshAndBloodCardsByCanonicalId,
+  fleshAndBloodCardsByPrintingId,
+} from "./index.ts";
+import { fleshAndBloodCatalogIdentityProjection } from "./catalog.ts";
+
+it("shares the physical catalog and identity indexes across public entry points", () => {
+  expect(allFleshAndBloodCards).toBe(fleshAndBloodCatalogIdentityProjection.physicalCards);
+  expect(fleshAndBloodCardsByCanonicalId).toBe(
+    fleshAndBloodCatalogIdentityProjection.cardsByCanonicalId,
+  );
+  expect(fleshAndBloodCardsByPrintingId).toBe(
+    fleshAndBloodCatalogIdentityProjection.cardsByPrintingId,
+  );
+});
 
 const catalog: FleshAndBloodCatalog = {
   schemaVersion: 1,

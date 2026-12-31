@@ -13,8 +13,8 @@ export const heraQueenOfTheGodsI18n: Record<Languages, I18nProperties> = {
         description: "Your characters named Zeus gain Ward.",
       },
       {
-        title: "YOU'RE",
-        description: "A TRUE HERO Your characters named Hercules gain Evasive.",
+        title: "YOU'RE A TRUE HERO",
+        description: "Your characters named Hercules gain Evasive.",
       },
     ],
   },

@@ -40,6 +40,22 @@ export const swuOnyxCinderAdventureAwaits = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010177_EN_Onyx_Cinder_d654f640b4.png",
     },
+    {
+      id: "0695129819",
+      artId: "swu-db:0695129819",
+      setCode: "ASH",
+      collectorNumber: "679",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/679.png",
+    },
+    {
+      id: "5732371553",
+      artId: "swu-db:5732371553",
+      setCode: "ASH",
+      collectorNumber: "441",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/441.png",
+    },
   ],
   abilities: [
     {

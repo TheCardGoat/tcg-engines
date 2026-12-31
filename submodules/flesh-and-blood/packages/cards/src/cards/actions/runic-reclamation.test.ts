@@ -8,6 +8,7 @@ import {
 import { dash } from "../heroes/dash.ts";
 import { viserai } from "../heroes/viserai.ts";
 import { stingOfSorceryBlue } from "./sting-of-sorcery.ts";
+import { brutalAssaultBlue } from "./brutal-assault.ts";
 import { nimblismBlue } from "./nimblism.ts";
 import { runicReclamationRed } from "./runic-reclamation.ts";
 
@@ -46,7 +47,10 @@ describe("Runic Reclamation (EVR104) AAA", () => {
     expectFabPlayer(game.as(dash)).toHaveLife(13);
   });
 
-  it("boundary: a miss does not destroy the aura or create a Runechant", () => {
+  it.each([
+    { block: nimblismBlue, defense: 6, life: 19, destroyed: true },
+    { block: brutalAssaultBlue, defense: 9, life: 20, destroyed: false },
+  ])("triggers only on a hit against $defense defense", ({ block, life, destroyed }) => {
     const game = FabTestEngine.start(
       {
         hero: viserai,
@@ -58,7 +62,7 @@ describe("Runic Reclamation (EVR104) AAA", () => {
       {
         hero: dash,
         arena: [stingOfSorceryBlue],
-        hand: [nimblismBlue, nimblismBlue, nimblismBlue],
+        hand: [block, block, block],
         life: 20,
         deck: 6,
       },
@@ -69,11 +73,11 @@ describe("Runic Reclamation (EVR104) AAA", () => {
 
     Viserai.playAttack(runicReclamationRed);
     game.advanceCombatTo("defend");
-    Dash.defendWith(nimblismBlue, nimblismBlue, nimblismBlue);
+    Dash.defendWith(block, block, block);
     game.closeCombat({ optionals: "decline", ordering: "listed" });
 
-    // Pin: on-stack aura destroy still fires on a 7{p} vs 9{d} miss.
-    expectFabCard(Dash, stingOfSorceryBlue).toBeIn("graveyard");
-    expectFabPlayer(Viserai).toHaveTokenCount("runechant", 1);
+    expectFabPlayer(Dash).toHaveLife(life);
+    expectFabCard(Dash, stingOfSorceryBlue).toBeIn(destroyed ? "graveyard" : "arena");
+    expectFabPlayer(Viserai).toHaveTokenCount("runechant", destroyed ? 1 : 0);
   });
 });

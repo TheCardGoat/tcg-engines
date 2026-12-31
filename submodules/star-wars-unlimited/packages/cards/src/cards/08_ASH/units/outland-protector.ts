@@ -39,6 +39,22 @@ export const swuOutlandProtector = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010117_EN_Outland_Protector_7cb642316e.png",
     },
+    {
+      id: "0287234089",
+      artId: "swu-db:0287234089",
+      setCode: "ASH",
+      collectorNumber: "619",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/619.png",
+    },
+    {
+      id: "0621197745",
+      artId: "swu-db:0621197745",
+      setCode: "ASH",
+      collectorNumber: "381",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/381.png",
+    },
   ],
   abilities: [
     {

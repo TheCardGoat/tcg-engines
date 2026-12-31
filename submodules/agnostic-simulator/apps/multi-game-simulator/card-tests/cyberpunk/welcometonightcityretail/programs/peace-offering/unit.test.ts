@@ -7,18 +7,6 @@ import {
 
 const peaceOffering = welcomeToNightCityRetailPeaceOffering;
 
-// NOTE: The Peace Offering card definition declares a 2-Gig selection binding
-// (`selectedGigs`, mode "choose", min/max 2) that feeds an optional `copyGigValue`
-// plus a conditional `draw` on `hasGigPair`. The engine currently does NOT
-// suspend on that binding when the Program is played — `playCard` resolves the
-// Program straight to trash without ever surfacing the chooseTarget prompt, so
-// no gig value is copied and no draw occurs. This is a pre-existing engine
-// baseline failure (the card's own engine test asserts the copy/draw behavior
-// and is skipped/blocked by the same bug). The gig-value-copy and draw
-// assertions below are therefore `it.skip`'d with an explanatory comment rather
-// than deleted, while the behaviors that DO resolve (program to trash, gig count
-// preserved, gigs unchanged, eddies spent on cost) are covered by live tests.
-
 describe("Peace Offering", () => {
   it("resolves the Program to trash after it is played", () => {
     const engine = CyberpunkTestEngine.createWithFixture({
@@ -31,6 +19,14 @@ describe("Peace Offering", () => {
     });
 
     engine.playCard(peaceOffering, { as: P1 });
+    expect(engine.getState().G.turnMetadata.pendingChoice).toMatchObject({
+      type: "chooseTarget",
+      payload: { min: 2, max: 2, canDecline: true },
+    });
+    expect(engine.getCardsInZone("trash", P1)).toHaveLength(0);
+    expect(engine.executeMove("resolveEffectTarget", { args: { pass: true } }, P1)).toMatchObject({
+      success: true,
+    });
 
     expect(
       engine.getCardsInZone("trash", P1).some((card) => card.definitionId === peaceOffering.id),
@@ -83,12 +79,7 @@ describe("Peace Offering", () => {
     expect(engine.getEddies(P1)).toBe(eddiesBefore - peaceOffering.cost);
   });
 
-  // SKIPPED — pre-existing engine baseline failure: the `selectedGigs` 2-Gig
-  // binding's choose prompt is never suspended on play, so `copyGigValue` never
-  // runs and the target Gig's face value is not observably changed. Re-enable
-  // once the peace-offering binding/gig-selection suspension is fixed in the
-  // engine (the card's own engine test is blocked by the same bug).
-  it.skip("sets a Gig's face value to match another selected Gig (source -> target)", () => {
+  it("sets a Gig's face value to match another selected Gig (source -> target)", () => {
     const engine = CyberpunkTestEngine.createWithFixture({
       hand: [peaceOffering],
       eddies: peaceOffering.cost,
@@ -99,17 +90,14 @@ describe("Peace Offering", () => {
     });
 
     engine.playCard(peaceOffering, { as: P1 });
-    const d4 = engine.getGigDice(P1).find((die) => die.dieType === "d4")!;
-    const d6 = engine.getGigDice(P1).find((die) => die.dieType === "d6")!;
-    engine.resolveEffectTargetIds([d4.id, d6.id], { as: P1 });
+    const d4 = engine.findGigIdByType(P1, "d4");
+    const d6 = engine.findGigIdByType(P1, "d6");
+    engine.resolveEffectTargetIds([d4, d6], { as: P1 });
 
-    expect(engine.getGigDice(P1).find((die) => die.id === d6.id)?.faceValue).toBe(4);
+    expect(engine.getGigDice(P1).find((die) => die.id === d6)?.faceValue).toBe(4);
   });
 
-  // SKIPPED — same binding-suspension baseline failure: without the gig
-  // selection prompt, no value-pair is ever formed, so the conditional `draw`
-  // never fires and the deck card is not surfaced.
-  it.skip("draws 1 when the copy would create a value-pair (same value on two Gigs)", () => {
+  it("draws 1 when the copy would create a value-pair (same value on two Gigs)", () => {
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         hand: [peaceOffering],
@@ -125,9 +113,9 @@ describe("Peace Offering", () => {
     );
 
     engine.playCard(peaceOffering, { as: P1 });
-    const d4 = engine.getGigDice(P1).find((die) => die.dieType === "d4")!;
-    const d6 = engine.getGigDice(P1).find((die) => die.dieType === "d6")!;
-    engine.resolveEffectTargetIds([d4.id, d6.id], { as: P1 });
+    const d4 = engine.findGigIdByType(P1, "d4");
+    const d6 = engine.findGigIdByType(P1, "d6");
+    engine.resolveEffectTargetIds([d4, d6], { as: P1 });
 
     expect(engine.getCardsInZone("hand", P1).map((card) => card.definitionId)).toContain(
       welcomeToNightCityRetailCorpoSecurity.id,

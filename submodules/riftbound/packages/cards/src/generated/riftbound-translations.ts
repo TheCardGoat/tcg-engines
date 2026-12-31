@@ -1,8 +1,4 @@
 import type { RiftboundTranslationCatalog } from "@tcg/riftbound-types";
+import translationsJson from "./riftbound-translations.json" with { type: "json" };
 
-/** Replaced by the production generator after authenticated Riot API access. */
-function loadGeneratedTranslations(): RiftboundTranslationCatalog | null {
-  return null;
-}
-
-export const riftboundTranslations = loadGeneratedTranslations();
+export const riftboundTranslations = translationsJson as RiftboundTranslationCatalog;

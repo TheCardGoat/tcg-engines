@@ -1,6 +1,6 @@
 # Section 3: Turn Structure
 
-**Comprehensive Rules Version 2.0.1** - Rule References 3.1-3.4
+**[Comprehensive Rules 2.3.0](https://files.disneylorcana.com/CRUpdate_EN_Oct-2026.pdf) index** - Rule References 3.1-3.4
 
 ## Overview
 

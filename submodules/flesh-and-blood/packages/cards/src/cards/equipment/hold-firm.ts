@@ -15,7 +15,7 @@ export const holdFirm = defineCard(fabCardIdentitiesByCanonicalId["6cfpHFn7czfqJ
           {
             class: "asset",
             type: "resources",
-            amount: 2,
+            amount: 3,
           },
           {
             class: "effect",

@@ -62,18 +62,23 @@ export const twilightSlime: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
                   zones: ["field"],
                   player: "controller",
                   filter: {
-                    kind: "all",
+                    kind: "any",
                     filters: [
                       {
                         kind: "type",
                         oneOf: ["CHAMPION"],
                       },
                       {
-                        kind: "not-source",
-                      },
-                      {
-                        kind: "subtype",
-                        oneOf: ["SLIME"],
+                        kind: "all",
+                        filters: [
+                          {
+                            kind: "subtype",
+                            oneOf: ["SLIME"],
+                          },
+                          {
+                            kind: "not-source",
+                          },
+                        ],
                       },
                     ],
                   },

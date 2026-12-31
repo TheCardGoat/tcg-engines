@@ -88,6 +88,24 @@ export function parseModifyPowerAction(text: string): ModifyPowerAction | null {
           },
           duration,
         };
+      const namedField = /^(?:of\s+)?your\s+\[([^[\]]+)\]$/i.exec(sourceText);
+      if (namedField) {
+        return {
+          action: "modifyPower",
+          target,
+          value,
+          valuePerCardGroup: {
+            size: per,
+            target: {
+              player: "self",
+              zones: ["field"],
+              count: { amount: "all" },
+              filters: [{ filter: "name", value: namedField[1]! }],
+            },
+          },
+          duration,
+        };
+      }
       const cardZoneMatch =
         /^(?:(Character|Event|Stage)s?|cards?)\s+in\s+your\s+(hand|trash)$/i.exec(sourceText);
       if (cardZoneMatch) {

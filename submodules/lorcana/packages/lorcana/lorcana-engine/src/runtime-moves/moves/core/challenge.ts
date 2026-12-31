@@ -1,13 +1,17 @@
 import type { CardInstanceId, PlayerId, RuntimeCardWithDefinition } from "#core";
 import { isClassification, type Classification } from "@tcg/lorcana-types";
 import type { LorcanaCardDerived } from "../../../types/projected-board";
-import { createLorcanaLogProjection, type LorcanaMoveDefinition } from "../../../types";
+import {
+  createLorcanaLogProjection,
+  type LorcanaCardMeta,
+  type LorcanaMoveDefinition,
+} from "../../../types";
 
 type LorcanaRuntimeCard = RuntimeCardWithDefinition & LorcanaCardDerived;
 import {
   CHALLENGE_DEFENDER_TARGET_DSL,
   computeChallengeDamageResult,
-  finalizeChallengeDamageAmount,
+  finalizeChallengeDamage,
   getEligibleChallengeAttackers,
   getLegalChallengeDefendersForAttacker,
   validateChallengeAction,
@@ -29,7 +33,6 @@ import {
 import { projectLorcanaCardDerived } from "../../../projection/card-derived";
 import { createProjectionState } from "../../../rules/derived-state";
 import { getKeywordsBeforeBanish } from "../../shared/banish-snapshot";
-import { hasStaticCardRestriction } from "../../rules/static-ability-utils";
 import type { StaticEffectRegistry } from "../../../rules/static-effect-registry";
 import { sweepLethalDamageInPlay } from "../../state/lethal-damage-sweep";
 import { invalidateStaticEffects } from "../../rules/static-effects-invalidation";
@@ -162,8 +165,8 @@ function resolveChallengeDamage(
     defenderId,
   );
 
-  const defenderMeta = ctx.cards.require(defenderId).meta ?? {};
-  const attackerMeta = ctx.cards.require(attackerId).meta ?? {};
+  const defenderMeta: LorcanaCardMeta = ctx.cards.require(defenderId).meta ?? {};
+  const attackerMeta: LorcanaCardMeta = ctx.cards.require(attackerId).meta ?? {};
   const currentTurn = ctx.framework.state.status.turn ?? 1;
   const attackerHasGainTwoLoreOnBanish = hasTempAbility(
     attackerMeta,
@@ -204,12 +207,12 @@ function resolveChallengeDamage(
     | typeof damageResult.defenderDefinition
     | typeof damageResult.attackerDefinition;
 
-  const attackerToDefenderDamage =
+  const { amount: attackerToDefenderDamage, reducedToZero: defenderReducedToZero } =
     finalDefenderTargetDef &&
     "cardType" in finalDefenderTargetDef &&
     (finalDefenderTargetDef.cardType === "character" ||
       finalDefenderTargetDef.cardType === "location")
-      ? finalizeChallengeDamageAmount(
+      ? finalizeChallengeDamage(
           ctx,
           finalDefenderTargetId,
           finalDefenderTargetDef,
@@ -217,13 +220,13 @@ function resolveChallengeDamage(
           attackerId,
           registry,
         )
-      : 0;
-  const defenderToAttackerDamage =
+      : { amount: 0, reducedToZero: false };
+  const { amount: defenderToAttackerDamage, reducedToZero: attackerReducedToZero } =
     finalAttackerTargetDef &&
     "cardType" in finalAttackerTargetDef &&
     (finalAttackerTargetDef.cardType === "character" ||
       finalAttackerTargetDef.cardType === "location")
-      ? finalizeChallengeDamageAmount(
+      ? finalizeChallengeDamage(
           ctx,
           finalAttackerTargetId,
           finalAttackerTargetDef,
@@ -231,33 +234,13 @@ function resolveChallengeDamage(
           defenderId,
           registry,
         )
-      : 0;
-
-  // Check for "cant-be-dealt-damage" static restriction on targets
-  const defenderHasDamageRestriction = hasStaticCardRestriction({
-    state: ctx.framework.state as Parameters<typeof hasStaticCardRestriction>[0]["state"],
-    cardId: finalDefenderTargetId,
-    restriction: "cant-be-dealt-damage",
-    registry,
-  });
-  const attackerHasDamageRestriction = hasStaticCardRestriction({
-    state: ctx.framework.state as Parameters<typeof hasStaticCardRestriction>[0]["state"],
-    cardId: finalAttackerTargetId,
-    restriction: "cant-be-dealt-damage",
-    registry,
-  });
-
-  const effectiveAttackerToDefenderDamage = defenderHasDamageRestriction
-    ? 0
-    : attackerToDefenderDamage;
-  const effectiveDefenderToAttackerDamage = attackerHasDamageRestriction
-    ? 0
-    : defenderToAttackerDamage;
+      : { amount: 0, reducedToZero: false };
 
   const { nextDamage: defenderNextDamage } = applyChallengeDamage(ctx, {
     targetId: finalDefenderTargetId,
     sourceId: attackerId,
-    amount: effectiveAttackerToDefenderDamage,
+    amount: attackerToDefenderDamage,
+    reducedToZero: defenderReducedToZero,
     attackerId,
     defenderId,
     targetOwnerId: defenderOwnerId,
@@ -266,7 +249,8 @@ function resolveChallengeDamage(
   const { nextDamage: attackerNextDamage } = applyChallengeDamage(ctx, {
     targetId: finalAttackerTargetId,
     sourceId: defenderId,
-    amount: effectiveDefenderToAttackerDamage,
+    amount: defenderToAttackerDamage,
+    reducedToZero: attackerReducedToZero,
     attackerId,
     defenderId,
     targetOwnerId: attackerOwnerId,
@@ -289,6 +273,10 @@ function resolveChallengeDamage(
   const defenderBanishInChallengeCandidates = attackerLethal
     ? snapshotTriggeredCandidatesForCard(ctx, defenderId)
     : undefined;
+  // Location-trigger matching must use the banisher's position at the event,
+  // even if both combatants leave play before buffered events are processed.
+  const attackerLocationBeforeBanish = attackerMeta.atLocationId;
+  const defenderLocationBeforeBanish = defenderMeta.atLocationId;
 
   if (defenderLethal) {
     const snapshot = snapshotAndBanishLethalCombatant(ctx, {
@@ -372,6 +360,7 @@ function resolveChallengeDamage(
                 defenderId,
                 happenedInChallenge: true,
                 triggerCandidates: attackerBanishInChallengeCandidates,
+                eventSnapshot: { subjectAtLocationId: attackerLocationBeforeBanish },
               },
             ]
           : []),
@@ -442,6 +431,7 @@ function resolveChallengeDamage(
                 defenderId,
                 happenedInChallenge: true,
                 triggerCandidates: defenderBanishInChallengeCandidates,
+                eventSnapshot: { subjectAtLocationId: defenderLocationBeforeBanish },
               },
             ]
           : []),

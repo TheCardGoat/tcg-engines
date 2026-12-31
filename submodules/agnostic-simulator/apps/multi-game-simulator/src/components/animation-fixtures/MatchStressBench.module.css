@@ -1,0 +1,10 @@
+.list.list {
+  height: auto;
+}
+.row.row {
+  padding: 0;
+  gap: clamp(14px, 5vw, 78px);
+}
+.row span {
+  text-transform: capitalize;
+}

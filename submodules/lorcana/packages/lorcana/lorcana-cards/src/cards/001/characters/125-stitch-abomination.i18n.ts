@@ -10,12 +10,12 @@ export const stitchAbominationI18n: Record<Languages, I18nProperties> = {
     version: "Scheusal",
   },
   fr: {
-    name: "Stitch",
+    name: "STITCH",
     version: "Abominable créature",
   },
   it: {
     name: "Stitch",
-    version: "Abomination",
+    version: "Abominio",
   },
   es: {
     name: "Puntada",

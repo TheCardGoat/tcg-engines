@@ -38,6 +38,22 @@ export const swuWarriorsLegacy = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010134_EN_Warrior_s_Legacy_ed73a6c097.png",
     },
+    {
+      id: "0353457354",
+      artId: "swu-db:0353457354",
+      setCode: "ASH",
+      collectorNumber: "398",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/398.png",
+    },
+    {
+      id: "7109921132",
+      artId: "swu-db:7109921132",
+      setCode: "ASH",
+      collectorNumber: "636",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/636.png",
+    },
   ],
   abilities: [
     ability.triggered(

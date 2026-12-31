@@ -9,8 +9,8 @@ export const herculesBabyDemigodI18n: Record<Languages, I18nProperties> = {
         title: "Ward",
       },
       {
-        title: "STRONG LIKE HIS DAD 3",
-        description: "{I} — Deal 1 damage to chosen damaged character.",
+        title: "STRONG LIKE HIS DAD",
+        description: "3 {I} — Deal 1 damage to chosen damaged character.",
       },
     ],
   },

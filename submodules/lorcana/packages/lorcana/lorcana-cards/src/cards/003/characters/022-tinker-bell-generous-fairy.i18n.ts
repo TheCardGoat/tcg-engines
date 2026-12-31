@@ -6,9 +6,9 @@ export const tinkerBellGenerousFairyI18n: Record<Languages, I18nProperties> = {
     version: "Generous Fairy",
     text: [
       {
-        title: "MAKE",
+        title: "MAKE A NEW FRIEND",
         description:
-          "A NEW FRIEND When you play this character, look at the top 4 cards of your deck. You may reveal a character card and put it into your hand. Put the rest on the bottom of your deck in any order.",
+          "When you play this character, look at the top 4 cards of your deck. You may reveal a character card and put it into your hand. Put the rest on the bottom of your deck in any order.",
       },
     ],
   },
@@ -30,7 +30,7 @@ export const tinkerBellGenerousFairyI18n: Record<Languages, I18nProperties> = {
       {
         title: "Nouvelle amitié",
         description:
-          "Lorsque vous jouez ce personnage, regardez les 4 premières cartes de votre pioche. Vous pouvez révéler un personnage et l'ajouter à votre main. Remettez le reste sous votre pioche, dans l'ordre de votre choix.",
+          "Lorsque vous jouez ce personnage, regardez les 4 cartes du dessus de votre pioche. Vous pouvez révéler une carte Personnage parmi elles et l'ajouter à votre main. Placez les autres sous votre pioche, dans l'ordre de votre choix.",
       },
     ],
   },

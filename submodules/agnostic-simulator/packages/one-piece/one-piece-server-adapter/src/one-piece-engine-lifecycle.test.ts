@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { CardsMaps } from "@tcg/shared/game-adapter";
-import { onePieceCreateServerEngine } from "./one-piece-engine-lifecycle.js";
+import {
+  onePieceCreateServerEngine,
+  onePieceRestoreEngine,
+  onePieceSerializeEngine,
+} from "./one-piece-engine-lifecycle.js";
 import { OnePieceServerEngine } from "./one-piece-server-engine.js";
 import { onePieceServerAdapter } from "./adapter.js";
 import { onePieceDeckInterchangeAdapter } from "./deck-interchange.js";
@@ -67,6 +71,82 @@ function legacyCardsMaps(playerIds: readonly string[]): CardsMaps {
   }
   return { cardInstances, owners };
 }
+
+describe("hosted state versions", () => {
+  const input = {
+    gameSlug: "one-piece" as const,
+    seed: "version-test",
+    player1Id: "p1",
+    player2Id: "p2",
+    cardsMaps: sectionedCardsMaps(["p1", "p2"]),
+  };
+  const context = { gameId: "version-test", sourceAuthority: "server" as const };
+
+  it("counts accepted commands independently of card, event and log IDs across restores", async () => {
+    let engine = await onePieceCreateServerEngine(input);
+    expect(engine.getStateID()).toBe(0);
+    expect(engine.getInteractionView?.("p1")?.stateVersion).toBe(0);
+    const commands = [
+      ["chooseJoKenPo", "p1", { choice: "paper" }],
+      ["chooseJoKenPo", "p2", { choice: "rock" }],
+      ["chooseFirstPlayer", "p1", { firstPlayer: "south" }],
+    ] as const;
+    for (const [index, [move, actor, args]] of commands.entries()) {
+      const version = index + 1;
+      expect(engine.dispatch(move, actor, args, context)).toMatchObject({
+        success: true,
+        stateID: version,
+        acceptedMoveRecord: { stateVersion: version },
+      });
+      const snapshot = onePieceSerializeEngine(engine, input.cardsMaps);
+      expect(snapshot.state).toMatchObject({ ctx: { stateID: version } });
+      engine = await onePieceRestoreEngine(structuredClone(snapshot), input);
+      expect(engine.getStateID()).toBe(version);
+      expect(engine.getInteractionView?.("p2")?.stateVersion).toBe(version);
+      expect(engine.dispatch(move, "unknown", args, context).success).toBe(false);
+      expect(engine.getStateID()).toBe(version);
+    }
+  });
+
+  it("continues a committed legacy version without resetting it on restore", async () => {
+    const engine = await onePieceCreateServerEngine(input);
+    if (!(engine instanceof OnePieceServerEngine)) throw new Error("Missing engine");
+    expect(engine.dispatch("chooseJoKenPo", "p1", { choice: "paper" }, context).success).toBe(true);
+    const committed = engine.state.idCounter;
+    const restored = await onePieceRestoreEngine(
+      {
+        gameSlug: "one-piece",
+        state: { ...engine.state, ctx: { stateID: committed } },
+        historyLength: 0,
+      },
+      input,
+    );
+    expect(restored.getStateID()).toBe(committed);
+    expect(restored.dispatch("chooseJoKenPo", "p2", { choice: "rock" }, context)).toMatchObject({
+      success: true,
+      stateID: committed + 1,
+    });
+  });
+
+  it("recovers a pre-fix opening snapshot without treating the ID allocator as a move count", async () => {
+    const engine = await onePieceCreateServerEngine(input);
+    if (!(engine instanceof OnePieceServerEngine)) throw new Error("Missing engine");
+    expect(engine.state.idCounter).toBeGreaterThan(0);
+    const restored = await onePieceRestoreEngine(
+      {
+        gameSlug: "one-piece",
+        state: { ...engine.state, ctx: { stateID: engine.state.idCounter } },
+        historyLength: 0,
+      },
+      input,
+    );
+    expect(restored.getStateID()).toBe(0);
+    expect(restored.dispatch("chooseJoKenPo", "p1", { choice: "rock" }, context)).toMatchObject({
+      success: true,
+      stateID: 1,
+    });
+  });
+});
 
 describe("onePieceCreateServerEngine — section-tagged decks", () => {
   it("creates a match from the authoritative One Piece document topology", async () => {

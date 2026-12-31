@@ -13,6 +13,7 @@ export * from "./automation/heuristic/index.ts";
 export * from "./automation/strategy-registry.ts";
 export * from "./automation/catalog-test-cards.ts";
 export * from "./automation/deck-text-fixtures.ts";
+export { reviewFabPracticeDecks } from "./automation/validate-text-deck.ts";
 export type { FabPracticeMatch } from "./automation/practice-match.ts";
 export { nextRandom, seedFromString, shuffleWith } from "./random.ts";
 export * from "./runtime-api.ts";

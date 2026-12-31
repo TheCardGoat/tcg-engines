@@ -1,6 +1,6 @@
 // Synthetic rules fixture: unrelated continuous-cost sources must not prevent
 // exact loop proof merely because their derived cache records moving history.
-import "../../../cards/src/index.ts";
+import "./fixture-catalog.ts";
 import { getCard } from "../../../cards/src/runtime-catalog.ts";
 import { OnePieceTestEngine } from "../../src/testing/test-engine.ts";
 

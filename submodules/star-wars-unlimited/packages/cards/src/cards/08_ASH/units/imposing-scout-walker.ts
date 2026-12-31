@@ -39,6 +39,22 @@ export const swuImposingScoutWalker = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010176_EN_Imposing_Scout_Walker_3966fdea46.png",
     },
+    {
+      id: "1016032398",
+      artId: "swu-db:1016032398",
+      setCode: "ASH",
+      collectorNumber: "678",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/678.png",
+    },
+    {
+      id: "3889854611",
+      artId: "swu-db:3889854611",
+      setCode: "ASH",
+      collectorNumber: "440",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/440.png",
+    },
   ],
   abilities: [
     {

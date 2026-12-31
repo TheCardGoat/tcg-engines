@@ -124,6 +124,7 @@ export const FAB_EVENT_PRODUCTION_SUPPORT = {
   transform: production("object transformation effect resolution"),
   "gain-life": production("event-native rules-layer effect resolution"),
   "lose-life": production("event-native rules-layer effect resolution"),
+  cut: production("CR 8.5.59 hidden deck rotation"),
   opt: production("persisted event-native opt partition resolution"),
   reveal: production("event-native at-resolution reveal effect"),
   look: production("event-native at-resolution look effect"),
@@ -133,6 +134,7 @@ export const FAB_EVENT_PRODUCTION_SUPPORT = {
   "choose-opponent": production(
     "1v1 auto-bind sole opponent (opponentOf) — multiplayer out of product scope",
   ),
+  "retarget-layer": production("CR 1.8.5f replaces a target on the declared effect layer"),
   "retarget-attack": production(
     "CR 1.8.5f choose-new-targets replaces the live attack's declared target",
   ),

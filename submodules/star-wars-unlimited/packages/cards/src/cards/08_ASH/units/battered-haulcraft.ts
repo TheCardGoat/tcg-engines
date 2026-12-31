@@ -39,6 +39,22 @@ export const swuBatteredHaulcraft = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010071_EN_Battered_Haulcraft_59a7c5d8c6.png",
     },
+    {
+      id: "5010033667",
+      artId: "swu-db:5010033667",
+      setCode: "ASH",
+      collectorNumber: "335",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/335.png",
+    },
+    {
+      id: "9400303892",
+      artId: "swu-db:9400303892",
+      setCode: "ASH",
+      collectorNumber: "573",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/573.png",
+    },
   ],
   abilities: [
     ability.whenPlayed({

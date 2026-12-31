@@ -9,7 +9,6 @@ import {
   snapshotObject,
   syntheticTokenBaseProperties,
 } from "../../../rules/snapshots.ts";
-import { buildFabRulesView } from "../../../rules/state-rules-view.ts";
 import { createFabEntityTargetDecision } from "../../../kernel/decision-builders.ts";
 import { publishFabDecision } from "../../../kernel/decision-state.ts";
 import { arsenalHasRoom } from "../../../rules/arsenal-capacity.ts";
@@ -26,20 +25,9 @@ export type EndTurnStageCtx = {
 
 export function handleEndPhase(ctx: EndTurnStageCtx): void {
   const { state, options, process, procedure } = ctx;
-  // Capture Blood Debt eligibility at the beginning-of-end-phase event. The
-  // stack may resolve Decay and other triggers before the dedicated Blood Debt
-  // stage resumes; objects created during those resolutions did not exist when
-  // the beginning event occurred and must not be included.
-  procedure.bloodDebtCandidateRefs = state.containers.zonesByPlayerId[
-    procedure.actorId
-  ]!.banished.flatMap((instanceId) => {
-    const object = snapshotObject(state, instanceId, procedure.actorId, "banished");
-    return !object.faceDown &&
-      object.current.keywords.some((keyword) => keyword.name === "blood-debt")
-      ? [object.ref]
-      : [];
-  });
-  procedure.stage = "blood-debt";
+  // CR 4.4.2: collect Blood Debt and Decay with the rest of the
+  // beginning-of-end-phase triggers. Resume here once their stack is empty.
+  procedure.stage = "heave";
   // CR 8.3.19 Quell: equipment used this turn is destroyed at the beginning
   // of the end phase (any seat — quell can fire on either player's damage).
   let resetOffset = 0;
@@ -136,94 +124,6 @@ export function handleEndPhase(ctx: EndTurnStageCtx): void {
   return;
 }
 
-export function handleDecay(ctx: EndTurnStageCtx): void {
-  const { state, options, process, procedure } = ctx;
-
-  // Decay (IAR): at the beginning of your end phase, put a −1{ h } counter on
-  // each permanent you control with decay (e.g. Restless Magister).
-  procedure.stage = "heave";
-  const decayEvents = state.containers.zonesByPlayerId[procedure.actorId]!.arena.flatMap(
-    (instanceId): ProposedEvent[] => {
-      const object = snapshotObject(state, instanceId, procedure.actorId, "arena");
-      if (!object.current.keywords.some((keyword) => keyword.name === "decay")) return [];
-      return [
-        {
-          name: "numeric-counter-added",
-          processId: process.processId,
-          cause: { kind: "rule", rule: "decay", controllerId: procedure.actorId },
-          controllerId: procedure.actorId,
-          source: object,
-          affected: [object],
-          bindings: {},
-          data: {
-            object,
-            property: "life",
-            value: -1,
-            count: 1,
-          },
-        },
-      ];
-    },
-  );
-  if (decayEvents.length > 0) commitStep(state, options, decayEvents);
-  else advanceFabEndTurnProcedure(state, options);
-  return;
-}
-
-export function handleBloodDebt(ctx: EndTurnStageCtx): void {
-  const { state, options, process, procedure } = ctx;
-
-  // CR 8.3.11 / 8.3.11a: at the beginning of the end phase, a blood-debt card
-  // that is public in the turn player's banished zone makes them lose 1 life.
-  // Face-down (private) banished cards do not trigger blood debt — this is why
-  // effects like Grille of Repentance turn blood-debt cards face-down.
-  // Snapshot is this stage's banished set: a Corrupted Corpse created later
-  // in the same end phase (Decay death) missed the beginning-of-end-phase
-  // check. CR 6.6.6b player ordering vs Decay is an open gap
-  // (`end-phase/blood-debt-decay-order`).
-  procedure.stage = "decay";
-  const player = state.players[procedure.actorId]!;
-  const banished = state.containers.zonesByPlayerId[procedure.actorId]!.banished;
-  const bloodDebtCards = procedure.bloodDebtCandidateRefs.flatMap((ref) => {
-    const live = state.objects[ref.instanceId];
-    if (!live || live.incarnation !== ref.incarnation || !banished.includes(ref.instanceId)) {
-      return [];
-    }
-    const object = snapshotObject(state, ref.instanceId, procedure.actorId, "banished");
-    return !object.faceDown &&
-      object.current.keywords.some((keyword) => keyword.name === "blood-debt")
-      ? [object]
-      : [];
-  });
-  if (bloodDebtCards.length > 0 && player.life > 0) {
-    // Levia et al.: continuous rule-modification restrict lose-life while the
-    // printed condition (e.g. banished a power-6+ card this turn) is live.
-    const loseLifeRestricted = buildFabRulesView(state)
-      .rules("lose-life")
-      .some((rule) => rule.mode === "restrict");
-    if (loseLifeRestricted) {
-      advanceFabEndTurnProcedure(state, options);
-      return;
-    }
-    commitStep(
-      state,
-      options,
-      bloodDebtCards.map((bloodDebtCard) => ({
-        name: "lose-life",
-        processId: process.processId,
-        cause: { kind: "rule", rule: "blood-debt", controllerId: procedure.actorId },
-        controllerId: procedure.actorId,
-        source: bloodDebtCard,
-        affected: [bloodDebtCard],
-        bindings: {},
-        data: { playerId: procedure.actorId, amount: 1, source: null },
-      })),
-    );
-  } else advanceFabEndTurnProcedure(state, options);
-  return;
-}
-
-/** CR 8.3.18: optionally pay a card's Heave cost to put it face up into arsenal. */
 export function handleHeave(ctx: EndTurnStageCtx): void {
   const { state, options, process, procedure } = ctx;
   const player = state.players[procedure.actorId]!;

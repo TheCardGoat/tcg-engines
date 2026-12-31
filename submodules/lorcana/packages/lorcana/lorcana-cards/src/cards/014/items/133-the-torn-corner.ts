@@ -25,6 +25,21 @@ export const theTornCorner: ItemCard = {
   rarity: "rare",
   cost: 3,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_0b048cf918de403395b66aee622617bf",
+    tcgPlayer: "722483",
+  },
+  text: [
+    {
+      title: "FOND MEMORIES",
+      description: "{E}, 1 {I} — If you have 10 or more cards in your discard, draw a card.",
+    },
+    {
+      title: "MEND THE PHOTO",
+      description:
+        "When this card is put into your discard from your deck, if you have an item named Rivera Family Photo in play, you may play this card from your discard for free.",
+    },
+  ],
   abilities: [
     {
       id: "6g2-1",
@@ -86,17 +101,6 @@ export const theTornCorner: ItemCard = {
       },
       sourceZones: ["discard"],
       text: "Mend the Photo When this card is put into your discard from your deck, if you have an item named Rivera Family Photo in play, you may play this card from your discard for free.",
-    },
-  ],
-  text: [
-    {
-      title: "Fond Memories",
-      description: "{E}, 1 {I} — If you have 10 or more cards in your discard, draw a card.",
-    },
-    {
-      title: "Mend the Photo",
-      description:
-        "When this card is put into your discard from your deck, if you have an item named Rivera Family Photo in play, you may play this card from your discard for free.",
     },
   ],
   i18n: theTornCornerI18n,

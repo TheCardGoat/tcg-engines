@@ -10,12 +10,12 @@ export const maleficentUninvitedI18n: Record<Languages, I18nProperties> = {
     version: "Nicht eingeladen",
   },
   fr: {
-    name: "Maléfique",
+    name: "MALÉFIQUE",
     version: "Indésirable",
   },
   it: {
-    name: "Maleficent",
-    version: "Uninvited",
+    name: "Malefica",
+    version: "Non Invitata",
   },
   es: {
     name: "Pernicioso",

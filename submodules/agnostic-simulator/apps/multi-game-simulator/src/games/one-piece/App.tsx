@@ -1,8 +1,9 @@
+import { OnePieceCardFace } from "./components/OnePieceCardFace";
 import "@mantine/core/styles.css";
 
 import { useEffect, type ReactNode } from "react";
 import { MantineProvider } from "@mantine/core";
-import { DefaultSimulatorEntityVisual, SimulatorEntityVisualProvider } from "@tcg/simulator-ui";
+import { SimulatorEntityVisualProvider } from "@tcg/simulator-ui";
 import { Router } from "./Router";
 
 export interface OnePieceSimulatorAppProps {
@@ -25,7 +26,7 @@ export function OnePieceSimulatorProviders({ children }: OnePieceSimulatorProvid
 
   return (
     <MantineProvider defaultColorScheme="light">
-      <SimulatorEntityVisualProvider renderer={DefaultSimulatorEntityVisual}>
+      <SimulatorEntityVisualProvider renderer={OnePieceCardFace}>
         <div className="one-piece-root">{children}</div>
       </SimulatorEntityVisualProvider>
     </MantineProvider>

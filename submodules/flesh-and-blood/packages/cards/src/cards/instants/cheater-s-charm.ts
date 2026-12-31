@@ -14,7 +14,7 @@ export const cheaterSCharm = definePitchFamily(fabPitchFamilies["cheater-s-charm
         stealConfidenceToughnessToken: {
           kind: "resolution",
           effect: {
-            type: "gain-control",
+            type: "steal",
             target: {
               selector: "object",
               declared: "at-resolution",
@@ -36,7 +36,6 @@ export const cheaterSCharm = definePitchFamily(fabPitchFamilies["cheater-s-charm
               count: 1,
             },
             controller: "controller",
-            duration: "this-turn",
           },
         },
         crowdBoos: {

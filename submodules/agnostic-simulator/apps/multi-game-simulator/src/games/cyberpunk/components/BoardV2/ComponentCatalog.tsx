@@ -1,3 +1,4 @@
+import type { SceneTextureStatus } from "@tcg/simulator-presentation/three";
 import {
   Suspense,
   useMemo,
@@ -35,7 +36,7 @@ import { PromptSkinContext } from "../Prompt/PromptSkin";
 import { PlayerNameplate } from "./PlayerNameplate";
 import { SeatStatus, CardHit } from "./CyberpunkBoardV2";
 import Scene from "./Scene";
-import type { WorldCard } from "./layout";
+import { isStackReady, type WorldCard } from "./layout";
 import { boardSurfaceTextureUrl, resolveBoardSurface } from "./boardSurface";
 import board from "./board.module.css";
 import styles from "./ComponentCatalog.module.css";
@@ -71,7 +72,7 @@ function Contents({ category, version }: { category: string; version: "v1" | "v2
   const [gear, setGear] = useState(true);
   const [projection, setProjection] = useState<BoardProjection | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
-  const [textures, setTextures] = useState<ReadonlySet<string>>(new Set());
+  const [assets, setAssets] = useState<SceneTextureStatus>();
   const [appearances, setAppearances] = useState<
     Readonly<Record<string, CardInteractionAppearance>>
   >({});
@@ -80,11 +81,6 @@ function Contents({ category, version }: { category: string; version: "v1" | "v2
       setAppearances((current) =>
         current[id] === appearance ? current : { ...current, [id]: appearance },
       ),
-    [],
-  );
-  const textureReady = useCallback(
-    (url: string) =>
-      setTextures((current) => (current.has(url) ? current : new Set([...current, url]))),
     [],
   );
   const zones = useSideZones(engine.humanSide);
@@ -191,15 +187,15 @@ function Contents({ category, version }: { category: string; version: "v1" | "v2
                   <Scene
                     fallbackMessage="3D is unavailable. Select V1 above or use the live card controls below."
                     cards={worldCards}
+                    movingIds={emptyIds}
                     cardAppearances={appearances}
                     hovered={hovered}
                     reduced={false}
                     motion={null}
                     surfaceSrc={boardSurfaceTextureUrl(resolveBoardSurface("default"))}
-                    onReady={textureReady}
+                    onAssets={setAssets}
                     onProjection={setProjection}
                     onContextLost={() => setArtError(true)}
-                    onArtworkError={() => setArtError(true)}
                   />
                 </Suspense>
                 <div
@@ -215,7 +211,7 @@ function Contents({ category, version }: { category: string; version: "v1" | "v2
                     <CardHit
                       key={placed.card.cardId}
                       placed={placed}
-                      ready={!artError && textures.has(placed.url)}
+                      ready={!artError && isStackReady(placed, assets)}
                       hovered={hovered === placed.card.cardId}
                       onHover={setHovered}
                       onInteractionAppearanceChange={reportAppearance}
@@ -223,7 +219,7 @@ function Contents({ category, version }: { category: string; version: "v1" | "v2
                   ))}
                 </div>
               </div>
-              {artError && (
+              {(artError || !!assets?.failed.length) && (
                 <p role="alert">
                   Some 3D artwork could not load. The card controls below remain available.
                 </p>
@@ -252,7 +248,7 @@ function Contents({ category, version }: { category: string; version: "v1" | "v2
                       effectivePower={
                         card.power == null ? card.effectivePower : card.power + knobs.bonus
                       }
-                      gear={gear ? card.attachedGear : []}
+                      gear={gear && !knobs.hidden ? card.attachedGear : []}
                     />
                   </div>
                 ),

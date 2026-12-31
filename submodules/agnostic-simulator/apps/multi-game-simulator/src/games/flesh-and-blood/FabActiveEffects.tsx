@@ -1,14 +1,13 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import * as HoverCardPrimitive from "@radix-ui/react-hover-card";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
-import { CardImage } from "@tcg/simulator-ui";
 import type { SimulatorEntity } from "@tcg/simulator-contract";
 import { Sparkles, X } from "lucide-react";
 import { motion } from "motion/react";
 import { useId } from "react";
 
 import { useFabPreviewTarget } from "./FabCardPreview";
-import { useFabCardArtFallback } from "./useFabCardArtFallback";
+import { FabCardArtLadderImage } from "./useFabCardArtFallback";
 
 import type { FabBoardEffectGroups } from "./activeEffects";
 import type { FabPresentationEffect } from "./state";
@@ -33,7 +32,13 @@ function FabEffectSourceArtPreview({
   readonly sourceLabel: string;
 }) {
   if (!art.previewEntity) {
-    return <FabEffectSourceArtImage art={art} className="fab-active-effect-source-art" />;
+    return (
+      <FabEffectSourceArtImage
+        title={sourceLabel}
+        art={art}
+        className="fab-active-effect-source-art"
+      />
+    );
   }
   return (
     <FabEffectSourceArtPreviewButton
@@ -61,7 +66,11 @@ function FabEffectSourceArtPreviewButton({
       aria-label={`Preview ${sourceLabel}`}
       {...previewTarget.previewProps}
     >
-      <FabEffectSourceArtImage art={art} className="fab-active-effect-source-art" />
+      <FabEffectSourceArtImage
+        title={sourceLabel}
+        art={art}
+        className="fab-active-effect-source-art"
+      />
     </button>
   );
 }
@@ -69,21 +78,21 @@ function FabEffectSourceArtPreviewButton({
 /** Source art with the chosen → default load ladder applied. */
 function FabEffectSourceArtImage({
   art,
+  title,
   className,
 }: {
   readonly art: FabEffectSourceArt;
   readonly className?: string;
+  readonly title: string;
 }) {
-  const ladder = useFabCardArtFallback({ src: art.src, defaultSrc: art.defaultSrc });
-  if (!ladder.src) return null;
   return (
-    <CardImage
+    <FabCardArtLadderImage
+      entity={art.previewEntity}
+      title={title}
       className={className}
-      src={ladder.src}
-      alt=""
-      aria-hidden="true"
-      data-art-variant={art.variant}
-      onImageError={ladder.onImageError}
+      src={art.src}
+      defaultSrc={art.defaultSrc}
+      variant={art.variant}
     />
   );
 }
@@ -228,7 +237,7 @@ function EffectSourceCard({
           transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
         >
           {source.image ? (
-            <FabEffectSourceArtImage art={source.image} />
+            <FabEffectSourceArtImage title={source.sourceLabel} art={source.image} />
           ) : (
             <Sparkles aria-hidden="true" size={17} strokeWidth={1.7} />
           )}

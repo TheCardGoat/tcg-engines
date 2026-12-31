@@ -9,12 +9,14 @@ import {
 } from "@tcg/simulator-contract";
 
 import { cx } from "../class-names";
+import { isolateModal } from "../modal-isolation";
 import {
   cardInteractionStateFromFlags,
   type CardInteractionStateResolver,
 } from "../interactions/card-interaction";
-import { CardFace, type CardFaceProps } from "./CardFace";
-import { CardGrid } from "./CardGrid";
+import { GameCardFace } from "../animation/components/SimulatorEntityVisual";
+import type { CardFaceProps } from "./CardFace";
+import { CardGrid, type CardGridProps } from "./CardGrid";
 import styles from "./TargetFilterModal.module.css";
 
 const TARGET_FILTER_COLUMN_OPTIONS = [3, 4, 5] as const;
@@ -37,6 +39,10 @@ export interface TargetFilterModalClassNames {
 }
 
 interface TargetFilterModalCommonProps {
+  /** Host input adapter for draggable cards; the shared grid still owns card presentation. */
+  renderCard?: CardGridProps["renderCard"];
+  /** Compact host actions for inspection; selection mode retains its confirmation rail. */
+  inspectionActions?: ReactNode;
   crossOrigin?: CardFaceProps["crossOrigin"];
   opened: boolean;
   title: string;
@@ -100,6 +106,8 @@ export function TargetFilterModal({
   renderPreview,
   renderTitle,
   toolbarNote,
+  renderCard,
+  inspectionActions,
   ...modeProps
 }: TargetFilterModalProps) {
   const selectable = modeProps.mode === "select";
@@ -136,6 +144,11 @@ export function TargetFilterModal({
   const handleKeydown = useCallback(
     (event: KeyboardEvent) => {
       if (!opened) return;
+      if (
+        event.target instanceof Element &&
+        event.target.closest("[data-card-context-menu], [data-card-context-preview-dialog]")
+      )
+        return;
       if (event.key === "Escape") {
         event.preventDefault();
         dismiss();
@@ -187,24 +200,12 @@ export function TargetFilterModal({
     const activeElement = document.activeElement;
     previouslyFocusedRef.current = activeElement instanceof HTMLElement ? activeElement : null;
     const backdrop = backdropRef.current;
-    const backgroundStates = modalPresentation
-      ? [...document.body.children]
-          .filter(
-            (element): element is HTMLElement =>
-              element instanceof HTMLElement && element !== backdrop,
-          )
-          .map((element) => ({
-            element,
-            ariaHidden: element.getAttribute("aria-hidden"),
-            inert: element.inert,
-          }))
-      : [];
+    const restoreBackground =
+      modalPresentation && backdrop
+        ? isolateModal(backdrop, "[data-card-context-menu], [data-card-context-preview-dialog]")
+        : undefined;
 
     if (modalPresentation) {
-      for (const { element } of backgroundStates) {
-        element.inert = true;
-        element.setAttribute("aria-hidden", "true");
-      }
       dialogRef.current?.focus({ preventScroll: true });
     }
 
@@ -224,11 +225,7 @@ export function TargetFilterModal({
 
     return () => {
       if (modalPresentation) document.removeEventListener("focusin", containFocus);
-      for (const { element, ariaHidden, inert } of backgroundStates) {
-        element.inert = inert;
-        if (ariaHidden === null) element.removeAttribute("aria-hidden");
-        else element.setAttribute("aria-hidden", ariaHidden);
-      }
+      restoreBackground?.();
       const previouslyFocused = previouslyFocusedRef.current;
       if (previouslyFocused?.isConnected) previouslyFocused.focus({ preventScroll: true });
     };
@@ -239,6 +236,13 @@ export function TargetFilterModal({
 
     const closeOnOutsidePointer = (event: PointerEvent) => {
       const target = event.target;
+      // Card actions/preview live in portals outside the browser's DOM subtree.
+      // Keep their owner mounted until the action's click reaches the adapter.
+      if (
+        target instanceof Element &&
+        target.closest("[data-card-context-menu], [data-card-context-preview-dialog]")
+      )
+        return;
       if (target instanceof Node && !dialogRef.current?.contains(target)) dismiss();
     };
     document.addEventListener("pointerdown", closeOnOutsidePointer, true);
@@ -361,6 +365,9 @@ export function TargetFilterModal({
             </button>
           </div>
         </header>
+        {!selectable && toolbarNote ? (
+          <div className="flex flex-wrap items-center gap-2 px-4 py-2">{toolbarNote}</div>
+        ) : null}
         <div className={cx("flex min-h-0 flex-1 flex-col overflow-hidden p-4", classNames?.body)}>
           {matchedEntities.length === 0 ? (
             <p
@@ -420,6 +427,7 @@ export function TargetFilterModal({
               >
                 <div className="target-filter-modal-grid h-full min-h-0 min-w-0 overflow-x-hidden overflow-y-auto p-1 max-[719px]:row-start-2">
                   <CardGrid
+                    renderCard={renderCard}
                     entities={[...displayedEntities]}
                     copyCounts={hideDuplicates ? deduplicated.copyCounts : undefined}
                     emptyLabel={emptyLabel}
@@ -479,12 +487,11 @@ export function TargetFilterModal({
                         {renderPreview ? (
                           renderPreview(displayedPreviewEntity)
                         ) : (
-                          <CardFace
+                          <GameCardFace
                             crossOrigin={crossOrigin}
                             entity={displayedPreviewEntity}
                             density="full"
                             fill
-                            imageMode="full"
                             fullImageFit="contain"
                           />
                         )}
@@ -503,6 +510,16 @@ export function TargetFilterModal({
             </div>
           )}
         </div>
+        {!selectable && inspectionActions ? (
+          <footer
+            className={cx(
+              "flex flex-wrap items-center gap-2 border-t border-[var(--board-border)] px-4 py-2",
+              classNames?.footer,
+            )}
+          >
+            {inspectionActions}
+          </footer>
+        ) : null}
         {selectable && (modeProps.onChooseNone || modeProps.confirmation) ? (
           <footer
             className={cx(

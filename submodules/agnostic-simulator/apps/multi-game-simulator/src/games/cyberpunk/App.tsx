@@ -4,6 +4,8 @@ import "./tokens.css";
 
 import { useEffect, useState, type ReactNode } from "react";
 import { MantineProvider } from "@mantine/core";
+import { SimulatorEntityVisualProvider } from "@tcg/simulator-ui";
+import { CyberpunkCardVisual } from "./components/GameBoard/CyberpunkCardFace";
 import { Notifications } from "@mantine/notifications";
 import { CardPreviewProvider } from "./components/CardPreview/CardPreviewContext";
 import { injectDicierFonts } from "./components/DieAssets/dieAssets";
@@ -38,9 +40,11 @@ export function CyberpunkSimulatorProviders({ children }: CyberpunkSimulatorProv
       <MantineProvider theme={theme} defaultColorScheme="dark">
         <ClientNotifications />
         <AuthSessionBootstrap />
-        <CardInspectProvider>
-          <CardPreviewProvider>{children}</CardPreviewProvider>
-        </CardInspectProvider>
+        <SimulatorEntityVisualProvider renderer={CyberpunkCardVisual}>
+          <CardInspectProvider>
+            <CardPreviewProvider>{children}</CardPreviewProvider>
+          </CardInspectProvider>
+        </SimulatorEntityVisualProvider>
       </MantineProvider>
     </UserConfigProvider>
   );

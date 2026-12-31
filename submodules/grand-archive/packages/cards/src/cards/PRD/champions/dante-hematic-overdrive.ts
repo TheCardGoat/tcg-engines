@@ -92,6 +92,7 @@ export const danteHematicOverdrive: GrandArchiveCard<GrandArchiveAbilityDefiniti
                       player: "controller",
                       alternative: {
                         kind: "select-modes",
+                        declared: "resolution",
                         choose: {
                           kind: "exactly",
                           amount: 1,
@@ -187,21 +188,18 @@ export const danteHematicOverdrive: GrandArchiveCard<GrandArchiveAbilityDefiniti
             },
           },
           effect: {
-            kind: "conditional",
-            condition: {
-              kind: "history",
-              event: "damage-dealt",
-              window: "this-turn",
-              recipient: {
-                kind: "source",
-              },
-              minimum: 1,
+            kind: "recover",
+            player: "controller",
+            amount: 7,
+          },
+          interveningCondition: {
+            kind: "history",
+            event: "damage-dealt",
+            window: "this-turn",
+            recipient: {
+              kind: "source",
             },
-            then: {
-              kind: "recover",
-              player: "controller",
-              amount: 7,
-            },
+            minimum: 1,
           },
         },
       ],

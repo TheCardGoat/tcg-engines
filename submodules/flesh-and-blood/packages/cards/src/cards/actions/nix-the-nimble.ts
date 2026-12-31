@@ -31,7 +31,8 @@ export const nixTheNimble = definePitchFamily(fabPitchFamilies["nix-the-nimble"]
             kind: "any",
           },
           observes: {
-            kind: "none",
+            kind: "source",
+            selector: "object",
           },
         },
       },

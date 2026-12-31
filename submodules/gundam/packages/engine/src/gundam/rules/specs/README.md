@@ -1,6 +1,6 @@
 # Gundam comprehensive-rules test specifications
 
-Source: [Gundam Card Game Comprehensive Rules](https://www.gundam-gcg.com/en/pdf/comprehensiverules_en.pdf?v) (PDF Ver. 1.8.0 preferred; in-repo skill copy currently Ver. 1.7.0).
+Source: [Gundam Card Game Comprehensive Rules](https://www.gundam-gcg.com/en/pdf/comprehensiverules_en.pdf?261016=) (Ver. 1.10.0, October 16, 2026).
 
 These files are the **contract** for rules conformance tests. Each scenario lists:
 

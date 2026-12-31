@@ -1,0 +1,91 @@
+@import "./layers.css";
+.tcg-action-feedback {
+  position: fixed;
+  inset: 0;
+  z-index: var(--tcg-layer-impact);
+  pointer-events: none;
+}
+.tcg-action-feedback-edge {
+  position: absolute;
+  box-sizing: border-box;
+  opacity: 0;
+  border: 2px solid #c5adee;
+  border-radius: 8px;
+  box-shadow:
+    0 0 12px #c5adee66,
+    inset 0 0 8px #c5adee33;
+}
+.tcg-action-feedback-edge[data-action="debuff"],
+.tcg-action-feedback-edge[data-action="lifeLoss"],
+.tcg-action-feedback-edge[data-action="resourceSpend"] {
+  border-style: dashed;
+  border-color: #efa0a6;
+}
+.tcg-action-feedback-edge[data-recipe="status"] {
+  border: 3px double #9ecaff;
+}
+.tcg-action-feedback-edge[data-recipe="relation"] {
+  border-style: dotted;
+  border-color: #f2d08c;
+}
+.tcg-action-feedback-edge[data-recipe="shuffle"] {
+  border-color: #c3ced9;
+  box-shadow:
+    4px 3px 0 #33414e,
+    8px 6px 0 #24303a;
+}
+
+.tcg-action-feedback[data-focus] {
+  z-index: calc(var(--tcg-layer-focus) + 1);
+}
+.tcg-action-feedback-edge[data-recipe="counter"] {
+  border-color: #adb9c9;
+  box-shadow: 0 0 8px #adb9c955;
+}
+.tcg-feedback-path,
+.tcg-feedback-value {
+  position: absolute;
+  color: #ffe4ab;
+}
+.tcg-feedback-arrow {
+  position: absolute;
+  height: 2px;
+  background: currentColor;
+  transform-origin: left center;
+  filter: drop-shadow(0 1px 2px #19151a);
+}
+.tcg-feedback-arrow::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -4px;
+  border-left: 9px solid currentColor;
+  border-block: 5px solid transparent;
+}
+.tcg-feedback-path b,
+.tcg-feedback-value {
+  position: absolute;
+  translate: -50% -50%;
+  border-radius: 50%;
+  padding: 0.18em 0.4em;
+  background: #281e29;
+  color: #fff3da;
+  font: bold 18px/1.1 system-ui;
+  white-space: nowrap;
+}
+.tcg-feedback-path b {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22em;
+  opacity: 0;
+}
+[data-action="debuff"] > .tcg-feedback-path,
+[data-action="debuff"] > .tcg-feedback-path b,
+[data-action="debuff"] > .tcg-feedback-value {
+  color: #ffada2;
+}
+[data-action="buff"] > .tcg-feedback-path,
+[data-action="buff"] > .tcg-feedback-path b,
+[data-action="buff"] > .tcg-feedback-value {
+  color: #b8f8a0;
+}

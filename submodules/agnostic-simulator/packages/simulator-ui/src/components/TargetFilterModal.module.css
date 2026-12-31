@@ -34,3 +34,11 @@
     margin-top: 0.25rem;
   }
 }
+
+/* A nonmodal inspection must show whole cards in short landscape viewports. */
+@media (max-height: 480px) and (min-width: 480px) {
+  .sheet[data-presentation="nonmodal"] :global(.card-grid) {
+    grid-template-columns: repeat(auto-fit, minmax(72px, 104px));
+    justify-content: center;
+  }
+}

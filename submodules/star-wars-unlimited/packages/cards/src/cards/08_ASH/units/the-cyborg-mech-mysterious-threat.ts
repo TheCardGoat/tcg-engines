@@ -40,6 +40,22 @@ export const swuTheCyborgMechMysteriousThreat = {
       rarity: "uncommon",
       imageUrl: "https://cdn.starwarsunlimited.com//08010147_EN_The_Cyborg_Mech_92e387b50c.png",
     },
+    {
+      id: "3379508885",
+      artId: "swu-db:3379508885",
+      setCode: "ASH",
+      collectorNumber: "411",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/411.png",
+    },
+    {
+      id: "9684845947",
+      artId: "swu-db:9684845947",
+      setCode: "ASH",
+      collectorNumber: "649",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/649.png",
+    },
   ],
   abilities: [
     {

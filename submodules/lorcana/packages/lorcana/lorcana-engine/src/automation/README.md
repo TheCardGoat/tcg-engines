@@ -232,9 +232,9 @@ The most common improvement is adding card-level rules in [strategy-data/cards.t
 There is already project guidance pointing in that direction:
 
 - [REFINEMENT_PROMPT.md](./REFINEMENT_PROMPT.md)
-- [strategy-iteration.ts](../../lorcana-simulator/src/testing/ai-strategy/strategy-iteration.ts)
-- [strategy-suite.ts](../../lorcana-simulator/src/testing/ai-strategy/strategy-suite.ts)
-- [simulate-game.test.ts](../../lorcana-simulator/src/testing/ai-strategy/simulate-game.test.ts)
+- [strategy-iteration.ts](../../../../../../agnostic-simulator/packages/lorcana/bot-lab/src/testing/ai-strategy/strategy-iteration.ts)
+- [strategy-suite.ts](../../../../../../agnostic-simulator/packages/lorcana/bot-lab/src/testing/ai-strategy/strategy-suite.ts)
+- [simulate-game.test.ts](../../../../../../agnostic-simulator/packages/lorcana/bot-lab/src/testing/ai-strategy/simulate-game.test.ts)
 
 Good improvements are usually:
 

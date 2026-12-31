@@ -289,3 +289,39 @@ function isTriggeredAbility(ability: FleshAndBloodAbility): ability is Triggered
 }
 
 export type FabStrictEffect = FabEffect;
+
+/** Give declaration and resolution the same effect paths, including both
+ * an ability's condition and any selected mode's own condition. */
+export function describedResolutionEffects(
+  ability: FabResolutionAbility | FabModalAbility,
+  selectedModeIds: readonly string[],
+): { effect: FabEffect; description: string }[] {
+  const wrapCondition = (condition: FabCondition | undefined, effect: FabEffect): FabEffect =>
+    condition ? { type: "conditional", condition, then: effect } : effect;
+  const effects: { effect: FabEffect; description: string }[] = [];
+  if (ability.effect) {
+    effects.push({
+      effect: wrapCondition(ability.condition, ability.effect),
+      description: ability.text,
+    });
+  }
+  if ("modal" in ability) {
+    // Repeated modes contribute once per pick, in declaration order.
+    for (const modeId of selectedModeIds) {
+      const mode = ability.modes.find((candidate) => candidate.id === modeId);
+      if (mode)
+        effects.push({
+          effect: wrapCondition(ability.condition, wrapCondition(mode.condition, mode.effect)),
+          description: mode.text,
+        });
+    }
+  }
+  return effects;
+}
+
+export function resolutionEffects(
+  ability: FabResolutionAbility | FabModalAbility,
+  selectedModeIds: readonly string[],
+): FabEffect[] {
+  return describedResolutionEffects(ability, selectedModeIds).map(({ effect }) => effect);
+}

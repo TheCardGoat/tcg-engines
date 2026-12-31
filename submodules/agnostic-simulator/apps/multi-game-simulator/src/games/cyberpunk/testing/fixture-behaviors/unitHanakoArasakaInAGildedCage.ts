@@ -32,12 +32,23 @@ export const unitHanakoArasakaInAGildedCageBehavior: CyberpunkFixtureBehavior = 
     expectEqual("Hanako initial deck size", await pom.getDeckSize(CYBERPUNK_P1), 40);
     await pom.playCardFromHand(hanako.instanceId, CYBERPUNK_P1);
 
+    await pom.expectPendingChoiceType(CYBERPUNK_P1, "scry");
+    const revealed = await pom.getSearchDeckRevealedCardIds(CYBERPUNK_P1);
+    expectEqual("Hanako revealed count", revealed.length, 4);
+    const definitions = await Promise.all(revealed.map((id) => pom.getCardDefinitionId(id)));
+    const matches = revealed.filter(
+      (_, i) =>
+        definitions[i] === welcomeToNightCityRetailSwordwiseHuscle.id ||
+        definitions[i] === welcomeToNightCityRetailMoxInciters.id,
+    );
+    expectEqual("Hanako cost matches", matches.length, 2);
+    await pom.resolveScry(matches, CYBERPUNK_P1);
     await pom.expectPendingChoiceType(CYBERPUNK_P1, null);
     await pom.expectFieldSize(CYBERPUNK_P1, 2);
     await pom.expectHandSize(CYBERPUNK_P1, 2);
-    await pom.expectTrashSize(CYBERPUNK_P1, 2);
-    expectEqual("Hanako deck after search", await pom.getDeckSize(CYBERPUNK_P1), 36);
-    await pom.expectEddies(CYBERPUNK_P1, 1);
+    await pom.expectTrashSize(CYBERPUNK_P1, 0);
+    expectEqual("Hanako deck after search", await pom.getDeckSize(CYBERPUNK_P1), 38);
+    await pom.expectEddies(CYBERPUNK_P1, 0);
 
     const handDefinitions = await getZoneDefinitionIds(pom, "hand", CYBERPUNK_P1);
     expectIncludes(
@@ -45,23 +56,22 @@ export const unitHanakoArasakaInAGildedCageBehavior: CyberpunkFixtureBehavior = 
       handDefinitions,
       welcomeToNightCityRetailSwordwiseHuscle.id,
     );
-    expectIncludes("Hanako hand definitions", handDefinitions, welcomeToNightCityRetailFloorIt.id);
+    expectIncludes(
+      "Hanako hand definitions",
+      handDefinitions,
+      welcomeToNightCityRetailMoxInciters.id,
+    );
     expectExcludes(
       "Hanako hand definitions",
       handDefinitions,
       welcomeToNightCityRetailSecondhandBombus.id,
     );
 
-    const trashDefinitions = await getZoneDefinitionIds(pom, "trash", CYBERPUNK_P1);
-    expectIncludes(
-      "Hanako trash definitions",
-      trashDefinitions,
+    expectExcludes("Hanako hand definitions", handDefinitions, welcomeToNightCityRetailFloorIt.id);
+    expectExcludes(
+      "Hanako hand definitions",
+      handDefinitions,
       welcomeToNightCityRetailCorpoSecurity.id,
-    );
-    expectIncludes(
-      "Hanako trash definitions",
-      trashDefinitions,
-      welcomeToNightCityRetailMoxInciters.id,
     );
   },
 };

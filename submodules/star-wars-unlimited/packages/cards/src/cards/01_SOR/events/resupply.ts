@@ -41,14 +41,6 @@ export const swuResupply = {
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_126_Resupply_5da424d70f.png",
     },
     {
-      id: "TWI_127",
-      artId: "110",
-      setCode: "TWI",
-      collectorNumber: "127",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_126_Resupply_5da424d70f.png",
-    },
-    {
       id: "7197041603",
       artId: "110",
       setCode: "SOR",
@@ -71,6 +63,14 @@ export const swuResupply = {
       collectorNumber: "390",
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//0132390en_Resupply_HYP_Foil_32bc0ed382.png",
+    },
+    {
+      id: "4044247541",
+      artId: "swu-db:4044247541",
+      setCode: "SOR",
+      collectorNumber: "390",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/390.png",
     },
   ],
   abilities: [

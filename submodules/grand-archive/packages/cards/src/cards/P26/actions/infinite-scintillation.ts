@@ -51,74 +51,50 @@ export const infiniteScintillation: GrandArchiveCard<GrandArchiveAbilityDefiniti
               },
             },
           ],
-          variables: [
-            {
-              symbol: "X",
-              kind: "derived",
-              amount: {
-                kind: "binding",
-                binding: "moved-sheen-count",
-              },
-            },
-          ],
           effect: {
-            kind: "bind-value",
-            value: {
-              kind: "counter-count",
-              subject: {
-                kind: "bound",
-                binding: "target-unit",
-              },
-              counter: {
-                named: "sheen",
-              },
-            },
-            bindAs: "moved-sheen-count",
-            effect: {
-              kind: "sequence",
-              effects: [
-                {
-                  kind: "move-counter",
-                  from: {
-                    kind: "bound",
-                    binding: "target-unit",
-                  },
-                  to: {
-                    kind: "mastery",
-                    player: "controller",
-                    name: "Fractured Memories",
-                  },
-                  counter: {
-                    named: "sheen",
-                  },
-                  amount: {
-                    kind: "binding",
-                    binding: "moved-sheen-count",
-                  },
+            kind: "sequence",
+            effects: [
+              {
+                kind: "move-counter",
+                from: {
+                  kind: "bound",
+                  binding: "target-unit",
                 },
-                {
-                  kind: "deal-damage",
-                  source: {
-                    kind: "source",
-                  },
-                  recipient: {
-                    kind: "bound",
-                    binding: "target-unit",
-                  },
-                  amount: {
-                    kind: "calculate",
-                    operator: "add",
-                    operands: [
-                      1,
-                      {
-                        kind: "binding",
-                        binding: "moved-sheen-count",
-                      },
-                    ],
-                  },
+                to: {
+                  kind: "mastery",
+                  player: "controller",
+                  name: "Fractured Memories",
                 },
-              ],
-            },
+                counter: {
+                  named: "sheen",
+                },
+                amount: {
+                  kind: "all",
+                },
+                bindResultAs: "moved-sheen-count",
+              },
+              {
+                kind: "deal-damage",
+                source: {
+                  kind: "source",
+                },
+                recipient: {
+                  kind: "bound",
+                  binding: "target-unit",
+                },
+                amount: {
+                  kind: "calculate",
+                  operator: "add",
+                  operands: [
+                    1,
+                    {
+                      kind: "binding",
+                      binding: "moved-sheen-count",
+                    },
+                  ],
+                },
+              },
+            ],
           },
         },
         {

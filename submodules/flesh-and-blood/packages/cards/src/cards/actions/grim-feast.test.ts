@@ -7,7 +7,7 @@ import {
 } from "@tcg/flesh-and-blood-engine/testing";
 import { dash } from "../heroes/dash.ts";
 import { chane } from "../heroes/chane.ts";
-import { grimFeastRed } from "./grim-feast.ts";
+import { grimFeastRed, grimFeastYellow, grimFeastBlue } from "./grim-feast.ts";
 
 /**
  * Grim Feast Red (DTD175) — Shadow Action. Blood Debt.
@@ -18,25 +18,34 @@ import { grimFeastRed } from "./grim-feast.ts";
  */
 
 describe("Grim Feast (DTD175) AAA", () => {
-  it("happy+pin: playable from banishment (gain 3{h}); the {r}{r} discount never applies (DTD178 §5 family)", () => {
+  it.each([
+    { card: grimFeastRed, gain: 3 },
+    { card: grimFeastYellow, gain: 2 },
+    { card: grimFeastBlue, gain: 1 },
+  ])("$card.slug costs 1 from banishment and restores $gain life", ({ card, gain }) => {
     const game = FabTestEngine.start(
-      {
-        hero: chane,
-        banished: [grimFeastRed],
-        resourcePoints: 3, // PIN: printed cost charged in full — the from-banished {r}{r} discount is dropped (same defect family as DTD178 vile-inquisition, plan §5)
-        actionPoints: 1,
-        deck: 6,
-      },
+      { hero: chane, hand: [], banished: [card], resourcePoints: 1, actionPoints: 1, deck: 6 },
       { hero: dash, hand: [], deck: 6 },
       FAB_MANUAL_HARNESS,
     );
     const Chane = game.as(chane);
-
-    Chane.play(grimFeastRed, { from: "banished" });
+    Chane.play(card, { from: "banished" });
     game.helpers.resolveUntilIdle();
-
-    expectFabPlayer(Chane).toHaveLife(23); // 20 + 3
-    expectFabCard(Chane, grimFeastRed).toBeIn("graveyard");
+    expectFabPlayer(Chane).toHaveResourceCount(0);
+    expectFabPlayer(Chane).toHaveLife(20 + gain);
+    expectFabCard(Chane, card).toBeIn("graveyard");
+  });
+  it("spends all three resources when played from hand", () => {
+    const game = FabTestEngine.start(
+      { hero: chane, hand: [grimFeastRed], resourcePoints: 3, actionPoints: 1, deck: 6 },
+      { hero: dash, hand: [], deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Chane = game.as(chane);
+    Chane.play(grimFeastRed);
+    game.helpers.resolveUntilIdle();
+    expectFabPlayer(Chane).toHaveResourceCount(0);
+    expectFabPlayer(Chane).toHaveLife(23);
   });
 
   it("boundary: from hand it costs the full 3 resources", () => {

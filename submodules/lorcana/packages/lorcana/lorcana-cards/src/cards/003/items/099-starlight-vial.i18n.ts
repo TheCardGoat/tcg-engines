@@ -9,8 +9,8 @@ export const starlightVialI18n: Record<Languages, I18nProperties> = {
         description: "{E} — You pay 2 {I} less for the next action you play this turn.",
       },
       {
-        title: "TRAP 2",
-        description: "{I}, Banish this item — Draw 2 cards, then choose and discard a card.",
+        title: "TRAP",
+        description: "2 {I}, Banish this item — Draw 2 cards, then choose and discard a card.",
       },
     ],
   },

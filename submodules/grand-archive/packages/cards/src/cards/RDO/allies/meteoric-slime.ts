@@ -50,27 +50,6 @@ export const meteoricSlime: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
               actor: "controller",
             },
           },
-          targets: [
-            {
-              id: "target-1",
-              kind: "target",
-              declared: "announcement",
-              chooser: "controller",
-              count: {
-                kind: "exactly",
-                amount: 1,
-              },
-              unique: true,
-              candidates: {
-                kind: "object",
-                zones: ["field"],
-                filter: {
-                  kind: "type",
-                  oneOf: ["ALLY", "CHAMPION"],
-                },
-              },
-            },
-          ],
           restrictions: [
             {
               kind: "static",
@@ -95,7 +74,7 @@ export const meteoricSlime: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
                   kind: "reveal",
                   player: "controller",
                   selection: {
-                    id: "referenced-cards",
+                    id: "revealed-cards",
                     kind: "choice",
                     declared: "resolution",
                     chooser: "controller",
@@ -112,6 +91,27 @@ export const meteoricSlime: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
                     },
                   },
                 },
+                targets: [
+                  {
+                    id: "target-1",
+                    kind: "target",
+                    declared: "announcement",
+                    chooser: "controller",
+                    count: {
+                      kind: "exactly",
+                      amount: 1,
+                    },
+                    unique: true,
+                    candidates: {
+                      kind: "object",
+                      zones: ["field"],
+                      filter: {
+                        kind: "type",
+                        oneOf: ["ALLY", "CHAMPION"],
+                      },
+                    },
+                  },
+                ],
                 consequence: {
                   kind: "perform-as",
                   sourceKind: "spell",
@@ -125,8 +125,14 @@ export const meteoricSlime: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
                       binding: "target-1",
                     },
                     amount: {
-                      kind: "variable",
-                      symbol: "X",
+                      kind: "aggregate-property",
+                      operation: "minimum",
+                      collection: {
+                        binding: "revealed-cards",
+                      },
+                      property: "reserve-cost",
+                      basis: "current",
+                      emptyValue: 0,
                     },
                   },
                 },

@@ -12,7 +12,7 @@ export const clarentReimagined: GrandArchiveCard<GrandArchiveAbilityDefinition, 
       name: "Clarent, Reimagined",
       cost: {
         kind: "memory",
-        amount: 2,
+        amount: 1,
       },
       typeLine: {
         supertypes: ["REGALIA"],
@@ -26,13 +26,13 @@ export const clarentReimagined: GrandArchiveCard<GrandArchiveAbilityDefinition, 
         durability: 3,
       },
       rulesText:
-        "[Lorraine Bonus] While paying for this card's memory cost, you may banish a card named Clarent, Sword of Peace and up to one other Sword Regalia card from your material deck. Each card banished this way pays for 1 of that cost.\n\n[Lorraine Bonus] Remove a durability counter from Clarent: If target unit would be dealt non-combat damage this turn, prevent 1 of that damage. Clarent gains spellshroud until end of turn.",
+        "[Lorraine Bonus] While paying for this card's memory cost, you may banish a card named Clarent, Sword of Peace and pay for 1 of that cost.\n\n[Lorraine Bonus] Remove a durability counter from Clarent: If target unit would be dealt non-combat damage this turn, prevent 1 of that damage. Clarent gains spellshroud until end of turn.",
       abilities: [
         {
           id: "kINobk9KQA-a1",
           kind: "static",
           staticKind: "effects",
-          text: "[Lorraine Bonus] While paying for this card's memory cost, you may banish a card named Clarent, Sword of Peace and up to one other Sword Regalia card from your material deck. Each card banished this way pays for 1 of that cost.",
+          text: "[Lorraine Bonus] While paying for this card's memory cost, you may banish a card named Clarent, Sword of Peace and pay for 1 of that cost.",
           functionalZones: ["material-deck"],
           restrictions: [
             {
@@ -54,57 +54,21 @@ export const clarentReimagined: GrandArchiveCard<GrandArchiveAbilityDefinition, 
               },
               costKind: "memory",
               cost: {
-                kind: "all",
-                costs: [
-                  {
-                    kind: "select-and-move",
-                    player: "controller",
-                    from: "material-deck",
-                    to: "banishment",
-                    count: {
-                      kind: "exactly",
-                      amount: 1,
-                    },
-                    filter: {
-                      kind: "name",
-                      value: "Clarent, Sword of Peace",
-                    },
-                    bindResultAs: "clarent-payment-card",
-                  },
-                  {
-                    kind: "select-and-move",
-                    player: "controller",
-                    from: "material-deck",
-                    to: "banishment",
-                    count: {
-                      kind: "up-to",
-                      amount: 1,
-                    },
-                    filter: {
-                      kind: "all",
-                      filters: [
-                        {
-                          kind: "supertype",
-                          oneOf: ["REGALIA"],
-                        },
-                        {
-                          kind: "subtype",
-                          oneOf: ["SWORD"],
-                        },
-                        {
-                          kind: "not-subject",
-                          subject: {
-                            kind: "bound",
-                            binding: "clarent-payment-card",
-                          },
-                        },
-                      ],
-                    },
-                  },
-                ],
+                kind: "select-and-move",
+                player: "controller",
+                from: "material-deck",
+                to: "banishment",
+                count: {
+                  kind: "exactly",
+                  amount: 1,
+                },
+                filter: {
+                  kind: "name",
+                  value: "Clarent, Sword of Peace",
+                },
               },
               amount: 1,
-              contributionBasis: "per-paid-object",
+              contributionBasis: "total",
               duration: {
                 kind: "while-source-in-functional-zone",
               },
@@ -113,8 +77,17 @@ export const clarentReimagined: GrandArchiveCard<GrandArchiveAbilityDefinition, 
         },
         {
           id: "kINobk9KQA-a2",
-          kind: "card-resolution",
+          kind: "activated",
           text: "[Lorraine Bonus] Remove a durability counter from Clarent: If target unit would be dealt non-combat damage this turn, prevent 1 of that damage. Clarent gains spellshroud until end of turn.",
+          activation: "ability",
+          cost: {
+            kind: "remove-counter",
+            subject: {
+              kind: "source",
+            },
+            counter: "durability",
+            amount: 1,
+          },
           targets: [
             {
               id: "target-1",
@@ -150,14 +123,22 @@ export const clarentReimagined: GrandArchiveCard<GrandArchiveAbilityDefinition, 
             kind: "sequence",
             effects: [
               {
-                kind: "remove-counter",
-                subject: {
-                  kind: "bound",
-                  binding: "target-1",
+                kind: "replacement",
+                event: {
+                  name: "damage-dealt",
+                  recipient: {
+                    kind: "bound-object",
+                    binding: "target-1",
+                  },
+                  combatDamage: false,
                 },
-                counter: "durability",
-                amount: 1,
-                bindResultAs: "removed-counters",
+                operation: {
+                  kind: "prevent",
+                  amount: 1,
+                },
+                duration: {
+                  kind: "this-turn",
+                },
               },
               {
                 kind: "continuous",

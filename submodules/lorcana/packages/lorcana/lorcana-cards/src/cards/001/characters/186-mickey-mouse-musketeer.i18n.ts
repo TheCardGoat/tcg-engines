@@ -15,30 +15,30 @@ export const mickeyMouseMusketeerI18n: Record<Languages, I18nProperties> = {
     ],
   },
   de: {
-    name: "Mickey Mouse",
-    version: "Musketeer",
+    name: "Micky Maus",
+    version: "Musketier",
     text: [
       {
         title:
-          "<Bodyguard> (This character may enter play exerted. An opposing character who challenges one of your characters must choose one with Bodyguard if able.)",
+          "<Beschützen> (Du darfst diesen Charakter erschöpft ausspielen. Gegnerische Charaktere müssen beim Herausfordern deiner Charaktere zuerst deine Charaktere mit Beschützen wählen, wenn möglich.)",
       },
       {
-        title: "All For One",
-        description: "Your other Musketeer characters get +1 {S}.",
+        title: "Alle Für Einen",
+        description: "Deine anderen Musketiere erhalten +1 {S}.",
       },
     ],
   },
   fr: {
-    name: "Mickey Mouse",
-    version: "Musketeer",
+    name: "MICKEY MOUSE",
+    version: "Mousquetaire",
     text: [
       {
         title:
-          "<Bodyguard> (This character may enter play exerted. An opposing character who challenges one of your characters must choose one with Bodyguard if able.)",
+          "<Rempart> (Ce personnage peut entrer en jeu épuisé. Un personnage adverse qui défie l'un de vos personnages doit, si possible, en choisir un avec Rempart.)",
       },
       {
-        title: "All For One",
-        description: "Your other Musketeer characters get +1 {S}.",
+        title: "TOUS POUR UN",
+        description: "Vos autres personnages Mousquetaire ont +1 {S}.",
       },
     ],
   },

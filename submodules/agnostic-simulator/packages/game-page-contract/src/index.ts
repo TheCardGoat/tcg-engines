@@ -155,8 +155,13 @@ export type {
   LiveMatchSessionConfig,
   LiveMatchSessionState,
   NormalizedPresenceChange,
+  PlayerActivity,
 } from "./live-match-session.js";
-export { createLiveMatchSession, LIVE_MATCH_HEARTBEAT_INTERVAL_MS } from "./live-match-session.js";
+export {
+  createLiveMatchSession,
+  LIVE_MATCH_HEARTBEAT_INTERVAL_MS,
+  LIVE_MATCH_IDLE_MS,
+} from "./live-match-session.js";
 export {
   canEmitLiveMatchWrite,
   canEmitLiveMatchWriteFromHandle,

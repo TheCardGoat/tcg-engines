@@ -1,0 +1,29 @@
+# Panam River Overwatch
+
+// Legends (3)
+1 Jackie Welles: Mama's Favorite
+1 Panam Palmer: Nomad Cavalry
+1 River Ward: Detective on the Hunt
+
+// Units (16)
+3 Corpo Security
+2 Dexter DeShawn: One Last Chance
+2 MaxTac AV
+3 Pepe Najarro: Working Doubles
+2 Sandayu Oda: Hanako's Guardian
+3 Trauma Team Operatives
+1 Valentino Street Racer
+
+// Gears (12)
+2 Mandibular Upgrade
+3 Overwatch: Panam's Gift
+2 Riot Shield
+2 Sandevistan
+3 Zetatech Faceplate
+
+// Programs (12)
+3 (Don't Fear) The Reaper
+2 Fool on the Hill
+3 Memory Relapse
+2 Synapse Burnout
+2 The Heist

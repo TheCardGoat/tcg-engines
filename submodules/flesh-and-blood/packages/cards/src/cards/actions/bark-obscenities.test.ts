@@ -8,6 +8,7 @@ import {
 import { dash } from "../heroes/dash.ts";
 import { bravo } from "../heroes/bravo.ts";
 import { rhinar } from "../heroes/rhinar.ts";
+import { rompingClub } from "../weapons/romping-club.ts";
 import { snatchRed } from "./snatch.ts";
 import { barkObscenitiesRed } from "./bark-obscenities.ts";
 
@@ -16,12 +17,33 @@ import { barkObscenitiesRed } from "./bark-obscenities.ts";
  * Printed: "Your next attack that targets a Guardian hero this turn gets +4{p}.
  * Go again"
  *
- * ENGINE GAP: `appliesTo.next.hasStatus: "targets-a-guardian-hero"` is
- * unhandled and fail-closes (no throw, latch never matches) — same family as
- * charged-to-play / boosted. Prove go again and the missing +4 vs Bravo.
  */
 
 describe("Bark Obscenities (SUP167) AAA", () => {
+  it("also boosts a weapon attack against a Guardian and does not apply twice", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: rhinar,
+        hand: [barkObscenitiesRed, snatchRed],
+        weapon1: [rompingClub],
+        resourcePoints: 2,
+        actionPoints: 2,
+        deck: 6,
+      },
+      { hero: bravo, hand: [], life: 20, deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Rhinar = game.as(rhinar);
+    Rhinar.play(barkObscenitiesRed);
+    game.untilIdle();
+    Rhinar.activateAttack(rompingClub);
+    game.advanceCombatTo("defend");
+    expectCombat(game).toHaveAttackPower(8);
+    game.closeCombat();
+    Rhinar.playAttack(snatchRed);
+    expectCombat(game).toHaveAttackPower(4);
+  });
+
   it("happy: playing this refunds its Action AP (go again)", () => {
     const game = FabTestEngine.start(
       {

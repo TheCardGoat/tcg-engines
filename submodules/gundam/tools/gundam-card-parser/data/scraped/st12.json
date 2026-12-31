@@ -1,0 +1,866 @@
+[
+  {
+    "id": "ST12-001",
+    "code": "ST12-001",
+    "name": "Gundam Epyon",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "7",
+    "cost": 6,
+    "color": "Red",
+    "ap": 5,
+    "hp": 5,
+    "effect": "【During Pair･Lv.5 or Higher Pilot】During your turn, when this Unit destroys an enemy Unit with damage, deal 2 damage to all enemy Units with 5 or less AP.\n【Deploy】Choose 1 enemy Base. Deal 5 damage to it.",
+    "zone": "Space Earth",
+    "trait": "(White Fang)",
+    "link": "[Zechs Merquise]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-001.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-001.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Wing",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-001_p1",
+    "code": "ST12-001",
+    "name": "Gundam Epyon",
+    "rarity": "LR +",
+    "cardType": "UNIT",
+    "level": "7",
+    "cost": 6,
+    "color": "Red",
+    "ap": 5,
+    "hp": 5,
+    "effect": "【During Pair･Lv.5 or Higher Pilot】During your turn, when this Unit destroys an enemy Unit with damage, deal 2 damage to all enemy Units with 5 or less AP.\n【Deploy】Choose 1 enemy Base. Deal 5 damage to it.",
+    "zone": "Space Earth",
+    "trait": "(White Fang)",
+    "link": "[Zechs Merquise]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-001_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-001_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Wing",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-002",
+    "code": "ST12-002",
+    "name": "Shining Gundam",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 4,
+    "color": "Red",
+    "ap": 5,
+    "hp": 4,
+    "effect": "【Deploy】Choose 1 friendly Unit with 5 or more AP. It gains <Breach 3> during this turn.\n\n(During your turn, when this Unit destroys an enemy Unit with battle damage, deal the specified amount of damage to the first card in that opponent's shield area.)",
+    "zone": "Space Earth",
+    "trait": "(MF) (Shuffle Alliance)",
+    "link": "[Domon Kasshu]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-002.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-002.webp?261016"
+    },
+    "sourceTitle": "Mobile Fighter G Gundam",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-002_p1",
+    "code": "ST12-002",
+    "name": "Shining Gundam",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 4,
+    "color": "Red",
+    "ap": 5,
+    "hp": 4,
+    "effect": "【Deploy】Choose 1 friendly Unit with 5 or more AP. It gains <Breach 3> during this turn.",
+    "zone": "Space Earth",
+    "trait": "(MF) (Shuffle Alliance)",
+    "link": "[Domon Kasshu]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-002_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-002_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Fighter G Gundam",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-003",
+    "code": "ST12-003",
+    "name": "Tallgeese Ⅲ",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 4,
+    "color": "Red",
+    "ap": 4,
+    "hp": 4,
+    "effect": "【Once per Turn】During your turn, when this Unit destroys an enemy Unit with damage, deal 1 damage to all enemy Units with 3 or less AP.",
+    "zone": "Space Earth",
+    "trait": "(Preventer)",
+    "link": "[Zechs Merquise]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-003.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-003.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Wing: Endless Waltz",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-003_p1",
+    "code": "ST12-003",
+    "name": "Tallgeese Ⅲ",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 4,
+    "color": "Red",
+    "ap": 4,
+    "hp": 4,
+    "effect": "【Once per Turn】During your turn, when this Unit destroys an enemy Unit with damage, deal 1 damage to all enemy Units with 3 or less AP.",
+    "zone": "Space Earth",
+    "trait": "(Preventer)",
+    "link": "[Zechs Merquise]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-003_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-003_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Wing: Endless Waltz",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-004",
+    "code": "ST12-004",
+    "name": "Gundam Exia",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "Red",
+    "ap": 3,
+    "hp": 4,
+    "effect": "<Breach 3> (During your turn, when this Unit destroys an enemy Unit with battle damage, deal the specified amount of damage to the first card in that opponent's shield area.)",
+    "zone": "Space Earth",
+    "trait": "(CB) (GN Drive)",
+    "link": "[Setsuna F. Seiei]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-004.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-004.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 00",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-004_p1",
+    "code": "ST12-004",
+    "name": "Gundam Exia",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "Red",
+    "ap": 3,
+    "hp": 4,
+    "effect": "<Breach 3>",
+    "zone": "Space Earth",
+    "trait": "(CB) (GN Drive)",
+    "link": "[Setsuna F. Seiei]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-004_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-004_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 00",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-005",
+    "code": "ST12-005",
+    "name": "GQuuuuuuX (Omega Psycommu)",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Red",
+    "ap": 3,
+    "hp": 2,
+    "effect": "【Attack】You may discard 1. If you do, draw 1.",
+    "zone": "Space Earth",
+    "trait": "(Clan)",
+    "link": "[Amate Yuzuriha (Machu)] / [Nyaan]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-005.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-005.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-005_p1",
+    "code": "ST12-005",
+    "name": "GQuuuuuuX (Omega Psycommu)",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Red",
+    "ap": 3,
+    "hp": 2,
+    "effect": "【Attack】You may discard 1. If you do, draw 1.",
+    "zone": "Space Earth",
+    "trait": "(Clan)",
+    "link": "[Amate Yuzuriha (Machu)] / [Nyaan]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-005_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-005_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-006",
+    "code": "ST12-006",
+    "name": "Unicorn Gundam 02 Banshee (Destroy Mode)",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 5,
+    "color": "Purple",
+    "ap": 5,
+    "hp": 4,
+    "effect": "【During Pair】【Activate･Main】Exile 4 cards in your trash from the game：This Unit gains <First Strike> during this turn.\n\n(While this Unit is attacking, it deals damage before the enemy Unit.)\n【Activate･Action】Exile 4 cards in your trash from the game：This Unit gains <Suppression> during this battle.\n\n(Damage to Shields by an attack is dealt to the first 2 cards simultaneously.)",
+    "zone": "Space Earth",
+    "trait": "(Earth Federation)",
+    "link": "[Marida Cruz]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-006.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-006.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-006_p1",
+    "code": "ST12-006",
+    "name": "Unicorn Gundam 02 Banshee (Destroy Mode)",
+    "rarity": "LR +",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 5,
+    "color": "Purple",
+    "ap": 5,
+    "hp": 4,
+    "effect": "【During Pair】【Activate･Main】Exile 4 cards in your trash from the game：This Unit gains <First Strike> during this turn.\n【Activate･Action】Exile 4 cards in your trash from the game：This Unit gains <Suppression> during this battle.",
+    "zone": "Space Earth",
+    "trait": "(Earth Federation)",
+    "link": "[Marida Cruz]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-006_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-006_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-007",
+    "code": "ST12-007",
+    "name": "Gyan",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "2",
+    "cost": 2,
+    "color": "Purple",
+    "ap": 3,
+    "hp": 1,
+    "effect": "【When Linked】This Unit gains <First Strike> during this turn.\n\n(While this Unit is attacking, it deals damage before the enemy Unit.)",
+    "zone": "Space Earth",
+    "trait": "(Zeon)",
+    "link": "[M'Quve]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-007.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-007.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-007_p1",
+    "code": "ST12-007",
+    "name": "Gyan",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "2",
+    "cost": 2,
+    "color": "Purple",
+    "ap": 3,
+    "hp": 1,
+    "effect": "【When Linked】This Unit gains <First Strike> during this turn.",
+    "zone": "Space Earth",
+    "trait": "(Zeon)",
+    "link": "[M'Quve]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-007_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-007_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-008",
+    "code": "ST12-008",
+    "name": "Efreet Schneid",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 2,
+    "color": "Purple",
+    "ap": 4,
+    "hp": 3,
+    "effect": "-",
+    "zone": "Earth",
+    "trait": "(Zeon)",
+    "link": "(Zeon) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-008.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-008.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-008_p1",
+    "code": "ST12-008",
+    "name": "Efreet Schneid",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 2,
+    "color": "Purple",
+    "ap": 4,
+    "hp": 3,
+    "effect": "-",
+    "zone": "Earth",
+    "trait": "(Zeon)",
+    "link": "(Zeon) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-008_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-008_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-009",
+    "code": "ST12-009",
+    "name": "Unicorn Gundam 02 Banshee (Unicorn Mode)",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "Purple",
+    "ap": 3,
+    "hp": 4,
+    "effect": "【Destroyed】If there is a player with 3 or less Shields, choose 1 Unit card that is Lv.6 or higher from your trash. Add it to your hand. If you do, discard 1.",
+    "zone": "Space Earth",
+    "trait": "(Earth Federation)",
+    "link": "[Marida Cruz]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-009.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-009.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-009_p1",
+    "code": "ST12-009",
+    "name": "Unicorn Gundam 02 Banshee (Unicorn Mode)",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "Purple",
+    "ap": 3,
+    "hp": 4,
+    "effect": "【Destroyed】If there is a player with 3 or less Shields, choose 1 Unit card that is Lv.6 or higher from your trash. Add it to your hand. If you do, discard 1.",
+    "zone": "Space Earth",
+    "trait": "(Earth Federation)",
+    "link": "[Marida Cruz]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-009_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-009_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-010",
+    "code": "ST12-010",
+    "name": "Slash Zaku Phantom",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "2",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 2,
+    "hp": 2,
+    "effect": "-",
+    "zone": "Space Earth",
+    "trait": "(ZAFT)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-010.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-010.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-010_p1",
+    "code": "ST12-010",
+    "name": "Slash Zaku Phantom",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "2",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 2,
+    "hp": 2,
+    "effect": "-",
+    "zone": "Space Earth",
+    "trait": "(ZAFT)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-010_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-010_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam SEED DESTINY",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-011",
+    "code": "ST12-011",
+    "name": "Milliardo Peacecraft",
+    "rarity": "C",
+    "cardType": "PILOT",
+    "level": "5",
+    "cost": 1,
+    "color": "Red",
+    "ap": 3,
+    "hp": 1,
+    "effect": "This card's name is also treated as [Zechs Merquise].\n\n【Burst】Add this card to your hand.\n【Activate･Action】【Once per Turn】Choose 1 damaged enemy Unit battling this Unit. Deal 2 damage to it.",
+    "zone": "-",
+    "trait": "(White Fang)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-011.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-011.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Wing",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-011_p1",
+    "code": "ST12-011",
+    "name": "Milliardo Peacecraft",
+    "rarity": "C +",
+    "cardType": "PILOT",
+    "level": "5",
+    "cost": 1,
+    "color": "Red",
+    "ap": 3,
+    "hp": 1,
+    "effect": "This card's name is also treated as [Zechs Merquise].\n\n【Burst】Add this card to your hand.\n【Activate･Action】【Once per Turn】Choose 1 damaged enemy Unit battling this Unit. Deal 2 damage to it.",
+    "zone": "-",
+    "trait": "(White Fang)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-011_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-011_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Wing",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-012",
+    "code": "ST12-012",
+    "name": "Ple-Twelve",
+    "rarity": "C",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 1,
+    "hp": 2,
+    "effect": "This card's name is also treated as [Marida Cruz].\n\n【Burst】Add this card to your hand.\n【When Linked】Look at the top 2 cards of your deck and return 1 to the top. Place the remaining card into your trash. If there is a player with 3 or less Shields, add the card to your hand instead of returning it to your deck.",
+    "zone": "-",
+    "trait": "(Earth Federation) (Cyber-Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-012.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-012.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-012_p1",
+    "code": "ST12-012",
+    "name": "Ple-Twelve",
+    "rarity": "C +",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 1,
+    "hp": 2,
+    "effect": "This card's name is also treated as [Marida Cruz].\n\n【Burst】Add this card to your hand.\n【When Linked】Look at the top 2 cards of your deck and return 1 to the top. Place the remaining card into your trash. If there is a player with 3 or less Shields, add the card to your hand instead of returning it to your deck.",
+    "zone": "-",
+    "trait": "(Earth Federation) (Cyber-Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-012_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-012_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-013",
+    "code": "ST12-013",
+    "name": "The Final Victor",
+    "rarity": "C",
+    "cardType": "COMMAND",
+    "level": "6",
+    "cost": 2,
+    "color": "Red",
+    "ap": null,
+    "hp": null,
+    "effect": "【Burst】Choose 1 enemy Unit. Deal 1 damage to it.\n【Main】Choose 1 enemy player. You and that player each choose 1 of your own Units. Begin a battle between them and only perform the damage step.\n\n(You choose first, then your opponent.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-013.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-013.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Wing",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-013_p1",
+    "code": "ST12-013",
+    "name": "The Final Victor",
+    "rarity": "C +",
+    "cardType": "COMMAND",
+    "level": "6",
+    "cost": 2,
+    "color": "Red",
+    "ap": null,
+    "hp": null,
+    "effect": "【Burst】Choose 1 enemy Unit. Deal 1 damage to it.\n【Main】Choose 1 enemy player. You and that player each choose 1 of your own Units. Begin a battle between them and only perform the damage step.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-013_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-013_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Wing",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-014",
+    "code": "ST12-014",
+    "name": "Wise Leader's Pride",
+    "rarity": "C",
+    "cardType": "COMMAND",
+    "level": "3",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 1,
+    "hp": 0,
+    "effect": "【Action】Choose 1 friendly Unit. It gains the following effect during this battle：\n\n■When this Unit destroys an enemy Unit with battle damage, choose 1 enemy Unit with 2 or less AP. Destroy it.\n【Pilot】[M'Quve]",
+    "zone": "-",
+    "trait": "(Zeon)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-014.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-014.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-014_p1",
+    "code": "ST12-014",
+    "name": "Wise Leader's Pride",
+    "rarity": "C +",
+    "cardType": "COMMAND",
+    "level": "3",
+    "cost": 1,
+    "color": "Purple",
+    "ap": 1,
+    "hp": 0,
+    "effect": "【Action】Choose 1 friendly Unit. It gains the following effect during this battle：\n\n■When this Unit destroys an enemy Unit with battle damage, choose 1 enemy Unit with 2 or less AP. Destroy it.\n【Pilot】[M'Quve]",
+    "zone": "-",
+    "trait": "(Zeon)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-014_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-014_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-015",
+    "code": "ST12-015",
+    "name": "Two Unicorns",
+    "rarity": "C",
+    "cardType": "COMMAND",
+    "level": "4",
+    "cost": 1,
+    "color": "Purple",
+    "ap": null,
+    "hp": null,
+    "effect": "【Action】When playing this card, choose 1 of the following effects and activate it：\n\n■Choose 1 enemy Unit that is Lv.2 or lower. Destroy it.\n\n■Choose 1 friendly Unit and 1 enemy Unit that is Lv.5 or higher. Deal 2 damage to them.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-015.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-015.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-015_p1",
+    "code": "ST12-015",
+    "name": "Two Unicorns",
+    "rarity": "C +",
+    "cardType": "COMMAND",
+    "level": "4",
+    "cost": 1,
+    "color": "Purple",
+    "ap": null,
+    "hp": null,
+    "effect": "【Action】When playing this card, choose 1 of the following effects and activate it：\n\n■Choose 1 enemy Unit that is Lv.2 or lower. Destroy it.\n\n■Choose 1 friendly Unit and 1 enemy Unit that is Lv.5 or higher. Deal 2 damage to them.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-015_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-015_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Unicorn",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-016",
+    "code": "ST12-016",
+    "name": "Libra",
+    "rarity": "C",
+    "cardType": "BASE",
+    "level": "3",
+    "cost": 1,
+    "color": "Red",
+    "ap": null,
+    "hp": 5,
+    "effect": "【Burst】Deploy this card.\n【Deploy】Add 1 of your Shields to your hand.\n\n【Activate･Main】Rest this Base：If a friendly Unit paired with a Pilot has destroyed an enemy Unit with battle damage this turn, choose 1 enemy Unit that is Lv.4 or lower. Deal 1 damage to it.",
+    "zone": "Space",
+    "trait": "(White Fang) (Warship)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-016.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-016.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Wing",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  },
+  {
+    "id": "ST12-016_p1",
+    "code": "ST12-016",
+    "name": "Libra",
+    "rarity": "C +",
+    "cardType": "BASE",
+    "level": "3",
+    "cost": 1,
+    "color": "Red",
+    "ap": null,
+    "hp": 5,
+    "effect": "【Burst】Deploy this card.\n【Deploy】Add 1 of your Shields to your hand.\n\n【Activate･Main】Rest this Base：If a friendly Unit paired with a Pilot has destroyed an enemy Unit with battle damage this turn, choose 1 enemy Unit that is Lv.4 or lower. Deal 1 damage to it.",
+    "zone": "Space",
+    "trait": "(White Fang) (Warship)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST12-016_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST12-016_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam Wing",
+    "getIt": "Raging Onslaught [ST12]",
+    "set": {
+      "id": "st12",
+      "name": "Raging Onslaught [ST12]",
+      "packageId": "616012"
+    }
+  }
+]

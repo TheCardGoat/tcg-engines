@@ -40,6 +40,22 @@ export const swuBokatanKryzeForAllOfMandalore = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010105_EN_Bo_Katan_Kryze_8b45f8a7d8.png",
     },
+    {
+      id: "7317316652",
+      artId: "swu-db:7317316652",
+      setCode: "ASH",
+      collectorNumber: "369",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/369.png",
+    },
+    {
+      id: "7952247992",
+      artId: "swu-db:7952247992",
+      setCode: "ASH",
+      collectorNumber: "607",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/607.png",
+    },
   ],
   abilities: [
     {

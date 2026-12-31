@@ -6,8 +6,8 @@ export const stitchLittleTricksterI18n: Record<Languages, I18nProperties> = {
     version: "Little Trickster",
     text: [
       {
-        title: "NEED A HAND? 1",
-        description: "{I} — This character gets +1 {S} this turn.",
+        title: "NEED A HAND?",
+        description: "1 {I} — This character gets +1 {S} this turn.",
       },
     ],
   },

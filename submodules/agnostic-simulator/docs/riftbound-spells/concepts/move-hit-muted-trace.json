@@ -1,0 +1,44 @@
+[
+  {
+    "id": "fixture:unit",
+    "kind": "board-pose",
+    "phase": "settled",
+    "at": 136891.09999999776
+  },
+  {
+    "label": "suppressed",
+    "payload": {
+      "cue": "card.move",
+      "reason": "muted"
+    },
+    "at": 136891.19999999925
+  },
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "started",
+    "at": 136909.09999999776
+  },
+  {
+    "label": "suppressed",
+    "payload": {
+      "cue": "combat.hit",
+      "reason": "muted"
+    },
+    "at": 136909.09999999776
+  },
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "settled",
+    "at": 136909.09999999776
+  },
+  {
+    "label": "suppressed",
+    "payload": {
+      "cue": "card.destroy",
+      "reason": "muted"
+    },
+    "at": 136937.8999999985
+  }
+]

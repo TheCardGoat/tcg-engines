@@ -30,7 +30,7 @@ export const tensionInTheAir = definePitchFamily(fabPitchFamilies["tension-in-th
           amount,
           target: { selector: "this-attack" },
           duration: "this-turn",
-          appliesTo: { next: { typeBox: { subtypes: ["Attack"] } } },
+          appliesTo: { next: {}, events: ["attack"] },
         },
       },
     },

@@ -21,7 +21,8 @@ describe("Be Our Guest", () => {
     const testEngine = LorcanaMultiplayerTestEngine.createWithFixture({
       hand: [beOurGuest],
       inkwell: beOurGuest.cost,
-      deck: initialDeckOrder,
+      // Fixture deck arrays are bottom-to-top.
+      deck: initialDeckOrder.toReversed(),
     });
 
     const orderAfterLookingAtCards = [aladdinPrinceAli, healingGlow, tinkerBellPeterPansAlly];

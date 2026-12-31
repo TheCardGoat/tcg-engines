@@ -31,6 +31,7 @@ export const judyHoppsHelpfulOfficer: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_a20ade77fd92426eacb8dbf72861a997",
+    tcgPlayer: "722359",
   },
   text: [
     {

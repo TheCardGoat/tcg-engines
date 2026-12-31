@@ -1,3 +1,4 @@
+import { isCyberpunkConstructedLegal } from "@tcg/shared/cyberpunk/deck-validation";
 import { describe, expect, it } from "vitest";
 import { cards, structuredCards } from "@tcg/cyberpunk-cards";
 import type { MatchState } from "@tcg/cyberpunk-engine";
@@ -25,20 +26,6 @@ interface CatalogCard {
   ram: number | null;
 }
 
-function constructedLegal(card: {
-  name: string;
-  rulesText?: string | null;
-  set?: { code?: string | null } | null;
-}): boolean {
-  const setCode = card.set?.code?.trim().toLowerCase();
-  if (setCode === "alpha") return false;
-  if (card.name.trim().toLowerCase() === "jackie & v") return false;
-  const textless = !card.rulesText || card.rulesText.trim().length === 0;
-  if (!textless) return true;
-  const name = card.name.trim().toLowerCase();
-  return name !== "lucyna kushinada" && name !== "david martinez" && name !== "rebecca";
-}
-
 function cardRow(card: CatalogCard, quantity: number, sectionId: string): DeckCard {
   return { cardId: card.id, quantity, sectionId };
 }
@@ -52,7 +39,8 @@ function competitiveDeck(mainCount: number): {
   const legends: CatalogCard[] = [];
   const legendNames = new Set<string>();
   for (const card of structuredCards) {
-    if (card.type !== "legend" || legendNames.has(card.name) || !constructedLegal(card)) continue;
+    if (card.type !== "legend" || legendNames.has(card.name) || !isCyberpunkConstructedLegal(card))
+      continue;
     legends.push(card);
     legendNames.add(card.name);
     if (legends.length === 3) break;
@@ -63,7 +51,7 @@ function competitiveDeck(mainCount: number): {
     budget.set(legend.color, (budget.get(legend.color) ?? 0) + (legend.ram ?? 0));
   }
   const playable = structuredCards.filter((card) => {
-    if (card.type === "legend" || legendNames.has(card.name) || !constructedLegal(card))
+    if (card.type === "legend" || legendNames.has(card.name) || !isCyberpunkConstructedLegal(card))
       return false;
     return (card.ram ?? 0) <= (budget.get(card.color) ?? 0);
   });

@@ -6,8 +6,8 @@ export const benjaGuardianOfTheDragonGemI18n: Record<Languages, I18nProperties> 
     version: "Guardian of the Dragon Gem",
     text: [
       {
-        title: "WE HAVE",
-        description: "A CHOICE When you play this character, you may banish chosen item.",
+        title: "WE HAVE A CHOICE",
+        description: "When you play this character, you may banish chosen item.",
       },
     ],
   },

@@ -1,5 +1,5 @@
 import type { GrandArchiveAbilityDefinition, GrandArchiveAnyCard } from "@tcg/grand-archive-types";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { grandArchiveDecisionId } from "../game/identity.ts";
 import { GrandArchiveTransactionKernel } from "../kernel/kernel.ts";
 import {
@@ -7,6 +7,11 @@ import {
   GrandArchiveCardRefNotFoundError,
   GrandArchiveTestEngine,
 } from "./index.ts";
+
+// Every card suite imports this entry point. Load only the cards the test supplies.
+vi.mock("@tcg/grand-archive-cards", () => {
+  throw new Error("The shared test harness must not load the full card catalog.");
+});
 
 const champion: GrandArchiveAnyCard<GrandArchiveAbilityDefinition> = {
   canonicalId: "testing-champion",
@@ -109,8 +114,8 @@ describe("GrandArchiveTestEngine", () => {
     p.declareAttack(attacker, defender);
     game.resolveCombatWithoutRetaliation();
     expect(game.state.combat).toBeNull();
-    expect(game.state.objects[defender.objectId]!.damage).toBe(3);
-    expect(game.state.objects[attacker.objectId]!.damage).toBe(0);
+    expect(game.state.objects[defender.objectId]!.temporaryDamage).toBe(3);
+    expect(game.state.objects[attacker.objectId]!.temporaryDamage).toBe(0);
     expect(game.state.objects[attacker.objectId]!.states.has("rested")).toBe(true);
     expect(game.state.objects[defender.objectId]!.states.has("rested")).toBe(false);
     expect(p.zone("hand")).toHaveLength(1);

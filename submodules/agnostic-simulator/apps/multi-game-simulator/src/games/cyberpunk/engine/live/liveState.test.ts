@@ -12,6 +12,8 @@ import {
 import { VIEWER_UNKNOWN_CARD_DEFINITION_ID } from "./viewerPlaceholders";
 import {
   welcomeToNightCityRetailFloorIt,
+  welcomeToNightCityRetailSwordwiseHuscle,
+  welcomeToNightCityRetailFieldOperator,
   welcomeToNightCityRetailMandibularUpgrade,
 } from "@tcg/cyberpunk-cards";
 
@@ -24,6 +26,43 @@ import {
 import { visibleDeckCount } from "../zoneViews";
 
 describe("Cyberpunk live viewer projections", () => {
+  test.each(["gigArea", "fixerArea"] as const)(
+    "does not rehydrate a %s die as a card from a card zone or prompt",
+    (zone) => {
+      const source = getScenario("fightResultBeforeDefeats").build();
+      const projection = source.getFilteredView(P2);
+      const choice = projection.prompt.choice;
+      if (choice?.type !== "scry") throw new Error("Expected River scry");
+      const revealed = choice.payload.revealedCards?.[0];
+      if (!revealed) throw new Error("Expected a revealed card");
+      const die: FilteredCardView = {
+        ...revealed,
+        instanceId: "projected-die",
+        definitionId: "d6",
+        zone,
+        power: 4,
+      };
+      const player = projection.players[String(P2)]!;
+      player.zones[zone] = [die];
+      // A generic projection entry can carry either a card or a die. Even
+      // malformed card lists must not register that die in the card index.
+      player.zones.trash = [die];
+      choice.payload.revealedCards = [...(choice.payload.revealedCards ?? []), die];
+
+      const state = viewerProjectionToMatchState(projection);
+      expect(state.G.gigDice[die.instanceId]).toMatchObject({
+        dieType: "d6",
+        faceValue: 4,
+        location: zone,
+        ownerId: P2,
+      });
+      expect(state.G.players[String(P2)]![zone]).toContain(die.instanceId);
+      expect(state.G.cardIndex[die.instanceId]).toBeUndefined();
+      expect(state.G.players[String(P2)]!.zones.trash).not.toContain(die.instanceId);
+      expect(state.G.cardIndex[revealed.instanceId]?.definitionId).toBe(revealed.definitionId);
+    },
+  );
+
   test("shows both card and delayed effects after hydrating a live order choice", () => {
     const source = getScenario("pendingFightEffectOrder").build();
     const viewer = createLiveMatchViewerEngine(source.getFilteredView(P1), "pending-fight-order");
@@ -37,15 +76,34 @@ describe("Cyberpunk live viewer projections", () => {
     expect(choice.payload.options.every((option) => option.abilityText.length > 0)).toBe(true);
   });
 
-  test("preserves a suspended fight result and its authoritative rival", () => {
-    const source = getScenario("fightResultBeforeDefeats").build();
+  test("preserves a fight result and its authoritative rival", () => {
+    const source = CyberpunkTestEngine.createWithFixture(
+      { field: [{ card: welcomeToNightCityRetailSwordwiseHuscle, spent: false, hasLag: false }] },
+      { field: [{ card: welcomeToNightCityRetailFieldOperator, spent: true, hasLag: false }] },
+    );
+    source.attackUnit(
+      welcomeToNightCityRetailSwordwiseHuscle,
+      welcomeToNightCityRetailFieldOperator,
+      { as: P1 },
+    );
+    source.resolveAttack({ as: P1 });
+    source.resolveAttack({ as: P2, pass: true });
+    source.resolveAttack({ as: P1 });
     const projection = source.getFilteredView(P2);
     expect(projection.attackState?.step).toBe("fightResult");
-    expect(projection.prompt.choice?.type).toBe("scry");
     const state = viewerProjectionToMatchState(projection, "fight-result-projection");
     expect(state.G.attackState).toEqual(projection.attackState);
     expect(state.G.attackState).not.toBe(projection.attackState);
     expect(state.G.attackState?.rivalId).toBe(P2);
+  });
+
+  test("preserves River choice IDs after the fight has completed", () => {
+    const source = getScenario("fightResultBeforeDefeats").build();
+    const projection = source.getFilteredView(P2);
+    expect(projection.attackState).toBeNull();
+    expect(projection.prompt.choice?.type).toBe("scry");
+    const state = viewerProjectionToMatchState(projection, "fight-result-projection");
+    expect(state.G.attackState).toEqual(projection.attackState);
     expect(state.G.turnMetadata.pendingChoice).toBeUndefined();
     // Private resolution context belongs to the server. The public prompt
     // carries the complete selectable IDs for the chooser instead.

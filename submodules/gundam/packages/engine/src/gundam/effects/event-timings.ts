@@ -28,11 +28,13 @@ export const EVENT_TIMING_MAP: Record<string, readonly string[]> = {
   exResourcePlaced: ["onExResourcePlaced"],
   exResourceExiled: ["onExResourceExiled"],
   enemyLinkUnitDestroyed: ["onEnemyLinkUnitDestroyed"],
+  unitDestroyedByEffectDamage: ["onUnitDestroyedByEffectDamage"],
   battleDamageReceived: ["onBattleDamageReceived"],
   battleDamageDealtToUnit: ["onBattleDamageDealtToUnit"],
   drawByEffect: ["onDrawByEffect"],
   supportUsed: ["onSupportUsed"],
   commandEffectActivated: ["onCommandEffectActivated"],
+  turnStarted: ["startOfTurn"],
   turnEnded: ["endOfTurn"],
   /**
    * Fired on the *attacker* when its battle damage destroys the defender.

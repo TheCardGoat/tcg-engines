@@ -24,13 +24,13 @@ export const breakApart: GrandArchiveCard<GrandArchiveAbilityDefinition, "card">
       speed: "slow",
       stats: {},
       rulesText:
-        "This card costs 2 more to activate if it targets a regalia.\n\nDestroy target item or weapon.",
+        "This card costs 2 more to activate if its activation targets a regalia.\n\nDestroy target item or weapon.",
       abilities: [
         {
           id: "4ns2jbt4hq-a1",
           kind: "static",
           staticKind: "effects",
-          text: "This card costs 2 more to activate if it targets a regalia.",
+          text: "This card costs 2 more to activate if its activation targets a regalia.",
           effects: [
             {
               kind: "rule-modification",

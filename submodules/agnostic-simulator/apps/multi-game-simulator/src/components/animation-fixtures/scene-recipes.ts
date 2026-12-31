@@ -4,6 +4,7 @@ import type {
   SceneTrack,
   EffectStepV2,
 } from "@tcg/protocol/animations";
+import { CARD_MOTION } from "@tcg/simulator-runtime/animation";
 import type { CinematicRecipe } from "./cinematic-recipes";
 const source = { kind: "entity", id: "cinematic-source" } as const;
 const target = { kind: "entity", id: "cinematic-target" } as const;
@@ -23,6 +24,7 @@ function scene(id: string, tracks: SceneTrack[], durationMs = 3200): EffectStepV
     type: "effect",
     showText: false,
     durationMs,
+    ...(id === "landing" || id === "dice" ? {} : { audioCue: "effect.trigger" }),
     source,
     targets: [target, other],
     scene: { board, tracks },
@@ -90,6 +92,11 @@ const val: AnimationStepV2 = {
   durationMs: 900,
   tone: "negative",
 };
+// Lift after the portal hands the card to its slot. Compression is halfway
+// through the linear landing track, with the dust and sound on that frame.
+const landing = { begin: 0.32, end: 0.56, duration: 2500 };
+const contact = (landing.begin + landing.end) / 2;
+
 export const SCENE_RECIPES: readonly CinematicRecipe[] = [
   {
     id: "scene-breath",
@@ -355,52 +362,61 @@ export const SCENE_RECIPES: readonly CinematicRecipe[] = [
       },
     ],
   },
-  ...[1, 2, 3, 4].map((weight): CinematicRecipe => ({
-    id: `scene-landing-${weight}`,
-    title: `Weighted landing: tier ${weight}`,
-    category: "Landing and stacks",
-    description: "Travel, lift/drop, compression, bounce, dust and shadow use separate tracks.",
-    moved: true,
-    steps: [
-      {
-        id: "travel",
-        type: "entityTransfer",
-        entity: source,
-        from,
-        to,
-        sourceFace: "public",
-        destinationFace: "public",
-        durationMs: 460,
-      },
-      scene(
-        "landing",
-        [
-          {
-            id: "land",
-            kind: "reaction",
-            begin: 0.2,
-            end: 0.5,
-            at: source,
-            motion: "landing",
-            strength: weight,
-          },
-          {
-            id: "dust",
-            kind: "particles",
-            begin: 0.36,
-            end: 0.63,
-            at: { ref: to },
-            color: gold,
-            count: 12 * weight,
-            spread: 0.1 * weight,
-            motion: "dust",
-            seed: weight,
-          },
-        ],
-        2500,
-      ),
-    ],
-  })),
+  ...[1, 2, 3, 4].map(
+    (weight): CinematicRecipe => ({
+      id: `scene-landing-${weight}`,
+      title: `Weighted landing: tier ${weight}`,
+      category: "Landing and stacks",
+      description: "Travel, lift/drop, compression, bounce, dust and shadow use separate tracks.",
+      moved: true,
+      steps: [
+        {
+          // Keep the source in place while the scene mounts its particle layers.
+          startAtMs: CARD_MOTION.stagger,
+          sourcePresentation: "hold",
+          id: "travel",
+          type: "entityTransfer",
+          entity: source,
+          from,
+          to,
+          sourceFace: "public",
+          destinationFace: "public",
+        },
+        {
+          ...scene(
+            "landing",
+            [
+              {
+                id: "land",
+                kind: "reaction",
+                begin: landing.begin,
+                end: landing.end,
+                ease: "linear",
+                at: source,
+                motion: "landing",
+                strength: weight,
+              },
+              {
+                id: "dust",
+                kind: "particles",
+                begin: contact,
+                end: 0.63,
+                at: { ref: to },
+                color: gold,
+                count: 12 * weight,
+                spread: 0.1 * weight,
+                motion: "dust",
+                seed: weight,
+              },
+            ],
+            landing.duration,
+          ),
+          audioCue: "card.play",
+          audioOffsetMs: Math.round(contact * landing.duration),
+        },
+      ],
+    }),
+  ),
   {
     id: "scene-legend",
     title: "Large reveal → ring → return",
@@ -471,6 +487,7 @@ export const SCENE_RECIPES: readonly CinematicRecipe[] = [
         at: board,
         resultLabel: "4",
         startAtMs: 2300,
+        audioCue: "random.die",
         durationMs: 900,
       },
     ],
@@ -618,18 +635,20 @@ export const SCENE_RECIPES: readonly CinematicRecipe[] = [
       ),
     ],
   },
-  ...(["zoom", "pixel", "shake"] as const).map((motion): CinematicRecipe => ({
-    id: `scene-camera-${motion}`,
-    title: `Board camera: ${motion}`,
-    category: "Camera",
-    description: "A bounded treatment of the real board, with environment entrance and exit.",
-    steps: [
-      scene(motion, [
-        background("grid"),
-        { id: "camera", kind: "camera", begin: 0.25, end: 0.7, motion, strength: 1.5 },
-      ]),
-    ],
-  })),
+  ...(["zoom", "pixel", "shake"] as const).map(
+    (motion): CinematicRecipe => ({
+      id: `scene-camera-${motion}`,
+      title: `Board camera: ${motion}`,
+      category: "Camera",
+      description: "A bounded treatment of the real board, with environment entrance and exit.",
+      steps: [
+        scene(motion, [
+          background("grid"),
+          { id: "camera", kind: "camera", begin: 0.25, end: 0.7, motion, strength: 1.5 },
+        ]),
+      ],
+    }),
+  ),
   {
     id: "scene-snapback",
     title: "Invalid release → snapback → settle",

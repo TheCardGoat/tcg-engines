@@ -39,6 +39,7 @@ import {
   defaultCardsDirectory,
   defaultCardSourceDirectories,
 } from "./behavior-audit.ts";
+import { cardTestsForReview } from "./audit-card-test-quality.mjs";
 import { selectNextCluster } from "./card-coverage/select-next-cluster.ts";
 import { buildExpectedCanonicalManifest } from "./generate-canonical-card-manifest.mjs";
 
@@ -564,17 +565,15 @@ async function emitBatch(
       typeDir: members[0]!.typeDir,
       signature: members[0]!.signature,
       size: selected.filter((r) => r.cluster === cluster).length,
-      members: members.map(
-        (m): BatchMember => ({
-          collectorNumber: m.collectorNumber,
-          slug: m.slug,
-          set: m.set,
-          typeDir: m.typeDir,
-          path: m.path,
-          tested: m.tested,
-          signature: m.signature,
-        }),
-      ),
+      members: members.map((m): BatchMember => ({
+        collectorNumber: m.collectorNumber,
+        slug: m.slug,
+        set: m.set,
+        typeDir: m.typeDir,
+        path: m.path,
+        tested: m.tested,
+        signature: m.signature,
+      })),
     }))
     .sort((a, b) => b.members.length - a.members.length);
 
@@ -667,6 +666,18 @@ async function resolveFamily(familyId: string, resolvedBy: string): Promise<void
   const gapFile = await readGaps();
   const family = gapFile.families.find((f) => f.family === familyId);
   if (!family) throw new Error(`No gap family "${familyId}".`);
+  const { rows } = await buildRows();
+  const members = new Set(family.members.map((member) => member.canonicalId));
+  const units = new Set(
+    rows
+      .filter((row) => row.canonicalId && members.has(row.canonicalId))
+      .map((row) => row.path.replace(/\.ts$/, "")),
+  );
+  const signals = cardTestsForReview(join(HERE, ".."), units);
+  for (const { unit, signals: reasons } of signals)
+    process.stderr.write(
+      `Review ${unit}.test.ts (${reasons.join(", ")}). Resolving a family keeps this test in the monthly review queue.\n`,
+    );
   family.status = "resolved";
   family.resolvedBy = resolvedBy;
   await writeGaps(gapFile);
@@ -707,6 +718,13 @@ function printSummary(file: CoverageFile): void {
 async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
 
+  if (args.help) {
+    process.stdout.write(
+      "Usage: node packages/cards/scripts/card-coverage.ts [--gaps | --next-cluster [--cluster <name>] | --record-gap <slug> --family <name> --reason <text> | --resolve-family <name> --resolved-by <text>]\n" +
+        "With no arguments, write the sibling-test inventory. Use the release audit --queue-json for behavioral review signals.\n",
+    );
+    return;
+  }
   if (args["record-gap"] !== undefined) {
     const ref = typeof args["record-gap"] === "string" ? args["record-gap"] : "";
     const reason = typeof args.reason === "string" ? args.reason : "";

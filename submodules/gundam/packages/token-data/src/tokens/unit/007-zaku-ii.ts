@@ -25,7 +25,7 @@ export const tZakuIi007: UnitCard = {
       },
       rarity: "common",
       finish: "standard",
-      imageUrl: "",
+      imageUrl: "https://cdn.tcg.online/public/gundam/cards/t/T-007.webp",
     },
   ],
   level: 0,

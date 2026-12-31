@@ -1,3 +1,5 @@
+import { normalMotionScale } from "@tcg/simulator-runtime/animation";
+import { usePresentationSettings } from "../presentation-settings";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { TurnOrderCoin } from "./TurnOrderCoin";
@@ -44,6 +46,7 @@ export function OpeningScene({
     () => (fixture.layout ?? openingLayout)(size.width, size.height, fixture.handSize),
     [size, fixture.handSize, fixture.layout],
   );
+  const { speed } = usePresentationSettings();
   const clock = useRef(0);
   const completed = useRef(false);
   const frames = useRef<number[]>([]);
@@ -56,7 +59,7 @@ export function OpeningScene({
   useFrame((_, delta) => {
     // Background tabs cannot skip the opening or play a backlog of sound cues.
     if (document.hidden) return;
-    clock.current += Math.min(delta * 1000, 50);
+    clock.current += Math.min(delta * 1000, 50) / (normalMotionScale(speed) || 1);
     if (!beat.duration || completed.current) return;
     if (!reduced && clock.current > 80) frames.current.push(delta * 1000);
     const duration = reduced ? 80 : beat.duration;

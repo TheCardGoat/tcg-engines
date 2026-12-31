@@ -1,7 +1,8 @@
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { scrapeCommunityCardSources, writeSnapshot } from "./index.ts";
+import { reconcileRefresh, scrapeCommunityCardSources, writeSnapshot } from "./index.ts";
 
 function option(name: string): string | undefined {
   const index = process.argv.indexOf(`--${name}`);
@@ -14,7 +15,19 @@ async function main(): Promise<void> {
   const outputPath = path.isAbsolute(configuredOutput)
     ? configuredOutput
     : path.resolve(workspaceRoot, configuredOutput);
-  const snapshot = await scrapeCommunityCardSources();
+  if (
+    outputPath === path.resolve(workspaceRoot, "packages/cards/community-card-source-snapshot.json")
+  )
+    throw new Error(
+      "Stage a candidate first, then use refresh:cards --update to write the snapshot, definitions and manifest together.",
+    );
+  const previous = JSON.parse(
+    await readFile(
+      path.resolve(workspaceRoot, "packages/cards/community-card-source-snapshot.json"),
+      "utf8",
+    ),
+  );
+  const snapshot = reconcileRefresh(await scrapeCommunityCardSources(), previous);
   await writeSnapshot(snapshot, outputPath);
 
   console.log(`Wrote ${snapshot.sources.narutoCardGameSimulator.cards.length} simulator cards.`);

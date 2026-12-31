@@ -30,6 +30,10 @@ export const abuelitaLovingGrandmother: CharacterCard = {
   lore: 2,
   inkable: true,
   vanilla: true,
+  externalIds: {
+    lorcast: "crd_abb0020d862c40c89ddc5cd65767e925",
+    tcgPlayer: "722352",
+  },
   classifications: ["Storyborn", "Ally"],
   i18n: abuelitaLovingGrandmotherI18n,
 };

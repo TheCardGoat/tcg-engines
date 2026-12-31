@@ -30,7 +30,7 @@ describe("Roiling Fissure (HNT248) AAA", () => {
         hero: bravo,
         hand: [roilingFissureBlue],
         arena: [seismicSurge],
-        resourcePoints: 2,
+        resourcePoints: 3,
         actionPoints: 1,
         deck: [nimblismBlue, nimblismBlue, nimblismBlue, nimblismBlue, nimblismBlue, nimblismBlue],
       },
@@ -46,6 +46,7 @@ describe("Roiling Fissure (HNT248) AAA", () => {
     const Dash = game.as(dash);
 
     Bravo.play(roilingFissureBlue, { xValue: 2 });
+    expectFabPlayer(Bravo).toHaveResourceCount(0);
     Bravo.target(drawACrowdBlue);
     game.untilIdle({ optionals: "decline" });
 
@@ -60,7 +61,7 @@ describe("Roiling Fissure (HNT248) AAA", () => {
       {
         hero: bravo,
         hand: [roilingFissureBlue],
-        resourcePoints: 0,
+        resourcePoints: 1,
         actionPoints: 1,
         deck: [nimblismBlue, nimblismBlue, nimblismBlue, nimblismBlue, nimblismBlue, nimblismBlue],
       },
@@ -76,6 +77,7 @@ describe("Roiling Fissure (HNT248) AAA", () => {
     const Dash = game.as(dash);
 
     Bravo.play(roilingFissureBlue, { xValue: 0 });
+    expectFabPlayer(Bravo).toHaveResourceCount(0);
     game.untilIdle({ optionals: "decline", entityTargets: "minimum" });
 
     expectFabCard(Dash, drawACrowdBlue).toBeIn("arena");
@@ -88,7 +90,7 @@ describe("Roiling Fissure (HNT248) AAA", () => {
         hero: bravo,
         hand: [roilingFissureBlue],
         arena: [seismicSurge],
-        resourcePoints: 2,
+        resourcePoints: 3,
         actionPoints: 1,
         deck: [nimblismBlue, nimblismBlue, nimblismBlue, nimblismBlue, nimblismBlue, nimblismBlue],
       },
@@ -105,6 +107,7 @@ describe("Roiling Fissure (HNT248) AAA", () => {
 
     const [firstCrowd, secondCrowd] = Dash.cardsIn("arena", drawACrowdBlue);
     Bravo.play(roilingFissureBlue, { xValue: 2 });
+    expectFabPlayer(Bravo).toHaveResourceCount(0);
     game.advanceToDecision(Bravo, "entity-target");
     Bravo.target(firstCrowd!);
     game.advanceToDecision(Bravo, "boolean");

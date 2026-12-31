@@ -10,6 +10,7 @@
   width: 100%;
   aspect-ratio: inherit;
   overflow: hidden;
+  filter: drop-shadow(0 26px 22px #0009) drop-shadow(0 6px 10px #0007);
 }
 
 .sourceCardFrame > * {

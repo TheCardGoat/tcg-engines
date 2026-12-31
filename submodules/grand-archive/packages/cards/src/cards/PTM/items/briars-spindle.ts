@@ -38,20 +38,11 @@ export const briarsSpindle: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
             player: "opponent",
           },
           effect: {
-            kind: "choose",
-            selection: {
-              id: "woken-object",
-              kind: "choice",
-              declared: "resolution",
-              chooser: "controller",
-              count: {
-                kind: "exactly",
-                amount: 1,
-              },
-              candidates: {
-                kind: "object",
+            kind: "wake",
+            subject: {
+              kind: "each",
+              collection: {
                 zones: ["field"],
-                relationship: "controlled-by",
                 player: "controller",
                 filter: {
                   kind: "all",
@@ -66,13 +57,6 @@ export const briarsSpindle: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
                     },
                   ],
                 },
-              },
-            },
-            effect: {
-              kind: "wake",
-              subject: {
-                kind: "bound",
-                binding: "woken-object",
               },
             },
           },

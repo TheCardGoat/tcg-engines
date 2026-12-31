@@ -17,11 +17,29 @@ export const colorsOfTheWindI18n: Record<Languages, I18nProperties> = {
   },
   fr: {
     name: "L’air du vent",
-    text: "Chaque joueur révèle la carte du dessus de sa pioche. Piochez une carte pour chaque couleur d'encre différente figurant sur les cartes ainsi révélées.",
+    text: [
+      {
+        title:
+          "(Vous pouvez {E} un personnage coûtant 4 ou plus pour chanter cette chanson gratuitement.)",
+      },
+      {
+        title:
+          "Chaque joueur révèle la carte du dessus de sa pioche. Piochez une carte pour chaque couleur d'encre différente figurant sur les cartes ainsi révélées.",
+      },
+    ],
   },
   it: {
     name: "Il Vento e i Suoi Color",
-    text: "Ogni giocatore rivela la prima carta del suo mazzo. Pesca una carta per ogni tipo di inchiostro diverso delle carte rivelate in questo modo.",
+    text: [
+      {
+        title:
+          "(Un personaggio con costo 4 o superiore può {E} per cantare questa canzone gratis.)",
+      },
+      {
+        title:
+          "Ogni giocatore rivela la prima carta del suo mazzo. Pesca una carta per ogni tipo di inchiostro diverso delle carte rivelate in questo modo.",
+      },
+    ],
   },
   es: {
     name: "Colores del viento",

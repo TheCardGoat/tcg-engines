@@ -8,6 +8,7 @@ export const swuRepublicCity = {
   id: "7790300585",
   rarity: "common",
   aspects: ["command"],
+  traits: ["hosnian prime"],
   types: ["base"],
   setId: {
     set: "SEC",

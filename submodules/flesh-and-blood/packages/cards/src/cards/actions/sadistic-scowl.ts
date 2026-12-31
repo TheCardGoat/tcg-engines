@@ -17,11 +17,8 @@ export const sadisticScowl = definePitchFamily(fabPitchFamilies["sadistic-scowl"
         },
         duration: "this-turn",
         appliesTo: {
-          next: {
-            typeBox: {
-              subtypes: ["Attack"],
-            },
-          },
+          next: {},
+          events: ["attack"],
         },
       },
       label: {

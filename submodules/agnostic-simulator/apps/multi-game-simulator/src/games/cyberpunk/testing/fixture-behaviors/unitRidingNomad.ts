@@ -57,8 +57,10 @@ export const unitRidingNomadBehavior: CyberpunkFixtureBehavior = {
       throw new Error("Expected ready Armored Minotaur not to be a Riding Nomad attack target.");
     }
     const directCandidates = await pom.getMoveCandidateIds(CYBERPUNK_P1, "attackRival");
-    if (directCandidates.includes(nomad.instanceId)) {
-      throw new Error("Expected Riding Nomad not to attack the rival directly on played turn.");
+    if (!directCandidates.includes(nomad.instanceId)) {
+      throw new Error(
+        "Expected ADRENALINE to allow a rival attack on the turn Riding Nomad enters play.",
+      );
     }
 
     await pom.attackUnit(nomad.instanceId, spentTarget.instanceId, CYBERPUNK_P1);

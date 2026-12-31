@@ -3,6 +3,7 @@ import { webcrypto } from "node:crypto";
 import { MantineProvider } from "@mantine/core";
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { FleshAndBloodSimulatorProviders } from "./App";
 import { FabPresentationCatalogProvider } from "./FabPresentationCatalog";
 import { testPresentationEnvelope } from "./presentation-test-provider";
 import { FabAutomationSettingsProvider } from "./fab-automation-settings";
@@ -73,6 +74,28 @@ it("exposes shell hydration and presentation readiness separately from card imag
   await waitFor(() => {
     const root = view.container.querySelector(".fab-simulator-root");
     expect(root?.getAttribute("data-fab-hydrated")).toBe("true");
-    expect(root?.getAttribute("data-fab-presentation-state")).toBe("ready");
+    expect(view.getByTestId("fab-tabletop").getAttribute("data-fab-presentation-state")).toBe(
+      "ready",
+    );
+  });
+});
+
+it("reports the mounted match catalog even when the route has no initial catalog", async () => {
+  const view = render(
+    <MemoryRouter>
+      <MantineProvider>
+        <FleshAndBloodSimulatorProviders>
+          <FabPresentationCatalogProvider initial={testPresentationEnvelope}>
+            <FabHistoryFixture />
+          </FabPresentationCatalogProvider>
+        </FleshAndBloodSimulatorProviders>
+      </MantineProvider>
+    </MemoryRouter>,
+  );
+  await waitFor(() => {
+    expect(view.getByTestId("fab-tabletop").getAttribute("data-fab-presentation-state")).toBe(
+      "ready",
+    );
+    expect(view.container.querySelector('img[src*="/assets/board/"]')).not.toBeNull();
   });
 });

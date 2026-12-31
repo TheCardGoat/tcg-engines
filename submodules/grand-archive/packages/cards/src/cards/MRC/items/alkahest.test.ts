@@ -69,3 +69,93 @@ describe("Alkahest — controlled Potion choice on own recollection", () => {
       });
     }
 });
+
+import type { GrandArchiveAbilityDefinition, GrandArchiveCard } from "@tcg/grand-archive-types";
+import {
+  grantTestChampionLevel,
+  requireSingleFace,
+} from "../../../testing/class-bonus-test-champion.ts";
+import { trainingSword } from "../../AMB/weapons/training-sword.ts";
+
+function costFixture(
+  kind: "item" | "weapon",
+  cost: "memory" | "reserve",
+  amount: number,
+): GrandArchiveCard<GrandArchiveAbilityDefinition, "card"> {
+  const base = kind === "item" ? draughtOfStamina : trainingSword;
+  const id = `alkahest-${kind}-${cost}-${amount}`;
+  return {
+    ...base,
+    canonicalId: id,
+    slug: id,
+    layout: {
+      kind: "single-faced",
+      face: {
+        ...requireSingleFace(base),
+        id: `${id}:face:default`,
+        catalogId: id,
+        cost: { kind: cost, amount },
+        rulesText: "",
+        abilities: [],
+      },
+    },
+  };
+}
+
+/** @covers xfpk9xycwz-a2 */
+for (const actor of ["p1", "p2"])
+  for (const level of [3, 4])
+    for (const owner of ["own", "opponent"])
+      for (const kind of ["item", "weapon"] as const)
+        for (const [cost, amount, legal] of [
+          ["memory", 0, true],
+          ["memory", 1, false],
+          ["reserve", 4, true],
+          ["reserve", 5, false],
+        ] as const)
+          it(`${actor}, level ${level}, ${owner} ${kind} ${cost} ${amount}`, () => {
+            const champion = grantTestChampionLevel(
+              createClassBonusTestChampion(alkahest, false, "activation-discount"),
+              level,
+            );
+            const targetCard = costFixture(kind, cost, amount);
+            const own = {
+              champion,
+              zones: {
+                field: [alkahest, ...(owner === "own" ? [targetCard] : []), woodlandSquirrels],
+              },
+            };
+            const foe = { champion, zones: { field: owner === "opponent" ? [targetCard] : [] } };
+            const game = GrandArchiveTestEngine.startFixture({
+              firstPlayer: actor === "p1" ? "playerOne" : "playerTwo",
+              playerOne: { id: "p1", ...(actor === "p1" ? own : foe) },
+              playerTwo: { id: "p2", ...(actor === "p2" ? own : foe) },
+            });
+            const p = game.player(actor),
+              q = game.player(actor === "p1" ? "p2" : "p1");
+            const source = p.card(alkahest),
+              target = (owner === "own" ? p : q).card(targetCard);
+            const before = structuredClone(game.state);
+            expect(() =>
+              p.activateAbility(source, "xfpk9xycwz-a2", {
+                targets: { "target-1": [p.card(woodlandSquirrels).objectId] },
+              }),
+            ).toThrow();
+            if (level < 4 || !legal) {
+              expect(() =>
+                p.activateAbility(source, "xfpk9xycwz-a2", {
+                  targets: { "target-1": [target.objectId] },
+                }),
+              ).toThrow();
+              expect(game.state).toEqual(before);
+              return;
+            }
+            expect(game.state).toEqual(before);
+            p.activateAbility(source, "xfpk9xycwz-a2", {
+              targets: { "target-1": [target.objectId] },
+            });
+            expect(game.state.objects[source.objectId]!.zone).toBe("banishment");
+            expect(game.state.objects[target.objectId]!.zone).toBe("field");
+            passEffectsStack(game);
+            expect(game.state.objects[target.objectId]!.zone).not.toBe("field");
+          });

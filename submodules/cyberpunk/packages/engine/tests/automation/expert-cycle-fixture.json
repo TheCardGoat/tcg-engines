@@ -50,13 +50,6 @@
     },
     {
       "playerId": "p2",
-      "move": "resolveTrigger",
-      "args": {
-        "triggerId": "trigger-1"
-      }
-    },
-    {
-      "playerId": "p2",
       "move": "resolveAdjustGig",
       "args": {
         "kind": "adjust",
@@ -225,13 +218,6 @@
     },
     {
       "playerId": "p1",
-      "move": "resolveTrigger",
-      "args": {
-        "triggerId": "trigger-8"
-      }
-    },
-    {
-      "playerId": "p1",
       "move": "resolveChooseEffect",
       "args": {
         "optionId": "bottom-deck"
@@ -330,13 +316,6 @@
     },
     {
       "playerId": "p2",
-      "move": "resolveTrigger",
-      "args": {
-        "triggerId": "trigger-12"
-      }
-    },
-    {
-      "playerId": "p2",
       "move": "resolveChooseEffect",
       "args": {
         "optionId": "bottom-deck"
@@ -430,13 +409,6 @@
       "move": "playCard",
       "args": {
         "cardId": "ci_349404607"
-      }
-    },
-    {
-      "playerId": "p2",
-      "move": "resolveTrigger",
-      "args": {
-        "triggerId": "trigger-18"
       }
     },
     {

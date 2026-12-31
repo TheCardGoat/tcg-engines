@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Riftbound prompt review</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0d191c;
+      color: #eff4ed;
+      font:
+        15px/1.45 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 1480px;
+      margin: auto;
+      padding: 32px clamp(14px, 3vw, 42px);
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font:
+        500 clamp(32px, 4.6vw, 58px)/1.15 Georgia,
+        serif;
+      color: #f5e3b9;
+    }
+    h2 {
+      font:
+        500 21px/1.2 Georgia,
+        serif;
+    }
+    a {
+      color: #a5e6d1;
+      text-underline-offset: 3px;
+    }
+    button,
+    select {
+      font: inherit;
+      color: inherit;
+      background: #193237;
+      border: 1px solid #557270;
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+    a:focus-visible,
+    button:focus-visible,
+    select:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid #a4f7d9;
+      outline-offset: 3px;
+    }
+    .intro {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .intro p {
+      color: #bfd1c8;
+      margin-top: 6px;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      margin: 22px 0 18px;
+      padding-block: 12px;
+      border-block: 1px solid #354e50;
+    }
+    .controls label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .controls select {
+      max-width: calc(100vw - 100px);
+    }
+    section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 410px), 1fr));
+      gap: 16px;
+    }
+    article {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: #14282c;
+      border: 1px solid #405557;
+      border-radius: 10px;
+      overflow: hidden;
+      scroll-margin-top: 16px;
+    }
+    article:target {
+      outline: 2px solid #e9c77f;
+    }
+    article header {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      padding: 14px 16px;
+    }
+    .number {
+      color: #e1c180;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .image {
+      display: grid;
+      place-items: center;
+      height: clamp(210px, 19vw, 280px);
+      background: #09181b;
+      border-block: 1px solid #304448;
+    }
+    .image img {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      object-fit: contain;
+    }
+    .comparison {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: #395052;
+    }
+    .comparison figure {
+      margin: 0;
+      min-width: 0;
+      background: #0c1a1e;
+    }
+    .comparison figcaption {
+      padding: 4px 10px;
+      color: #cbd6cd;
+      font-size: 13px;
+    }
+    .comparison .image {
+      height: 165px;
+    }
+    @media (max-width: 520px) {
+      .comparison {
+        grid-template-columns: 1fr;
+      }
+    }
+    .review {
+      padding: 12px 16px;
+      display: grid;
+      gap: 7px;
+    }
+    .choice {
+      font-weight: 600;
+    }
+    .review p {
+      color: #bcd3c8;
+    }
+    .links {
+      display: flex;
+      gap: 7px 14px;
+      flex-wrap: wrap;
+    }
+    .review details {
+      color: #b5cbc1;
+      font-size: 13px;
+    }
+    .review summary {
+      cursor: pointer;
+      width: fit-content;
+    }
+    .review pre {
+      margin: 6px 0 0;
+      background: #0d1e21;
+      color: #ccdfcf;
+      padding: 8px;
+      overflow: auto;
+      max-height: 210px;
+      border-radius: 5px;
+    }
+    .error {
+      padding: 24px 0;
+      color: #f9d7ab;
+    }
+  </style>
+  <main>
+    <div class="intro">
+      <div>
+        <h1>Riftbound prompt review</h1>
+        <p id="count" role="status">Loading simulator captures…</p>
+      </div>
+      <a href="/prompt-fixtures.html?fixture=prompts">Open simulator fixtures</a>
+    </div>
+    <nav class="controls" aria-label="Review controls">
+      <label
+        >Viewport
+        <select id="viewport">
+          <option value="desktop">Desktop · 1440 × 900</option>
+          <option value="landscape">Landscape · 844 × 390</option>
+        </select></label
+      >
+      <label
+        >Show
+        <select id="mode">
+          <option value="choice">Player choice</option>
+          <option value="panel">Decision panel</option>
+          <option value="board">Full board</option>
+          <option value="before">Before redesign · Desktop</option>
+        </select></label
+      >
+      <label
+        >Jump to
+        <select id="jump">
+          <option value="">Choose prompt</option>
+        </select></label
+      >
+      <a href="design/index.html">Design alternatives</a>
+    </nav>
+    <section id="cards" aria-label="Verified prompts"></section>
+  </main>
+  <script type="module">
+    const el = (id) => document.getElementById(id);
+    const make = (tag, text) =>
+      Object.assign(document.createElement(tag), text ? { textContent: text } : {});
+    const link = (label, href) => Object.assign(make("a", label), { href });
+    const fixtureLink = (label, scene) =>
+      link(label, "/prompt-fixtures.html?fixture=scenes&scene=" + encodeURIComponent(scene));
+    const load = async (path) => {
+      const r = await fetch(path);
+      if (!r.ok) throw Error(path);
+      return r.json();
+    };
+    try {
+      const [desktop, landscape, decisions] = await Promise.all(
+        [
+          "implemented/desktop/manifest.json",
+          "implemented/landscape/manifest.json",
+          "implemented/choices.json",
+        ].map(load),
+      );
+      const gallery = { desktop, landscape };
+      const prior = await fetch("previous/desktop/01-detail.png", { method: "HEAD" }).catch(
+        () => null,
+      );
+      if (prior?.ok && prior.headers.get("content-type")?.startsWith("image/")) {
+        el("mode").add(new Option("Compare previous and current", "compare"));
+      }
+      const params = new URLSearchParams(location.search);
+      for (const id of ["viewport", "mode"]) {
+        const value = params.get(id);
+        if (Array.from(el(id).options).some((o) => o.value === value)) el(id).value = value;
+      }
+      function captureLink(path, label) {
+        const picture = link("", path),
+          img = make("img");
+        picture.className = "image";
+        img.src = path;
+        img.loading = "lazy";
+        img.alt = label;
+        picture.append(img);
+        return picture;
+      }
+      function comparison(id, title, view, current) {
+        const both = make("div");
+        both.className = "comparison";
+        for (const [label, path] of [
+          ["Previous", "previous/" + view + "/" + id + "-detail.png"],
+          ["Current", current],
+        ]) {
+          const figure = make("figure");
+          figure.append(make("figcaption", label), captureLink(path, title + " · " + label));
+          both.append(figure);
+        }
+        return both;
+      }
+      function render() {
+        const view = el("viewport").value,
+          mode = el("mode").value;
+        el("count").textContent =
+          desktop.length +
+          " decisions played through on desktop and landscape. Open a capture to inspect it at full size.";
+        el("cards").replaceChildren(
+          ...gallery[view].map((item) => {
+            const base = "implemented/" + view + "/" + item.id,
+              article = make("article"),
+              head = make("header"),
+              number = make("span", "#" + item.id);
+            article.id = "s" + item.id;
+            number.className = "number";
+            head.append(number, make("h2", item.title));
+            const shot =
+              mode === "before"
+                ? item.id + "-detail.png"
+                : mode === "board"
+                  ? base + ".jpg"
+                  : mode === "choice" && item.hasFocus
+                    ? base + "-focus.png"
+                    : base + "-detail.png";
+            const picture =
+              mode === "compare"
+                ? comparison(item.id, item.title, view, shot)
+                : captureLink(shot, item.title + " · " + el("mode").selectedOptions[0].text);
+            const review = make("div"),
+              choice = make("div", item.choice),
+              links = make("div");
+            review.className = "review";
+            choice.className = "choice";
+            links.className = "links";
+            const design = decisions[item.id];
+            links.append(
+              fixtureLink("Play fixture", item.scene),
+              ...(design.relatedFixtures ?? []).map(({ label, scene }) =>
+                fixtureLink(label, scene),
+              ),
+              ...(design.relatedCaptures ?? []).map(({ label, image }) =>
+                link(label + " capture", "implemented/" + view + "/" + image),
+              ),
+              link("Full board", base + ".jpg"),
+              link("Before", item.id + "-detail.png"),
+              link(
+                (design.chosenBy === "player" ? "Your pick " : "Designer pick ") +
+                  design.letter +
+                  (design.designTitle ? " · " + design.designTitle : ""),
+                design.designImage ?? "design/index.html#" + item.id,
+              ),
+            );
+            const log = make("details");
+            log.append(
+              make("summary", "Accepted engine command"),
+              make("pre", JSON.stringify(item.accepted, null, 2)),
+            );
+            review.append(choice, make("p", design.caption), links, log);
+            article.append(head, picture, review);
+            return article;
+          }),
+        );
+      }
+      desktop.forEach((row) => {
+        const opt = make("option", "#" + row.id + " · " + row.title);
+        opt.value = "s" + row.id;
+        el("jump").append(opt);
+      });
+      function jump() {
+        const anchor = document.getElementById(location.hash.slice(1));
+        if (anchor) {
+          el("jump").value = anchor.id;
+          anchor.scrollIntoView({ block: "start" });
+        }
+      }
+      el("jump").onchange = () => {
+        if (el("jump").value) location.hash = el("jump").value;
+      };
+      el("viewport").onchange = el("mode").onchange = () => {
+        const url = new URL(location.href);
+        for (const id of ["viewport", "mode"]) url.searchParams.set(id, el(id).value);
+        history.replaceState(null, "", url);
+        render();
+        if (location.hash) jump();
+      };
+      window.addEventListener("hashchange", jump);
+      render();
+      jump();
+    } catch {
+      el("count").textContent =
+        "The review captures could not be loaded. Check that both playthrough manifests are present.";
+    }
+  </script>
+</html>

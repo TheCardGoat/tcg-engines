@@ -53,89 +53,79 @@ export const jinZealousMaverick: GrandArchiveCard<GrandArchiveAbilityDefinition,
             },
           },
           effect: {
-            kind: "create-delayed-trigger",
-            trigger: {
-              kind: "event",
-              event: {
-                name: "attack-declared",
-                subject: {
-                  kind: "source",
+            kind: "sequence",
+            effects: [
+              {
+                kind: "continuous",
+                subjects: {
+                  kind: "attacks-by",
+                  attacker: {
+                    kind: "source",
+                  },
+                },
+                affectedSet: "dynamic",
+                duration: {
+                  kind: "next-attack-this-turn",
+                  attacker: {
+                    kind: "source",
+                  },
+                },
+                layer: {
+                  layer: "E",
+                  modifies: "stat",
+                  sublayer: "modifier",
+                },
+                change: {
+                  kind: "numeric",
+                  property: "power",
+                  operation: "add",
+                  amount: 1,
                 },
               },
-            },
-            limit: 1,
-            expires: {
-              kind: "this-turn",
-            },
-            effect: {
-              kind: "sequence",
-              effects: [
-                {
-                  kind: "continuous",
-                  subjects: {
-                    kind: "current-attack",
-                  },
-                  affectedSet: "locked",
-                  duration: {
-                    kind: "this-attack",
-                  },
-                  layer: {
-                    layer: "E",
-                    modifies: "stat",
-                    sublayer: "modifier",
-                  },
-                  change: {
-                    kind: "numeric",
-                    property: "power",
-                    operation: "add",
-                    amount: 1,
+              {
+                kind: "continuous",
+                subjects: {
+                  kind: "attacks-by",
+                  attacker: {
+                    kind: "source",
                   },
                 },
-                {
-                  kind: "continuous",
-                  subjects: {
-                    kind: "current-attack",
+                affectedSet: "dynamic",
+                duration: {
+                  kind: "next-attack-this-turn",
+                  attacker: {
+                    kind: "source",
                   },
-                  affectedSet: "locked",
-                  duration: {
-                    kind: "this-attack",
-                  },
-                  layer: {
-                    layer: "D",
-                    modifies: "ability",
-                  },
-                  change: {
-                    kind: "grant-ability",
-                    ability: {
-                      id: "granted-15mlfrk-a1",
-                      kind: "triggered",
-                      text: "On Attack: Wake up Jin.",
-                      trigger: {
-                        kind: "event",
-                        event: {
-                          name: "attack-declared",
-                          subject: {
-                            kind: "source",
-                          },
-                        },
-                      },
-                      effect: {
-                        kind: "wake",
+                },
+                layer: {
+                  layer: "D",
+                  modifies: "ability",
+                },
+                change: {
+                  kind: "grant-ability",
+                  ability: {
+                    id: "granted-15mlfrk-a1",
+                    kind: "triggered",
+                    text: "On Attack: Wake up Jin.",
+                    trigger: {
+                      kind: "event",
+                      event: {
+                        name: "attack-declared",
                         subject: {
                           kind: "source",
                         },
                       },
                     },
+                    effect: {
+                      kind: "wake",
+                      subject: {
+                        kind: "source",
+                      },
+                    },
                   },
                 },
-                {
-                  kind: "wake",
-                  subject: {
-                    kind: "source",
-                  },
-                },
-              ],
-            },
+              },
+            ],
           },
         },
       ],

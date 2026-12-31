@@ -23,7 +23,7 @@ describe("selective Flesh and Blood localized translations", () => {
     expect(heart?.functionalTextPlain).toContain("Légendaire");
     expect(fr.fleshAndBloodTranslations.provenance).toMatchObject({
       locale: "fr-FR",
-      sourceRef: "usurp-the-shadow-throne",
+      sourceRef: "outbreak",
     });
   });
 

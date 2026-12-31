@@ -35,7 +35,7 @@ export const mamaOdieSolitarySage: CharacterCard = {
   },
   text: [
     {
-      title: "I HAVE TO DO EVERYTHING AROUND HERE",
+      title: "GOT TO DO EVERYTHING AROUND HERE",
       description:
         "Whenever you play a song, you may move up to 2 damage counters from chosen character to chosen opposing character.",
     },
@@ -57,8 +57,8 @@ export const mamaOdieSolitarySage: CharacterCard = {
         type: "optional",
       },
       id: "Few-1",
-      name: "I HAVE TO DO EVERYTHING AROUND HERE",
-      text: "I HAVE TO DO EVERYTHING AROUND HERE Whenever you play a song, you may move up to 2 damage counters from chosen character to chosen opposing character.",
+      name: "GOT TO DO EVERYTHING AROUND HERE",
+      text: "GOT TO DO EVERYTHING AROUND HERE Whenever you play a song, you may move up to 2 damage counters from chosen character to chosen opposing character.",
       trigger: {
         event: "play",
         on: {

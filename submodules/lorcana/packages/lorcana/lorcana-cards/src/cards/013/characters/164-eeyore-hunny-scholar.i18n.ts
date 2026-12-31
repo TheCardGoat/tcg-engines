@@ -6,7 +6,7 @@ export const eeyoreHunnyScholarI18n: Record<Languages, I18nProperties> = {
     version: "Hunny Scholar",
     text: [
       {
-        title: "HUNNYTACTICS",
+        title: "HUNNY TACTICS",
         description:
           "Whenever this character quests, chosen Hunny character of yours gets +1 {L} and gains Ward until the start of your next turn.",
       },

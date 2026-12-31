@@ -3,6 +3,7 @@ import type { AnimationStepV2 } from "@tcg/protocol";
 
 import {
   classifyCyberpunkEffectFx,
+  instantCyberpunkWipeAudio,
   omitCyberpunkOwnedAudioCues,
   type CyberpunkCompiledFxStep,
   type CyberpunkFxEntityIdentity,
@@ -302,9 +303,42 @@ describe("omitCyberpunkOwnedAudioCues", () => {
       { planId: "p", stepId: "s3", cue: "combat.hit", startAtMs: 20 },
     ];
 
+    expect(omitCyberpunkOwnedAudioCues(cues, true)).toEqual(cues);
     expect(omitCyberpunkOwnedAudioCues(cues).map((cue) => cue.cue)).toEqual([
       "card.discard",
       "combat.hit",
     ]);
+  });
+});
+
+describe("instant Cyberpunk audio", () => {
+  const exits = [defeatTransfer("a", "unit-a").step, defeatTransfer("b", "unit-b").step];
+  it.each([true, false])(
+    "plays one charge and impact for a wipe (existing charge %s)",
+    (scheduled) => {
+      const effect: AnimationStepV2 = {
+        id: "effect",
+        type: "effect",
+        source: { kind: "entity", id: "smasher-1" },
+        targets: [
+          { kind: "entity", id: "unit-a" },
+          { kind: "entity", id: "unit-b" },
+        ],
+        tone: "negative",
+        showText: false,
+        audioCue: scheduled ? "effect.trigger" : undefined,
+      };
+      const source = { id: "instant", version: 2 as const, steps: [effect, ...exits] };
+      const plan = instantCyberpunkWipeAudio(source, resolve);
+      expect(plan.steps.flatMap((step) => (step.audioCue ? [step.audioCue] : []))).toEqual([
+        "effect.trigger",
+        "combat.hit",
+      ]);
+      expect(exits.map((step) => step.audioCue)).toEqual(["card.destroy", "card.destroy"]);
+    },
+  );
+  it("leaves independent defeats alone", () => {
+    const plan = { id: "ordinary", version: 2 as const, steps: exits };
+    expect(instantCyberpunkWipeAudio(plan, resolve)).toBe(plan);
   });
 });

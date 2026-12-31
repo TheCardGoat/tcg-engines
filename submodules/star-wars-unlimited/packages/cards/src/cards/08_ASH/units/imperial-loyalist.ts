@@ -39,6 +39,22 @@ export const swuImperialLoyalist = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010239_EN_Imperial_Loyalist_3e00ffddbb.png",
     },
+    {
+      id: "4163037699",
+      artId: "swu-db:4163037699",
+      setCode: "ASH",
+      collectorNumber: "503",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/503.png",
+    },
+    {
+      id: "5665492943",
+      artId: "swu-db:5665492943",
+      setCode: "ASH",
+      collectorNumber: "741",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/741.png",
+    },
   ],
   abilities: [
     {

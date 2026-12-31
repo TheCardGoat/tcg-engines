@@ -1,10 +1,11 @@
+import { CardFace } from "./CardFace";
 // @vitest-environment jsdom
 import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 import type { SimulatorEntity, SimulatorTable } from "@tcg/simulator-contract";
 
-import { createSimulatorAnimationScope, DefaultSimulatorEntityVisual } from "../animation";
+import { createSimulatorAnimationScope } from "../animation";
 import { TargetFilterModal } from "./TargetFilterModal";
 
 const table: SimulatorTable = {
@@ -97,7 +98,9 @@ function renderModal(element: ReactNode): HTMLDivElement {
             state.entities.find((entity) => entity.id === entityId) ?? null,
           getZone: (state, ref) => state.table.zones.find((zone) => zone.id === ref.id) ?? null,
         }}
-        entityRenderer={DefaultSimulatorEntityVisual}
+        entityRenderer={({ entity, density, faceProps }) => (
+          <CardFace entity={entity} as="div" density={density} {...faceProps} />
+        )}
         viewerSeatId="p1"
         animationSpeed="off"
       >
@@ -589,4 +592,75 @@ describe("TargetFilterModal", () => {
       ),
     ).toBe(false);
   });
+});
+
+test("nonmodal inspection composes host drag input and actions without losing shared selection feedback", () => {
+  const select = vi.fn();
+  const close = vi.fn();
+  renderModal(
+    <TargetFilterModal
+      opened
+      title="Private look"
+      presentation="nonmodal"
+      filter={{ kind: "entity" }}
+      table={table}
+      entities={entities}
+      onClose={close}
+      toolbarNote={<button>Look at more</button>}
+      inspectionActions={<button onClick={select}>To hand</button>}
+      interactionStateFor={() => ({ kind: "selected", actionCount: 1 })}
+      renderCard={(entity, visual) => (
+        <button data-drag-card={entity.id} onClick={select}>
+          {visual}
+        </button>
+      )}
+    />,
+  );
+  const dialog = document.querySelector('[data-testid="target-filter-modal"]')!;
+  expect(dialog.getAttribute("aria-modal")).toBeNull();
+  expect(dialog.querySelectorAll("[data-drag-card]")).toHaveLength(2);
+  expect(dialog.querySelector('[data-drag-card="gear-card"]')?.textContent).toContain(
+    "Mandibular Upgrade",
+  );
+  act(() => document.querySelector<HTMLButtonElement>('[data-drag-card="gear-card"]')!.click());
+  expect(select).toHaveBeenCalledTimes(1);
+  expect(dialog.textContent).toContain("Look at more");
+  expect(dialog.textContent).toContain("To hand");
+  act(() =>
+    document.querySelector<HTMLButtonElement>('[data-testid="target-filter-modal-close"]')!.click(),
+  );
+  expect(close).toHaveBeenCalledTimes(1);
+});
+
+test("nonmodal browsing stays mounted for pointer actions in its shared portaled card menu", () => {
+  const close = vi.fn();
+  renderModal(
+    <TargetFilterModal
+      opened
+      title="Private look"
+      presentation="nonmodal"
+      filter={{ kind: "entity" }}
+      table={table}
+      entities={entities}
+      onClose={close}
+    />,
+  );
+  const menu = document.createElement("div");
+  menu.setAttribute("data-card-context-menu", "");
+  const action = document.createElement("button");
+  menu.append(action);
+  document.body.append(menu);
+  act(() => {
+    action.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+  });
+  expect(close).not.toHaveBeenCalled();
+  act(() => {
+    action.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  });
+  expect(close).not.toHaveBeenCalled();
+  act(() => {
+    document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+  });
+  expect(close).toHaveBeenCalledTimes(1);
+  menu.remove();
 });

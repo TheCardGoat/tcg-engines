@@ -71,27 +71,10 @@ export const equivalentExchange: GrandArchiveCard<GrandArchiveAbilityDefinition,
                     kind: "sequence",
                     effects: [
                       {
-                        kind: "banish",
-                        player: "controller",
-                        selection: {
-                          id: "banished-allies",
-                          kind: "choice",
-                          declared: "resolution",
-                          chooser: "controller",
-                          count: {
-                            kind: "exactly",
-                            amount: 2,
-                          },
-                          unique: true,
-                          singleZoneOwner: true,
-                          candidates: {
-                            kind: "card",
-                            zones: ["graveyard"],
-                            filter: {
-                              kind: "type",
-                              oneOf: ["ALLY"],
-                            },
-                          },
+                        kind: "banish-object",
+                        subject: {
+                          kind: "bound",
+                          binding: "banished-allies",
                         },
                       },
                       {

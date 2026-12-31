@@ -32,6 +32,7 @@ export const reciprocityDorumegiasCall: GrandArchiveCard<GrandArchiveAbilityDefi
           id: "mSOHJGjrIu-a1",
           kind: "static",
           staticKind: "effects",
+          functionalZones: ["material-deck"],
           text: "[Tonoris Bonus] You may pay (6) to activate this card from your material deck. It costs (3) less to activate this way for each non-token domain you control.",
           restrictions: [
             {
@@ -128,6 +129,8 @@ export const reciprocityDorumegiasCall: GrandArchiveCard<GrandArchiveAbilityDefi
               candidates: {
                 kind: "stack-item",
                 itemTypes: ["ability"],
+                abilityKinds: ["triggered"],
+                abilityLabel: "Upkeep",
               },
             },
           ],

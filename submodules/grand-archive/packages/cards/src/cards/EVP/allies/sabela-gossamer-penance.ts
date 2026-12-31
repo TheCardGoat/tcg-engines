@@ -129,6 +129,13 @@ export const sabelaGossamerPenance: GrandArchiveCard<GrandArchiveAbilityDefiniti
                     binding: "chosen-sword-regalia",
                   },
                   affectedSet: "locked",
+                  condition: {
+                    kind: "controls-subject",
+                    player: "controller",
+                    subject: {
+                      kind: "source",
+                    },
+                  },
                   duration: {
                     kind: "while-source-on-field",
                   },

@@ -23,6 +23,7 @@ import { resumeSuspendedEndTurn } from "./pass-phase.ts";
 import { computeEffectiveCost } from "./compute-effective-cost.ts";
 import { availableEddies } from "./eddie-resources.ts";
 import { validateGigCopyPair } from "../effects/gig-copy-selection.ts";
+import { topDeckCardsInChosenOrder } from "../effects/bottom-deck.ts";
 
 export interface ResolveEffectTargetInput extends MoveInput {
   args: {
@@ -134,6 +135,31 @@ export const resolveEffectTargetMove: MoveDefinition<ResolveEffectTargetInput> =
     operations.game.setPendingChoice(undefined);
 
     const targetIds = input.args.targetIds ?? [];
+    if (payload.deckOrder) {
+      const { batches, ordered, index } = payload.deckOrder;
+      const chosen = [...ordered, targetIds as CardInstanceId[]];
+      const next = batches[index + 1];
+      if (next) {
+        operations.game.setPendingChoice({
+          ...choice,
+          chooserId: next.ownerId,
+          payload: {
+            ...payload,
+            eligibleIds: next.cardIds.map(String),
+            min: next.cardIds.length,
+            max: next.cardIds.length,
+            deckOrder: { batches, ordered: chosen, index: index + 1 },
+          },
+        });
+        return;
+      }
+      for (let i = 0; i < batches.length; i++) {
+        topDeckCardsInChosenOrder(batches[i]!.ownerId, chosen[i]!, state, operations);
+      }
+      resumeCurrentTrigger(state, operations);
+      resumeSuspendedEndTurn(state, operations);
+      return;
+    }
     if (
       input.args.pass ||
       ((payload.canDecline || (payload.min ?? 1) === 0) && targetIds.length === 0)

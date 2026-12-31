@@ -131,12 +131,12 @@ export function baseCost(card: OPCard): number {
 
 export function getCardCounter(state: MatchState, instanceId: string): number {
   const card = getCardForInstance(state, instanceId);
-  if (card.cardType !== "character") {
-    return 0;
-  }
+  if (card.cardType !== "character" && card.cardType !== "stage") return 0;
+  // OP18-021 grants a numeric Counter to Stages in hand.
+  const printed = card.cardType === "character" ? (card.counter ?? 0) : 0;
   return (
     getPermanentSetCounter(state, instanceId) ??
-    (card.counter ?? 0) + getPermanentModifierTotal(state, instanceId, "counter")
+    printed + getPermanentModifierTotal(state, instanceId, "counter")
   );
 }
 
@@ -487,14 +487,17 @@ export function enqueueKoEffectsForTrigger(
   // The K.O. event observes characteristics before area-change effects expire.
   // OP14-053/OP13-002: Vista retains its observed base power for Ace's trigger.
   if (triggerEvent) {
+    const observed = currentReplacementProcess(state)?.koBasePowers?.find(
+      (entry) =>
+        entry.instanceId === targetId &&
+        entry.zoneChangeCounter === getInstance(state, targetId).zoneChangeCounter,
+    );
     triggerEvent = {
       ...triggerEvent,
+      koKeywords: observed?.keywords ?? [...getKeywords(state, targetId)],
+      koAttributes: observed?.attributes ?? getCardAttribute(state, targetId),
       koBasePower:
-        currentReplacementProcess(state)?.koBasePowers?.find(
-          (entry) =>
-            entry.instanceId === targetId &&
-            entry.zoneChangeCounter === getInstance(state, targetId).zoneChangeCounter,
-        )?.value ??
+        observed?.value ??
         getSetBasePower(state, targetId) ??
         basePower(getCardForInstance(state, targetId)),
     };

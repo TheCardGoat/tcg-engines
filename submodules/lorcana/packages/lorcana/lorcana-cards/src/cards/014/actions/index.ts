@@ -1,3 +1,5 @@
+export { everyoneKnowsJuanitaRPHChallenge } from "./rph-001-everyone-knows-juanita-challenge";
+export { aboveTheCrowdPD1Promo } from "./pd1-011-above-the-crowd-promo";
 export { shedYourWearyLoad } from "./027-shed-your-weary-load";
 export { neverTooFarApart } from "./028-never-too-far-apart";
 export { rememberMe } from "./029-remember-me";
@@ -26,3 +28,6 @@ export { joustingMatch } from "./197-jousting-match";
 export { inkExplosion } from "./198-ink-explosion";
 export { khanTransportDelivery } from "./199-khan-transport-delivery";
 export { peopleGonnaComeHere } from "./200-people-gonna-come-here";
+export { thoughIHaveToSayGoodbyeEpic } from "./216-though-i-have-to-say-goodbye-epic";
+export { rememberMeEnchanted } from "./225-remember-me-enchanted";
+export { unPocoLocoEnchanted } from "./228-un-poco-loco-enchanted";

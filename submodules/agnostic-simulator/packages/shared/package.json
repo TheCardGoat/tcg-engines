@@ -23,6 +23,8 @@
     "./pack-simulator": "./src/pack-simulator/index.ts",
     "./cyberpunk": "./src/cyberpunk/index.ts",
     "./discord-rich-presence": "./src/discord-rich-presence.ts",
+    "./match-intro": "./src/match-intro/index.ts",
+    "./match-intro/styles.css": "./src/match-intro/styles.css",
     "./cyberpunk/deck-validation": "./src/cyberpunk/deck-validation.ts",
     "./cyberpunk/six-pack-deck-validation": "./src/cyberpunk/six-pack-deck-validation.ts",
     "./deck-list-normalize": "./src/deck-list-normalize.ts",
@@ -38,15 +40,14 @@
     "./ads/ad-free-user": "./src/ads/ad-free-user.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun check --no-script",
     "format": "bun x oxfmt --write ./src",
     "lint": "bun x oxlint --fix ./src",
-    "check-types": "tsc --noEmit",
+    "check-types": "bun check --no-script",
     "test": "bun test"
   },
   "dependencies": {
     "@discord/embedded-app-sdk": "catalog:",
-    "@logtape/logtape": "^2.0.4",
     "@tcg/card-model": "link:../card-model",
     "@tcg/game-page-contract": "link:../game-page-contract",
     "@tcg/protocol": "link:../protocol"

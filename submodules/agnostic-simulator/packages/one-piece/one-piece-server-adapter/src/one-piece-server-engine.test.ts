@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import { OnePieceTestEngine, createMatch, createSt01MirrorPracticeConfig } from "@tcg/op-engine";
 import type { EngineAnimation, MatchState, PromptState } from "@tcg/op-engine";
 import type { DispatchContext, DispatchResult } from "@tcg/shared/game-engine";
+import { CARD_MOTION } from "@tcg/protocol/animations";
 import { OnePieceServerEngine, onePiecePacketAnimation } from "./one-piece-server-engine.js";
 
 const context: DispatchContext = {
@@ -36,6 +37,28 @@ describe("onePiecePacketAnimation", () => {
 });
 
 describe("OnePieceServerEngine", () => {
+  it("uses the shared flight and cue for a played card while preserving the engine packet", () => {
+    const fixture = OnePieceTestEngine.create({ hand: ["ST15-005"], activeDon: 5 });
+    const engine = new OnePieceServerEngine(fixture.getState(), {
+      player1: "south",
+      player2: "north",
+    });
+    const instanceId = fixture.findCardInZone("south", "hand", "ST15-005");
+    const result = engine.dispatch("playCard", "player1", { instanceId }, context);
+    if (!result.success) throw new Error(result.error);
+    expect(result.animationPlan?.steps).toContainEqual(
+      expect.objectContaining({
+        type: "entityTransfer",
+        entity: { kind: "entity", id: instanceId },
+        durationMs: CARD_MOTION.transfer,
+        audioCue: "card.play",
+      }),
+    );
+    expect(result.animations).toContainEqual(
+      expect.objectContaining({ kind: "cardMove", durationMs: 420 }),
+    );
+  });
+
   it.each(["submission", "automation"] as const)(
     "resolves loop counts through %s transport",
     (mode) => {

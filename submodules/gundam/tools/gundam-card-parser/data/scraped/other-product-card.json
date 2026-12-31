@@ -1026,6 +1026,276 @@
     }
   },
   {
+    "id": "RP-045",
+    "code": "RP-045",
+    "name": "Resource",
+    "rarity": "P",
+    "cardType": "RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "(Rest a Resource when paying a cost.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/RP-045.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/RP-045.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Z Gundam",
+    "getIt": "Storage Box ＆ Resource Card Set [EVX07]",
+    "set": {
+      "id": "rp",
+      "name": "Other Product Card",
+      "packageId": "616701"
+    }
+  },
+  {
+    "id": "RP-046",
+    "code": "RP-046",
+    "name": "Resource",
+    "rarity": "P",
+    "cardType": "RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "(Rest a Resource when paying a cost.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/RP-046.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/RP-046.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Z Gundam",
+    "getIt": "Storage Box ＆ Resource Card Set [EVX07]",
+    "set": {
+      "id": "rp",
+      "name": "Other Product Card",
+      "packageId": "616701"
+    }
+  },
+  {
+    "id": "RP-047",
+    "code": "RP-047",
+    "name": "Resource",
+    "rarity": "P",
+    "cardType": "RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "(Rest a Resource when paying a cost.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/RP-047.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/RP-047.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Z Gundam",
+    "getIt": "Storage Box ＆ Resource Card Set [EVX07]",
+    "set": {
+      "id": "rp",
+      "name": "Other Product Card",
+      "packageId": "616701"
+    }
+  },
+  {
+    "id": "RP-048",
+    "code": "RP-048",
+    "name": "Resource",
+    "rarity": "P",
+    "cardType": "RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "(Rest a Resource when paying a cost.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/RP-048.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/RP-048.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 0080: War in the Pocket",
+    "getIt": "Storage Box ＆ Resource Card Set [EVX07]",
+    "set": {
+      "id": "rp",
+      "name": "Other Product Card",
+      "packageId": "616701"
+    }
+  },
+  {
+    "id": "RP-049",
+    "code": "RP-049",
+    "name": "Resource",
+    "rarity": "P",
+    "cardType": "RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "(Rest a Resource when paying a cost.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/RP-049.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/RP-049.webp?261016"
+    },
+    "sourceTitle": "Mobile Fighter G Gundam",
+    "getIt": "Storage Box ＆ Resource Card Set [EVX07]",
+    "set": {
+      "id": "rp",
+      "name": "Other Product Card",
+      "packageId": "616701"
+    }
+  },
+  {
+    "id": "RP-050",
+    "code": "RP-050",
+    "name": "Resource",
+    "rarity": "P",
+    "cardType": "RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "(Rest a Resource when paying a cost.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/RP-050.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/RP-050.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 00",
+    "getIt": "Storage Box ＆ Resource Card Set [EVX07]",
+    "set": {
+      "id": "rp",
+      "name": "Other Product Card",
+      "packageId": "616701"
+    }
+  },
+  {
+    "id": "RP-051",
+    "code": "RP-051",
+    "name": "Resource",
+    "rarity": "P",
+    "cardType": "RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "(Rest a Resource when paying a cost.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/RP-051.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/RP-051.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam: Iron-Blooded Orphans",
+    "getIt": "Storage Box ＆ Resource Card Set [EVX07]",
+    "set": {
+      "id": "rp",
+      "name": "Other Product Card",
+      "packageId": "616701"
+    }
+  },
+  {
+    "id": "RP-052",
+    "code": "RP-052",
+    "name": "Resource",
+    "rarity": "P",
+    "cardType": "RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "(Rest a Resource when paying a cost.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/RP-052.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/RP-052.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam: Iron-Blooded Orphans",
+    "getIt": "Storage Box ＆ Resource Card Set [EVX07]",
+    "set": {
+      "id": "rp",
+      "name": "Other Product Card",
+      "packageId": "616701"
+    }
+  },
+  {
+    "id": "RP-053",
+    "code": "RP-053",
+    "name": "Resource",
+    "rarity": "P",
+    "cardType": "RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "(Rest a Resource when paying a cost.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/RP-053.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/RP-053.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam: Hathaway's Flash",
+    "getIt": "Storage Box ＆ Resource Card Set [EVX07]",
+    "set": {
+      "id": "rp",
+      "name": "Other Product Card",
+      "packageId": "616701"
+    }
+  },
+  {
+    "id": "RP-054",
+    "code": "RP-054",
+    "name": "Resource",
+    "rarity": "P",
+    "cardType": "RESOURCE",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": null,
+    "hp": null,
+    "effect": "(Rest a Resource when paying a cost.)",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/RP-054.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/RP-054.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Storage Box ＆ Resource Card Set [EVX07]",
+    "set": {
+      "id": "rp",
+      "name": "Other Product Card",
+      "packageId": "616701"
+    }
+  },
+  {
     "id": "ST01-001_p4",
     "code": "ST01-001",
     "name": "Gundam",

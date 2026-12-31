@@ -1,0 +1,893 @@
+[
+  {
+    "id": "ST13-001",
+    "code": "ST13-001",
+    "name": "Qubeley",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "7",
+    "cost": 5,
+    "color": "Green",
+    "ap": 5,
+    "hp": 5,
+    "effect": "【Once per Turn】During your turn, when you pair a Pilot with one of your Units, deploy 1 to 2 [Bit / Funnel]((Long-Range Weapon)･AP2･HP2･This Unit can't be paired with a Pilot or attack) Unit tokens.\n【Activate･Main】【Once per Turn】①：Choose 1 of your Unit tokens and 1 enemy Unit. Begin a battle between them and only perform the damage step.",
+    "zone": "Space Earth",
+    "trait": "(Neo Zeon)",
+    "link": "[Haman Karn]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-001.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-001.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Z Gundam",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-001_p1",
+    "code": "ST13-001",
+    "name": "Qubeley",
+    "rarity": "LR +",
+    "cardType": "UNIT",
+    "level": "7",
+    "cost": 5,
+    "color": "Green",
+    "ap": 5,
+    "hp": 5,
+    "effect": "【Once per Turn】During your turn, when you pair a Pilot with one of your Units, deploy 1 to 2 [Bit / Funnel]((Long-Range Weapon)･AP2･HP2･This Unit can't be paired with a Pilot or attack) Unit tokens.\n【Activate･Main】【Once per Turn】①：Choose 1 of your Unit tokens and 1 enemy Unit. Begin a battle between them and only perform the damage step.",
+    "zone": "Space Earth",
+    "trait": "(Neo Zeon)",
+    "link": "[Haman Karn]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-001_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-001_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Z Gundam",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-002",
+    "code": "ST13-002",
+    "name": "Elmeth",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "Green",
+    "ap": 3,
+    "hp": 3,
+    "effect": "【Deploy】Deploy 1 [Bit / Funnel]((Long-Range Weapon)･AP2･HP2･This Unit can't be paired with a Pilot or attack) Unit token.",
+    "zone": "Space",
+    "trait": "(Zeon)",
+    "link": "[Lalah Sune]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-002.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-002.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-002_p1",
+    "code": "ST13-002",
+    "name": "Elmeth",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "Green",
+    "ap": 3,
+    "hp": 3,
+    "effect": "【Deploy】Deploy 1 [Bit / Funnel]((Long-Range Weapon)･AP2･HP2･This Unit can't be paired with a Pilot or attack) Unit token.",
+    "zone": "Space",
+    "trait": "(Zeon)",
+    "link": "[Lalah Sune]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-002_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-002_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-003",
+    "code": "ST13-003",
+    "name": "Bertigo",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 2,
+    "color": "Green",
+    "ap": 3,
+    "hp": 4,
+    "effect": "-",
+    "zone": "Space Earth",
+    "trait": "(SRA)",
+    "link": "[Carris Nautilus]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-003.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-003.webp?261016"
+    },
+    "sourceTitle": "After War Gundam X",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-003_p1",
+    "code": "ST13-003",
+    "name": "Bertigo",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 2,
+    "color": "Green",
+    "ap": 3,
+    "hp": 4,
+    "effect": "-",
+    "zone": "Space Earth",
+    "trait": "(SRA)",
+    "link": "[Carris Nautilus]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-003_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-003_p1.webp?261016"
+    },
+    "sourceTitle": "After War Gundam X",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-004",
+    "code": "ST13-004",
+    "name": "GX-Bit",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "2",
+    "cost": 2,
+    "color": "Green",
+    "ap": 3,
+    "hp": 1,
+    "effect": "【Deploy】Look at the top card of your deck. Return it to the top or bottom of your deck.",
+    "zone": "Space Earth",
+    "trait": "(Old UNE) (Vulture) (Long-Range Weapon)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-004.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-004.webp?261016"
+    },
+    "sourceTitle": "After War Gundam X",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-004_p1",
+    "code": "ST13-004",
+    "name": "GX-Bit",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "2",
+    "cost": 2,
+    "color": "Green",
+    "ap": 3,
+    "hp": 1,
+    "effect": "【Deploy】Look at the top card of your deck. Return it to the top or bottom of your deck.",
+    "zone": "Space Earth",
+    "trait": "(Old UNE) (Vulture) (Long-Range Weapon)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-004_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-004_p1.webp?261016"
+    },
+    "sourceTitle": "After War Gundam X",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-005",
+    "code": "ST13-005",
+    "name": "GFreD",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Green",
+    "ap": 3,
+    "hp": 2,
+    "effect": "【Deploy】If 4 or more enemy Units are in play, look at the top 5 cards of your deck. You may reveal 1 Pilot card among them and add it to your hand. Return the remaining cards randomly to the bottom of your deck.",
+    "zone": "Space Earth",
+    "trait": "(Zeon)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-005.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-005.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-005_p1",
+    "code": "ST13-005",
+    "name": "GFreD",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Green",
+    "ap": 3,
+    "hp": 2,
+    "effect": "【Deploy】If 4 or more enemy Units are in play, look at the top 5 cards of your deck. You may reveal 1 Pilot card among them and add it to your hand. Return the remaining cards randomly to the bottom of your deck.",
+    "zone": "Space Earth",
+    "trait": "(Zeon)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-005_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-005_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-006",
+    "code": "ST13-006",
+    "name": "Gundam Aerial",
+    "rarity": "LR",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 5,
+    "color": "Red",
+    "ap": 5,
+    "hp": 4,
+    "effect": "【During Pair】【Attack】If you are attacking the enemy player, choose 1 enemy Unit. Deal 2 damage to it.\n【Activate･Action】【Once per Turn】Rest 1 friendly Unit：Choose 1 enemy Unit that is Lv.4 or lower. Deal 1 damage to it.",
+    "zone": "Space Earth",
+    "trait": "(Academy)",
+    "link": "[Suletta Mercury]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-006.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-006.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam the Witch from Mercury",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-006_p1",
+    "code": "ST13-006",
+    "name": "Gundam Aerial",
+    "rarity": "LR +",
+    "cardType": "UNIT",
+    "level": "6",
+    "cost": 5,
+    "color": "Red",
+    "ap": 5,
+    "hp": 4,
+    "effect": "【During Pair】【Attack】If you are attacking the enemy player, choose 1 enemy Unit. Deal 2 damage to it.\n【Activate･Action】【Once per Turn】Rest 1 friendly Unit：Choose 1 enemy Unit that is Lv.4 or lower. Deal 1 damage to it.",
+    "zone": "Space Earth",
+    "trait": "(Academy)",
+    "link": "[Suletta Mercury]",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-006_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-006_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam the Witch from Mercury",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-007",
+    "code": "ST13-007",
+    "name": "Gyunei's Jagd Doga",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "Red",
+    "ap": 3,
+    "hp": 4,
+    "effect": "【Activate･Main】<Support 1> (Rest this Unit. 1 other friendly Unit gets AP+(specified amount) during this turn.)",
+    "zone": "Space Earth",
+    "trait": "(Neo Zeon)",
+    "link": "(Neo Zeon) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-007.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-007.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam: Char's Counterattack",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-007_p1",
+    "code": "ST13-007",
+    "name": "Gyunei's Jagd Doga",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "4",
+    "cost": 3,
+    "color": "Red",
+    "ap": 3,
+    "hp": 4,
+    "effect": "【Activate･Main】<Support 1>",
+    "zone": "Space Earth",
+    "trait": "(Neo Zeon)",
+    "link": "(Neo Zeon) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-007_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-007_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam: Char's Counterattack",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-008",
+    "code": "ST13-008",
+    "name": "Gundam Throne Zwei",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Red",
+    "ap": 4,
+    "hp": 3,
+    "effect": "-",
+    "zone": "Space Earth",
+    "trait": "(CB) (Trinity)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-008.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-008.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 00",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-008_p1",
+    "code": "ST13-008",
+    "name": "Gundam Throne Zwei",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Red",
+    "ap": 4,
+    "hp": 3,
+    "effect": "-",
+    "zone": "Space Earth",
+    "trait": "(CB) (Trinity)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-008_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-008_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam 00",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-009",
+    "code": "ST13-009",
+    "name": "Gundam Pharact",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Red",
+    "ap": 3,
+    "hp": 3,
+    "effect": "【Attack】Choose 1 enemy player. That player chooses 2 Unit cards from their trash. Exile them from the game.",
+    "zone": "Space Earth",
+    "trait": "(Academy)",
+    "link": "(Academy) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-009.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-009.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam the Witch from Mercury",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-009_p1",
+    "code": "ST13-009",
+    "name": "Gundam Pharact",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "3",
+    "cost": 2,
+    "color": "Red",
+    "ap": 3,
+    "hp": 3,
+    "effect": "【Attack】Choose 1 enemy player. That player chooses 2 Unit cards from their trash. Exile them from the game.",
+    "zone": "Space Earth",
+    "trait": "(Academy)",
+    "link": "(Academy) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-009_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-009_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam the Witch from Mercury",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-010",
+    "code": "ST13-010",
+    "name": "Red Gundam (0079)",
+    "rarity": "C",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 4,
+    "color": "Red",
+    "ap": 4,
+    "hp": 4,
+    "effect": "【Activate･Main】【Once per Turn】Destroy 1 friendly Unit token：This Unit gains <Breach 3> during this turn.\n\n(During your turn, when this Unit destroys an enemy Unit with battle damage, deal the specified amount of damage to the first card in that opponent's shield area.)",
+    "zone": "Space Earth",
+    "trait": "(Zeon)",
+    "link": "(Newtype) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-010.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-010.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-010_p1",
+    "code": "ST13-010",
+    "name": "Red Gundam (0079)",
+    "rarity": "C +",
+    "cardType": "UNIT",
+    "level": "5",
+    "cost": 4,
+    "color": "Red",
+    "ap": 4,
+    "hp": 4,
+    "effect": "【Activate･Main】【Once per Turn】Destroy 1 friendly Unit token：This Unit gains <Breach 3> during this turn.",
+    "zone": "Space Earth",
+    "trait": "(Zeon)",
+    "link": "(Newtype) Trait",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-010_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-010_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-011",
+    "code": "ST13-011",
+    "name": "Haman Karn",
+    "rarity": "C",
+    "cardType": "PILOT",
+    "level": "6",
+    "cost": 1,
+    "color": "Green",
+    "ap": 2,
+    "hp": 2,
+    "effect": "【Burst】Add this card to your hand.\n【When Paired】Look at the top 5 cards of your deck. You may reveal 1 Pilot card whose Lv. is equal to or lower than this Unit among them and add it to your hand. Return the remaining cards randomly to the bottom of your deck.",
+    "zone": "-",
+    "trait": "(Neo Zeon) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-011.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-011.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Z Gundam",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-011_p1",
+    "code": "ST13-011",
+    "name": "Haman Karn",
+    "rarity": "C +",
+    "cardType": "PILOT",
+    "level": "6",
+    "cost": 1,
+    "color": "Green",
+    "ap": 2,
+    "hp": 2,
+    "effect": "【Burst】Add this card to your hand.\n【When Paired】Look at the top 5 cards of your deck. You may reveal 1 Pilot card whose Lv. is equal to or lower than this Unit among them and add it to your hand. Return the remaining cards randomly to the bottom of your deck.",
+    "zone": "-",
+    "trait": "(Neo Zeon) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-011_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-011_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Z Gundam",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-012",
+    "code": "ST13-012",
+    "name": "Suletta Mercury",
+    "rarity": "C",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Red",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【Once per Turn】When an enemy Unit is destroyed with effect damage while this Unit is attacking, draw 1.",
+    "zone": "-",
+    "trait": "(Academy)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-012.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-012.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam the Witch from Mercury",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-012_p1",
+    "code": "ST13-012",
+    "name": "Suletta Mercury",
+    "rarity": "C +",
+    "cardType": "PILOT",
+    "level": "4",
+    "cost": 1,
+    "color": "Red",
+    "ap": 2,
+    "hp": 1,
+    "effect": "【Burst】Add this card to your hand.\n【Once per Turn】When an enemy Unit is destroyed with effect damage while this Unit is attacking, draw 1.",
+    "zone": "-",
+    "trait": "(Academy)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-012_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-012_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam the Witch from Mercury",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-013",
+    "code": "ST13-013",
+    "name": "I'm a Newtype",
+    "rarity": "C",
+    "cardType": "COMMAND",
+    "level": "4",
+    "cost": 1,
+    "color": "Green",
+    "ap": 1,
+    "hp": 1,
+    "effect": "【Main】Deploy 1 to 2 [Bit / Funnel]((Long-Range Weapon)･AP2･HP2･This Unit can't be paired with a Pilot or attack) Unit tokens.\n【Pilot】[Carris Nautilus]",
+    "zone": "-",
+    "trait": "(SRA) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-013.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-013.webp?261016"
+    },
+    "sourceTitle": "After War Gundam X",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-013_p1",
+    "code": "ST13-013",
+    "name": "I'm a Newtype",
+    "rarity": "C +",
+    "cardType": "COMMAND",
+    "level": "4",
+    "cost": 1,
+    "color": "Green",
+    "ap": 1,
+    "hp": 1,
+    "effect": "【Main】Deploy 1 to 2 [Bit / Funnel]((Long-Range Weapon)･AP2･HP2･This Unit can't be paired with a Pilot or attack) Unit tokens.\n【Pilot】[Carris Nautilus]",
+    "zone": "-",
+    "trait": "(SRA) (Newtype)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-013_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-013_p1.webp?261016"
+    },
+    "sourceTitle": "After War Gundam X",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-014",
+    "code": "ST13-014",
+    "name": "Final Duty",
+    "rarity": "C",
+    "cardType": "COMMAND",
+    "level": "6",
+    "cost": 2,
+    "color": "Red",
+    "ap": null,
+    "hp": null,
+    "effect": "【Main】Choose 1 of your Units. Destroy it. If you do, look at the top 4 cards of your deck. You may deploy 1 Unit card that is Lv.4 or lower among them. Return the remaining cards randomly to the bottom of your deck.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-014.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-014.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam the Witch from Mercury",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-014_p1",
+    "code": "ST13-014",
+    "name": "Final Duty",
+    "rarity": "C +",
+    "cardType": "COMMAND",
+    "level": "6",
+    "cost": 2,
+    "color": "Red",
+    "ap": null,
+    "hp": null,
+    "effect": "【Main】Choose 1 of your Units. Destroy it. If you do, look at the top 4 cards of your deck. You may deploy 1 Unit card that is Lv.4 or lower among them. Return the remaining cards randomly to the bottom of your deck.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-014_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-014_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam the Witch from Mercury",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-015",
+    "code": "ST13-015",
+    "name": "Operation to Intercept Solomon",
+    "rarity": "C",
+    "cardType": "COMMAND",
+    "level": "4",
+    "cost": 2,
+    "color": "Red",
+    "ap": null,
+    "hp": null,
+    "effect": "【Burst】Add this card to your hand.\n【Main】/【Action】Choose 3 Unit cards from your trash. Exile them from the game. If you do, choose 1 enemy Unit. Deal 3 damage to it.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-015.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-015.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-015_p1",
+    "code": "ST13-015",
+    "name": "Operation to Intercept Solomon",
+    "rarity": "C +",
+    "cardType": "COMMAND",
+    "level": "4",
+    "cost": 2,
+    "color": "Red",
+    "ap": null,
+    "hp": null,
+    "effect": "【Burst】Add this card to your hand.\n【Main】/【Action】Choose 3 Unit cards from your trash. Exile them from the game. If you do, choose 1 enemy Unit. Deal 3 damage to it.",
+    "zone": "-",
+    "trait": "-",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-015_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-015_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-016",
+    "code": "ST13-016",
+    "name": "Sodon",
+    "rarity": "C",
+    "cardType": "BASE",
+    "level": "2",
+    "cost": 1,
+    "color": "Green",
+    "ap": null,
+    "hp": 5,
+    "effect": "【Burst】Deploy this card.\n【Deploy】Add 1 of your Shields to your hand. Then, deploy 1 [Bit / Funnel]((Long-Range Weapon)･AP2･HP2･This Unit can't be paired with a Pilot or attack) Unit token.",
+    "zone": "Space Earth",
+    "trait": "(Zeon) (Warship)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-016.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-016.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "ST13-016_p1",
+    "code": "ST13-016",
+    "name": "Sodon",
+    "rarity": "C +",
+    "cardType": "BASE",
+    "level": "2",
+    "cost": 1,
+    "color": "Green",
+    "ap": null,
+    "hp": 5,
+    "effect": "【Burst】Deploy this card.\n【Deploy】Add 1 of your Shields to your hand. Then, deploy 1 [Bit / Funnel]((Long-Range Weapon)･AP2･HP2･This Unit can't be paired with a Pilot or attack) Unit token.",
+    "zone": "Space Earth",
+    "trait": "(Zeon) (Warship)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/ST13-016_p1.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/ST13-016_p1.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam GQuuuuuuX",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "st13",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  },
+  {
+    "id": "T-029",
+    "code": "T-029",
+    "name": "Bit / Funnel",
+    "rarity": "C",
+    "cardType": "UNIT・TOKEN",
+    "level": "-",
+    "cost": null,
+    "color": "-",
+    "ap": 2,
+    "hp": 2,
+    "effect": "This Unit can't be paired with a Pilot or attack.",
+    "zone": "-",
+    "trait": "(Long-Range Weapon)",
+    "link": "-",
+    "images": {
+      "small": "https://www.gundam-gcg.com/en/images/cards/card/T-029.webp?261016",
+      "large": "https://www.gundam-gcg.com/en/images/cards/card/T-029.webp?261016"
+    },
+    "sourceTitle": "Mobile Suit Gundam",
+    "getIt": "Silent Barrage [ST13]",
+    "set": {
+      "id": "t",
+      "name": "Silent Barrage [ST13]",
+      "packageId": "616013"
+    }
+  }
+]

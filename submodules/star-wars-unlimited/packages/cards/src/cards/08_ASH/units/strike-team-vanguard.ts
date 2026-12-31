@@ -38,6 +38,22 @@ export const swuStrikeTeamVanguard = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010061_EN_Strike_Team_Vanguard_8c0c915859.png",
     },
+    {
+      id: "4178401117",
+      artId: "swu-db:4178401117",
+      setCode: "ASH",
+      collectorNumber: "563",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/563.png",
+    },
+    {
+      id: "5479017127",
+      artId: "swu-db:5479017127",
+      setCode: "ASH",
+      collectorNumber: "325",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/325.png",
+    },
   ],
 } satisfies SwuUnitCard;
 

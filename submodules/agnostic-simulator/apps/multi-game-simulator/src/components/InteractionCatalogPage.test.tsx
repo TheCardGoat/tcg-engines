@@ -42,8 +42,13 @@ test("embedded preview submits in a region without board placement controls", ()
   );
   fireEvent.click(screen.getByRole("button", { name: "Prompt controls" }));
   expect(screen.queryByText(/Move to (top|bottom)/)).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Confirm amount" }));
+  const confirm = screen.getByRole("button", { name: "Confirm amount" });
+  expect(confirm.hasAttribute("disabled")).toBe(true);
+  fireEvent.change(screen.getByRole("spinbutton"), { target: { value: "0" } });
+  expect(confirm.hasAttribute("disabled")).toBe(false);
+  fireEvent.click(confirm);
   expect(screen.getByText("Submitted number: valid")).toBeTruthy();
+  expect(screen.getByText(/"amount": 0/)).toBeTruthy();
 });
 test("portalled choices retain the host prompt colors", () => {
   open("single-target");

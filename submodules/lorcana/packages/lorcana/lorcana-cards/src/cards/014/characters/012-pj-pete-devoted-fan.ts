@@ -29,9 +29,13 @@ export const pjPeteDevotedFan: CharacterCard = {
   willpower: 5,
   lore: 2,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_a691fab9240b4641a0e4559520a32314",
+    tcgPlayer: "722362",
+  },
   text: [
     {
-      title: "Knows All the Words",
+      title: "KNOWS ALL THE WORDS",
       description: "While you have a character with Singer in play, this character gets +1 {L}.",
     },
   ],

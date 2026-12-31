@@ -1,6 +1,8 @@
+import { encodeWav } from "@tcg/simulator-runtime/audio";
 import { Howl, Howler } from "howler";
 import type { SimulatorAudioCueId } from "@tcg/protocol";
 import { simulatorSoundAssetUrl, type SimulatorSoundPackId } from "./sound-packs";
+import { casinoAssets, casinoGains, casinoVariants, sciFiAssets, sciFiGains } from "./kenney";
 import { simulatorAudioDebug } from "./debug";
 
 interface SynthRecipe {
@@ -9,17 +11,75 @@ interface SynthRecipe {
 }
 
 const SAMPLE_RATE = 44_100;
-type SoundId = SimulatorAudioCueId | "attention.reminder";
-const howlMap = new Map<SoundId, Howl>();
+export type SimulatorSoundId = SimulatorAudioCueId | "attention.reminder";
+export type SimulatorSoundAssets = Readonly<Partial<Record<SimulatorSoundId, string>>>;
+export type SimulatorSoundGains = Readonly<Partial<Record<SimulatorSoundId, number>>>;
+type SoundId = SimulatorSoundId;
+interface SoundVariant {
+  readonly url: string;
+  readonly gain?: number;
+  readonly clipMs?: readonly [start: number, duration: number];
+}
+export type SimulatorSoundVariants = Readonly<Partial<Record<SoundId, readonly SoundVariant[]>>>;
+interface SoundProfile {
+  readonly variants: SimulatorSoundVariants;
+  readonly nextVariant: Map<SoundId, number>;
+  readonly assets: SimulatorSoundAssets;
+  readonly gains: SimulatorSoundGains;
+}
+const soundProfiles: SoundProfile[] = [];
+let packProfile: SoundProfile | undefined;
+const failedAssets = new Set<string>();
+interface SoundClip {
+  readonly sound: Howl;
+  readonly assetUrl?: string;
+  readonly fallback?: boolean;
+}
+interface SoundAudition {
+  readonly requestId: number;
+  readonly signal: AbortSignal;
+}
+const howlMap = new Map<SoundId, SoundClip>();
 const blobUrls: string[] = [];
 const assetSounds = new Map<string, Howl>();
 let currentVolume = 50;
+let muteGeneration = 0;
+const cueReadiness = new Map<SoundId, Promise<void>>();
 let initialized = false;
 let initGeneration = 0;
 let readyPromise: Promise<void> | null = null;
 let currentSoundPack: SimulatorSoundPackId = "original";
 
+// New semantic cues are generated for every pack until dedicated pack assets exist.
+const generatedActionRecipes = {
+  "stat.increase": {
+    duration: 0.2,
+    render: (ctx, dest, now) => synthTone(ctx, dest, now, 420, 740),
+  },
+  "stat.decrease": {
+    duration: 0.2,
+    render: (ctx, dest, now) => synthDown(ctx, dest, now, 620, 300),
+  },
+  "status.apply": { duration: 0.16, render: (ctx, dest, now) => synthClick(ctx, dest, now, 560) },
+  "status.remove": { duration: 0.16, render: (ctx, dest, now) => synthClick(ctx, dest, now, 320) },
+  "card.ready": { duration: 0.16, render: (ctx, dest, now) => synthTone(ctx, dest, now, 380, 580) },
+  "card.exhaust": {
+    duration: 0.16,
+    render: (ctx, dest, now) => synthDown(ctx, dest, now, 480, 280),
+  },
+  "choice.confirm": { duration: 0.12, render: (ctx, dest, now) => synthClick(ctx, dest, now, 720) },
+  "effect.counter": {
+    duration: 0.2,
+    render: (ctx, dest, now) => synthDown(ctx, dest, now, 740, 130),
+  },
+  "relation.change": {
+    duration: 0.16,
+    render: (ctx, dest, now) => synthClick(ctx, dest, now, 440),
+  },
+} satisfies Partial<Record<SimulatorAudioCueId, SynthRecipe>>;
+
 const recipes: Record<SimulatorAudioCueId, SynthRecipe> = {
+  ...generatedActionRecipes,
   "card.draw": {
     duration: 0.26,
     render: (ctx, dest, now) => synthPaper(ctx, dest, now, 0.2, 0.24),
@@ -47,6 +107,14 @@ const recipes: Record<SimulatorAudioCueId, SynthRecipe> = {
   "resource.steal": {
     duration: 0.22,
     render: (ctx, dest, now) => synthTone(ctx, dest, now, 340, 920),
+  },
+  "counter.move": {
+    duration: 0.2,
+    render: (ctx, dest, now) => synthTone(ctx, dest, now, 520, 780),
+  },
+  "counter.land": {
+    duration: 0.22,
+    render: (ctx, dest, now) => synthClick(ctx, dest, now, 620),
   },
   "life.gain": {
     duration: 0.24,
@@ -133,19 +201,60 @@ export function initSimulatorSoundService(): Promise<void> {
   initialized = true;
   const generation = ++initGeneration;
   Howler.volume(volumeToGain(currentVolume));
+  if (currentSoundPack === "kenney-casino") {
+    packProfile = prepareProfile(casinoAssets, casinoGains, casinoVariants);
+  } else if (currentSoundPack === "kenney-sci-fi") {
+    packProfile = prepareProfile(sciFiAssets, sciFiGains, casinoVariants);
+  }
   const packReady =
-    currentSoundPack === "original"
+    currentSoundPack === "original" ||
+    currentSoundPack === "kenney-casino" ||
+    currentSoundPack === "kenney-sci-fi"
       ? Promise.all(
           (Object.entries(recipes) as [SimulatorAudioCueId, SynthRecipe][]).map(([id, recipe]) =>
-            prerenderSound(id, recipe, generation),
+            prepareCue(id, prerenderSound(id, recipe, generation)),
           ),
         ).then(() => undefined)
       : loadCdnSoundPack(currentSoundPack, generation);
   readyPromise = Promise.all([
     packReady,
-    prerenderSound("attention.reminder", attentionRecipe, generation),
+    prepareCue(
+      "attention.reminder",
+      prerenderSound("attention.reminder", attentionRecipe, generation),
+    ),
   ]).then(() => undefined);
   return readyPromise;
+}
+
+// Do not make a ready contact sound wait for every other clip in the pack.
+function prepareCue(id: SoundId, ready: Promise<void>): Promise<void> {
+  cueReadiness.set(id, ready);
+  return ready;
+}
+
+/** Read only the active output. Do not initialize the player to measure latency. */
+export function simulatorOutputLatencyMs(): number {
+  const ctx = Howler.ctx;
+  if (!ctx || ctx.state !== "running") return 0;
+  const seconds = (ctx.baseLatency ?? 0) + (ctx.outputLatency ?? 0);
+  return Number.isFinite(seconds) && seconds > 0 ? Math.round(seconds * 1000) : 0;
+}
+
+/** Snapshot the in-memory player without reading or changing player preferences. */
+export function getSimulatorSoundState() {
+  return { pack: currentSoundPack, volume: currentVolume, initialized };
+}
+
+export function restoreSimulatorSoundState(
+  previous: ReturnType<typeof getSimulatorSoundState>,
+): void {
+  setSimulatorSoundVolume(previous.volume);
+  if (previous.initialized) {
+    void setSimulatorSoundPack(previous.pack).catch(() => undefined);
+  } else {
+    disposeSimulatorSoundService();
+    currentSoundPack = previous.pack;
+  }
 }
 
 export function setSimulatorSoundPack(packId: SimulatorSoundPackId): Promise<void> {
@@ -162,20 +271,24 @@ export function setSimulatorSoundVolume(volume: number): void {
     return;
   }
   currentVolume = Math.max(0, Math.min(100, Math.round(volume)));
+  if (currentVolume === 0) muteGeneration++;
   Howler.volume(volumeToGain(currentVolume));
 }
 
 export function disposeSimulatorSoundService(): void {
   ++initGeneration;
-  for (const howl of howlMap.values()) {
-    howl.unload();
+  for (const { sound } of howlMap.values()) {
+    sound.unload();
   }
   for (const url of blobUrls) {
     URL.revokeObjectURL(url);
   }
   howlMap.clear();
+  cueReadiness.clear();
   for (const howl of assetSounds.values()) howl.unload();
   assetSounds.clear();
+  failedAssets.clear();
+  packProfile = undefined;
   blobUrls.length = 0;
   initialized = false;
   readyPromise = null;
@@ -189,26 +302,74 @@ export function playSimulatorSound(
   if (!id) {
     return;
   }
-  playSound(id, shouldPlay, assetUrl);
+  // Only an explicit attention reminder should play in a background tab.
+  playSound(id, () => !globalThis.document?.hidden && (shouldPlay?.() ?? true), assetUrl);
+}
+
+/** Mount a game's defaults without changing the user's selected global pack. */
+export function registerSimulatorSoundAssets(
+  assets: SimulatorSoundAssets,
+  gains: SimulatorSoundGains = {},
+  variants: SimulatorSoundVariants = {},
+): () => void {
+  const profile = prepareProfile(assets, gains, variants);
+  soundProfiles.push(profile);
+  return () => {
+    const index = soundProfiles.indexOf(profile);
+    if (index !== -1) soundProfiles.splice(index, 1);
+  };
+}
+
+function prepareProfile(
+  assets: SimulatorSoundAssets,
+  gains: SimulatorSoundGains,
+  variants: SimulatorSoundVariants,
+): SoundProfile {
+  const profile: SoundProfile = {
+    assets: { ...assets },
+    gains: { ...gains },
+    variants,
+    nextVariant: new Map(),
+  };
+  for (const [id, url] of Object.entries(profile.assets)) {
+    const choices = variants[id as SoundId];
+    if (choices?.length) {
+      for (const choice of choices) loadAsset(choice.url, choice.clipMs);
+    } else preloadSimulatorSoundAsset(url);
+  }
+  return profile;
+}
+
+function soundProfileFor(id: SoundId): SoundProfile | undefined {
+  return (
+    soundProfiles.findLast((profile) => profile.assets[id] !== undefined) ??
+    (packProfile?.assets[id] ? packProfile : undefined)
+  );
 }
 
 /** Preload a game-selected asset through the same volume and mute service. */
 export function preloadSimulatorSoundAsset(url: string): void {
-  if (
-    typeof window === "undefined" ||
-    navigator.userAgent.includes("jsdom") ||
-    assetSounds.has(url)
-  )
-    return;
-  assetSounds.set(
-    url,
-    new Howl({
+  loadAsset(url);
+}
+
+function loadAsset(url: string, clip?: SoundVariant["clipMs"]): Howl | undefined {
+  if (typeof window === "undefined" || navigator.userAgent.includes("jsdom")) return;
+  const key = clip ? JSON.stringify([url, ...clip]) : url;
+  let sound = assetSounds.get(key);
+  if (!sound) {
+    sound = new Howl({
       src: [url],
+      ...(clip ? { sprite: { __default: [clip[0], clip[1]] } } : {}),
       preload: true,
       volume: 1,
-      onloaderror: (_id, error) => console.debug(`Failed to load simulator asset: ${url}`, error),
-    }),
-  );
+      onloaderror: (_id, error) => {
+        if (assetSounds.get(key) === sound) failedAssets.add(url);
+        console.debug(`Failed to load simulator asset: ${url}`, error);
+      },
+    });
+    assetSounds.set(key, sound);
+  }
+  return sound;
 }
 
 /** An interface cue, kept separate from game animation sound packs. */
@@ -216,36 +377,114 @@ export function playActionAttentionSound(shouldPlay: () => boolean): void {
   playSound("attention.reminder", shouldPlay);
 }
 
-function playSound(id: SoundId, shouldPlay: () => boolean = () => true, assetUrl?: string): void {
+/** A cancellable fixture audition uses the live pack's filtering, variants and gains. */
+export function auditionSimulatorSound(id: SoundId, audition: SoundAudition): void {
+  playSound(
+    id,
+    () => !audition.signal.aborted && !globalThis.document?.hidden,
+    undefined,
+    audition,
+  );
+}
+
+function playSound(
+  id: SoundId,
+  shouldPlay: () => boolean = () => true,
+  assetUrl?: string,
+  audition?: SoundAudition,
+): void {
+  const request = audition ? { requestId: audition.requestId } : undefined;
   if (currentVolume === 0 || !shouldPlay()) {
-    simulatorAudioDebug("suppressed", { cue: id, reason: "muted" });
+    simulatorAudioDebug("suppressed", { ...request, cue: id, reason: "muted" });
     return;
   }
-  if (assetUrl) {
-    preloadSimulatorSoundAsset(assetUrl);
-    const sound = assetSounds.get(assetUrl);
+  // Browsers can queue Howler playback indefinitely before the first gesture.
+  // Do not queue stale sounds or make a presentation wait for an unlock.
+  if (typeof navigator !== "undefined" && navigator.userActivation?.hasBeenActive === false) {
+    simulatorAudioDebug("suppressed", { ...request, cue: id, reason: "user-activation-required" });
+    return;
+  }
+  const profile = soundProfileFor(id);
+  const variants = assetUrl === undefined ? profile?.variants[id] : undefined;
+  let index = profile?.nextVariant.get(id) ?? 0;
+  // A failed clip never advances on playback. Look for a healthy variant
+  // before falling back to the base cue when the whole rotation is unavailable.
+  if (variants?.length) {
+    for (let n = 0; n < variants.length; n++) {
+      const candidate = variants[index];
+      if (candidate && !failedAssets.has(candidate.url)) break;
+      index = (index + 1) % variants.length;
+    }
+  }
+  const variant = variants?.[index];
+  const selectedAsset = assetUrl ?? variant?.url ?? profile?.assets[id];
+  const configuredGain = assetUrl !== undefined ? 1 : (variant?.gain ?? profile?.gains[id] ?? 1);
+  const gain = Number.isFinite(configuredGain) ? Math.max(0, Math.min(1, configuredGain)) : 1;
+  const mute = muteGeneration;
+  const profileIsCurrent = () =>
+    muteGeneration === mute && (assetUrl !== undefined || soundProfileFor(id) === profile);
+  if (selectedAsset && !failedAssets.has(selectedAsset)) {
+    const sound = loadAsset(selectedAsset, variant?.clipMs);
     if (!sound) return;
     const generation = initGeneration;
     const play = () => {
-      if (generation !== initGeneration || !shouldPlay() || currentVolume === 0) return;
-      sound.play();
-      simulatorAudioDebug("played", { cue: id, assetUrl });
+      if (
+        generation !== initGeneration ||
+        !profileIsCurrent() ||
+        !shouldPlay() ||
+        currentVolume === 0
+      )
+        return;
+      if (variant && variants) profile?.nextVariant.set(id, (index + 1) % variants.length);
+      const playbackId = playObservedSound(
+        sound,
+        id,
+        audition,
+        selectedAsset,
+        variants?.some((choice) => failedAssets.has(choice.url)),
+      );
+      if (gain !== 1) sound.volume(gain, playbackId);
+      simulatorAudioDebug("played", { cue: id, assetUrl: selectedAsset, gain });
     };
-    if (sound.state() === "loaded") play();
-    else sound.once("load", play);
+    playAfterLoad(sound, play, () => {
+      if (generation !== initGeneration || !profileIsCurrent()) return;
+      failedAssets.add(selectedAsset);
+      playSound(id, shouldPlay, assetUrl, audition);
+    });
     return;
   }
-  const readiness = initialized ? readyPromise : initSimulatorSoundService();
+  const ready = initialized ? readyPromise : initSimulatorSoundService();
+  const readiness = cueReadiness.get(id) ?? ready;
   const generation = initGeneration;
+  const canPlay = () =>
+    generation === initGeneration && profileIsCurrent() && currentVolume !== 0 && shouldPlay();
   const playWhenCurrent = () => {
-    if (generation !== initGeneration || currentVolume === 0 || !shouldPlay()) return;
-    const sound = howlMap.get(id);
-    if (!sound) {
-      simulatorAudioDebug("unavailable", { cue: id });
+    if (!canPlay()) return;
+    const clip = howlMap.get(id);
+    if (!clip) {
+      simulatorAudioDebug("unavailable", { ...request, cue: id });
       return;
     }
-    sound.play();
-    simulatorAudioDebug("played", { cue: id });
+    playAfterLoad(
+      clip.sound,
+      () => {
+        if (!canPlay()) return;
+        playObservedSound(
+          clip.sound,
+          id,
+          audition,
+          clip.assetUrl,
+          clip.fallback || !!selectedAsset,
+        );
+        simulatorAudioDebug("played", { cue: id });
+      },
+      () => {
+        if (howlMap.get(id) !== clip) return;
+        howlMap.delete(id);
+        clip.sound.unload();
+        simulatorAudioDebug("unavailable", { ...request, cue: id });
+      },
+    );
   };
   if (readiness) {
     void readiness.then(playWhenCurrent).catch((error: unknown) => {
@@ -256,11 +495,96 @@ function playSound(id: SoundId, shouldPlay: () => boolean = () => true, assetUrl
   playWhenCurrent();
 }
 
+// Rendering a WAV and decoding it are separate steps. Calling Howl.play()
+// before decode would queue an unconditional play inside Howler, bypassing
+// the caller's mute, visibility and cancellation checks at playback time.
+function playAfterLoad(sound: Howl, play: () => void, onError: () => void): void {
+  const state = sound.state();
+  if (state === "loaded") return play();
+  if (state === "unloaded") return onError();
+  const loaded = () => {
+    sound.off("loaderror", failed);
+    play();
+  };
+  const failed = () => {
+    sound.off("load", loaded);
+    onError();
+  };
+  sound.once("load", loaded);
+  sound.once("loaderror", failed);
+}
+
 function volumeToGain(volume: number): number {
   return (Math.max(0, Math.min(100, volume)) / 100) ** 2;
 }
 
-async function prerenderSound(id: SoundId, recipe: SynthRecipe, generation: number): Promise<void> {
+function playObservedSound(
+  sound: Howl,
+  cue: SoundId,
+  audition?: SoundAudition,
+  assetUrl?: string,
+  fallback = false,
+): number {
+  const request = audition ? { requestId: audition.requestId } : undefined;
+  let playbackId: number;
+  const started = (reportedId: number) => {
+    if (reportedId !== playbackId) return;
+    sound.off("play", started);
+    sound.off("playerror", failed);
+    simulatorAudioDebug(
+      "started",
+      {
+        ...(audition && { ...request, assetUrl, fallback }),
+        cue,
+        playbackId,
+        timingSource: "howler-callback",
+        contextState: Howler.ctx?.state ?? "html5",
+        volume: currentVolume,
+      },
+      sound,
+    );
+  };
+  const failed = (reportedId: number) => {
+    if (reportedId !== playbackId) return;
+    sound.off("play", started);
+    sound.off("playerror", failed);
+    if (audition) cleanup();
+    simulatorAudioDebug("unavailable", { ...request, cue, reason: "playback-error" });
+  };
+  const cleanup = () => {
+    audition?.signal.removeEventListener("abort", stop);
+    sound.off("end", ended, playbackId);
+  };
+  const ended = () => {
+    cleanup();
+    simulatorAudioDebug("ended", { ...request, cue, playbackId });
+  };
+  const stop = () => {
+    cleanup();
+    sound.off("play", started);
+    sound.off("playerror", failed);
+    sound.stop(playbackId);
+  };
+  // Howler callbacks are asynchronous, including when playback starts synchronously.
+  // Match the returned voice ID: concurrent cues may use the same cached Howl.
+  sound.on("play", started);
+  sound.on("playerror", failed);
+  playbackId = sound.play();
+  if (audition) {
+    sound.once("end", ended, playbackId);
+    audition.signal.addEventListener("abort", stop, { once: true });
+  }
+  return playbackId;
+}
+
+async function prerenderSound(
+  id: SoundId,
+  recipe: SynthRecipe,
+  generation: number,
+  profile?: { volume: number; rate: number },
+): Promise<void> {
+  // Asset-backed sounds can still play when offline synthesis is unavailable.
+  if (typeof OfflineAudioContext === "undefined") return;
   try {
     const offlineCtx = new OfflineAudioContext(
       1,
@@ -276,83 +600,61 @@ async function prerenderSound(id: SoundId, recipe: SynthRecipe, generation: numb
     const blob = new Blob([wavData], { type: "audio/wav" });
     const url = URL.createObjectURL(blob);
     blobUrls.push(url);
-    howlMap.set(id, new Howl({ src: [url], format: ["wav"], preload: true, volume: 1 }));
+    howlMap.set(id, {
+      sound: new Howl({ src: [url], format: ["wav"], preload: true, ...profile }),
+      fallback: profile !== undefined,
+    });
   } catch (error) {
     console.debug(`Failed to render simulator sound: ${id}`, error);
   }
 }
 
 async function loadCdnSoundPack(
-  packId: Exclude<SimulatorSoundPackId, "original">,
+  packId: Parameters<typeof simulatorSoundAssetUrl>[0],
   generation: number,
 ): Promise<void> {
   // Test environments must never fetch CDN assets; plays become no-ops.
   if (typeof navigator !== "undefined" && navigator.userAgent.includes("jsdom")) {
     return;
   }
+  const profile = { volume: packId === "signal" ? 0.55 : 1, rate: packId === "signal" ? 0.88 : 1 };
   await Promise.all(
-    (Object.keys(recipes) as SimulatorAudioCueId[]).map(
-      (id) =>
-        new Promise<void>((resolve, reject) => {
-          const howl = new Howl({
-            src: [simulatorSoundAssetUrl(packId, id)],
-            format: ["wav"],
-            preload: true,
-            // Signal samples are louder and brighter than the generated packs.
-            volume: packId === "signal" ? 0.55 : 1,
-            rate: packId === "signal" ? 0.88 : 1,
-            onload: () => {
-              if (generation === initGeneration) {
-                howlMap.set(id, howl);
-              } else {
-                howl.unload();
-              }
-              resolve();
-            },
-            onloaderror: (_soundId, error) => {
-              howl.unload();
-              reject(new Error(`Failed to load ${packId}/${id}: ${String(error)}`));
-            },
-          });
-        }),
+    (Object.keys(recipes) as SimulatorAudioCueId[]).map((id) =>
+      prepareCue(
+        id,
+        id in generatedActionRecipes
+          ? prerenderSound(id, recipes[id], generation)
+          : new Promise<void>((resolve) => {
+              const howl = new Howl({
+                src: [simulatorSoundAssetUrl(packId, id)],
+                format: ["wav"],
+                preload: true,
+                // Signal samples are louder and brighter than the generated packs.
+                ...profile,
+                onload: () => {
+                  if (generation === initGeneration) {
+                    howlMap.set(id, { sound: howl, assetUrl: simulatorSoundAssetUrl(packId, id) });
+                  } else {
+                    howl.unload();
+                  }
+                  resolve();
+                },
+                onloaderror: (_soundId, error) => {
+                  howl.unload();
+                  console.debug(`Failed to load ${packId}/${id}; using generated cue`, error);
+                  // One unavailable recording must not silence the entire shared pack.
+                  // A superseded pack must not repopulate the current sound map.
+                  if (generation !== initGeneration) {
+                    resolve();
+                    return;
+                  }
+                  void prerenderSound(id, recipes[id], generation, profile).then(resolve);
+                },
+              });
+            }),
+      ),
     ),
   );
-}
-
-function encodeWav(buffer: AudioBuffer): ArrayBuffer {
-  const numChannels = buffer.numberOfChannels;
-  const dataSize = buffer.length * numChannels * 2;
-  const arrayBuffer = new ArrayBuffer(44 + dataSize);
-  const view = new DataView(arrayBuffer);
-  writeString(view, 0, "RIFF");
-  view.setUint32(4, 36 + dataSize, true);
-  writeString(view, 8, "WAVE");
-  writeString(view, 12, "fmt ");
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true);
-  view.setUint16(22, numChannels, true);
-  view.setUint32(24, buffer.sampleRate, true);
-  view.setUint32(28, buffer.sampleRate * numChannels * 2, true);
-  view.setUint16(32, numChannels * 2, true);
-  view.setUint16(34, 16, true);
-  writeString(view, 36, "data");
-  view.setUint32(40, dataSize, true);
-
-  let offset = 44;
-  for (let i = 0; i < buffer.length; i++) {
-    for (let ch = 0; ch < numChannels; ch++) {
-      const sample = Math.max(-1, Math.min(1, buffer.getChannelData(ch)[i] ?? 0));
-      view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
-      offset += 2;
-    }
-  }
-  return arrayBuffer;
-}
-
-function writeString(view: DataView, offset: number, str: string): void {
-  for (let i = 0; i < str.length; i++) {
-    view.setUint8(offset + i, str.charCodeAt(i));
-  }
 }
 
 function envelope(ctx: BaseAudioContext, now: number, duration: number, peak = 0.18): GainNode {

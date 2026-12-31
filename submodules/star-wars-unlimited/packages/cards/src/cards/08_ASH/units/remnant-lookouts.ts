@@ -38,6 +38,22 @@ export const swuRemnantLookouts = {
       rarity: "uncommon",
       imageUrl: "https://cdn.starwarsunlimited.com//08010220_EN_Remnant_Lookouts_d9893ed98f.png",
     },
+    {
+      id: "2922617536",
+      artId: "swu-db:2922617536",
+      setCode: "ASH",
+      collectorNumber: "484",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/484.png",
+    },
+    {
+      id: "3964022932",
+      artId: "swu-db:3964022932",
+      setCode: "ASH",
+      collectorNumber: "722",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/722.png",
+    },
   ],
   abilities: [
     {

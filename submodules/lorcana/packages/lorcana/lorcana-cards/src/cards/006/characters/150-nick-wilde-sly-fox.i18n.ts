@@ -9,7 +9,7 @@ export const nickWildeSlyFoxI18n: Record<Languages, I18nProperties> = {
         title: "Shift 1",
       },
       {
-        title: "CAN'T TOUCH ME",
+        title: "YOU CAN'T TOUCH ME",
         description: "While you have an item in play, this character can't be challenged.",
       },
     ],

@@ -17,7 +17,7 @@ export const worldsGreatestCriminalMindI18n: Record<Languages, I18nProperties> =
           "(Vous pouvez {E} un personnage coûtant 3 ou plus pour chanter cette chanson gratuitement.)",
       },
       {
-        title: "Choisissez un personnage ayant au moins 5 {S} et bannissez-le.",
+        title: "Choisissez un personnage ayant 5 {S} ou plus et bannissez-le.",
       },
     ],
   },

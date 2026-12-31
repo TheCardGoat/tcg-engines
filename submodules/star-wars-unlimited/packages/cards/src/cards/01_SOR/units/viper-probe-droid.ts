@@ -43,14 +43,6 @@ export const swuViperProbeDroid = {
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_228_Viper_Probe_Droid_91a557b6cf.png",
     },
     {
-      id: "SEC_239",
-      artId: "155",
-      setCode: "SEC",
-      collectorNumber: "239",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_228_Viper_Probe_Droid_91a557b6cf.png",
-    },
-    {
       id: "2614838931",
       artId: "155",
       setCode: "SOR",
@@ -67,6 +59,14 @@ export const swuViperProbeDroid = {
       rarity: "common",
       imageUrl:
         "https://cdn.starwarsunlimited.com//0132489en_Viper_Probe_Droid_HYP_Foil_a13ce92ae2.png",
+    },
+    {
+      id: "8308941044",
+      artId: "swu-db:8308941044",
+      setCode: "SOR",
+      collectorNumber: "489",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/489.png",
     },
   ],
   abilities: [

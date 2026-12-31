@@ -1,10 +1,12 @@
-import { allFleshAndBloodCards, getFleshAndBloodCard } from "@tcg/flesh-and-blood-cards/catalog";
-import { fabDefaultPrintingId } from "@tcg/flesh-and-blood-cards";
+import {
+  getFleshAndBloodCard,
+  fabDefaultPrintingId,
+} from "@tcg/flesh-and-blood-cards/catalog-lookup";
 import type { GameMetadataAdapter } from "@tcg/shared/game-adapter";
 import { sortMetadataFacets } from "@tcg/shared/game-adapter";
 import { slugify } from "@tcg/shared/utils";
 
-type CatalogCard = (typeof allFleshAndBloodCards)[number];
+type CatalogCard = NonNullable<ReturnType<typeof getFleshAndBloodCard>>;
 
 function isHero(card: CatalogCard): boolean {
   return card.typeText.split(/\s+/).includes("Hero");

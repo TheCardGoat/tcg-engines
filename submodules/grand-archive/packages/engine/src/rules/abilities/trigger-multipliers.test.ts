@@ -154,10 +154,11 @@ function seiryuusMultiplier(): GrandArchiveTriggerMultiplierEffect {
 function executeMultiplier(
   fixture: ReturnType<typeof setup>,
   state: GrandArchiveMatchState,
+  multiplier = seiryuusMultiplier(),
 ): GrandArchiveMatchState {
   const kernel = new GrandArchiveTransactionKernel();
   return executeGrandArchiveEffect(
-    seiryuusMultiplier(),
+    multiplier,
     {
       program: fixture.program,
       state,
@@ -204,34 +205,45 @@ describe("Grand Archive trigger multipliers", () => {
     ).toHaveLength(2);
   });
 
-  it("persists Seiryuu's set-total multiplier and triggers the target Beast twice", () => {
-    const fixture = setup();
-    const multiplied = executeMultiplier(fixture, fixture.state);
-    expect(multiplied.continuousEffects.at(-1)?.effect.kind).toBe("trigger-multiplier");
-    const restored = restoreGrandArchiveMatchSnapshot(
-      fixture.program,
-      JSON.parse(JSON.stringify(serializeGrandArchiveMatchSnapshot(multiplied))),
-    );
-    const transaction = new GrandArchiveTransactionKernel().transact(restored, [
-      {
-        type: "combat-started",
-        combat: {
-          attackerId: fixture.beastId,
-          attackingPlayerId: fixture.p1,
-          defendingPlayerIds: [fixture.p2],
-          targetIds: [fixture.defenderId],
-          retaliatorIds: [],
-          retaliationOrderConfirmed: true,
-          weaponIds: [],
-          intentIds: [],
-          step: "declaration",
+  for (const [mode, total] of [
+    ["two additional triggers", 3],
+    ["set-total", 2],
+  ] as const)
+    it(`persists the target Beast's trigger multiplier with ${mode}`, () => {
+      const fixture = setup();
+      const multiplier = seiryuusMultiplier();
+      const multiplied = executeMultiplier(
+        fixture,
+        fixture.state,
+        mode === "set-total"
+          ? { ...multiplier, operation: { kind: "set-total", totalTimes: 2 } }
+          : multiplier,
+      );
+      expect(multiplied.continuousEffects.at(-1)?.effect.kind).toBe("trigger-multiplier");
+      const restored = restoreGrandArchiveMatchSnapshot(
+        fixture.program,
+        JSON.parse(JSON.stringify(serializeGrandArchiveMatchSnapshot(multiplied))),
+      );
+      const transaction = new GrandArchiveTransactionKernel().transact(restored, [
+        {
+          type: "combat-started",
+          combat: {
+            attackerId: fixture.beastId,
+            attackingPlayerId: fixture.p1,
+            defendingPlayerIds: [fixture.p2],
+            targetIds: [fixture.defenderId],
+            retaliatorIds: [],
+            retaliationOrderConfirmed: true,
+            weaponIds: [],
+            intentIds: [],
+            step: "declaration",
+          },
         },
-      },
-    ]);
-    expect(
-      triggerAbilityIds(fixture, transaction.state, transaction.result.events).filter(
-        (abilityId) => abilityId === "triggerMultiplierBeast-a1",
-      ),
-    ).toHaveLength(2);
-  });
+      ]);
+      expect(
+        triggerAbilityIds(fixture, transaction.state, transaction.result.events).filter(
+          (abilityId) => abilityId === "triggerMultiplierBeast-a1",
+        ),
+      ).toHaveLength(total);
+    });
 });

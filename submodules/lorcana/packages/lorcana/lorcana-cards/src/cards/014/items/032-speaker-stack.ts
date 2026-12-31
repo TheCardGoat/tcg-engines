@@ -25,6 +25,16 @@ export const speakerStack: ItemCard = {
   rarity: "common",
   cost: 2,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_296aac16a9a841b897c6f41728d82010",
+    tcgPlayer: "722382",
+  },
+  text: [
+    {
+      title: "PUMP IT UP",
+      description: "Your characters with Singer get +1 {S} and +1 {W}.",
+    },
+  ],
   abilities: [
     {
       id: "UTF-1",
@@ -73,15 +83,6 @@ export const speakerStack: ItemCard = {
         },
       },
       text: "PUMP IT UP Your characters with Singer get +1 {S} and +1 {W}.",
-    },
-  ],
-  externalIds: {
-    lorcast: "crd_296aac16a9a841b897c6f41728d82010",
-  },
-  text: [
-    {
-      title: "PUMP IT UP",
-      description: "Your characters with Singer get +1 {S} and +1 {W}.",
     },
   ],
   i18n: speakerStackI18n,

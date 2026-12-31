@@ -1,9 +1,11 @@
+import { isStateVersion } from "@tcg/shared/game-engine";
 import type { EngineEvent, MatchSeat, MatchState } from "@tcg/op-engine";
 
 export interface OnePieceUndoCheckpoint {
   actorId: string;
   moveId: string;
   state: MatchState;
+  stateVersion: number;
 }
 
 export interface OnePieceUndoState {
@@ -40,25 +42,28 @@ export function readOnePieceUndoState(metadata: unknown): OnePieceUndoState {
   }
   const value = metadata as Record<string, unknown>;
   const checkpoints = Array.isArray(value.undoCheckpoints)
-    ? value.undoCheckpoints.filter(isOnePieceUndoCheckpoint)
+    ? value.undoCheckpoints.map(readCheckpoint).filter((entry) => entry !== null)
     : [];
-  const turnStart = isOnePieceUndoCheckpoint(value.turnStartCheckpoint)
-    ? value.turnStartCheckpoint
-    : null;
-  const turnStartStateID =
-    typeof value.turnStartStateID === "number" &&
-    Number.isSafeInteger(value.turnStartStateID) &&
-    value.turnStartStateID >= 0
-      ? value.turnStartStateID
-      : null;
+  const turnStart = readCheckpoint(value.turnStartCheckpoint);
+  const turnStartStateID = isStateVersion(value.turnStartStateID) ? value.turnStartStateID : null;
   return { checkpoints, turnStart, turnStartStateID };
 }
 
-function isOnePieceUndoCheckpoint(value: unknown): value is OnePieceUndoCheckpoint {
+function readCheckpoint(value: unknown): OnePieceUndoCheckpoint | null {
+  if (!isCheckpoint(value)) return null;
+  // Older checkpoints used the native allocator as their revision.
+  const stateVersion = value.stateVersion ?? value.state.idCounter;
+  return isStateVersion(stateVersion) ? { ...value, stateVersion } : null;
+}
+
+function isCheckpoint(
+  value: unknown,
+): value is Omit<OnePieceUndoCheckpoint, "stateVersion"> & { stateVersion?: unknown } {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const record = value as Record<string, unknown>;
   if (typeof record.actorId !== "string" || typeof record.moveId !== "string") return false;
-  if (!record.state || typeof record.state !== "object" || Array.isArray(record.state)) return false;
+  if (!record.state || typeof record.state !== "object" || Array.isArray(record.state))
+    return false;
   const state = record.state as Record<string, unknown>;
   return (
     state.status === "active" &&

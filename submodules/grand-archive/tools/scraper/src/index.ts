@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import type { GrandArchiveRawSnapshot } from "@tcg/grand-archive-types";
 
@@ -17,25 +18,42 @@ export class GrandArchiveScrapeError extends Error {
 interface SearchPage {
   readonly data: readonly unknown[];
   readonly total_pages: number;
+  readonly total_cards: number;
 }
-function isSearchPage(value: unknown): value is SearchPage {
+
+function isSearchPage(value: unknown, page: number): value is SearchPage {
   return (
     typeof value === "object" &&
     value !== null &&
-    Array.isArray((value as { data?: unknown }).data) &&
-    Number.isInteger((value as { total_pages?: unknown }).total_pages)
+    "data" in value &&
+    Array.isArray(value.data) &&
+    "page" in value &&
+    value.page === page &&
+    "page_size" in value &&
+    value.page_size === PAGE_SIZE &&
+    "total_cards" in value &&
+    typeof value.total_cards === "number" &&
+    Number.isSafeInteger(value.total_cards) &&
+    value.total_cards > 0 &&
+    "total_pages" in value &&
+    value.total_pages === Math.ceil(value.total_cards / PAGE_SIZE) &&
+    "has_more" in value &&
+    value.has_more === page < value.total_pages &&
+    value.data.length === Math.min(PAGE_SIZE, value.total_cards - (page - 1) * PAGE_SIZE)
   );
 }
+
 async function fetchPage(fetchImpl: typeof fetch, page: number): Promise<SearchPage> {
   const response = await fetchImpl(`${GATCG_INDEX_API_URL}?page=${page}&page_size=${PAGE_SIZE}`, {
     headers: { accept: "application/json" },
+    signal: AbortSignal.timeout(60000),
   });
   if (!response.ok)
     throw new GrandArchiveScrapeError(
       `Grand Archive Index page ${page} failed with HTTP ${response.status}.`,
     );
   const value: unknown = await response.json();
-  if (!isSearchPage(value))
+  if (!isSearchPage(value, page))
     throw new GrandArchiveScrapeError(`Grand Archive Index page ${page} had an unexpected shape.`);
   return value;
 }
@@ -44,8 +62,27 @@ export async function scrapeGrandArchiveIndex(
 ): Promise<GrandArchiveRawSnapshot> {
   const first = await fetchPage(fetchImpl, 1);
   const cards: unknown[] = [...first.data];
-  for (let page = 2; page <= first.total_pages; page += 1)
-    cards.push(...(await fetchPage(fetchImpl, page)).data);
+  for (let page = 2; page <= first.total_pages; page += 1) {
+    const current = await fetchPage(fetchImpl, page);
+    if (current.total_cards !== first.total_cards)
+      throw new GrandArchiveScrapeError(
+        "The Index changed during pagination. Retry the full snapshot.",
+      );
+    cards.push(...current.data);
+  }
+  const ids = new Set<string>();
+  for (const card of cards) {
+    if (
+      !card ||
+      typeof card !== "object" ||
+      !("uuid" in card) ||
+      typeof card.uuid !== "string" ||
+      !card.uuid.trim() ||
+      ids.has(card.uuid)
+    )
+      throw new GrandArchiveScrapeError("Missing or repeated Index card UUID.");
+    ids.add(card.uuid);
+  }
   const payload = { cards };
   const fetchedAt = new Date().toISOString();
   return {
@@ -58,9 +95,13 @@ export async function scrapeGrandArchiveIndex(
     payload,
   };
 }
+// A plain scrape must never become the next art-bound release implicitly.
+export const defaultSnapshotDirectory = fileURLToPath(
+  new URL("../../catalog/incoming/", import.meta.url),
+);
 export async function writeRawSnapshot(
   snapshot: GrandArchiveRawSnapshot,
-  outputRoot = path.resolve("tools/catalog/snapshots"),
+  outputRoot = defaultSnapshotDirectory,
 ): Promise<string> {
   const target = path.join(
     outputRoot,

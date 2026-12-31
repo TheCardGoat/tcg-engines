@@ -1355,10 +1355,10 @@ describe("opponent-trigger yields", () => {
         kind: "static",
         staticKind: "triggered",
         id: "yield-watcher-a1",
-        text: "At the beginning of any end phase, you may gain 1 life.",
+        text: "When a card is played, you may gain 1 life.",
         trigger: {
           kind: "event",
-          event: { name: "end-phase", actor: { kind: "any" }, observes: { kind: "none" } },
+          event: { name: "play", actor: { kind: "any" }, observes: { kind: "none" } },
         },
         resolution: {
           kind: "effect",
@@ -1379,6 +1379,7 @@ describe("opponent-trigger yields", () => {
     const owners: Record<string, string[]> = { [PLAYER_1]: [], [PLAYER_2]: [] };
     const cardDefinitions: Record<string, FabCardDefinitionInput> = {
       [watcher.canonicalId]: watcher,
+      [catalogIds.nimblismBlue]: CATALOG_TEST_DEFINITIONS[catalogIds.nimblismBlue]!,
     };
     for (const playerId of [PLAYER_1, PLAYER_2]) {
       for (let index = 0; index < 6; index += 1) {
@@ -1388,6 +1389,8 @@ describe("opponent-trigger yields", () => {
         cardDefinitions[canonicalId] = { canonicalId, name: canonicalId, types: ["Action"] };
       }
     }
+    canonicalIdsByInstance["play-1"] = catalogIds.nimblismBlue;
+    owners[PLAYER_1]!.push("play-1");
     canonicalIdsByInstance["watcher-1"] = watcher.canonicalId;
     owners[PLAYER_2]!.push("watcher-1");
 
@@ -1405,12 +1408,14 @@ describe("opponent-trigger yields", () => {
         },
       },
     });
-    // Empty hands keep every PLAYER_1 window pass-only, so any pass the
-    // derivation returns over a non-pass-only source is provably the yield.
+    // A real zero-cost action opens a response window over the trigger.
+    // End-phase layers resolve automatically under CR 4.4.1.
     for (const playerId of [PLAYER_1, PLAYER_2]) {
       const zones = state.containers.zonesByPlayerId[playerId]!;
       zones.deck.push(...zones.hand.splice(0, zones.hand.length));
     }
+    const active = state.containers.zonesByPlayerId[PLAYER_1]!;
+    active.hand.push(...active.deck.splice(active.deck.indexOf("play-1"), 1));
     // Seat the watcher in the opponent's chest.
     for (const zone of Object.values(state.containers.zonesByPlayerId[PLAYER_2]!)) {
       const index = zone.indexOf("watcher-1");
@@ -1420,25 +1425,22 @@ describe("opponent-trigger yields", () => {
     return new FabMatchRuntime(state);
   }
 
-  function endTurnOverWatcherTrigger(runtime: FabMatchRuntime): void {
-    // PLAYER_1 ends the turn: the watcher's end-phase trigger latches and the
-    // end-turn event grants PLAYER_1 the response window over it. The
-    // receipt's automation drain then runs: a yield-configured seat's window
-    // is consumed inside this receipt, so the post-state differs by fixture
-    // and each test asserts its own holder.
-    expect(dispatchTestCommand(runtime, "end-turn", PLAYER_1, {})).toMatchObject({
+  function playOverWatcherTrigger(runtime: FabMatchRuntime): void {
+    expect(
+      dispatchTestCommand(runtime, "begin-play", PLAYER_1, { instanceId: "play-1" }),
+    ).toMatchObject({
       accepted: true,
     });
     expect(runtime.getState().rulesStack.at(-1)?.kind).toBe("triggered");
   }
 
-  it("drains the yield pass inside the end-turn receipt, in every mode including always-hold", () => {
+  it("drains the yield pass inside the play receipt, in every mode including always-hold", () => {
     for (const mode of ["always-hold", "auto-pass", "play-and-skip"] as const) {
       const runtime = createYieldMatch(true, mode);
-      endTurnOverWatcherTrigger(runtime);
+      playOverWatcherTrigger(runtime);
       // The per-card yield applies in every mode and is evaluated before the
       // mode policy, so the drain closed PLAYER_1's response window during
-      // the end-turn receipt itself: priority sits with the trigger's
+      // the play receipt itself: priority sits with the trigger's
       // controller, never with the yielding seat.
       expect(runtime.getState().priority?.holderPlayerId).toBe(fabPlayerId(PLAYER_2));
     }
@@ -1446,7 +1448,7 @@ describe("opponent-trigger yields", () => {
 
   it("does not yield without the per-card configuration", () => {
     const runtime = createYieldMatch(false, "always-hold");
-    endTurnOverWatcherTrigger(runtime);
+    playOverWatcherTrigger(runtime);
     // No yield configured: always-hold keeps the seat holding the window.
     expect(runtime.getState().priority?.holderPlayerId).toBe(fabPlayerId(PLAYER_1));
     // Under `never` the mode contributes nothing, so a pass here could only
@@ -1456,7 +1458,7 @@ describe("opponent-trigger yields", () => {
 
   it("stops yielding once the yielded trigger is no longer top of the stack", () => {
     const runtime = createYieldMatch(true, "always-hold");
-    endTurnOverWatcherTrigger(runtime);
+    playOverWatcherTrigger(runtime);
     // PLAYER_1's window was already consumed by the drain; the trigger's
     // controller resolves the watcher, and no further window yields.
     expect(runtime.getState().priority?.holderPlayerId).toBe(fabPlayerId(PLAYER_2));

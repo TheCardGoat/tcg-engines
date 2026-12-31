@@ -30,6 +30,10 @@ describe("Mutiny on the Nimbus Sovereign (SEA177) AAA", () => {
 
     Puffin.playAttack(snatchRed);
     expectCombat(game).toHaveKeyword("overpower");
+    game.closeCombat();
+    Puffin.endTurn();
+    game.untilIdle();
+    expect(Puffin.cardsIn("arena", gold)).toHaveLength(1);
   });
 
   it("boundary: equal Gold does not steal and the next attack has no overpower", () => {

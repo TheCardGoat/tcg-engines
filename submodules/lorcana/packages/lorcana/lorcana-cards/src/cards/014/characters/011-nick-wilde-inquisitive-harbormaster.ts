@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { nickWildeInquisitiveHarbormasterI18n } from "./011-nick-wilde-inquisitive-harbormaster.i18n";
+
 import { shift } from "../../../helpers/abilities/shift";
 
 export const nickWildeInquisitiveHarbormaster: CharacterCard = {
@@ -32,6 +33,7 @@ export const nickWildeInquisitiveHarbormaster: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_44606b91eae5430e9ee3290986734dbd",
+    tcgPlayer: "722361",
   },
   text: [
     {

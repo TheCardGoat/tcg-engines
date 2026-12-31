@@ -44,7 +44,7 @@ export const krustallanRuins: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
           },
           effect: {
             kind: "unless-paid",
-            player: "event-recipient-controller",
+            player: "event-subject-controller",
             cost: {
               kind: "pay-reserve",
               amount: 1,

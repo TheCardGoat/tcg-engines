@@ -15,7 +15,7 @@ export const dalmatianPuppyTailWagger: CharacterCard = {
       imageUrl: "",
     },
   ],
-  reprints: ["set8-038"],
+  reprints: ["set3-04a", "set3-04b", "set3-04c", "set3-04d", "set3-04e", "set8-038"],
   cardType: "character",
   name: "Dalmatian Puppy",
   version: "Tail Wagger",
@@ -30,8 +30,6 @@ export const dalmatianPuppyTailWagger: CharacterCard = {
   willpower: 3,
   lore: 1,
   inkable: true,
-  missingImplementation: true,
-  missingTests: true,
   externalIds: {
     lorcast: "crd_61323fccb37c45d9b2fb428f60adcf05",
     tcgPlayer: "631649",

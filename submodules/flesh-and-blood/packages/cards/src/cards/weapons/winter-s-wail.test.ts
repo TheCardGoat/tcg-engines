@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { FabTestEngine, expectFabPlayer } from "@tcg/flesh-and-blood-engine/testing";
 import { dash } from "../heroes/dash.ts";
 import { oldhimGrandfatherOfEternity } from "../heroes/oldhim-grandfather-of-eternity.ts";
+import { winterSBiteBlue } from "../actions/winter-s-bite.ts";
+import { brutalAssaultBlue } from "../actions/brutal-assault.ts";
 import { winterSWail } from "./winter-s-wail.ts";
 
 /**
@@ -12,11 +14,6 @@ import { winterSWail } from "./winter-s-wail.ts";
  * - Boundary: base power is 4 with no modifiers
  * - Timing: once per turn
  *
- * Deferred: Ice-pitch conditional (frostbite-on-hit). Requires pitching an
- * Ice card to pay for the attack, setting "pitched-this-way-ice-card" status.
- * Engine gap: frostbite token creation not yet implemented (see ELE032 lexi
- * Ice flip test).
- *
  * Hero: Oldhim Grandfather of Eternity (ELE001) — Elemental/Guardian
  * FLUENT API ONLY.
  */
@@ -24,6 +21,43 @@ import { winterSWail } from "./winter-s-wail.ts";
 const manual = { autoPassPriority: false, autoPitch: false, pitchStack: "manual" } as const;
 
 describe("Winter's Wail (ELE003) AAA", () => {
+  it.each([
+    { pitch: winterSBiteBlue, blocks: false, tokens: 1 },
+    { pitch: brutalAssaultBlue, blocks: false, tokens: 0 },
+    { pitch: winterSBiteBlue, blocks: true, tokens: 0 },
+  ])(
+    "pitches $pitch.slug and creates $tokens Frostbite with full block $blocks",
+    ({ pitch, blocks, tokens }) => {
+      const game = FabTestEngine.start(
+        {
+          hero: oldhimGrandfatherOfEternity,
+          hand: [pitch],
+          weapon1: [winterSWail],
+          actionPoints: 1,
+          deck: 6,
+        },
+        {
+          hero: dash,
+          hand: blocks ? [brutalAssaultBlue, brutalAssaultBlue] : [],
+          life: 20,
+          deck: 6,
+        },
+        manual,
+      );
+      const Oldhim = game.as(oldhimGrandfatherOfEternity);
+      const Dash = game.as(dash);
+      Oldhim.activate(winterSWail);
+      Oldhim.pitchFirst();
+      game.advanceCombatTo("defend");
+      if (blocks) Dash.defendWith([brutalAssaultBlue, brutalAssaultBlue]);
+      game.closeCombat();
+      expect(Oldhim.zone("pitch")).toContain(pitch.canonicalId);
+      expectFabPlayer(Dash).toHaveLife(blocks ? 20 : 16);
+      expectFabPlayer(Dash).toHaveTokenCount("frostbite", tokens);
+      expectFabPlayer(Oldhim).toHaveTokenCount("frostbite", 0);
+    },
+  );
+
   // ── Happy path ────────────────────────────────────────────────────────────
 
   it("happy: activate costs 3 resources, opens combat with power 4", () => {

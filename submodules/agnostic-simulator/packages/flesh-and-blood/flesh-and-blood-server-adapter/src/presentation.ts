@@ -1,8 +1,10 @@
 import { z } from "zod";
-import { fabPresentationCatalog } from "@tcg/flesh-and-blood-cards/presentation-catalog";
+import {
+  selectCurrentFabPresentationRecords,
+  loadFleshAndBloodStructuredCards,
+} from "@tcg/flesh-and-blood-cards/server-runtime";
 import { FAB_PRESENTATION_CATALOG } from "@tcg/flesh-and-blood-cards/presentation-revision";
 import { selectFabPresentationRecords } from "@tcg/flesh-and-blood-cards/presentation";
-import { loadFleshAndBloodStructuredCards } from "@tcg/flesh-and-blood-cards/runtime-registry";
 import type { GamePresentationAdapter } from "@tcg/shared/game-adapter";
 import {
   PresentationBundleSchema,
@@ -11,7 +13,6 @@ import {
   type PresentationRecords,
 } from "@tcg/protocol/presentation";
 
-let currentCatalog: PresentationRecords | undefined;
 const retryAfter = new Map<string, number>();
 const catalogs = new Map<string, Promise<PresentationRecords>>();
 const CatalogSchema = PresentationRecordsSchema.extend({
@@ -30,13 +31,6 @@ async function sha256(text: string): Promise<string> {
 }
 
 async function catalogFor(reference: PresentationCatalogReference): Promise<PresentationRecords> {
-  if (
-    reference.url !== `https://cdn.tcg.online/public/fab/presentation/${reference.revision}.json`
-  ) {
-    throw new Error("Invalid FAB catalog recovery location");
-  }
-  if (reference.revision === FAB_PRESENTATION_CATALOG.revision)
-    return (currentCatalog ??= CatalogSchema.parse(fabPresentationCatalog));
   if ((retryAfter.get(reference.revision) ?? Infinity) <= Date.now()) {
     catalogs.delete(reference.revision);
     retryAfter.delete(reference.revision);
@@ -69,8 +63,7 @@ export const fleshAndBloodPresentationAdapter: GamePresentationAdapter = {
       ...[...definitions.values()].map((card) => card.canonicalId),
     ];
     const selected = PresentationRecordsSchema.parse(
-      selectFabPresentationRecords(
-        fabPresentationCatalog,
+      selectCurrentFabPresentationRecords(
         references,
         entries.flatMap((entry) => (entry.printingId ? [entry.printingId] : [])),
       ),
@@ -101,6 +94,16 @@ export const fleshAndBloodPresentationAdapter: GamePresentationAdapter = {
     ];
   },
   async resolve(reference, references, printingIds) {
+    if (
+      reference.url !== `https://cdn.tcg.online/public/fab/presentation/${reference.revision}.json`
+    ) {
+      throw new Error("Invalid FAB catalog recovery location");
+    }
+    if (reference.revision === FAB_PRESENTATION_CATALOG.revision) {
+      return PresentationRecordsSchema.parse(
+        selectCurrentFabPresentationRecords(references, printingIds),
+      );
+    }
     return PresentationRecordsSchema.parse(
       selectFabPresentationRecords(await catalogFor(reference), references, printingIds),
     );

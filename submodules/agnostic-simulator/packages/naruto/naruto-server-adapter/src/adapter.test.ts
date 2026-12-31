@@ -213,6 +213,12 @@ describe("naruto server adapter", () => {
     });
     expect(catalog.setup.chakraArtIds).toEqual(["C-001", "CP-001"]);
     expect(catalog.setup.summonArtIds).toEqual(["S-001"]);
+    for (const id of ["C-002", "C-003", "C-004", "C-005", "CP-001-yankees", "S-001-illustrated"]) {
+      const base = id === "S-001-illustrated" ? "S-001" : "C-001";
+      const item = catalog.cards.find((card) => card.id === id);
+      expect(item?.id).toBe(id);
+      expect(item?.imageUrl).toBe("https://cdn.tcg.online/public/naruto/cards/" + base + ".webp");
+    }
     expect(catalog.rules.provisional.mainDeckSize).toBe(50);
   });
 });

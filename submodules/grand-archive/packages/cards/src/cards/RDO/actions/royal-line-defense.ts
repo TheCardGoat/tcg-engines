@@ -165,7 +165,7 @@ export const royalLineDefense: GrandArchiveCard<GrandArchiveAbilityDefinition, "
                       kind: "each",
                       collection: {
                         zones: ["field"],
-                        player: "controller",
+                        player: "each-player",
                         filter: {
                           kind: "all",
                           filters: [

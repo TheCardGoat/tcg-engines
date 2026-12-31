@@ -29,9 +29,13 @@ export const sirEctorBlusteryKnight: CharacterCard = {
   willpower: 4,
   lore: 2,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_c786082c67d6430abc26b979cf546791",
+    tcgPlayer: "722540",
+  },
   text: [
     {
-      title: "Well Deserved",
+      title: "WELL DESERVED",
       description:
         "During your turn, whenever this character banishes another character in a challenge, draw a card.",
     },

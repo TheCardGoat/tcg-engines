@@ -20,11 +20,8 @@ export const theSuspenseIsKillingMe = definePitchFamily(
           },
           duration: "while-in-arena",
           appliesTo: {
-            next: {
-              typeBox: {
-                subtypes: ["Attack"],
-              },
-            },
+            next: {},
+            events: ["attack"],
           },
         },
       },

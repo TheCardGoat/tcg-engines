@@ -1,5 +1,3 @@
-import { testFabArt } from "./presentation-test-provider";
-const { resolveFabCardArt } = testFabArt;
 import { FabPresentationTestProvider } from "./presentation-test-provider";
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render as renderRaw, screen, within } from "@testing-library/react";
@@ -133,32 +131,6 @@ describe("FabPitchStackOrderingPanel", () => {
       screen.getByRole("button", { name: "Choose Charlie as the first pitched card drawn" }),
     ).not.toBeNull();
     expect(onComplete).not.toHaveBeenCalled();
-  });
-
-  it("resolves each card's art through its chosen printing identity", async () => {
-    const buckwildIdentity = {
-      canonicalId: "tCkMg9kPCkhTDTbJkdHjB",
-      printingId: "pzMPggLDLGfBLcqPzbH6R",
-    } as const;
-    const expectedBoardImage = resolveFabCardArt(buckwildIdentity).boardImageUrl;
-    expect(expectedBoardImage).toBeDefined();
-
-    render(
-      <FabPitchStackOrderingPanel
-        input={orderingInput(["Buckwild", "Unknown candidate"])}
-        identityForCard={(instanceId) =>
-          instanceId === "pitch-1" ? buckwildIdentity : { canonicalId: "canon-bravo" }
-        }
-        onComplete={() => {}}
-      />,
-    );
-
-    const images = document.querySelectorAll(".fab-pitch-order-art img");
-    expect(images).toHaveLength(1);
-    expect(images[0]!.getAttribute("src")).toBe(expectedBoardImage);
-    // Without a chosen printing the panel falls back to the letter label.
-    expect(document.querySelectorAll(".fab-pitch-order-art span")).toHaveLength(1);
-    expect(document.querySelector(".fab-pitch-order-art span")?.textContent).toBe("Un");
   });
 });
 

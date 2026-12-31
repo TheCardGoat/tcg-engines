@@ -29,6 +29,10 @@ export const mamImeldaNononsenseAncestor: CharacterCard = {
   willpower: 5,
   lore: 2,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_d427dd3e4f864f1197c89a08d11d0044",
+    tcgPlayer: "722401",
+  },
   text: [
     {
       title: "Let Me Through",

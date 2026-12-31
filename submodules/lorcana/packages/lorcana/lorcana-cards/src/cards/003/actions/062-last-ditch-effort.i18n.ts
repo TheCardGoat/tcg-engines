@@ -11,11 +11,11 @@ export const lastditchEffortI18n: Record<Languages, I18nProperties> = {
   },
   fr: {
     name: "Effort désespéré",
-    text: "Choisissez un personnage adverse et épuisez-le. Choisissez ensuite l'un de vos personnages qui gagne <Offensif> +2 jusqu'à la fin du tour.",
+    text: "Choisissez un personnage adverse et épuisez-le. Choisissez l'un de vos personnages qui gagne <Offensif> +2 jusqu'à la fin du tour.",
   },
   it: {
     name: "Ultimo Tentativo Disperato",
-    text: "Impegna un personaggio avversario a tua scelta. Poi un tuo personaggio a tua scelta ottiene <Sfidante> +2 per questo turno. (Riceve +2 {S} mentre sta sfidando.)",
+    text: "Impegna un personaggio avversario a tua scelta. Un tuo personaggio a tua scelta ottiene <Sfidante> +2 per questo turno. (Riceve +2 {S} mentre sta sfidando.)",
   },
   es: {
     name: "Esfuerzo de último momento",

@@ -35,7 +35,7 @@ export const judyHoppsUncoveringCluesD23: CharacterCard = {
   },
   text: [
     {
-      title: "Thorough Investigation",
+      title: "THOROUGH INVESTIGATION",
       description:
         "When you play this character and whenever she quests, look at the top 3 cards of your deck. You may reveal a Detective character card and put it into your hand. Put the rest on the bottom of your deck in any order.",
     },

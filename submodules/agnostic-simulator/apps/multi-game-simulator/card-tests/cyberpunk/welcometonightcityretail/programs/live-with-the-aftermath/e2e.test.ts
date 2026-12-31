@@ -5,7 +5,10 @@ import {
   welcomeToNightCityRetailMoxInciters,
 } from "@tcg/cyberpunk-cards";
 import { CYBERPUNK_P1, CYBERPUNK_P2 } from "@cyberpunk/testing/cyberpunk-simulator-pom";
-import { createPlaywrightCyberpunkSimulatorPom } from "@e2e/poms/CyberpunkPlaywrightHarnessClient";
+import {
+  createPlaywrightCyberpunkSimulatorPom,
+  waitForCyberpunkInput,
+} from "@e2e/poms/CyberpunkPlaywrightHarnessClient";
 import {
   progLiveWithTheAftermathActiveOnlyRetail,
   progLiveWithTheAftermathNoUnitsRetail,
@@ -19,6 +22,7 @@ async function selectBoardTarget(page: Page, cardId: string): Promise<void> {
   );
   await expect(card).toBeVisible();
   await card.click({ position: { x: 5, y: 5 } });
+  await waitForCyberpunkInput(page);
 }
 
 test("Live with the Aftermath - each player defeats their own Unit", async ({ page }) => {
@@ -164,13 +168,18 @@ test("Live with the Aftermath - only the rival has a Unit", async ({ page }) => 
     .toBe(7);
 
   await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(mobileBoard).toHaveCount(0);
   await pom.takeControl(CYBERPUNK_P2);
   await page.setViewportSize({ width: 390, height: 844 });
+  const playerZones = mobileBoard.getByTestId("player-zone-summary-bar");
+  await expect(playerZones).toHaveAttribute("aria-label", /\bTrash 0\b/);
   await selectBoardTarget(page, rival.instanceId);
+  await expect(playerZones).toHaveAttribute("aria-label", /\bTrash 1\b/);
   await expect(
     page.getByRole("button", { name: /resolving program: live with the aftermath/i }),
   ).toHaveCount(0);
   await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(mobileBoard).toHaveCount(0);
   await pom.getCardInZoneByDefinitionId(
     "trash",
     CYBERPUNK_P2,

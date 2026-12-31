@@ -5,7 +5,8 @@ export const skeletalPuppetryI18n = defineFamilyI18n(skeletalPuppetry, {
   en: {
     name: "Skeletal Puppetry",
     typeText: "Necromancer Action",
-    text: "You may discard an ally rather than pay this card's {r} cost.\nYour next ally attack this turn gets +3{p} and go again.\nGo again",
+    text: ({ powerBonus }) =>
+      `You may discard an ally rather than pay this card's {r} cost.\nYour next ally attack this turn gets +${powerBonus}{p} and go again.\nGo again`,
   },
 });
 

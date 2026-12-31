@@ -43,47 +43,40 @@ export const gd03JachinDue127: BaseCard = {
   effects: [
     {
       type: "triggered",
-      activation: {
-        timing: ["burst"],
-      },
-      directives: [
-        {
-          action: {
-            action: "deploySelf",
-          },
-        },
-      ],
+      activation: { timing: ["burst"] },
+      directives: [{ action: { action: "deploySelf" } }],
       sourceText: "【Burst】Deploy this card.",
     },
     {
       type: "triggered",
-      activation: {
-        timing: ["deploy"],
-      },
+      activation: { timing: ["deploy"] },
       directives: [
         {
           action: {
-            action: "addShieldToHand",
-            count: 1,
-          },
-        },
-        {
-          action: {
-            action: "statModifier",
-            stat: "ap",
-            amount: 3,
-            duration: "thisTurn",
-            target: {
-              owner: "friendly",
-              cardType: "unit",
-              attributeFilters: [
+            action: "resolveThenQueue",
+            first: { action: "addShieldToHand", count: 1 },
+            followUp: {
+              type: "triggered",
+              activation: { timing: [] },
+              directives: [
                 {
-                  attribute: "trait",
-                  comparison: "includes",
-                  value: "zaft",
+                  action: {
+                    action: "statModifier",
+                    stat: "ap",
+                    amount: 3,
+                    duration: "thisTurn",
+                    target: {
+                      owner: "friendly",
+                      cardType: "unit",
+                      count: 1,
+                      attributeFilters: [
+                        { attribute: "trait", comparison: "includes", value: "zaft" },
+                      ],
+                    },
+                  },
                 },
               ],
-              count: 1,
+              sourceText: "Choose 1 friendly (ZAFT) Unit. It gets AP+3 during this turn.",
             },
           },
         },

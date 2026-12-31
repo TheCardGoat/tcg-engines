@@ -2,7 +2,7 @@
 
 ## Why the previous validation was insufficient
 
-The first pass (see `VALIDATION-REPORT.md`) proved the **mobile UI can be driven** for all 89 retail
+The first pass proved the **mobile UI can be driven** for all 89 retail
 cards (0 crashes, 69 full happy paths). It did **not** prove the targeting, selection, and outcome
 logic is _correct_. The harness used a generic "tap the card, tap the first target, accept any state
 delta" strategy. That strategy has a fatal blind spot: **it cannot tell a correct target from an

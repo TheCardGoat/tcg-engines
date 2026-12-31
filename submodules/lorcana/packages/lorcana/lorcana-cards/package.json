@@ -14,6 +14,15 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./constructed-legality": "./src/utils/constructed-legality.ts",
+    "./project-images": "./src/utils/project-images.ts",
+    "./printing-image": "./src/utils/printing-image.ts",
+    "./set-releases": "./src/utils/set-releases.ts",
+    "./fixture-catalog": "./src/simulator-fixtures/catalog/index.ts",
+    "./fixture-catalog/regressions": "./src/simulator-fixtures/catalog/regressions/index.ts",
+    "./fixture-catalog/*": "./src/simulator-fixtures/catalog/*.ts",
+    "./simulator-fixtures": "./src/simulator-fixtures/index.ts",
+    "./practice-decks": "./src/practice-decks/index.ts",
     "./deck-list-resolver": {
       "types": "./src/utils/deck-list-resolver.ts",
       "default": "./src/utils/deck-list-resolver.ts"
@@ -96,11 +105,11 @@
     }
   },
   "scripts": {
-    "build": "tsc --noEmit && mkdir -p dist",
-    "typecheck": "tsc --noEmit",
-    "check-types": "tsc --noEmit",
-    "format": "vp fmt ./src",
-    "lint": "vp lint ./src",
+    "build": "bun check --no-script && mkdir -p dist",
+    "typecheck": "bun check --no-script",
+    "check-types": "bun check --no-script",
+    "format": "bun fmt --no-script ./src",
+    "lint": "bun lint --no-script ./src",
     "test": "bun test src --bail=10 --only-failures",
     "test:watch": "bun test --watch src",
     "test:coverage": "bun test --coverage src",
@@ -108,6 +117,7 @@
     "fetch": "bun scripts/fetch-inputs.ts",
     "fetch:all-locales": "bun scripts/fetch-inputs.ts",
     "generate": "bun scripts/generate-cards.ts && bun run format",
+    "project:images": "bun scripts/generators/project-images.ts",
     "generate-cards:all": "bun scripts/generate-cards-all.ts",
     "generate-legacy-card-map": "bun scripts/generate-legacy-card-map.ts",
     "audit:stable-ids": "bun scripts/audit-stable-card-ids.ts --strict",
@@ -120,6 +130,7 @@
     "update-translations": "bun run fetch:all-locales && bun run generate-localization"
   },
   "dependencies": {
+    "@logtape/logtape": "^2.0.4",
     "@tcg/card-model": "link:../../../../agnostic-simulator/packages/card-model",
     "@tcg/lorcana-engine": "workspace:*",
     "@tcg/lorcana-types": "workspace:*",

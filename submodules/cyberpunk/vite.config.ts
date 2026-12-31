@@ -4,10 +4,7 @@ import { defineConfig } from "vite-plus";
 const isWorkspaceRoot = resolve(process.cwd()) === import.meta.dirname;
 
 export default defineConfig({
-  staged: {
-    "*": "vp check --fix",
-  },
-  lint: { options: { typeAware: true, typeCheck: true } },
+  fmt: { ignorePatterns: ["generated/tcg-knowledge-cards.json"] },
   test: {
     environment: "jsdom",
     // Match the CI runner capacity; simulation tests have wall-clock budgets.
@@ -28,7 +25,7 @@ export default defineConfig({
     tasks: {
       "ci:check": {
         command:
-          'node --test tools/card-faq-inventory.checks.mjs && vp fmt "**/*.{ts,tsx,css}" --check && vp check --no-fmt && node packages/cards/scripts/audit-canonical-card-layout.mjs && node tools/check-card-faq-coverage.mjs --all-tests',
+          'node --test tools/card-faq-inventory.checks.mjs && bun fmt --no-script "**/*.{ts,tsx,css}" --check && bun lint --no-script && node packages/cards/scripts/audit-canonical-card-layout.mjs && node tools/check-card-faq-coverage.mjs --all-tests',
         cache: false,
       },
       "ci:faq": {
@@ -37,7 +34,7 @@ export default defineConfig({
         cache: false,
       },
       "ci:full": {
-        command: "vp run ci:check && bunx turbo run build",
+        command: "vp run ci:check && vp run build",
         cache: false,
       },
       pack: {
@@ -63,7 +60,7 @@ export default defineConfig({
         input: [{ auto: true }, "!node_modules/.vite/task-cache/**", "!dist/**", "!*.tsbuildinfo"],
       },
       ready: {
-        command: "vp fmt && vp lint && vp run -r test && vp run -r build",
+        command: "bun fmt --no-script && bun lint --no-script && vp run -r test && vp run -r build",
         input: [
           { auto: true },
           "!node_modules/.vite/task-cache/**",

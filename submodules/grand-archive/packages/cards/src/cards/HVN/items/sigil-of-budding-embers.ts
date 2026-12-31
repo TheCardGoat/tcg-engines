@@ -88,6 +88,13 @@ export const sigilOfBuddingEmbers: GrandArchiveCard<GrandArchiveAbilityDefinitio
               },
             },
           ],
+          variables: [
+            {
+              symbol: "X",
+              kind: "chosen",
+              minimum: 0,
+            },
+          ],
           restrictions: [
             {
               kind: "static",

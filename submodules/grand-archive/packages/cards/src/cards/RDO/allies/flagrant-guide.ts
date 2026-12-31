@@ -71,46 +71,57 @@ export const flagrantGuide: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
               kind: "sequence",
               effects: [
                 {
-                  kind: "level-up",
-                  subject: {
-                    kind: "champion",
-                    player: "controller",
+                  kind: "attempt",
+                  effect: {
+                    kind: "level-up",
+                    subject: {
+                      kind: "champion",
+                      player: "controller",
+                    },
+                    ignoreCosts: true,
                   },
-                  ignoreCosts: true,
+                  bindSucceededAs: "prior-effect-succeeded",
                 },
                 {
-                  kind: "deal-damage",
-                  source: {
-                    kind: "source",
+                  kind: "conditional",
+                  condition: {
+                    kind: "effect-succeeded",
+                    binding: "prior-effect-succeeded",
                   },
-                  recipient: {
-                    kind: "champion",
-                    player: "controller",
-                  },
-                  amount: {
-                    kind: "calculate",
-                    operator: "add",
-                    operands: [
-                      6,
-                      {
-                        kind: "calculate",
-                        operator: "multiply",
-                        operands: [
-                          {
-                            kind: "property",
-                            subject: {
-                              kind: "champion",
-                              player: "controller",
+                  then: {
+                    kind: "deal-damage",
+                    source: {
+                      kind: "source",
+                    },
+                    recipient: {
+                      kind: "champion",
+                      player: "controller",
+                    },
+                    amount: {
+                      kind: "calculate",
+                      operator: "add",
+                      operands: [
+                        6,
+                        {
+                          kind: "calculate",
+                          operator: "multiply",
+                          operands: [
+                            {
+                              kind: "property",
+                              subject: {
+                                kind: "champion",
+                                player: "controller",
+                              },
+                              property: "level",
+                              basis: "base",
                             },
-                            property: "level",
-                            basis: "base",
-                          },
-                          4,
-                        ],
-                      },
-                    ],
+                            4,
+                          ],
+                        },
+                      ],
+                    },
+                    preventable: false,
                   },
-                  preventable: false,
                 },
               ],
             },

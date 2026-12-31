@@ -40,24 +40,29 @@ export const scavengingRaccoon: GrandArchiveCard<GrandArchiveAbilityDefinition, 
               },
             },
           },
-          effect: {
-            kind: "banish",
-            player: "controller",
-            selection: {
-              id: "banished-cards",
-              kind: "choice",
-              declared: "resolution",
+          targets: [
+            {
+              id: "target-graveyard-cards",
+              kind: "target",
+              declared: "announcement",
               chooser: "controller",
               count: {
                 kind: "up-to",
                 amount: 2,
               },
+              unique: true,
+              singleZoneOwner: true,
               candidates: {
                 kind: "card",
-                zones: ["hand"],
-                relationship: "zone-of",
-                player: "controller",
+                zones: ["graveyard"],
               },
+            },
+          ],
+          effect: {
+            kind: "banish-object",
+            subject: {
+              kind: "bound",
+              binding: "target-graveyard-cards",
             },
           },
         },

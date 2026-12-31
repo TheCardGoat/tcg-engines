@@ -1,0 +1,98 @@
+[
+  {
+    "id": "0:p2:hand:4",
+    "kind": "card-flip",
+    "phase": "started",
+    "at": 8668
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "card.move",
+      "assetUrl": "https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/card-slide-1.ogg",
+      "gain": 1
+    },
+    "at": 9022.29999999702
+  },
+  {
+    "id": "0:p2:hand:4",
+    "kind": "card-flip",
+    "phase": "settled",
+    "at": 9023
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "card.move",
+      "playbackId": 1063,
+      "timingSource": "howler-callback",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 9087.89999999851
+  },
+  {
+    "id": "0:fixture:other",
+    "kind": "card-flip",
+    "phase": "started",
+    "at": 9171
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "card.play",
+      "assetUrl": "https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/card-place-2.ogg",
+      "gain": 1
+    },
+    "at": 9520.599999997765
+  },
+  {
+    "id": "0:fixture:other",
+    "kind": "card-flip",
+    "phase": "settled",
+    "at": 9520.89999999851
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "card.play",
+      "playbackId": 1064,
+      "timingSource": "howler-callback",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 9544.39999999851
+  },
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "started",
+    "at": 9548.89999999851
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "combat.hit",
+      "assetUrl": "https://cdn.tcg.online/public/riftbound/audio/fantasy-deck-builder/v1/combat-hit.6d0b519113b11a62.mp3",
+      "gain": 1
+    },
+    "at": 9671.199999999255
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "combat.hit",
+      "playbackId": 1065,
+      "timingSource": "howler-callback",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 9700.29999999702
+  },
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "settled",
+    "at": 10038.5
+  }
+]

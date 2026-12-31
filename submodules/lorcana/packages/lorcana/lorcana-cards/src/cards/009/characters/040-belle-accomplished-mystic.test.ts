@@ -1,8 +1,15 @@
 import { describe, expect, it } from "bun:test";
-import { LorcanaMultiplayerTestEngine } from "@tcg/lorcana-engine/testing";
-import { simbaProtectiveCub, mickeyMouseTrueFriend } from "../../001";
+import { LorcanaMultiplayerTestEngine, createMockCharacter } from "@tcg/lorcana-engine/testing";
+import { simbaProtectiveCub } from "../../001";
 import { goofyKnightForADay } from "../../002";
 import { belleAccomplishedMystic } from "./040-belle-accomplished-mystic";
+
+const damagedAlly = createMockCharacter({
+  id: "belle-damaged-ally",
+  name: "Damaged ally",
+  cost: 1,
+  willpower: 5,
+});
 
 describe("Belle - Accomplished Mystic", () => {
   describe("ENHANCED HEALING - When you play this character, move up to 3 damage counters from chosen character to chosen opposing character.", () => {
@@ -38,7 +45,7 @@ describe("Belle - Accomplished Mystic", () => {
         {
           hand: [belleAccomplishedMystic],
           inkwell: belleAccomplishedMystic.cost,
-          play: [{ card: mickeyMouseTrueFriend, damage: 3 }],
+          play: [{ card: damagedAlly, damage: 3 }],
         },
         {
           play: [goofyKnightForADay],
@@ -51,11 +58,11 @@ describe("Belle - Accomplished Mystic", () => {
       expect(
         testEngine.asPlayerOne().resolvePendingByCard(belleAccomplishedMystic, {
           resolveOptional: true,
-          targets: [mickeyMouseTrueFriend, goofyKnightForADay],
+          targets: [damagedAlly, goofyKnightForADay],
         }),
       ).toBeSuccessfulCommand();
 
-      expect(testEngine.asPlayerOne().getDamage(mickeyMouseTrueFriend)).toBe(0);
+      expect(testEngine.asPlayerOne().getDamage(damagedAlly)).toBe(0);
       expect(testEngine.asPlayerTwo().getDamage(goofyKnightForADay)).toBe(3);
     });
 

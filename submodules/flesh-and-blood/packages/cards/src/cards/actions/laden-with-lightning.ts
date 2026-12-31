@@ -17,11 +17,8 @@ export const ladenWithLightning = definePitchFamily(fabPitchFamilies["laden-with
         },
         duration: "this-turn",
         appliesTo: {
-          next: {
-            typeBox: {
-              subtypes: ["Attack"],
-            },
-          },
+          next: {},
+          events: ["attack"],
         },
       },
     },

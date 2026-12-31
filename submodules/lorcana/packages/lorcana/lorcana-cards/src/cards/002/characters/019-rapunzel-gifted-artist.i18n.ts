@@ -17,31 +17,31 @@ export const rapunzelGiftedArtistI18n: Record<Languages, I18nProperties> = {
   },
   de: {
     name: "Rapunzel",
-    version: "Gifted Artist",
+    version: "Talentierte Künstlerin",
     text: [
       {
         title:
-          "<Shift> 3 (You may pay 3 {I} to play this on top of one of your characters named Rapunzel.)",
+          "<Gestaltwandel> 3 (Du kannst 3 {I} zahlen, um diesen Charakter auf einen deiner Rapunzel-Charaktere auszuspielen.)",
       },
       {
-        title: "Let Your Power Shine",
+        title: "Kannst so mächtig sein",
         description:
-          "Whenever you remove 1 or more damage from one of your characters, you may draw a card.",
+          "Jedes Mal, wenn du 1 oder mehr Schaden von einem deiner Charaktere entfernst, darfst du 1 Karte ziehen.",
       },
     ],
   },
   fr: {
-    name: "Rapunzel",
-    version: "Gifted Artist",
+    name: "Raiponce",
+    version: "Artiste douée",
     text: [
       {
         title:
-          "<Shift> 3 (You may pay 3 {I} to play this on top of one of your characters named Rapunzel.)",
+          "<Alter> 3 (Vous pouvez payer 3 {I} pour jouer ce personnage sur l'un de vos personnages Raiponce.)",
       },
       {
-        title: "Let Your Power Shine",
+        title: "Répands ta magie",
         description:
-          "Whenever you remove 1 or more damage from one of your characters, you may draw a card.",
+          "Chaque fois que vous retirez au moins 1 jeton Dommage de l'un de vos personnages, vous pouvez piocher 1 carte.",
       },
     ],
   },

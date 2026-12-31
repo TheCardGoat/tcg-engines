@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { createSimulatorAnimationScope } from "@tcg/simulator-ui";
 import type { AnimationPlanV2 } from "@tcg/protocol";
+import type { CompiledAudioCue } from "@tcg/simulator-runtime/animation";
 
 const Scope = createSimulatorAnimationScope<number>();
 const motionGlobal = globalThis as typeof globalThis & {
@@ -28,13 +29,34 @@ const plan: AnimationPlanV2 = {
 const settled = vi.fn();
 const cancelAudio = vi.fn();
 const scheduleAudio = vi.fn();
-function Controls() {
+const phasePlan: AnimationPlanV2 = {
+  id: "phase-only",
+  version: 2,
+  steps: [
+    {
+      id: "phase",
+      type: "phaseChange",
+      from: "main",
+      variant: "phase",
+      to: "combat",
+      audioCue: "effect.trigger",
+      audioOffsetMs: 500,
+      durationMs: 800,
+    },
+  ],
+};
+function Controls({ updatePlan }: { updatePlan: AnimationPlanV2 }) {
   const actions = Scope.useActions();
   const state = Scope.useState();
   const status = Scope.useStatus();
   const next = () => {
     const version = (state.authoritativeVersion ?? 0) + 1;
-    actions.enqueue({ version, state: version, plan, correlationId: `update-${version}` });
+    actions.enqueue({
+      version,
+      state: version,
+      plan: updatePlan,
+      correlationId: `update-${version}`,
+    });
   };
   return (
     <>
@@ -66,8 +88,10 @@ function Controls() {
 function Harness({
   live = false,
   speed = "normal",
+  updatePlan = plan,
 }: {
   live?: boolean;
+  updatePlan?: AnimationPlanV2;
   speed?: "off" | "normal" | "slow";
 }) {
   return (
@@ -84,7 +108,7 @@ function Harness({
       onCancelAudio={cancelAudio}
       onScheduleAudio={scheduleAudio}
     >
-      <Controls />
+      <Controls updatePlan={updatePlan} />
     </Scope.Root>
   );
 }
@@ -100,7 +124,7 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
   vi.restoreAllMocks();
-  vi.clearAllMocks();
+  vi.resetAllMocks();
   motionGlobal.__TCG_TEST_DISABLE_SIMULATOR_MOTION__ = original;
 });
 
@@ -116,6 +140,35 @@ describe("shared animation timeline through rendered controls", () => {
     expect(screen.getByTestId("board").textContent).toBe("1");
     expect(settled).toHaveBeenCalledTimes(1);
   });
+  it.each(["play", "seek"] as const)(
+    "settles a phase-only command before its sound and handles %s",
+    async (action) => {
+      const played = vi.fn();
+      let pending: ReturnType<typeof setTimeout> | undefined;
+      scheduleAudio.mockImplementation((cues: readonly CompiledAudioCue[]) => {
+        const cue = cues[0];
+        if (cue) pending = setTimeout(() => played(cue.cue), cue.startAtMs);
+      });
+      cancelAudio.mockImplementation(() => clearTimeout(pending));
+
+      render(<Harness updatePlan={phasePlan} />);
+      fireEvent.click(screen.getByText("Receive update"));
+      await tick(100);
+      expect(screen.getByText("Game action").hasAttribute("disabled")).toBe(false);
+      expect(settled).toHaveBeenCalledTimes(1);
+      expect(played).not.toHaveBeenCalled();
+      expect(cancelAudio).not.toHaveBeenCalled();
+
+      if (action === "seek") fireEvent.click(screen.getByText("Seek"));
+      await tick(500);
+      if (action === "seek") {
+        expect(cancelAudio).toHaveBeenCalledTimes(1);
+        expect(played).not.toHaveBeenCalled();
+      } else {
+        expect(played).toHaveBeenCalledExactlyOnceWith("effect.trigger");
+      }
+    },
+  );
   it("cancels old completion and sound when seeking to a new snapshot", async () => {
     render(<Harness />);
     fireEvent.click(screen.getByText("Receive update"));

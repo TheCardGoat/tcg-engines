@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import type { CSSProperties, MouseEvent } from "react";
-import { useTargeting } from "@tcg/simulator-ui";
+import { useTargeting, type SimulatorEntityVisualProps } from "@tcg/simulator-ui";
 
 import { useHasHover } from "../../lib/use-has-hover.ts";
 import { CardBack } from "./card/CardBack.tsx";
@@ -34,6 +34,7 @@ export interface GameCardProps extends GameCardData {
 
 export type GameCardVisualProps = Omit<GameCardProps, "onClick"> & {
   readonly onClick?: (event: MouseEvent<HTMLDivElement>) => void;
+  readonly faceProps?: SimulatorEntityVisualProps["faceProps"];
   readonly imageLoading?: "eager" | "lazy";
 };
 
@@ -43,6 +44,7 @@ export type GameCardVisualProps = Omit<GameCardProps, "onClick"> & {
  */
 export function GameCardVisual({
   imageLoading,
+  faceProps,
   size,
   scale,
   useContainerSize = false,
@@ -72,6 +74,7 @@ export function GameCardVisual({
     />
   ) : (
     <CardFace
+      faceProps={faceProps}
       imageLoading={imageLoading}
       card={card}
       width={displayWidth}

@@ -37,6 +37,22 @@ export const swuDurasteelPlating = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010086_EN_Durasteel_Plating_2ca822b13c.png",
     },
+    {
+      id: "3795750939",
+      artId: "swu-db:3795750939",
+      setCode: "ASH",
+      collectorNumber: "350",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/350.png",
+    },
+    {
+      id: "8702267813",
+      artId: "swu-db:8702267813",
+      setCode: "ASH",
+      collectorNumber: "588",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/588.png",
+    },
   ],
   abilities: [
     {

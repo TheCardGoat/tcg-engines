@@ -29,13 +29,17 @@ export const arthurMerlinsAssistant: CharacterCard = {
   willpower: 3,
   lore: 1,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_dd1a7690686d422786c061c6ebeea9ba",
+    tcgPlayer: "722522",
+  },
   text: [
     {
-      title: "Magical Travel",
+      title: "MAGICAL TRAVEL",
       description: "When you play this character, you may move him to a location for free.",
     },
     {
-      title: "Arcane Deliveries",
+      title: "ARCANE DELIVERIES",
       description:
         "Once during your turn, whenever this character moves to a location, get 1 ink drop. (You may remove an ink drop to pay 1 {I}.)",
     },

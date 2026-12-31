@@ -5,8 +5,8 @@ description: Compatibility router for the migrated Lorcana triage-player-report 
 
 # Player Report Compatibility Router
 
-Read and follow the repository's canonical
-[`triage-player-report` command](../../../../../.agents/commands/triage-player-report.md).
+Use the root command `.agents/commands/triage-player-report.md` in the private checkout.
+In the public mirror, follow the [Lorcana command](../../commands/triage-player-report.md).
 It owns replay evidence, card lookup, rules validation, TDD, implementation,
 and external-write boundaries.
 

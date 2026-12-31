@@ -1,0 +1,75 @@
+import type { CardEffect, UnitCard } from "@tcg/gundam-types";
+
+export const st14GearaDogaHeavyArmedType004: UnitCard = {
+  cardNumber: "ST14-004",
+  name: "Geara Doga (Heavy Armed Type)",
+  type: "unit",
+  color: "white",
+  traits: ["neo zeon"],
+  id: "ST14-004",
+  canonicalId: "ST14-004",
+  externalIds: { bandai: "gundam:st14-004" },
+  slug: "geara-doga-heavy-armed-type-st14-004",
+  displayName: "Geara Doga (Heavy Armed Type)",
+  rulesText:
+    "<Blocker> (Rest this Unit to change the attack target to it.)\nThis Unit can't choose the enemy player as its attack target.",
+  set: { code: "ST14", name: "Heavy Dominion [ST14]", packageId: "616014" },
+  printNumber: "ST14-004",
+  printings: [
+    {
+      id: "ST14-004",
+      artId: "ST14-004",
+      setCode: "ST14",
+      collectorNumber: "ST14-004",
+      cardNumber: "ST14-004",
+      set: { code: "ST14", name: "Heavy Dominion [ST14]", packageId: "616014" },
+      rarity: "common",
+      finish: "standard",
+      imageUrl: "",
+      sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/ST14-004.webp?261016",
+      productName: "Heavy Dominion [ST14]",
+    },
+    {
+      id: "ST14-004-p1",
+      artId: "ST14-004_p1",
+      setCode: "ST14",
+      collectorNumber: "ST14-004-p1",
+      cardNumber: "ST14-004",
+      set: { code: "ST14", name: "Heavy Dominion [ST14]", packageId: "616014" },
+      rarity: "common",
+      finish: "parallel",
+      imageUrl: "",
+      sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/ST14-004_p1.webp?261016",
+      productName: "Heavy Dominion [ST14]",
+    },
+  ],
+  selectedPrintingId: "ST14-004",
+  imageUrl: "",
+  sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/ST14-004.webp?261016",
+  legality: "legal",
+  sourceTitle: "Mobile Suit Gundam Unicorn",
+  level: 1,
+  cost: 1,
+  ap: 2,
+  hp: 1,
+  battlefieldZones: ["space", "earth"],
+  effect:
+    "<Blocker> (Rest this Unit to change the attack target to it.)\nThis Unit can't choose the enemy player as its attack target.",
+  effects: [
+    {
+      type: "constant",
+      activation: {},
+      directives: [
+        {
+          action: {
+            action: "cantTargetPlayer",
+            whose: "opponent",
+          },
+        },
+      ],
+      sourceText: "This Unit can't choose the enemy player as its attack target.",
+    },
+  ] as CardEffect[],
+  keywordEffects: [{ keyword: "Blocker" }],
+  rarity: "common",
+};

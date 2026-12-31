@@ -1,7 +1,7 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { theVineToweringStalkI18n } from "./197-the-vine-towering-stalk.i18n";
 
-import { shift } from "../../../helpers/abilities/shift";
+import { classificationShift } from "../../../helpers/abilities/shift";
 
 export const theVineToweringStalk: CharacterCard = {
   id: "H1d",
@@ -51,7 +51,7 @@ export const theVineToweringStalk: CharacterCard = {
   ],
   classifications: ["Floodborn"],
   abilities: [
-    shift(7),
+    classificationShift("Floodborn", 7),
     {
       type: "static",
       name: "SATURATE",

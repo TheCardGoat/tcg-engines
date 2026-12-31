@@ -14,34 +14,33 @@ export const daisyDuckPirateCaptainP3PromoI18n: Record<Languages, I18nProperties
   },
   de: {
     name: "Daisy Duck",
-    version: "Pirate Captain",
+    version: "Piratenkapitänin",
     text: [
       {
-        title: "Distant Shores",
-        description:
-          "Whenever one of your Pirate characters quests while at a location, draw a card.",
+        title: "Ferne Ufer",
+        description: "Jedes Mal, wenn einer deiner Piraten an einem Ort erkundet, ziehe 1 Karte.",
       },
     ],
   },
   fr: {
-    name: "Daisy Duck",
-    version: "Pirate Captain",
+    name: "Daisy",
+    version: "Capitaine pirate",
     text: [
       {
-        title: "Distant Shores",
+        title: "Rivages lointains",
         description:
-          "Whenever one of your Pirate characters quests while at a location, draw a card.",
+          "Chaque fois que l'un de vos personnages Pirate sur un lieu est envoyé à l'aventure, piochez une carte.",
       },
     ],
   },
   it: {
-    name: "Daisy Duck",
-    version: "Pirate Captain",
+    name: "Paperina",
+    version: "Capitana Pirata",
     text: [
       {
-        title: "Distant Shores",
+        title: "Lidi Lontani",
         description:
-          "Whenever one of your Pirate characters quests while at a location, draw a card.",
+          "Ogni volta che uno dei tuoi personaggi Pirata va all'avventura mentre si trova in un luogo, pesca una carta.",
       },
     ],
   },

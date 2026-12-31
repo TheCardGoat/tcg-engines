@@ -91,22 +91,19 @@ export const frozenDivinity: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
             },
           },
           effect: {
-            kind: "conditional",
-            condition: {
-              kind: "not",
-              condition: {
-                kind: "history",
-                event: "champion-leveled-up",
-                window: "this-turn",
-                actor: "controller",
-                minimum: 1,
-              },
+            kind: "sacrifice",
+            subject: {
+              kind: "source",
             },
-            then: {
-              kind: "sacrifice",
-              subject: {
-                kind: "source",
-              },
+          },
+          interveningCondition: {
+            kind: "not",
+            condition: {
+              kind: "history",
+              event: "champion-leveled-up",
+              window: "this-turn",
+              actor: "controller",
+              minimum: 1,
             },
           },
         },

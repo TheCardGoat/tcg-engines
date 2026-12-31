@@ -160,25 +160,38 @@ export const tributeSinger: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
                   },
                 },
                 effect: {
-                  kind: "activate-card",
-                  subject: {
-                    kind: "bound",
-                    binding: "activated-harmony-or-melody",
-                  },
-                  costModifiers: [
-                    {
-                      operation: "subtract",
-                      amount: 3,
+                  kind: "conditional",
+                  condition: {
+                    kind: "collection-exists",
+                    collection: {
+                      binding: "activated-harmony-or-melody",
                     },
-                  ],
+                  },
+                  then: {
+                    kind: "optional",
+                    player: "controller",
+                    allOrNothing: true,
+                    effect: {
+                      kind: "activate-card",
+                      subject: {
+                        kind: "bound",
+                        binding: "activated-harmony-or-melody",
+                      },
+                      costModifiers: [
+                        {
+                          operation: "subtract",
+                          amount: 3,
+                        },
+                      ],
+                    },
+                  },
                 },
               },
               {
                 kind: "move",
                 subject: {
-                  kind: "binding-remainder",
+                  kind: "bound",
                   binding: "revealed-cards",
-                  excluding: "activated-harmony-or-melody",
                 },
                 from: "main-deck",
                 destination: {

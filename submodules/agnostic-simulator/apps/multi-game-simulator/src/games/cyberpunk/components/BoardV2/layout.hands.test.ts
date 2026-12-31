@@ -2,6 +2,8 @@ import { expect, test } from "vite-plus/test";
 import type { SideZoneViews, ZoneCardView } from "../../engine";
 import {
   fieldRowScales,
+  handHoverLift,
+  HAND_HOVER_SCALE,
   firstPages,
   HAND_FAN_SPAN,
   LOCAL_FAN_SPAN_MAX,
@@ -156,3 +158,19 @@ test("a crowded local hand stays on the table inside the local ceiling", () => {
     expect(p.rect[1]).toBeLessThan(TABLE_HEIGHT);
   }
 });
+
+for (const count of [1, 5, 14]) {
+  test(`hover reveals every card in a ${count}-card hand without crossing the control rail`, () => {
+    const placed = placeSeat(zones(localHand(count)), "player", false, { ...firstPages }).filter(
+      (p) => p.lane === "hand",
+    );
+    for (const { rect } of placed) {
+      const [x, y, width, height] = rect;
+      const bottom = y + (height * (1 + HAND_HOVER_SCALE)) / 2 - handHoverLift(rect);
+      expect(bottom).toBeCloseTo(TABLE_HEIGHT - 8);
+      expect(bottom - height * HAND_HOVER_SCALE).toBeGreaterThan(0);
+      expect(x - (width * (HAND_HOVER_SCALE - 1)) / 2).toBeGreaterThan(0);
+      expect(x + (width * (1 + HAND_HOVER_SCALE)) / 2).toBeLessThan(1260);
+    }
+  });
+}

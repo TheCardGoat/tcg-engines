@@ -3,7 +3,7 @@ import { FAB_DECK_CATALOG, getFabDeck, isFabTournamentDeck, listFabDecks } from 
 import { FAB_DECK_TEXT_FIXTURES } from "./deck-text-fixtures.ts";
 
 describe("FAB deck catalog", () => {
-  it("registers only format-legal tournament text lists under unique ids", () => {
+  it("preserves all tournament text lists under unique ids", () => {
     expect(FAB_DECK_CATALOG).toHaveLength(FAB_DECK_TEXT_FIXTURES.length);
     const ids = FAB_DECK_CATALOG.map((deck) => deck.id);
     expect(new Set(ids).size).toBe(FAB_DECK_CATALOG.length);

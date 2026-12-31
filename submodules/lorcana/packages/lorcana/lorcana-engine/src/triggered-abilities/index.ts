@@ -1243,6 +1243,7 @@ function getOccurrenceScope(
 ): string | undefined {
   if (
     trigger?.restrictions?.some((restriction) => restriction.type === "once-per-song") &&
+    !trigger.restrictions.some((restriction) => restriction.type === "once-per-turn") &&
     event?.triggerSourceCardId
   ) {
     return `song:${event.triggerSourceCardId}`;
@@ -2300,6 +2301,20 @@ export function finalizeResolutionBoundary(
             continue;
           }
           deduplicatedDiscardBatches.add(dedupeKey);
+        }
+
+        // CR 6.2.1: one song sung together is one trigger condition for
+        // "one or more characters sings", while per-singer triggers stay separate.
+        if (
+          event.event === "sing" &&
+          event.triggerSourceCardId &&
+          candidate.ability.trigger.restrictions?.some(
+            (restriction) => restriction.type === "once-per-song",
+          )
+        ) {
+          const songKey = `${candidateKey}:${event.triggerSourceCardId}`;
+          if (deduplicatedSingBatches.has(songKey)) continue;
+          deduplicatedSingBatches.add(songKey);
         }
 
         if (shouldSkipByNTimesPerTurn(ctx, candidate, event)) {

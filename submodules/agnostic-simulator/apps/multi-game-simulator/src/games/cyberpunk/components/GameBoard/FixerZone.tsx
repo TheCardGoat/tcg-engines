@@ -1,6 +1,6 @@
 import { IconChevronLeft, IconChevronRight, IconMinus, IconPlus } from "@tabler/icons-react";
 import { buildInteractionSubmissionForActionId } from "@tcg/protocol";
-import { AnimatedEntityCollection, AnimatedEntityNode } from "@tcg/simulator-ui";
+import { AnimatedEntityCollection, AnimatedEntityNode, TabletopDieButton } from "@tcg/simulator-ui";
 import {
   PLAYER_SIDE_TO_ID,
   interactionSubmissionToEngineAction,
@@ -167,28 +167,27 @@ export function FixerZone({
           <div className={classes.diceStack}>
             <AnimatedEntityCollection>
               {slots.map((die) => {
-                const candidate = isPicker && die.dieId !== null && allowedIds!.has(die.dieId);
+                const dieId = die.dieId;
+                const candidate = dieId !== null && allowedIds?.has(dieId) === true && isPicker;
+                const pick =
+                  dieId && (correction || candidate) ? () => handlePick(dieId) : undefined;
                 const stateClass = isPicker
                   ? candidate
                     ? classes.candidate
                     : classes.ineligible
                   : "";
                 const button = (
-                  <button
-                    type="button"
+                  <TabletopDieButton
+                    appearance="bare"
                     className={`${classes.slotBtn} ${stateClass}`}
                     data-testid="fixer-die"
                     data-die-type={die.dieType}
                     data-die-id={die.dieId ?? undefined}
                     data-sim-entity-id={die.dieId ?? undefined}
                     data-candidate={candidate ? "true" : "false"}
-                    disabled={!correction && isPicker && !candidate}
-                    onClick={
-                      die.dieId && (correction || candidate)
-                        ? () => handlePick(die.dieId!)
-                        : undefined
-                    }
-                    aria-label={candidate ? `Take ${die.label}` : die.label}
+                    disabled={!pick}
+                    onClick={pick}
+                    actionLabel={candidate ? `Take ${die.label}` : die.label}
                   >
                     <span
                       data-testid="card"
@@ -200,7 +199,7 @@ export function FixerZone({
                     >
                       <DieDisplay dieType={die.dieType} label={die.label} size="sm" />
                     </span>
-                  </button>
+                  </TabletopDieButton>
                 );
                 return die.dieId ? (
                   <AnimatedEntityNode

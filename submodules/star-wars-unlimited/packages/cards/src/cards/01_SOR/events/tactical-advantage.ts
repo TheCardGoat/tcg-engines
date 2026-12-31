@@ -40,14 +40,6 @@ export const swuTacticalAdvantage = {
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_124_Tactical_Advantage_dc518d12d9.png",
     },
     {
-      id: "TWI_124",
-      artId: "352",
-      setCode: "TWI",
-      collectorNumber: "124",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_124_Tactical_Advantage_dc518d12d9.png",
-    },
-    {
       id: "1542992747",
       artId: "352",
       setCode: "SOR",

@@ -40,6 +40,22 @@ export const swuEnochSolemnServant = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010027_EN_Enoch_204ed0a337.png",
     },
+    {
+      id: "2590637421",
+      artId: "swu-db:2590637421",
+      setCode: "ASH",
+      collectorNumber: "291",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/291.png",
+    },
+    {
+      id: "9923517021",
+      artId: "swu-db:9923517021",
+      setCode: "ASH",
+      collectorNumber: "529",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/529.png",
+    },
   ],
   abilities: [
     ability.triggered(

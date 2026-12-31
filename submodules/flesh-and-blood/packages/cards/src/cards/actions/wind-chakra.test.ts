@@ -12,7 +12,7 @@ import { homageToAncestorsBlue } from "../instants/homage-to-ancestors.ts";
 import { whisperingMistBlue } from "../instants/whispering-mist.ts";
 import { zen } from "../heroes/zen.ts";
 import { snatchRed } from "./snatch.ts";
-import { windChakraRed } from "./wind-chakra.ts";
+import { windChakraRed, windChakraYellow, windChakraBlue } from "./wind-chakra.ts";
 
 /**
  * Wind Chakra, Red (MST054) — Mystic Ninja Action, cost 0, 3{d}, go again.
@@ -22,11 +22,15 @@ import { windChakraRed } from "./wind-chakra.ts";
  */
 
 describe("Wind Chakra (MST054) AAA", () => {
-  it("happy: the next Crouching Tiger you play this turn gets +3{p}", () => {
+  it.each([
+    { card: windChakraRed, expected: 3 },
+    { card: windChakraYellow, expected: 2 },
+    { card: windChakraBlue, expected: 1 },
+  ])("$card.slug increases the next Crouching Tiger", ({ card, expected }) => {
     const game = FabTestEngine.start(
       {
         hero: zen,
-        hand: [windChakraRed, crouchingTiger],
+        hand: [card, crouchingTiger],
         actionPoints: 1,
         deck: 6,
       },
@@ -35,14 +39,12 @@ describe("Wind Chakra (MST054) AAA", () => {
     );
     const Zen = game.as(zen);
 
-    Zen.play(windChakraRed);
+    Zen.play(card);
     game.helpers.resolveUntilIdle();
     expectFabPlayer(Zen).toHaveAP(1);
     Zen.playAttack(crouchingTiger);
-
-    // Crouching Tiger printed 0 + 3 = 3.
-    expectCombat(game).toBeAtStep("defend").toHaveAttackPower(3);
-    expectFabCard(Zen, windChakraRed).toBeIn("graveyard");
+    expectCombat(game).toBeAtStep("defend").toHaveAttackPower(expected);
+    expectFabCard(Zen, card).toBeIn("graveyard");
   });
 
   it("boundary: a Generic attack is not a Crouching Tiger and stays at printed 4{p}", () => {

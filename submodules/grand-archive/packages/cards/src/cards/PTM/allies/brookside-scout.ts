@@ -31,6 +31,9 @@ export const brooksideScout: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
         {
           id: "9asvHr4bsz-a1",
           kind: "triggered",
+          label: {
+            name: "Deluge 3",
+          },
           text: "Deluge 3 — On Enter: If you have three or more water element cards in your graveyard, you may load an Aethercharge card from your graveyard into an Aetherwing weapon you control.",
           trigger: {
             kind: "event",

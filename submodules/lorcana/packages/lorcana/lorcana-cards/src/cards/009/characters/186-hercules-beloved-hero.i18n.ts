@@ -33,7 +33,7 @@ export const herculesBelovedHeroI18n: Record<Languages, I18nProperties> = {
     text: [
       {
         title:
-          "<Rempart> (Ce personnage peut entrer en jeu épuisé. Lorsqu'un adversaire défie l'un de vos personnages, il doit, si possible, choisir l'un de vos personnages avec Rempart.)",
+          "<Rempart> (Ce personnage peut entrer en jeu épuisé. Lorsqu'il défie l'un de vos personnages, un personnage adverse doit, s'il le peut, choisir l'un de vos personnages avec Rempart.)",
       },
       {
         title: "<Résistance> +1",

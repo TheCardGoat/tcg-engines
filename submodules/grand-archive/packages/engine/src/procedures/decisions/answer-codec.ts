@@ -1,3 +1,11 @@
+import { proposeGrandArchiveAethercallingLoads } from "./glimpse-loads.ts";
+import {
+  parseGrandArchiveCostSelections,
+  isGrandArchiveMemoryCostSelection,
+  isGrandArchiveCounterCostSelection,
+  type GrandArchiveCostSelection,
+} from "../../commands/commands.ts";
+import type { GrandArchiveTriggerAnnouncement } from "../activation/trigger-announcement.ts";
 import type { GrandArchiveZone } from "@tcg/grand-archive-types";
 import { grandArchiveObjectCurrentCharacteristics } from "../../rules/state/continuous.ts";
 import type {
@@ -39,14 +47,27 @@ interface GrandArchiveEffectAttackAnswer {
   readonly attackCostPayment?: GrandArchiveCostPaymentSelection;
 }
 
-interface GrandArchiveParsedTriggerAnnouncement {
-  readonly modeIds?: readonly string[];
-  readonly targets?: Readonly<Record<string, readonly GrandArchiveTargetId[]>>;
-  readonly variables?: Readonly<Partial<Record<"X" | "Y" | "Z", number>>>;
-}
-
 export class GrandArchiveDecisionAnswerCodec {
   public constructor(private readonly context: GrandArchiveCommandHandlerContext) {}
+
+  private parseCostSelections(value: unknown): readonly GrandArchiveCostSelection[] | null {
+    try {
+      const selections = parseGrandArchiveCostSelections(value);
+      if (!selections) return null;
+      for (const selection of selections) {
+        const ids = isGrandArchiveCounterCostSelection(selection)
+          ? selection.allocations.map((entry) => entry.objectId)
+          : isGrandArchiveMemoryCostSelection(selection)
+            ? [...selection.floatingMemoryCardIds, ...(selection.activeMemoryObjectIds ?? [])]
+            : selection;
+        if (!this.parseKnownObjectIds(ids)) return null;
+      }
+      return selections;
+    } catch (error) {
+      if (error instanceof Error && error.constructor === Error) return null;
+      throw error;
+    }
+  }
 
   private parseCostPaymentOrders(answer: unknown): readonly GrandArchiveCostPaymentOrder[] | null {
     if (!Array.isArray(answer)) return null;
@@ -245,16 +266,10 @@ export class GrandArchiveDecisionAnswerCodec {
         }
         reservePayment = payments;
       }
-      let costSelections: readonly (readonly GrandArchiveObjectId[])[] | undefined;
+      let costSelections: readonly GrandArchiveCostSelection[] | undefined;
       if ("costSelections" in entry) {
-        if (!Array.isArray(entry.costSelections)) return null;
-        const selections: GrandArchiveObjectId[][] = [];
-        for (const selection of entry.costSelections) {
-          if (!Array.isArray(selection)) return null;
-          const ids = this.parseKnownObjectIds(selection);
-          if (!ids) return null;
-          selections.push([...ids]);
-        }
+        const selections = this.parseCostSelections(entry.costSelections);
+        if (!selections) return null;
         costSelections = selections;
       }
       let paymentSourceIds: readonly GrandArchiveObjectId[] | undefined;
@@ -327,6 +342,7 @@ export class GrandArchiveDecisionAnswerCodec {
       "targets",
       "reservePayment",
       "floatingMemoryCardIds",
+      "activeMemoryObjectIds",
       "paymentContributions",
       "costSelections",
       "costPaymentOrders",
@@ -340,8 +356,9 @@ export class GrandArchiveDecisionAnswerCodec {
       targets?: Readonly<Record<string, readonly GrandArchiveTargetId[]>>;
       reservePayment?: readonly GrandArchiveReservePaymentSource[];
       floatingMemoryCardIds?: readonly GrandArchiveObjectId[];
+      activeMemoryObjectIds?: readonly GrandArchiveObjectId[];
       paymentContributions?: readonly GrandArchivePaymentContributionDeclaration[];
-      costSelections?: readonly (readonly GrandArchiveObjectId[])[];
+      costSelections?: readonly GrandArchiveCostSelection[];
       costPaymentOrders?: readonly GrandArchiveCostPaymentOrder[];
       costOptionIndex?: number;
       payOptionalCost?: boolean;
@@ -394,20 +411,20 @@ export class GrandArchiveDecisionAnswerCodec {
       if (!ids) return null;
       parsed.floatingMemoryCardIds = ids;
     }
+    if ("activeMemoryObjectIds" in answer) {
+      if (!Array.isArray(answer.activeMemoryObjectIds)) return null;
+      const ids = this.parseKnownObjectIds(answer.activeMemoryObjectIds);
+      if (!ids) return null;
+      parsed.activeMemoryObjectIds = ids;
+    }
     if ("paymentContributions" in answer) {
       const declarations = this.parsePaymentContributions(answer.paymentContributions);
       if (!declarations) return null;
       parsed.paymentContributions = declarations;
     }
     if ("costSelections" in answer) {
-      if (!Array.isArray(answer.costSelections)) return null;
-      const selections: GrandArchiveObjectId[][] = [];
-      for (const values of answer.costSelections) {
-        if (!Array.isArray(values)) return null;
-        const ids = this.parseKnownObjectIds(values);
-        if (!ids) return null;
-        selections.push([...ids]);
-      }
+      const selections = this.parseCostSelections(answer.costSelections);
+      if (!selections) return null;
       parsed.costSelections = selections;
     }
     if ("costPaymentOrders" in answer) {
@@ -463,6 +480,7 @@ export class GrandArchiveDecisionAnswerCodec {
       "revealForImbue",
       "kindleCardIds",
       "floatingMemoryCardIds",
+      "activeMemoryObjectIds",
       "paymentContributions",
       "costSelections",
       "costPaymentOrders",
@@ -480,8 +498,9 @@ export class GrandArchiveDecisionAnswerCodec {
       revealForImbue?: boolean;
       kindleCardIds?: readonly GrandArchiveObjectId[];
       floatingMemoryCardIds?: readonly GrandArchiveObjectId[];
+      activeMemoryObjectIds?: readonly GrandArchiveObjectId[];
       paymentContributions?: readonly GrandArchivePaymentContributionDeclaration[];
-      costSelections?: readonly (readonly GrandArchiveObjectId[])[];
+      costSelections?: readonly GrandArchiveCostSelection[];
       costPaymentOrders?: readonly GrandArchiveCostPaymentOrder[];
       costOptionIndex?: number;
       payOptionalCost?: boolean;
@@ -550,20 +569,20 @@ export class GrandArchiveDecisionAnswerCodec {
       if (!ids) return null;
       parsed.floatingMemoryCardIds = ids;
     }
+    if ("activeMemoryObjectIds" in answer) {
+      if (!Array.isArray(answer.activeMemoryObjectIds)) return null;
+      const ids = this.parseKnownObjectIds(answer.activeMemoryObjectIds);
+      if (!ids) return null;
+      parsed.activeMemoryObjectIds = ids;
+    }
     if ("paymentContributions" in answer) {
       const declarations = this.parsePaymentContributions(answer.paymentContributions);
       if (!declarations) return null;
       parsed.paymentContributions = declarations;
     }
     if ("costSelections" in answer) {
-      if (!Array.isArray(answer.costSelections)) return null;
-      const selections: GrandArchiveObjectId[][] = [];
-      for (const values of answer.costSelections) {
-        if (!Array.isArray(values)) return null;
-        const ids = this.parseKnownObjectIds(values);
-        if (!ids) return null;
-        selections.push([...ids]);
-      }
+      const selections = this.parseCostSelections(answer.costSelections);
+      if (!selections) return null;
       parsed.costSelections = selections;
     }
     if ("costPaymentOrders" in answer) {
@@ -642,59 +661,13 @@ export class GrandArchiveDecisionAnswerCodec {
     glimpsedCardIds: readonly GrandArchiveObjectId[],
     playerId: GrandArchivePlayerId,
   ): readonly GrandArchiveProposedEvent[] {
-    if (new Set(loads.map((load) => load.cardId)).size !== loads.length) {
-      throw new Error("A glimpsed card cannot be loaded more than once");
-    }
-    return loads.map((load) => {
-      const card = this.#state.objects[load.cardId];
-      const weapon = this.#state.objects[load.weaponId];
-      if (
-        !card ||
-        card.zone !== "main-deck" ||
-        card.ownerId !== playerId ||
-        !glimpsedCardIds.includes(card.id)
-      ) {
-        throw new Error("Aethercalling can only load a card in the current Glimpse");
-      }
-      const grantedAethercalling = grandArchiveGrantedKeywordsForAction(
-        this.#program,
-        this.#state,
-        playerId,
-        "glimpse",
-        card.id,
-      ).some((keyword) => keyword.name === "aethercalling");
-      if (
-        !grandArchiveObjectHasActiveKeyword(this.#program, this.#state, card, "aethercalling") &&
-        !grantedAethercalling
-      ) {
-        throw new Error("The glimpsed card does not have Aethercalling");
-      }
-      if (!weapon || weapon.zone !== "field" || weapon.controllerId !== playerId) {
-        throw new Error("Aethercalling requires an Aetherwing weapon you control");
-      }
-      const weaponCharacteristics = grandArchiveObjectCurrentCharacteristics(
-        this.#program,
-        this.#state,
-        weapon,
-      );
-      if (
-        !weaponCharacteristics.types.includes("WEAPON") ||
-        (!weaponCharacteristics.subtypes.includes("AETHERWING") &&
-          !grandArchiveObjectHasActiveKeyword(this.#program, this.#state, weapon, "aetherwing"))
-      ) {
-        throw new Error("Aethercalling requires an Aetherwing weapon you control");
-      }
-      return {
-        type: "object-moved" as const,
-        objectId: card.id,
-        from: "main-deck" as const,
-        to: "loaded" as const,
-        hostId: weapon.id,
-        actorId: playerId,
-        gameActionKind: "special-game-action" as const,
-        cause: { kind: "rule" as const, rule: "aethercalling-special-game-action" },
-      };
-    });
+    return proposeGrandArchiveAethercallingLoads(
+      this.#program,
+      this.#state,
+      loads,
+      glimpsedCardIds,
+      playerId,
+    );
   }
 
   public parseStarcallingAnswer(answer: object): GrandArchiveStarcallingAnswer | null {
@@ -769,7 +742,7 @@ export class GrandArchiveDecisionAnswerCodec {
     }
     const revealForImbue = "revealForImbue" in answer ? answer.revealForImbue : undefined;
     if (revealForImbue !== undefined && typeof revealForImbue !== "boolean") return null;
-    let costSelections: readonly (readonly GrandArchiveObjectId[])[] | undefined;
+    let costSelections: readonly GrandArchiveCostSelection[] | undefined;
     let costPaymentOrders: readonly GrandArchiveCostPaymentOrder[] | undefined;
     let kindleCardIds: readonly GrandArchiveObjectId[] | undefined;
     let paymentContributions: readonly GrandArchivePaymentContributionDeclaration[] | undefined;
@@ -784,14 +757,8 @@ export class GrandArchiveDecisionAnswerCodec {
       if (!paymentContributions) return null;
     }
     if ("costSelections" in answer) {
-      if (!Array.isArray(answer.costSelections)) return null;
-      const selections: GrandArchiveObjectId[][] = [];
-      for (const values of answer.costSelections) {
-        if (!Array.isArray(values)) return null;
-        const ids = this.parseKnownObjectIds(values);
-        if (!ids) return null;
-        selections.push([...ids]);
-      }
+      const selections = this.parseCostSelections(answer.costSelections);
+      if (!selections) return null;
       costSelections = selections;
     }
     if ("costPaymentOrders" in answer) {
@@ -856,7 +823,7 @@ export class GrandArchiveDecisionAnswerCodec {
     };
   }
 
-  public parseTriggerAnnouncement(answer: unknown): GrandArchiveParsedTriggerAnnouncement | null {
+  public parseTriggerAnnouncement(answer: unknown): GrandArchiveTriggerAnnouncement | null {
     if (typeof answer !== "object" || answer === null || Array.isArray(answer)) return null;
     let modeIds: readonly string[] | undefined;
     let targets: Readonly<Record<string, readonly GrandArchiveTargetId[]>> | undefined;

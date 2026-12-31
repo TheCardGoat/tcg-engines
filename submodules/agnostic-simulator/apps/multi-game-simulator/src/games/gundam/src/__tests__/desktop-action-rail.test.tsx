@@ -17,7 +17,7 @@ afterEach(() => {
 
 describe("Desktop action rail", () => {
   it("retains Undo and keyboard Pass in a short fine-pointer desktop", async () => {
-    Object.defineProperty(window, "innerWidth", { configurable: true, value: 1024 });
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 1280 });
     Object.defineProperty(window, "innerHeight", { configurable: true, value: 480 });
     const user = userEvent.setup();
     renderSimulator(loadMainPhaseDemo);
@@ -30,13 +30,12 @@ describe("Desktop action rail", () => {
   });
 
   it("leaves short coarse-pointer controls in the mobile rail", () => {
-    Object.defineProperty(window, "innerWidth", { configurable: true, value: 1024 });
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 1280 });
     Object.defineProperty(window, "innerHeight", { configurable: true, value: 480 });
     const matchMedia = window.matchMedia;
-    vi.spyOn(window, "matchMedia").mockImplementation((query) => ({
-      ...matchMedia(query),
-      matches: query === "(pointer: coarse)",
-    }));
+    vi.spyOn(window, "matchMedia").mockImplementation((query) =>
+      Object.defineProperty(matchMedia(query), "matches", { value: query === "(pointer: coarse)" }),
+    );
     renderSimulator(loadMainPhaseDemo);
     expect(screen.getByTestId("gundam-shared-simulator-shell").dataset.layout).toBe("mobile");
     expect(screen.queryByTestId("gundam-desktop-hand-controls")).toBeNull();

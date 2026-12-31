@@ -9,6 +9,7 @@ export const swuTombOfEilram = {
   id: "2699176260",
   rarity: "rare",
   aspects: ["cunning"],
+  traits: ["zeffo"],
   types: ["base"],
   setId: {
     set: "LOF",

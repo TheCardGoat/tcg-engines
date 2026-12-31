@@ -10,7 +10,7 @@ export const flounderVoiceOfReasonI18n: Record<Languages, I18nProperties> = {
     version: "Stimme der Vernunft",
   },
   fr: {
-    name: "POLOCHON",
+    name: "Polochon",
     version: "La voix de la raison",
   },
   it: {

@@ -4,7 +4,6 @@ official_source:
   url: "https://rules.gatcg.com/game-mechanics/game-mechanics-abilities"
   relation: "current_index"
 ---
-
 # Game Mechanics - Abilities
 
 #### General Rules:
@@ -12,7 +11,7 @@ official_source:
 1. Abilities are characteristics of cards and objects that affect the game and either produce an instanced effect or a continuous effect for a specified duration (E.g. “until end of turn”).
 2. Abilities can be either Activated abilities, Triggered abilities, or Static abilities, and some abilities (or functional rules) can be bound by Restriction abilities.
 3. Abilities are rules text and, therefore, are considered characteristics of the card.
-   1. Some abilities can be considered "intrinsic." An intrinsic ability is any ability that is coded in a way where its ability is keyworded or categorized. This considers [Keyword abilities](/glossary/keywords-and-abilities.md) as well as [Label Keyword](/glossary/game-terms.md#label-keywords) abilities.
+   1. Some abilities can be considered "intrinsic." An intrinsic ability is any ability that is coded in a way where its ability is keyworded or categorized. This considers [Keyword abilities](https://rules.gatcg.com/glossary/keywords-and-abilities.md) as well as [Label Keyword](https://rules.gatcg.com/glossary/game-terms.md#label-keywords) abilities.
       1. If a keyword is tied to a restriction and an effect asks the game to check for the keyword, it will do so during resolution to determine the effect or action's legality. Failing the check would cause the game to act as if the checked characteristic is absent.
       2. Effects that instruct a player to search for or specify a card can do so by defining an intrinsic ability as a filter.
 
@@ -39,7 +38,7 @@ Abilities tied to objects generally only function from the field; however, cards
 12. Redundant abilities and keywords will only consider the first instance of that ability or keyword for counting purposes.
 
 {% hint style="info" %}
-E.g., If an ally has three instances of vigor, other cards and effects would see that ally as having only one ability. [Keywords](/glossary/keywords-and-abilities.md) contains information on ability redundancy.
+E.g., If an ally has three instances of vigor, other cards and effects would see that ally as having only one ability. [Keywords](https://rules.gatcg.com/glossary/keywords-and-abilities.md) contains information on ability redundancy.
 {% endhint %}
 
 13. Abilities consider the source of the ability as the object or card that generated the ability and are controlled by the player who controlled that object or card that generated the ability, whether triggered or activated. If any ability refers to its source’s characteristics, the last known information regarding the source is used.
@@ -58,8 +57,8 @@ E.g., If an ally with an On Death trigger has an effect based upon that ally’s
 
 The following pages discuss these topics:
 
-* [Activated Abilities](/game-mechanics/game-mechanics-abilities/abilities-activated-abilities.md)
-* [Triggered Abilities](/game-mechanics/game-mechanics-abilities/abilities-triggered-abilities.md)
-* [Static Abilities](/game-mechanics/game-mechanics-abilities/abilities-static-abilities.md)
-* [Restriction Abilities](/game-mechanics/game-mechanics-abilities/abilities-restriction-abilities.md)
-* [Ability Tracking](/game-mechanics/game-mechanics-abilities/abilities-ability-tracking.md)
+* [Activated Abilities](https://rules.gatcg.com/game-mechanics/game-mechanics-abilities/abilities-activated-abilities.md)
+* [Triggered Abilities](https://rules.gatcg.com/game-mechanics/game-mechanics-abilities/abilities-triggered-abilities.md)
+* [Static Abilities](https://rules.gatcg.com/game-mechanics/game-mechanics-abilities/abilities-static-abilities.md)
+* [Restriction Abilities](https://rules.gatcg.com/game-mechanics/game-mechanics-abilities/abilities-restriction-abilities.md)
+* [Ability Tracking](https://rules.gatcg.com/game-mechanics/game-mechanics-abilities/abilities-ability-tracking.md)

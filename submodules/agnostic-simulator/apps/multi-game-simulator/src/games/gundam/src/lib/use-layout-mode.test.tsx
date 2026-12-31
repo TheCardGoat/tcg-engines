@@ -24,6 +24,16 @@ describe("useLayoutMode", () => {
     await waitFor(() => expect(screen.getByText("mobile:compact")).not.toBeNull());
   });
 
+  it.each([
+    [1024, "mobile"],
+    [1280, "desktop"],
+  ])("uses %s-pixel short windows as %s without a coarse pointer", (width, layout) => {
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 480 });
+    render(<Probe />);
+    expect(screen.getByText(`${layout}:standard`)).toBeTruthy();
+  });
+
   it("keeps portrait phones at the standard field-card size", async () => {
     Object.defineProperty(window, "innerWidth", { configurable: true, value: 320 });
     Object.defineProperty(window, "innerHeight", { configurable: true, value: 568 });

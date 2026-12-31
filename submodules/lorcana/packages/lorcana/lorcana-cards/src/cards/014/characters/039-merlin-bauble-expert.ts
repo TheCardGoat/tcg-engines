@@ -31,6 +31,7 @@ export const merlinBaubleExpert: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_a2aa87150aae4913b5a8e513098a77b7",
+    tcgPlayer: "722389",
   },
   text: [
     {

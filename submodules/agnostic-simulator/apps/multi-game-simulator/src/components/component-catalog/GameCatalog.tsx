@@ -1,31 +1,55 @@
 import { lazy, Suspense } from "react";
 import type { GameSlug } from "@tcg/simulator-contract";
-const OnePiece = lazy(() => import("./OnePieceCatalog"));
-const Gundam = lazy(() => import("./GundamCatalog"));
-const Riftbound = lazy(() => import("./RiftboundCatalog"));
-const Fab = lazy(() => import("./FabCatalog"));
-const GrandArchive = lazy(() => import("./GrandArchiveCatalog"));
-const Naruto = lazy(() => import("./NarutoCatalog"));
-const AlphaClash = lazy(() => import("./AlphaClashCatalog"));
-export default function GameCatalog({ game, category }: { game: GameSlug; category: string }) {
-  const props = { category };
+import { GAMES } from "../../simulator/games";
+import ProductionBoardPreview from "./ProductionBoardPreview";
+
+// Hubworld runs on a local practice route outside the hosted game registry.
+export const catalogGames = [
+  ...GAMES,
+  { slug: "hubworld-aidalon", name: "Hubworld: Aidalon" } as const,
+];
+
+// These catalogues mount a Workbench with a game-owned renderer for shared examples.
+const workbenches = {
+  "one-piece": lazy(() => import("./OnePieceCatalog")),
+  gundam: lazy(() => import("./GundamCatalog")),
+  riftbound: lazy(() => import("./RiftboundCatalog")),
+  "flesh-and-blood": lazy(() => import("./FabCatalog")),
+  "grand-archive": lazy(() => import("./GrandArchiveCatalog")),
+  naruto: lazy(() => import("./NarutoCatalog")),
+};
+export const supportsWorkbench = (game: string) => Object.hasOwn(workbenches, game);
+
+const catalogs = {
+  ...workbenches,
+  "alpha-clash": lazy(() => import("./AlphaClashCatalog")),
+  cyberpunk: lazy(() => import("../../games/cyberpunk/components/BoardV2/ComponentCatalog")),
+};
+
+const boardRoutes = {
+  lorcana: { game: "Lorcana", href: "/lorcana/simulator/fixtures/card-states" },
+  "hubworld-aidalon": { game: "Hubworld: Aidalon", href: "/hubworld-aidalon/simulator/practice" },
+};
+
+export default function GameCatalog({
+  game,
+  category,
+}: {
+  game: GameSlug | "hubworld-aidalon";
+  category: string;
+}) {
+  if (game === "platform") return null;
+  if (game === "hubworld-aidalon" || game === "lorcana") {
+    return category === "Dice" ? (
+      <p>No dedicated dice preview is registered for this game.</p>
+    ) : (
+      <ProductionBoardPreview {...boardRoutes[game]} />
+    );
+  }
+  const Catalog = catalogs[game];
   return (
     <Suspense fallback={<p role="status">Loading {game} components…</p>}>
-      {game === "one-piece" ? (
-        <OnePiece {...props} />
-      ) : game === "gundam" ? (
-        <Gundam {...props} />
-      ) : game === "riftbound" ? (
-        <Riftbound {...props} />
-      ) : game === "flesh-and-blood" ? (
-        <Fab {...props} />
-      ) : game === "grand-archive" ? (
-        <GrandArchive {...props} />
-      ) : game === "naruto" ? (
-        <Naruto {...props} />
-      ) : game === "alpha-clash" ? (
-        <AlphaClash {...props} />
-      ) : null}
+      <Catalog category={category} />
     </Suspense>
   );
 }

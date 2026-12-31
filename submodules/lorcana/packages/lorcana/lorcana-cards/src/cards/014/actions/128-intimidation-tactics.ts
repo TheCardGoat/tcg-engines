@@ -27,6 +27,7 @@ export const intimidationTactics: ActionCard = {
   inkable: false,
   externalIds: {
     lorcast: "crd_2926bf3cb6f74dc88d9572f3a5cbac85",
+    tcgPlayer: "722478",
   },
   text: "Banish chosen character with 2 {S} or less.",
   abilities: [

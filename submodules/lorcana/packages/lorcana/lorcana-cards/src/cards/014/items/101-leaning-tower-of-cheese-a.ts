@@ -25,6 +25,21 @@ export const leaningTowerOfCheesea: ItemCard = {
   rarity: "rare",
   cost: 1,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_0b1a309aadaf4f11a04a71adf0d07ec1",
+    tcgPlayer: "722451",
+  },
+  text: [
+    {
+      title: "FAIR TRADE",
+      description: "When you play this item, you may draw a card, then choose and discard a card.",
+    },
+    {
+      title: "EXTRA CHEESY",
+      description:
+        "While you have 4 items named Leaning Tower of Cheese-a in play, your items gain Ward. (Opponents can't choose them.)",
+    },
+  ],
   abilities: [
     {
       id: "LdD-1",
@@ -86,20 +101,6 @@ export const leaningTowerOfCheesea: ItemCard = {
         },
       },
       text: "EXTRA CHEESY While you have 4 items named Leaning Tower of Cheese-a in play, your items gain Ward. (Opponents can't choose them.)",
-    },
-  ],
-  externalIds: {
-    lorcast: "crd_0b1a309aadaf4f11a04a71adf0d07ec1",
-  },
-  text: [
-    {
-      title: "FAIR TRADE",
-      description: "When you play this item, you may draw a card, then choose and discard a card.",
-    },
-    {
-      title: "EXTRA CHEESY",
-      description:
-        "While you have 4 items named Leaning Tower of Cheese-a in play, your items gain Ward. (Opponents can't choose them.)",
     },
   ],
   i18n: leaningTowerOfCheeseaI18n,

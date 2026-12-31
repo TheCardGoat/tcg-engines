@@ -40,6 +40,22 @@ export const swuExecutorFinalDestructionOfTheAlliance = {
       rarity: "special",
       imageUrl: "https://cdn.starwarsunlimited.com//08010197_EN_Executor_7fd22e033a.png",
     },
+    {
+      id: "2341210055",
+      artId: "swu-db:2341210055",
+      setCode: "ASH",
+      collectorNumber: "461",
+      rarity: "special",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/461.png",
+    },
+    {
+      id: "2377358819",
+      artId: "swu-db:2377358819",
+      setCode: "ASH",
+      collectorNumber: "699",
+      rarity: "special",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/699.png",
+    },
   ],
   abilities: [
     ability.constant({

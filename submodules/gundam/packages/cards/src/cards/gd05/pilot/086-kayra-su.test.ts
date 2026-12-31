@@ -1,3 +1,4 @@
+import { passTurnThroughPublicMoves } from "../../../test-helpers/legal-gameplay-test-helpers.ts";
 import { describe, expect, it } from "vite-plus/test";
 import {
   GundamTestEngine,
@@ -97,7 +98,7 @@ describe("Kayra Su (GD05-086)", () => {
       const attackerId = p2.getCardsInZone("battleArea")[0]!;
 
       expectSuccess(p1.assignPilot(gd05KayraSu086, hostId!));
-      engine.endTurn();
+      passTurnThroughPublicMoves(engine, PLAYER_ONE);
       if (linkAttacker) {
         expectSuccess(p2.assignPilot(enemyPilot, attackerId));
       }

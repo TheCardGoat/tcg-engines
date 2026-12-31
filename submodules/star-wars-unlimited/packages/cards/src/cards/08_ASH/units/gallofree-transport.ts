@@ -39,6 +39,22 @@ export const swuGallofreeTransport = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010254_EN_Gallofree_Transport_6c54bb42f2.png",
     },
+    {
+      id: "3245004933",
+      artId: "swu-db:3245004933",
+      setCode: "ASH",
+      collectorNumber: "518",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/518.png",
+    },
+    {
+      id: "9072534342",
+      artId: "swu-db:9072534342",
+      setCode: "ASH",
+      collectorNumber: "756",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/756.png",
+    },
   ],
   abilities: [
     ability.triggered(

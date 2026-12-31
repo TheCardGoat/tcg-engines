@@ -350,7 +350,7 @@ function chainSummary(
 ): string {
   const parts: string[] = [];
   if (damage > 0) parts.push(`${damage} damage`);
-  for (const result of [...new Set(misses)]) {
+  for (const result of new Set(misses)) {
     const count = misses.filter((miss) => miss === result).length;
     parts.push(count === 1 ? result : `${count} ${result}`);
   }

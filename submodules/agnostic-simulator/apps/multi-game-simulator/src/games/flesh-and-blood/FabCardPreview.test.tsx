@@ -1,5 +1,3 @@
-import { testFabArt } from "./presentation-test-provider";
-const { imageUrlForFabCard, resolveFabCardArt } = testFabArt;
 import { FabPresentationTestProvider } from "./presentation-test-provider";
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -295,7 +293,9 @@ describe("FabCardPreview", () => {
     );
 
     fireEvent.mouseEnter(view.getByTestId("card"));
-    fireEvent.load(view.getByTestId("fab-card-preview").querySelector("img")!);
+    fireEvent.load(
+      view.getByTestId("fab-card-preview").querySelector<HTMLImageElement>("img.sim-card-image")!,
+    );
 
     expect(
       view.getByTestId("fab-card-preview").querySelector(".fab-card-preview-fallback"),
@@ -384,7 +384,7 @@ describe("FabCardPreview", () => {
       2079 / 1488,
     );
     const surface = view.getByTestId("fab-card-preview-surface");
-    const image = surface.querySelector("img")!;
+    const image = surface.querySelector<HTMLImageElement>("img.sim-card-image")!;
     Object.defineProperties(image, {
       naturalWidth: { value: width },
       naturalHeight: { value: height },
@@ -400,8 +400,9 @@ describe("FabCardPreview", () => {
       </FabCardPreviewProvider>,
     );
 
-    fireEvent.mouseEnter(view.getByTestId("card"));
-    fireEvent.keyDown(view.getByTestId("card"), { key: "Escape" });
+    const boardCard = view.getByTestId("card");
+    fireEvent.mouseEnter(boardCard);
+    fireEvent.keyDown(boardCard, { key: "Escape" });
 
     expect(view.getByTestId("fab-card-preview").getAttribute("data-visible")).not.toBe("true");
   });
@@ -532,74 +533,6 @@ describe("FabCardPreview", () => {
     );
   });
 
-  it("shows the published board crop on the board and full asset in preview", async () => {
-    const canonicalId = "TN6DmN7GK9DtMKd9pnmwF";
-
-    const printedFallback = "https://example.test/cards/tectonic-plating.webp";
-    const view = render(
-      <FabCardPreviewProvider>
-        <FabBoardCardFace
-          entity={{
-            ...visibleCard,
-            title: "Tectonic Plating",
-            imageUrl: printedFallback,
-            dataAttributes: { "data-fab-canonical-id": canonicalId },
-          }}
-          density="compact"
-        />
-      </FabCardPreviewProvider>,
-    );
-
-    const boardCard = view.getByTestId("card");
-    const boardImage = boardCard.querySelector("img")!;
-    expect(boardImage.src).toMatch(/\/public\/fab\/assets\/board\/[a-f0-9]{64}\.webp$/);
-    expect(parseCssAspectRatio(boardCard.style.aspectRatio)).toBe(1);
-
-    fireEvent.mouseEnter(boardCard);
-    const previewImage = view.getByTestId("fab-card-preview").querySelector("img")!;
-    expect(previewImage.src).toBe(resolveFabCardArt({ canonicalId }).printedImageUrl);
-    expect(previewImage.src).toMatch(/\/public\/fab\/assets\/full\/[a-f0-9]{64}\.webp$/);
-    expect(previewImage.src).not.toBe(imageUrlForFabCard({ canonicalId }));
-
-    fireEvent.error(boardImage);
-    expect(view.getByTestId("card").querySelector("img")).toBeNull();
-    expect(view.getByText("Image unavailable")).not.toBeNull();
-  });
-
-  it("uses the published full-card asset for every public FAB preview", async () => {
-    const canonicalId = "TN6DmN7GK9DtMKd9pnmwF";
-
-    const view = render(
-      <FabCardPreviewProvider>
-        <PreviewTrigger
-          entity={{
-            ...visibleCard,
-            title: "Tectonic Plating",
-            imageUrl:
-              "https://cdn.tcg.online/public/fab/cards/WTR/equipments/WTR041-tectonic-plating.webp",
-            imageAspectRatio: 1,
-            dataAttributes: {
-              "data-fab-canonical-id": canonicalId,
-              "data-art-variant": "no-text",
-            },
-          }}
-        />
-      </FabCardPreviewProvider>,
-    );
-
-    fireEvent.mouseEnter(view.getByRole("button", { name: "Show preview" }));
-
-    const preview = view.getByTestId("fab-card-preview");
-    const previewImage = preview.querySelector("img")!;
-    expect(previewImage.src).toBe(resolveFabCardArt({ canonicalId }).printedImageUrl);
-    expect(previewImage.src).toMatch(/\/public\/fab\/assets\/full\/[a-f0-9]{64}\.webp$/);
-    expect(parseCssAspectRatio(preview.style.aspectRatio)).toBeCloseTo(63 / 88);
-    const original = view.getByRole("link", { name: "Open full-size card image in a new tab" });
-    expect(original.getAttribute("href")).toBe(previewImage.src);
-    expect(original.getAttribute("target")).toBe("_blank");
-    expect(original.getAttribute("rel")).toBe("noopener noreferrer");
-  });
-
   it("does not retry a provider image when a printing identity has no asset", async () => {
     const canonicalId = "TN6DmN7GK9DtMKd9pnmwF";
 
@@ -616,7 +549,9 @@ describe("FabCardPreview", () => {
       />,
     );
 
-    const previewImage = view.getByTestId("fab-card-preview-surface").querySelector("img");
+    const previewImage = view
+      .getByTestId("fab-card-preview-surface")
+      .querySelector<HTMLImageElement>("img.sim-card-image");
     expect(previewImage).toBeNull();
     expect(view.getByText("Image unavailable")).not.toBeNull();
   });

@@ -7,17 +7,7 @@ import { CardHoverPreview } from "./CardHoverPreview.tsx";
 import { CardInspectProvider, useCardInspect } from "./card-inspect-context.tsx";
 import type { GameCardData } from "../types.ts";
 
-/**
- * The hover preview used to show only the color-tinted `ArtFallback`
- * (tiny name on a gradient) while the card art fetched, and it fetched
- * lazily on every hover. The preview now renders a readable text
- * representation until the art is ready, loads eagerly, and remembers
- * loaded URLs so re-hovers skip the fallback entirely.
- *
- * Note: the loaded/failed URL caches are module-level, so each test uses
- * its own image URL to stay isolated.
- */
-describe("CardHoverPreview · text fallback and image-status cache", () => {
+describe("CardHoverPreview · printed face and artwork", () => {
   afterEach(cleanup);
 
   const baseCard: GameCardData = {
@@ -57,7 +47,7 @@ describe("CardHoverPreview · text fallback and image-status cache", () => {
       ...baseCard,
       img: "https://example.com/preview-loading.webp",
     });
-    const fallback = getByTestId("card-preview-fallback");
+    const fallback = getByTestId("gundam-printed-card");
     expect(fallback).toBeTruthy();
     const fallbackText = within(fallback);
     expect(fallbackText.getByText("Image loading")).toBeTruthy();
@@ -81,23 +71,23 @@ describe("CardHoverPreview · text fallback and image-status cache", () => {
       set: undefined,
       cardNumber: undefined,
     });
-    expect(getByTestId("card-preview-fallback")).toBeTruthy();
+    expect(getByTestId("gundam-printed-card")).toBeTruthy();
     expect(queryByText("Image loading")).toBeNull();
     expect(queryByText("Image unavailable")).toBeNull();
   });
 
-  it("drops the fallback once the art loads and skips it on re-hover via the URL cache", () => {
+  it("keeps the artwork visible when hovering another copy of the same printing", () => {
     const img = "https://example.com/preview-cached.webp";
     const { getByTestId, queryByTestId, container, rerender } = renderPreview({
       ...baseCard,
       img,
     });
-    expect(getByTestId("card-preview-fallback")).toBeTruthy();
+    expect(getByTestId("gundam-printed-card")).toBeTruthy();
 
     const image = container.querySelector("img");
     expect(image).toBeTruthy();
     fireEvent.load(image!);
-    expect(queryByTestId("card-preview-fallback")).toBeNull();
+    expect(queryByTestId("gundam-printed-card")).toBeNull();
 
     // Re-hovering a (same-art) card must not flash the fallback again.
     rerender(
@@ -105,7 +95,7 @@ describe("CardHoverPreview · text fallback and image-status cache", () => {
         <HoverHarness card={{ ...baseCard, id: "unit_2", name: "RX-78-2 Gundam (Copy)", img }} />
       </CardInspectProvider>,
     );
-    expect(queryByTestId("card-preview-fallback")).toBeNull();
+    expect(queryByTestId("gundam-printed-card")).toBeNull();
   });
 
   it("switches to 'Image unavailable' when the art fails to load", () => {
@@ -114,7 +104,7 @@ describe("CardHoverPreview · text fallback and image-status cache", () => {
       img: "https://example.com/preview-broken.webp",
     });
     fireEvent.error(container.querySelector("img")!);
-    expect(getByTestId("card-preview-fallback")).toBeTruthy();
+    expect(getByTestId("gundam-printed-card")).toBeTruthy();
     expect(getByText("Image unavailable")).toBeTruthy();
   });
 });

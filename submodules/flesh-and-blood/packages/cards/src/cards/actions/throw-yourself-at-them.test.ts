@@ -8,18 +8,47 @@ import {
 } from "@tcg/flesh-and-blood-engine/testing";
 import { dash } from "../heroes/dash.ts";
 import { katsu } from "../heroes/katsu.ts";
-import { nerveScalpel } from "../weapons/nerve-scalpel.ts";
+import { harmonizedKodachi } from "../weapons/harmonized-kodachi.ts";
 import { snatchRed } from "./snatch.ts";
-import { throwYourselfAtThemRed } from "./throw-yourself-at-them.ts";
+import {
+  throwYourselfAtThemRed,
+  throwYourselfAtThemYellow,
+  throwYourselfAtThemBlue,
+} from "./throw-yourself-at-them.ts";
 
 const card = throwYourselfAtThemRed;
 
 describe("Throw Yourself at Them family AAA", () => {
-  it("happy: attacks for printed power (dagger is not on the combat chain so the ping does not open)", () => {
+  it.each([throwYourselfAtThemRed, throwYourselfAtThemYellow, throwYourselfAtThemBlue])(
+    "can choose an equipped dagger before the defender acts ($canonicalId)",
+    (attack) => {
+      const game = FabTestEngine.start(
+        {
+          hero: katsu,
+          hand: [attack],
+          weapon1: [harmonizedKodachi],
+          actionPoints: 1,
+          resourcePoints: 1,
+          deck: 6,
+        },
+        { hero: dash, hand: [], life: 20, deck: 6 },
+        FAB_MANUAL_HARNESS,
+      );
+      const Katsu = game.as(katsu);
+      Katsu.play(attack);
+      game.advanceToDecision(Katsu, "entity-target");
+      Katsu.targetRequired(harmonizedKodachi);
+      game.advanceUntil({ stopAt: "defend", optionals: "accept" });
+      expectFabPlayer(game.as(dash)).toHaveLife(19);
+      expectFabCard(Katsu, harmonizedKodachi).toBeIn("graveyard");
+    },
+  );
+
+  it("may decline the dagger and still attack for printed power", () => {
     const game = FabTestEngine.start(
       {
         hero: katsu,
-        weapon1: [nerveScalpel],
+        weapon1: [harmonizedKodachi],
         hand: [card],
         resourcePoints: 1,
         actionPoints: 1,
@@ -30,9 +59,12 @@ describe("Throw Yourself at Them family AAA", () => {
     );
     const Katsu = game.as(katsu);
 
-    Katsu.playAttack(card, { stopAt: "on-attack" });
+    Katsu.play(card);
+    game.advanceToDecision(Katsu, "entity-target");
+    Katsu.targetRequired();
     expectCombat(game).toHaveAttackPower(3);
     game.closeCombat({ ordering: "listed" });
+    expectFabCard(Katsu, harmonizedKodachi).toBeIn("weapon1");
     expectFabPlayer(game.as(dash)).toHaveLife(17);
     expectFabCard(Katsu, card).toBeIn("graveyard");
   });
@@ -41,7 +73,7 @@ describe("Throw Yourself at Them family AAA", () => {
     const game = FabTestEngine.start(
       {
         hero: katsu,
-        weapon1: [nerveScalpel],
+        weapon1: [harmonizedKodachi],
         hand: [card],
         resourcePoints: 0,
         actionPoints: 1,

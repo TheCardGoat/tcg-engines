@@ -33,7 +33,7 @@ export const fabPitchFamilies: FabPitchFamilyCatalog = {
       blue: {
         canonicalId: "NCgwfdMRKqhdppwwCQmnd",
         slug: "permanent-interment-blue",
-        power: 1,
+        power: 2,
       },
     },
   },

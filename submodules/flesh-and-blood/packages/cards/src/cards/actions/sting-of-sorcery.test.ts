@@ -37,11 +37,12 @@ describe("Sting of Sorcery (ELE226) AAA", () => {
     expectFabCard(Viserai, stingOfSorceryBlue).toBeIn("arena");
 
     Viserai.playAttack(snatchRed, { stopAt: "on-attack" });
-    Viserai.target(Dash);
+    Viserai.targetRequired(Dash);
+    game.advanceUntil({ stopAt: "defend", optionals: "decline" });
+    expectFabPlayer(Dash).toHaveLife(19);
     game.closeCombat({ ordering: "listed" });
 
-    // Pin: granted on-attack arcane does not ping (combat 4{p} only).
-    expectFabPlayer(Dash).toHaveLife(16);
+    expectFabPlayer(Dash).toHaveLife(15);
   });
 
   it("boundary: without this in play Snatch deals only combat damage", () => {

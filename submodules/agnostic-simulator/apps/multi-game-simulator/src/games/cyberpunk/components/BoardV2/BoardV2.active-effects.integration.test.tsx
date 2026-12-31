@@ -94,6 +94,6 @@ test("V2 explains temporary effects while V1 keeps its compact source-card rail"
   });
   expect(compactRail.hasAttribute("data-show-details")).toBe(false);
   expect(within(compactRail).queryByText("CANT ATTACK")).toBeNull();
-  expect(within(compactRail).getByRole("img", { name: "Chrome Reverie" })).toBeDefined();
+  expect(within(compactRail).getByAltText("Chrome Reverie")).toBeDefined();
   v1.unmount();
 });

@@ -73,6 +73,7 @@ export const bloomAutumnsFall: GrandArchiveCard<GrandArchiveAbilityDefinition, "
                   chooser: "controller",
                   controller: {
                     controllerOf: "sacrificed-object",
+                    inZone: "field",
                   },
                   objects: ["Acerbica", "Washuru"],
                 },

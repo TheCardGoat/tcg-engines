@@ -8,3 +8,4 @@ export * from "./keyword.ts";
 export * from "./primitives.ts";
 export * from "./selection.ts";
 export * from "./trigger.ts";
+export * from "./target-scope.ts";

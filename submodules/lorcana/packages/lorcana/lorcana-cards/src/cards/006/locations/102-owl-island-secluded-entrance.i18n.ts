@@ -11,7 +11,7 @@ export const owlIslandSecludedEntranceI18n: Record<Languages, I18nProperties> = 
           "For each character you have here, you pay 1 {I} less for the first action you play each turn.",
       },
       {
-        title: "LOTS TO LEARN",
+        title: "A LOT TO LEARN",
         description: "Whenever you play a second action in a turn, gain 3 lore.",
       },
     ],

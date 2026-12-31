@@ -18,7 +18,7 @@ export const princePhillipWardenOfTheWoodsI18n: Record<Languages, I18nProperties
       {
         title: "Strahlendes Leuchtfeuer",
         description:
-          "Deine anderen Heldinnen und Helden erhalten <Behütet>. (Gegnerische Karten können diese Charaktere nicht auswählen, außer um sie herauszufordern.)",
+          "Deine anderen Helden erhalten <Behütet>. (Gegnerische Karten können diese Charaktere nicht auswählen, außer um sie herauszufordern.)",
       },
     ],
   },

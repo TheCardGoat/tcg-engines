@@ -8,6 +8,7 @@ export const swuRixRoad = {
   id: "7978556886",
   rarity: "common",
   aspects: ["vigilance"],
+  traits: ["ferrix"],
   types: ["base"],
   setId: {
     set: "SEC",

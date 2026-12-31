@@ -45,6 +45,19 @@ describe("Look Within (PEN273) AAA", () => {
     Enigma.play(lookWithinBlue);
     game.helpers.resolveUntilIdle({ entityTargetCanonicalId: innerChiBlue.canonicalId });
 
+    const sequence = game.committedEvents().flatMap((event) => {
+      if (event.name === "search" || event.name === "shuffle-zone") return [event.name];
+      if (event.name === "reveal") return ["reveal " + event.data.object.canonicalId];
+      if (event.name === "move-zone" && event.data.reason === "search")
+        return [event.data.position === "top" ? "top" : "other position"];
+      return [];
+    });
+    expect(sequence).toEqual([
+      "search",
+      "reveal " + innerChiBlue.canonicalId,
+      "shuffle-zone",
+      "top",
+    ]);
     expect(Enigma.zone("deck").at(-1)).toBe(innerChiBlue.canonicalId);
     expectFabCard(Enigma, lookWithinBlue).toBeIn("graveyard");
   });
@@ -66,6 +79,8 @@ describe("Look Within (PEN273) AAA", () => {
     game.helpers.resolveUntilIdle({ entityTargets: "minimum" });
 
     expect(Enigma.zone("deck")).toHaveLength(6);
+    expect(game.committedEvents().filter((e) => e.name === "shuffle-zone")).toHaveLength(1);
+    expect(game.committedEvents().filter((e) => e.name === "reveal")).toHaveLength(0);
     expectFabCard(Enigma, lookWithinBlue).toBeIn("graveyard");
     expect(Enigma.zone("deck")).not.toContain(lookWithinBlue.canonicalId);
   });

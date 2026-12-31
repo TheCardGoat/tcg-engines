@@ -343,8 +343,8 @@ function constraintForFilter(filter: TargetFilter): ProjectedDecisionConstraint 
     case "hasKeyword":
       return {
         id: "hasKeyword",
-        label: `Has ${filter.value}`,
-        operator: "includes",
+        label: filter.negate ? `Does not have ${filter.value}` : `Has ${filter.value}`,
+        operator: filter.negate ? "neq" : "includes",
         value: filter.value,
       };
     case "hasTrigger":

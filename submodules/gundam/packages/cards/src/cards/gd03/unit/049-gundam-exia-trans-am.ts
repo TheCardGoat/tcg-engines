@@ -73,18 +73,14 @@ export const gd03GundamExiaTransAm049: UnitCard = {
             count: 10,
             hasTrait: "cb",
           },
+          { type: "eventDamageType", damageType: "battle" },
         ],
       },
       directives: [
         {
           action: {
             action: "destroy",
-            target: {
-              owner: "opponent",
-              cardType: "unit",
-              count: 1,
-              lowest: "hp",
-            },
+            target: { owner: "opponent", cardType: "unit", count: 1, lowest: "hp" },
           },
         },
       ],

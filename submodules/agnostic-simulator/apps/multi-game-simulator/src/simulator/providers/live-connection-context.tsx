@@ -112,6 +112,7 @@ export const EMPTY_SIMULATOR_LIVE_CONNECTION_STATE: LiveMatchSessionState = {
   joined: false,
   joinedRole: null,
   presence: [],
+  activity: [],
   events: [],
   error: null,
   reconnectAttempt: 0,
@@ -210,6 +211,7 @@ export function SimulatorLiveConnectionProvider({
         ? () => latest.current.buildHeartbeatPayload?.() ?? {}
         : undefined,
       heartbeatIntervalMs,
+      reportActivity: true,
       authority,
       onGameEvent: (event, payload) => latest.current.onGameEvent(event, payload),
       onPresenceChange: (change) => latest.current.onPresenceChange?.(change),

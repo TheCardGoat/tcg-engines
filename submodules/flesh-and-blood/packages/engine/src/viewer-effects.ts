@@ -275,6 +275,8 @@ function continuousExpiry(
 
 function delayedExpiry(expiry: FabDelayedTriggerExpiry): FabViewerEffectExpiry {
   switch (expiry.kind) {
+    case "game":
+      return { kind: "permanent" };
     case "turn":
       return { kind: "turn", turnNumber: expiry.turnNumber };
     case "phase":

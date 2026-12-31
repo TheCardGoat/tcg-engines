@@ -8,6 +8,7 @@ export const swuMassassiTemple = {
   id: "7720892024",
   rarity: "common",
   aspects: ["aggression"],
+  traits: ["yavin 4"],
   types: ["base"],
   setId: {
     set: "JTL",

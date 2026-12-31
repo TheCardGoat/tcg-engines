@@ -70,6 +70,7 @@ export const ionizerXUltra: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
                         kind: "linked-object",
                       },
                       counter: "static",
+                      missing: "zero",
                     },
                     operator: "gte",
                     right: 4,

@@ -31,6 +31,7 @@ export const baymaxLabAssistant: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_532b770c7fa9416384f1f413b08a4bd0",
+    tcgPlayer: "722435",
   },
   text: [
     {

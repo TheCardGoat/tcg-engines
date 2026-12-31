@@ -12,7 +12,6 @@ import {
   createDragMotion,
   useOptionalAnimationRuntime,
   type DragMotion,
-  ViewerSafeCardImage,
   type DropDisposition,
 } from "@tcg/simulator-ui";
 import {
@@ -27,6 +26,12 @@ import {
   type ReactNode,
 } from "react";
 import { CARD_BACK } from "./CardImage";
+import {
+  CyberpunkCardFace,
+  cyberpunkCardEntity,
+  cyberpunkZoneCardDetails,
+} from "./CyberpunkCardFace";
+import { useCardView } from "../../engine/zoneViews";
 import {
   dropShapeAcceptsCardTarget,
   getGearAttachTargets,
@@ -532,23 +537,36 @@ const EMPTY_TARGETS: ReadonlySet<string> = new Set();
 
 /** V1 draws the same shared drag session in viewport coordinates. */
 export function DragCardImage({ source }: { source: CardDragSource }) {
+  const engine = useEngineOptional();
+  const entity = cyberpunkCardEntity({
+    name: source.name,
+    cardType: source.cardType,
+    face: source.face,
+    imageUrl: source.imageUrl,
+    backImageUrl: source.backImageUrl ?? CARD_BACK,
+  });
   return (
-    <ViewerSafeCardImage
-      entity={{
-        id: source.cardId ?? "drag-card",
-        title: source.name ?? "Card",
-        subtitle: "",
-        kind: "card",
-        ownerId: "viewer",
-        face: "public",
-        states: [],
-        stats: [],
-        traits: [],
-        imageUrl: source.imageUrl ?? CARD_BACK,
-      }}
-      className={classes.image}
-    />
+    <div className={classes.image}>
+      {engine && source.cardId && source.face !== "hidden" ? (
+        <DragSourceFace cardId={source.cardId} entity={entity} />
+      ) : (
+        <CyberpunkCardFace entity={entity} />
+      )}
+    </div>
   );
+}
+
+function DragSourceFace({
+  cardId,
+  entity,
+}: {
+  cardId: string;
+  entity: ReturnType<typeof cyberpunkCardEntity>;
+}) {
+  const card = useCardView(cardId);
+  const details =
+    card && !card.identityHidden && !card.faceDown ? cyberpunkZoneCardDetails(card) : undefined;
+  return <CyberpunkCardFace entity={entity} details={details} />;
 }
 
 function CardDragVisual({

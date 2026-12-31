@@ -70,6 +70,7 @@ export const jovianHiltXUltra: GrandArchiveCard<GrandArchiveAbilityDefinition, "
                         kind: "linked-object",
                       },
                       counter: "static",
+                      missing: "zero",
                     },
                     operator: "gte",
                     right: 1,

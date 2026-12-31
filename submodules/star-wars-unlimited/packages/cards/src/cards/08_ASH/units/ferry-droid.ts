@@ -39,6 +39,22 @@ export const swuFerryDroid = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010218_EN_Ferry_Droid_e624456032.png",
     },
+    {
+      id: "3408209296",
+      artId: "swu-db:3408209296",
+      setCode: "ASH",
+      collectorNumber: "720",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/720.png",
+    },
+    {
+      id: "9380749329",
+      artId: "swu-db:9380749329",
+      setCode: "ASH",
+      collectorNumber: "482",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/482.png",
+    },
   ],
   abilities: [
     ability.whenPlayed({

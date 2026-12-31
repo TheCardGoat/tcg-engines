@@ -37,6 +37,22 @@ export const swuBokkenSaber = {
       rarity: "uncommon",
       imageUrl: "https://cdn.starwarsunlimited.com//08010180_EN_Bokken_Saber_a1db81d8b3.png",
     },
+    {
+      id: "1093054565",
+      artId: "swu-db:1093054565",
+      setCode: "ASH",
+      collectorNumber: "444",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/444.png",
+    },
+    {
+      id: "8913614260",
+      artId: "swu-db:8913614260",
+      setCode: "ASH",
+      collectorNumber: "682",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/682.png",
+    },
   ],
   abilities: [
     {

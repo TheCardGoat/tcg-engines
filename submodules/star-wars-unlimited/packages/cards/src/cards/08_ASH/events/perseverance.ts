@@ -35,6 +35,22 @@ export const swuPerseverance = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010089_EN_Perseverance_3d9681c7bb.png",
     },
+    {
+      id: "5210920990",
+      artId: "swu-db:5210920990",
+      setCode: "ASH",
+      collectorNumber: "591",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/591.png",
+    },
+    {
+      id: "6264784784",
+      artId: "swu-db:6264784784",
+      setCode: "ASH",
+      collectorNumber: "353",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/353.png",
+    },
   ],
   abilities: [
     {

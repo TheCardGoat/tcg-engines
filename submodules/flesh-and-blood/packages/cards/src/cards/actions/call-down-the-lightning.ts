@@ -67,11 +67,8 @@ export const callDownTheLightning = definePitchFamily(fabPitchFamilies["call-dow
         },
         duration: "this-turn",
         appliesTo: {
-          next: {
-            typeBox: {
-              subtypes: ["Attack"],
-            },
-          },
+          next: {},
+          events: ["attack"],
           count: { type: "all" },
         },
       },

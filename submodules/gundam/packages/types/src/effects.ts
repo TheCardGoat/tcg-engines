@@ -43,6 +43,7 @@ export type EffectTiming =
   | "onExResourcePlaced" // When you place an EX Resource
   | "onExResourceExiled" // When one of your EX Resources is exiled from the game
   | "onEnemyLinkUnitDestroyed" // When an enemy Link Unit is destroyed
+  | "onUnitDestroyedByEffectDamage" // Lethal effect damage only, excluding direct destruction
   | "onDestroyByBattle" // When this Unit destroys an enemy Unit with battle damage (attacker side)
   | "onBattleDamageDealtToUnit" // When this Unit deals battle damage to an enemy Unit
   | "onRestedByEffect" // When this Unit is rested by an effect
@@ -53,6 +54,7 @@ export type EffectTiming =
   | "onDrawByEffect" // When a player draws one or more cards with an effect
   | "onSupportUsed" // When this card's <Support> increases a Unit's AP
   | "onCommandEffectActivated" // When a Command's Main/Action effect is activated
+  | "startOfTurn" // Start step, after active-step effects (7-2-4-1)
   | "endOfTurn"; // At the end of the source controller's turn
 
 // ── Effect Type ───────────────────────────────────────────────────────────────
@@ -82,6 +84,8 @@ export interface EffectCost {
   restFriendlyUnits?: number;
   /** Rest the first matching friendly card as an activation cost. */
   restTarget?: TargetFilter;
+  /** Destroy this many friendly Units as payment, separately from destroySelf. */
+  destroyUnits?: { count: number; filter: TargetFilter; uniqueNames?: boolean };
   /** Choose and exile matching cards from your trash as an activation cost. */
   exileFromTrash?: TargetFilter;
   /** Return the card that owns this effect to its owner's deck as an activation cost. */
@@ -184,6 +188,8 @@ export type AttributeFilter =
       comparison: "eq" | "neq";
       value: string;
     }
+  /** Exact bracketed Pilot name printed in a Unit's Link conditions. */
+  | { attribute: "linkName"; comparison: "includes"; value: string }
   | {
       attribute: "name";
       comparison: "eq" | "neq" | "includes" | "excludes";
@@ -295,7 +301,12 @@ export interface TargetFilter {
   instanceIds?: readonly string[];
   cardType?: CardType | CardType[];
   /** "Choose 1" → count: 1 | "Choose 1 to 2" → count: { min: 1, max: 2 } | "All" → count: "all" */
-  count?: number | "all" | { min: number; max: number };
+  count?:
+    | number
+    | "all"
+    | { min: number; max: number }
+    /** The upper bound is the number of matching cards when this target is chosen. */
+    | { min: number; maxMatching: TargetFilter };
   state?:
     | "rested"
     | "active"
@@ -375,7 +386,14 @@ export type UnitTargetFilter = Omit<TargetFilter, "cardType"> & { cardType: "uni
 // Inline token definition found in card text:
 // [Gundam]((White Base Team)·AP3·HP3) → { name:"Gundam", traits:["white base team"], ap:3, hp:3 }
 
-export type UnitRestriction = "cannotSetActive" | "cannotPairPilot" | "cannotActivateBlocker";
+export type UnitRestriction =
+  | "cannotAttack"
+  | "cannotBeAttacked"
+  | "cannotSetActive"
+  /** Only the affected Unit's controller is forbidden from readying it by effect. */
+  | "cannotReadyByOwnEffect"
+  | "cannotPairPilot"
+  | "cannotActivateBlocker";
 
 export interface TokenSpec {
   name: string;
@@ -490,6 +508,11 @@ export type EffectCondition =
       /** The opponent discarded through an effect originating from you this turn. */
       type: "opponentDiscardedByYourEffectThisTurn";
     }
+  | { type: "unitEffectResourcesPaidThisTurn"; minimum: number }
+  | { type: "drewByEffectThisTurn" }
+  | { type: "noEnemyUnitsAttackedThisTurn" }
+  | { type: "hasNotReadiedOwnResourceByEffectThisTurn" }
+  | { type: "pairedUnitDestroyedEnemyInBattleThisTurn" }
   | {
       /** A friendly Unit was destroyed by a friendly card with this trait during this turn. */
       type: "friendlyUnitDestroyedByFriendlyTraitThisTurn";
@@ -620,6 +643,10 @@ export type EffectCondition =
   | {
       /** True when an observed attack event targets an opposing Unit rather than the player. */
       type: "eventAttackTargetsUnit";
+    }
+  | {
+      /** The trigger source (or its paired Unit) was the declared attack target. */
+      type: "eventAttackTargetsSelf";
     }
   | {
       /**
@@ -992,6 +1019,8 @@ export type EffectAction =
       target: TargetFilter;
     }
   | { action: "dealDamageAll"; amount: number; target: TargetFilter }
+  /** Continuous modifier on individual effect and battle damage events. */
+  | { action: "increaseDamage"; amount: number; source: TargetFilter; target: TargetFilter }
   | { action: "recoverHP"; amount: number; target: TargetFilter }
   | {
       /**
@@ -1035,6 +1064,13 @@ export type EffectAction =
   | { action: "placeInTrash"; target: TargetFilter }
   /** Return the Pilot that was paired with the triggering Unit to its owner's hand. */
   | { action: "returnPairedPilotToHand"; color?: CardColor }
+  /** Runtime choice for simultaneous movement into a private deck (4-1-7). */
+  | {
+      action: "returnOrderedPair";
+      unitId: string;
+      position: "top" | "bottom";
+      outermost: "unit" | "pilot";
+    }
   /** Return the card paired with the triggering Unit to its owner's deck. */
   | { action: "returnPairedCardToDeck"; position: "top" | "bottom" }
   | {
@@ -1051,12 +1087,19 @@ export type EffectAction =
    * windows; it still applies battle damage, First Strike, prevention, and
    * battle-destruction triggers.
    */
-  | { action: "beginDamageStepBattle"; target: TargetFilter }
+  | { action: "beginDamageStepBattle"; target: TargetFilter; attackingUnitId?: string }
+  /** CR 5-22-4. The first chosen Unit attacks. The second choice may belong
+   * to the opposing player and must be requested after the first. */
+  | {
+      action: "chooseBattleAttacker";
+      target: TargetFilter;
+      defenderChosenBy: "controller" | "opponent";
+    }
   | { action: "destroyEventCard" }
   | { action: "exile"; target: TargetFilter }
   /** Exile the card whose effect is resolving (for example, from 【Destroyed】). */
   | { action: "exileSelf" }
-  | { action: "deploy"; target: TargetFilter }
+  | { action: "deploy"; target: TargetFilter; deployState?: "rested" }
   /**
    * "Place the top N cards of the specified player's deck into that player's trash."
    *
@@ -1070,7 +1113,13 @@ export type EffectAction =
    * `count` greater than the remaining deck is clamped — the handler mills
    * whatever's left and never crashes on an empty / short deck.
    */
-  | { action: "millDeck"; count: number; owner: TargetOwner }
+  | {
+      action: "millDeck";
+      count: number;
+      owner: TargetOwner;
+      /** Test only the cards moved by this instruction. Choose targets after they enter trash. */
+      ifMilledTrait?: { trait: string; followUp: CardEffect };
+    }
   | {
       /** Mill cards, then choose one matching card from only that mill to return to hand. */
       action: "millDeckThenAddToHand";
@@ -1084,7 +1133,15 @@ export type EffectAction =
       /** If true, the player must pay the card's printed cost */
       payCost: boolean;
     }
-  | { action: "deployToken"; token: TokenSpec; count?: number }
+  /** Q498 deploys the same kind of token with no damage or applied effects. */
+  | { action: "deployMatchingToken"; target: TargetFilter; deployState: "active" | "rested" }
+  | {
+      action: "deployToken";
+      token: TokenSpec;
+      count?: number;
+      /** Defaults to the effect controller. Q542 refers to the actual destroyed Unit's owner. */
+      recipient?: "destroyedUnitOwner";
+    }
   /** "Add this card to your hand." — universal Burst clause on Pilots/Commands */
   | { action: "addSelfToHand" }
   /** "Deploy this card." — Base Burst clause */
@@ -1110,6 +1167,12 @@ export type EffectAction =
       recipients?: "source" | "all";
     }
   | {
+      /** A named printed Base token with its own traits and HP. */
+      action: "deployBaseToken";
+      printedCardNumber: string;
+      count?: number;
+    }
+  | {
       /** Deploy new EX Base token(s) into the source controller's base section. */
       action: "deployExBase";
       count?: number;
@@ -1117,7 +1180,8 @@ export type EffectAction =
   | {
       action: "lookAtTopDeck";
       count: number;
-      return: "topAndBottom" | "chooseTop" | "topOrTrash";
+      /** "trash" places all cards except the optional revealed card in trash. */
+      return: "topAndBottom" | "chooseTop" | "topOrTrash" | "trash";
       /**
        * Destination for revealed cards not selected to stay on top when
        * `return: "chooseTop"` models "return 1 to the top. Place the
@@ -1137,7 +1201,12 @@ export type EffectAction =
       /** If present, player may reveal a matching card and add it to hand */
       tutorFilter?: TargetFilter;
       /** Where a tutored matching card goes. Defaults to hand. */
-      tutorDestination?: "hand" | "battleArea" | "deckTop";
+      tutorDestination?: "hand" | "battleArea" | "deckTop" | "pair";
+      /** A card must be taken if the looked-at group contains a legal one. */
+      tutorRequired?: boolean;
+      /** Defaults to the printed "you may reveal" action. A private look
+       * that replaces a return to the deck never reveals the chosen card. */
+      revealTutor?: boolean;
     }
   /** "Activate this card's 【Main】." — Burst redirects to another timing */
   | { action: "activateTiming"; timing: "main" | "action" }
@@ -1200,6 +1269,12 @@ export type EffectAction =
       action: "statModifier";
       stat: "ap" | "hp" | "cost";
       amount: number;
+      /** Replace the base amount once, without applying two modifiers. */
+      insteadIfKeyword?: { keyword: KeywordEffect; amount: number };
+      /** Modify only the previous action's recipients, even if they were already rested. */
+      usePreviousTargets?: boolean;
+      /** Only when this bonus actually raises a Link Unit's AP (GD06-023). */
+      readySourceOnLinkApIncrease?: boolean;
       duration: EffectDuration;
       target: TargetFilter;
     }
@@ -1258,6 +1333,8 @@ export type EffectAction =
        * or more EX Resources.
        */
       action: "reduceNextDamage";
+      /** Qualifies the source of the incoming damage relative to the protected Unit. */
+      unitFilter?: TargetFilter;
       amount: number;
       exResourceAmount?: number;
       target: TargetFilter;
@@ -1346,12 +1423,22 @@ export type EffectAction =
       cause?: "effect" | "battle";
       duration?: EffectDuration;
     }
+  /** Reduce each matching hit in an area for the specified duration. */
+  | {
+      action: "reduceDamageToZone";
+      protectedArea: DamageProtectionArea;
+      damageType: "battle" | "effect";
+      source: "enemy";
+      amount: number;
+      duration: EffectDuration;
+    }
   /**
    * Prevents damage to either one exact engine zone or every card in the
    * rules-level shield area from a filtered set of Units.
    */
   | {
       action: "preventDamageToZone";
+      damageType?: "battle" | "effect";
       protectedArea: DamageProtectionArea;
       unitFilter: TargetFilter;
       duration: EffectDuration;
@@ -1371,11 +1458,19 @@ export type EffectAction =
    *   - "While …, this card in your hand gets cost -1"
    */
   | { action: "costReduction"; amount: number; target: TargetFilter }
+  /** A constant reduction while the source card is in its owner's trash. */
+  | {
+      action: "levelReduction";
+      amount: number;
+      target: TargetFilter & { owner: "self"; zone: "trash" };
+    }
   /**
    * Exact play cost when this Pilot is paired with a Unit matching `unit`.
    * Evaluated by the assign-pilot move after the human chooses the host.
    */
   | { action: "pairingCostOverride"; cost: number; unit: TargetFilter }
+  /** Reduce the cost in hand for a chosen host without changing the level. */
+  | { action: "pairingCostReduction"; amount: number; unit: TargetFilter }
   | {
       /** Optional play substitution paid by destroying a public board target. */
       action: "deployCostSubstitution";

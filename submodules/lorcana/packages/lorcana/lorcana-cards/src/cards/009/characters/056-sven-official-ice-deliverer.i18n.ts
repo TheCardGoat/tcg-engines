@@ -10,12 +10,12 @@ export const svenOfficialIceDelivererI18n: Record<Languages, I18nProperties> = {
     version: "Offizieller Eislieferant",
   },
   fr: {
-    name: "SVEN",
+    name: "Sven",
     version: "Fournisseur officiel de glace",
   },
   it: {
     name: "Sven",
-    version: "Official Ice Deliverer",
+    version: "Distributore Ufficiale del Ghiaccio",
   },
   es: {
     name: "Sven",

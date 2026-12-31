@@ -1,6 +1,6 @@
 # Section 4: Turn Actions
 
-**Comprehensive Rules Version 2.0.1** - Rule References 4.1-4.7
+**[Comprehensive Rules 2.3.0](https://files.disneylorcana.com/CRUpdate_EN_Oct-2026.pdf) index** - Rule References 4.1-4.7
 
 ## Overview
 
@@ -72,6 +72,8 @@ Cards put into inkwell by effects:
 ---
 
 ## 4.3 Play a Card
+
+Reveal from the current zone. Continue from the new zone if it changes. After payment apply entry modifiers, starting with the entering card. A card being covered can see a card played on it (4.3.4.2).
 
 **Rule refs:** 4.3.1-4.3.7
 
@@ -294,36 +296,12 @@ Support keyword allows adding Ⓒ during challenge damage step.
 
 ## 4.7 Move a Character
 
-**Rule refs:** 4.7.1-4.7.4
+**Rule refs:** 4.7.1–4.7.5
 
-Moving sends a character from one location to another.
-
-### 4.7.1 General
-
-- Pay move cost to move character to location you control
-- Character doesn't exert or ready
-- Can move regardless of ready/exerted state
-
-### 4.7.2 Move Cost
-
-- Each location has move cost
-- Must pay full move cost to move
-- Costs can be modified by effects
-
-### 4.7.3 Process
-
-1. Choose character you control
-2. Choose location you control
-3. Pay move cost
-4. Character is now at that location
-
-### 4.7.4 Restrictions
-
-- Must control both character and destination location
-- Must be able to pay move cost
-- Some locations have restrictions on what can move there
-
----
+1. Choose your own character and your own location. A move to its current location does nothing.
+2. Select the location’s printed cost or one alternate cost. A free move costs zero.
+3. Apply modifiers. Pay all costs with ready ink, ink drops, or both for the ink component.
+4. Move the character, preserving ready or exerted state. Then resolve queued triggers.
 
 ## Quick Reference
 

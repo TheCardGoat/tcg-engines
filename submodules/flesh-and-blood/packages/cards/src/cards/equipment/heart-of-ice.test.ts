@@ -5,13 +5,44 @@ import {
   expectFabCard,
   expectFabPlayer,
 } from "@tcg/flesh-and-blood-engine/testing";
+import { kano } from "../heroes/kano.ts";
 import { dash } from "../heroes/dash.ts";
 import { bravo } from "../heroes/bravo.ts";
+import { energyPotionBlue } from "../actions/energy-potion.ts";
 import { snatchRed } from "../actions/snatch.ts";
 import { sinkBelowRed } from "../defense-reactions/sink-below.ts";
 import { heartOfIce } from "./heart-of-ice.ts";
 
 describe("Heart of Ice (ELE144) AAA", () => {
+  it("charges the opposing hero one extra resource for each activation", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: bravo,
+        arena: [energyPotionBlue],
+        chest: [heartOfIce],
+        resourcePoints: 1,
+        actionPoints: 1,
+        hand: [],
+        deck: 6,
+      },
+      { hero: kano, arena: [energyPotionBlue], hand: [], resourcePoints: 5, deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Kano = game.as(kano);
+    const Bravo = game.as(bravo);
+    Bravo.activate(heartOfIce);
+    game.passBoth();
+    game.helpers.passPriorityTo(Bravo);
+    expectFabPlayer(Bravo).toHaveResourceCount(0);
+    Bravo.activate(energyPotionBlue);
+    game.helpers.passPriorityTo(Kano);
+    Kano.activate(kano);
+    expectFabPlayer(Kano).toHaveResourceCount(1);
+    game.helpers.passPriorityTo(Kano);
+    Kano.activate(energyPotionBlue);
+    expectFabPlayer(Kano).toHaveResourceCount(0);
+  });
+
   it("happy: Action {r} spends a resource, grants go again, and opposing cards cost +1{r}", () => {
     const game = FabTestEngine.start(
       {

@@ -90,6 +90,10 @@ export type FabTarget =
       /**
        * Who answers the at-resolution selection when not the layer controller.
        * Distinct from `player` (which zones/seats are scanned). Printed
+       * For a for-each effect over all matching public objects, an explicit
+       * chooser orders those objects without changing the set. For moves
+       * to a deck, the chooser can order multiple required objects even
+       * when the number of cards is equal to the selection count.
        * "they destroy a permanent they control" uses player+chooser opponent;
        * "deal damage to any opposing target" leaves chooser unset so the
        * controller picks among opponent-zone candidates.

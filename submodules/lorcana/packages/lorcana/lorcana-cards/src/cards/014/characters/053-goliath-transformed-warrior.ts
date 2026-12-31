@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { goliathTransformedWarriorI18n } from "./053-goliath-transformed-warrior.i18n";
+
 import { stoneByDay } from "../../../helpers/abilities/stoneByDay";
 
 export const goliathTransformedWarrior: CharacterCard = {
@@ -32,6 +33,7 @@ export const goliathTransformedWarrior: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_88d01d81e9344671b6534f6f964a68d6",
+    tcgPlayer: "722403",
   },
   text: [
     {

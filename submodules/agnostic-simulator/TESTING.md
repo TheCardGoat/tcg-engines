@@ -17,7 +17,8 @@ React with Testing Library and drive the simulator POM against a jsdom DOM
 driver.
 
 Playwright tests live in `apps/multi-game-simulator/e2e/specs/**/*.spec.ts`
-and `apps/multi-game-simulator/card-tests/**/*.e2e.test.ts`. They run against
+and the app's `card-tests/**/e2e.test.ts` and `card-tests/**/*.e2e.test.ts` files.
+The app's `pnpm run check-types` includes the browser tests. They run against
 the dev simulator route and drive the same POM concepts through a real browser.
 
 Cyberpunk card behavior currently uses a three-layer folder under
@@ -49,19 +50,17 @@ packages should not import game engine/card details.
 
 ## Simulator Expectations
 
-Playwright simulator specs must run against `vp dev`, not `vp preview`.
-Cyberpunk `/cyberpunk/simulator/tests/*` routes and the
-`window.__cyberpunkEngine` / `window.__cyberpunkSimulator` bridges are
-dev-only.
+Run the Cyberpunk browser harness against `vp dev`. It uses
+`window.__cyberpunkSimulator` to wait for the fixture, switch seats and read
+the dispatch log. The bridge is available only in development.
 
-Default fixture navigation should use `?ai=off`. Add
-`&auto-advance-attack=off` when a test needs stable manual attack-flow
-inspection.
+`createPlaywrightCyberpunkSimulatorPom` opens the classic board with
+`?ui=v1&ai=off&auto-advance-attack=off`. Use `?ui=v2` and the V2 controls
+for a V2 interaction test. Let the active board render before acting.
 
-Prefer POM actions and combined assertions. Specs should drive visible UI
-actions, then assert both engine state and rendered DOM state when both exist.
-For UI-driven moves, verify the dispatch spy with `expectLastDispatch(...)` so
-tests catch UI-to-engine shape drift.
+Use the page object to exercise visible controls. Verify the resulting
+board and the recorded move with `expectLastDispatch(...)`. Check hidden
+information only in engine or jsdom tests.
 
 Use stable selectors and semantic attributes such as `data-testid`,
 `data-side`, and `data-mode`. Animation semantics should be covered by
@@ -109,6 +108,7 @@ pnpm test
 vp test run
 vp test run "src/games/cyberpunk/testing/fixtures/jsdom/*.test.tsx"
 vp test run "card-tests/**/*.integration.test.tsx"
+pnpm run check-types
 pnpm e2e:install
 pnpm e2e
 pnpm exec playwright test --project=chromium e2e/specs/root-fixtures-pom.spec.ts

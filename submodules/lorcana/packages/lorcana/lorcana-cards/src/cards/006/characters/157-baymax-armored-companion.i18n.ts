@@ -14,34 +14,34 @@ export const baymaxArmoredCompanionI18n: Record<Languages, I18nProperties> = {
   },
   de: {
     name: "Baymax",
-    version: "Armored Companion",
+    version: "Gepanzerter Begleiter",
     text: [
       {
-        title: "The Treatment is Working",
+        title: "Die Behandlung schlägt an",
         description:
-          "When you play this character and whenever he quests, you may remove up to 2 damage from another chosen character of yours. Gain 1 lore for each 1 damage removed this way.",
+          "Wenn du diesen Charakter ausspielst und jedes Mal, wenn er erkundet, darfst du bis zu 2 Schaden von einem deiner anderen Charaktere entfernen. Sammle 1 Legende für jeden Schaden, den du auf diese Weise entfernt hast.",
       },
     ],
   },
   fr: {
     name: "Baymax",
-    version: "Armored Companion",
+    version: "Compagnon blindé",
     text: [
       {
-        title: "The Treatment is Working",
+        title: "Le traitement est efficace",
         description:
-          "When you play this character and whenever he quests, you may remove up to 2 damage from another chosen character of yours. Gain 1 lore for each 1 damage removed this way.",
+          "Lorsque vous jouez ce personnage et à chaque fois qu'il est envoyé à l'aventure, vous pouvez choisir un autre de vos personnages et lui retirer jusqu'à 2 dommages. Gagnez 1 éclat de Lore par dommage retiré de cette façon.",
       },
     ],
   },
   it: {
     name: "Baymax",
-    version: "Armored Companion",
+    version: "Compagno Corazzato",
     text: [
       {
-        title: "The Treatment is Working",
+        title: "Il Trattamento Sta Funzionando",
         description:
-          "When you play this character and whenever he quests, you may remove up to 2 damage from another chosen character of yours. Gain 1 lore for each 1 damage removed this way.",
+          "Quando giochi questo personaggio e ogni volta che va all'avventura, puoi rimuovere fino a 2 danni da un tuo altro personaggio a tua scelta. Ottieni 1 leggenda per ogni singolo danno rimosso in questo modo.",
       },
     ],
   },

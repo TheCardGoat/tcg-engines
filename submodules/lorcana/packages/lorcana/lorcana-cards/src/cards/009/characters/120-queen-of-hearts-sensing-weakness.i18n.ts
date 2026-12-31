@@ -21,12 +21,12 @@ export const queenOfHeartsSensingWeaknessI18n: Record<Languages, I18nProperties>
     text: [
       {
         title:
-          "<Gestaltwandel> 2 (Du kannst 2 {I} zahlen, um diesen Charakter auf einen deiner Die-Herzkönigin-Charaktere auszuspielen.)",
+          "<Gestaltwandel> 2 {I} (Du kannst 2 {I} zahlen, um diesen Charakter auf einen deiner Die-Herzkönigin-Charaktere auszuspielen.)",
       },
       {
         title: "Dann soll das Spiel beginnen!",
         description:
-          "Jedes Mal, wenn einer deiner Charaktere einen gegnerischen Charakter herausfordert, darfst du 1 Karte ziehen.",
+          "Jedes Mal, wenn einer deiner Charaktere einen anderen Charakter herausfordert, darfst du 1 Karte ziehen.",
       },
     ],
   },
@@ -36,7 +36,7 @@ export const queenOfHeartsSensingWeaknessI18n: Record<Languages, I18nProperties>
     text: [
       {
         title:
-          "<Alter> 2 (Vous pouvez payer 2 {I} pour jouer ce personnage sur l'un de vos personnages Reine de Cœur.)",
+          "<Alter> 2 {I} (Vous pouvez payer 2 {I} pour jouer ce personnage sur l'un de vos personnages La Reine de Cœur.)",
       },
       {
         title: "Que la partie commence",
@@ -46,17 +46,17 @@ export const queenOfHeartsSensingWeaknessI18n: Record<Languages, I18nProperties>
     ],
   },
   it: {
-    name: "Queen of Hearts",
-    version: "Sensing Weakness",
+    name: "La Regina di Cuori",
+    version: "Che Fiuta la Debolezza",
     text: [
       {
         title:
-          "<Shift> 2 (You may pay 2 {I} to play this on top of one of your characters named Queen of Hearts.)",
+          "<Trasformazione> 2 {I} (Puoi pagare 2 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato La Regina di Cuori.)",
       },
       {
-        title: "Let the Game Begin",
+        title: "Abbia Inizio il Gioco",
         description:
-          "Whenever one of your characters challenges another character, you may draw a card.",
+          "Ogni volta che uno dei tuoi personaggi sfida un altro personaggio, puoi pescare una carta.",
       },
     ],
   },

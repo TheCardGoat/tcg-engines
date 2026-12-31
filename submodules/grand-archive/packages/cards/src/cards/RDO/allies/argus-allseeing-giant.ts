@@ -52,24 +52,17 @@ export const argusAllseeingGiant: GrandArchiveCard<GrandArchiveAbilityDefinition
                   amount: 1,
                 },
                 filter: {
-                  kind: "all",
+                  kind: "any",
                   filters: [
                     {
-                      kind: "any",
-                      filters: [
-                        {
-                          kind: "name",
-                          value: "Crystal of Argus",
-                        },
-                        {
-                          kind: "name",
-                          value: "Eye of Argus",
-                        },
-                      ],
+                      kind: "name",
+                      value: "Crystal of Argus",
+                      match: "exact",
                     },
                     {
-                      kind: "subtype",
-                      oneOf: ["ARGUS"],
+                      kind: "name",
+                      value: "Eye of Argus",
+                      match: "exact",
                     },
                   ],
                 },

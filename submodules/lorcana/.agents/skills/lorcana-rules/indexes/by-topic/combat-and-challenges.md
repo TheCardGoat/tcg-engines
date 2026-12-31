@@ -1,6 +1,6 @@
 # Combat & Challenges - By Topic Index
 
-**Comprehensive Rules Version 2.0.1** - Effective February 5, 2026
+**[Comprehensive Rules 2.3.0](https://files.disneylorcana.com/CRUpdate_EN_Oct-2026.pdf) index** - Effective October 16, 2026
 
 ## Overview
 
@@ -144,7 +144,7 @@ During Challenge Damage Step:
 - Start with character's printed Ⓒ
 - Apply all modifiers (Challenger +N, negative Ⓒ, etc.)
 - Final Ⓒ = damage dealt
-- Resist reduces damage dealt
+- Resist reduces damage dealt. If it reduces a hit to zero, the source still deals damage and the recipient takes none (1.9.5)
 
 ### Simultaneous Damage
 

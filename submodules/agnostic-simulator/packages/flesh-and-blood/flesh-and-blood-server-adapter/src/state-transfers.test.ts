@@ -28,11 +28,13 @@ describe("snapshot location hints", () => {
     expect(plan?.steps).toEqual([
       expect.objectContaining({
         entity: { kind: "entity", id: "a" },
+        audioCue: "card.move",
         from: expect.objectContaining({ id: "p1:pitch" }),
         to: expect.objectContaining({ id: "p1:deck" }),
       }),
       expect.objectContaining({
         entity: { kind: "entity", id: "b" },
+        audioCue: "card.draw",
         from: expect.objectContaining({ id: "p1:deck" }),
         to: expect.objectContaining({ id: "p1:hand" }),
       }),

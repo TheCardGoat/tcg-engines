@@ -34,6 +34,7 @@ export const channelTheTranquilDomain = definePitchFamily(
               declared: "on-stack",
               zones: ["permanent"],
               filter: {
+                hasStatus: "other-than-source",
                 typeBox: {
                   subtypes: ["Aura"],
                 },
@@ -72,6 +73,7 @@ export const channelTheTranquilDomain = definePitchFamily(
               declared: "on-stack",
               zones: ["permanent"],
               filter: {
+                hasStatus: "other-than-source",
                 typeBox: {
                   subtypes: ["Aura"],
                 },

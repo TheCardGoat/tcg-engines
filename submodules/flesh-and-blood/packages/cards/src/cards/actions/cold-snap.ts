@@ -1,4 +1,4 @@
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 
 import { fabPitchFamilies } from "../../generated/card-identities/actions/cold-snap.generated.ts";
 
@@ -6,7 +6,8 @@ import { goAgain } from "../shared/keywords.ts";
 
 export const coldSnap = definePitchFamily(fabPitchFamilies["cold-snap"], {
   keywords: [goAgain],
-  abilities: (_parameter, { pitch }) => ({
+  parameters: pitchMap({ red: 3, yellow: 2, blue: 1 }),
+  abilities: (amount) => ({
     resolutionUnlessFreeze: {
       kind: "resolution",
       effect: {
@@ -40,7 +41,7 @@ export const coldSnap = definePitchFamily(fabPitchFamilies["cold-snap"], {
           cost: {
             class: "asset",
             type: "resources",
-            amount: 4 - Number(pitch),
+            amount,
           },
           payer: { binding: "cold-snap-target-hero" },
         },

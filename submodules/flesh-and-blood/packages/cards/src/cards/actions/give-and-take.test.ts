@@ -14,6 +14,27 @@ import { ragingOnslaughtRed } from "./raging-onslaught.ts";
 import { giveAndTakeRed } from "./give-and-take.ts";
 
 describe("Give and Take (OUT185) AAA", () => {
+  it("offers a separate action from the graveyard for each defending action", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: dash,
+        hand: [giveAndTakeRed],
+        graveyard: [snatchRed, brutalAssaultBlue],
+        resourcePoints: 1,
+        actionPoints: 1,
+        deck: 6,
+      },
+      { hero: bravo, hand: [nimblismBlue, nimblismBlue], deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Dash = game.as(dash);
+    Dash.playAttack(giveAndTakeRed);
+    game.as(bravo).defendWith([nimblismBlue, nimblismBlue]);
+    game.untilIdle({ optionals: "accept", ordering: "listed", entityTargets: "maximum" });
+    expect(Dash.zone("deck")).toContain(snatchRed.canonicalId);
+    expect(Dash.zone("deck")).toContain(brutalAssaultBlue.canonicalId);
+  });
+
   it("happy: an action defending this recycles a GY action with cost less than 3{p}", () => {
     const game = FabTestEngine.start(
       {

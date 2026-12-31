@@ -77,6 +77,8 @@ export interface GrandArchiveModeDeclaration {
 export interface GrandArchiveCascadeDeclaration {
   readonly kind: "cascade";
   readonly advanceOn: "activation" | "trigger";
+  /** A "for each ... cascade" trigger advances once per qualifying object. */
+  readonly triggerForEach?: import("./amount.ts").GrandArchiveCollection;
   readonly tracking: {
     readonly scope: "source-instance";
     readonly includesCurrent: true;
@@ -146,6 +148,11 @@ export type GrandArchiveActivatedAbility = GrandArchiveActivatedAbilityFields &
 
 interface GrandArchiveEffectTriggeredAbilityFields extends GrandArchiveAbilityBase {
   readonly kind: "triggered";
+  /** Count matching Links on departure, including tokens which will cease to exist. */
+  readonly departureLinkCount?: {
+    readonly binding: string;
+    readonly filter: import("./filter.ts").GrandArchiveCardFilter;
+  };
   /** The triggered ability resolves with this rules-source classification. */
   readonly resolutionAs?: "spell";
   readonly trigger: GrandArchiveTrigger;
@@ -269,7 +276,12 @@ export interface GrandArchiveAbilityModifier extends GrandArchiveAbilityBase {
   readonly when?: GrandArchiveCondition;
   readonly operation:
     | { readonly kind: "replace-effect"; readonly effect: GrandArchiveEffect }
-    | { readonly kind: "append-effect"; readonly effect: GrandArchiveEffect }
+    | {
+        readonly kind: "append-effect";
+        /** Capture the preceding replacement instance for the appended instruction. */
+        readonly bindModifiedReplacementAs?: string;
+        readonly effect: GrandArchiveEffect;
+      }
     | { readonly kind: "repeat-effect"; readonly additionalTimes: GrandArchiveAmount };
 }
 
@@ -283,12 +295,20 @@ export interface GrandArchiveGameSetupAbility extends GrandArchiveAbilityBase {
         readonly players: "each-player";
         readonly timing: "game-beginning";
       }
+    | { readonly kind: "unlock-deck"; readonly zone: "song-deck" }
     | {
         readonly kind: "modify-starting-deck-limit";
         readonly zone: "main-deck" | "material-deck";
         readonly operation: "add-to-maximum";
         readonly amount: number;
         readonly appliesIfIncluded: true;
+      }
+    | {
+        readonly kind: "pre-shuffle";
+        readonly condition: "only-spirit-in-starting-material-deck";
+        readonly from: "main-deck";
+        readonly revealSource: true;
+        readonly filter: import("./filter.ts").GrandArchiveCardFilter;
       }
     | {
         readonly kind: "optional-start-on-field";

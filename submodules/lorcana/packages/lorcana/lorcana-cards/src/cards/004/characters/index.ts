@@ -1,5 +1,7 @@
 export { agustinMadrigalClumsyDad } from "./001-agustin-madrigal-clumsy-dad";
+export { rapunzelAppreciativeArtistDISPromo } from "./dis-001-rapunzel-appreciative-artist-promo";
 export { almaMadrigalFamilyMatriarch } from "./002-alma-madrigal-family-matriarch";
+export { mrsPottsEnchantedTeapotCC2Promo } from "./cc2-002-mrs-potts-enchanted-teapot-promo";
 export { arielSingingMermaid } from "./003-ariel-singing-mermaid";
 export { cinderellaMelodyWeaver } from "./004-cinderella-melody-weaver";
 export { brunoMadrigalUndetectedUncleD23 } from "./d23-004-bruno-madrigal-undetected-uncle";

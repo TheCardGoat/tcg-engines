@@ -13,33 +13,50 @@ import { pecPerfectRed } from "./pec-perfect.ts";
  */
 
 describe("Pec Perfect (MPG017) AAA", () => {
-  it("happy: defended attack does not clash-mill (pin engine/defend-this-clash)", () => {
+  it.each([
+    { attacker: snatchRed, defender: nimblismBlue, attackerLost: 0, defenderLost: 1 },
+    { attacker: nimblismBlue, defender: snatchRed, attackerLost: 1, defenderLost: 0 },
+    { attacker: snatchRed, defender: snatchRed, attackerLost: 0, defenderLost: 0 },
+  ])(
+    "clashes on defense with $attacker.slug against $defender.slug",
+    ({ attacker, defender, attackerLost, defenderLost }) => {
+      const game = FabTestEngine.start(
+        {
+          hero: bravo,
+          hand: [pecPerfectRed],
+          resourcePoints: 5,
+          actionPoints: 1,
+          deck: [attacker],
+        },
+        { hero: dash, hand: [snatchRed], deck: [defender] },
+        { ...FAB_MANUAL_HARNESS, firstPlayer: bravo },
+      );
+      const Bravo = game.as(bravo);
+      const Dash = game.as(dash);
+      Bravo.playAttack(pecPerfectRed);
+      Dash.defendWith(snatchRed);
+      game.untilIdle({ optionals: "decline", ordering: "listed" });
+      expect(Bravo.zone("deck")).toHaveLength(1 - attackerLost);
+      expect(Dash.zone("deck")).toHaveLength(1 - defenderLost);
+      if (attackerLost) expect(Bravo.cardsIn("graveyard", attacker)).toHaveLength(1);
+      if (defenderLost) expect(Dash.cardsIn("graveyard", defender)).toHaveLength(1);
+    },
+  );
+
+  it("clashes once per card when two cards defend the attack", () => {
     const game = FabTestEngine.start(
-      {
-        hero: bravo,
-        hand: [pecPerfectRed],
-        resourcePoints: 5,
-        actionPoints: 1,
-        deck: [snatchRed, snatchRed],
-      },
-      {
-        hero: dash,
-        hand: [nimblismBlue],
-        deck: [nimblismBlue, snatchRed],
-      },
-      { ...FAB_MANUAL_HARNESS, firstPlayer: bravo },
+      { hero: bravo, hand: [pecPerfectRed], resourcePoints: 5, deck: [snatchRed] },
+      { hero: dash, hand: [snatchRed, snatchRed], deck: [nimblismBlue, nimblismBlue] },
+      FAB_MANUAL_HARNESS,
     );
     const Bravo = game.as(bravo);
     const Dash = game.as(dash);
-
     Bravo.playAttack(pecPerfectRed);
-    Dash.defendWith(nimblismBlue);
+    Dash.defendWith([snatchRed, snatchRed]);
     game.untilIdle({ optionals: "decline", ordering: "listed" });
-
-    // Pin: "whenever a card defends this" clash does not fire
-    // (family engine/defend-this-clash).
-    expect(Dash.cardsIn("deck", snatchRed)).toHaveLength(1);
-    expect(Dash.cardsIn("graveyard", snatchRed)).toHaveLength(0);
+    expect(Bravo.zone("deck")).toHaveLength(1);
+    expect(Dash.cardsIn("graveyard", nimblismBlue)).toHaveLength(2);
+    expect(Dash.zone("deck")).toHaveLength(0);
   });
 
   it("boundary: undefended attack does not mill", () => {

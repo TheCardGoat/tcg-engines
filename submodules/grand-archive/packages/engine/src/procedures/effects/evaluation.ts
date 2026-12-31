@@ -1,3 +1,8 @@
+import { grandArchiveNamedTriggerFamily } from "../../rules/abilities/named-trigger-family.ts";
+import {
+  grandArchiveElementMatchesCategory,
+  grandArchivePlayerEnabledElements,
+} from "../../game/elements.ts";
 import type {
   GrandArchiveAmount,
   GrandArchiveCardFilter,
@@ -34,14 +39,24 @@ import type {
 import {
   deriveGrandArchiveCharacteristics,
   deriveGrandArchiveNumericProperty,
+  grandArchiveBaseCost,
 } from "../../rules/state/continuous.ts";
 import { grandArchiveObjectActiveKeywords } from "../../rules/abilities/intrinsic-keywords.ts";
 import { grandArchiveCharacteristicsAreSiegeable } from "../../game/functional-subtypes.ts";
-import { observeGrandArchiveCommittedEvent } from "../../kernel/observed-events.ts";
+import {
+  grandArchiveEventNameMatches,
+  observeGrandArchiveCommittedEvent,
+} from "../../kernel/observed-events.ts";
 import type { GrandArchiveObservedEvent } from "../../kernel/observed-events.ts";
 import { grandArchivePlayerHasState } from "../../rules/state/player-continuous.ts";
-import { grandArchiveMasteryCounterCount, grandArchivePlayerMastery } from "../../game/mastery.ts";
+import {
+  grandArchiveMasteryCounterCount,
+  grandArchiveMasteryDefinition,
+  grandArchivePlayerMastery,
+} from "../../game/mastery.ts";
 import { grandArchiveObjectHasState } from "../../game/object-state.ts";
+import { grandArchiveMoveExposesCharacteristics } from "../../game/visibility.ts";
+import { grandArchiveObjectsAreLinked } from "../../game/link.ts";
 
 export interface GrandArchiveObjectIdentityBinding {
   readonly kind: "object-identities";
@@ -206,9 +221,8 @@ function evaluationSourceLkiEventId(
   return isEvaluationSourceIdentity(objectId, context) ? context.sourceLkiEventId : undefined;
 }
 
-/** Resolves an object while preserving the exact source identity tracked by an ability. */
 /** Preserve the exact rules object responsible for linked banishment. */
-export function grandArchiveBanishmentProvenance(
+export function grandArchiveEffectSourceIdentity(
   context: GrandArchiveEvaluationContext,
 ): GrandArchiveCardInstance["banishedBy"] {
   if (!context.sourceId) return undefined;
@@ -220,6 +234,7 @@ export function grandArchiveBanishmentProvenance(
   return source ? { sourceId: source.id, sourceIncarnation: source.incarnation } : undefined;
 }
 
+/** Resolves an object while preserving the exact source identity tracked by an ability. */
 export function grandArchiveEvaluationObject(
   objectId: GrandArchiveObjectId,
   context: GrandArchiveEvaluationContext,
@@ -281,17 +296,25 @@ function observedEventObject(
   const object = state.objects[id];
   if (!object) return undefined;
   const committed = observed.committedEvent;
-  if (committed.type === "object-moved" && observed.name === "object-entered-field") {
+  if (
+    committed.type === "object-moved" &&
+    committed.objectId === id &&
+    observed.name === "object-entered-field"
+  ) {
     return {
       ...object,
       controllerId:
         committed.newControllerId ?? committed.previousControllerId ?? object.controllerId,
     };
   }
-  if (committed.type === "champion-leveled-up" && id === committed.championId) {
+  if (
+    committed.type === "champion-leveled-up" &&
+    observed.name === "champion-leveled-up" &&
+    id === committed.championId
+  ) {
     return { ...object, activeDefinitionId: committed.previousActiveDefinitionId };
   }
-  return committed.type === "object-moved"
+  return committed.type === "object-moved" && committed.objectId === id
     ? (committed.previousObject ?? {
         ...object,
         controllerId: committed.previousControllerId ?? object.controllerId,
@@ -310,6 +333,26 @@ function grandArchiveEventSubjectMatches(
   context: GrandArchiveEvaluationContext,
 ): boolean {
   if (!subject || subject.kind === "any") return true;
+  const move = observed.committedEvent;
+  if (
+    move.type === "object-moved" &&
+    observed.name === "card-moved" &&
+    observed.subjectId === move.objectId &&
+    subject.kind !== "any-of" &&
+    (subject.kind !== "event-object" || subject.filter !== undefined)
+  ) {
+    const object = move.previousObject ?? context.state.objects[move.objectId];
+    if (
+      !object ||
+      !grandArchiveMoveExposesCharacteristics(
+        context.state,
+        object,
+        move,
+        context.resolutionStartedEventHistoryIndex,
+      )
+    )
+      return false;
+  }
   switch (subject.kind) {
     case "any-of":
       return subject.subjects.some((child) =>
@@ -410,6 +453,14 @@ function matchesShiftingCurrentsDirectionTransition(
   return true;
 }
 
+export function grandArchiveStaticReplacementId(
+  source: GrandArchiveCardInstance,
+  abilityId: string,
+  effectIndex: number,
+): string {
+  return `${source.id}:${source.incarnation}:${abilityId}:${effectIndex}`;
+}
+
 export function matchesGrandArchiveEventPattern(
   pattern: GrandArchiveEventPattern,
   observed: GrandArchiveObservedEvent,
@@ -417,7 +468,54 @@ export function matchesGrandArchiveEventPattern(
   context: GrandArchiveEvaluationContext,
   skipOccurrence = false,
 ): boolean {
-  if (pattern.name !== observed.name) return false;
+  if (!grandArchiveEventNameMatches(pattern.name, observed.name)) return false;
+  if ("recipientMarkedBySource" in pattern && pattern.recipientMarkedBySource) {
+    const mark = observed.recipientId
+      ? context.state.objects[observed.recipientId]?.markedBy
+      : undefined;
+    if (!mark || mark.sourceId !== source.id || mark.sourceIncarnation !== source.incarnation)
+      return false;
+  }
+  if (pattern.name === "card-activated" && pattern.byName) {
+    const current = observed.committedEvent;
+    if (current.type !== "stack-item-added" && current.type !== "stack-item-deferred") return false;
+    const { name, first } = pattern.byName;
+    if (!current.sourceCharacteristics?.names.includes(name)) return false;
+    // On Premiere counts completed activations by name, not physical card or
+    // instance ID. A later Song may already be deferred in this same resolution.
+    if (
+      first &&
+      context.state.eventHistory.some(
+        (event) =>
+          (event.type === "stack-item-added" || event.type === "stack-item-deferred") &&
+          event.item.kind === "card-activation" &&
+          event.item.controllerId === current.item.controllerId &&
+          (!("stateVersion" in current) || event.stateVersion < current.stateVersion) &&
+          event.sourceCharacteristics?.names.includes(name),
+      )
+    )
+      return false;
+  }
+  if ("asPayment" in pattern && pattern.asPayment) {
+    const cause = observed.committedEvent.cause;
+    if (cause?.kind !== "rule" || cause.rule !== "pay-remove-counter-cost") return false;
+  }
+  if ("preventedByStatic" in pattern && pattern.preventedByStatic) {
+    const { abilityId, index } = pattern.preventedByStatic;
+    if (
+      observed.preventionReplacementId !== grandArchiveStaticReplacementId(source, abilityId, index)
+    )
+      return false;
+  }
+  if ("preventedByBinding" in pattern && pattern.preventedByBinding) {
+    const replacements = context.bindings[pattern.preventedByBinding];
+    if (
+      !observed.preventionReplacementId ||
+      !Array.isArray(replacements) ||
+      !replacements.includes(observed.preventionReplacementId)
+    )
+      return false;
+  }
   if (
     pattern.name === "ability-activated" &&
     pattern.abilityLabel !== undefined &&
@@ -428,6 +526,18 @@ export function matchesGrandArchiveEventPattern(
     pattern.actor &&
     (!observed.actorId ||
       !grandArchiveRelativePlayerMatches(observed.actorId, pattern.actor, context))
+  ) {
+    return false;
+  }
+  if (
+    pattern.name === "stack-item-negated" &&
+    pattern.controller &&
+    (!observed.stackItemControllerId ||
+      !grandArchiveRelativePlayerMatches(
+        observed.stackItemControllerId,
+        pattern.controller,
+        context,
+      ))
   ) {
     return false;
   }
@@ -485,11 +595,26 @@ export function matchesGrandArchiveEventPattern(
     return false;
   }
   const eventCause = observed.committedEvent.cause;
+  if (pattern.name === "object-state-changed" && pattern.cause) {
+    if (eventCause?.kind !== "cost-payment" || pattern.cause.costKind !== eventCause.costKind) {
+      return false;
+    }
+    if (pattern.cause.forCardFilter) {
+      const card =
+        eventCause.activationCardId && context.state.objects[eventCause.activationCardId];
+      if (!card || !matchesGrandArchiveCardFilter(card, pattern.cause.forCardFilter, context)) {
+        return false;
+      }
+    }
+  }
   if ((pattern.name === "card-moved" || pattern.name === "object-entered-field") && pattern.cause) {
     if (pattern.cause.kind === "card-activation") {
       if (
         eventCause?.kind !== "stack-item" ||
         eventCause.stackItemKind !== "card-activation" ||
+        ("fromCompiled" in pattern.cause &&
+          pattern.cause.fromCompiled &&
+          !eventCause.fromCompiled) ||
         (pattern.cause.controller !== undefined &&
           (!eventCause.controllerId ||
             !grandArchiveRelativePlayerMatches(
@@ -558,6 +683,7 @@ export function matchesGrandArchiveEventPattern(
     return false;
   }
   if (pattern.name === "ability-triggered") {
+    if (pattern.abilityId !== undefined && pattern.abilityId !== observed.abilityId) return false;
     if (
       "triggerName" in pattern &&
       pattern.triggerName !== undefined &&
@@ -606,6 +732,37 @@ export function matchesGrandArchiveEventPattern(
   ) {
     return false;
   }
+  if (
+    "host" in pattern &&
+    pattern.host &&
+    (!observed.hostId ||
+      !grandArchiveEventSubjectMatches(
+        pattern.host,
+        { ...observed, subjectId: observed.hostId },
+        source,
+        context,
+      ))
+  ) {
+    return false;
+  }
+  if (pattern.name === "champion-leveled-up" && pattern.sameBaseLevel !== undefined) {
+    const event = observed.committedEvent;
+    if (event.type !== "champion-leveled-up") return false;
+    const previous = observedEventObject(
+      { ...observed, subjectId: event.championId },
+      context.state,
+    );
+    const next = context.state.objects[event.cardId];
+    if (!previous || !next) return false;
+    const previousLevel = grandArchiveActiveFace(context.program, previous).stats.level;
+    const nextLevel = grandArchiveActiveFace(context.program, next).stats.level;
+    if (
+      previousLevel === undefined ||
+      nextLevel === undefined ||
+      (previousLevel === nextLevel) !== pattern.sameBaseLevel
+    )
+      return false;
+  }
   if ("amountComparison" in pattern && pattern.amountComparison) {
     const amountContext = {
       ...context,
@@ -648,16 +805,15 @@ export function matchesGrandArchiveEventPattern(
       const turnStartIndex = history.map((event) => event.type).lastIndexOf("turn-started");
       if (turnStartIndex >= 0) history = history.slice(turnStartIndex);
     }
-    if (pattern.occurrence.subjectScope === "same-object") {
-      if (!observed.subjectId) return false;
-      // A returned card is a new source, even when its persistent card ID is reused.
+    const scopedIds = [];
+    if (pattern.occurrence.subjectScope === "same-object") scopedIds.push(observed.subjectId);
+    if (pattern.occurrence.recipientScope === "same-object") scopedIds.push(observed.recipientId);
+    for (const id of scopedIds) {
+      if (!id) return false;
+      // Changing zone ends the counted incarnation, even when the card ID persists.
       for (let index = history.length - 1; index >= 0; index--) {
         const event = history[index]!;
-        if (
-          event.type === "object-moved" &&
-          event.objectId === observed.subjectId &&
-          event.from !== event.to
-        ) {
+        if (event.type === "object-moved" && event.objectId === id && event.from !== event.to) {
           history = history.slice(index);
           break;
         }
@@ -672,8 +828,16 @@ export function matchesGrandArchiveEventPattern(
     if (pattern.occurrence.actorScope === "same-player" && !observed.actorId) return false;
     const count = observations.filter(
       (historical) =>
+        // A multi-die event contains later rolls that cannot count toward this occurrence.
+        (observed.dieIndex === undefined ||
+          historical.dieIndex === undefined ||
+          !("eventId" in historical.committedEvent) ||
+          historical.committedEvent.eventId !== currentEventId ||
+          historical.dieIndex <= observed.dieIndex) &&
         (pattern.occurrence?.subjectScope !== "same-object" ||
           historical.subjectId === observed.subjectId) &&
+        (pattern.occurrence?.recipientScope !== "same-object" ||
+          historical.recipientId === observed.recipientId) &&
         (pattern.occurrence?.actorScope !== "same-player" ||
           historical.actorId === observed.actorId) &&
         matchesGrandArchiveEventPattern(
@@ -740,10 +904,8 @@ function observedAbilityNamedTriggerFamily(
   const patterns =
     "anyOf" in ability.trigger.event ? ability.trigger.event.anyOf : [ability.trigger.event];
   for (const pattern of patterns) {
-    if (pattern.name === "object-entered-field") return "on-enter";
-    if (pattern.name === "attack-declared") return "on-attack";
-    if (pattern.name === "attack-hit") return "on-hit";
-    if (pattern.name === "object-died") return "on-death";
+    const family = grandArchiveNamedTriggerFamily(pattern);
+    if (family) return family;
   }
   return undefined;
 }
@@ -831,18 +993,10 @@ function startingDeckDefinitionMatchesFilter(
       return filter.oneOf.some((value) => face.typeLine.classes.includes(value));
     case "element":
       return filter.oneOf.some((value) => face.elements.includes(value));
-    case "element-category": {
-      const matchesCategory = face.elements.some((element) => {
-        const isBasic = element === "FIRE" || element === "WATER" || element === "WIND";
-        const isAdvanced = element !== "NORM" && !isBasic;
-        return filter.value === "basic"
-          ? isBasic
-          : filter.value === "advanced"
-            ? isAdvanced
-            : !isAdvanced;
-      });
-      return matchesCategory;
-    }
+    case "element-category":
+      return face.elements.some((element) =>
+        grandArchiveElementMatchesCategory(element, filter.value),
+      );
     case "subtype":
       return filter.oneOf.some((value) => face.typeLine.subtypes.includes(value));
     case "supertype":
@@ -892,6 +1046,7 @@ function startingDeckDefinitionMatchesFilter(
     case "activation-state":
     case "entered-field-this-turn":
     case "leveled-up-this-turn":
+    case "linked-to":
     case "linked":
     case "same-characteristic":
       throw new GrandArchiveUnsupportedRuleError(`starting-deck filter ${filter.kind}`);
@@ -906,6 +1061,92 @@ export function grandArchiveDefinitionMatchesCardFilter(
   context: GrandArchiveEvaluationContext,
 ): boolean {
   return startingDeckDefinitionMatchesFilter(definitionId, filter, context);
+}
+
+/** Masteries have printed source characteristics, but no card-object zone or state. */
+export function grandArchiveMasteryMatchesSourceFilter(
+  source: NonNullable<GrandArchiveStackItem["masterySource"]>,
+  filter: GrandArchiveCardFilter,
+  context: GrandArchiveEvaluationContext,
+): boolean {
+  const definition = grandArchiveMasteryDefinition(context.program, source.name);
+  if (!definition) return false;
+  switch (filter.kind) {
+    case "all":
+      return filter.filters.every((child) =>
+        grandArchiveMasteryMatchesSourceFilter(source, child, context),
+      );
+    case "any":
+      return filter.filters.some((child) =>
+        grandArchiveMasteryMatchesSourceFilter(source, child, context),
+      );
+    case "not":
+      return !grandArchiveMasteryMatchesSourceFilter(source, filter.filter, context);
+    case "not-source":
+      return (
+        context.bindings.masterySourceName !== source.name ||
+        !Array.isArray(context.bindings.masterySourcePlayer) ||
+        !context.bindings.masterySourcePlayer.includes(source.playerId)
+      );
+    case "not-subject":
+      if (filter.subject.kind === "source") {
+        return grandArchiveMasteryMatchesSourceFilter(source, { kind: "not-source" }, context);
+      }
+      if (filter.subject.kind === "mastery") {
+        return (
+          filter.subject.name !== source.name ||
+          !resolveGrandArchivePlayers(filter.subject.player, context).includes(source.playerId)
+        );
+      }
+      // The other subjects identify objects, players, or stack entries.
+      return true;
+    case "has-counter":
+      return (
+        grandArchiveMasteryCounterCount(
+          context.state,
+          source.playerId,
+          source.name,
+          filter.counter,
+        ) > 0
+      );
+    case "same-characteristic": {
+      if (filter.characteristic === "reserve-cost") return false;
+      const face =
+        definition.layout.kind === "single-faced"
+          ? definition.layout.face
+          : definition.layout.defaultFace;
+      const characteristic = filter.characteristic === "name" ? "card-name" : filter.characteristic;
+      const values = {
+        name: [face.name],
+        type: face.typeLine.types,
+        class: face.typeLine.classes,
+        element: face.elements,
+        subtype: face.typeLine.subtypes,
+      }[filter.characteristic];
+      return bindingObjects(filter.binding, context).some((reference) =>
+        matchesTrackedCharacteristic(
+          values,
+          characteristic,
+          deriveGrandArchiveCharacteristics(reference, context),
+        ),
+      );
+    }
+    case "zone":
+    case "facing":
+    case "numeric":
+    case "parity":
+    case "has-keyword":
+    case "object-state":
+    case "attacking-subject":
+    case "activation-state":
+    case "entered-field-this-turn":
+    case "leveled-up-this-turn":
+    case "linked-to":
+    case "linked":
+      return false;
+    default:
+      return grandArchiveDefinitionMatchesCardFilter(definition.canonicalId, filter, context);
+  }
 }
 
 function activePlayers(context: GrandArchiveEvaluationContext) {
@@ -934,7 +1175,9 @@ export function resolveGrandArchivePlayers(
   if (typeof players === "object") {
     if ("eachExcept" in players) {
       const excluded = new Set(resolveGrandArchivePlayers(players.eachExcept, context));
-      return activePlayers(context).filter((id) => !excluded.has(id));
+      return resolveGrandArchivePlayers(players.among ?? "each-player", context).filter(
+        (id) => !excluded.has(id),
+      );
     }
     if ("binding" in players) {
       const binding = context.bindings[players.binding];
@@ -948,7 +1191,12 @@ export function resolveGrandArchivePlayers(
     }
     if ("ownerOf" in players || "controllerOf" in players) {
       const binding = "ownerOf" in players ? players.ownerOf : players.controllerOf;
-      const objects = bindingObjects(binding, context);
+      const zone = "controllerOf" in players ? players.inZone : undefined;
+      const objects = bindingObjects(binding, context).flatMap((object) => {
+        if (!zone || object.zone === zone) return [object];
+        const previous = grandArchiveLastKnownObject(context.state, object.id);
+        return previous?.zone === zone ? [previous] : [];
+      });
       const value = context.bindings[binding];
       const stackItems = Array.isArray(value)
         ? value.flatMap((id) => {
@@ -962,7 +1210,9 @@ export function resolveGrandArchivePlayers(
           ...objects.map((object) => ("ownerOf" in players ? object.ownerId : object.controllerId)),
           ...("ownerOf" in players
             ? stackSources.map((object) => object.ownerId)
-            : stackItems.map((item) => item.controllerId)),
+            : zone && zone !== "effects-stack"
+              ? []
+              : stackItems.map((item) => item.controllerId)),
         ]),
       ];
     }
@@ -1009,12 +1259,20 @@ export function resolveGrandArchivePlayers(
       if (!context.state.combat)
         throw new GrandArchiveUnsupportedRuleError("attacking player outside combat");
       return [context.state.combat.attackingPlayerId];
+    case "each-defending-player":
     case "defending-player": {
-      if (!context.state.combat)
-        throw new GrandArchiveUnsupportedRuleError("defending player outside combat");
-      const target = context.state.objects[context.state.combat.targetIds[0]!];
-      if (!target) throw new GrandArchiveUnsupportedRuleError("combat target controller");
-      return [target.controllerId];
+      const combat = context.state.combat;
+      if (!combat) throw new GrandArchiveUnsupportedRuleError("defending player outside combat");
+      // Combat 4.1 keeps this role when a defender leaves or changes control.
+      const defenders = activePlayers(context).filter((id) =>
+        combat.defendingPlayerIds.includes(id),
+      );
+      if (players === "each-defending-player") return defenders;
+      // Preserve the single defender for instructions that do not ask for a choice.
+      if (defenders.length === 1) return defenders;
+      const target = context.state.objects[combat.targetIds[0]!];
+      if (target && defenders.includes(target.controllerId)) return [target.controllerId];
+      throw new GrandArchiveUnsupportedRuleError("combat target controller");
     }
     case "event-actor":
       return resolveGrandArchivePlayers({ binding: "eventActor" }, context);
@@ -1100,6 +1358,58 @@ function bindingStackSourceObjects(
   return [...new Map(objects.map((object) => [object.id, object])).values()];
 }
 
+/** A Link can identify its former host, but never a new incarnation of that host. */
+function linkedHost(
+  state: GrandArchiveMatchState,
+  object: GrandArchiveCardInstance,
+  departureId?: GrandArchiveEventId,
+): GrandArchiveCardInstance | undefined {
+  if (!object.hostId) return undefined;
+  const host = state.objects[object.hostId];
+  if (!host || departureId === undefined) return host;
+  if (host.zone !== "field") return undefined;
+  for (let index = state.eventHistory.length - 1; index >= 0; index--) {
+    const event = state.eventHistory[index]!;
+    if (event.eventId === departureId) return host;
+    if (event.type === "object-moved" && event.objectId === host.id) return undefined;
+  }
+  return undefined;
+}
+
+function relatedHost(
+  state: GrandArchiveMatchState,
+  object: GrandArchiveCardInstance,
+): GrandArchiveCardInstance | undefined {
+  if (object.zone === "field" || object.hostId) return linkedHost(state, object);
+  const departure = lastKnownMoveEvent(state, object.id, undefined, object.incarnation);
+  return departure?.previousObject?.hostId
+    ? linkedHost(state, departure.previousObject, departure.eventId)
+    : undefined;
+}
+
+function candidateObjects(
+  state: GrandArchiveMatchState,
+  onlyObjectId?: GrandArchiveObjectId,
+): GrandArchiveCardInstance[] {
+  if (onlyObjectId === undefined) return Object.values(state.objects);
+  const object = state.objects[onlyObjectId];
+  return object ? [object] : [];
+}
+
+export function resolveGrandArchiveChampions(
+  players: GrandArchivePlayerSet,
+  context: GrandArchiveEvaluationContext,
+  onlyObjectId?: GrandArchiveObjectId,
+): readonly GrandArchiveCardInstance[] {
+  const playerIds = resolveGrandArchivePlayers(players, context);
+  return candidateObjects(context.state, onlyObjectId).filter(
+    (object) =>
+      object.zone === "field" &&
+      playerIds.includes(object.controllerId) &&
+      deriveGrandArchiveCharacteristics(object, context).types.includes("CHAMPION"),
+  );
+}
+
 export function resolveGrandArchiveSubjectObjects(
   subject: GrandArchiveSubject,
   context: GrandArchiveEvaluationContext,
@@ -1123,15 +1433,8 @@ export function resolveGrandArchiveSubjectObjects(
         : undefined;
       return object ? [object] : [];
     }
-    case "champion": {
-      const playerIds = resolveGrandArchivePlayers(subject.player, context);
-      return Object.values(context.state.objects).filter(
-        (object) =>
-          object.zone === "field" &&
-          playerIds.includes(object.controllerId) &&
-          deriveGrandArchiveCharacteristics(object, context).types.includes("CHAMPION"),
-      );
-    }
+    case "champion":
+      return resolveGrandArchiveChampions(subject.player, context);
     case "bound":
       return bindingObjects(subject.binding, context);
     case "tracked": {
@@ -1150,19 +1453,26 @@ export function resolveGrandArchiveSubjectObjects(
       return bindingStackSourceObjects(subject.binding, context);
     case "linked-object": {
       if (!context.sourceId) return [];
-      const source = grandArchiveEvaluationObject(context.sourceId, context, true);
+      const departed = context.sourceLkiEventId !== undefined;
+      const source = grandArchiveEvaluationObject(
+        context.sourceId,
+        departed ? { ...context, sourceInformationBasis: "last-known" } : context,
+        true,
+      );
       if (!source) return [];
       if (source.hostId) {
-        const host = context.state.objects[source.hostId];
+        const host = linkedHost(context.state, source, context.sourceLkiEventId);
         return host ? [host] : [];
       }
-      return Object.values(context.state.objects).filter((object) => object.hostId === source.id);
+      return departed
+        ? []
+        : Object.values(context.state.objects).filter((object) => object.hostId === source.id);
     }
     case "related": {
       const objects = resolveGrandArchiveSubjectObjects(subject.subject, context);
       if (subject.relation === "host") {
         return objects.flatMap((object) => {
-          const host = object.hostId ? context.state.objects[object.hostId] : undefined;
+          const host = relatedHost(context.state, object);
           return host ? [host] : [];
         });
       }
@@ -1251,6 +1561,7 @@ export function compareGrandArchiveNumbers(
 function evaluateFilterAmount(
   amount: GrandArchiveAmount,
   context: GrandArchiveEvaluationContext,
+  exactCost = false,
 ): number | undefined {
   if (typeof amount === "number") return amount;
   if (amount.kind === "property") {
@@ -1260,6 +1571,20 @@ function evaluateFilterAmount(
         ? { ...context, objectInformationBasis: "last-known" as const }
         : context;
     const object = resolveGrandArchiveSubjectObjects(subject, basisContext)[0];
+    // Cost 9.1: outside the stack a printed X satisfies "less than 3" but
+    // is not one of the expressly listed costs 0, 1 or 2.
+    if (
+      exactCost &&
+      object &&
+      object.zone !== "field" &&
+      object.zone !== "effects-stack" &&
+      (amount.property === "reserve-cost" ||
+        amount.property === "memory-cost" ||
+        amount.property === "aria-cost")
+    ) {
+      const cost = grandArchiveActiveFace(context.program, object).cost;
+      if (cost.kind !== "none" && typeof cost.amount !== "number") return undefined;
+    }
     return object
       ? numericProperty(object, amount.property, basisContext, amount.basis)
       : undefined;
@@ -1269,7 +1594,7 @@ function evaluateFilterAmount(
 
 function numericProperty(
   object: GrandArchiveCardInstance,
-  property: "level" | "power" | "life" | "durability" | "reserve-cost" | "memory-cost",
+  property: import("@tcg/grand-archive-types").GrandArchiveNumericProperty,
   context: GrandArchiveEvaluationContext,
   basis: "base" | "current" | "last-known" = "current",
 ): number | undefined {
@@ -1301,14 +1626,12 @@ function numericProperty(
         ? face.stats[property]
         : deriveGrandArchiveNumericProperty(object, property, context);
     case "reserve-cost":
-    case "memory-cost": {
+    case "memory-cost":
+    case "aria-cost": {
       if (basis !== "base") {
         return deriveGrandArchiveNumericProperty(object, property, context);
       }
-      const kind = property === "reserve-cost" ? "reserve" : "memory";
-      return face.cost.kind === kind && typeof face.cost.amount === "number"
-        ? face.cost.amount
-        : undefined;
+      return grandArchiveBaseCost(object, property, context);
     }
     default:
       return assertNever(property);
@@ -1439,10 +1762,22 @@ function matchingAbilityStackEntries(
   GrandArchiveStackItemId,
   { readonly item: GrandArchiveStackItem; readonly index: number }
 > {
-  if (!context.sourceId || !context.abilityId) {
+  const masteryName = context.bindings.masterySourceName;
+  const masteryPlayers = context.bindings.masterySourcePlayer;
+  const masteryTimestamp = context.bindings.masterySourceTimestamp;
+  const masteryPlayer = Array.isArray(masteryPlayers) ? masteryPlayers[0] : undefined;
+  if (
+    (!context.sourceId &&
+      !(
+        typeof masteryName === "string" &&
+        masteryPlayer &&
+        typeof masteryTimestamp === "number"
+      )) ||
+    !context.abilityId
+  ) {
     throw new GrandArchiveUnsupportedRuleError("ability history without identity");
   }
-  const identityStart = sourceAbilityIdentityStartIndex(context);
+  const identityStart = context.sourceId ? sourceAbilityIdentityStartIndex(context) : 0;
   const entries = new Map<
     GrandArchiveStackItemId,
     { readonly item: GrandArchiveStackItem; readonly index: number }
@@ -1452,7 +1787,11 @@ function matchingAbilityStackEntries(
       index >= identityStart &&
       (event.type === "stack-item-added" || event.type === "stack-item-deferred") &&
       (event.item.kind === "activated-ability" || event.item.kind === "triggered-ability") &&
-      event.item.sourceId === context.sourceId &&
+      (context.sourceId
+        ? event.item.sourceId === context.sourceId
+        : event.item.masterySource?.name === masteryName &&
+          event.item.masterySource.playerId === masteryPlayer &&
+          event.item.bindings.masterySourceTimestamp === masteryTimestamp) &&
       event.item.ability.id === context.abilityId
     ) {
       entries.set(event.item.id, { item: event.item, index });
@@ -1491,6 +1830,7 @@ export function evaluateGrandArchiveAmount(
   switch (amount.kind) {
     case "variable": {
       const value = context.variables?.[amount.symbol];
+      if (value === undefined && amount.missing === "zero") return 0;
       if (value === undefined) {
         throw new GrandArchiveUnsupportedRuleError(`undeclared variable ${amount.symbol}`);
       }
@@ -1780,6 +2120,7 @@ function aggregate(
   emptyValue?: number,
 ): number {
   if (values.length === 0) {
+    if (operation === "sum") return emptyValue ?? 0;
     if (emptyValue === undefined) throw new GrandArchiveUnsupportedRuleError("empty aggregate");
     return emptyValue;
   }
@@ -1853,6 +2194,8 @@ export function resolveGrandArchiveIterationIds(
 export function resolveGrandArchiveCollection(
   collection: GrandArchiveCollection,
   context: GrandArchiveEvaluationContext,
+  /** Membership queries may restrict evaluation before expensive characteristic filters. */
+  onlyObjectId?: GrandArchiveObjectId,
 ): readonly GrandArchiveCardInstance[] {
   const relationshipHosts = collection.host
     ? resolveGrandArchiveSubjectObjects(
@@ -1866,7 +2209,7 @@ export function resolveGrandArchiveCollection(
     ? resolveHistoricalCollection(collection, collection.history, context)
     : collection.binding
       ? [...bindingObjects(collection.binding, context)]
-      : Object.values(context.state.objects);
+      : candidateObjects(context.state, onlyObjectId);
   if (collection.relationship === "lineage-of") {
     objects = [
       ...objects,
@@ -1882,11 +2225,16 @@ export function resolveGrandArchiveCollection(
         ),
     ];
   }
+  if (onlyObjectId !== undefined) objects = objects.filter((object) => object.id === onlyObjectId);
   if (collection.zones)
     objects = objects.filter((object) => collection.zones?.includes(object.zone));
   if (collection.player) {
     const players = resolveGrandArchivePlayers(collection.player, context);
     objects = objects.filter((object) => players.includes(object.controllerId));
+  }
+  if (collection.owner) {
+    const owners = resolveGrandArchivePlayers(collection.owner, context);
+    objects = objects.filter((object) => owners.includes(object.ownerId));
   }
   if (collection.host) {
     const hosts = new Set(relationshipHosts.map((object) => object.id));
@@ -1912,7 +2260,30 @@ export function resolveGrandArchiveCollection(
           ),
         );
         break;
+      case "previously-linked-to": {
+        // A broken Link is normally sacrificed before the On Leave trigger resolves.
+        // Follow that first departure, never a later incarnation of the same card.
+        const links = relationshipHosts.flatMap((host) =>
+          context.sourceLkiEventId
+            ? (lastKnownMoveEvent(context.state, host.id, context.sourceLkiEventId)
+                ?.previousLinks ?? [])
+            : [],
+        );
+        objects = objects.filter((object) =>
+          links.some(
+            (link) =>
+              link.objectId === object.id &&
+              (object.incarnation === link.incarnation ||
+                (object.zone !== "field" && object.incarnation === link.incarnation + 1)),
+          ),
+        );
+        break;
+      }
       case "linked-to":
+        objects = objects.filter((object) =>
+          relationshipHosts.some((host) => grandArchiveObjectsAreLinked(object, host, context)),
+        );
+        break;
       case "loaded-into":
       case "lineage-of":
       case "intent-of":
@@ -1940,7 +2311,7 @@ export function resolveGrandArchiveCollection(
 }
 
 function historyWindowStart(
-  window: NonNullable<GrandArchiveCollection["history"]>["window"] | "game",
+  window: NonNullable<GrandArchiveCollection["history"]>["window"] | "game" | "since-player-loss",
   context: GrandArchiveEvaluationContext,
 ): number {
   const history = context.state.eventHistory;
@@ -1953,6 +2324,8 @@ function historyWindowStart(
   switch (window) {
     case "game":
       return 0;
+    case "since-player-loss":
+      return lastIndex((event) => event.type === "player-lost");
     case "this-turn":
       return lastIndex((event) => event.type === "turn-started");
     case "this-phase":
@@ -1979,7 +2352,7 @@ function historyWindowStart(
 }
 
 function observedHistoryEvents(
-  window: NonNullable<GrandArchiveCollection["history"]>["window"] | "game",
+  window: NonNullable<GrandArchiveCollection["history"]>["window"] | "game" | "since-player-loss",
   context: GrandArchiveEvaluationContext,
 ): readonly GrandArchiveObservedEvent[] {
   return context.state.eventHistory
@@ -2014,6 +2387,9 @@ function historicalObservedObject(
   if (!observed.subjectId) return undefined;
   const object = historicalObject(observed.subjectId, context);
   const event = observed.committedEvent;
+  if (observed.name === "object-died" && event.type === "object-moved" && event.previousObject) {
+    return event.previousObject;
+  }
   if (!object || event.type !== "object-moved" || event.objectId !== observed.subjectId) {
     return object;
   }
@@ -2044,7 +2420,7 @@ function resolveHistoricalCollection(
   }
   return observedHistoryEvents(history.window, context).flatMap((observed) => {
     if (
-      observed.name !== history.event ||
+      !grandArchiveEventNameMatches(history.event, observed.name) ||
       (observed.actorId !== undefined && observed.actorId !== context.controllerId) ||
       (history.keywordAction !== undefined && observed.keywordAction !== history.keywordAction) ||
       (history.from !== undefined && observed.from !== history.from) ||
@@ -2105,17 +2481,10 @@ export function matchesGrandArchiveCardFilter(
       return filter.oneOf.some((value) => characteristics().classes.includes(value));
     case "element":
       return filter.oneOf.some((value) => characteristics().elements.includes(value));
-    case "element-category": {
-      return characteristics().elements.some((element) => {
-        const isBasic = element === "FIRE" || element === "WATER" || element === "WIND";
-        const isAdvanced = element !== "NORM" && !isBasic;
-        return filter.value === "basic"
-          ? isBasic
-          : filter.value === "advanced"
-            ? isAdvanced
-            : !isAdvanced;
-      });
-    }
+    case "element-category":
+      return characteristics().elements.some((element) =>
+        grandArchiveElementMatchesCategory(element, filter.value),
+      );
     case "subtype":
       return filter.oneOf.some((value) => characteristics().subtypes.includes(value));
     case "supertype":
@@ -2140,11 +2509,21 @@ export function matchesGrandArchiveCardFilter(
       );
     }
     case "object-state":
-      return grandArchiveObjectHasState(context.state, object, filter.state);
+      return grandArchiveObjectHasState(
+        context.program,
+        context.state,
+        object,
+        filter.state,
+        context,
+      );
     case "activation-state":
       return object.activationStates.has(filter.state);
     case "token":
       return object.isToken === filter.value;
+    case "linked-to":
+      return resolveGrandArchiveSubjectObjects(filter.subject, context).some((other) =>
+        grandArchiveObjectsAreLinked(object, other, context),
+      );
     case "linked":
       return (
         (object.hostId !== undefined ||
@@ -2153,14 +2532,22 @@ export function matchesGrandArchiveCardFilter(
           )) === filter.value
       );
     case "numeric": {
-      const left = evaluateFilterAmount(filter.comparison.left, {
-        ...context,
-        candidateId: object.id,
-      });
-      const right = evaluateFilterAmount(filter.comparison.right, {
-        ...context,
-        candidateId: object.id,
-      });
+      const left = evaluateFilterAmount(
+        filter.comparison.left,
+        {
+          ...context,
+          candidateId: object.id,
+        },
+        filter.comparison.operator === "eq" && typeof filter.comparison.right === "number",
+      );
+      const right = evaluateFilterAmount(
+        filter.comparison.right,
+        {
+          ...context,
+          candidateId: object.id,
+        },
+        filter.comparison.operator === "eq" && typeof filter.comparison.left === "number",
+      );
       return (
         left !== undefined &&
         right !== undefined &&
@@ -2339,10 +2726,7 @@ export function evaluateGrandArchiveCondition(
     case "has-related-object": {
       const subjects = resolveGrandArchiveSubjectObjects(condition.subject, context);
       return subjects.some((subject) => {
-        const information = subject.hostId
-          ? subject
-          : (lastKnownMoveEvent(context.state, subject.id)?.previousObject ?? subject);
-        const host = information.hostId ? context.state.objects[information.hostId] : undefined;
+        const host = relatedHost(context.state, subject);
         const related =
           condition.relation === "host"
             ? host
@@ -2351,7 +2735,7 @@ export function evaluateGrandArchiveCondition(
             : host
               ? [host]
               : Object.values(context.state.objects).filter(
-                  (object) => object.hostId === information.id,
+                  (object) => object.hostId === subject.id,
                 );
         return related.some(
           (object) =>
@@ -2432,14 +2816,16 @@ export function evaluateGrandArchiveCondition(
     case "current-attack-target-matches": {
       const combat = context.state.combat;
       if (!combat || combat.cleavePlayerId) return false;
-      const controllers = condition.controller
-        ? new Set(resolveGrandArchivePlayers(condition.controller, context))
-        : undefined;
       return combat.targetIds.some((objectId) => {
         const target = context.state.objects[objectId];
         return Boolean(
           target?.states.has("defending") &&
-          (!controllers || controllers.has(target.controllerId)) &&
+          (!condition.controller ||
+            grandArchiveRelativePlayerMatches(
+              target.controllerId,
+              condition.controller,
+              context,
+            )) &&
           (!condition.filter || matchesGrandArchiveCardFilter(target, condition.filter, context)),
         );
       });
@@ -2484,7 +2870,11 @@ export function evaluateGrandArchiveCondition(
     case "phase":
       return context.state.turn.phase === condition.phase;
     case "has-counter": {
-      const count = resolveGrandArchiveSubjectObjects(condition.subject, context).reduce(
+      const subjects = resolveGrandArchiveSubjectObjects(condition.subject, context);
+      // The champion can leave before the next state-based loss check.
+      // A Damage restriction requires a champion bearing the counters.
+      if (condition.subject.kind === "champion" && subjects.length === 0) return false;
+      const count = subjects.reduce(
         (sum, object) => sum + grandArchiveObjectCounterCount(object, condition.counter),
         0,
       );
@@ -2530,10 +2920,18 @@ export function evaluateGrandArchiveCondition(
       return (
         objects.length > 0 &&
         objects.every((object) =>
-          grandArchiveObjectHasState(context.state, object, condition.state),
+          grandArchiveObjectHasState(
+            context.program,
+            context.state,
+            object,
+            condition.state,
+            context,
+          ),
         )
       );
     }
+    case "game-state":
+      return context.state.gameStates[condition.state] === true;
     case "player-state": {
       const eventState = context.bindings.eventState;
       const state =
@@ -2619,6 +3017,18 @@ export function evaluateGrandArchiveCondition(
         : undefined;
       return source?.activationStates.has(condition.state) ?? false;
     }
+    case "event-origin":
+      return context.bindings.eventOrigin === condition.zone;
+    case "bound-activation-origin": {
+      const bound = context.bindings[condition.binding];
+      return (
+        Array.isArray(bound) &&
+        context.state.stack.some(
+          (item) =>
+            bound.includes(item.id) && "originZone" in item && item.originZone === condition.zone,
+        )
+      );
+    }
     case "source-activation-context": {
       const item = resolvingStackItem(context);
       if (!item || (context.sourceId !== undefined && item.sourceId !== context.sourceId)) {
@@ -2646,7 +3056,14 @@ export function evaluateGrandArchiveCondition(
         : undefined;
       return (
         source?.zone === condition.zone &&
-        (!condition.state || grandArchiveObjectHasState(context.state, source, condition.state))
+        (!condition.state ||
+          grandArchiveObjectHasState(
+            context.program,
+            context.state,
+            source,
+            condition.state,
+            context,
+          ))
       );
     }
     case "source-activation-zone": {
@@ -2692,6 +3109,11 @@ export function evaluateGrandArchiveCondition(
       return bindingObjects(condition.binding, context).some(
         (object) => lastKnownMoveEvent(context.state, object.id)?.from === condition.zone,
       );
+    case "elements-enabled":
+      return resolveGrandArchivePlayers(condition.player, context).some((player) => {
+        const enabled = grandArchivePlayerEnabledElements(context.program, context.state, player);
+        return condition.elements.every((element) => enabled.has(element));
+      });
     case "champion-lineage-is":
       return resolveGrandArchiveSubjectObjects(
         { kind: "champion", player: "controller" },
@@ -2770,7 +3192,7 @@ export function evaluateGrandArchiveCondition(
     case "ability-activation-count": {
       const windowStart = historyWindowStart(condition.window, context);
       const count = [...matchingAbilityStackEntries(context).values()].filter(
-        ({ index }) => index >= windowStart,
+        ({ item, index }) => index >= windowStart && (!item.masterySource || !item.isCopy),
       ).length;
       return compareGrandArchiveNumbers(
         count,
@@ -2824,27 +3246,85 @@ export function evaluateGrandArchiveCondition(
       const sources = condition.source
         ? new Set(resolveGrandArchiveSubjectObjects(condition.source, context).map(({ id }) => id))
         : undefined;
-      const count = observedHistoryEvents(condition.window, context).filter((observed) => {
-        if (observed.name !== condition.event) return false;
+      const matched = observedHistoryEvents(condition.window, context).filter((observed) => {
+        if (!grandArchiveEventNameMatches(condition.event, observed.name)) return false;
+        if (condition.subjectOwner) {
+          const object = historicalObservedObject(observed, context);
+          if (
+            !object ||
+            !grandArchiveRelativePlayerMatches(object.ownerId, condition.subjectOwner, context)
+          )
+            return false;
+        }
+        if (condition.subjectController) {
+          const object = historicalObservedObject(observed, context);
+          if (
+            !object ||
+            !grandArchiveRelativePlayerMatches(
+              object.controllerId,
+              condition.subjectController,
+              context,
+            )
+          )
+            return false;
+        }
         if (actors && (!observed.actorId || !actors.has(observed.actorId))) return false;
-        if (stackControllers && (!observed.actorId || !stackControllers.has(observed.actorId)))
+        if (condition.previousController) {
+          const event = observed.committedEvent;
+          if (
+            event.type !== "object-moved" ||
+            !event.previousControllerId ||
+            !grandArchiveRelativePlayerMatches(
+              event.previousControllerId,
+              condition.previousController,
+              context,
+            )
+          )
+            return false;
+        }
+        if (
+          stackControllers &&
+          (!observed.stackItemControllerId || !stackControllers.has(observed.stackItemControllerId))
+        )
           return false;
         if (subjects && (!observed.subjectId || !subjects.has(observed.subjectId))) return false;
         if (recipients && (!observed.recipientId || !recipients.has(observed.recipientId)))
           return false;
         if (sources && (!observed.sourceId || !sources.has(observed.sourceId))) return false;
+        // A hit belongs to the two units that dealt and received combat
+        // damage. A card that reenters the field is a different unit.
+        if (observed.name === "attack-hit" && observed.committedEvent.type === "damage-marked") {
+          const hit = observed.committedEvent;
+          if (
+            (subjects || sources) &&
+            hit.sourceSnapshot &&
+            context.state.objects[hit.sourceSnapshot.id]?.incarnation !==
+              hit.sourceSnapshot.incarnation
+          )
+            return false;
+          if (
+            recipients &&
+            hit.objectSnapshot &&
+            context.state.objects[hit.objectId]?.incarnation !== hit.objectSnapshot.incarnation
+          )
+            return false;
+        }
         if (condition.filter) {
           const object = historicalObservedObject(observed, context);
           const event = observed.committedEvent;
+          const characteristics =
+            event.type === "stack-item-added" || event.type === "stack-item-deferred"
+              ? event.sourceCharacteristics
+              : event.type === "object-moved" && observed.name === "object-died"
+                ? event.previousCharacteristics
+                : undefined;
           const historicalContext =
-            object &&
-            (event.type === "stack-item-added" || event.type === "stack-item-deferred") &&
-            event.sourceCharacteristics
+            object && characteristics
               ? {
                   ...context,
                   characteristicOverrides: new Map([
                     ...(context.characteristicOverrides?.entries() ?? []),
-                    [object.id, event.sourceCharacteristics] as const,
+                    [object.id, characteristics] as const,
                   ]),
                 }
               : context;
@@ -2885,8 +3365,13 @@ export function evaluateGrandArchiveCondition(
         )
           return false;
         return true;
-      }).length;
-      return count >= evaluateGrandArchiveAmount(condition.minimum ?? 1, context);
+      });
+      return (
+        matched.length >= evaluateGrandArchiveAmount(condition.minimum ?? 1, context) &&
+        (condition.totalAmountMinimum === undefined ||
+          matched.reduce((sum, event) => sum + (event.amount ?? 0), 0) >=
+            evaluateGrandArchiveAmount(condition.totalAmountMinimum, context))
+      );
     }
     case "starting-deck-count": {
       const definitions =

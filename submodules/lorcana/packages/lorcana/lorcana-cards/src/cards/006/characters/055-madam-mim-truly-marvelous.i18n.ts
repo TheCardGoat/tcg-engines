@@ -6,8 +6,8 @@ export const madamMimTrulyMarvelousI18n: Record<Languages, I18nProperties> = {
     version: "Truly Marvelous",
     text: [
       {
-        title: "OH, BAT GIZZARDS 2",
-        description: "{I}, Choose and discard a card — Gain 1 lore.",
+        title: "OH, BAT GIZZARDS",
+        description: "2 {I}, Choose and discard a card — Gain 1 lore.",
       },
     ],
   },

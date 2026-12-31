@@ -1,13 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
 import { createMatch, createSt01MirrorPracticeConfig } from "@tcg/op-engine";
 import type { DispatchContext } from "@tcg/shared/game-engine";
-import {
-  onePieceRestoreEngine,
-  onePieceSerializeEngine,
-} from "./one-piece-engine-lifecycle";
+import { onePieceRestoreEngine, onePieceSerializeEngine } from "./one-piece-engine-lifecycle";
 import { OnePieceServerEngine } from "./one-piece-server-engine";
-import { hasOnePieceUndoBarrier } from "./undo";
-import { readOnePieceUndoState } from "./undo";
+import { hasOnePieceUndoBarrier, readOnePieceUndoState } from "./undo";
 
 const context: DispatchContext = { gameId: "one-piece-undo-test", sourceAuthority: "server" };
 
@@ -24,9 +20,9 @@ function activeEngine(): OnePieceServerEngine {
     { player1: "south", player2: "north" },
   );
   for (let step = 0; step < 8 && engine.state.status === "setup"; step++) {
-    expect(engine.takeAutomatedAction({ strategyId: "value-ranked" }, context).finalResult.success).toBe(
-      true,
-    );
+    expect(
+      engine.takeAutomatedAction({ strategyId: "value-ranked" }, context).finalResult.success,
+    ).toBe(true);
   }
   expect(engine.state.status).toBe("active");
   return engine;
@@ -37,11 +33,12 @@ describe("hosted One Piece undo", () => {
     const engine = activeEngine();
     const actor = engine.seatToPlayerId[engine.state.activeSeat];
     const leader = engine.state.players[engine.state.activeSeat].leaderInstanceId;
+    const beforeVersion = engine.getStateID();
     const before = structuredClone(engine.state);
 
-    expect(engine.dispatch("attachDon", actor, { targetId: leader, amount: 1 }, context).success).toBe(
-      true,
-    );
+    expect(
+      engine.dispatch("attachDon", actor, { targetId: leader, amount: 1 }, context).success,
+    ).toBe(true);
     expect(engine.canUndo(actor)).toBe(true);
     expect(engine.canUndoToTurnStart(actor)).toBe(true);
     const snapshot = onePieceSerializeEngine(engine, { cardInstances: {}, owners: {} });
@@ -55,9 +52,11 @@ describe("hosted One Piece undo", () => {
     expect(restored.canUndo(actor)).toBe(true);
 
     const previousVersion = restored.getStateID();
+    const allocated = restored.state.idCounter;
     const undone = restored.dispatch("undoToTurnStart", actor, {}, context);
     expect(undone.success).toBe(true);
     expect(restored.getStateID()).toBe(previousVersion + 1);
+    expect(restored.state.idCounter).toBeGreaterThanOrEqual(allocated);
     expect(restored.state.players[restored.state.activeSeat].activeDon).toBe(
       before.players[before.activeSeat].activeDon,
     );
@@ -65,9 +64,24 @@ describe("hosted One Piece undo", () => {
     expect(undone).toMatchObject({
       acceptedMoveRecord: {
         transitionType: "undo",
-        restoredCheckpointStateID: before.idCounter,
+        restoredCheckpointStateID: beforeVersion,
       },
     });
+  });
+
+  it("reads legacy checkpoints without replacing explicit zero revisions", () => {
+    const { state } = activeEngine();
+    const checkpoint = { actorId: "player1", moveId: "attachDon", state };
+    const undo = readOnePieceUndoState({
+      undoCheckpoints: [
+        checkpoint,
+        { ...checkpoint, stateVersion: 0 },
+        { ...checkpoint, stateVersion: -1 },
+      ],
+      turnStartCheckpoint: checkpoint,
+    });
+    expect(undo.checkpoints.map((entry) => entry.stateVersion)).toEqual([state.idCounter, 0]);
+    expect(undo.turnStart?.stateVersion).toBe(state.idCounter);
   });
 
   it("never restores through a secret-area change", () => {
@@ -97,8 +111,12 @@ describe("hosted One Piece undo", () => {
     const leader = engine.state.players[engine.state.activeSeat].leaderInstanceId;
     const initialDon = engine.state.players[engine.state.activeSeat].activeDon;
 
-    expect(engine.dispatch("attachDon", firstActor, { targetId: leader }, context).success).toBe(true);
-    expect(engine.dispatch("attachDon", firstActor, { targetId: leader }, context).success).toBe(true);
+    expect(engine.dispatch("attachDon", firstActor, { targetId: leader }, context).success).toBe(
+      true,
+    );
+    expect(engine.dispatch("attachDon", firstActor, { targetId: leader }, context).success).toBe(
+      true,
+    );
     expect(engine.canUndoToTurnStart(firstActor)).toBe(true);
 
     expect(engine.dispatch("undo", firstActor, {}, context).success).toBe(true);

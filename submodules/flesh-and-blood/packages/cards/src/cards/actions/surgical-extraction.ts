@@ -26,7 +26,8 @@ export const surgicalExtraction = definePitchFamily(fabPitchFamilies["surgical-e
             kind: "any",
           },
           observes: {
-            kind: "none",
+            kind: "source",
+            selector: "object",
           },
         },
       },

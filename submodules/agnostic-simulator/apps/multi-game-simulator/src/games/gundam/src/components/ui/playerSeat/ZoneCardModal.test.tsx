@@ -54,12 +54,20 @@ describe("public zone card inspection", () => {
     render(<Gallery />);
     const card = screen.getByRole("button", { name: "Inspect Test Unit" });
     fireEvent.click(card);
-    expect(screen.getByText("When this Unit enters the battle area, draw 1 card.")).toBeTruthy();
+    expect(
+      screen.getByText("When this Unit enters the battle area, draw 1 card.", {
+        selector: ":not(button *)",
+      }),
+    ).toBeTruthy();
     const back = screen.getByRole("button", { name: /Back to Trash/ });
     expect(document.activeElement).toBe(back);
     fireEvent.click(back);
     await waitFor(() => expect(document.activeElement).toBe(card));
-    expect(screen.queryByText("When this Unit enters the battle area, draw 1 card.")).toBeNull();
+    expect(
+      screen.queryByText("When this Unit enters the battle area, draw 1 card.", {
+        selector: ":not(button *)",
+      }),
+    ).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("dialog", { name: "Trash" })).toBeNull();
   });

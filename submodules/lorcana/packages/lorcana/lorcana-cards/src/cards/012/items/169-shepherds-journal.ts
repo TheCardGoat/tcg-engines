@@ -36,9 +36,9 @@ export const shepherdsJournal: ItemCard = {
         "When you play this item, you may look at the top card of your deck. Put it on either the top of your deck or into your discard.",
     },
     {
-      title: "KEY TO THE PUZZLE 1",
+      title: "KEY TO THE PUZZLE",
       description:
-        "{I}, Banish this item — Return another item card from your discard to your hand.",
+        "1 {I}, Banish this item — Return another item card from your discard to your hand.",
     },
   ],
   abilities: [

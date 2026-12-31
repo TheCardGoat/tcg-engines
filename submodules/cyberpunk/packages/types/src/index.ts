@@ -112,6 +112,7 @@ export type KnownCardClassification =
   | "Fixer"
   | "Ganger"
   | "Implant"
+  | "Kang Tao"
   | "Maine's Crew"
   | "Maelstrom"
   | "Medtech"
@@ -162,8 +163,17 @@ export const KNOWN_SET_CODES = [
   "welcometonightcityretail-fr",
   "prereleasebeta",
   "edgerunneropens1",
+  "SET-EDGERUNNERS-BURN-BRIGHT",
   "nightcitybrawls1",
   "nightcityshowdowns1",
+  "boxtoppersretail-fr",
+  "embracingpowerretailstarterde-fr",
+  "judgepromos",
+  "nightcitybrawls1-FR",
+  "nightcityshowdowns1-FR",
+  "prereleaseretail",
+  "prereleaseretail-FR",
+  "theheistretailstarterdeck-fr",
 ] as const;
 
 export type KnownSetCode = (typeof KNOWN_SET_CODES)[number];
@@ -193,8 +203,17 @@ export const CYBERPUNK_CANONICAL_SET_PRIORITY: Readonly<Record<SetCode, number>>
   "welcometonightcityretail-fr": 95,
   prereleasebeta: 50,
   edgerunneropens1: 50,
+  "SET-EDGERUNNERS-BURN-BRIGHT": 50,
   nightcitybrawls1: 50,
   nightcityshowdowns1: 50,
+  "boxtoppersretail-fr": 50,
+  "embracingpowerretailstarterde-fr": 50,
+  judgepromos: 50,
+  "nightcitybrawls1-FR": 50,
+  "nightcityshowdowns1-FR": 50,
+  prereleaseretail: 50,
+  "prereleaseretail-FR": 50,
+  "theheistretailstarterdeck-fr": 50,
 };
 
 export type KnownCardLegality = "legal" | "not-legal";
@@ -410,6 +429,10 @@ export interface RawCardPrinting {
   rarity?: CardRarity | null;
   finish: PrintFinish;
   artist: string;
+  language?: string;
+  localized_name?: string;
+  official_rules_text?: string;
+  printed_rules_text?: string;
 }
 
 export interface RawCardRuling {
@@ -442,7 +465,9 @@ export interface RawCardRecord {
   color: RawCardColor;
   card_type: RawCardType;
   is_eddiable: boolean;
-  classifications: CardClassification[];
+  // The source catalog uses both spellings. The scraper normalizes the
+  // raw alias to Aldecado before constructing a playable CardDefinition.
+  classifications: (CardClassification | "Aldecaldo")[];
   keywords: RawHighlightedLabel[];
   cost?: number | null;
   power?: number | null;
@@ -466,6 +491,7 @@ export type CardZone =
   | "hand"
   | "deck"
   | "trash"
+  | "resolving"
   | "legendArea"
   | "gigArea"
   | "eddieArea"
@@ -867,6 +893,7 @@ export interface HasGigCountCondition {
   condition: "hasGigCount";
   controller: RelativePlayer;
   minValue?: number;
+  maxValue?: number;
   comparison: Comparison;
   value: number;
 }
@@ -1244,7 +1271,9 @@ export interface DiscardFromHandEffect extends EffectBase {
 export interface MoveCardEffect extends EffectBase {
   effect: "moveCard";
   target: TargetDSL;
-  destination: "hand" | "trash" | "field" | "deckBottom";
+  destination: "hand" | "trash" | "field" | "deckTop" | "deckBottom";
+  /** When specified, each owner chooses the top-to-bottom order of their cards. */
+  order?: "playerChoice";
   attachTo?: TargetDSL;
   free?: boolean;
   /**
@@ -1260,6 +1289,8 @@ export interface MoveCardEffect extends EffectBase {
 export interface PlayCardEffect extends EffectBase {
   effect: "playCard";
   target: TargetDSL;
+  /** Destination replacing the normal Program-to-trash move after it resolves. */
+  afterResolve?: "deckTop" | "deckBottom";
   free?: boolean;
   attachTo?: TargetDSL;
   /**
@@ -1773,6 +1804,7 @@ export type WelcomeToNightCityRetailCardDefinition = StructuredCardDefinition & 
 export interface StructuredCardDefinitionBySetCode {
   promo: PromoCardDefinition;
   PRM01: Prm01CardDefinition;
+  edgerunneropens1: StructuredCardDefinition & { set: CardSet & { code: "edgerunneropens1" } };
   boxtoppersretail: BoxToppersRetailCardDefinition;
   theheistretailstarterdeck: TheHeistRetailStarterDeckCardDefinition;
   embracingpowerretailstarterdeck: EmbracingPowerRetailStarterDeckCardDefinition;

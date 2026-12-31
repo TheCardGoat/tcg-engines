@@ -1,5 +1,7 @@
 import type { FabEffect } from "@tcg/flesh-and-blood-types";
+import { baseOperations, isBaseNumericOperation } from "../../numeric-operations.ts";
 import type { FabNumericSubstage, FabRulesStage } from "../ir.ts";
+import { compileActivationCost } from "./compile-activation-cost.ts";
 import { dependencyStages } from "./dependencies.ts";
 import { atomId, failure, highestStage } from "./helpers.ts";
 import type { CompileCursor, FabContinuousCompileResult } from "./types.ts";
@@ -23,9 +25,10 @@ export function compileNumeric(
   });
   if (!dependencies.ok)
     return failure(cursor.effectId, cursor.path, "unsupported_dependency", dependencies.mechanic);
-  const isBase = effect.op === "set-base";
+  const { op } = effect;
+  const isBase = isBaseNumericOperation(op);
   const modificationStage: FabRulesStage = isBase ? 7 : 8;
-  const operation = effect.op === "set-base" ? "set" : effect.op;
+  const operation = isBase ? baseOperations[op] : op;
   const numericSubstage: FabNumericSubstage =
     operation === "set"
       ? 2
@@ -48,13 +51,37 @@ export function compileNumeric(
     substage,
     property: effect.property,
     amount: effect.amount,
+    ...(operation === "divide" && effect.rounding ? { rounding: effect.rounding } : {}),
   };
   if (isBase) {
     return {
       ok: true,
-      atoms: [{ ...base, kind: "base-numeric", stage: 7, operation: "set" }],
+      atoms: [{ ...base, kind: "base-numeric", stage: 7, operation: baseOperations[op] }],
     };
   }
+  // An explicit play-or-activate modifier or an action or attack price shares one allowance.
+  // CR 1.2.2d covers both played attack-cards and activated attack-proxies.
+  // CR 8.1.1 also covers non-attack activated actions.
+  // Compile the two costs into the same instance, so either choice consumes
+  // its next-use limit. An ordinary card cost never changes activation cost.
+  const events = effect.appliesTo?.events;
+  const companion =
+    effect.property === "cost" &&
+    (operation === "add" || operation === "subtract") &&
+    ((events?.includes("play") && events.includes("activate")) ||
+      (events?.length === 1 && (events[0] === "attack" || events[0] === "action")))
+      ? compileActivationCost(
+          {
+            type: "modify-activation-cost",
+            op: operation,
+            amount: effect.amount,
+            duration: effect.duration,
+            target: effect.target ?? { selector: "this-attack" },
+          },
+          { ...cursor, path: [...cursor.path, "activation"] },
+        )
+      : null;
+  if (companion && !companion.ok) return companion;
   return {
     ok: true,
     atoms: [
@@ -63,10 +90,8 @@ export function compileNumeric(
         kind: "numeric",
         stage: 8,
         operation,
-        // Preserve divide rounding (Lyath "halved, rounded up") on the atom so
-        // evaluation does not silently floor every division.
-        ...(operation === "divide" && effect.rounding ? { rounding: effect.rounding } : {}),
       },
+      ...(companion?.atoms ?? []),
     ],
   };
 }

@@ -4,9 +4,11 @@ import {
   welcomeToNightCityRetailRiotShield,
   welcomeToNightCityRetailSandevistan,
   welcomeToNightCityRetailViktorVektorDropYourIllusions,
+  welcomeToNightCityRetailViktorVektorYouMightFeelALittlePinch,
   welcomeToNightCityRetailZetatechFaceplate,
 } from "@tcg/cyberpunk-cards";
 import { computeEffectiveCost } from "../../moves/compute-effective-cost.ts";
+import { defOf } from "../../state/lookups.ts";
 import { CyberpunkTestEngine, P1, P2 } from "../../testing/index.ts";
 
 const viktor = welcomeToNightCityRetailViktorVektorDropYourIllusions;
@@ -42,7 +44,6 @@ describe("Viktor Vektor — Drop Your Illusions", () => {
               appliesTo: {
                 selector: "card",
                 controller: "friendly",
-                zones: ["hand"],
                 cardTypes: ["gear"],
                 classifications: ["Cyberware"],
               },
@@ -83,6 +84,7 @@ describe("Viktor Vektor — Drop Your Illusions", () => {
     expect(computeEffectiveCost(engine.getState(), gearId, P1)).toBe(1);
     engine.attachGear(cyberware, viktor, { as: P1 });
     expect(engine.getEddies(P1)).toBe(0);
+    expect(defOf(engine.getCard(cyberware, "field", P1)).cost).toBe(3);
   });
 
   it("does not discount a second Cyberware Gear the same turn", () => {
@@ -100,6 +102,42 @@ describe("Viktor Vektor — Drop Your Illusions", () => {
     expect(computeEffectiveCost(engine.getState(), secondId, P1)).toBe(
       welcomeToNightCityRetailZetatechFaceplate.cost,
     );
+  });
+
+  it("counts free Cyberware played from trash as the first Cyberware", () => {
+    const pinch = welcomeToNightCityRetailViktorVektorYouMightFeelALittlePinch;
+    const faceplate = welcomeToNightCityRetailZetatechFaceplate;
+    const engine = CyberpunkTestEngine.createWithFixture({
+      field: [viktor],
+      hand: [pinch, cyberware],
+      trash: [faceplate],
+      eddies: 3,
+    });
+    engine.playCard(pinch, { as: P1 });
+    engine.resolveEffectTarget(faceplate, {
+      as: P1,
+      allowPendingChoice: true,
+      reason: "Choose the Gear host",
+    });
+    engine.resolveEffectTarget(viktor, { as: P1 });
+    expect(engine.getEvents("cardPlayed")).toContainEqual(
+      expect.objectContaining({ cost: 0, playerId: P1 }),
+    );
+    const nextId = engine.findCardId(cyberware, "hand", P1);
+    expect(computeEffectiveCost(engine.getState(), nextId, P1)).toBe(cyberware.cost);
+  });
+
+  it("does not discount another Cyberware if the first was played before Viktor entered", () => {
+    const faceplate = welcomeToNightCityRetailZetatechFaceplate;
+    const engine = CyberpunkTestEngine.createWithFixture({
+      field: [welcomeToNightCityRetailFieldOperator],
+      hand: [faceplate, viktor, cyberware],
+      eddies: 10,
+    });
+    engine.attachGear(faceplate, welcomeToNightCityRetailFieldOperator, { as: P1 });
+    engine.playCard(viktor, { as: P1 });
+    const nextId = engine.findCardId(cyberware, "hand", P1);
+    expect(computeEffectiveCost(engine.getState(), nextId, P1)).toBe(cyberware.cost);
   });
 
   it("does not consume the discount when a non-Cyberware Gear is played first", () => {

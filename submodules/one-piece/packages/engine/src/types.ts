@@ -8,6 +8,7 @@ import type {
   Keyword,
   OPAttribute,
   EffectBlock,
+  ReplacementEffect,
 } from "@tcg/op-types";
 
 export interface ReplacementSelection {
@@ -155,6 +156,8 @@ export interface EffectBlockContinuation {
     effectController: MatchSeat;
     koCause?: "battle" | "effect";
     koBasePower?: number;
+    koKeywords?: Keyword[];
+    koAttributes?: string[];
     attachedDon?: number;
     targetInstanceId?: string;
     amount?: number;
@@ -452,6 +455,14 @@ export type PromptResolutionContext =
       battleId: string;
     }
   | {
+      intent: "damageReplacement";
+      controller: MatchSeat;
+      damageSourceInstanceId: string;
+      damageController: MatchSeat;
+      amount: number;
+      battleId?: string;
+    }
+  | {
       intent: "battleKoReplacement";
       replacementChoices?: ReplacementSelection[];
       replacementRequired?: boolean;
@@ -461,7 +472,7 @@ export type PromptResolutionContext =
       candidateIds: string[];
       sourceInstanceId?: string;
       replacementEffectIndex?: number;
-      replacementEvent?: "ko" | "leaveField" | "loseGame" | "removeFromField" | "rested";
+      replacementEvent?: ReplacementEffect["replacedEvent"];
       replacementEffectKey?: string;
       replacementAction?: Action;
     }
@@ -1459,6 +1470,8 @@ export type ResolutionItem =
         fromZone?: CardZone;
         koCause?: "battle" | "effect";
         koBasePower?: number;
+        koKeywords?: Keyword[];
+        koAttributes?: string[];
         attachedDon?: number;
         targetInstanceId?: string;
         amount?: number;
@@ -1567,6 +1580,7 @@ export type ResolutionItem =
   | {
       id: string;
       kind: "effectDamageContinue";
+      initial?: boolean;
       sourceInstanceId: string;
       controller: MatchSeat;
       targetSeat: MatchSeat;

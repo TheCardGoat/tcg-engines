@@ -149,13 +149,34 @@ export const arrestLightning: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
             },
           ],
           effect: {
-            kind: "add-counter",
-            subject: {
-              kind: "bound",
-              binding: "target-1",
-            },
-            counter: "static",
-            amount: 1,
+            kind: "sequence",
+            effects: [
+              {
+                kind: "add-counter",
+                subject: {
+                  kind: "bound",
+                  binding: "target-1",
+                },
+                counter: "static",
+                amount: 1,
+              },
+              {
+                kind: "add-counter",
+                subject: {
+                  kind: "each",
+                  collection: {
+                    zones: ["field"],
+                    host: {
+                      kind: "bound",
+                      binding: "target-1",
+                    },
+                    relationship: "linked-to",
+                  },
+                },
+                counter: "static",
+                amount: 1,
+              },
+            ],
           },
         },
       ],

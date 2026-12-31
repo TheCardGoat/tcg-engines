@@ -130,7 +130,7 @@ describe("Official card FAQ boundary regressions", () => {
     e.expectNoPendingChoice();
     expect(e.getCardsInZone("trash", P1).map((c) => c.definitionId)).toContain(source.id);
   });
-  it("Bootleg current Sell reveal behavior (source conflict)", () => {
+  faq("bootleg-black-sapphire-show", 1, () => {
     const source = card("bootleg-black-sapphire-show");
     const e = CyberpunkTestEngine.createWithFixture(
       { hand: [source], deck: [corpo], eddies: 5 },
@@ -140,8 +140,19 @@ describe("Official card FAQ boundary regressions", () => {
     e.playCard(source, { as: P1 });
     const sold = e.getCardsInZone("eddieArea", P1).find((c) => c.definitionId === corpo.id);
     expect(sold?.meta.faceDown).toBe(true);
-    expect(sold?.meta.revealed).toBe(true);
-    expect(e.getEvents("cardsRevealed")).toHaveLength(1);
+    expect(sold?.meta.revealed).toBe(false);
+    expect(e.getEvents("cardsRevealed")).toHaveLength(0);
+    for (const viewer of [P1, P2]) {
+      expect(e.getFilteredView(viewer).players[P1]!.zones.eddieArea).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            instanceId: sold!.instanceId,
+            definitionId: "",
+            cardName: null,
+          }),
+        ]),
+      );
+    }
   });
   faq("bootleg-black-sapphire-show", 3, () => {
     const source = card("bootleg-black-sapphire-show");
@@ -154,6 +165,7 @@ describe("Official card FAQ boundary regressions", () => {
     e.playCard(source, { as: P1 });
     expect(e.getCardsInZone("eddieArea", P1).map((c) => c.definitionId)).toContain(corpo.id);
     expect(e.getEddies(P1)).toBe(2);
+    expect(e.getState().G.players[P1]!.soldThisTurn).toBe(true);
   });
   for (const slug of ["fool-on-the-hill", "three-mouths-one-desire"]) {
     faq(slug, 1, () => {
@@ -169,7 +181,7 @@ describe("Official card FAQ boundary regressions", () => {
       expect(e.getCardsInZone("deck", P1).map((c) => c.instanceId)).toEqual(before);
     });
   }
-  faq("tetratronic-rippler", 1, () => {
+  faq("tetratronic-rippler", 5, () => {
     const source = card("tetratronic-rippler");
     const e = CyberpunkTestEngine.createWithFixture(
       { field: [{ card: operator, hasLag: false, attachedGears: [source] }], deck: [cab] },
@@ -455,7 +467,10 @@ describe("Official card FAQ boundary regressions", () => {
       {
         legendArea: [{ card: source, faceDown: false }],
         eddies: 1,
-        gigArea: [{ dieType: "d20", faceValue: 20 }],
+        gigArea: [
+          { dieType: "d8", faceValue: 8 },
+          { dieType: "d12", faceValue: 12 },
+        ],
       },
       { field: [{ card: operator, hasLag: false }] },
     );
@@ -472,7 +487,10 @@ describe("Official card FAQ boundary regressions", () => {
       {
         legendArea: [{ card: source, faceDown: false }],
         eddies: 1,
-        gigArea: [{ dieType: "d20", faceValue: 20 }],
+        gigArea: [
+          { dieType: "d8", faceValue: 8 },
+          { dieType: "d12", faceValue: 12 },
+        ],
       },
       { field: [{ card: operator, hasLag: false }], hand: [cab], eddies: 4 },
     );
@@ -509,7 +527,10 @@ describe("Official card FAQ boundary regressions", () => {
           { card: operator, hasLag: false },
         ],
         eddies: 1,
-        gigArea: [{ dieType: "d20", faceValue: 20 }],
+        gigArea: [
+          { dieType: "d8", faceValue: 8 },
+          { dieType: "d12", faceValue: 12 },
+        ],
       },
       { field: [{ card: nomad, spent: true }], gigArea: [{ dieType: "d4", faceValue: 2 }] },
     );
@@ -661,7 +682,14 @@ describe("Official card FAQ boundary regressions", () => {
     faq(slug, number, () => {
       const source = card(slug);
       const e = CyberpunkTestEngine.createWithFixture(
-        { hand: [source], eddies: 10, gigArea: [{ dieType: "d20", faceValue: 20 }] },
+        {
+          hand: [source],
+          eddies: 10,
+          gigArea: [
+            { dieType: "d8", faceValue: 8 },
+            { dieType: "d12", faceValue: 12 },
+          ],
+        },
         { field: [corpo, corpo] },
       );
       e.playCard(source, { as: P1 });
@@ -873,12 +901,14 @@ describe("Official card FAQ boundary regressions", () => {
   faq("overwatch-panam-s-gift", 1, () => {
     const source = card("overwatch-panam-s-gift");
     const e = CyberpunkTestEngine.createWithFixture(
-      { field: [{ card: operator, attachedGears: [source] }] },
-      { field: [corpo] },
+      { field: [{ card: operator, hasLag: false, attachedGears: [source] }], eddies: 1 },
+      { field: [{ card: corpo, spent: true }] },
     );
-    const before = e.getCard(operator, "field", P1).meta.spent;
-    expect(e.expectFailure(() => e.activateAbility(source, 0, { as: P1 })).success).toBe(false);
-    expect(e.getCard(operator, "field", P1).meta.spent).toBe(before);
+    expect(e.getHandCount(P1)).toBe(0);
+    e.activateAbility(source, 1, { as: P1 });
+    e.expectNoPendingChoice();
+    expect(e.getEddies(P1)).toBe(0);
+    expect(e.getCard(operator, "field", P1).meta.spent).toBe(true);
     expect(e.getCard(corpo, "field", P2)).toBeDefined();
   });
   faq("satori-sword-of-saburo", 1, () => {
@@ -1052,7 +1082,14 @@ describe("Official card FAQ boundary regressions", () => {
     expect(computeEffectiveCost(e.getState(), e.findCardId(gear, "hand", P1), P1)).toBe(1);
     expect(gear.cost).toBe(3);
   });
-  for (const slug of ["netwatch-netdriver", "zetatech-faceplate"]) {
+  for (const slug of ["netwatch-netdriver", "zetatech-faceplate", "tetratronic-rippler"]) {
+    function checkSearch(e: CyberpunkTestEngine, top: CardDefinition) {
+      const choice = e.getState().G.turnMetadata.pendingChoice;
+      if (choice?.type !== "scry") throw new Error("Expected the Rippler search");
+      expect(choice.payload.revealedCardIds).toEqual([e.findDeckCard(top).instanceId]);
+      e.resolveScryTo("deckTop", [], { as: P1 });
+    }
+
     faq(slug, 1, () => {
       const gear = card(slug);
       const e = CyberpunkTestEngine.createWithFixture(
@@ -1062,6 +1099,7 @@ describe("Official card FAQ boundary regressions", () => {
           gigArea: [{ dieType: "d4", faceValue: 2 }],
         },
         { gigArea: [{ dieType: "d6", faceValue: 3 }] },
+        { preserveDeckOrder: true },
       );
       e.attackRival(operator, { as: P1 });
       expect(e.getState().G.attackState?.step).toBe("attack");
@@ -1069,7 +1107,8 @@ describe("Official card FAQ boundary regressions", () => {
         expect(e.getState().G.turnMetadata.pendingChoice?.type).toBe("chooseTarget");
         e.resolveAdjustGig(e.findGigIdByType(P1, "d4"), 3, { as: P1 });
         expect(e.getGigDice(P1)[0]?.faceValue).toBe(3);
-      } else expect(e.getHandCount(P1)).toBe(1);
+      } else if (slug === "tetratronic-rippler") checkSearch(e, floor);
+      else expect(e.getHandCount(P1)).toBe(1);
       e.expectNoPendingChoice();
       e.resolveAttack({ as: P1 });
       expect(e.getState().G.attackState?.step).toBe("react");
@@ -1096,7 +1135,9 @@ describe("Official card FAQ boundary regressions", () => {
         expect(e.getState().G.turnMetadata.pendingChoice?.type).toBe("chooseTarget");
         e.resolveAdjustGig(e.findGigIdByType(P1, "d4"), 3, { as: P1 });
         expect(e.getHandCount(P1)).toBe(1);
-      } else expect(e.getCard(floor, "hand", P1)).toBeDefined();
+      } else if (slug === "tetratronic-rippler") checkSearch(e, floor);
+      else expect(e.getCard(floor, "hand", P1)).toBeDefined();
+      e.expectNoPendingChoice();
     });
     faq(slug, 4, () => {
       const gear = card(slug),
@@ -1126,17 +1167,18 @@ describe("Official card FAQ boundary regressions", () => {
       // Payment triggers must wait through the Program's target choice.
       expect(e.getState().G.turnMetadata.pendingChoice?.type).toBe("chooseTarget");
       expect(e.getHandCount(P1)).toBe(0);
-      if (slug === "zetatech-faceplate")
+      if (slug !== "netwatch-netdriver")
         e.resolveEffectTarget(nomad, {
           as: P1,
           allowPendingChoice: true,
-          reason: "Resolve the payment Faceplate after Floor It.",
+          reason: "Resolve the Gear triggered by payment after Floor It.",
         });
       else e.resolveEffectTarget(nomad, { as: P1 });
       expect(power(e, nomad, P2)).toBe(nomad.power! - 1);
       expect(e.getCard(corpo, "hand", P1)).toBeDefined();
       if (slug === "zetatech-faceplate")
         e.resolveAdjustGig(e.findGigIdByType(P1, "d4"), 3, { as: P1 });
+      else if (slug === "tetratronic-rippler") checkSearch(e, cab);
       else expect(e.getCard(cab, "hand", P1)).toBeDefined();
       e.expectNoPendingChoice();
     });
@@ -1146,7 +1188,15 @@ describe("Official card FAQ boundary regressions", () => {
           source = card("swordwise-huscle");
         const e = CyberpunkTestEngine.createWithFixture(
           {
-            field: [{ card: source, hasLag: false, attachedGears: [gear] }],
+            // Swordwise needs 5 power to draw. The Rippler gives only +1.
+            field: [
+              {
+                card: source,
+                hasLag: false,
+                powerModifier: slug === "tetratronic-rippler" ? 1 : 0,
+                attachedGears: [gear],
+              },
+            ],
             deck: [floor, cab],
             gigArea: [{ dieType: "d4", faceValue: 2 }],
           },
@@ -1165,6 +1215,7 @@ describe("Official card FAQ boundary regressions", () => {
         e.executeMove("resolveTrigger", { args: { triggerId: selected!.triggerId } }, P1);
         if (slug === "zetatech-faceplate")
           e.resolveAdjustGig(e.findGigIdByType(P1, "d4"), 3, { as: P1 });
+        else if (slug === "tetratronic-rippler") checkSearch(e, gearFirst ? floor : cab);
         e.expectNoPendingChoice();
         expect(e.getHandCount(P1)).toBe(slug === "netwatch-netdriver" ? 2 : 1);
         expect(e.getState().G.attackState?.step).toBe("attack");

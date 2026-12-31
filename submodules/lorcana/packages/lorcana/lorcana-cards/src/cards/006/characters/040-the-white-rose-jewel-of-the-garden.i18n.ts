@@ -6,7 +6,7 @@ export const theWhiteRoseJewelOfTheGardenI18n: Record<Languages, I18nProperties>
     version: "Jewel of the Garden",
     text: [
       {
-        title: "THE BEAUTY OF THE WORLD",
+        title: "A WEALTH OF HAPPINESS",
         description: "When you play this character, gain 1 lore.",
       },
     ],
@@ -46,7 +46,7 @@ export const theWhiteRoseJewelOfTheGardenI18n: Record<Languages, I18nProperties>
     version: "Joya del jardin",
     text: [
       {
-        title: "LA BELLEZA DEL MUNDO",
+        title: "UNA GRAN FELICIDAD",
         description: "Cuando juegas con este personaje, ganas 1 conocimiento.",
       },
     ],

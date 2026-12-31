@@ -27,6 +27,7 @@ export const pushingBoundaries: ActionCard = {
   inkable: false,
   externalIds: {
     lorcast: "crd_b4b46cfa078f4621ad23699e96e28b4f",
+    tcgPlayer: "722479",
   },
   text: "Chosen character of yours takes no damage while challenging this turn. Get 1 ink drop. (You may remove an ink drop to pay 1 {I}.)",
   abilities: [

@@ -5,6 +5,7 @@ import type {
   FabNumericProperty,
   FabTarget,
   FabTurnHistoryEvent,
+  FabZone,
   FleshAndBloodAbility,
 } from "@tcg/flesh-and-blood-types";
 import type { FabObjectDeclarationFact } from "../game/objects.ts";
@@ -52,6 +53,7 @@ export interface FabEvaluatedObject {
 }
 
 export interface FabRulesBaseObject {
+  readonly defendingEquipmentZone?: FabZone;
   readonly ref: FabObjectRef;
   readonly canonicalId: string;
   readonly ownerId: string;
@@ -124,10 +126,9 @@ export interface FabRulesFacts {
   readonly playerPlayedInstantThisChainLink?: Readonly<Record<string, boolean>>;
   readonly playerLife: Readonly<Record<string, number>>;
   /**
-   * Damage currently pending against each hero seat: the open chain link's
-   * attack damage minus declared defense (hero targets only), plus the
-   * static amounts of unresolved deal-damage effects on the rules stack
-   * (arcane/generic pings). Dynamic amounts stay excluded (fail-closed).
+   * Maximum known damage to each hero from one pending source. Includes
+   * the open attack after blocks and fixed stack amounts. Simultaneous
+   * assignments of a single source to one hero count together.
    */
   readonly pendingDamageByPlayerId: Readonly<Record<string, number>>;
   readonly playerMarked: Readonly<Record<string, boolean>>;
@@ -186,6 +187,9 @@ export interface FabRulesFacts {
    */
   readonly playerCardPutIntoSoulThisTurn: Readonly<Record<string, boolean>>;
   /** Per-player weapon attacks declared this turn. */
+  readonly playerActivationsThisTurn?: Readonly<
+    Record<string, readonly { instanceId: string; incarnation?: number }[]>
+  >;
   readonly playerWeaponAttacks: Readonly<Record<string, number>>;
   /** Per-player: weapon instance ids attacked with this turn. */
   readonly playerWeaponAttackInstanceIdsThisTurn: Readonly<Record<string, readonly string[]>>;
@@ -224,6 +228,7 @@ export interface FabRulesFacts {
   readonly playerBoosted: Readonly<Record<string, boolean>>;
   /** Times this player paid the boost additional cost this turn (CR 8.3.9a). */
   readonly playerBoostsThisTurn: Readonly<Record<string, number>>;
+  readonly playerBoostBanishesThisTurn?: Readonly<Record<string, readonly FabObjectRef[]>>;
   readonly playerBanishedFromBoostingThisTurn: Readonly<Record<string, boolean>>;
   readonly playerEvoBanishedFromBoostingThisTurn: Readonly<Record<string, boolean>>;
   /** CR 8.5.10a intimidate effects generated this turn, including empty-hand resolutions. */
@@ -339,12 +344,15 @@ export interface FabRulesFacts {
    * the chain closes or a new chain opens.
    */
   readonly playerCombatChainHits: Readonly<Record<string, number>>;
+  /** Counts each hitting attack once. An effect hit alone does not count. */
+  readonly playerCombatChainAttackHits: Readonly<Record<string, number>>;
   readonly playerDamageDealt: Readonly<
     Record<
       string,
       {
         readonly turn: Readonly<Record<"arcane" | "physical" | "generic", number>>;
         readonly chainLink: Readonly<Record<"arcane" | "physical" | "generic", number>>;
+        readonly ownHeroThisTurn?: Readonly<Record<"arcane" | "physical" | "generic", number>>;
         readonly opposingHeroes?: {
           readonly turn: Readonly<Record<"arcane" | "physical" | "generic", number>>;
           readonly chainLink: Readonly<Record<"arcane" | "physical" | "generic", number>>;
@@ -352,8 +360,8 @@ export interface FabRulesFacts {
       }
     >
   >;
-  /** Per-player damage taken this turn keyed by dealing source instanceId;
-   * non-ally sources also attribute their dealer hero (CR 8.2.8e). */
+  readonly playerDamageTakenFromClubs?: Readonly<Record<string, number>>;
+  /** Damage taken this turn by source instance and its controller's hero (CR 8.5.3a). */
   readonly playerDamageTakenBySource: Readonly<Record<string, Readonly<Record<string, number>>>>;
   /** Per-player: whether they were the target of any damage this turn. */
   readonly playerBeenDealtDamage: Readonly<Record<string, boolean>>;
@@ -404,7 +412,10 @@ export interface FabRulesFacts {
       readonly basePower: number;
       readonly power: number;
     }[];
+    /** True for a hit by the attack itself. */
     readonly didHit: boolean;
+    /** True for a hit by any source on the active link. */
+    readonly linkDidHit: boolean;
     readonly defending: readonly FabObjectRef[];
     /** True when at least one defending card originated from hand (CR 7.3). */
     readonly defendedFromHand: boolean;
@@ -417,6 +428,7 @@ export interface FabRulesFacts {
     readonly attackReactionPlayedOrActivated: boolean;
     /** Attack reactions played or activated on the open chain link. */
     readonly attackReactionCount?: number;
+    readonly defendingHeroPlayedDefenseReaction?: boolean;
     /** Wagers on the open chain link (controller of each wager). */
     readonly wagers?: readonly { readonly controllerId: string }[];
   } | null;

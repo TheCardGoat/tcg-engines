@@ -34,7 +34,7 @@ export const consumingStrength = definePitchFamily(fabPitchFamilies["consuming-s
           { class: "effect", type: "banish-self" },
         ],
       },
-      effect: plusPower(2, { appliesTo: { next: { typeBox: { subtypes: ["Attack"] } } } }),
+      effect: plusPower(2, { appliesTo: { next: {}, events: ["attack"] } }),
     },
   }),
 });

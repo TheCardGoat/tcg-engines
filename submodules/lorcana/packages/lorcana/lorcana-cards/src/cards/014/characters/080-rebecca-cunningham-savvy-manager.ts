@@ -31,6 +31,7 @@ export const rebeccaCunninghamSavvyManager: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_b6e7bc1b18f44549a0d0b7fd122284c0",
+    tcgPlayer: "722430",
   },
   text: [
     {

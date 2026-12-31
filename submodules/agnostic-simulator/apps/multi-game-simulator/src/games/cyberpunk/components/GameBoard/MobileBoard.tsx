@@ -1,3 +1,4 @@
+import { TabletopDie } from "@tcg/simulator-ui";
 import { FloatingChatComposer } from "../ChatPanel/FloatingChatComposer";
 import { CombatPriorityShortcut } from "../PaymentSelection/CombatPriorityShortcut";
 import { CyberpunkPaymentSelectionShortcut } from "../PaymentSelection/PaymentSelectionPlayerAction";
@@ -49,9 +50,8 @@ import {
   TargetFilterModal,
   useCardContextMenuApi,
 } from "@tcg/simulator-ui";
-import { CardImage } from "./CardImage";
 import { openCorrectionMenuForModalCard } from "./GameBoard";
-import { CenterRow, PassTurnControl } from "./CenterRow";
+import { CenterRow, MobileSellReveal, PassTurnControl } from "./CenterRow";
 import { boardCorrectionMenuAction } from "./BoardCorrectionStrip";
 import { DeckZone } from "./DeckZone";
 import { EddiesZone } from "./EddiesZone";
@@ -114,8 +114,8 @@ import {
   isConnectionDisconnected,
 } from "../../engine/live/playerConnectionState";
 import { useDragDrop } from "./DragDropContext";
-import { useZoneDroppable } from "./useZoneDroppable";
-import { soldCardImageUrl, useLastSoldCardForSide, type LastSoldCard } from "./useLastSoldCard";
+import { useSellDroppable, useZoneDroppable } from "./useZoneDroppable";
+import { useLastSoldCardForSide, type LastSoldCard } from "./useLastSoldCard";
 import { useDeckRevealForSide } from "./deckReveal";
 import { usePeekedLegendsForSide } from "./peekedLegends";
 import { rivalTimeoutExpired } from "./rivalTimeout";
@@ -642,14 +642,16 @@ function CyberpunkZoneSummaryBar({
         </span>
         <span className={classes.zoneSummaryFixerDice} aria-hidden="true">
           {availableFixerSlots.map((slot) => (
-            <span
+            <TabletopDie
               key={slot.dieType}
+              appearance="bare"
+              label={slot.label}
               className={classes.zoneSummaryFixerDie}
               data-die-type={slot.dieType}
               data-testid="zone-summary-fixer-die"
             >
               {slot.label}
-            </span>
+            </TabletopDie>
           ))}
         </span>
       </AnimatedZoneSlot>
@@ -725,61 +727,6 @@ function CyberpunkMobileLedgerContent({
         resolvingCardHost,
       }}
     />
-  );
-}
-
-function MobileSellReveal({
-  sale,
-  card,
-  opponent,
-}: {
-  sale: LastSoldCard | null;
-  card?: { imageUrl?: string; name?: string } | null;
-  opponent: boolean;
-}) {
-  const [visibleSale, setVisibleSale] = useState<LastSoldCard | null>(null);
-  const lastAnimatedSaleIdRef = useRef<number | null>(null);
-  const saleId = sale?.id ?? null;
-  const saleCardId = sale?.cardId ?? "";
-  const saleCardName = sale?.cardName ?? "";
-  const saleSide = sale?.side ?? "player";
-
-  useEffect(() => {
-    if (saleId === null || saleId === lastAnimatedSaleIdRef.current) {
-      return;
-    }
-    lastAnimatedSaleIdRef.current = saleId;
-    setVisibleSale({
-      id: saleId,
-      cardId: saleCardId,
-      cardName: saleCardName,
-      side: saleSide,
-    });
-    const timer = window.setTimeout(() => setVisibleSale(null), 820);
-    return () => window.clearTimeout(timer);
-  }, [saleCardId, saleCardName, saleId, saleSide]);
-
-  if (!visibleSale) {
-    return null;
-  }
-
-  return (
-    <div
-      key={visibleSale.id}
-      className={classes.sellRevealTrack}
-      data-side={opponent ? "opponent" : "player"}
-      data-testid="mobile-sell-reveal"
-      aria-live="polite"
-      aria-label={`${opponent ? "Rival" : "You"} sold ${visibleSale.cardName}`}
-    >
-      <div className={classes.sellRevealCard}>
-        <CardImage
-          imageUrl={card?.imageUrl ?? soldCardImageUrl(visibleSale.cardName)}
-          alt={card?.name ?? visibleSale.cardName}
-          disablePreview
-        />
-      </div>
-    </div>
   );
 }
 
@@ -880,9 +827,7 @@ function MobileDirectAttackDropTarget() {
 }
 
 function MobileSellDropTarget() {
-  const drop = useZoneDroppable("p-eddies");
-  const { activeSource } = useDragDrop();
-  const active = activeSource?.zone === "p-hand" && Boolean(activeSource.cardId);
+  const { drop, enabled: active } = useSellDroppable();
 
   return (
     <div
@@ -2012,6 +1957,7 @@ export function MobileBoard({
             <div ref={activityFeedRef} className={classes.activityFeed}>
               <EventLogPanel
                 embedded
+                density="compact"
                 entries={eventLogEntries}
                 turnPlayerLabel={cyberpunkTurnPlayerLabels(
                   matchState,

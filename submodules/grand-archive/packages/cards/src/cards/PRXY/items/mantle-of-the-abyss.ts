@@ -27,8 +27,10 @@ export const mantleOfTheAbyss: GrandArchiveCard<GrandArchiveAbilityDefinition, "
       abilities: [
         {
           id: "1ubrwubSQN-a1",
-          kind: "card-resolution",
+          kind: "static",
+          staticKind: "effects",
           text: "[Alice Bonus] You may sacrifice a Specter ally to activate this card from your material deck.",
+          functionalZones: ["material-deck"],
           restrictions: [
             {
               kind: "static",
@@ -39,50 +41,41 @@ export const mantleOfTheAbyss: GrandArchiveCard<GrandArchiveAbilityDefinition, "
               },
             },
           ],
-          effect: {
-            kind: "optional",
-            player: "controller",
-            allOrNothing: true,
-            effect: {
-              kind: "choose",
-              selection: {
-                id: "sacrificed-object",
-                kind: "choice",
-                declared: "resolution",
-                chooser: "controller",
+          effects: [
+            {
+              kind: "rule-modification",
+              mode: "allow",
+              action: "activate",
+              subject: {
+                kind: "source",
+              },
+              fromZone: "material-deck",
+              cost: {
+                kind: "select-and-sacrifice",
+                player: "controller",
                 count: {
                   kind: "exactly",
                   amount: 1,
                 },
-                candidates: {
-                  kind: "object",
-                  zones: ["field"],
-                  relationship: "controlled-by",
-                  player: "controller",
-                  filter: {
-                    kind: "all",
-                    filters: [
-                      {
-                        kind: "type",
-                        oneOf: ["ALLY"],
-                      },
-                      {
-                        kind: "subtype",
-                        oneOf: ["SPECTER"],
-                      },
-                    ],
-                  },
+                filter: {
+                  kind: "all",
+                  filters: [
+                    {
+                      kind: "type",
+                      oneOf: ["ALLY"],
+                    },
+                    {
+                      kind: "subtype",
+                      oneOf: ["SPECTER"],
+                    },
+                  ],
                 },
               },
-              effect: {
-                kind: "sacrifice",
-                subject: {
-                  kind: "bound",
-                  binding: "sacrificed-object",
-                },
+              duration: {
+                kind: "while-source-in-functional-zone",
               },
             },
-          },
+          ],
         },
         {
           id: "1ubrwubSQN-a2",

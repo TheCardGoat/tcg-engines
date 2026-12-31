@@ -20,20 +20,20 @@ export const magicMirrorI18n: Record<Languages, I18nProperties> = {
     ],
   },
   fr: {
-    name: "MIROIR MAGIQUE",
+    name: "Miroir Magique",
     text: [
       {
-        title: "PARLE!",
+        title: "Parle!",
         description: "{E}, 4 {I} — Piochez une carte.",
       },
     ],
   },
   it: {
-    name: "Magic Mirror",
+    name: "Specchio Magico",
     text: [
       {
-        title: "Speak!",
-        description: "{E}, 4 {I} — Draw a card.",
+        title: "Parla!",
+        description: "{E}, 4 {I} — Pesca una carta.",
       },
     ],
   },

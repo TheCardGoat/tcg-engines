@@ -4,15 +4,10 @@ import {
   buildEnvelope,
   createScopedWsTicketPayload,
   createWsTicketPayload,
-  inboxConsumerGroupName,
-  inboxDlqKey,
-  inboxProcessedKey,
-  inboxStreamKey,
   isPlayableGameSlug,
   isViewerScopeExpired,
   isViewerScopeInRefreshWindow,
   isWsTicketFresh,
-  NEEDS_DEDUP,
   parseEnvelope,
   parseWsTicketPayload,
   serializeEnvelope,
@@ -215,24 +210,6 @@ describe("@tcg/protocol", () => {
     });
   });
 
-  describe("inbox key helpers", () => {
-    it("partitions stream / group / DLQ keys per slug", () => {
-      expect(inboxStreamKey("lorcana")).toBe("stream:gateway-inbox:lorcana");
-      expect(inboxStreamKey("cyberpunk")).toBe("stream:gateway-inbox:cyberpunk");
-      expect(inboxConsumerGroupName("lorcana")).toBe("gateway-inbox-lorcana");
-      expect(inboxDlqKey("lorcana")).toBe("stream:gateway-inbox-dlq:lorcana");
-    });
-
-    it("computes the processed-key namespace", () => {
-      expect(inboxProcessedKey("01HX")).toBe("inbox:processed:01HX");
-    });
-
-    it("flags chat events as needing handler-level dedup", () => {
-      expect(NEEDS_DEDUP.has("send_chat_message")).toBe(true);
-      expect(NEEDS_DEDUP.has("ping")).toBe(false);
-    });
-  });
-
   describe("envelope round-trip with gameSlug", () => {
     it("preserves slug across serialize/parse", () => {
       const env = buildEnvelope({
@@ -273,7 +250,7 @@ describe("@tcg/protocol", () => {
       expect(parseEnvelope(serializeEnvelope(env))?.viewerScope).toEqual(env.viewerScope);
     });
 
-    it("rejects an envelope with an unknown slug (DLQ)", () => {
+    it("rejects an envelope with an unknown slug", () => {
       const env = buildEnvelope({
         type: "ping",
         payload: { t: 1 },

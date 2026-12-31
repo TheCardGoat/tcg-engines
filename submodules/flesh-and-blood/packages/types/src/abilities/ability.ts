@@ -130,6 +130,9 @@ export type FabPlayModification = {
 } & (
   | {
       role: "permission";
+      /** Permission authorizes the play. A connected effect belongs to a cost.
+       * Use a separate ability gated by the declared origin for "if played from". */
+      then?: never;
       /** Explicit origins in which the permission is functional. */
       fromZones: FabNonEmptyPlayOrigins;
     }

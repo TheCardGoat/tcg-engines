@@ -10,14 +10,18 @@ import { fryRed } from "./fry.ts";
 import { autumnSTouchBlue } from "./autumn-s-touch.ts";
 import { lightningPressRed } from "../instants/lightning-press.ts";
 import { entwineLightningRed } from "./entwine-lightning.ts";
-import { weaveLightningRed } from "./weave-lightning.ts";
+import { weaveLightningRed, weaveLightningYellow, weaveLightningBlue } from "./weave-lightning.ts";
 
 describe("Weave Lightning family AAA", () => {
-  it("happy: the next Lightning attack action gets +3{p}", () => {
+  it.each([
+    { card: weaveLightningRed, expected: 6 },
+    { card: weaveLightningYellow, expected: 5 },
+    { card: weaveLightningBlue, expected: 4 },
+  ])("$card.slug increases the next Lightning attack action", ({ card, expected }) => {
     const game = FabTestEngine.start(
       {
         hero: briar,
-        hand: [weaveLightningRed, fryRed],
+        hand: [card, fryRed],
         actionPoints: 1,
         deck: 6,
       },
@@ -26,11 +30,11 @@ describe("Weave Lightning family AAA", () => {
     );
     const Briar = game.as(briar);
 
-    Briar.play(weaveLightningRed);
+    Briar.play(card);
     game.helpers.resolveUntilIdle();
     Briar.attackWith(fryRed);
 
-    expect(game.combat()?.activeLink?.attackPower).toBe(6);
+    expect(game.combat()?.activeLink?.attackPower).toBe(expected);
   });
 
   it("boundary: Autumn's Touch is Earth-only and does not get +3{p}", () => {

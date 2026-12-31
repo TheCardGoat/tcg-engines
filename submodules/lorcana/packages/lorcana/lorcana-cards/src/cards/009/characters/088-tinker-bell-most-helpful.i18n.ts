@@ -24,34 +24,35 @@ export const tinkerBellMostHelpfulI18n: Record<Languages, I18nProperties> = {
       {
         title: "Feenglanz",
         description:
-          "Wenn du diesen Charakter ausspielst, erhält ein Charakter deiner Wahl in diesem Zug Wendig.",
+          "Wenn du diesen Charakter ausspielst, erhält ein Charakter deiner Wahl in diesem Zug <Wendig>.",
       },
     ],
   },
   fr: {
-    name: "LA FÉE CLOCHETTE",
+    name: "La Fée Clochette",
     version: "La plus serviable",
     text: [
       {
         title: "<Insaisissable>",
       },
       {
-        title: "POUSSIÈRE DE FÉE",
+        title: "Poussière de fée",
         description:
-          "Lorsque vous jouez ce personnage, choisissez un personnage qui gagne Insaisissable pour le reste de ce tour.",
+          "Lorsque vous jouez ce personnage, choisissez un personnage qui gagne <Insaisissable> pour le reste de ce tour.",
       },
     ],
   },
   it: {
-    name: "Tinker Bell",
-    version: "Most Helpful",
+    name: "Trilli",
+    version: "Aiutante Preziosa",
     text: [
       {
-        title: "<Evasive> (Only characters with Evasive can challenge this character.)",
+        title: "<Sfuggente>",
       },
       {
-        title: "Pixie Dust",
-        description: "When you play this character, chosen character gains <Evasive> this turn.",
+        title: "Polvere di Fata",
+        description:
+          "Quando giochi questo personaggio, un personaggio a tua scelta ottiene <Sfuggente> per questo turno.",
       },
     ],
   },

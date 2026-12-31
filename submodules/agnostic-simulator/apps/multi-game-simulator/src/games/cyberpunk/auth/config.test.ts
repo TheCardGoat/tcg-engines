@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { resolveAuthBaseUrl } from "./config";
+import { describe, expect, it, vi } from "vitest";
+import { getAuthBaseUrl, resolveAuthBaseUrl } from "./config";
 
 describe("Cyberpunk auth config", () => {
   it("uses the platform auth origin even when Cyberpunk runtime API is overridden", () => {
@@ -33,4 +33,15 @@ describe("Cyberpunk auth config", () => {
       }),
     ).toBe("http://localhost:41000");
   });
+});
+
+it("uses the current platform even if an image was built on staging", () => {
+  vi.stubGlobal("window", { location: { origin: "https://tcg.online" } });
+  vi.stubEnv("VITE_AUTH_BASE_URL", "https://staging.cardgoat.org");
+  try {
+    expect(getAuthBaseUrl()).toBe("https://tcg.online");
+  } finally {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  }
 });

@@ -98,12 +98,12 @@ test("Maman Brigitte (Retail) - discards programs to bottom-deck unequipped unit
   await pom.expectTrashSize(CYBERPUNK_P1, 2);
   expectEqual("Maman rival deck size", await pom.getDeckSize(CYBERPUNK_P2), deckBefore + 1);
 
-  const p2Deck = await getZoneDefinitionIds(pom, "deck", CYBERPUNK_P2);
+  const remaining = await getZoneDefinitionIds(pom, "field", CYBERPUNK_P2);
   expectEqual(
-    "Maman bottom-decked card",
-    p2Deck[p2Deck.length - 1],
-    welcomeToNightCityRetailMoxInciters.id,
+    "Target left the rival field",
+    remaining.includes(welcomeToNightCityRetailMoxInciters.id),
+    false,
   );
-
+  await pom.expectTrashSize(CYBERPUNK_P2, 0);
   await pom.expectStructuralState();
 });

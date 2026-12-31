@@ -29,13 +29,18 @@ export const centralStationTransportationHub: LocationCard = {
   moveCost: 1,
   lore: 0,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_a33fd60849774ca5ba77d19742b85c96",
+    tcgPlayer: "722553",
+  },
   text: [
     {
-      title: "Free Souvenir",
+      title: "FREE SOUVENIR",
       description:
         "Once during your turn, whenever a character moves here, get 1 ink drop. (You may remove an ink drop to pay 1 {I}.)",
     },
   ],
+  classifications: ["Hyperia City"],
   abilities: [
     {
       id: "AUI-1",
@@ -63,6 +68,5 @@ export const centralStationTransportationHub: LocationCard = {
       },
     },
   ],
-  classifications: ["Hyperia City"],
   i18n: centralStationTransportationHubI18n,
 };

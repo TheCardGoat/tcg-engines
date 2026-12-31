@@ -24,7 +24,7 @@
   width: 100%;
   height: 100%;
   background: var(--board-bg);
-  transition: box-shadow 0.25s;
+  transition: box-shadow var(--tcg-motion-panel, 0.25s);
 }
 
 .board::before {
@@ -40,9 +40,9 @@
   box-shadow: none;
   opacity: 0;
   transition:
-    background 0.18s,
-    box-shadow 0.18s,
-    opacity 0.18s;
+    background var(--tcg-motion-panel, 0.18s),
+    box-shadow var(--tcg-motion-panel, 0.18s),
+    opacity var(--tcg-motion-panel, 0.18s);
 }
 
 .board.opponent {
@@ -117,7 +117,7 @@
 
 .board.modeSelectAction {
   box-shadow: 0 0 18px rgb(var(--side-accent-rgb) / 14%);
-  animation: board-action-pulse 1.6s ease-in-out infinite;
+  animation: board-action-pulse 1.6s ease-in-out var(--tcg-motion-repeat, infinite);
 }
 
 .board.modeSelectTarget {
@@ -304,10 +304,10 @@
   text-transform: uppercase;
   cursor: pointer;
   transition:
-    border-color 0.15s ease,
-    background-color 0.15s ease,
-    color 0.15s ease,
-    box-shadow 0.15s ease;
+    border-color var(--tcg-motion-control, 0.15s) ease,
+    background-color var(--tcg-motion-control, 0.15s) ease,
+    color var(--tcg-motion-control, 0.15s) ease,
+    box-shadow var(--tcg-motion-control, 0.15s) ease;
 }
 
 .confirmDialogPrimary {

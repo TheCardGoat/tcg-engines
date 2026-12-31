@@ -4,8 +4,8 @@ import {
   type AnimationRef,
   type AnimationStepV2,
   type AnimationZoneRef,
-  type SimulatorAudioCueId,
 } from "@tcg/protocol";
+import { onePieceStepPresentation } from "@tcg/one-piece-server-adapter/animation";
 import type { EngineAnimation, MatchState } from "@tcg/op-engine/practice-st01";
 import type { GameAnimationAdapter } from "@tcg/simulator-runtime/animation";
 
@@ -13,12 +13,7 @@ const HUMAN_SEAT = "south";
 
 export const onePieceAnimationAdapter: GameAnimationAdapter<MatchState, EngineAnimation> = {
   toAnimationPlan({ animations, transitionId }) {
-    if (animations.length === 0) return null;
-    return AnimationPlanV2Schema.parse({
-      id: transitionId,
-      version: 2,
-      steps: animations.map(onePieceAnimationToStep),
-    });
+    return onePieceAnimationsToAnimationPlan(animations, transitionId);
   },
 };
 
@@ -34,10 +29,14 @@ export function onePieceAnimationsToAnimationPlan(
   });
 }
 
-function onePieceAnimationToStep(animation: EngineAnimation): AnimationStepV2 {
+function onePieceAnimationToStep(
+  animation: EngineAnimation,
+  index: number,
+  animations: readonly EngineAnimation[],
+): AnimationStepV2 {
   const stepBase = {
     id: `${animation.id}:step`,
-    durationMs: animation.duration,
+    ...onePieceStepPresentation(animation, index, animations),
   };
 
   switch (animation.data.kind) {
@@ -50,7 +49,6 @@ function onePieceAnimationToStep(animation: EngineAnimation): AnimationStepV2 {
         to: onePieceZoneRef(animation.data.toOwner, animation.data.toZone),
         sourceFace: faceFor(animation.data.fromOwner, animation.data.fromZone),
         destinationFace: faceFor(animation.data.toOwner, animation.data.toZone),
-        audioCue: onePieceCardMoveAudioCue(animation.data),
       };
     case "attack":
       return {
@@ -59,7 +57,6 @@ function onePieceAnimationToStep(animation: EngineAnimation): AnimationStepV2 {
         source: entityRef(animation.data.attackerId),
         target: entityRef(animation.data.targetId),
         reason: "declared",
-        audioCue: "combat.start",
       };
     case "effect": {
       const source = entityRef(animation.data.sourceInstanceId);
@@ -72,7 +69,6 @@ function onePieceAnimationToStep(animation: EngineAnimation): AnimationStepV2 {
             ? animation.data.targetIds.map((targetId) => entityRef(targetId))
             : [source],
         label: animation.data.label,
-        audioCue: "effect.trigger",
       };
     }
     case "generic": {
@@ -89,22 +85,11 @@ function onePieceAnimationToStep(animation: EngineAnimation): AnimationStepV2 {
           source: target,
           targets: [target],
           label: `DON +${amount}`,
-          audioCue: "resource.gain",
         };
       }
       throw new Error(`Unsupported One Piece animation data: ${animation.data.name}`);
     }
   }
-}
-
-function onePieceCardMoveAudioCue({
-  fromZone,
-  toZone,
-}: Extract<EngineAnimation["data"], { kind: "cardMove" }>): SimulatorAudioCueId {
-  if (fromZone === "deck" && toZone === "hand") return "card.draw";
-  if (toZone === "trash") return "card.discard";
-  if (fromZone === "hand") return "card.play";
-  return "card.move";
 }
 
 function entityRef(id: string): Extract<AnimationRef, { kind: "entity" }> {

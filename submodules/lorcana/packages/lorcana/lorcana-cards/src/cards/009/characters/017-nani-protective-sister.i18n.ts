@@ -14,7 +14,7 @@ export const naniProtectiveSisterI18n: Record<Languages, I18nProperties> = {
   fr: {
     name: "Nani",
     version: "Sœur protectrice",
-    text: "<Rempart> (Ce personnage peut entrer en jeu épuisé. Lorsqu'il vous défie, un personnage adverse doit, si possible, choisir l'un de vos personnages avec Rempart.)",
+    text: "<Rempart> (Ce personnage peut entrer en jeu épuisé. Lorsqu'il défie l'un de vos personnages, un personnage adverse doit, s'il le peut, choisir l'un de vos personnages avec Rempart.)",
   },
   it: {
     name: "Nani",

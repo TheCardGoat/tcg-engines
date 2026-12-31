@@ -43,6 +43,22 @@ export const swuBaylanSkollPowerBeyondDream = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010003_EN_Baylan_Skoll_Leader_b845e7520d.png",
     },
+    {
+      id: "7611942104",
+      artId: "swu-db:7611942104",
+      setCode: "ASH",
+      collectorNumber: "769",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/769.png",
+    },
+    {
+      id: "9387668296",
+      artId: "swu-db:9387668296",
+      setCode: "ASH",
+      collectorNumber: "267",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/267.png",
+    },
   ],
   abilities: [
     {

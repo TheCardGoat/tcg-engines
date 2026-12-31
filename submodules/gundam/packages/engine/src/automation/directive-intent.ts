@@ -65,9 +65,10 @@ export function classifyDirectiveIntent(action: EffectAction): DirectiveIntent {
     case "drawAll":
     case "createDelayedTrigger":
     case "deploy":
+    case "deployMatchingToken":
+    case "deployBaseToken":
     case "deployExBase":
     case "deployFromTrash":
-    case "deployToken":
     case "deploySelf":
     case "deploySelfAsUnit":
     case "addSelfToHand":
@@ -192,10 +193,12 @@ export function classifyDirectiveIntent(action: EffectAction): DirectiveIntent {
     case "redirectBattleDamage":
     case "preventDestroy":
     case "preventDestruction":
+    case "reduceDamageToZone":
     case "preventDamageToZone":
     case "preventActive":
     case "costReduction":
     case "costReductionByCount":
+    case "levelReduction":
     case "levelReductionByCount": {
       const owner = targetOwnerOf(action);
       if (owner === "self" || owner === "friendly") return "accept";
@@ -214,6 +217,11 @@ export function classifyDirectiveIntent(action: EffectAction): DirectiveIntent {
     case "cantAttack":
     case "restrictUnit": {
       const owner = targetOwnerOf(action);
+      if (action.action === "restrictUnit" && action.restrictions.includes("cannotBeAttacked")) {
+        if (action.restrictions.length > 1) return "neutral";
+        if (owner === "self" || owner === "friendly") return "accept";
+        return owner === "opponent" ? "decline" : "neutral";
+      }
       if (owner === "opponent") return "accept";
       if (owner === "self" || owner === "friendly") return "decline";
       return "neutral";
@@ -231,10 +239,14 @@ export function classifyDirectiveIntent(action: EffectAction): DirectiveIntent {
     case "allowAttackDeployedThisTurn":
     case "forceAttackTarget":
     case "changeAttackTarget":
+    case "chooseBattleAttacker":
     case "beginDamageStepBattle":
     case "destroyTopOpponentShields":
       return "accept";
 
+    case "deployToken":
+      return action.recipient === "destroyedUnitOwner" ? "neutral" : "accept";
+    case "returnOrderedPair":
     case "unparsedText":
     case "exileSelf":
     case "deployRested":
@@ -247,6 +259,8 @@ export function classifyDirectiveIntent(action: EffectAction): DirectiveIntent {
     case "activatePairedCardTiming":
     case "deployCostOverride":
     case "pairingCostOverride":
+    case "pairingCostReduction":
+    case "increaseDamage":
     case "deployCostSubstitution":
     case "playCostSubstitution":
       return "neutral";

@@ -5,7 +5,7 @@ export const aetherizeBlueI18n: FleshAndBloodCardI18n = {
   locales: {
     en: {
       name: "Aetherize",
-      text: "Negate target instant card with cost {r} or less.",
+      text: "Negate target instant card with cost 1 or less.",
       typeText: "Wizard Instant",
     },
   },

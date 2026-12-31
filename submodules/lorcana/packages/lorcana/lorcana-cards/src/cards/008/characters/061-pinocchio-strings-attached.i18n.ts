@@ -45,15 +45,15 @@ export const pinocchioStringsAttachedI18n: Record<Languages, I18nProperties> = {
   },
   it: {
     name: "Pinocchio",
-    version: "Strings Attached",
+    version: "Con i Fili Attaccati",
     text: [
       {
-        title: "<Evasive> (Only characters with Evasive can challenge this character.)",
+        title: "<Sfuggente>",
       },
       {
-        title: "Got to Keep Real Quiet",
+        title: "Bisogna Essere Davvero Silenziosi",
         description:
-          "Once during your turn, whenever you ready this character, you may draw a card.",
+          "Una volta durante il tuo turno, ogni volta che prepari questo personaggio, puoi pescare una carta.",
       },
     ],
   },

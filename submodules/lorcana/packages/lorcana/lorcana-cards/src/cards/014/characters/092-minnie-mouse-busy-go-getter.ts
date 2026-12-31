@@ -28,9 +28,13 @@ export const minnieMouseBusyGogetter: CharacterCard = {
   willpower: 2,
   lore: 2,
   inkable: false,
+  externalIds: {
+    lorcast: "crd_099b55a713874289b080c2126c651590",
+    tcgPlayer: "722442",
+  },
   text: [
     {
-      title: "Great Find",
+      title: "GREAT FIND",
       description: "During each opponent's turn, this character gains Resist +2.",
     },
   ],

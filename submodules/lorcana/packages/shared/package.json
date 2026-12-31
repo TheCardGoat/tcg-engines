@@ -26,18 +26,13 @@
     "./deck-list-normalize": "./src/deck-list-normalize.ts",
     "./deck-list-parse": "./src/deck-list-parse.ts",
     "./deck-list-errors": "./src/deck-list-errors.ts",
-    "./display-name-normalize": "./src/display-name-normalize.ts",
-    "./ads/PrivacyPage": "./src/ads/PrivacyPage.svelte",
-    "./ads/TermsPage": "./src/ads/TermsPage.svelte",
-    "./ads/RampPlaywire": "./src/ads/RampPlaywire.svelte",
-    "./ads/AntiRamp": "./src/ads/AntiRamp.svelte",
-    "./ads/ad-free-user": "./src/ads/ad-free-user.ts"
+    "./display-name-normalize": "./src/display-name-normalize.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun check --no-script",
     "format": "bun x oxfmt --write ./src",
-    "lint": "vp lint ./src",
-    "check-types": "tsc --noEmit",
+    "lint": "bun lint --no-script ./src",
+    "check-types": "bun check --no-script",
     "test": "bun test"
   },
   "dependencies": {

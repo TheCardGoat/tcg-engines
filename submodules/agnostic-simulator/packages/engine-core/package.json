@@ -37,12 +37,11 @@
     "build": "vp pack",
     "dev": "vp pack --watch",
     "test": "vp test --configLoader runner",
-    "check": "vp check",
+    "check": "bun fmt --no-script --check && bun lint --no-script",
     "prepublishOnly": "vp run build"
   },
   "dependencies": {
-    "@tcg/protocol": "link:../protocol",
-    "mutative": "catalog:"
+    "@tcg/protocol": "link:../protocol"
   },
   "devDependencies": {
     "@types/node": "^25.5.0",

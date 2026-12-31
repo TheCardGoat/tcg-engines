@@ -7,7 +7,7 @@ describe("consecutiveAnimationStaggerMs", () => {
     const items = ["draw", "draw", "draw", "draw", "draw"];
 
     expect(items.map((_, index) => consecutiveAnimationStaggerMs(items, index, String))).toEqual([
-      0, 65, 130, 195, 260,
+      0, 100, 200, 300, 400,
     ]);
   });
 
@@ -15,7 +15,7 @@ describe("consecutiveAnimationStaggerMs", () => {
     const items = ["draw", "draw", "discard", "draw"];
 
     expect(items.map((_, index) => consecutiveAnimationStaggerMs(items, index, String))).toEqual([
-      0, 65, 0, 0,
+      0, 100, 0, 0,
     ]);
   });
 });

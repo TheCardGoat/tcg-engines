@@ -1,4 +1,5 @@
 import { useFrame, useThree } from "@react-three/fiber";
+import { CyberpunkCardFace, cyberpunkCardEntity } from "../components/GameBoard/CyberpunkCardFace";
 import { CARD_PRESENTATION_LAYERS } from "@tcg/simulator-ui";
 import type {
   SimulatorSpatialStateChange,
@@ -52,13 +53,16 @@ function stagedRoute(
 
 export function supportsCyberpunkThreeCardTransfers(): boolean {
   if (typeof window === "undefined" || typeof document === "undefined") return false;
-  if (typeof navigator !== "undefined" && navigator.userAgent.includes("jsdom")) return false;
+  if (typeof WebGL2RenderingContext === "undefined") return false;
   if (new URLSearchParams(window.location.search).get("cardRenderer") === "dom") return false;
   if (cachedWebGlSupport !== undefined) return cachedWebGlSupport;
   try {
     const probe = document.createElement("canvas");
-    const context = probe.getContext("webgl2") ?? probe.getContext("webgl");
+    // The effect renderer requires WebGL 2. Free the probe's context so it
+    // does not compete with the board and its overlays on mobile devices.
+    const context = probe.getContext("webgl2");
     cachedWebGlSupport = context !== null;
+    context?.getExtension("WEBGL_lose_context")?.loseContext();
     return cachedWebGlSupport;
   } catch {
     cachedWebGlSupport = false;
@@ -130,7 +134,8 @@ export function CyberpunkThreeCardTransferLayer({
         pointerEvents: "none",
       }}
     >
-      <SimulatorEffectCanvas active={mapped.length > 0}>
+      {/* Only the shadow needs WebGL. The DOM transfer below owns the card. */}
+      <SimulatorEffectCanvas active={mapped.length > 0} fallback={false}>
         {mapped.map((transfer) => (
           <ThreeCardTransferEffects
             key={transfer.id}
@@ -236,12 +241,15 @@ function DomCardTransfer({
   readonly mapRect: AnimationSurfaceFrame["mapRect"];
 }) {
   const card = useRef<HTMLDivElement>(null);
-  const [soldImageUrl, setSoldImageUrl] = useState<string>();
+  const [soldCard, setSoldCard] = useState<SimulatorSpatialTransfer["sourceEntity"]>();
   const lateClock = useRef<{ offsetMs: number; durationMs: number } | null>(null);
   const staged = useMemo(() => stagedRoute(transfer, mapRect), [transfer, mapRect]);
   useEffect(() => {
-    const image = soldReceiptElement(transfer)?.querySelector("img");
-    setSoldImageUrl(image?.currentSrc || image?.src || undefined);
+    const receipt = soldReceiptElement(transfer);
+    const image = receipt?.querySelector<HTMLImageElement>("img.sim-card-image");
+    const url = image?.currentSrc || image?.src;
+    const name = receipt?.title || image?.alt;
+    setSoldCard(name || url ? cyberpunkCardEntity({ name, imageUrl: url }) : undefined);
   }, [transfer]);
   useLayoutEffect(() => {
     let frame = 0;
@@ -334,9 +342,9 @@ function DomCardTransfer({
         willChange: "transform, opacity",
       }}
     >
-      <SpatialEntityFace entity={transfer.sourceEntity} imageUrl={soldImageUrl} />
+      <SpatialEntityFace entity={soldCard ?? transfer.sourceEntity} shadow={false} />
       {transfer.faceChanges ? (
-        <SpatialEntityFace entity={transfer.destinationEntity} hidden />
+        <SpatialEntityFace entity={transfer.destinationEntity} hidden shadow={false} />
       ) : null}
     </div>
   );
@@ -437,15 +445,15 @@ function SpatialEntityFace({
   entity,
   back = false,
   hidden = false,
-  imageUrl,
+  shadow = true,
 }: {
   readonly entity: SimulatorSpatialTransfer["sourceEntity"];
   readonly back?: boolean;
   readonly hidden?: boolean;
-  readonly imageUrl?: string;
+  readonly shadow?: boolean;
 }) {
   if (entity.kind === "die") return <DieFace entity={entity} back={back} hidden={hidden} />;
-  const url = imageUrl ?? entityImageUrl(entity);
+  const url = entityImageUrl(entity);
   return (
     <div
       data-spatial-entity-face="card"
@@ -456,22 +464,10 @@ function SpatialEntityFace({
         backfaceVisibility: "hidden",
         transform: back ? "rotateY(180deg)" : undefined,
         visibility: hidden ? "hidden" : undefined,
+        filter: shadow ? "drop-shadow(8px 12px 10px rgba(2, 4, 10, .42))" : undefined,
       }}
     >
-      {url ? (
-        <img
-          alt=""
-          src={url}
-          draggable={false}
-          style={{
-            display: "block",
-            width: "100%",
-            height: "100%",
-            objectFit: "contain",
-            filter: "drop-shadow(8px 12px 10px rgba(2, 4, 10, .42))",
-          }}
-        />
-      ) : null}
+      <CyberpunkCardFace entity={entity} />
     </div>
   );
 }

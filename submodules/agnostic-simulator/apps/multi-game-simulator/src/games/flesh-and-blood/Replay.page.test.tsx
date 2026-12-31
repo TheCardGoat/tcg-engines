@@ -147,6 +147,12 @@ describe("FAB replay route", () => {
     expect(within(screen.getByRole("status")).getByRole("button", { name: "Retry" })).toBe(retry);
     fireEvent.click(retry);
     await screen.findByRole("region", { name: "Replay player" });
-    await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
+    await waitFor(() => {
+      const urls = fetcher.mock.calls.map(([url]) =>
+        url instanceof Request ? url.url : url.toString(),
+      );
+      expect(urls.filter((url) => url.endsWith("/replays/test"))).toHaveLength(2);
+      expect(urls.filter((url) => url.endsWith("/replays/test/chat"))).toHaveLength(1);
+    });
   });
 });

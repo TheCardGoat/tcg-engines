@@ -41,9 +41,9 @@ export const luisaMadrigalConfidentClimberEnchanted: CharacterCard = {
       title: "Shift 3 {I}",
     },
     {
-      title: "I CAN TAKE IT 1",
+      title: "I CAN TAKE IT",
       description:
-        "{I} — Move up to 1 damage from chosen character of yours to this character. Then, if this character has 3 or more damage, move all damage from this character to chosen opposing character.",
+        "1 {I} — Move up to 1 damage from chosen character of yours to this character. Then, if this character has 3 or more damage, move all damage from this character to chosen opposing character.",
     },
   ],
   classifications: ["Floodborn", "Ally", "Madrigal"],

@@ -5,6 +5,8 @@ export type {
   SwuAbilityLimit,
   SwuArena,
   SwuAspect,
+  SwuAttackModifier,
+  SwuPlayModifier,
   SwuBaseCard,
   SwuCard,
   SwuCardCatalog,

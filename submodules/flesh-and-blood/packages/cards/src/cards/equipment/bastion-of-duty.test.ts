@@ -11,33 +11,30 @@ import { chumFriendlyFirstMateYellow } from "../actions/chum-friendly-first-mate
 import { brevantCivicProtector } from "../heroes/brevant-civic-protector.ts";
 import { bastionOfDuty } from "./bastion-of-duty.ts";
 
-// Printed: "Protect / Temper" — Guardian Off-Hand equipment, 2{d}. Protect is
-// exercised through the ally-attack playline (CR 8.3.31); Temper accumulates a
-// -1{d} counter after each defend and destroys the card at 0{d}.
+// Bastion of Duty has Protect and Temper. Apply Temper only after a legal defense.
 describe("Bastion of Duty (TCC029) AAA", () => {
-  it("happy: defends an attacked ally (protect) and takes a Temper counter", () => {
+  it("rejects Protect for an attacked ally and leaves bastionOfDuty in place", () => {
     const game = FabTestEngine.start(
       { hero: bravo, hand: [snatchRed], actionPoints: 1, deck: 6 },
       {
         hero: brevantCivicProtector,
-        weapon2: [bastionOfDuty],
         arena: [chumFriendlyFirstMateYellow],
-        hand: [],
+        weapon2: [bastionOfDuty],
         deck: 6,
       },
       FAB_MANUAL_HARNESS,
     );
-    const Bravo = game.as(bravo);
     const Brevant = game.as(brevantCivicProtector);
-    const allyId = Brevant.findCardInZone("arena", chumFriendlyFirstMateYellow);
-    const eqId = Brevant.findCardInZone("weapon2", bastionOfDuty);
-
-    Bravo.attackWith(snatchRed, { target: allyId });
-    Brevant.exec({ move: "defend", payload: { instanceIds: [eqId] } });
+    const card = Brevant.findCardInZone("weapon2", bastionOfDuty);
+    game.as(bravo).attackWith(snatchRed, {
+      target: Brevant.findCardInZone("arena", chumFriendlyFirstMateYellow),
+    });
+    const rejected = Brevant.expectFailure({ move: "defend", payload: { instanceIds: [card] } });
+    expect(rejected.errorCode).toBe("ally_target_no_defend");
+    expect(Brevant.zone("weapon2")).toContain(bastionOfDuty.canonicalId);
+    expectFabPlayer(Brevant).toHaveTokenCount("might", 0);
     game.helpers.resolveRestOfCombat();
-
-    expectFabCard(Brevant, bastionOfDuty).toHaveDefenseCounters(-1);
-    expectFabCard(Brevant, bastionOfDuty).toBeIn("weapon2");
+    expect(game.committedEvents().filter((e) => e.name === "protect")).toHaveLength(0);
   });
 
   it("boundary: defends a hero attack with its printed 2{d}", () => {
@@ -54,7 +51,7 @@ describe("Bastion of Duty (TCC029) AAA", () => {
     Brevant.exec({ move: "defend", payload: { instanceIds: [eqId] } });
     game.helpers.resolveRestOfCombat();
 
-    // 4 - 2{d} = 2 damage.
+    expect(game.committedEvents().filter((e) => e.name === "protect")).toHaveLength(1);
     expectFabPlayer(Brevant).toHaveLife(18);
     expectFabCard(Brevant, bastionOfDuty).toHaveDefenseCounters(-1);
   });

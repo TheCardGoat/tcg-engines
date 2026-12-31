@@ -32,6 +32,7 @@ export const yaxConcertGoer: CharacterCard = {
   vanilla: true,
   externalIds: {
     lorcast: "crd_5ea44faad3a04cc39712aa74c159847a",
+    tcgPlayer: "722358",
   },
   classifications: ["Storyborn", "Ally"],
   i18n: yaxConcertGoerI18n,

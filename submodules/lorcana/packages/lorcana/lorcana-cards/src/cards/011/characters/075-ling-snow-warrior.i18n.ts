@@ -6,8 +6,8 @@ export const lingSnowWarriorI18n: Record<Languages, I18nProperties> = {
     version: "Snow Warrior",
     text: [
       {
-        title: "BUILDING MUSCLES 1",
-        description: "{I} — Chosen character gets +1 {S} this turn.",
+        title: "BUILDING MUSCLES",
+        description: "1 {I} — Chosen character gets +1 {S} this turn.",
       },
     ],
   },

@@ -39,6 +39,22 @@ export const swuTraskWalker = {
       rarity: "uncommon",
       imageUrl: "https://cdn.starwarsunlimited.com//08010133_EN_Trask_Walker_1c15da2251.png",
     },
+    {
+      id: "5847092706",
+      artId: "swu-db:5847092706",
+      setCode: "ASH",
+      collectorNumber: "635",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/635.png",
+    },
+    {
+      id: "6107856235",
+      artId: "swu-db:6107856235",
+      setCode: "ASH",
+      collectorNumber: "397",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/397.png",
+    },
   ],
   abilities: [
     ability.whenPlayed({

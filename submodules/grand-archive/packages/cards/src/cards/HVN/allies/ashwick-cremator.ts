@@ -51,37 +51,34 @@ export const ashwickCremator: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
             },
           ],
           effect: {
-            kind: "conditional",
-            condition: {
-              kind: "compare",
-              comparison: {
-                left: {
-                  kind: "count",
-                  collection: {
-                    zones: ["hand"],
-                    player: "controller",
-                  },
+            kind: "deal-damage",
+            source: {
+              kind: "source",
+            },
+            recipient: {
+              kind: "each",
+              collection: {
+                zones: ["field"],
+                filter: {
+                  kind: "type",
+                  oneOf: ["CHAMPION"],
                 },
-                operator: "eq",
-                right: 0,
               },
             },
-            then: {
-              kind: "deal-damage",
-              source: {
-                kind: "source",
-              },
-              recipient: {
-                kind: "each",
+            amount: 2,
+          },
+          interveningCondition: {
+            kind: "compare",
+            comparison: {
+              left: {
+                kind: "count",
                 collection: {
-                  zones: ["field"],
-                  filter: {
-                    kind: "type",
-                    oneOf: ["CHAMPION"],
-                  },
+                  zones: ["hand"],
+                  player: "controller",
                 },
               },
-              amount: 2,
+              operator: "eq",
+              right: 0,
             },
           },
         },

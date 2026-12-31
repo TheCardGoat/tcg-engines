@@ -6,7 +6,7 @@ export const lairOfTheSpiderRedI18n: FleshAndBloodCardI18n = {
     en: {
       name: "Lair of the Spider",
       text: "When this defends an attack with go again, mark the attacking hero.",
-      typeText: "Assassin / Ninja Action Defense Reaction - Trap",
+      typeText: "Assassin / Ninja Defense Reaction - Trap",
     },
   },
 };

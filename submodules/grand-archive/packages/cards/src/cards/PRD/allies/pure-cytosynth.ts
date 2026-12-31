@@ -59,23 +59,6 @@ export const pureCytosynth: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
               },
             },
           },
-          variables: [
-            {
-              symbol: "X",
-              kind: "derived",
-              amount: {
-                kind: "count",
-                collection: {
-                  zones: ["graveyard"],
-                  player: "controller",
-                  filter: {
-                    kind: "element",
-                    oneOf: ["WATER"],
-                  },
-                },
-              },
-            },
-          ],
           restrictions: [
             {
               kind: "static",
@@ -98,8 +81,15 @@ export const pureCytosynth: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
                 kind: "keyword-action",
                 action: "empower",
                 amount: {
-                  kind: "variable",
-                  symbol: "X",
+                  kind: "count",
+                  collection: {
+                    zones: ["graveyard"],
+                    player: "controller",
+                    filter: {
+                      kind: "element",
+                      oneOf: ["WATER"],
+                    },
+                  },
                 },
               },
             ],

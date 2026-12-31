@@ -49,7 +49,7 @@ export const CR_SECTION_5_COVERAGE: readonly CrSection5CoverageRow[] = [
     status: "covered",
     testLocator: "card-behavior/proven/cr-section-5/cr-5-1-2a-become-the-cup.test.ts",
     notes:
-      "three-effects-at-announce (cr-5-1-2a-announce-effects) and Become the Cup choose-color (cr-5-1-2a-become-the-cup) covered; the Goliath declared-X gate example is an open gap (see 5.1.3a)",
+      "three-effects-at-announce (cr-5-1-2a-announce-effects) and Become the Cup choose-color (cr-5-1-2a-become-the-cup) covered; see 5.1.3a for the declared-X threshold and Captain’s Call for the zero-cost limit",
   },
   {
     cr: "5.1.2b",
@@ -68,9 +68,11 @@ export const CR_SECTION_5_COVERAGE: readonly CrSection5CoverageRow[] = [
   { cr: "5.1.3", status: "covered", testLocator: "play-procedure.test.ts" },
   {
     cr: "5.1.3a",
-    status: "partial",
+    status: "covered",
+    testLocator:
+      "docs/comprehensive-rules/05-layers-cards-abilities.test.ts#5.1.3a example: Goliath Gauntlet",
     notes:
-      "OPEN GAP: declared X does not feed cost-gated future-applicability at announce (Goliath Gauntlet 'cost 2 or more' gate vs an X-cost attack, the printed CR 5.1.2a/5.1.3a example). chosenX lives only inside the play procedure; the appliesTo.next cost filter reads base/current numeric cost and fails closed on X-cost cards. The cr-section-5 lane had this wired (begin-play x field → announce declaredX); the port was superseded by the trunk merge.",
+      "X is carried on the tentative announcement before future effects can match. rules-stack-resolution.test.ts checks waived costs, increases and reductions.",
   },
   {
     cr: "5.1.3b",

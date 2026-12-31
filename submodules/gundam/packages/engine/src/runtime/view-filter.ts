@@ -104,6 +104,8 @@ function makeHiddenCard(
  * Extracted to avoid a hard dependency on CardsMaps at this layer.
  */
 interface CardDefLookup {
+  /** Extra identities this viewer may see while resolving a private deck look. */
+  authorizedReveals?: ReadonlySet<string>;
   getDefinitionId(instanceId: string): string | undefined;
   getDefinition(definitionId: string): Card | undefined;
 }
@@ -222,7 +224,9 @@ function filterZones(
     result[zoneKey] = {
       count: cardIds.length,
       cards,
-      topCardId: summary?.topPublicCardID,
+      topCardId: cards.find(
+        (card) => !card.faceDown && card.instanceId === summary?.topPublicCardID,
+      )?.instanceId,
     };
   }
 
@@ -239,7 +243,7 @@ function filterCardsForZone(
   zoneFaceDown: boolean,
   cardDefLookup?: CardDefLookup,
 ): FilteredCardView[] {
-  return cardIds.map((cardId) => {
+  return cardIds.map((cardId, slot) => {
     const indexEntry = zones.private.cardIndex[cardId];
     const ownerId = indexEntry?.ownerID ?? ("" as string);
     const controllerId = indexEntry?.controllerID ?? ("" as string);
@@ -252,7 +256,20 @@ function filterCardsForZone(
       if (isCardRevealedTo(zones, cardId, viewerId)) {
         return resolveVisibleCard(cardId, ownerId, controllerId, zoneKey, zones, cardDefLookup);
       }
-      return makeHiddenCard(cardId, ownerId, controllerId, zoneKey);
+      if (cardDefLookup?.authorizedReveals?.has(cardId)) {
+        const card = resolveVisibleCard(
+          cardId,
+          ownerId,
+          controllerId,
+          zoneKey,
+          zones,
+          cardDefLookup,
+        );
+        if (card.definitionId && card.definition) return card;
+      }
+      // CR 4-1-7: a real instance id can identify the card or allow tracking
+      // its position after returning to a private zone. Identify only a slot.
+      return makeHiddenCard(`hidden:${zoneKey}:${slot}`, ownerId, controllerId, zoneKey);
     }
 
     return resolveVisibleCard(cardId, ownerId, controllerId, zoneKey, zones, cardDefLookup);

@@ -29,9 +29,9 @@
     }
   },
   "scripts": {
-    "check-types": "tsc --noEmit",
+    "check-types": "bun check --no-script",
     "inspect-replay": "node --experimental-transform-types --no-warnings scripts/inspect-replay.ts",
-    "test": "vp test run --configLoader runner --passWithNoTests"
+    "test": "vp test run --configLoader runner --maxWorkers=1 --passWithNoTests"
   },
   "dependencies": {
     "@noble/hashes": "2.2.0",

@@ -5,6 +5,7 @@ import {
   expectCombat,
   expectFabCard,
   expectFabPlayer,
+  expectFabToken,
 } from "@tcg/flesh-and-blood-engine/testing";
 import { nimblismBlue } from "./nimblism.ts";
 import { dash } from "../heroes/dash.ts";
@@ -44,7 +45,9 @@ describe("Cogwerx Zeppelin family AAA", () => {
     Dash.target(goldenCog);
 
     expectFabCard(Dash, goldenCog).toBeIn("arena");
+    expectFabCard(Dash, goldenCog).toBeTapped();
     expectFabPlayer(Dash).toHaveTokenCount("golden-cog", 2);
+    expectFabToken(game, "golden-cog").toHaveCount(1).toBeIn("arena");
   });
 
   it("boundary: a miss does not create a Golden Cog", () => {
@@ -72,6 +75,7 @@ describe("Cogwerx Zeppelin family AAA", () => {
 
     expectFabCard(Dash, goldenCog).toBeIn("arena");
     expectFabPlayer(Dash).toHaveTokenCount("golden-cog", 1);
+    expectFabToken(game, "golden-cog").toHaveCount(0);
     expectFabPlayer(Bravo).toHaveLife(20);
   });
 

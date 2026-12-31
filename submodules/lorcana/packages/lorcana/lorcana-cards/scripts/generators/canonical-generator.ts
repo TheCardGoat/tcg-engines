@@ -8,13 +8,11 @@
 
 import { resolvePlaceholders } from "../../src/parser";
 import { getMergedRulesText } from "../parsers/data-merger";
+import { cleanRulesText } from "../utils/text";
+import { lookupLorcastPrinting } from "../parsers/lorcast-parser";
+import { alignPublisherTitles } from "../utils/structured-card-text";
 import { stripReminderText } from "../utils/reminder-text";
-import {
-  createMatchKey,
-  extractLegalities,
-  getFullNameFromCard,
-  getSpecialRarity,
-} from "../parsers/input-parser";
+import { extractLegalities, getFullNameFromCard, getSpecialRarity } from "../parsers/input-parser";
 import type { PrintingItem } from "../parsers/input-parser";
 import type {
   LorcastFullCard,
@@ -25,6 +23,7 @@ import type {
   AbilityDefinition,
   CanonicalActionCard,
   CanonicalCard,
+  CanonicalCardMetadata,
   CanonicalCharacterCard,
   CanonicalItemCard,
   CanonicalLocationCard,
@@ -161,8 +160,12 @@ function buildExternalIds(
 
   // Lorcast and TCGPlayer IDs (Lorcast API provides tcgplayer_id)
   if (lorcastCardIndex) {
-    const key = createMatchKey(card.name, card.subtitle);
-    const lorcastEntry = lorcastCardIndex.get(key);
+    const lorcastEntry = lookupLorcastPrinting(
+      lorcastCardIndex,
+      card.name,
+      card.subtitle,
+      card.card_identifier,
+    );
     if (lorcastEntry) {
       if (lorcastEntry.id) {
         externalIds.lorcast = lorcastEntry.id;
@@ -236,41 +239,6 @@ function getLocationLore(card: InputCard): number {
  * Build ordered common properties for all card types
  * Order: String → Numeric → Boolean → Object → Array
  */
-interface CommonCardProperties {
-  // STRING PROPERTIES
-  id: string;
-  canonicalId: string;
-  cardType: CardType;
-  name: string;
-  version: string;
-  inkType: InkType[];
-  franchise?: string;
-  set?: string;
-  cardNumber?: string;
-  // NUMERIC PROPERTIES
-  cost: number;
-  strength?: number;
-  willpower?: number;
-  lore?: number;
-  // BOOLEAN PROPERTIES
-  inkable: boolean;
-  vanilla: boolean;
-  // OBJECT PROPERTIES
-  externalIds?: ExternalIds;
-  legalities?: CardLegalities;
-  // ARRAY PROPERTIES
-  keywords?: string[];
-  rulesText?: string;
-  abilities?: AbilityDefinition[];
-  parsedAbilities?: AbilityDefinition[];
-  classifications?: string[];
-  illustrators?: string[];
-  // OTHER
-  layout?: "normal" | "landscape";
-  releasedAt?: string;
-  language?: string;
-}
-
 function buildCommonCardProperties(
   shortId: string,
   baseCard: InputCard & { cardType: CardType },
@@ -287,74 +255,30 @@ function buildCommonCardProperties(
     illustrators?: string[];
   } = {},
   overrides?: { id?: string; canonicalId?: string },
-): Partial<CommonCardProperties> {
-  const id = overrides?.id ?? shortId;
-  const canonicalId = overrides?.canonicalId ?? `ci_${shortId}`;
-
-  // Normalize name: replace backtick with apostrophe (e.g. "Ghostly`s Tale" → "Ghostly's Tale")
-  const normalizedName = (baseCard.name || "").replace(/`/g, "'");
-
-  // Build object with proper property order
-  const props: Partial<CommonCardProperties> = {
-    // === STRING PROPERTIES ===
-    id,
+): CanonicalCardMetadata & { cardType: CardType } {
+  const name = (baseCard.name || "").replace(/\x60/g, "'");
+  const version = baseCard.subtitle?.replace(/\x60/g, "'");
+  return {
+    id: overrides?.id ?? shortId,
     cardType: baseCard.cardType,
-    name: normalizedName,
+    name,
     inkType: extractInkType(baseCard.magic_ink_colors || []),
+    ...(version ? { version } : {}),
+    ...(franchise ? { franchise } : {}),
+    cost: baseCard.ink_cost,
+    inkable: baseCard.ink_convertible,
+    ...(isVanilla ? { vanilla: true } : {}),
+    ...(externalIds ? { externalIds } : {}),
+    canonicalId: overrides?.canonicalId ?? "ci_" + shortId,
+    ...(lorcastMetadata.legalities ? { legalities: lorcastMetadata.legalities } : {}),
+    ...(keywords.length ? { keywords } : {}),
+    ...(!isVanilla ? { rulesText } : {}),
+    ...(lorcastMetadata.layout ? { layout: lorcastMetadata.layout } : {}),
+    ...(lorcastMetadata.releasedAt ? { releasedAt: lorcastMetadata.releasedAt } : {}),
+    ...(lorcastMetadata.language ? { language: lorcastMetadata.language } : {}),
+    ...(lorcastMetadata.illustrators?.length ? { illustrators: lorcastMetadata.illustrators } : {}),
+    i18n: buildPlaceholderI18n({ name, version, rulesText }),
   };
-
-  // Only add version if it's not empty (normalize backtick to apostrophe)
-  if (baseCard.subtitle) {
-    props.version = (baseCard.subtitle || "").replace(/`/g, "'");
-  }
-
-  if (franchise) {
-    props.franchise = franchise;
-  }
-
-  // === NUMERIC PROPERTIES ===
-  props.cost = baseCard.ink_cost;
-
-  // === BOOLEAN PROPERTIES ===
-  props.inkable = baseCard.ink_convertible;
-  // Only add vanilla if it's true
-  if (isVanilla) {
-    props.vanilla = isVanilla;
-  }
-
-  // === OBJECT PROPERTIES ===
-  if (externalIds) {
-    props.externalIds = externalIds;
-  }
-  props.canonicalId = canonicalId;
-  if (lorcastMetadata.legalities) {
-    props.legalities = lorcastMetadata.legalities;
-  }
-
-  // === ARRAY PROPERTIES ===
-  if (keywords.length > 0) {
-    props.keywords = keywords;
-  }
-  if (!isVanilla) {
-    props.rulesText = rulesText;
-    // Abilities skipped: parser not yet ready; do not set props.abilities or props.parsedAbilities
-  }
-
-  // Add Lorcast metadata
-  if (lorcastMetadata.layout) {
-    props.layout = lorcastMetadata.layout;
-  }
-  if (lorcastMetadata.releasedAt) {
-    props.releasedAt = lorcastMetadata.releasedAt;
-  }
-  if (lorcastMetadata.language) {
-    props.language = lorcastMetadata.language;
-  }
-  if (lorcastMetadata.illustrators && lorcastMetadata.illustrators.length > 0) {
-    props.illustrators = lorcastMetadata.illustrators;
-  }
-
-  return props;
 }
 
 /**
@@ -397,7 +321,7 @@ export function transformToCanonicalCard(
     rulesText = cleanRulesText(baseCard.rules_text || "");
   }
 
-  rulesText = stripReminderText(rulesText, "en");
+  rulesText = alignPublisherTitles(stripReminderText(rulesText, "en"), baseCard.rules_text);
 
   // Determine if card is vanilla (no rules text)
   const isVanilla = !rulesText || rulesText.trim() === "";
@@ -408,7 +332,14 @@ export function transformToCanonicalCard(
   const keywords = extractKeywords(baseCard.abilities || []);
 
   // Extract Lorcast metadata (layout, legalities, etc.)
-  const lorcastCard = lorcastCardIndex?.get(createMatchKey(baseCard.name, baseCard.subtitle));
+  const lorcastCard =
+    lorcastCardIndex &&
+    lookupLorcastPrinting(
+      lorcastCardIndex,
+      baseCard.name,
+      baseCard.subtitle,
+      baseCard.card_identifier,
+    );
   const lorcastMetadata = extractLorcastMetadata(lorcastCard);
 
   // Build common properties
@@ -428,7 +359,7 @@ export function transformToCanonicalCard(
     case "character": {
       const card: CanonicalCharacterCard = {
         // === STRING PROPERTIES (from common) ===
-        ...(common as CommonCardProperties),
+        ...common,
         cardType: "character",
 
         // === NUMERIC PROPERTIES ===
@@ -457,7 +388,7 @@ export function transformToCanonicalCard(
       cleanedAbilities = cleanAbilitiesForAction(cleanedAbilities);
 
       const card: CanonicalActionCard = {
-        ...(commonWithoutAbilities as CommonCardProperties),
+        ...commonWithoutAbilities,
         cardType: "action",
         ...(isSong && { actionSubtype: "song" as const }),
         ...(cleanedAbilities.length > 0 && { abilities: cleanedAbilities }),
@@ -467,7 +398,7 @@ export function transformToCanonicalCard(
 
     case "item": {
       const card: CanonicalItemCard = {
-        ...(common as CommonCardProperties),
+        ...common,
         cardType: "item",
         ...(baseCard.subtypes?.length && {
           classifications: baseCard.subtypes,
@@ -479,7 +410,7 @@ export function transformToCanonicalCard(
     case "location": {
       const card: CanonicalLocationCard = {
         // === STRING PROPERTIES (from common) ===
-        ...(common as CommonCardProperties),
+        ...common,
         cardType: "location",
 
         // === NUMERIC PROPERTIES ===
@@ -552,13 +483,15 @@ export function transformToCanonicalCardForPrinting(
     rulesText = cleanRulesText(card.rules_text || "");
   }
 
-  rulesText = stripReminderText(rulesText, "en");
+  rulesText = alignPublisherTitles(stripReminderText(rulesText, "en"), card.rules_text);
 
   const isVanilla = !rulesText || rulesText.trim() === "";
   const franchise = extractFranchise(card);
   const externalIds = buildExternalIds(card, lorcastCardIndex);
   const keywords = extractKeywords(card.abilities || []);
-  const lorcastCard = lorcastCardIndex?.get(createMatchKey(card.name, card.subtitle));
+  const lorcastCard =
+    lorcastCardIndex &&
+    lookupLorcastPrinting(lorcastCardIndex, card.name, card.subtitle, card.card_identifier);
   const lorcastMetadata = extractLorcastMetadata(lorcastCard);
 
   const common = buildCommonCardProperties(
@@ -576,7 +509,7 @@ export function transformToCanonicalCardForPrinting(
   switch (card.cardType) {
     case "character": {
       const out: CanonicalCharacterCard = {
-        ...(common as CommonCardProperties),
+        ...common,
         cardType: "character",
         strength: card.strength ?? 0,
         willpower: card.willpower ?? 0,
@@ -593,7 +526,7 @@ export function transformToCanonicalCardForPrinting(
       let cleanedAbilities = originalAbilities || [];
       cleanedAbilities = cleanAbilitiesForAction(cleanedAbilities);
       const out: CanonicalActionCard = {
-        ...(commonWithoutAbilities as CommonCardProperties),
+        ...commonWithoutAbilities,
         cardType: "action",
         ...(isSong && { actionSubtype: "song" as const }),
         ...(cleanedAbilities.length > 0 && { abilities: cleanedAbilities }),
@@ -602,14 +535,14 @@ export function transformToCanonicalCardForPrinting(
     }
     case "item": {
       return {
-        ...(common as CommonCardProperties),
+        ...common,
         cardType: "item",
         ...(card.subtypes?.length && { classifications: card.subtypes }),
       };
     }
     case "location": {
       const out: CanonicalLocationCard = {
-        ...(common as CommonCardProperties),
+        ...common,
         cardType: "location",
         moveCost: card.move_cost ?? 0,
         willpower: card.willpower ?? 0,
@@ -708,17 +641,25 @@ export function generateCanonicalCardsFromPrintings(
       lorcastIndex,
       lorcastCardIndex,
     );
-    const existingI18n = existingCanonicalCards?.[printingId]?.i18n;
-    const result = existingI18n
-      ? { ...canonical, i18n: existingI18n }
-      : { ...canonical, i18n: buildPlaceholderI18n(canonical) };
+    // Only carry forward an edited English layout while its source is
+    // unchanged. Otherwise an old title can override the next import.
+    const previous = existingCanonicalCards?.[printingId];
+    const existingI18n = previous?.rulesText === canonical.rulesText ? previous?.i18n : undefined;
+    const { i18n, ...fields } = canonical;
+    const result = { ...fields, i18n: existingI18n ?? i18n };
 
     // Preserve external reference IDs across regeneration. Lorcast reprints in
     // newer sets add duplicate name|version rows, so the freshly-derived ids
     // depend on arbitrary duplicate-row selection; existing cards keep their
     // committed refs, missing keys are still enriched from the fresh index.
     const existingExternalIds = existingCanonicalCards?.[printingId]?.externalIds;
-    if (existingExternalIds?.lorcast || existingExternalIds?.tcgPlayer) {
+    // A prior promo fallback may only have a Lorcast ID. Never combine it
+    // with an unrelated TCGplayer ID once the real printing is published.
+    const replacePartial =
+      !existingExternalIds?.tcgPlayer &&
+      result.externalIds?.tcgPlayer &&
+      result.externalIds.lorcast;
+    if (!replacePartial && (existingExternalIds?.lorcast || existingExternalIds?.tcgPlayer)) {
       result.externalIds = {
         ...result.externalIds,
         ...(existingExternalIds.lorcast ? { lorcast: existingExternalIds.lorcast } : {}),
@@ -757,7 +698,7 @@ export function generateCanonicalCardsFromPrintings(
     return m ? Number.parseInt(m[1], 10) : 0;
   };
   const cardNum = (printingId: string): number => {
-    const m = printingId.match(/-(\d+)(?:-|$)/);
+    const m = printingId.match(/-(\d+)[a-z]?(?:-|$)/i);
     return m ? Number.parseInt(m[1], 10) : 0;
   };
   for (const [, entries] of byFullName) {

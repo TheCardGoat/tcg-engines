@@ -98,7 +98,8 @@ function nameOf(engine: CyberpunkTestEngine, playerId: PlayerId, id: string): st
 function actedCardId(args: Record<string, unknown> | undefined): string {
   const targetIds = args?.targetIds;
   const targetId = Array.isArray(targetIds) && typeof targetIds[0] === "string" ? targetIds[0] : "";
-  return String(args?.cardId ?? args?.legendId ?? args?.attackerId ?? targetId);
+  const id = args?.cardId ?? args?.legendId ?? args?.attackerId ?? targetId;
+  return typeof id === "string" ? id : "";
 }
 
 function act(engine: CyberpunkTestEngine, strategy: ReturnType<typeof bind>, playerId: PlayerId) {

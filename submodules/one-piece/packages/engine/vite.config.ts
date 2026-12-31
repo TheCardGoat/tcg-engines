@@ -20,16 +20,6 @@ export default defineConfig({
     dts: true,
     exports: true,
   },
-  lint: {
-    ignorePatterns: ["**/dist/**"],
-    options: {
-      typeAware: true,
-      typeCheck: true,
-    },
-  },
-  fmt: {
-    ignorePatterns: ["**/dist/**"],
-  },
   resolve: {
     alias: {
       "@tcg/op-cards": fileURLToPath(new URL("../cards/src/index.ts", import.meta.url)),

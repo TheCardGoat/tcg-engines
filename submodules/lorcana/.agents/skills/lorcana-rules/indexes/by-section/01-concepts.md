@@ -1,6 +1,6 @@
 # Section 1: Concepts
 
-**Comprehensive Rules Version 2.0.1** - Rule References 1.1-1.12
+**[Comprehensive Rules 2.3.0](https://files.disneylorcana.com/CRUpdate_EN_Oct-2026.pdf) index** - Rule References 1.1-1.13
 
 ## Overview
 
@@ -183,7 +183,7 @@ Actions available during Main Phase:
 ### What's Checked (1.8.1)
 
 1. **Win condition:** Any player reached 20 or more lore
-2. **Loss condition:** A player has tried to draw from empty deck this turn
+2. **Loss condition:** The active player ends their turn with an empty deck (1.8.1.2)
 3. **Damage check:** Characters/locations with damage ≥ willpower are banished
 
 ### Triggered Abilities (1.8.2)
@@ -194,32 +194,11 @@ Actions available during Main Phase:
 
 ## 1.9 Damage
 
-**Rule refs:** 1.9.1-1.9.5
-
-**Key Concepts:**
-
-- Damage is represented by damage counters on cards
-- Damage counters can be "put" (counters) or "dealt" (modified by effects)
-- Damage on a card reduces effective willpower
-- Damage is removed when card leaves play
-
-### Damage Representation (1.9.2)
-
-- Single damage counter = 1 damage
-- Counters for more than 1 damage count as separate counters per 1 damage
-
-### Dealing Damage (1.9.4)
-
-- Damage dealt can be modified by effects
-- Final damage is what's actually dealt
-
-### Putting Damage (1.9.5)
-
-- Putting damage counters is NOT damage dealt
-- Not affected by damage modifiers
-- Directly applies to card's willpower
-
----
+- Count one counter per damage point (1.9.1). Damage does not reduce Willpower.
+- Deal damage from a challenge or effect. Choose recipients and apply modifiers before placing counters simultaneously (1.9.4).
+- Put or move counters directly. Resist does not reduce these operations (1.9.2, 8.8.3).
+- A recipient takes damage when counters arrive, including put and move. A hit reduced to zero counts as dealt by the source and the recipient takes none (1.9.3–5).
+- Damage counters disappear when the object leaves play (1.9.6).
 
 ## 1.10 Materials
 
@@ -250,7 +229,7 @@ Actions available during Main Phase:
 
 ### Losing the Game (1.11.3)
 
-- If a player tries to draw from empty deck, they will lose at end of turn
+- The active player loses if their deck is empty at the end of their turn (1.8.1.2)
 - Loss condition is checked during game state check
 
 ---
@@ -276,12 +255,16 @@ Actions available during Main Phase:
 | Opponent           | 1.3.5       | Anyone being played against                                           |
 | Card Ownership     | 1.4.3       | Owner makes decisions, does physical manipulation                     |
 | Alternate Costs    | 1.5.5       | Sing, Shift, "for free"                                               |
-| Game State Check   | 1.8         | Win/loss/damage checked after each effect                             |
+| Game State Check   | 1.8         | Win/loss/damage checked after the complete action or ability                             |
 | Damage Counters    | 1.9.2       | Each counter represents 1 damage                                      |
 | Dealing vs Putting | 1.9.4-1.9.5 | Dealt damage is modified; put counters are not                        |
 | Win Condition      | 1.11.2      | 20+ lore wins immediately                                             |
-| Loss Condition     | 1.11.3      | Tried to draw from empty deck                                         |
+| Loss Condition     | 1.8.1.2     | Own turn ends with empty deck                                         |
 
 ---
 
 _See full rules in: `references/disney-lorcana-comprehensive-rules/Disney-Lorcana-Comprehensive-Rules.md`_
+
+## 1.13 Counters
+
+Use damage counters in play and ink drops in the inkwell. Remove ink drops to pay ink costs. They do not increase the ink card count. A counter ceases to exist if it leaves its zone.

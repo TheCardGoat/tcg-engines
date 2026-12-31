@@ -1,6 +1,7 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
-import { shift } from "../../../helpers/abilities";
 import { kitCloudkickerSureShotI18n } from "./192-kit-cloudkicker-sure-shot.i18n";
+
+import { shift } from "../../../helpers/abilities";
 
 export const kitCloudkickerSureShot: CharacterCard = {
   id: "zac",
@@ -32,6 +33,7 @@ export const kitCloudkickerSureShot: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_04d549bf71c24aa2a30c612d5d9947c5",
+    tcgPlayer: "722542",
   },
   text: [
     {

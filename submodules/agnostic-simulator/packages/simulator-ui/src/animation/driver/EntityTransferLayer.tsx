@@ -1,3 +1,7 @@
+import {
+  CARD_TRANSFER_EASE,
+  CARD_TRANSFER_LANDING_PROGRESS,
+} from "@tcg/simulator-runtime/animation";
 import type { AnimationRef, EntityTransferStepV2 } from "@tcg/protocol/animations";
 import { STANDARD_CARD_IMAGE_ASPECT_RATIO, type SimulatorEntity } from "@tcg/simulator-contract";
 import type { AnimationSequence } from "motion";
@@ -588,8 +592,8 @@ function CapturedPortalTransferVisual({
         },
         {
           at: startAtSeconds,
-          duration: durationSeconds,
-          ease: underlay ? "linear" : [0.16, 1, 0.3, 1],
+          duration: durationSeconds * (underlay ? 1 : CARD_TRANSFER_LANDING_PROGRESS),
+          ease: underlay ? "linear" : CARD_TRANSFER_EASE,
           ...(underlay ? { times: [0, 0.7, 1] } : {}),
         },
       ],

@@ -38,6 +38,22 @@ export const swuClanWrenLoyalist = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010107_EN_Clan_Wren_Loyalist_c878dec284.png",
     },
+    {
+      id: "3845567325",
+      artId: "swu-db:3845567325",
+      setCode: "ASH",
+      collectorNumber: "371",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/371.png",
+    },
+    {
+      id: "9981199254",
+      artId: "swu-db:9981199254",
+      setCode: "ASH",
+      collectorNumber: "609",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/609.png",
+    },
   ],
   abilities: [
     {

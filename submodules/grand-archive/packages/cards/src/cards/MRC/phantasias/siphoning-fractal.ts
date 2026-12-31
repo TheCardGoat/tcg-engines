@@ -66,15 +66,25 @@ export const siphoningFractal: GrandArchiveCard<GrandArchiveAbilityDefinition, "
             },
           ],
           effect: {
-            kind: "deal-damage",
-            source: {
-              kind: "source",
-            },
-            recipient: {
-              kind: "bound",
-              binding: "target-1",
-            },
-            amount: 1,
+            kind: "sequence",
+            effects: [
+              {
+                kind: "deal-damage",
+                source: {
+                  kind: "source",
+                },
+                recipient: {
+                  kind: "bound",
+                  binding: "target-1",
+                },
+                amount: 1,
+              },
+              {
+                kind: "recover",
+                player: "controller",
+                amount: 1,
+              },
+            ],
           },
         },
         {

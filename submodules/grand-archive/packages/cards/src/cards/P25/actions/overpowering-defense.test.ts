@@ -135,3 +135,41 @@ describe("Overpowering Defense — attacking Guardian requirement", () => {
         }
       });
 });
+
+import { multiplayerStackFixture } from "../../../testing/multiplayer-stack-fixture.ts";
+import {
+  restoreGrandArchiveMatchSnapshot,
+  serializeGrandArchiveMatchSnapshot,
+} from "@tcg/grand-archive-engine/simulator";
+
+it.each(["p1", "p2", "p3"])(
+  "negates both Pantheon opponents' pending cards but retains %s's card",
+  (actor) => {
+    const fixture = multiplayerStackFixture(overpoweringDefense, actor, true);
+    let game = fixture.game;
+    expect(game.state.combat).not.toBeNull();
+    const payment = game
+      .player(actor)
+      .cards(fixture.probe, { zone: "hand" })
+      .slice(0, 2)
+      .map((ref) => ({ kind: "card" as const, cardId: ref.objectId }));
+    game.player(actor).activate(overpoweringDefense, { reservePayment: payment });
+    game = GrandArchiveTestEngine.fromState(
+      game.program,
+      restoreGrandArchiveMatchSnapshot(
+        game.program,
+        JSON.parse(JSON.stringify(serializeGrandArchiveMatchSnapshot(game.state))),
+      ),
+    );
+    passEffectsStack(game);
+    for (const entry of fixture.pending) {
+      expect(game.state.objects[entry.cardId]!.zone).toBe("graveyard");
+      expect(
+        game.state.objects[game.player(entry.playerId).card(fixture.champion).objectId]!.counters[
+          "named:resolved-probe"
+        ] ?? 0,
+      ).toBe(entry.playerId === actor ? 1 : 0);
+    }
+    expect(game.state.stack).toHaveLength(0);
+  },
+);

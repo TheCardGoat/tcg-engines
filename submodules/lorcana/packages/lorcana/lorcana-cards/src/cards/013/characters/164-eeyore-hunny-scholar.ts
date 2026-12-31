@@ -44,8 +44,8 @@ export const eeyoreHunnyScholar: CharacterCard = {
   abilities: [
     {
       type: "triggered",
-      name: "HUNNYTACTICS",
-      text: "HUNNYTACTICS Whenever this character quests, chosen Hunny character of yours gets +1 {L} and gains Ward until the start of your next turn.",
+      name: "HUNNY TACTICS",
+      text: "HUNNY TACTICS Whenever this character quests, chosen Hunny character of yours gets +1 {L} and gains Ward until the start of your next turn.",
       trigger: {
         event: "quest",
         on: "SELF",

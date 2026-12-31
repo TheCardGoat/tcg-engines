@@ -39,6 +39,19 @@ describe("ViewerSafeCardImage", () => {
     },
   );
 
+  it("keeps a hidden card private when an animation requests its front", () => {
+    const markup = renderToStaticMarkup(
+      <ViewerSafeCardImage
+        entity={leakedEntity("hidden")}
+        face="public"
+        alt="Opponent Secret Command"
+      />,
+    );
+    expect(markup).toContain(BACK_URL);
+    expect(markup).not.toContain(PRIVATE_URL);
+    expect(markup).not.toContain("Opponent Secret Command");
+  });
+
   it("renders authorized public art", () => {
     const markup = renderToStaticMarkup(<ViewerSafeCardImage entity={leakedEntity("public")} />);
 

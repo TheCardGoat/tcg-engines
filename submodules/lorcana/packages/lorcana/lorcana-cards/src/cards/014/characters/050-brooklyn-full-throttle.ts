@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { brooklynFullThrottleI18n } from "./050-brooklyn-full-throttle.i18n";
+
 import { stoneByDay } from "../../../helpers/abilities/stoneByDay";
 
 export const brooklynFullThrottle: CharacterCard = {
@@ -32,11 +33,12 @@ export const brooklynFullThrottle: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_dfc2900b9afb46079bebc1fd0bb83d16",
+    tcgPlayer: "722400",
   },
   text: [
     {
-      title: "WILD RIDE 6",
-      description: "{I} — Gain 1 lore.",
+      title: "WILD RIDE",
+      description: "6 {I} — Gain 1 lore.",
     },
     {
       title: "STONE BY DAY",

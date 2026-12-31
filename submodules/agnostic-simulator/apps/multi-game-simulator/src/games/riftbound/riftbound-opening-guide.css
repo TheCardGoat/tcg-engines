@@ -1,0 +1,27 @@
+.riftbound-opening-guide {
+  border-bottom: 1px solid var(--board-border);
+  padding-bottom: 12px;
+}
+.riftbound-opening-guide-content {
+  animation: riftbound-opening-guide-fade var(--tcg-motion-panel, 160ms) ease-out;
+}
+.riftbound-opening-guide button:focus-visible {
+  outline: 2px solid var(--game-accent);
+  outline-offset: 2px;
+}
+@keyframes riftbound-opening-guide-fade {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .riftbound-opening-guide *,
+  .riftbound-opening-guide *::before,
+  .riftbound-opening-guide *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

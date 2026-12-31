@@ -17,7 +17,6 @@ describe("Might token (TCC105)", () => {
 
     Bravo.endTurn();
     Dash.endTurn();
-    game.passBoth();
 
     expect(Bravo.zone("arena")).not.toContain(might.canonicalId);
     expect(game.getState().rulesProcess).toBeNull();

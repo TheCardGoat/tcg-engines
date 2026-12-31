@@ -1,0 +1,43 @@
+import type { ResourceCard } from "@tcg/gundam-types";
+
+export const exrpExResource017: ResourceCard = {
+  cardNumber: "EXRP-017",
+  name: "EX Resource",
+  type: "resource",
+  traits: [],
+  id: "EXRP-017",
+  canonicalId: "EXRP-017",
+  externalIds: { bandai: "gundam:exrp-017" },
+  slug: "ex-resource-exrp-017",
+  displayName: "EX Resource",
+  rulesText: "-",
+  set: { code: "PB03", name: "Promotion card", packageId: "616901" },
+  printNumber: "EXRP-017",
+  printings: [
+    {
+      id: "EXRP-017",
+      artId: "EXRP-017",
+      setCode: "PB03",
+      collectorNumber: "EXRP-017",
+      cardNumber: "EXRP-017",
+      set: { code: "PB03", name: "Promotion card", packageId: "616901" },
+      rarity: "promo",
+      finish: "standard",
+      imageUrl: "",
+      sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/EXRP-017.webp?261016",
+      productName: "GUNDAM CARD GAME 1st Anniversary Set [PB03]",
+    },
+  ],
+  selectedPrintingId: "EXRP-017",
+  imageUrl: "",
+  sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/EXRP-017.webp?261016",
+  legality: "legal",
+  sourceTitle: "Mobile Suit Gundam SEED Destiny",
+  level: 0,
+  cost: 0,
+  effect: "-",
+  effects: [],
+  keywordEffects: [],
+  rarity: "promo",
+};
+export const pb03ExResource017 = exrpExResource017;

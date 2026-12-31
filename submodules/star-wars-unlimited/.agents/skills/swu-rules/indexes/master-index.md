@@ -1,9 +1,9 @@
 # SWU Rules Master Index
 
 Use this index to load the smallest relevant reference file before opening the
-full extracted rules.
+current publisher PDF linked in the skill.
 
-Source: Star Wars: Unlimited Comprehensive Rules v2.0, dated June 21, 2024.
+[Comprehensive Rules v9.0](https://cdn.svc.asmodee.net/production-payload-swu/media/SWH_Comp_Rules_v9_0.pdf) dated October 9, 2026.
 
 ## Core Sections
 
@@ -17,10 +17,10 @@ Source: Star Wars: Unlimited Comprehensive Rules v2.0, dated June 21, 2024.
 | Play a card, attack with a unit, use an action ability                               | 6                 | `references/action-timing.md`          |
 | Action, constant, event, keyword, triggered abilities, effects                       | 7                 | `references/abilities-and-effects.md`  |
 | Aspect penalty, if-you-do, modifiers, prevent, search, take control, unique, capture | 8                 | `references/additional-rules.md`       |
-| Premier constructed                                                                  | 9                 | `references/formats.md`                |
+| Premier, Eternal and Trilogy constructed                                                                  | 9                 | `references/formats.md`                |
 | Sealed and draft                                                                     | 10                | `references/formats.md`                |
 | Multiplayer and Twin Suns                                                            | 11-12             | `references/multiplayer.md`            |
-| Alphabetical index/glossary                                                          | 13                | `references/glossary.md`               |
+| Alphabetical index/glossary                                                          | Glossary          | `references/glossary.md`               |
 
 ## Common Lookup Routes
 

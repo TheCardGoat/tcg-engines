@@ -19,6 +19,22 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
+it("finishes loading for a placeholder that has no printed artwork", () => {
+  const definitions = [{ canonicalId: "viz-blood-debt-6", name: "Blood Debt Brute (6+)" }];
+  function Fixture() {
+    const presentation = useFabCardPresentation(definitions, "placeholder");
+    return <output data-testid="fixture-state">{presentation.kind}</output>;
+  }
+  const view = render(
+    <MantineProvider>
+      <FabPresentationCatalogProvider initial={testPresentationEnvelope}>
+        <Fixture />
+      </FabPresentationCatalogProvider>
+    </MantineProvider>,
+  );
+  expect(view.getByTestId("fixture-state").textContent).toBe("ready");
+});
+
 it("keeps gameplay usable during failed pinned recovery and retries only explicitly after the automatic retry", async () => {
   const fetcher = vi.fn().mockRejectedValue(new Error("offline"));
   vi.stubGlobal("fetch", fetcher);

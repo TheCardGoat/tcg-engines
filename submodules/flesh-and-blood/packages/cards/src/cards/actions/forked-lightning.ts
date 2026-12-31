@@ -7,30 +7,11 @@ export const forkedLightning = definePitchFamily(fabPitchFamilies["forked-lightn
     deal2ArcaneDamageTwoTargetHeroesMayTarget: {
       kind: "resolution",
       effect: {
-        type: "sequence",
-        steps: [
-          {
-            type: "deal-damage",
-            damageType: "arcane",
-            amount: 2,
-            target: {
-              selector: "object",
-              declared: "on-stack",
-              zones: ["hero"],
-              count: 2,
-            },
-          },
-          {
-            type: "rule-modification",
-            mode: "allow",
-            action: "attack-target",
-            target: "any-opposing-hero",
-            duration: "this-turn",
-            filter: {
-              hasStatus: "same-hero-twice",
-            },
-          },
-        ],
+        type: "deal-damage",
+        damageType: "arcane",
+        amount: 2,
+        target: { selector: "any-hero" },
+        additionalTargets: [{ selector: "any-hero" }],
       },
     },
   }),

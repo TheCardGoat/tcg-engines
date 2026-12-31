@@ -31,9 +31,9 @@ export const poisonedApple: ItemCard = {
   },
   text: [
     {
-      title: "TAKE A BITE... 1",
+      title: "TAKE A BITE...",
       description:
-        "{I}, Banish this item — Exert chosen character. If a Princess character is chosen, banish her instead.",
+        "1 {I}, Banish this item — Exert chosen character. If a Princess character is chosen, banish her instead.",
     },
   ],
   abilities: [

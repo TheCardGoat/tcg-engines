@@ -44,6 +44,7 @@ function printedTextMentionsTrigger(card: OPCard, trigger: EffectTrigger): boole
     startOfYourTurn: /at the start of your turn/i,
     endOfYourTurn: /\[End of Your Turn\]|at the end of your turn/i,
     endOfOpponentTurn: /\[End of Opponent's Turn\]|at the end of your opponent's turn/i,
+    onYourAttack: /\[On Your Attack\]|when you attack|when your (?:Leader|Character) attacks/i,
     onOpponentAttack:
       /\[On Your Opponent's Attack\]|when your opponent attacks|when your opponent's Character attacks/i,
     activateMain: /\[Activate:\s*Main\]/i,

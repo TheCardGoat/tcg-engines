@@ -27,6 +27,8 @@ import type {
   LorcanaRuntimeMoveInputs,
 } from "./types";
 
+import { restoreFilteredLorcanaState } from "./filtered-board";
+import { LorcanaClient } from "./lorcana-client";
 import { LorcanaEngineBase } from "./lorcana-engine-base";
 import type {
   LorcanaServerAuthoritativeSnapshot,
@@ -138,6 +140,27 @@ export class LorcanaServer extends LorcanaEngineBase {
 
   getCardsMaps(): LorcanaCardsMaps {
     return createCardsMapsFromStaticResources(this.getResolvedStaticResources());
+  }
+
+  /** Build a disconnected, seated reader for a single authoritative state version. */
+  createPlayerReader(actorId: string): LorcanaClient | undefined {
+    const seat = this.getState().ctx.playerIds.find((id) => id === actorId);
+    if (!seat) return undefined;
+    const filtered = this.getRuntime().getFilteredView({ role: "player", playerID: seat });
+    const client = new LorcanaClient({
+      playerId: seat,
+      role: "player",
+      // A reader only validates moves against a view and never draws.
+      seed: "reader",
+      goingFirst: seat,
+      players: this.players,
+      cardCatalog: this.cardCatalog,
+      cardsMaps: this.getCardsMaps(),
+      staticResources: this.getResolvedStaticResources(),
+      skipOptimisticState: true,
+    });
+    client.loadState(restoreFilteredLorcanaState(filtered));
+    return client;
   }
 
   getMoveLogHistory() {

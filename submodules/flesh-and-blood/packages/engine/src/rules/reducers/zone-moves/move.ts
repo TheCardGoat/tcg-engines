@@ -62,7 +62,11 @@ function seededCounterEvents(
 export function reduceMove(state: FabMatchState, event: FamilyEvent): FabEventReduction | null {
   // CR 8.3.21b Ephemeral: if this would be put into a graveyard from anywhere,
   // instead it ceases to exist (removed from the game; no further interaction).
-  if (event.data.to === "graveyard" && objectHasKeyword(state, event.data.object, "ephemeral")) {
+  if (
+    event.data.to === "graveyard" &&
+    (event.bindings.removedInsteadOfGraveyard === event.data.object.instanceId ||
+      objectHasKeyword(state, event.data.object, "ephemeral"))
+  ) {
     return ceaseEphemeralCard(state, event.data.object);
   }
   switch (event.name) {

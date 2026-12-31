@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { CHAT_PRESET_KEYS, MAX_CHAT_TEXT_LENGTH } from "./chat.js";
-import { InteractionSubmission } from "./interactions.js";
+import { InteractionSubmission, InteractionPreviewRequest } from "./interactions.js";
 import {
   RequestPreparationSyncMessage,
   ConfirmPreparationMessage,
@@ -11,8 +11,8 @@ import {
  * Client -> server Socket.IO gateway message schemas.
  *
  * Single source of truth for runtime validation at the trust boundary
- * (client → ws-gateway middleware). Internal traffic (ws-gateway → inbox
- * stream → game-server) trusts these types and skips revalidation.
+ * (client → gateway middleware). The local game dispatcher receives the
+ * validated payload.
  *
  * Each schema is paired with a `z.infer` type alias used by the typed
  * `ClientToServerEvents` map in `./events.ts`.
@@ -65,6 +65,16 @@ export const SubmitInteractionMessage = z.object({
   submission: InteractionSubmission,
   correlationId: z.string().optional(),
 });
+
+/** Read-only draft evaluation. Actor identity comes only from authenticated seating. */
+export const PreviewInteractionMessage = z
+  .object({
+    type: z.literal("preview_interaction"),
+    gameId: z.string().min(1),
+    request: InteractionPreviewRequest,
+    correlationId: z.string().min(1),
+  })
+  .strict();
 
 export const ReconnectMessage = z.object({
   type: z.literal("reconnect"),
@@ -293,13 +303,15 @@ export const ProposalActionType = z.enum([
   "disable_manual_mode",
 ]);
 
-export const UndoScope = z.enum(["last_move", "turn_start"]);
+export const UndoScope = z.enum(["last_move", "turn_start", "forward"]);
 
 export const ProposalSendMessage = z
   .object({
     type: z.literal("proposal_send"),
+    correlationId: z.string().min(1).optional(),
     gameId: z.string().min(1),
     actionType: ProposalActionType,
+    reason: z.string().trim().min(1).max(500).optional(),
     /** Omitted legacy undo requests mean last_move. */
     undoScope: UndoScope.optional(),
   })
@@ -315,33 +327,16 @@ export const ProposalSendMessage = z
 
 export const ProposalAcceptMessage = z.object({
   type: z.literal("proposal_accept"),
+  correlationId: z.string().min(1).optional(),
   gameId: z.string().min(1),
   actionType: ProposalActionType,
 });
 
 export const ProposalDeclineMessage = z.object({
   type: z.literal("proposal_decline"),
+  correlationId: z.string().min(1).optional(),
   gameId: z.string().min(1),
   actionType: ProposalActionType,
-});
-
-/**
- * Subscribe this socket to an event-scoped broadcast room
- * (`event:{eventId}`). Used by participants on a live-event page so they
- * receive real-time tournament progression (`tournament_update`) without
- * polling. Subscription is authorized server-side by checking that the
- * caller is a participant of the tournament (`tournament_participants`).
- */
-export const SubscribeEventMessage = z.object({
-  type: z.literal("subscribe_event"),
-  eventId: z.string().min(1),
-  correlationId: z.string().optional(),
-});
-
-export const UnsubscribeEventMessage = z.object({
-  type: z.literal("unsubscribe_event"),
-  eventId: z.string().min(1),
-  correlationId: z.string().optional(),
 });
 
 /**
@@ -369,6 +364,7 @@ export const GatewayClientMessage = z.union([
   JoinGameMessage,
   ExecuteMoveMessage,
   SubmitInteractionMessage,
+  PreviewInteractionMessage,
   ReconnectMessage,
   LeaveGameMessage,
   SendChatMessage,
@@ -385,8 +381,6 @@ export const GatewayClientMessage = z.union([
   ProposalAcceptMessage,
   ProposalDeclineMessage,
   RequestGameStateSyncMessage,
-  SubscribeEventMessage,
-  UnsubscribeEventMessage,
   SubscribeMatchmakingDashboardMessage,
   UnsubscribeMatchmakingDashboardMessage,
 ]);
@@ -394,6 +388,7 @@ export const GatewayClientMessage = z.union([
 export type GatewayPingMsg = z.infer<typeof GatewayPingMessage>;
 export type JoinGameMsg = z.infer<typeof JoinGameMessage>;
 export type ExecuteMoveMsg = z.infer<typeof ExecuteMoveMessage>;
+export type PreviewInteractionMsg = z.infer<typeof PreviewInteractionMessage>;
 export type SubmitInteractionMsg = z.infer<typeof SubmitInteractionMessage>;
 export type ReconnectMsg = z.infer<typeof ReconnectMessage>;
 export type LeaveGameMsg = z.infer<typeof LeaveGameMessage>;
@@ -413,8 +408,6 @@ export type ProposalAcceptMsg = z.infer<typeof ProposalAcceptMessage>;
 export type ProposalDeclineMsg = z.infer<typeof ProposalDeclineMessage>;
 export type ActivityUpdateMsg = z.infer<typeof ActivityUpdateMessage>;
 export type RequestGameStateSyncMsg = z.infer<typeof RequestGameStateSyncMessage>;
-export type SubscribeEventMsg = z.infer<typeof SubscribeEventMessage>;
-export type UnsubscribeEventMsg = z.infer<typeof UnsubscribeEventMessage>;
 export type SubscribeMatchmakingDashboardMsg = z.infer<typeof SubscribeMatchmakingDashboardMessage>;
 export type UnsubscribeMatchmakingDashboardMsg = z.infer<
   typeof UnsubscribeMatchmakingDashboardMessage

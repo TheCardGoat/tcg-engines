@@ -29,9 +29,13 @@ export const yamaNotoriousCriminal: CharacterCard = {
   willpower: 4,
   lore: 2,
   inkable: false,
+  externalIds: {
+    lorcast: "crd_f25e4a4480cc436c9366658a28c8b78e",
+    tcgPlayer: "722457",
+  },
   text: [
     {
-      title: "Keep 'Em Coming",
+      title: "KEEP 'EM COMING",
       description:
         "6 {I} — Whenever one of your characters challenges another character this turn, get 1 ink drop. (You may remove an ink drop to pay 1 {I}.)",
     },

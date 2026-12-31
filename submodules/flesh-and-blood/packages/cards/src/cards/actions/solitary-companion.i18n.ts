@@ -5,7 +5,8 @@ export const solitaryCompanionI18n = defineFamilyI18n(solitaryCompanion, {
   en: {
     name: "Solitary Companion",
     typeText: "Illusionist Action - Aura",
-    text: "When this enters the arena, if you control no other Illusionist auras, create a Spectral Shield token.\nWard 1",
+    text: (wardAmount) =>
+      `When this enters the arena, if you control no other Illusionist auras, create a Spectral Shield token.\nWard ${wardAmount}`,
   },
 });
 

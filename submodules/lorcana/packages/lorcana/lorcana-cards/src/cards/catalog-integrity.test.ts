@@ -11,24 +11,21 @@ import { describe, expect, it } from "bun:test";
 import { canonicalCardsByPrintingId, cardsAuxKv } from "../data";
 import { getAllCards } from "./index";
 
-/** Derive the printing lookup key from a runtime card's metadata. */
-function printingKey(card: { set: string; cardNumber: number; specialRarity?: string }): string {
-  const setNum = parseInt(card.set, 10);
-  const cardNum = String(card.cardNumber).padStart(3, "0");
-  const base = `set${setNum}-${cardNum}`;
-  return card.specialRarity ? `${base}-${card.specialRarity}` : base;
-}
-
 describe("catalog integrity", () => {
   it("every card id matches the derived printing lookup", async () => {
     const allCards = await getAllCards();
     const mismatches: string[] = [];
 
     for (const card of allCards) {
-      const key =
-        Object.entries(cardsAuxKv.printingIdToShortId).find(
-          ([, shortId]) => shortId === card.id,
-        )?.[0] ?? printingKey(card);
+      const key = card.printings[0]?.id;
+      if (
+        !key ||
+        cardsAuxKv.shortIdToPrintingId[card.id] !== key ||
+        cardsAuxKv.printingIdToShortId[key] !== card.id
+      ) {
+        mismatches.push("Incorrect printing for " + card.id + " (" + key + ")");
+        continue;
+      }
       const entry = canonicalCardsByPrintingId[key];
       if (!entry) {
         mismatches.push(`${key} "${card.name}": missing from derived lookup`);
@@ -43,6 +40,9 @@ describe("catalog integrity", () => {
     }
 
     expect(mismatches).toEqual([]);
+    expect(Object.keys(canonicalCardsByPrintingId).sort()).toEqual(
+      Object.keys(cardsAuxKv.printingIdToShortId).sort(),
+    );
   });
 
   it("no two cards share the same id", async () => {

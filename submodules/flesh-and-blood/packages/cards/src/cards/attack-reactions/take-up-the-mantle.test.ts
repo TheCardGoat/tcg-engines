@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import {
   expectCombat,
   expectFabCard,
+  expectFabPlayer,
   FAB_MANUAL_HARNESS,
   FabTestEngine,
 } from "@tcg/flesh-and-blood-engine/testing";
 import { dash } from "../heroes/dash.ts";
 import { arakni } from "../heroes/arakni.ts";
+import { kissOfDeathRed } from "../actions/kiss-of-death.ts";
 import { malignRed } from "../actions/malign.ts";
 import { snatchRed } from "../actions/snatch.ts";
 import { takeUpTheMantleYellow } from "./take-up-the-mantle.ts";
@@ -81,5 +83,29 @@ describe("Take Up the Mantle (HNT014) AAA", () => {
     game.passBoth();
 
     expectCombat(game).toHaveAttackPower(6);
+  });
+
+  it("keeps the original hit effect if the marked hero copy is declined", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: arakni,
+        hand: [kissOfDeathRed, takeUpTheMantleYellow],
+        graveyard: [malignRed],
+        actionPoints: 1,
+        deck: 6,
+      },
+      { hero: dash, hand: [], marked: true, life: 20, deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Arakni = game.as(arakni);
+
+    Arakni.playAttack(kissOfDeathRed);
+    game.advanceCombatTo("reaction");
+    Arakni.must.playReaction(takeUpTheMantleYellow);
+    game.closeCombat({ optionals: "decline" });
+
+    expectFabCard(Arakni, malignRed).toBeIn("graveyard");
+    // Three base, three from the reaction and one life lost on hit.
+    expectFabPlayer(game.as(dash)).toHaveLife(13);
   });
 });

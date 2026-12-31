@@ -73,6 +73,7 @@ export const bloomWintersChill: GrandArchiveCard<GrandArchiveAbilityDefinition, 
                   chooser: "controller",
                   controller: {
                     controllerOf: "sacrificed-object",
+                    inZone: "field",
                   },
                   objects: ["Nightshade", "Floodbloom"],
                 },

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 
 import { classBonusLeveledChampion } from "../../../testing/class-bonus-level.ts";
+import { materializeWithPublicSelection } from "../../../testing/materialization-payment.ts";
 import {
   advanceCombatToTrigger,
   answerDecision,
@@ -37,9 +38,12 @@ describe("Dragon's Dawn — additional materialize cost", () => {
       }),
     ).toThrow();
     expect(game.state).toEqual(before);
-    player.materialize(dragonsDawn, {
-      costSelections: [fireCards.map((card) => card.objectId)],
-    });
+    materializeWithPublicSelection(
+      game,
+      player.card(dragonsDawn).objectId,
+      fireCards.map((c) => c.objectId),
+      player.card(woodlandSquirrels, { zone: "graveyard" }).objectId,
+    );
     player.pass();
     game.player("player-two").pass();
     expect(player.cards(dragonsDawn, { zone: "field" })).toHaveLength(1);

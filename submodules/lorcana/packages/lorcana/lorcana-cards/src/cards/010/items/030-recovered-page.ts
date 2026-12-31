@@ -36,9 +36,9 @@ export const recoveredPage: ItemCard = {
         "When you play this item, look at the top 4 cards of your deck. You may reveal a character card and put it into your hand. Put the rest on the bottom of your deck in any order.",
     },
     {
-      title: "WHISPERED POWER 1",
+      title: "WHISPERED POWER",
       description:
-        "{I}, Banish this item — Put the top card of your deck facedown under one of your characters or locations with Boost.",
+        "1 {I}, Banish this item — Put the top card of your deck facedown under one of your characters or locations with Boost.",
     },
   ],
   abilities: [

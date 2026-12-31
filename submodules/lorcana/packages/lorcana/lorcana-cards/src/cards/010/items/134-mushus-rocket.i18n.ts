@@ -10,8 +10,8 @@ export const mushusRocketI18n: Record<Languages, I18nProperties> = {
           "When you play this item, chosen character gains Rush this turn. (They can challenge the turn they're played.)",
       },
       {
-        title: "HITCH A RIDE 2",
-        description: "{I}, Banish this item — Chosen character gains Rush this turn.",
+        title: "HITCH A RIDE",
+        description: "2 {I}, Banish this item — Chosen character gains Rush this turn.",
       },
     ],
   },

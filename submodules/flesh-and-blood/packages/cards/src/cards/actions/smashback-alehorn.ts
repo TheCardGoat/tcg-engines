@@ -8,9 +8,11 @@ export const smashbackAlehorn = definePitchFamily(fabPitchFamilies["smashback-al
     createAgilityMightToken: {
       kind: "resolution",
       effect: {
-        type: "create-token",
-        token: "agility-and-a-might",
-        controller: "controller",
+        type: "sequence",
+        steps: [
+          { type: "create-token", token: "agility", controller: "controller" },
+          { type: "create-token", token: "might", controller: "controller" },
+        ],
       },
     },
   }),

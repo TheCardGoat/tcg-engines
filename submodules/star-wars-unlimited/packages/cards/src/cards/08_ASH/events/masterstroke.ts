@@ -35,6 +35,22 @@ export const swuMasterstroke = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010234_EN_Masterstroke_27f2348b22.png",
     },
+    {
+      id: "0935961623",
+      artId: "swu-db:0935961623",
+      setCode: "ASH",
+      collectorNumber: "498",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/498.png",
+    },
+    {
+      id: "9985224487",
+      artId: "swu-db:9985224487",
+      setCode: "ASH",
+      collectorNumber: "736",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/736.png",
+    },
   ],
   abilities: [
     {

@@ -1,6 +1,12 @@
 import type { FabEffect, FabNameCardSuggestionSource, FabTarget } from "@tcg/flesh-and-blood-types";
 import type { FabMatchState, FabZoneKind } from "../../state.ts";
-import type { FabTargetMap, MutableFabTargetMap, FabTargetRef } from "../../rules/targets.ts";
+import {
+  fabObjectTarget,
+  type FabTargetMap,
+  type MutableFabTargetMap,
+  type FabTargetRef,
+} from "../../rules/targets.ts";
+import { libraryPlayerId } from "../../rules/shared-library.ts";
 import { nextRandom } from "../../random.ts";
 import { conditionHolds } from "../../rules/effect-event-proposals.ts";
 import type { FabObjectSnapshot } from "../../rules/events.ts";
@@ -11,12 +17,14 @@ import type {
 } from "../../rules/decision-dispatch/decision-types.ts";
 import {
   availableChoiceOptionIndexes,
-  heroTargets,
+  forEachSubjects,
   lookCohortBindingRole,
   objectTargets,
   retrieveOptionalIsUnavailable,
   scanAtResolutionObjectPool,
+  requiredObjectCount,
   damageTargets,
+  layerWithTokenRecipient,
   eventZoneForSnapshot,
   isUpToCountValue,
   playersForFabPlayer,
@@ -29,7 +37,7 @@ import {
   chooseOptionBindingKey,
   orderChooseOptionChoosers,
 } from "../../rules/proposals/effects/choose-option.ts";
-import { chooseNewTargetsAlternatives } from "../../rules/proposals/effects/choose-new-targets.ts";
+import { pendingRetargetChoice } from "../../rules/proposals/effects/choose-new-targets.ts";
 import {
   chooseNumberBindingKey,
   proposeChooseNumber,
@@ -40,21 +48,14 @@ import {
 } from "../../kernel/replacements/index.ts";
 import { snapshotObject } from "../../rules/snapshots.ts";
 import { sharedConditionalBranchTarget } from "../../rules/conditional-targets.ts";
+import { reduceFabEventJournal } from "../../kernel/event-journal.ts";
+import { proposeCreateToken } from "../../rules/proposals/effects/create-token.ts";
 import { currentFabState, prepareFabStateWithResult } from "../../copy-on-write.ts";
 import { catalogZoneToEngine } from "../../rules/zones.ts";
-import { activationPaymentCandidates } from "../activate-ability/helpers.ts";
+import { activationPaymentQuote } from "../activate-ability/helpers.ts";
 import { effectsForLayer } from "./meld.ts";
 import { resolveRepeatTimes } from "../../rules/proposals/resolve-repeat-times.ts";
 import { assertNever } from "../../rules/evaluation/assert-never.ts";
-
-function heroTargetsForDecision(
-  state: Readonly<FabMatchState>,
-  layer: FabRulesStackLayer,
-  target: FabTarget,
-  targetPath: string,
-): readonly string[] {
-  return heroTargets(state, layer, target, targetPath) ?? [];
-}
 
 function isFabTarget(value: unknown): value is FabTarget {
   return typeof value === "object" && value !== null && "selector" in value;
@@ -124,6 +125,37 @@ function pending(
   layer: FabRulesStackLayer,
 ): PendingLayerDecision {
   return { decision, layer };
+}
+
+function pendingObjectOrder(
+  layer: FabRulesStackLayer,
+  path: readonly number[],
+  actorId: string,
+  subjects: readonly (string | FabObjectSnapshot)[],
+): PendingLayerDecision {
+  return pending(
+    {
+      kind: "order-subjects",
+      path,
+      actorId: actorId,
+      entries: subjects.flatMap((object) =>
+        typeof object === "string"
+          ? []
+          : [
+              {
+                id: object.instanceId,
+                label: object.current.names.join(" // ") || object.instanceId,
+                source: {
+                  instanceId: object.instanceId,
+                  ...(object.canonicalId ? { canonicalId: object.canonicalId } : {}),
+                  ownerId: object.ownerId,
+                },
+              },
+            ],
+      ),
+    },
+    layer,
+  );
 }
 
 const NAME_CARD_SUGGESTION_LABELS: Readonly<Record<FabNameCardSuggestionSource, string>> = {
@@ -228,6 +260,7 @@ function nameCardOptions(
   const sourceNames = new Set(layer.source.current.names);
   const byName = new Map<string, { readonly id: string; readonly name: string }>();
   for (const identity of state.publicCardIdentities) {
+    if (effect.restriction === "disease-token" && !identity.isDiseaseToken) continue;
     if (
       effect.restriction === "living-legend-hero" &&
       (!identity.isHero || !identity.legalInLivingLegend)
@@ -294,10 +327,7 @@ function unlessEscapeIsAvailable(
     const payerIds = playersForFabPlayer(state, layer.controllerId, escape.payer, layer.bindings);
     const payerId = payerIds?.length === 1 ? payerIds[0]! : null;
     if (payerId === null) return false;
-    const pitchable = activationPaymentCandidates(state, payerId, [], "resources").reduce(
-      (total, candidate) => total + candidate.value,
-      0,
-    );
+    const pitchable = activationPaymentQuote(state, payerId, [], "resources").total;
     const available = (state.players[payerId]?.resourcePoints ?? 0) + pitchable;
     return available >= escape.cost.amount;
   }
@@ -327,10 +357,17 @@ function unlessEscapeIsAvailable(
     return (pool?.length ?? 0) >= 1;
   }
 
-  if (escape.type === "discard" && escape.target.selector === "object") {
-    const pool = scanAtResolutionObjectPool(state, layer, escape.target);
-    const required = typeof escape.target.count === "number" ? escape.target.count : 1;
-    return (pool?.length ?? 0) >= required;
+  if (
+    (escape.type === "discard" || escape.type === "banish") &&
+    escape.target.selector === "object"
+  ) {
+    // Resolve the cost against the staged state (including earlier steps
+    // such as Parched Terrain adding its sand counter). A dynamic count
+    // cannot be scanned before it is resolved.
+    const count = resolveAtResolutionSelectionCount(state, layer, escape.target.count) ?? 1;
+    const pool = scanAtResolutionObjectPool(state, layer, { ...escape.target, count });
+    if (!pool) return false;
+    return pool.length >= (typeof count === "number" ? count : 1);
   }
 
   // Other escape shapes can carry target declarations or nested effects;
@@ -379,6 +416,7 @@ export function findDecision(
     case "unless":
     case "move-card":
     case "bind-aura":
+    case "cut":
     case "reorder-deck":
     case "search":
     case "shuffle":
@@ -415,6 +453,7 @@ export function findDecision(
     case "roll":
     case "clash":
     case "reclash":
+    case "remove-from-game":
     case "swap-clash-reveals":
     case "name-card":
     case "intimidate":
@@ -502,10 +541,7 @@ function findDecisionImpl(
         const payable =
           effect.cost.type === "resources"
             ? (state.players[actorId]?.resourcePoints ?? 0) +
-              activationPaymentCandidates(state, actorId, [], "resources").reduce(
-                (total, candidate) => total + candidate.value,
-                0,
-              )
+              activationPaymentQuote(state, actorId, [], "resources").total
             : Math.max(0, (state.players[actorId]?.life ?? 0) - 1);
         return pending(
           {
@@ -540,19 +576,17 @@ function findDecisionImpl(
           state.objects[ref.instanceId]?.incarnation === ref.incarnation &&
           state.containers.zonesByPlayerId[actorId]?.hand.includes(ref.instanceId),
       );
-      const paymentCandidates = activationPaymentCandidates(state, actorId, [], "resources");
-      const candidateValue = (instanceId: string): number =>
-        paymentCandidates.find((candidate) => candidate.instanceId === instanceId)?.value ?? 0;
-      const generated = selected.reduce((total, ref) => total + candidateValue(ref.instanceId), 0);
-      const remaining = Math.max(
-        0,
-        amount - (state.players[actorId]?.resourcePoints ?? 0) - generated,
+      const { candidates, selectedValue, total } = activationPaymentQuote(
+        state,
+        actorId,
+        [],
+        "resources",
+        selected.map((ref) => ref.instanceId),
       );
+      const banked = state.players[actorId]?.resourcePoints ?? 0;
+      const remaining = Math.max(0, amount - banked - selectedValue);
       if (remaining > 0) {
-        const candidates = paymentCandidates.filter(
-          (candidate) => !selected.some((ref) => ref.instanceId === candidate.instanceId),
-        );
-        if (candidates.reduce((total, candidate) => total + candidate.value, 0) >= remaining) {
+        if (total + banked >= amount) {
           return pending(
             { kind: "payment", path, effect, actorId, amount: remaining, candidates },
             layer,
@@ -674,22 +708,18 @@ function findDecisionImpl(
       }
       // Offer escape as an optional answered by the escape payer (not controller).
       // Reveal-from-hand escapes ("unless they reveal…") are answered by that seat.
+      const escape = effect.escape;
       const chooser =
-        effect.escape.type === "pay"
-          ? effect.escape.payer
-          : effect.escape.type === "reveal" &&
-              effect.escape.target.selector === "object" &&
-              typeof effect.escape.target.player === "string"
-            ? effect.escape.target.player
-            : effect.escape.type === "discard" &&
-                effect.escape.target.selector === "object" &&
-                typeof effect.escape.target.player === "string"
-              ? effect.escape.target.player
-              : effect.escape.type === "add-counter" &&
-                  effect.escape.target.selector === "object" &&
-                  typeof effect.escape.target.player === "string"
-                ? effect.escape.target.player
-                : ("controller" as const);
+        escape.type === "pay"
+          ? escape.payer
+          : (escape.type === "reveal" ||
+                escape.type === "discard" ||
+                escape.type === "banish" ||
+                escape.type === "add-counter") &&
+              escape.target.selector === "object" &&
+              typeof escape.target.player === "string"
+            ? escape.target.player
+            : "controller";
       return pending(
         {
           kind: "optional",
@@ -829,6 +859,25 @@ function findDecisionImpl(
       }
     }
   }
+  if (effect.type === "cut") {
+    const actorId = layer.controllerId;
+    const owner = libraryPlayerId(state, actorId, "deck");
+    const count = state.containers.zonesByPlayerId[owner]?.deck.length ?? 0;
+    // CR 8.5.59a. A failed cut makes no choice. With two cards there is
+    // only one legal cut. For larger decks the prompt exposes numbers only.
+    if (count > 2 && !options[chooseNumberBindingKey(path, actorId)]) {
+      return pending(
+        {
+          kind: "choose-number",
+          path,
+          effect: { type: "choose-number", min: 1, max: count - 1 },
+          actorId,
+          purpose: "cut",
+        },
+        layer,
+      );
+    }
+  }
   if (
     effect.type === "choose-number" &&
     (effect.min !== undefined || effect.max !== undefined || effect.chooser !== undefined)
@@ -933,13 +982,13 @@ function findDecisionImpl(
     if (resolveSearchCount(state, layer, effect) === null) return null;
     return pending({ kind: "search", path, effect }, layer);
   }
-  if (effect.type === "choose-new-targets" && !targets[path.join(".")]) {
-    const alternatives = chooseNewTargetsAlternatives({ state, layer });
-    if (alternatives.length > 1) {
+  if (effect.type === "choose-new-targets") {
+    const choice = pendingRetargetChoice({ state, layer }, path, targets);
+    if (choice) {
       return pending(
         {
           kind: "target",
-          path,
+          path: choice.path,
           target: {
             selector: "object",
             declared: "at-resolution",
@@ -948,14 +997,7 @@ function findDecisionImpl(
             count: 1,
           },
           actorId: layer.controllerId,
-          candidates: alternatives.map((candidate) => ({
-            instanceId: candidate.targetId,
-            label: candidate.label,
-            target:
-              candidate.target.kind === "hero"
-                ? { kind: "player", playerId: candidate.target.playerId }
-                : { kind: "object", ref: candidate.target.ref },
-          })),
+          candidates: choice.candidates,
         },
         layer,
       );
@@ -1111,24 +1153,53 @@ function findDecisionImpl(
     ) {
       if (pool && pool.length > countValue) {
         const actorId = resolutionTargetActorId(state, scanLayer, effect, resolvedTarget);
-        return pending({ kind: "target", path, target: resolvedTarget, actorId }, layer);
+        return pending({ kind: "target", path, target: resolvedTarget, actorId }, scanLayer);
       }
     } else if (!resolvedTarget.position) {
-      const exactCount = typeof countValue === "number" ? countValue : null;
       const isUpTo = Boolean(resolvedTarget.upTo) || isUpToCountValue(countValue);
-      // CR 1.8.6c: exact N with pool.length === N is determined. Fewer than N
-      // cannot be chosen — persist empty so later steps no-op. "up to" still
+      const exactCount =
+        typeof countValue === "number" && !isUpTo && pool
+          ? requiredObjectCount(pool, countValue, target.filter?.differentNames)
+          : null;
+      // CR 1.8.6c: when a required selection asks for at least as many objects
+      // as are legal, use every legal object. An "up to" instruction still
       // opens a 0..N chooser. Exact 0 is determined empty even when the pool
       // is non-empty (Equip X=0 / Destroy X=0).
       if (exactCount === 0 && !isUpTo) {
         (targets as MutableFabTargetMap)[path.join(".")] = [];
         return null;
       }
-      if (exactCount !== null && !isUpTo && pool && pool.length < exactCount) {
-        (targets as MutableFabTargetMap)[path.join(".")] = [];
-        return null;
-      }
-      if (exactCount !== null && !isUpTo && pool && pool.length === exactCount) {
+      // An explicit chooser can order a known set being returned to the
+      // deck. Requiring every card only removes the choice of membership.
+      if (exactCount !== null && !isUpTo && pool && pool.length <= exactCount) {
+        if (
+          effect.type === "move-card" &&
+          effect.to.zone === "deck" &&
+          resolvedTarget.chooser &&
+          pool.length > 1
+        ) {
+          const key = path.join(".");
+          const order = partitions[key]?.order;
+          if (!order)
+            return pendingObjectOrder(
+              layer,
+              path,
+              resolutionTargetActorId(state, scanLayer, effect, resolvedTarget),
+              pool,
+            );
+          const byId = new Map(pool.map((object) => [object.instanceId, object]));
+          const ordered = order.flatMap((id) => {
+            const object = byId.get(id);
+            return object ? [fabObjectTarget(object.ref)] : [];
+          });
+          if (
+            order.length !== pool.length ||
+            ordered.length !== pool.length ||
+            new Set(order).size !== pool.length
+          )
+            throw new Error("Deck order must include each selected card once.");
+          (targets as MutableFabTargetMap)[key] = ordered;
+        }
         // Fall through so the leaf proposes against the live pool.
       } else {
         // CR 1.8.6a: "each hero …" has every instructed hero determine their
@@ -1145,7 +1216,15 @@ function findDecisionImpl(
           );
         }
         const actorId = resolutionTargetActorId(state, scanLayer, effect, resolvedTarget);
-        return pending({ kind: "target", path, target: resolvedTarget, actorId }, layer);
+        return pending(
+          {
+            kind: "target",
+            path,
+            target: exactCount === null ? resolvedTarget : { ...resolvedTarget, count: exactCount },
+            actorId,
+          },
+          scanLayer,
+        );
       }
     }
   }
@@ -1193,25 +1272,46 @@ function findDecisionImpl(
         [...path, index],
         targets,
       );
-      if (step.type === "choose-number") {
+      if (
+        step.type === "choose-number" ||
+        (step.type === "create-token" && index + 1 < effect.steps.length)
+      ) {
         const processId = simState.rulesProcess?.processId;
         if (!processId) continue;
-        const staged = proposeChooseNumber(
-          {
-            state: simState,
-            layer: stagedLayer,
-            processId,
-            effectPath: [...path, index],
-            targetPath: `${targetPath}:step-${index}`,
-            effectChoices: choices,
-            effectPartitions: partitions,
-            effectOptions: options,
-            effectTargets: targets,
-            effectPaymentPitches: {},
-          },
-          step,
-        );
+        const context = {
+          state: simState,
+          layer: stagedLayer,
+          processId,
+          effectPath: [...path, index],
+          targetPath: `${targetPath}:step-${index}`,
+          effectChoices: choices,
+          effectPartitions: partitions,
+          effectOptions: options,
+          effectTargets: targets,
+          effectPaymentPitches: {},
+        };
+        const staged =
+          step.type === "choose-number"
+            ? proposeChooseNumber(context, step)
+            : proposeCreateToken(context, step);
         if (staged.supported) {
+          // A token created by this prefix can be the only legal choice
+          // for a later step (Rake the Embers). Rehearse on an isolated
+          // journal. The live prefix commits before the actual prompt.
+          if (
+            step.type === "create-token" &&
+            staged.events.some((event) => event.name === "create")
+          ) {
+            const preview = reduceFabEventJournal(
+              simState,
+              (staged.eventGroups ?? [staged.events]).map((events, i) => ({
+                eventGroupId: `${processId}:create-preview-${index}-${i}`,
+                required: true,
+                events,
+              })),
+            );
+            if (preview.committed) simState = preview.state;
+          }
           const last = staged.events.at(-1);
           if (last) {
             stagedLayer = {
@@ -1225,15 +1325,29 @@ function findDecisionImpl(
     }
   }
   if (effect.type === "for-each") {
-    // Walk each hero subject with iteration-subject bound so optionals/targets
+    // Walk each subject with iteration-subject bound so optionals/targets
     // under the loop resolve for the correct seat (Genis cycle, etc.). The
     // subject layer is returned with the decision so legal-target scans see
     // the binding without rebinding controllerId to the chooser.
-    const subjects = heroTargetsForDecision(state, layer, effect.target, targetPath);
-    for (const [index, playerId] of subjects.entries()) {
+    const order = partitions[path.join(".")]?.order;
+    const subjects = forEachSubjects(state, layer, effect.target, targetPath, order) ?? [];
+    if (
+      effect.target.selector === "object" &&
+      effect.target.chooser &&
+      subjects.length > 1 &&
+      !order
+    ) {
+      return pendingObjectOrder(
+        layer,
+        path,
+        resolveChooserSeat(state, layer, effect.target.chooser),
+        subjects,
+      );
+    }
+    for (const [index, subject] of subjects.entries()) {
       const subjectLayer = {
         ...layer,
-        bindings: { ...layer.bindings, "iteration-subject": playerId },
+        bindings: { ...layer.bindings, "iteration-subject": subject },
       };
       const found = findDecision(
         state,
@@ -1683,6 +1797,9 @@ function stageBindingsFromDeterministicObservation(
   effectPath: readonly number[],
   targets: FabTargetMap,
 ): FabRulesStackLayer {
+  if (step.type === "create-token") {
+    return layerWithTokenRecipient(state, layer, step, targetPath, targets, effectPath);
+  }
   if (step.type === "sharpen") {
     const outputBinding =
       "outputBinding" in step && typeof step.outputBinding === "string" ? step.outputBinding : null;
@@ -1971,6 +2088,11 @@ function resolveChooserSeat(
   chooser: import("@tcg/flesh-and-blood-types").FabPlayer,
 ): string {
   if (chooser === "controller" || chooser === "self") return layer.controllerId;
+  if (typeof chooser === "object" && "binding" in chooser) {
+    const playerId = layer.bindings[chooser.binding];
+    if (typeof playerId === "string" && state.playerIds.some((id) => id === playerId))
+      return playerId;
+  }
   if (chooser === "iteration-subject") {
     const subject = layer.bindings["iteration-subject"];
     if (typeof subject === "string" && state.playerIds.some((playerId) => playerId === subject))
@@ -2151,8 +2273,10 @@ export function applyDrawToClone(
   layer: FabRulesStackLayer,
   step: Extract<FabEffect, { type: "draw" }>,
 ): Readonly<FabMatchState> | null {
-  if (typeof step.count !== "number" || step.count <= 0) return null;
-  const count = step.count;
+  // A later hand choice can depend on drawing X cards. Rehearse the same
+  // amount as the draw proposal before deciding whether that choice is forced.
+  const count = resolveLayerAmount(state, layer, step.count);
+  if (count === null || !Number.isSafeInteger(count) || count <= 0) return null;
   const player = step.player;
   if (typeof player === "object") return null;
   let playerIds: readonly string[] | null = null;

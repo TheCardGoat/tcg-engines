@@ -1,10 +1,11 @@
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/polar-blast.generated.ts";
 import { dominate, goAgain } from "../shared/keywords.ts";
 
 export const polarBlast = definePitchFamily(fabPitchFamilies["polar-blast"], {
   keywords: [goAgain],
-  abilities: (_parameter, { pitch }) => ({
+  parameters: pitchMap({ red: 3, yellow: 2, blue: 1 }),
+  abilities: (amount) => ({
     unlessGrantPropertyThisTurnPayResources: {
       kind: "resolution",
       effect: {
@@ -20,11 +21,8 @@ export const polarBlast = definePitchFamily(fabPitchFamilies["polar-blast"], {
           },
           duration: "this-turn",
           appliesTo: {
-            next: {
-              typeBox: {
-                subtypes: ["Attack"],
-              },
-            },
+            next: {},
+            events: ["attack"],
           },
         },
         escape: {
@@ -32,7 +30,7 @@ export const polarBlast = definePitchFamily(fabPitchFamilies["polar-blast"], {
           cost: {
             class: "asset",
             type: "resources",
-            amount: 4 - Number(pitch),
+            amount,
           },
           payer: "opponent",
         },

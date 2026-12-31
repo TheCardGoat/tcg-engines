@@ -1,0 +1,142 @@
+.riftbound-card-drop-target[data-damage-order-unit]
+  > .riftbound-arena-card-target[data-damage-position]::before {
+  content: none;
+}
+.riftbound-damage-rank {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 0;
+  translate: -50% -65%;
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  color: #d9fff5;
+  background: transparent;
+  font:
+    700 12px/1 system-ui,
+    sans-serif;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.riftbound-rank-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 5px 1px 2px;
+  min-height: 20px;
+  border: 1px solid #0a1a20dc;
+  border-radius: 4px 6px;
+  color: #e2fbf3;
+  background: linear-gradient(#255052, #102d32);
+  box-shadow:
+    inset 0 0 0 1px #81b5aa,
+    0 2px 3px #03181ace;
+  font-variant-numeric: tabular-nums;
+}
+.riftbound-rank-tab svg {
+  flex: none;
+  fill: currentColor;
+}
+.riftbound-damage-rank[data-rank-active] .riftbound-rank-tab {
+  color: #33280f;
+  background: linear-gradient(#fff0b9, #e2b864);
+  box-shadow:
+    inset 0 0 0 1px #fff0be,
+    0 2px 3px #03181ace;
+}
+.riftbound-damage-rank[data-damage-pick="pending"] .riftbound-rank-tab {
+  color: #c3d6d2;
+  border: 1px dashed #9dafaa;
+  background: #12272bea;
+  box-shadow: 0 1px 3px #03181ace;
+}
+.riftbound-damage-rank[data-damage-pick="auto"] .riftbound-rank-tab {
+  border-style: dashed;
+  border-color: #ddc891;
+}
+.riftbound-rank-projection,
+.riftbound-arena-targets:has([data-rank-dragging]) .riftbound-rank-unassigned {
+  display: none;
+}
+.riftbound-arena-targets:has([data-rank-dragging]) .riftbound-rank-projection {
+  display: inline;
+}
+.riftbound-damage-rank:enabled:is(:focus-visible, :hover) .riftbound-rank-tab {
+  outline: 2px solid white;
+  outline-offset: 1px;
+}
+.riftbound-damage-rank[data-rank-dragging] {
+  cursor: grabbing;
+}
+.riftbound-damage-rank[data-rank-dragging] .riftbound-rank-tab {
+  translate: 0 -2px;
+  outline: 2px solid #fff0b5;
+}
+@container damage-card (max-width: 40px) {
+  .riftbound-rank-tab {
+    gap: 1px;
+    padding-inline: 1px 3px;
+    font-size: 11px;
+  }
+  .riftbound-rank-tab svg {
+    width: 12px;
+  }
+}
+.riftbound-damage-rank:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+.riftbound-card-drop-target[data-rank-drop] > .riftbound-arena-card-target {
+  outline: 3px dashed #fff0b5;
+  outline-offset: 3px;
+}
+.riftbound-damage-positions {
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid #96b6ac;
+  border-radius: 6px;
+  background: #0d262b;
+  box-shadow: 0 3px 9px #04151caa;
+}
+.riftbound-damage-positions button {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 2px;
+  font:
+    700 14px/1 system-ui,
+    sans-serif;
+  border: 1px solid #688b86;
+  border-radius: 3px;
+  background: #193b40;
+  color: #e3f2e7;
+  cursor: pointer;
+}
+.riftbound-damage-positions button[aria-pressed="true"] {
+  color: #30230d;
+  background: #efce83;
+}
+.riftbound-damage-positions button[data-provisional] {
+  border: 1px dashed #d9c18c;
+}
+.riftbound-damage-positions button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -3px;
+}
+@media (pointer: coarse) {
+  .riftbound-damage-rank {
+    min-width: clamp(32px, 100cqw, 44px);
+    min-height: 36px;
+    translate: -50% -84%;
+  }
+  .riftbound-damage-positions button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}

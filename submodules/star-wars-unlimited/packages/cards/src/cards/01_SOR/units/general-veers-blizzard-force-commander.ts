@@ -65,6 +65,14 @@ export const swuGeneralVeersBlizzardForceCommander = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//0132491en_General_Veers_HYP_Foil_23eb87e5cd.png",
     },
+    {
+      id: "4043021556",
+      artId: "swu-db:4043021556",
+      setCode: "SOR",
+      collectorNumber: "491",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/491.png",
+    },
   ],
   abilities: [
     {

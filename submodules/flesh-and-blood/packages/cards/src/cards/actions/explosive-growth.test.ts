@@ -1,3 +1,4 @@
+import { talisharTheLostPrince } from "../weapons/talishar-the-lost-prince.ts";
 import { describe, it } from "vitest";
 import {
   expectCombat,
@@ -149,5 +150,33 @@ describe("Explosive Growth, Red (ELE067) AAA", () => {
     game.advanceCombatTo("defend");
 
     expectCombat(game).toHaveAttackPower(4);
+  });
+
+  it("timing: both fused damage events increase a weapon attack on the same chain", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: briar,
+        weapon1: [talisharTheLostPrince],
+        hand: [explosiveGrowthRed, harvestSeasonRed],
+        resourcePoints: 4,
+        actionPoints: 2,
+        deck: 6,
+      },
+      { hero: dash, life: 20, deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Briar = game.as(briar);
+    const Dash = game.as(dash);
+    Briar.playAttack(explosiveGrowthRed, {
+      fuse: true,
+      fuseCards: [harvestSeasonRed],
+      stopAt: "on-attack",
+    });
+    const wait = game.waitState();
+    if (wait.kind === "decision" && wait.decision.kind === "entity-target") Briar.target(Dash);
+    game.advanceUntil({ stopAt: "resolution", ordering: "listed" });
+    expectFabPlayer(Dash).toHaveLife(15);
+    Briar.activateAttack(talisharTheLostPrince);
+    expectCombat(game).toHaveAttackPower(6);
   });
 });

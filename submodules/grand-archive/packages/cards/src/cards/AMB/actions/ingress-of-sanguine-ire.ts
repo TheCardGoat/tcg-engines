@@ -66,50 +66,33 @@ export const ingressOfSanguineIre: GrandArchiveCard<GrandArchiveAbilityDefinitio
             kind: "sequence",
             effects: [
               {
-                kind: "create-delayed-trigger",
-                trigger: {
-                  kind: "event",
-                  event: {
-                    name: "attack-declared",
-                    subject: {
-                      kind: "event-object",
-                      controller: "controller",
-                      filter: {
-                        kind: "type",
-                        oneOf: ["CHAMPION"],
-                      },
-                    },
+                kind: "continuous",
+                subjects: {
+                  kind: "attacks-by",
+                  attacker: {
+                    kind: "champion",
+                    player: "controller",
                   },
                 },
-                effect: {
-                  kind: "continuous",
-                  subjects: {
-                    kind: "current-attack",
-                  },
-                  affectedSet: "locked",
-                  duration: {
-                    kind: "this-attack",
-                  },
-                  layer: {
-                    layer: "E",
-                    modifies: "stat",
-                    sublayer: "modifier",
-                  },
-                  change: {
-                    kind: "numeric",
-                    property: "power",
-                    operation: "add",
-                    amount: 3,
-                  },
-                },
-                starts: {
-                  kind: "next-turn",
+                affectedSet: "dynamic",
+                duration: {
+                  kind: "first-attack-next-turn",
                   whose: "controller",
+                  attacker: {
+                    kind: "champion",
+                    player: "controller",
+                  },
                 },
-                limit: 1,
-                expires: {
-                  kind: "until-end-of-turn",
-                  whose: "controller",
+                layer: {
+                  layer: "E",
+                  modifies: "stat",
+                  sublayer: "modifier",
+                },
+                change: {
+                  kind: "numeric",
+                  property: "power",
+                  operation: "add",
+                  amount: 3,
                 },
               },
               {

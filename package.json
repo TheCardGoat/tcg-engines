@@ -4,6 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "install:public": "node scripts/workspaces.mjs install",
+    "build:linked": "node scripts/workspaces.mjs build",
+    "dev:multi-game-sim": "pnpm --dir submodules/agnostic-simulator run dev",
+    "ci:alpha-clash:check": "pnpm --dir submodules/alpha-clash run ci-check",
+    "ci:alpha-clash": "pnpm --dir submodules/alpha-clash run ci-check-full",
+    "ci:grand-archive:check": "pnpm --dir submodules/grand-archive run ci-check",
+    "ci:hubworld-aidalon:check": "pnpm --dir submodules/hubworld-aidalon run typecheck && pnpm --dir submodules/hubworld-aidalon run test",
     "ci:agnostic:check": "pnpm --dir submodules/agnostic-simulator run ci-check",
     "ci:agnostic": "pnpm --dir submodules/agnostic-simulator run ci-check-full",
     "ci:cyberpunk:check": "pnpm --dir submodules/cyberpunk run ci-check",
@@ -22,7 +29,7 @@
     "ci:riftbound": "pnpm --dir submodules/riftbound run ci-check-full",
     "ci:star-wars-unlimited:check": "pnpm --dir submodules/star-wars-unlimited run ci-check",
     "ci:star-wars-unlimited": "pnpm --dir submodules/star-wars-unlimited run ci-check-full",
-    "ci:public": "pnpm run ci:cyberpunk:check && pnpm run ci:flesh-and-blood:check && pnpm run ci:gundam:check && pnpm run ci:lorcana:check && pnpm run ci:naruto:check && pnpm run ci:one-piece:check && pnpm run ci:riftbound:check && pnpm run ci:star-wars-unlimited:check && pnpm run ci:agnostic:check"
+    "ci:public": "node scripts/workspaces.mjs check"
   },
   "volta": {
     "node": "24.12.0",

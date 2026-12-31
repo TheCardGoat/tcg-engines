@@ -1,0 +1,43 @@
+import type { ResourceCard } from "@tcg/gundam-types";
+
+export const rpResource048: ResourceCard = {
+  cardNumber: "RP-048",
+  name: "Resource",
+  type: "resource",
+  traits: [],
+  id: "RP-048",
+  canonicalId: "RP-048",
+  externalIds: { bandai: "gundam:rp-048" },
+  slug: "resource-rp-048",
+  displayName: "Resource",
+  rulesText: "(Rest a Resource when paying a cost.)",
+  set: { code: "EVX07", name: "Other Product Card", packageId: "616701" },
+  printNumber: "RP-048",
+  printings: [
+    {
+      id: "RP-048",
+      artId: "RP-048",
+      setCode: "EVX07",
+      collectorNumber: "RP-048",
+      cardNumber: "RP-048",
+      set: { code: "EVX07", name: "Other Product Card", packageId: "616701" },
+      rarity: "promo",
+      finish: "standard",
+      imageUrl: "",
+      sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/RP-048.webp?261016",
+      productName: "Storage Box ＆ Resource Card Set [EVX07]",
+    },
+  ],
+  selectedPrintingId: "RP-048",
+  imageUrl: "",
+  sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/RP-048.webp?261016",
+  legality: "legal",
+  sourceTitle: "Mobile Suit Gundam 0080: War in the Pocket",
+  level: 0,
+  cost: 0,
+  effect: "(Rest a Resource when paying a cost.)",
+  effects: [],
+  keywordEffects: [],
+  rarity: "promo",
+};
+export const evx07Resource048 = rpResource048;

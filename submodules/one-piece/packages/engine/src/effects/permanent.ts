@@ -3,7 +3,7 @@ import {
   deterministicPowerTarget,
 } from "../engine/continuous-numeric-dependencies.ts";
 import { getCard } from "../../../cards/src/runtime-catalog.ts";
-import type { Action, Condition, EffectTrigger, Keyword } from "@tcg/op-types";
+import type { Action, Condition, EffectTrigger, Keyword, PermanentEffect } from "@tcg/op-types";
 import type { CardInstance, MatchState } from "../types.ts";
 import { getSetBasePower } from "../shared.ts";
 import { evaluateConditions } from "./conditions.ts";
@@ -607,28 +607,27 @@ export function withEvaluatingNumericValues<T>(
   }
 }
 
+type ContinuousAction = Extract<
+  Action,
+  {
+    action: "modifyCost" | "modifyPower" | "setBaseCost" | "setBasePower" | "setBasePowerFrom";
+  }
+>;
+
 export function continuousCostEntries(
   state: MatchState,
   orderedPower: ReadonlySet<string> = new Set(),
-) {
+): Array<{
+  id: string;
+  source: CardInstance;
+  effect: PermanentEffect;
+  actions: ContinuousAction[];
+}> {
   return Object.values(state.cards).flatMap((source) => {
     if (!sourceIsInPlay(state, source.instanceId) && source.zone !== "hand") return [];
     return (getCard(source.cardId).effects?.permanentEffects ?? []).flatMap((effect, index) => {
       const actions = effect.actions.filter(
-        (
-          action,
-          actionIndex,
-        ): action is Extract<
-          Action,
-          {
-            action:
-              | "modifyCost"
-              | "modifyPower"
-              | "setBaseCost"
-              | "setBasePower"
-              | "setBasePowerFrom";
-          }
-        > =>
+        (action, actionIndex): action is ContinuousAction =>
           ((action.action === "modifyCost" && !action.paymentOnly) ||
             action.action === "modifyPower" ||
             action.action === "setBaseCost" ||
@@ -811,8 +810,9 @@ export function getContinuousCardCost(
       effect.actions.flatMap((action) =>
         action.action === "modifyCost" &&
         !action.paymentOnly &&
-        (!inHand || action.target.self) &&
-        (action.target.count.amount === "all" || action.target.self)
+        (action.target.self
+          ? source.instanceId === targetInstanceId
+          : !inHand && action.target.count.amount === "all")
           ? [{ source, effect, action, value: 0 }]
           : [],
       ),
@@ -1040,7 +1040,7 @@ export function getPermanentSetBasePower(
           continue;
         }
         for (const action of setBaseActions) {
-          if (action.action === "setBasePowerFrom" && action.condition) {
+          if (action.condition) {
             const condition = evaluateConditions(state, source.controller, source.instanceId, [
               action.condition,
             ]);

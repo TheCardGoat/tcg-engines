@@ -1,4 +1,6 @@
+export { isolateModal } from "./modal-isolation";
 // Components
+export { LandscapeNotice, type LandscapeNoticeProps } from "./components/LandscapeNotice";
 export { AiControlPanel, type AiControlPanelProps } from "./components/AiControlPanel";
 export { Board } from "./components/Board";
 export { BoardBlock } from "./components/BoardBlock";
@@ -10,13 +12,16 @@ export {
 } from "./components/CardInteractionFrame";
 export type { CardInteractionFrameProps } from "./components/CardInteractionFrame";
 export { CardActionPicker, type CardActionPickerProps } from "./components/CardActionPicker";
-export { CardFace } from "./components/CardFace";
+export { CardFace, CARD_FACE_WIDTH, type CardFaceProps } from "./components/CardFace";
 export { CardFan } from "./components/CardFan";
+export { ZoneCardTargetsContext, type ZoneCardInput } from "./components/ZoneCardFace";
 export {
   TabletopAttachmentStack,
   type TabletopAttachmentStackProps,
 } from "./components/TabletopAttachmentStack";
+export { FaceDownCards } from "./components/FaceDownCards";
 export { FixedSlotCardZone, type FixedSlotCardZoneProps } from "./components/FixedSlotCardZone";
+export { CardCounterRow } from "./components/CardCounterRow";
 export { CardGrid } from "./components/CardGrid";
 export { CardImage, STANDARD_CARD_IMAGE_ASPECT_RATIO } from "./components/CardImage";
 export {
@@ -53,7 +58,7 @@ export { ChoiceModal } from "./components/ChoiceModal";
 export { ChoiceResolutionOverlay } from "./components/ChoiceResolutionOverlay";
 export { PromptBanner } from "./components/PromptBanner";
 export { CardInspector } from "./components/CardInspector";
-export { CardInspectionDialog } from "./components/CardInspectionDialog";
+export { CardInspectionDialog, CardInspectionLayout } from "./components/CardInspectionDialog";
 export {
   CARD_PRESENTATION_LAYERS,
   CardPresentationPlane,
@@ -108,6 +113,8 @@ export {
   SimulatorViewportRailPortal,
   SimulatorViewportSidebarToolsProvider,
   useSimulatorViewportLayout,
+  useSimulatorViewportControls,
+  useSimulatorViewportSidebarTools,
   type SimulatorViewportRailPortalProps,
   type SimulatorViewportSidebarToolsProviderProps,
   type SimulatorViewportShellControls,
@@ -167,6 +174,7 @@ export {
 } from "./components/MobilePortraitBoard";
 export { InteractionPanel } from "./components/InteractionPanel";
 export {
+  AllocationWorkspace,
   InteractionResolutionPrompt,
   type InteractionChoiceModalPresentation,
   type InteractionResolutionPromptProps,
@@ -216,40 +224,6 @@ export {
   type ResolvingEntityStageProps,
 } from "./components/ResolvingEntityStage";
 export { SeatSummary } from "./components/SeatSummary";
-export {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupAction,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarInset,
-  SidebarInput,
-  SidebarMenu,
-  SidebarMenuAction,
-  SidebarMenuBadge,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarMenuSkeleton,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
-  SidebarProvider,
-  SidebarRail,
-  SidebarSeparator,
-  SidebarTrigger,
-  useSidebar,
-  type SidebarCollapsible,
-  type SidebarContextValue,
-  type SidebarMenuButtonSize,
-  type SidebarMenuButtonVariant,
-  type SidebarSide,
-  type SidebarState,
-  type SidebarVariant,
-} from "./components/Sidebar";
-export { SimulatorHarness } from "./SimulatorHarness";
 export { StatusBar } from "./components/StatusBar";
 export { SingleCardZone, type SingleCardZoneProps } from "./components/SingleCardZone";
 export {
@@ -275,6 +249,7 @@ export {
   type TabletopDieProps,
   type TabletopDieButtonProps,
 } from "./components/TabletopDie";
+export { TabletopCoin } from "./components/TabletopCoin";
 export { TargetingArrow } from "./components/TargetingArrow";
 export {
   CombatIntentOverlay,
@@ -338,6 +313,7 @@ export {
 } from "./components/drag-motion";
 
 export {
+  EffectArrow,
   EffectConnectionsContext,
   type EffectArrowProps,
 } from "./animation/overlays/EffectOverlay";
@@ -352,3 +328,21 @@ export {
 
 export { createPromptVisibilityStore } from "./interactions/prompt-visibility";
 export { useInteractionSurface } from "./interactions/useInteractionSurface";
+
+export { BoardTargetHandles, replaceBoardTarget } from "./components/BoardTargetHandles";
+export { CostSlotControl } from "./interactions/CostSlotControl";
+export {
+  assignedCostEntities,
+  autoAssignCostSlots,
+  bestOptionForEntity,
+  normalizeCostSlotValue,
+} from "./interactions/cost-slots";
+export { ColorGem } from "./interactions/ColorGem";
+
+export type { InteractionPreviewHandler } from "./interactions/useInteractionPreview";
+
+export { cardArtworkRequest } from "./lib/card-artwork-request";
+
+export type { CardStageRect, CardStageTravel } from "./components/use-card-stage-travel";
+
+export { PointerAimOverlay } from "./components/PointerAimOverlay";

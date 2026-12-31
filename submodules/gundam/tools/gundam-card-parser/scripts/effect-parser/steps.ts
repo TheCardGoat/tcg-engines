@@ -23,25 +23,25 @@ function wrapAction(action: EffectAction): Directive {
   return { action };
 }
 
-function parseTokenChoice(text: string): Directive | undefined {
-  const tokenPattern = `(\\[[^\\]]+\\]\\([^)]*(?:\\([^)]*\\)[^)]*)*\\))`;
-  const match = text.match(
-    new RegExp(
-      `deploy\\s+1\\s+${tokenPattern}\\s+(?:Unit\\s+token\\s+)?or\\s+1\\s+${tokenPattern}\\s+Unit\\s+token`,
-      "i",
-    ),
-  );
+// Keep each [name](...) intact, including a parenthesized name and multiple traits.
+const tokenPattern = String.raw`(\[[^\]]+\]\((?:[^()]|\([^)]*\))*\))`;
+const tokenPair = new RegExp(
+  String.raw`^deploy\s+1\s+(rested\s+)?${tokenPattern}\s+(?:Unit\s+token\s+)?(or|and)\s+1\s+(rested\s+)?${tokenPattern}\s+Unit\s+token\.?$`,
+  "i",
+);
+
+function parseTokenPair(text: string): Directive[] | undefined {
+  const match = tokenPair.exec(text);
   if (!match) return undefined;
-  const first = parseTokenSpec(match[1]);
-  const second = parseTokenSpec(match[2]);
+  const first = parseTokenSpec(`${match[1] ?? ""}${match[2]}`);
+  const second = parseTokenSpec(`${match[4] ?? ""}${match[5]}`);
   if (!first || !second) return undefined;
-  return {
-    kind: "chooseOne",
-    options: [first, second].map((token) => ({
-      label: token.name,
-      directives: [wrapAction({ action: "deployToken", token })],
-    })),
-  };
+  const options = [first, second].map((token) => ({
+    label: token.name,
+    directives: [wrapAction({ action: "deployToken", token })],
+  }));
+  if (match[3].toLowerCase() === "and") return options.flatMap(({ directives }) => directives);
+  return [{ kind: "chooseOne", options }];
 }
 
 export function parseTokenBranchingClause(text: string): Directive | undefined {
@@ -118,8 +118,447 @@ export function parseTokenBranchingClause(text: string): Directive | undefined {
 export function parseSteps(body: string): Directive[] {
   if (!body) return [];
   const directives: Directive[] = [];
+  if (
+    /^Choose 1 enemy player\. You and that player each choose 1 of your own Units\. Begin a battle between them and only perform the damage step\.(?: \(You choose first, then your opponent\.\))?$/i.test(
+      body,
+    )
+  ) {
+    return [
+      wrapAction({
+        action: "chooseBattleAttacker",
+        target: { owner: "friendly", cardType: "unit", zone: "battleArea", count: 1 },
+        defenderChosenBy: "opponent",
+      }),
+    ];
+  }
+  if (
+    /^Choose 1 of your Unit tokens and 1 enemy Unit\. Begin a battle between them and only perform the damage step\.?$/i.test(
+      body,
+    )
+  ) {
+    return [
+      wrapAction({
+        action: "chooseBattleAttacker",
+        target: {
+          owner: "friendly",
+          cardType: "unit",
+          zone: "battleArea",
+          count: 1,
+          isToken: true,
+        },
+        defenderChosenBy: "controller",
+      }),
+    ];
+  }
+  const tokenRange = body.match(/^Deploy 1 to 2 (\[.+\]\(.+\)) Unit tokens\.?$/i);
+  if (tokenRange) {
+    const token = parseTokenSpec(tokenRange[1]);
+    if (token)
+      return [
+        {
+          kind: "chooseOne",
+          options: [1, 2].map((count) => ({
+            label: "Deploy " + count + " " + token.name + (count === 1 ? " token" : " tokens"),
+            directives: [wrapAction({ action: "deployToken", token, count })],
+          })),
+        },
+      ];
+  }
+  // The replacement changes the one legal choice. Never make two hits or
+  // ask for the original target before applying the trash threshold.
+  const unitOrBaseRedirect = body.match(
+    /^Choose 1 of your ((?:\([^)]+\)\/)*\([^)]+\)) Units or 1 of your (\([^)]+\)) Bases\. During this battle, battle damage this Unit would receive is dealt to that Unit\/Base instead\.?$/i,
+  );
+  if (unitOrBaseRedirect) {
+    // One choice across two public zones. Each branch has its own trait list.
+    const units = parseTargetFilter(`1 friendly ${unitOrBaseRedirect[1]} Unit`);
+    const bases = parseTargetFilter(`1 friendly ${unitOrBaseRedirect[2]} Base`);
+    if (units.attributeFilters?.length && bases.attributeFilters?.length)
+      return [
+        wrapAction({
+          action: "redirectBattleDamage",
+          target: { owner: "self", cardType: "unit" },
+          duration: "thisBattle",
+          redirectTo: {
+            owner: "friendly",
+            cardType: ["unit", "base"],
+            count: 1,
+            attributeFilters: [
+              {
+                attribute: "or",
+                filters: [
+                  {
+                    attribute: "and",
+                    filters: [
+                      { attribute: "zone", comparison: "eq", value: "battleArea" },
+                      ...units.attributeFilters,
+                    ],
+                  },
+                  {
+                    attribute: "and",
+                    filters: [
+                      { attribute: "zone", comparison: "eq", value: "baseSection" },
+                      ...bases.attributeFilters,
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        }),
+      ];
+  }
+
+  const matchingToken = body.match(
+    /^Choose 1 of your Unit tokens\. Deploy 1 (rested )?Unit token of the same kind\.?$/i,
+  );
+  if (matchingToken)
+    return [
+      wrapAction({
+        action: "deployMatchingToken",
+        target: { owner: "friendly", cardType: "unit", isToken: true, count: 1 },
+        deployState: matchingToken[1] ? "rested" : "active",
+      }),
+    ];
+
+  const replaceLevelLimit = body.match(
+    /^Choose 1 enemy Unit (that is Lv\.\d+ or lower)\. (Deal \d+ damage to it|It gets AP[+-]\d+ during this turn)\. If (there are \d+ or more .+?cards in your trash), choose 1 enemy Unit instead\.?(?: \(This card that is being activated is not counted\.\))?$/i,
+  );
+  if (replaceLevelLimit) {
+    const condition = parseCondition(replaceLevelLimit[3]);
+    if (condition)
+      return [
+        {
+          condition,
+          thenDirectives: parseSteps(`Choose 1 enemy Unit. ${replaceLevelLimit[2]}.`),
+          elseDirectives: parseSteps(
+            `Choose 1 enemy Unit ${replaceLevelLimit[1]}. ${replaceLevelLimit[2]}.`,
+          ),
+        },
+      ];
+  }
+
+  const restThenModify = body.match(
+    /^Choose (1 enemy Unit that is Lv\.\d+ or lower)\. Rest it\. (?:Then, )?if (.+?), (?:that enemy Unit|it) gets AP([+-]\d+) during this turn\.?$/i,
+  );
+  if (restThenModify) {
+    const condition = parseCondition(restThenModify[2]);
+    if (condition)
+      return [
+        wrapAction({ action: "rest", target: parseTargetFilter(restThenModify[1]) }),
+        {
+          condition,
+          thenDirectives: [
+            wrapAction({
+              action: "statModifier",
+              stat: "ap",
+              amount: Number(restThenModify[3]),
+              duration: "thisTurn",
+              target: { owner: "opponent", cardType: "unit" },
+              usePreviousTargets: true,
+            }),
+          ],
+        },
+      ];
+  }
+  const enemyExiles = body.match(
+    /^Choose 1 enemy player\. (That player chooses (\d+) Unit cards from their trash\. Exile them from the game\.?)$/i,
+  );
+  if (enemyExiles) {
+    // In the two-player format the opponent is fixed. Q556 and Q557:
+    // that player must be able to choose all requested cards.
+    return [
+      wrapAction({
+        action: "queueEffectForOpponent",
+        effect: {
+          type: "triggered",
+          activation: { timing: [] },
+          directives: [
+            wrapAction({
+              action: "exile",
+              target: {
+                owner: "friendly",
+                cardType: "unit",
+                zone: "trash",
+                count: Number.parseInt(enemyExiles[2], 10),
+              },
+            }),
+          ],
+          sourceText: enemyExiles[1],
+        },
+      }),
+    ];
+  }
+  const replaceTop = body.match(
+    /^Look at the top (\d+) cards of your deck and return 1 to the top\. Place the remaining cards? into your trash\. If (there is a player with \d+ or less Shields?), add the card to your hand instead of returning it to your deck\.?$/i,
+  );
+  if (replaceTop) {
+    const count = Number.parseInt(replaceTop[1], 10);
+    const condition = parseCondition(replaceTop[2]);
+    if (condition)
+      return [
+        {
+          condition,
+          thenDirectives: [
+            wrapAction({
+              action: "lookAtTopDeck",
+              count,
+              return: "trash",
+              tutorFilter: { owner: "friendly", count: 1 },
+              tutorRequired: true,
+              revealTutor: false,
+            }),
+          ],
+          elseDirectives: [
+            wrapAction({
+              action: "lookAtTopDeck",
+              count,
+              return: "chooseTop",
+              remainingDestination: "trash",
+            }),
+          ],
+        },
+      ];
+  }
+  const restThenBonus = body.match(
+    /^Rest this Unit\. Then, (choose (1 of your \([^)]+\) Units that is Lv\.\d+ or higher)\. It gets AP\+(\d+) during this turn\. If you increase a Link Unit['’]s AP with this effect, set this Unit as active\.?)$/i,
+  );
+  if (restThenBonus)
+    return [
+      wrapAction({
+        action: "resolveThenQueue",
+        first: { action: "rest", target: { owner: "self", cardType: "unit" } },
+        followUp: {
+          type: "triggered",
+          activation: { timing: [] },
+          sourceText: restThenBonus[1],
+          directives: [
+            wrapAction({
+              action: "statModifier",
+              stat: "ap",
+              amount: Number(restThenBonus[3]),
+              duration: "thisTurn",
+              target: parseTargetFilter(restThenBonus[2]),
+              readySourceOnLinkApIncrease: true,
+            }),
+          ],
+        },
+      }),
+    ];
+  const destroyThenLook = body.match(
+    /^Choose 1 of your Units\. Destroy it\. If you do, (look at the top \d+ cards of your deck\. You may deploy .+? among them\. Return the remaining cards randomly to the bottom of your deck\.?)$/i,
+  );
+  if (destroyThenLook) {
+    const look = parseSingleAction(destroyThenLook[1]);
+    if (look?.action === "lookAtTopDeck" && look.tutorDestination === "battleArea") {
+      return [
+        wrapAction({
+          action: "resolveThenQueue",
+          first: { action: "destroy", target: { owner: "friendly", cardType: "unit", count: 1 } },
+          followUp: {
+            type: "triggered",
+            activation: { timing: [] },
+            directives: [wrapAction(look)],
+            sourceText: destroyThenLook[1],
+          },
+        }),
+      ];
+    }
+  }
+  const shieldThenToken = body.match(
+    /^Add 1 of your Shields to your hand\. Then, deploy 1 (\[.+\]\(.+\)) Unit token\.?$/i,
+  );
+  if (shieldThenToken) {
+    const token = parseTokenSpec(shieldThenToken[1]);
+    if (token)
+      return [
+        wrapAction({ action: "addShieldToHand", count: 1 }),
+        wrapAction({ action: "deployToken", token }),
+      ];
+  }
+  if (
+    /^Place 1 rested Resource\. Then, if you have not set one of your Resources as active with an effect this turn, choose a number of your Resources equal to the number of enemy players\. Set them as active\.?$/i.test(
+      body,
+    )
+  ) {
+    // Resolve the placement first. The new Resource is eligible even when no others remain.
+    return [
+      wrapAction({
+        action: "resolveThenQueue",
+        first: { action: "placeResource", state: "rested" },
+        followUp: {
+          type: "triggered",
+          activation: { timing: [] },
+          directives: [
+            {
+              condition: { type: "hasNotReadiedOwnResourceByEffectThisTurn" },
+              thenDirectives: [
+                wrapAction({
+                  action: "setActive",
+                  // Two-player rules 1-1-1 give each player one enemy.
+                  target: {
+                    owner: "friendly",
+                    cardType: "resource",
+                    zone: "resourceArea",
+                    count: 1,
+                  },
+                }),
+              ],
+            },
+          ],
+          sourceText: body,
+        },
+      }),
+    ];
+  }
+  const handBonus = body.match(
+    /^Increase this Unit's (AP|HP) by an amount equal to the number of cards in your hand\.?$/i,
+  );
+  if (handBonus)
+    return [
+      wrapAction({
+        action: "statModifierByCount",
+        target: { owner: "self", cardType: "unit" },
+        countFilter: { owner: "friendly", zone: "hand" },
+        stat: handBonus[1].toLowerCase() === "ap" ? "ap" : "hp",
+        amountPerMatch: 1,
+        duration: "permanent",
+      }),
+    ];
+  const numericKeywordCopies = body.match(
+    /^During this turn, this Unit gains the same number of <(Breach|Repair|Support) (\d+)> as the number of (.+?) Units you have in play\.?(?:\s*\(.*\))?$/i,
+  );
+  if (numericKeywordCopies) {
+    const keyword = parseKeywordEffectName(numericKeywordCopies[1]);
+    if (keyword)
+      return [
+        wrapAction({
+          action: "grantKeyword",
+          keyword,
+          keywordValue: Number(numericKeywordCopies[2]),
+          target: { owner: "self", cardType: "unit" },
+          countFilter: parseTargetFilter("friendly " + numericKeywordCopies[3] + " Units"),
+          duration: "thisTurn",
+        }),
+      ];
+  }
+  const readyGroup = body.match(
+    /^Set (all your .+? Units with <[\w -]+>) as active\. They can['’]?t attack during this turn\.?$/i,
+  );
+  if (readyGroup)
+    return [
+      wrapAction({
+        action: "setActive",
+        target: parseTargetFilter(readyGroup[1]),
+        cantAttackDuration: "thisTurn",
+      }),
+    ];
+  const limitedEnemies = body.match(
+    /^Choose a number of enemy Units up to the number of (white|blue|red|green|purple) Units with <([\w -]+)> you have in play\. They get (AP|HP)([+-]\d+) during this (turn|battle)\.?$/i,
+  );
+  if (limitedEnemies) {
+    const keyword = parseKeywordEffectName(limitedEnemies[2]);
+    if (keyword)
+      return [
+        wrapAction({
+          action: "statModifier",
+          stat: limitedEnemies[3].toLowerCase() === "ap" ? "ap" : "hp",
+          amount: Number(limitedEnemies[4]),
+          duration: parseDuration(body),
+          target: {
+            owner: "opponent",
+            cardType: "unit",
+            count: {
+              min: 1,
+              maxMatching: {
+                owner: "friendly",
+                cardType: "unit",
+                hasKeyword: keyword,
+                attributeFilters: [
+                  { attribute: "color", comparison: "eq", value: limitedEnemies[1].toLowerCase() },
+                ],
+              },
+            },
+          },
+        }),
+      ];
+  }
+  const differentAmount = body.match(
+    /^Choose (1 enemy Unit)\. It gets (AP|HP)([+-]\d+) during this (battle|turn)\. If it has <([\w -]+)>, \2([+-]\d+) instead\.?$/i,
+  );
+  if (differentAmount) {
+    const keyword = parseKeywordEffectName(differentAmount[5]);
+    if (keyword)
+      return [
+        wrapAction({
+          action: "statModifier",
+          stat: differentAmount[2].toLowerCase() === "ap" ? "ap" : "hp",
+          amount: Number(differentAmount[3]),
+          duration: parseDuration(body),
+          target: parseTargetFilter(differentAmount[1]),
+          insteadIfKeyword: { keyword, amount: Number(differentAmount[6]) },
+        }),
+      ];
+  }
+  const restRange = body.match(
+    /^Choose (\d+) to (\d+) enemy Units with (\d+) or less HP\. Rest them\.?$/i,
+  );
+  if (restRange) {
+    return [
+      wrapAction({
+        action: "rest",
+        target: {
+          owner: "opponent",
+          cardType: "unit",
+          count: { min: Number(restRange[1]), max: Number(restRange[2]) },
+          attributeFilters: [{ attribute: "hp", comparison: "lte", value: Number(restRange[3]) }],
+        },
+      }),
+    ];
+  }
+  const trashDiscount = body.match(
+    /^this card in your trash gets Lv\. -(\d+) and cost -(\d+)\.?$/i,
+  );
+  if (trashDiscount) {
+    return [
+      wrapAction({
+        action: "levelReduction",
+        amount: Number(trashDiscount[1]),
+        target: { owner: "self", zone: "trash" },
+      }),
+      wrapAction({
+        action: "costReduction",
+        amount: Number(trashDiscount[2]),
+        target: { owner: "self", zone: "trash" },
+      }),
+    ];
+  }
+  const trashDestroy = body.match(
+    /^Choose 1 enemy Unit that is Lv\.(\d+) or lower\. Destroy it\. If you deploy this Unit from your trash, choose 1 to (\d+) enemy Units that are Lv\.(\d+) or lower instead\.?$/i,
+  );
+  if (trashDestroy) {
+    const destroy = (level: number, count: number | { min: number; max: number }) =>
+      wrapAction({
+        action: "destroy",
+        target: {
+          owner: "opponent",
+          cardType: "unit",
+          count,
+          attributeFilters: [{ attribute: "level", comparison: "lte", value: level }],
+        },
+      });
+    return [
+      {
+        condition: { type: "deployedFromZone", zone: "trash" },
+        thenDirectives: [
+          destroy(Number(trashDestroy[3]), { min: 1, max: Number(trashDestroy[2]) }),
+        ],
+        elseDirectives: [destroy(Number(trashDestroy[1]), 1)],
+      },
+    ];
+  }
   const damageStepBattleM = body.match(
-    /^Choose (\d+) enemy Unit\. Begin a battle between this Unit and it and only perform the damage step\.?$/i,
+    /^Choose (\d+) enemy Unit(?: with (\d+) or less AP)?\. Begin a battle between this Unit and it and only perform the damage step\.?$/i,
   );
   if (damageStepBattleM) {
     return [
@@ -130,6 +569,13 @@ export function parseSteps(body: string): Directive[] {
           cardType: "unit",
           zone: "battleArea",
           count: Number.parseInt(damageStepBattleM[1]!, 10),
+          ...(damageStepBattleM[2]
+            ? {
+                attributeFilters: [
+                  { attribute: "ap", comparison: "lte", value: Number(damageStepBattleM[2]) },
+                ],
+              }
+            : {}),
         },
       }),
     ];
@@ -536,7 +982,7 @@ export function parseSteps(body: string): Directive[] {
     ];
   }
   const returnPairedPilotThenDiscardM = body.match(
-    /^Return this Unit's paired Pilot to its owner's hand\. Then, discard (\d+)\.?$/i,
+    /^Return (?:this Unit's|its) paired Pilot to its owner's hand\. Then, discard (\d+)\.?$/i,
   );
   if (returnPairedPilotThenDiscardM) {
     return [
@@ -594,7 +1040,7 @@ export function parseSteps(body: string): Directive[] {
     ];
   }
   const exileFromTrashThenFollowUpM = body.match(
-    /^You may choose (\d+\s+.+?) from your trash\. Exile (?:it|them) from the game\. If you do, (choose \d+ .+?\. It gets (?:AP|HP)[+-]\d+ during this turn\.?)$/i,
+    /^You may choose (\d+\s+.+?) from your trash\. Exile (?:it|them) from the game\. If you do, (choose \d+ .+?\. (?:It gets (?:AP|HP)[+-]\d+ during this turn|Return it to its owner['’]s hand)\.?)$/i,
   );
   if (exileFromTrashThenFollowUpM) {
     const target = parseTargetFilter(`${exileFromTrashThenFollowUpM[1]} from your trash`);
@@ -737,9 +1183,10 @@ export function parseSteps(body: string): Directive[] {
     ];
   }
   const mixedOwnerDamageM = body.match(
-    /^Choose (1 (?:of your|friendly).+?Units?) and (1 enemy Unit)\. Deal (\d+) damage to them\.?$/i,
+    /^(?:You may )?Choose (1 (?:of your|friendly).+?Units?) and (1 enemy Unit(?: that is Lv\.\d+ or (?:higher|lower))?)\. Deal (\d+) damage to them\.?$/i,
   );
   if (mixedOwnerDamageM) {
+    const optional = /^You may /i.test(body);
     const amount = Number.parseInt(mixedOwnerDamageM[3], 10);
     return [
       {
@@ -748,6 +1195,7 @@ export function parseSteps(body: string): Directive[] {
           amount,
           target: parseTargetFilter(mixedOwnerDamageM[1]),
         },
+        ...(optional ? { optional: true } : {}),
       },
       {
         action: {
@@ -755,6 +1203,8 @@ export function parseSteps(body: string): Directive[] {
           amount,
           target: parseTargetFilter(mixedOwnerDamageM[2]),
         },
+        ...(optional ? { dependsOnPrevious: true } : {}),
+        sharesTargetChoiceWithPrevious: true,
       },
     ];
   }
@@ -790,7 +1240,8 @@ export function parseSteps(body: string): Directive[] {
       },
       {
         action: { action: "rest", target: parseTargetFilter(mixedOwnerNonUnitRestM[3]!) },
-        ...(optional ? { sharesTargetChoiceWithPrevious: true } : {}),
+        ...(optional ? { dependsOnPrevious: true } : {}),
+        sharesTargetChoiceWithPrevious: true,
       },
     ];
   }
@@ -818,11 +1269,13 @@ export function parseSteps(body: string): Directive[] {
       },
       {
         action: { action: "rest", target: restTarget(mixedOwnerRestM[3]!) },
-        ...(optional ? { sharesTargetChoiceWithPrevious: true } : {}),
+        ...(optional ? { dependsOnPrevious: true } : {}),
+        sharesTargetChoiceWithPrevious: true,
       },
     ];
   }
-  const tokenPattern = `(\\[[^\\]]+\\]\\([^)]*(?:\\([^)]*\\)[^)]*)*\\))`;
+  const pair = parseTokenPair(body);
+  if (pair) return pair;
   const deployTokenM = body.match(
     new RegExp(`^Deploy\\s+(\\d+)\\s+(rested\\s+)?${tokenPattern}\\s+Unit\\s+tokens?\\.?$`, "i"),
   );
@@ -839,22 +1292,6 @@ export function parseSteps(body: string): Directive[] {
               : {}),
           },
         },
-      ];
-    }
-  }
-  const dualRestedTokenM = body.match(
-    new RegExp(
-      `^Deploy\\s+1\\s+rested\\s+${tokenPattern}\\s+Unit token and 1 rested\\s+${tokenPattern}\\s+Unit token\\.?$`,
-      "i",
-    ),
-  );
-  if (dualRestedTokenM) {
-    const first = parseTokenSpec(`rested ${dualRestedTokenM[1]}`);
-    const second = parseTokenSpec(`rested ${dualRestedTokenM[2]}`);
-    if (first && second) {
-      return [
-        { action: { action: "deployToken", token: first } },
-        { action: { action: "deployToken", token: second } },
       ];
     }
   }
@@ -955,7 +1392,7 @@ export function parseSteps(body: string): Directive[] {
   );
   if (restThenOptionalKeywordM) {
     const optionalTarget = parseTargetFilter(restThenOptionalKeywordM[2]);
-    optionalTarget.count = { min: 0, max: 1 };
+    optionalTarget.count = 1;
     return [
       {
         action: {
@@ -964,6 +1401,9 @@ export function parseSteps(body: string): Directive[] {
         },
       },
       {
+        // The entire second instruction is optional. With no matching Unit
+        // there is no zero-target dialog to display (GD05-120).
+        optional: true,
         action: {
           action: "grantKeyword",
           keyword: parseKeywordEffectName(restThenOptionalKeywordM[3])!,
@@ -1292,10 +1732,48 @@ export function parseSteps(body: string): Directive[] {
       },
       {
         action: { action: "rest", target: parseTargetFilter(addShieldThenMixedOwnerRestM[3]!) },
-        ...(optional ? { sharesTargetChoiceWithPrevious: true } : {}),
+        ...(optional ? { dependsOnPrevious: true } : {}),
+        sharesTargetChoiceWithPrevious: true,
       },
     ];
   }
+  // The revealed Shield has already entered the hand when the controller
+  // evaluates the condition and chooses a target.
+  const shieldThenDestroy = body.match(
+    /^Add 1 of your Shields to your hand\. (Then, if (.+?), choose 1 (enemy Unit with <[\w -]+> and \d+ or less AP)\. Destroy it\.?)$/i,
+  );
+  if (shieldThenDestroy) {
+    const condition = parseCondition(shieldThenDestroy[2]);
+    if (condition) {
+      return [
+        {
+          action: {
+            action: "resolveThenQueue",
+            first: { action: "addShieldToHand", count: 1 },
+            followUp: {
+              type: "triggered",
+              activation: { timing: [] },
+              sourceText: shieldThenDestroy[1],
+              directives: [
+                {
+                  condition,
+                  thenDirectives: [
+                    {
+                      action: {
+                        action: "destroy",
+                        target: parseTargetFilter("1 " + shieldThenDestroy[3]),
+                      },
+                    },
+                  ],
+                },
+              ],
+            },
+          },
+        },
+      ];
+    }
+  }
+
   const addShieldThenTargetM = body.match(
     /^Add 1 of your Shields to your hand\. Then, choose 1 enemy Unit with (\d+) or less HP\. (Rest it|Return it to its owner's hand)\.?$/i,
   );
@@ -1581,9 +2059,36 @@ export function parseSteps(body: string): Directive[] {
       },
     ];
   }
-  const delayedBattleDamageDestroyM = body.match(
-    /^Choose (\d+ of your Units)\. When it deals battle damage to an enemy Unit that is Lv\.(\d+) or lower during this turn, destroy that enemy Unit\.?$/i,
+  const grantedBattleKill = body.match(
+    /^Choose (\d+ friendly Unit)\. It gains the following effect during this battle[:：]\s*■\s*When this Unit destroys an enemy Unit with battle damage, (choose 1 enemy Unit with \d+ or less AP\. Destroy it\.?)$/i,
   );
+  if (grantedBattleKill) {
+    // Q449. The chosen Unit may be defending, and the two combatants
+    // can be destroyed simultaneously. Match the source of the battle kill.
+    return [
+      wrapAction({
+        action: "createDelayedTrigger",
+        duration: "thisBattle",
+        eventType: "unitDestroyed",
+        eventDamageType: "battle",
+        eventSourceFilter: parseTargetFilter(grantedBattleKill[1]),
+        eventCardFilter: { owner: "opponent", cardType: "unit" },
+        effect: {
+          type: "triggered",
+          activation: { timing: [] },
+          directives: parseSteps(grantedBattleKill[2]),
+          sourceText: grantedBattleKill[2],
+        },
+      }),
+    ];
+  }
+  const delayedBattleDamageDestroyM =
+    body.match(
+      /^Choose (\d+ of your Units)\. When it deals battle damage to an enemy Unit that is Lv\.(\d+) or lower during this turn, destroy that enemy Unit\.?$/i,
+    ) ??
+    body.match(
+      /^Choose (\d+ friendly Unit)\. It gains the following effect during this turn[:：]\s*■\s*When this Unit deals battle damage to an enemy Unit that is Lv\.(\d+) or lower, destroy that enemy Unit\.?$/i,
+    );
   if (delayedBattleDamageDestroyM) {
     const eventSourceFilter = parseTargetFilter(delayedBattleDamageDestroyM[1]);
     const maximumLevel = Number.parseInt(delayedBattleDamageDestroyM[2], 10);
@@ -1654,6 +2159,27 @@ export function parseSteps(body: string): Directive[] {
       },
     ];
   }
+  const millThenTarget = body.match(
+    /^Place the top (card|\d+ cards?) of your deck into your trash\. If you placed? an? \(([^)]+)\) card with this effect, (choose 1 enemy Unit with \d+ or less AP\. (?:Rest|Destroy) it\.?)$/i,
+  );
+  if (millThenTarget) {
+    return [
+      wrapAction({
+        action: "millDeck",
+        count: /^card$/i.test(millThenTarget[1]) ? 1 : Number.parseInt(millThenTarget[1], 10),
+        owner: "self",
+        ifMilledTrait: {
+          trait: millThenTarget[2].toLowerCase(),
+          followUp: {
+            type: "triggered",
+            activation: {},
+            directives: parseSteps(millThenTarget[3]),
+            sourceText: millThenTarget[3],
+          },
+        },
+      }),
+    ];
+  }
   const millThenDamageM = body.match(
     /^Place the top (card|\d+ cards?) of your deck into your trash\. If you placed a \(([^)]+)\)(?:\/\(([^)]+)\))? card with this effect, choose 1 enemy Unit\. Deal (\d+) damage to it\.?$/i,
   );
@@ -1676,20 +2202,21 @@ export function parseSteps(body: string): Directive[] {
     ];
   }
   const millThenStatM = body.match(
-    /^Place the top (card|\d+ cards?) of your deck into your trash\. If you placed a \(([^)]+)\) card with this effect, choose 1 enemy Unit\. It gets (AP|HP)([+-]\d+) during this (turn|battle)\.?$/i,
+    /^Place the top (card|\d+ cards?) of your deck into your trash\. If you placed? a \(([^)]+)\)(?:\/\(([^)]+)\))? card with this effect, (choose 1 enemy Unit\. It gets|all enemy Units get) (AP|HP)([+-]\d+) during this (turn|battle)\.?$/i,
   );
   if (millThenStatM) {
+    const [, quantity, first, second, subject, stat, amount, duration] = millThenStatM;
     return [
       {
         action: {
           action: "millDeckThenStatModifierIfTrait",
-          count: /^card$/i.test(millThenStatM[1]) ? 1 : Number.parseInt(millThenStatM[1], 10),
+          count: /^card$/i.test(quantity) ? 1 : Number.parseInt(quantity, 10),
           owner: "self",
-          traits: millThenStatM[2].toLowerCase(),
-          stat: millThenStatM[3].toLowerCase() as "ap" | "hp",
-          amount: Number.parseInt(millThenStatM[4], 10),
-          duration: millThenStatM[5].toLowerCase() === "turn" ? "thisTurn" : "thisBattle",
-          target: { owner: "opponent", cardType: "unit", count: 1 },
+          traits: second ? [first.toLowerCase(), second.toLowerCase()] : first.toLowerCase(),
+          stat: stat.toLowerCase() === "ap" ? "ap" : "hp",
+          amount: Number.parseInt(amount, 10),
+          duration: duration.toLowerCase() === "turn" ? "thisTurn" : "thisBattle",
+          target: { owner: "opponent", cardType: "unit", count: /^all/i.test(subject) ? "all" : 1 },
         },
       },
     ];
@@ -1927,8 +2454,26 @@ export function parseSteps(body: string): Directive[] {
       },
     ];
   }
+  const addShieldThenMill = body.match(
+    /^Add 1 of your Shields to your hand\. Then, if it is your turn, (place the top (?:card|\d+ cards?) of your deck into your trash\..+)$/i,
+  );
+  if (addShieldThenMill) {
+    return [
+      wrapAction({
+        action: "resolveThenQueue",
+        first: { action: "addShieldToHand", count: 1 },
+        condition: { type: "isTurn", whose: "friendly" },
+        followUp: {
+          type: "triggered",
+          activation: { timing: [] },
+          directives: parseSteps(addShieldThenMill[1]),
+          sourceText: addShieldThenMill[1],
+        },
+      }),
+    ];
+  }
   const addShieldThenConditionalEnemyUnitActionM = body.match(
-    /^Add 1 of your Shields to your hand\. Then, if (.+?), (Choose 1 enemy Unit(?: with \d+ or less (?:AP|HP))?\. (?:Destroy it|It gets AP[+-]\d+ during this turn))\.?$/i,
+    /^Add 1 of your Shields to your hand\. Then, if ([^,]+), (Choose 1 enemy Unit(?: with \d+ or less (?:AP|HP))?\. (?:Destroy it|It gets AP[+-]\d+ during this turn))\.?$/i,
   );
   if (addShieldThenConditionalEnemyUnitActionM) {
     const condition = parseCondition(addShieldThenConditionalEnemyUnitActionM[1]);
@@ -1955,6 +2500,25 @@ export function parseSteps(body: string): Directive[] {
         },
       ];
     }
+  }
+  // The target chooser can see the card they just took. A missing
+  // Shield also permits this "Then" instruction (CR 5-20-2).
+  const addShieldThenChoose = body.match(
+    /^Add 1 of your Shields to your hand\. Then, ((?:if [^,]+, )?choose 1 .+)$/i,
+  );
+  if (addShieldThenChoose) {
+    return [
+      wrapAction({
+        action: "resolveThenQueue",
+        first: { action: "addShieldToHand", count: 1 },
+        followUp: {
+          type: "triggered",
+          activation: { timing: [] },
+          directives: parseSteps(addShieldThenChoose[1]),
+          sourceText: addShieldThenChoose[1],
+        },
+      }),
+    ];
   }
   const clauses = splitClauses(body);
   let i = 0;
@@ -2108,6 +2672,17 @@ export function parseSteps(body: string): Directive[] {
       continue;
     }
 
+    // Keep the entire private look under the same condition. The look is
+    // mandatory even though the next sentence says "you may".
+    if (
+      /^if (?!you do\b).+,\s*look at the top \d+ cards? of your deck/i.test(clause) &&
+      /^you may (?:reveal|pair|deploy) /i.test(clauses[i + 1] ?? "") &&
+      /^(?:return|place) the remaining cards?/i.test(clauses[i + 2] ?? "")
+    ) {
+      clauses[i] = clauses.slice(i, i + 3).join(". ");
+      clauses.splice(i + 1, 2);
+      continue;
+    }
     // Tutor-style deck looks commonly print the reveal and random-bottom
     // routing as following sentences. They are one atomic deck-look action,
     // so parse them together instead of preserving the continuations as
@@ -2116,13 +2691,13 @@ export function parseSteps(body: string): Directive[] {
       const revealClause = clauses[i + 1];
       if (
         revealClause &&
-        /^(?:you may reveal \d+ |you may deploy \d+ |if it is .*you may reveal it and add it to your hand)/i.test(
+        /^(?:you may reveal (?:\d+|a number of) |you may (?:deploy|pair) \d+ |if it is .*you may reveal it and add it to your hand)/i.test(
           revealClause,
         )
       ) {
         const returnClause = clauses[i + 2];
         const consumesReturn = Boolean(
-          returnClause && /^return (?:the|any) remaining cards?/i.test(returnClause),
+          returnClause && /^(?:return|place) (?:the|any) remaining cards?/i.test(returnClause),
         );
         const combined = [clause, revealClause, ...(consumesReturn ? [returnClause] : [])].join(
           ". ",
@@ -2277,7 +2852,7 @@ export function parseSteps(body: string): Directive[] {
       const isInstead = /\binstead\.?\s*$/i.test(thenText);
       if (isInstead) thenText = thenText.replace(/\s*instead\.?\s*$/i, "");
       const cond = parseCondition(condText);
-      const tokenChoice = thenText ? parseTokenChoice(thenText) : undefined;
+      const pair = parseTokenPair(thenText);
       const thenAction = thenText ? parseSingleAction(thenText) : undefined;
       if (cond) {
         const conditionalChooseM = thenText.match(/^choose\s+(\d+)(?:\s+to\s+(\d+))?\s+(.+)$/i);
@@ -2354,15 +2929,15 @@ export function parseSteps(body: string): Directive[] {
         }
         const branch: ConditionalDirective = {
           condition: cond,
-          thenDirectives: tokenChoice
-            ? [tokenChoice]
-            : thenAction
+          thenDirectives:
+            pair ??
+            (thenAction
               ? [
                   /^you may\b/i.test(thenText)
                     ? { action: thenAction, optional: true }
                     : wrapAction(thenAction),
                 ]
-              : [],
+              : []),
         };
         push(branch);
         i++;
@@ -2550,8 +3125,12 @@ export function parseSteps(body: string): Directive[] {
           ),
         );
         selectedTarget = pendingTarget;
-        pendingTarget = undefined;
+      } else {
+        // Keep the failed continuation visible to coverage checks even
+        // when an earlier instruction (for example a Shield) was valid.
+        push(wrapAction({ action: "unparsedText", text: clause }));
       }
+      pendingTarget = undefined;
       i++;
       continue;
     }
@@ -2561,10 +3140,8 @@ export function parseSteps(body: string): Directive[] {
       if (action) {
         const patched = patchActionTarget(action, selectedTarget);
         const previousDirective = directives.at(-1);
-        const followsSetActive =
-          previousDirective !== undefined &&
-          "action" in previousDirective &&
-          previousDirective.action.action === "setActive";
+        const previousAction =
+          previousDirective && "action" in previousDirective ? previousDirective.action : undefined;
         // "Choose 1 … Rest it. It won't be set as active …" keeps the
         // same chosen Unit and only matters when the preceding rest resolved.
         // This is a distinct dependency from ordinary pronoun continuations
@@ -2578,14 +3155,14 @@ export function parseSteps(body: string): Directive[] {
         } else if (
           patched.action === "cantAttack" &&
           selectedTarget.state === "rested" &&
-          followsSetActive
+          previousAction?.action === "setActive"
         ) {
-          const { state: _previousState, ...postReadyTarget } = selectedTarget;
-          push({
-            action: { ...patched, target: postReadyTarget },
-            dependsOnPrevious: true,
-            sharesTargetChoiceWithPrevious: true,
-          });
+          // One printed choice. Re-evaluating the filter without "rested"
+          // would add a second group whenever another Blocker is active.
+          directives[directives.length - 1] = {
+            ...previousDirective,
+            action: { ...previousAction, cantAttackDuration: patched.duration },
+          };
         } else {
           push(
             previousDirective && "optional" in previousDirective && previousDirective.optional

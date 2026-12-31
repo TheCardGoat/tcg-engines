@@ -81,7 +81,7 @@ export const fabledEmeraldFatestone: GrandArchiveCard<GrandArchiveAbilityDefinit
                   filters: [
                     {
                       kind: "type",
-                      oneOf: ["ITEM"],
+                      oneOf: ["ALLY", "ITEM", "WEAPON"],
                     },
                     {
                       kind: "not-source",

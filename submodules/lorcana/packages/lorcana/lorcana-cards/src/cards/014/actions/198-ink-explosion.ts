@@ -25,6 +25,10 @@ export const inkExplosion: ActionCard = {
   rarity: "common",
   cost: 4,
   inkable: false,
+  externalIds: {
+    lorcast: "crd_e2f611cf14024dc790dc6d566d67ba42",
+    tcgPlayer: "722548",
+  },
   text: "Deal 4 damage to chosen character. Get 1 ink drop. (You may remove an ink drop to pay 1 {I}.)",
   abilities: [
     {

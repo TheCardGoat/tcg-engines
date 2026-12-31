@@ -40,7 +40,7 @@ export const camiloMadrigalPranksterI18n: Record<Languages, I18nProperties> = {
     text: [
       {
         title: "Métamorphoses",
-        description: "Au début de votre tour, choisissez entre:",
+        description: "Au début de votre tour, vous pouvez choisir entre:",
       },
       {
         title: "• Ce personnage gagne +1 {L} pour le reste de ce tour.",

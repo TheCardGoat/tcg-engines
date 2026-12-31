@@ -1,3 +1,5 @@
+export { sharedReserveFixture } from "./shared-reserve-fixture.ts";
+export { activeMemoryFixture } from "./active-memory-fixture.ts";
 export * from "./card-ref.ts";
 export * from "./player-handle.ts";
 export * from "./test-engine.ts";

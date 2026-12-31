@@ -10,6 +10,8 @@ import type { FabRulesSnapshot } from "../transaction-kernel.ts";
 import type { CanonicalPrevention } from "./admission.ts";
 import {
   clashOutcomeOptionalReclash,
+  isHandOrArsenalBanishCost,
+  requiresSoulBanish,
   isClashTieWinClashReplacement,
   isWagerLossOptionalDiscardWinReplacement,
   wagerLossOptionalDiscardWin,
@@ -43,6 +45,9 @@ export function persistedReplacementApplicationPolicy(
       ? { kind: "may-apply", followUps: [] }
       : { kind: "mandatory" };
   }
+  if (requiresSoulBanish(effect)) {
+    return { kind: "mandatory", cost: { kind: "banish-soul-card" } };
+  }
   const cost = effect.optionalCost;
   if (!cost) return { kind: "mandatory" };
   const followUps: import("../../rules/process.ts").FabPersistedPreventionFollowUp[] = [];
@@ -58,6 +63,15 @@ export function persistedReplacementApplicationPolicy(
   )
     followUps.push({ kind: "destroy-source-at-end-phase" });
   if (cost.class !== "effect") return null;
+  if (isHandOrArsenalBanishCost(cost) && cost.type === "banish")
+    return {
+      kind: "may-apply",
+      cost: {
+        kind: "banish-hand-or-arsenal-card",
+        ...(cost.filter ? { filter: cost.filter } : {}),
+      },
+      followUps,
+    };
   if (cost.type === "discard" && cost.count === 1)
     return {
       kind: "may-apply",
@@ -94,10 +108,7 @@ export function persistedReplacementCostTargetIds(
   state: FabRulesSnapshot,
   candidate: FabReplacementCandidate,
 ): readonly string[] {
-  const cost =
-    candidate.persistedApplicationPolicy?.kind === "may-apply"
-      ? candidate.persistedApplicationPolicy.cost
-      : undefined;
+  const cost = candidate.persistedApplicationPolicy?.cost;
   if (!cost) return [];
   const zones = state.containers.zonesByPlayerId[candidate.controllerId];
   if (!zones) return [];
@@ -111,7 +122,35 @@ export function persistedReplacementCostTargetIds(
           cost.filter,
         ),
     );
-  if (cost.kind === "banish-soul-card") return [...zones.soul];
+  if (cost.kind === "banish-soul-card") {
+    // Separate prevention effects in this transaction must not bind
+    // the same soul card. Keep the payer's own selection valid on replay.
+    const process = state.rulesProcess;
+    const scope = process?.replacementCostBindingScope ?? "direct";
+    const payments = process?.replacementCostTargetBindings;
+    return zones.soul.filter(
+      (id) =>
+        !process?.replacementCandidates.some((other) => {
+          if (other.replacementId === candidate.replacementId) return false;
+          const bound = payments?.[`${scope}:${other.replacementId}`];
+          return bound?.instanceId === id && bound.incarnation === state.objects[id]?.incarnation;
+        }),
+    );
+  }
+  if (cost.kind === "banish-hand-or-arsenal-card")
+    return (["hand", "arsenal"] as const).flatMap((zone) =>
+      zones[zone].filter(
+        (id) =>
+          !cost.filter ||
+          matchesFabSnapshotFilter(
+            state,
+            snapshotObject(state, id, candidate.controllerId, zone),
+            cost.filter,
+            undefined,
+            candidate.controllerId,
+          ),
+      ),
+    );
   if (cost.kind === "remove-named-counter")
     return (["arena", "head", "chest", "arms", "legs"] as const).flatMap((zone) =>
       zones[zone].filter((id) => {

@@ -23,7 +23,7 @@ export const dashParrDodgeballDynamoEpicI18n: Record<Languages, I18nProperties> 
   },
   es: {
     name: "Dash Parr",
-    version: "Dodgeball Dynamo",
-    text: "Evasive",
+    version: "Dinamo de balón prisionero",
+    text: "Evasivo",
   },
 };

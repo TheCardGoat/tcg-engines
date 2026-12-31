@@ -38,6 +38,22 @@ export const swuAmnestyOfficer = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010214_EN_Amnesty_Officer_c4d2050327.png",
     },
+    {
+      id: "6634657364",
+      artId: "swu-db:6634657364",
+      setCode: "ASH",
+      collectorNumber: "716",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/716.png",
+    },
+    {
+      id: "8574002036",
+      artId: "swu-db:8574002036",
+      setCode: "ASH",
+      collectorNumber: "478",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/478.png",
+    },
   ],
   abilities: [
     {

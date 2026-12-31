@@ -89,7 +89,7 @@ describe("Might Solve a Mystery", () => {
         sleepyHollowTheBridge,
         goofyKnightForADay,
         duckburgFunsosFunzone,
-      ],
+      ].toReversed(),
     });
 
     // Send empty character destination first, then item destination
@@ -124,7 +124,7 @@ describe("Might Solve a Mystery", () => {
         sleepyHollowTheBridge,
         goofyKnightForADay,
         duckburgFunsosFunzone,
-      ],
+      ].toReversed(),
     });
 
     const playResult = testEngine.asPlayerOne().playCardWithDestinations(mightSolveAMystery, {
@@ -169,10 +169,20 @@ describe("Might Solve a Mystery", () => {
       },
     );
 
-    expect(playResult).toBeSuccessfulCommand();
+    expect(playResult).not.toBeSuccessfulCommand();
+    // Invalid over-selection is rejected atomically; retry with legal destinations.
+    expect(
+      testEngine.asPlayerOne().playCard(mightSolveAMystery, {
+        destinations: [
+          { zone: "hand", cards: [balooFriendAndGuardian] },
+          { zone: "hand", cards: [fairyGodmothersWand] },
+          { zone: "deck-bottom", cards: [goofyKnightForADay, duckburgFunsosFunzone] },
+        ],
+      }),
+    ).toBeSuccessfulCommand();
     // Only the first character should be taken (max: 1)
     expect(testEngine.asPlayerOne().getCardZone(balooFriendAndGuardian)).toBe("hand");
-    // The second character is silently truncated by the engine and goes to remainder (bottom)
+    // The unselected character remains in the deck
     expect(testEngine.asPlayerOne().getCardZone(goofyKnightForADay)).not.toBe("hand");
     expect(testEngine.asPlayerOne().getCardZone(fairyGodmothersWand)).toBe("hand");
   });
@@ -207,11 +217,21 @@ describe("Might Solve a Mystery", () => {
       },
     );
 
-    expect(playResult).toBeSuccessfulCommand();
+    expect(playResult).not.toBeSuccessfulCommand();
+    // Invalid over-selection is rejected atomically; retry with legal destinations.
+    expect(
+      testEngine.asPlayerOne().playCard(mightSolveAMystery, {
+        destinations: [
+          { zone: "hand", cards: [goofyKnightForADay] },
+          { zone: "hand", cards: [fairyGodmothersWand] },
+          { zone: "deck-bottom", cards: [recoveredPage, duckburgFunsosFunzone] },
+        ],
+      }),
+    ).toBeSuccessfulCommand();
     expect(testEngine.asPlayerOne().getCardZone(goofyKnightForADay)).toBe("hand");
     // Only the first item should be taken (max: 1)
     expect(testEngine.asPlayerOne().getCardZone(fairyGodmothersWand)).toBe("hand");
-    // The second item is silently truncated by the engine and goes to remainder (bottom)
+    // The unselected item remains in the deck
     expect(testEngine.asPlayerOne().getCardZone(recoveredPage)).not.toBe("hand");
   });
 });

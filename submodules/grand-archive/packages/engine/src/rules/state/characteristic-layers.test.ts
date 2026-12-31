@@ -7,19 +7,26 @@ import {
 import type {
   GrandArchiveAbilityDefinition,
   GrandArchiveAnyCard,
+  GrandArchiveContinuousEffect,
   GrandArchiveEffect,
   GrandArchiveElement,
   GrandArchivePlayableCardType,
   GrandArchiveSupertype,
 } from "@tcg/grand-archive-types";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { proposeGrandArchiveAttackDeclaration } from "../../procedures/combat/combat.ts";
 import {
   deriveGrandArchiveNumericProperty,
+  grandArchiveContinuousEffectAffectsObject,
   grandArchiveObjectCurrentCharacteristics,
+  type GrandArchiveDerivedCharacteristics,
 } from "./continuous.ts";
 import { executeGrandArchiveEffect } from "../../procedures/effects/effect-executor.ts";
-import { matchesGrandArchiveCardFilter } from "../../procedures/effects/evaluation.ts";
+import {
+  matchesGrandArchiveCardFilter,
+  resolveGrandArchiveSubjectObjects,
+} from "../../procedures/effects/evaluation.ts";
+import { projectGrandArchiveViewerState } from "../../projection/view.ts";
 import { grandArchivePlayerId, type GrandArchiveObjectId } from "../../game/identity.ts";
 import {
   createGrandArchiveMatchInitialState,
@@ -27,8 +34,10 @@ import {
 } from "../../procedures/game-flow/initialize.ts";
 import { GrandArchiveTransactionKernel } from "../../kernel/kernel.ts";
 import { grandArchiveObjectHasActiveKeyword } from "../abilities/intrinsic-keywords.ts";
-import { createGrandArchiveMatchProgram } from "../../kernel/match-program.ts";
-import type { GrandArchiveMatchProgram } from "../../kernel/match-program.ts";
+import {
+  createGrandArchiveMatchProgram,
+  type GrandArchiveMatchProgram,
+} from "../../kernel/match-program.ts";
 import type { GrandArchiveMatchState } from "../../game/model.ts";
 import { collectGrandArchiveStateBasedEvents } from "./state-based.ts";
 
@@ -218,6 +227,57 @@ function resolutionEffect(
 }
 
 describe("Grand Archive Layer B/C characteristics", () => {
+  it("checks a champion modifier against only the requested object at the current layer", () => {
+    const { program, state, p1, p2 } = setup(
+      [potion],
+      [{ definitionId: potion.canonicalId, count: 2 }],
+    );
+    const potionId = objectId(state, p1, potion.canonicalId);
+    const otherPotion = objectId(state, p1, potion.canonicalId, 1);
+    const mine = objectId(state, p1, champion.canonicalId);
+    const theirs = objectId(state, p2, champion.canonicalId);
+    const field = new GrandArchiveTransactionKernel().transact(state, [
+      { type: "object-moved", objectId: potionId, from: "main-deck", to: "field" },
+    ]).state;
+    const effect: GrandArchiveContinuousEffect = {
+      kind: "continuous",
+      subjects: { kind: "champion", player: "controller" },
+      affectedSet: "dynamic",
+      duration: { kind: "while-source-in-functional-zone" },
+      layer: { layer: "B", modifies: "type" },
+      change: { kind: "add-characteristic", characteristic: { kind: "class", value: "MAGE" } },
+    };
+    const overrides = new Map<GrandArchiveObjectId, GrandArchiveDerivedCharacteristics>();
+    const evaluation = {
+      program,
+      state: field,
+      controllerId: p1,
+      bindings: {},
+      characteristicOverrides: overrides,
+    };
+    const applies = (id: GrandArchiveObjectId) =>
+      grandArchiveContinuousEffectAffectsObject(effect, [], {}, field.objects[id]!, evaluation);
+    const reads = vi.spyOn(overrides, "get");
+    expect(applies(potionId)).toBe(false);
+    // Enumerating every possible champion here used to re-enter the same
+    // class boon through every other permanent on its controller's field.
+    expect(reads.mock.calls).toEqual([[potionId]]);
+
+    const asChampion = grandArchiveObjectCurrentCharacteristics(
+      program,
+      field,
+      field.objects[mine]!,
+    );
+    overrides.set(potionId, asChampion);
+    overrides.set(otherPotion, asChampion);
+    expect(applies(potionId)).toBe(true);
+    expect(applies(mine)).toBe(true);
+    expect(applies(theirs)).toBe(false);
+    expect(applies(otherPotion)).toBe(false);
+    const champions = resolveGrandArchiveSubjectObjects(effect.subjects, evaluation);
+    expect(champions.map((object) => object.id)).toEqual([mine, potionId]);
+  });
+
   it("lets Potion Infusion's catalog effect turn an Item into a lethal, attack-capable Ally", () => {
     const fixture = setup(
       [potion, potionInfusionAnimate],
@@ -231,11 +291,29 @@ describe("Grand Archive Layer B/C characteristics", () => {
       { type: "object-moved", objectId: potionId, from: "main-deck", to: "field" },
     ]).state;
     const printed = resolutionEffect(potionInfusionAnimate);
-    if (printed.kind !== "reflexive") throw new Error("Potion Infusion must be reflexive");
-    const animated = executeEffect(fixture.program, entered, fixture.p1, printed.consequence, {
+    const alreadyRested = new GrandArchiveTransactionKernel().transact(entered, [
+      { type: "object-state-changed", objectId: potionId, state: "rested", value: true },
+    ]).state;
+    const skipped = executeEffect(fixture.program, alreadyRested, fixture.p1, printed, {
+      "target-potion": [potionId],
+    }).state;
+    expect(
+      grandArchiveObjectCurrentCharacteristics(fixture.program, skipped, skipped.objects[potionId]!)
+        .types,
+    ).toEqual(["ITEM"]);
+    const animated = executeEffect(fixture.program, entered, fixture.p1, printed, {
       "target-potion": [potionId],
     }).state;
     const animatedPotion = animated.objects[potionId]!;
+    expect(animatedPotion.states.has("rested")).toBe(true);
+    const field = projectGrandArchiveViewerState(
+      fixture.program,
+      animated,
+      fixture.p1,
+    ).players.find((player) => player.id === fixture.p1)!.zones.field;
+    expect(field.visibility).toBe("visible");
+    if (field.visibility !== "visible") throw new Error("Expected a public field");
+    expect(field.objects.find((object) => object.id === potionId)?.damageLifetime).toBe("ally");
     expect(
       grandArchiveObjectCurrentCharacteristics(fixture.program, animated, animatedPotion),
     ).toMatchObject({
@@ -263,8 +341,11 @@ describe("Grand Archive Layer B/C characteristics", () => {
       }),
     ).toBe(4);
 
+    const awake = new GrandArchiveTransactionKernel().transact(animated, [
+      { type: "object-state-changed", objectId: potionId, state: "rested", value: false },
+    ]).state;
     const attackState: GrandArchiveMatchState = {
-      ...animated,
+      ...awake,
       players: {
         ...animated.players,
         [fixture.p1]: { ...animated.players[fixture.p1]!, hasTakenFirstTurn: true },
@@ -286,7 +367,7 @@ describe("Grand Archive Layer B/C characteristics", () => {
     ).not.toThrow();
 
     const damaged = new GrandArchiveTransactionKernel().transact(animated, [
-      { type: "damage-marked", objectId: potionId, amount: 4 },
+      { type: "damage-marked", asTemporaryDamage: true, objectId: potionId, amount: 4 },
     ]).state;
     expect(collectGrandArchiveStateBasedEvents(fixture.program, damaged)).toEqual(
       expect.arrayContaining([
@@ -300,7 +381,9 @@ describe("Grand Archive Layer B/C characteristics", () => {
     );
   });
 
-  it("applies Fracturize's type setting, retained subtypes, and loss of Unique to state checks", () => {
+  // https://api.gatcg.com/cards/fracturize, 9 August 2023. The original
+  // name and stats stay. The original types and subtypes do not.
+  it("replaces Fracturize's target types and subtypes and removes Unique for state checks", () => {
     const fixture = setup(
       [uniqueRelic, fracturize],
       [
@@ -331,7 +414,9 @@ describe("Grand Archive Layer B/C characteristics", () => {
       {
         supertypes: [],
         types: ["PHANTASIA"],
-        subtypes: ["ACCESSORY", "CLERIC", "FRACTAL"],
+        names: ["Twin Relic"],
+        classes: ["CLERIC"],
+        subtypes: ["CLERIC", "FRACTAL"],
       },
     );
     expect(

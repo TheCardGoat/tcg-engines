@@ -311,6 +311,11 @@ describe("deal-damage-effect", () => {
     );
 
     expect(ctx.cards.require(targetId).meta.damage).toBe(0);
+    // CR 1.9.5. The source dealt damage. The target did not take damage.
+    expect(ctx.G.triggeredAbilities?.pendingEvents.map((entry) => entry.event)).toEqual([
+      "deal-damage",
+    ]);
+    expect(ctx.G.triggeredAbilities?.pendingEvents[0]?.eventSnapshot?.damageDealt).toBe(0);
   });
 
   it("stops reducing damage after the temporary Resist expires", () => {

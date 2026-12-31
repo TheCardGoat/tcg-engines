@@ -40,6 +40,22 @@ export const swuKnobbyWhiteIceSpider = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010178_EN_Knobby_White_Ice_Spider_d07035d2fd.png",
     },
+    {
+      id: "4195487714",
+      artId: "swu-db:4195487714",
+      setCode: "ASH",
+      collectorNumber: "442",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/442.png",
+    },
+    {
+      id: "9201339293",
+      artId: "swu-db:9201339293",
+      setCode: "ASH",
+      collectorNumber: "680",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/680.png",
+    },
   ],
   abilities: [
     {

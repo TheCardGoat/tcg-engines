@@ -34,11 +34,8 @@ export const figmentOfTenacity = definePitchFamily(fabPitchFamilies["figment-of-
           },
           duration: "this-turn",
           appliesTo: {
-            next: {
-              typeBox: {
-                subtypes: ["Attack"],
-              },
-            },
+            next: {},
+            events: ["attack"],
           },
         },
       },

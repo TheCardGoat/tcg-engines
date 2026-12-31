@@ -51,9 +51,9 @@ describe("FAB deck reorder prompt", () => {
           name: /position \d of \d\. drag to reorder/i,
         });
         expect(dragHandles).toHaveLength(candidateCount);
-        expect(prompt.querySelectorAll('img[data-art-variant="no-text"]')).toHaveLength(
-          candidateCount,
-        );
+        expect(
+          prompt.querySelectorAll('[data-art-variant="no-text"] img.sim-card-image'),
+        ).toHaveLength(candidateCount);
       });
 
       fireEvent.keyDown(dragHandles[0]!, { key: "ArrowRight" });
@@ -74,7 +74,7 @@ describe("FAB deck reorder prompt", () => {
         expect(within(optPrompt).getByText("Skullbone Crosswrap")).not.toBeNull();
         expect(within(optPrompt).getByRole("heading", { name: "Keep on top" })).not.toBeNull();
         expect(within(optPrompt).getByRole("heading", { name: "Put on bottom" })).not.toBeNull();
-        expect(optPrompt.querySelectorAll("img")).toHaveLength(1);
+        expect(optPrompt.querySelectorAll("img.sim-card-image")).toHaveLength(1);
         const sourceName = within(optPrompt).getByRole("button", { name: "Skullbone Crosswrap" });
         fireEvent.mouseEnter(sourceName);
         await waitFor(() => {
@@ -82,7 +82,9 @@ describe("FAB deck reorder prompt", () => {
           expect(preview.getAttribute("data-visible")).toBe("true");
           // The catalog now carries printed art for this card, so the name
           // reference previews the real image instead of the text fallback.
-          expect(preview.querySelector("img")?.getAttribute("alt")).toBe("Skullbone Crosswrap");
+          expect(
+            preview.querySelector<HTMLImageElement>("img.sim-card-image")?.getAttribute("alt"),
+          ).toBe("Skullbone Crosswrap");
         });
         fireEvent.mouseLeave(sourceName);
 

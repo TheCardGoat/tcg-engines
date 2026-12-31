@@ -1,3 +1,5 @@
+import { forkedLightningRed } from "./forked-lightning.ts";
+import { flashBoltBlue, flashBoltRed } from "../instants/flash-bolt.ts";
 import { describe, it } from "vitest";
 import {
   FAB_MANUAL_HARNESS,
@@ -122,5 +124,48 @@ describe("Amulet of Intervention (EVR180) AAA", () => {
     Bravo.play(aetherWildfireRed);
     game.helpers.passPriorityTo(Dash);
     Dash.expectActivationRejected(amuletOfInterventionBlue);
+  });
+  it.each([true, false])(
+    "stack: check simultaneous assignments to the same hero (%s)",
+    (sameHero) => {
+      const game = FabTestEngine.start(
+        { hero: bravo, hand: [forkedLightningRed], resourcePoints: 3, life: 20, deck: 6 },
+        { hero: dash, arena: [amuletOfInterventionBlue], life: 4, deck: 6 },
+        FAB_MANUAL_HARNESS,
+      );
+      const Bravo = game.as(bravo);
+      const Dash = game.as(dash);
+      game.playInstance(Bravo.id, Bravo.ref(forkedLightningRed).instanceId, {}, "explicit");
+      Bravo.targetRequired(Dash);
+      Bravo.targetRequired(sameHero ? Dash : Bravo);
+      game.helpers.passPriorityTo(Dash);
+      if (sameHero) Dash.activate(amuletOfInterventionBlue);
+      else Dash.expectActivationRejected(amuletOfInterventionBlue);
+      game.untilIdle();
+      expectFabPlayer(Dash).toHaveLife(sameHero ? 1 : 2);
+      expectFabPlayer(Bravo).toHaveLife(sameHero ? 20 : 18);
+      expectFabCard(Dash, amuletOfInterventionBlue).toBeIn(sameHero ? "graveyard" : "arena");
+    },
+  );
+  it("stack: separate sources become lethal only after the first packet is dealt", () => {
+    const game = FabTestEngine.start(
+      { hero: bravo, hand: [flashBoltRed, flashBoltBlue], resourcePoints: 4, life: 20, deck: 6 },
+      { hero: dash, arena: [amuletOfInterventionBlue], life: 4, deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Bravo = game.as(bravo);
+    const Dash = game.as(dash);
+    Bravo.play(flashBoltRed, { target: Dash.id });
+    Bravo.play(flashBoltBlue, { target: Dash.id });
+    game.helpers.passPriorityTo(Dash);
+    Dash.expectActivationRejected(amuletOfInterventionBlue);
+    expectFabCard(Dash, amuletOfInterventionBlue).toBeIn("arena");
+    game.passBoth();
+    expectFabPlayer(Dash).toHaveLife(3);
+    game.helpers.passPriorityTo(Dash);
+    Dash.activate(amuletOfInterventionBlue);
+    game.untilIdle();
+    expectFabPlayer(Dash).toHaveLife(1);
+    expectFabCard(Dash, amuletOfInterventionBlue).toBeIn("graveyard");
   });
 });

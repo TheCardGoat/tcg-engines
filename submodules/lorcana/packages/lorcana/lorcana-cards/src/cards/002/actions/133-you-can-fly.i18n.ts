@@ -18,7 +18,7 @@ export const youCanFlyI18n: Record<Languages, I18nProperties> = {
       },
       {
         title:
-          "Choisissez un personnage, il gagne <Insaisissable> jusqu'au début de votre prochain tour.",
+          "Choisissez un personnage qui gagne <Insaisissable> jusqu'au début de votre prochain tour.",
       },
     ],
   },

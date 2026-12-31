@@ -130,6 +130,52 @@ describe("Cyberpunk CardImage preview and inspect", () => {
     vi.useRealTimers();
   });
 
+  test("shows the same printed facts on the board and hover preview until each image loads", () => {
+    setHoverCapability(true);
+    const view = render(
+      <CardImage
+        imageUrl={TEST_IMAGE_URL}
+        alt="Printed runner"
+        previewDetails={{
+          name: "Printed runner",
+          cardType: "unit",
+          cost: 2,
+          power: 3,
+          rules: ["Gain an Eddie."],
+        }}
+      />,
+      { wrapper: Providers },
+    );
+    const board = view.container.querySelector('[data-card-face-state="loading"]')!;
+    expect(board.textContent).toContain("Cost 2");
+    expect(board.textContent).toContain("Gain an Eddie.");
+    fireEvent.mouseEnter(board);
+    const faces = document.querySelectorAll('[data-card-face-state="loading"]');
+    expect(faces).toHaveLength(2);
+    expect(faces[1]!.textContent).toBe(board.textContent);
+    fireEvent.load(board.querySelector("img")!);
+    expect(board.getAttribute("data-card-face-state")).toBe("ready");
+    fireEvent.error(faces[1]!.querySelector("img")!);
+    expect(faces[1]!.getAttribute("data-card-face-state")).toBe("unavailable");
+    expect(faces[1]!.textContent).toContain("Gain an Eddie.");
+  });
+
+  test("inspects a public card without an artwork URL on touch", async () => {
+    setHoverCapability(false);
+    const view = render(
+      <CardImage
+        alt="Printed runner"
+        inspectOnTap
+        previewDetails={{ name: "Printed runner", cardType: "unit", rules: ["Gain an Eddie."] }}
+      />,
+      { wrapper: Providers },
+    );
+    fireEvent.click(view.container.querySelector('[data-card-face-state="unavailable"]')!);
+    const inspect = await view.findByTestId("card-inspect-image");
+    expect(inspect.textContent).toContain("Gain an Eddie.");
+    expect(inspect.querySelector("img")).toBeNull();
+  });
+
   test("uses the owner's chosen back while Legend backs remain distinct", () => {
     setHoverCapability(false);
     const selected =
@@ -143,9 +189,10 @@ describe("Cyberpunk CardImage preview and inspect", () => {
       { wrapper: Providers },
     );
     const images = view.container.querySelectorAll("img");
-    expect(images[0]?.getAttribute("src")).toBe(selected);
+    expect(images[0]?.getAttribute("src")).toBe(`${selected}?artwork-cors=1`);
+    expect(images[0]?.getAttribute("crossorigin")).toBe("anonymous");
     expect(images[1]?.getAttribute("src")).toContain("/cyberpunk/cards/back/card-back.webp");
-    expect(images[2]?.getAttribute("src")).toBe(LEGEND_CARD_BACK);
+    expect(images[2]?.getAttribute("src")).toBe(`${LEGEND_CARD_BACK}?artwork-cors=1`);
   });
 
   test("never mounts leaked private art or opens previews for a face-down card", () => {

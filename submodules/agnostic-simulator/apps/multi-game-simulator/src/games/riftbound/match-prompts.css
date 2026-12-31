@@ -1,0 +1,249 @@
+.riftbound-match-dialog {
+  background: linear-gradient(115deg, #153238, #0c1c25);
+  color: #f2ebd8;
+  border: 1px solid #a18e60;
+  border-radius: 12px 3px;
+  box-shadow: 0 10px 36px #00101599;
+}
+.riftbound-match-dialog .mantine-Modal-title {
+  font:
+    500 22px/1.2 Georgia,
+    serif;
+  color: #ffeac1;
+}
+.riftbound-consent {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  pointer-events: none;
+}
+.riftbound-consent-caption {
+  margin: 0 4px 3px;
+  color: #ffebc1;
+  font:
+    500 clamp(15px, 1.65vmin, 18px)/1.25 Georgia,
+    serif;
+  text-align: end;
+  text-shadow:
+    0 1px 3px #001115,
+    0 0 8px #001115;
+}
+.riftbound-consent-actions {
+  display: flex;
+  white-space: nowrap;
+  gap: clamp(6px, 1vw, 14px);
+  align-items: center;
+}
+.riftbound-consent-actions .riftbound-primary-button {
+  width: auto;
+  min-width: 8em;
+  font-size: clamp(16px, 1.9vmin, 20px);
+}
+.riftbound-consent-secondary {
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  color: #d3e2dd;
+  font: inherit;
+  font-size: 14px;
+  text-shadow:
+    0 1px 3px #001115,
+    0 0 8px #001115;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.riftbound-consent-secondary:hover:enabled,
+.riftbound-consent-secondary:focus-visible {
+  color: #fff1cf;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.riftbound-consent-secondary:focus-visible {
+  outline: 2px solid #9ce7da;
+  outline-offset: -2px;
+}
+.riftbound-consent-secondary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.riftbound-match-dialog .mantine-Modal-header {
+  background: transparent;
+}
+
+/* Keep the board visible while modal focus stays on the hand. */
+.riftbound-opening-spread.mantine-Modal-content {
+  color: #fff3d9;
+  background: radial-gradient(ellipse at center, #071619aa 0%, #06131785 52%, transparent 90%);
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  text-shadow:
+    0 2px 6px #000,
+    0 0 15px #041215;
+}
+.riftbound-opening-spread .riftbound-opening-spread-header {
+  position: static;
+  background: none;
+  padding: 8px;
+  min-height: 0;
+}
+.riftbound-opening-spread .mantine-Modal-title {
+  color: #ffe8ad;
+  font:
+    500 clamp(22px, 4vmin, 42px)/1.1 Georgia,
+    serif;
+}
+.riftbound-opening-spread .riftbound-opening-spread-body {
+  padding: 0 12px 12px;
+  text-align: center;
+  max-width: 100%;
+}
+.riftbound-opening-spread-instruction {
+  font-size: clamp(12px, 2vmin, 16px);
+  margin: 0;
+}
+.riftbound-opening-spread .card-grid {
+  --hand-card-width: min(18vw, 29dvh, 190px);
+  overflow: visible;
+  min-height: 0;
+  gap: clamp(8px, 2vw, 28px);
+  width: max-content;
+  max-width: 100%;
+  margin: clamp(20px, 5vh, 54px) auto clamp(16px, 4vh, 40px);
+}
+.riftbound-opening-spread .card-grid button {
+  width: var(--hand-card-width);
+  rotate: var(--fan-angle, 0deg);
+  transform-origin: center bottom;
+  filter: drop-shadow(0 6px 6px #020a0aba);
+  transition:
+    transform var(--tcg-motion-control, 160ms) ease,
+    rotate var(--tcg-motion-control, 160ms) ease;
+}
+.riftbound-opening-spread .card-grid .sim-card-face {
+  width: 100% !important; /* The shared renderer supplies an inline inventory thumbnail width. */
+}
+.riftbound-opening-spread .card-grid [role="listitem"]:nth-child(1) {
+  --fan-angle: -7deg;
+}
+.riftbound-opening-spread .card-grid [role="listitem"]:nth-child(2) {
+  --fan-angle: -2deg;
+}
+.riftbound-opening-spread .card-grid [role="listitem"]:nth-child(3) {
+  --fan-angle: 2deg;
+}
+.riftbound-opening-spread .card-grid [role="listitem"]:nth-child(4) {
+  --fan-angle: 7deg;
+}
+.riftbound-opening-spread .card-grid button[aria-pressed="true"] {
+  rotate: 0deg;
+  transform: translateY(-10px);
+}
+.riftbound-opening-spread .riftbound-opening-hand-footer {
+  justify-content: center;
+  border: 0;
+  padding: 0;
+}
+@media (max-width: 599px) {
+  .riftbound-opening-spread .card-grid {
+    --hand-card-width: min(34vw, 19dvh, 145px);
+    gap: 12px;
+    margin: 16px auto;
+  }
+  .riftbound-opening-spread .card-grid button {
+    rotate: 0deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .riftbound-opening-spread .card-grid button {
+    transition: none;
+  }
+}
+.riftbound-opening-hand-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #ad976b66;
+}
+.riftbound-opening-hand-footer > span {
+  color: #e6d7b6;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.riftbound-opening-hand-footer button {
+  width: auto;
+  min-width: min(185px, 65%);
+}
+/* Both the tabletop and portaled hand overlay use the viewport as their anchor. */
+.riftbound-decision-corner {
+  position: fixed;
+  z-index: 35;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  max-width: calc(100vw - 24px);
+}
+body:has(.riftbound-opening-spread) .riftbound-hosted-dock {
+  visibility: hidden;
+}
+.riftbound-opening-spread:has(.riftbound-decision-corner) {
+  padding-bottom: 60px;
+}
+.riftbound-opponent-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(280px, 68vw);
+  padding: 9px 14px;
+  color: #fff0c8;
+  text-shadow: 0 1px 5px #050b10;
+  background: linear-gradient(90deg, #0b2128ef, #101c25f2);
+  border-inline-end: 2px solid #d5b87a;
+  border-radius: 12px 2px;
+  pointer-events: none;
+}
+.riftbound-opponent-status strong {
+  display: block;
+  font:
+    600 clamp(14px, 2vmin, 18px)/1.2 Georgia,
+    serif;
+}
+.riftbound-opponent-status small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  color: #c2d6d3;
+}
+.riftbound-opponent-signal {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  height: 32px;
+  color: #a4e7da;
+  border-radius: 50%;
+  border: 1px solid #76b8ad;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-waiting] > .riftbound-opponent-signal {
+    animation: riftbound-wait-pulse 2.6s ease-out var(--tcg-motion-repeat, infinite);
+  }
+}
+@keyframes riftbound-wait-pulse {
+  from {
+    box-shadow: 0 0 0 0 #82dcca77;
+  }
+  75%,
+  to {
+    box-shadow: 0 0 0 6px #82dcca00;
+  }
+}
+
+.riftbound-opening-spread .mantine-Modal-close {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+}

@@ -42,7 +42,7 @@ export const tamatoaHappyAsAClamEnchantedI18n: Record<Languages, I18nProperties>
           "Lorsque vous jouez ce personnage, renvoyez dans votre main jusqu'à 2 objets de votre défausse.",
       },
       {
-        title: "On m'appelle l'Artiste",
+        title: "On m'appelle l'artiste",
         description:
           "Chaque fois que ce personnage est envoyé à l'aventure, vous pouvez jouer un objet gratuitement.",
       },

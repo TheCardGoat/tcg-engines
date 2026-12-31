@@ -36,8 +36,8 @@ export const theWeedwhacker: ItemCard = {
         "{E}, 1 {I} — Chosen character gains Challenger +2 this turn. (They get +2 {S} while challenging.)",
     },
     {
-      title: "CLEAR-CUT 2",
-      description: "{I}, Banish this item — Banish chosen Vineling character.",
+      title: "CLEAR-CUT",
+      description: "2 {I}, Banish this item — Banish chosen Vineling character.",
     },
   ],
   abilities: [

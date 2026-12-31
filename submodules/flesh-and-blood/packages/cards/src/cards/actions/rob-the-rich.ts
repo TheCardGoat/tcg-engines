@@ -28,7 +28,8 @@ export const robTheRich = definePitchFamily(fabPitchFamilies["rob-the-rich"], {
             kind: "any",
           },
           observes: {
-            kind: "none",
+            kind: "source",
+            selector: "object",
           },
         },
       },

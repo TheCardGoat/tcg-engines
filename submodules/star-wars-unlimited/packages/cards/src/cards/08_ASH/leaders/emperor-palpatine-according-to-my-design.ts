@@ -43,6 +43,22 @@ export const swuEmperorPalpatineAccordingToMyDesign = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010015_EN_Emperor_Palpatine_Leader_27c8328a5b.png",
     },
+    {
+      id: "1859992396",
+      artId: "swu-db:1859992396",
+      setCode: "ASH",
+      collectorNumber: "781",
+      rarity: "special",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/781.png",
+    },
+    {
+      id: "9509449582",
+      artId: "swu-db:9509449582",
+      setCode: "ASH",
+      collectorNumber: "279",
+      rarity: "special",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/279.png",
+    },
   ],
   abilities: [
     {

@@ -44,6 +44,22 @@ export const swuGrandAdmiralThrawnVictoryIsMine = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010004_EN_Grand_Admiral_Thrawn_Leader_2700e21a07.png",
     },
+    {
+      id: "4473469732",
+      artId: "swu-db:4473469732",
+      setCode: "ASH",
+      collectorNumber: "770",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/770.png",
+    },
+    {
+      id: "8302074788",
+      artId: "swu-db:8302074788",
+      setCode: "ASH",
+      collectorNumber: "268",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/268.png",
+    },
   ],
   abilities: [
     {

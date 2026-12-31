@@ -8,8 +8,17 @@
   border-radius: 8px;
   overflow: hidden;
 }
-.railLabel { display: grid; place-items: center; padding: 8px; font-size: 12px; }
-.summary { display: block; padding: 4px 8px; font-size: 10px; }
+.railLabel {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  font-size: 12px;
+}
+.summary {
+  display: block;
+  padding: 4px 8px;
+  font-size: 10px;
+}
 .field {
   display: flex;
   gap: 10px;
@@ -20,7 +29,10 @@
   height: 100%;
   scrollbar-width: thin;
 }
-.field[data-axis="vertical"] { flex-direction: column; align-items: center; }
+.field[data-axis="vertical"] {
+  flex-direction: column;
+  align-items: center;
+}
 .card {
   flex: 0 0 auto;
   width: 78px;
@@ -30,5 +42,13 @@
   background: transparent;
   color: inherit;
 }
-.card:focus-visible { outline: 3px solid var(--game-accent); outline-offset: 2px; }
-.inventory { display: grid; gap: 12px; padding: 12px; font-size: 12px; }
+.card:focus-visible {
+  outline: 3px solid var(--game-accent);
+  outline-offset: 2px;
+}
+.inventory {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  font-size: 12px;
+}

@@ -14,10 +14,6 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
-    "./SimulatorHarness": {
-      "types": "./src/SimulatorHarness.tsx",
-      "default": "./src/SimulatorHarness.tsx"
-    },
     "./components/*": {
       "types": "./src/components/*.tsx",
       "default": "./src/components/*.tsx"
@@ -29,10 +25,10 @@
   "scripts": {
     "storybook": "storybook dev --host 127.0.0.1 --port 6006 --no-open",
     "build-storybook": "storybook build",
-    "typecheck": "tsc --noEmit",
-    "check-types": "tsc --noEmit",
-    "format": "vp fmt ./src",
-    "lint": "vp lint ./src",
+    "typecheck": "bun check --no-script",
+    "check-types": "bun check --no-script",
+    "format": "bun fmt --no-script ./src",
+    "lint": "bun lint --no-script ./src",
     "test": "vp test run src"
   },
   "dependencies": {

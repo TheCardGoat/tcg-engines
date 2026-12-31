@@ -5,6 +5,22 @@ import { applyAction } from "../src/reducer";
 import { addCharacter, bareState, statOf, weakCharacterId } from "./helpers";
 
 describe("combat", () => {
+  it("uses the corrected N-sakura damage of one against a Leader", () => {
+    const state = bareState({ leaderP1: "N-012", leaderP2: "N-001" });
+    const attacker = addCharacter(state, "p1", "N-sakura");
+    const declared = applyAction(state, {
+      type: "DECLARE_ATTACK",
+      player: "p1",
+      attackerUid: attacker.uid,
+      attackerKind: "character",
+      targetKind: "leader",
+      targetUid: "leader:p2",
+    });
+    const hit = applyAction(declared, { type: "PASS_COUNTER", player: "p2" });
+    expect(hit.players.p2.life).toBe(14);
+    expect(hit.log.find((entry) => entry.key === "log.hitLeader")?.values?.amount).toBe(1);
+    expect(state.players.p2.life).toBe(15);
+  });
   it("attack on leader reduces life by the attacker's damage stat", () => {
     const state = bareState();
     const attacker = addCharacter(state, "p1", "N-004"); // damage 1, power 5

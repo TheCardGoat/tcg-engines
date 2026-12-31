@@ -1,14 +1,13 @@
-import { describe } from "vitest";
+import { copies } from "../../../testing/card-scenario.ts";
+import { pantheon } from "../../../testing/pantheon.ts";
+import { seaspriteDiver } from "../../SP4/allies/seasprite-diver.ts";
+import { describe, it, expect } from "vitest";
 import { greaterBoonOfKanaloa } from "./greater-boon-of-kanaloa.ts";
-
 import { proveLevelLockedBoon } from "../../../testing/level-locked-boon.ts";
-/** @covers xqkjh2YMT1-a1 */
-describe("Greater Boon of Kanaloa — Level Locked", () => {
-  proveLevelLockedBoon({ card: greaterBoonOfKanaloa, threshold: 2 });
-});
-
-import { expect, it } from "vitest";
-import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
+import {
+  GrandArchiveTestEngine,
+  grandArchiveObjectActiveKeywords,
+} from "@tcg/grand-archive-engine/testing";
 import type { GrandArchivePantheonPlayerSetup } from "@tcg/grand-archive-engine/runtime";
 import { lineageTestChampion } from "../../../testing/champion-lineage.ts";
 import {
@@ -20,6 +19,11 @@ import { lesserBoonOfApollo } from "./lesser-boon-of-apollo.ts";
 import { pantheonBarrier } from "../tokens/pantheon-barrier.ts";
 import { woodlandSquirrels } from "../../DOA/allies/woodland-squirrels.ts";
 import { singeingLeap } from "../../PTM/actions/singeing-leap.ts";
+
+/** @covers xqkjh2YMT1-a1 */
+describe("Greater Boon of Kanaloa — Level Locked", () => {
+  proveLevelLockedBoon({ card: greaterBoonOfKanaloa, threshold: 2 });
+});
 
 /** @covers xqkjh2YMT1-a3 */
 describe("Greater Boon of Kanaloa end-phase recovery", () => {
@@ -168,3 +172,38 @@ describe("Greater Boon of Kanaloa end-phase recovery", () => {
         }
       }, 30_000); // Long three-player integration sequence, including 16-reserve bestowment.
 });
+
+/** @covers xqkjh2YMT1-a2 */
+/** @covers xqkjh2YMT1-a4 */
+for (const [sizes, cost] of [
+  [[7, 7, 7, 7], 16],
+  [[7, 8, 7, 9], 8],
+  [[8, 8, 8, 8], 0],
+] as const)
+  it(`counts qualifying graveyards ${sizes.join(", ")} and improves only friendly Water allies`, () => {
+    const { game, p, q, object, stat, bestow, command } = pantheon(greaterBoonOfKanaloa, {
+      reserve: 17,
+      level: 2,
+      zones: { graveyard: copies(sizes[0]), field: [seaspriteDiver, woodlandSquirrels] },
+      second: { graveyard: copies(sizes[1]), field: [seaspriteDiver] },
+      third: { graveyard: copies(sizes[2]) },
+      fourth: { graveyard: copies(sizes[3]) },
+    });
+    const water = p.card(seaspriteDiver),
+      enemy = q.card(seaspriteDiver),
+      ordinary = p.card(woodlandSquirrels, { zone: "field" });
+    const stats = (ref: typeof water) => [
+      stat(ref, "power"),
+      stat(ref, "life"),
+      ...grandArchiveObjectActiveKeywords(game.program, game.state, object(ref))
+        .map((k) => k.name)
+        .sort(),
+    ];
+    expect(stats(water)).toEqual([2, 3]);
+    expect(p.tryExecute(command(cost + 1)).ok).toBe(false);
+    bestow(cost);
+    expect(p.zone("memory")).toHaveLength(cost);
+    expect(stats(water)).toEqual([3, 4, "intercept", "vigor"]);
+    expect(stats(enemy)).toEqual([2, 3]);
+    expect(stats(ordinary)).toEqual([1, 1]);
+  });

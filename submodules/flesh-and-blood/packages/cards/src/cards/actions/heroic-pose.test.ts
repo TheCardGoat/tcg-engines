@@ -10,7 +10,7 @@ import { dash } from "../heroes/dash.ts";
 import { brutalAssaultBlue } from "../shared/test-recipients.ts";
 import { snatchRed } from "./snatch.ts";
 import { tuffnut } from "../heroes/tuffnut.ts";
-import { heroicPoseRed } from "./heroic-pose.ts";
+import { heroicPoseRed, heroicPoseYellow, heroicPoseBlue } from "./heroic-pose.ts";
 
 /**
  * Heroic Pose (SUP057) — Revered Action, cost 1, 2{d}, go again.
@@ -19,11 +19,15 @@ import { heroicPoseRed } from "./heroic-pose.ts";
  */
 
 describe("heroic-pose family AAA", () => {
-  it("happy: next attack this turn gets +3{p} and the crowd cheers (Toughness)", () => {
+  it.each([
+    { card: heroicPoseRed, expected: 7 },
+    { card: heroicPoseYellow, expected: 6 },
+    { card: heroicPoseBlue, expected: 5 },
+  ])("$card.slug increases the next attack and cheers the hero", ({ card, expected }) => {
     const game = FabTestEngine.start(
       {
         hero: tuffnut,
-        hand: [heroicPoseRed, brutalAssaultBlue],
+        hand: [card, brutalAssaultBlue],
         resourcePoints: 3,
         actionPoints: 1,
         deck: 6,
@@ -33,13 +37,13 @@ describe("heroic-pose family AAA", () => {
     );
     const Tuffnut = game.as(tuffnut);
 
-    Tuffnut.play(heroicPoseRed);
+    Tuffnut.play(card);
     game.helpers.resolveUntilIdle({ ordering: "listed" });
     expectFabPlayer(Tuffnut).toHaveTokenCount("toughness", 1);
 
     Tuffnut.playAttack(brutalAssaultBlue);
     game.advanceCombatTo("defend");
-    expectCombat(game).toHaveAttackPower(7);
+    expectCombat(game).toHaveAttackPower(expected);
   });
 
   it("boundary: a second attack this turn stays at printed 4{p}", () => {

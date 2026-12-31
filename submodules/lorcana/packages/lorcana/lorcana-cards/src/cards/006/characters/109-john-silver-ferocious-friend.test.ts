@@ -12,7 +12,7 @@ const ally = createMockCharacter({
 });
 
 describe("John Silver - Ferocious Friend", () => {
-  describe("YOU HAVE TO CHART YOUR OWN COURSE - Whenever this character quests, you may deal 1 damage to one of your other characters. If you do, ready that character. They cannot quest this turn.", () => {
+  describe("CHART YOUR OWN COURSE - Whenever this character quests, you may deal 1 damage to one of your other characters. If you do, ready that character. They cannot quest this turn.", () => {
     it("deals 1 damage to chosen ally and readies them with cant-quest restriction when optional is accepted", () => {
       const testEngine = LorcanaMultiplayerTestEngine.createWithFixture({
         play: [

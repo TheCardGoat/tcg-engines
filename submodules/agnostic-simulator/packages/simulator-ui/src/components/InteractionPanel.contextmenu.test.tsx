@@ -7,9 +7,6 @@ import { afterEach, describe, expect, test } from "vite-plus/test";
 import { CardContextMenuController } from "./CardContextMenu";
 import { InteractionPanel } from "./InteractionPanel";
 
-(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
-  true;
-
 const unit: SimulatorEntity = {
   id: "unit-a",
   title: "Test Unit",

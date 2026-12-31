@@ -36,6 +36,22 @@ export const swuBuyTime = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010091_EN_Buy_Time_a963b38218.png",
     },
+    {
+      id: "0394946994",
+      artId: "swu-db:0394946994",
+      setCode: "ASH",
+      collectorNumber: "355",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/355.png",
+    },
+    {
+      id: "7016424901",
+      artId: "swu-db:7016424901",
+      setCode: "ASH",
+      collectorNumber: "593",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/593.png",
+    },
   ],
   abilities: [
     {

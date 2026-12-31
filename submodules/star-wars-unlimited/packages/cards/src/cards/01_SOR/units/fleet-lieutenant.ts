@@ -56,6 +56,14 @@ export const swuFleetLieutenant = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//0132498en_Fleet_Lieutenant_HYP_Foil_3c825a8491.png",
     },
+    {
+      id: "3426555630",
+      artId: "swu-db:3426555630",
+      setCode: "SOR",
+      collectorNumber: "498",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/498.png",
+    },
   ],
   abilities: [
     {

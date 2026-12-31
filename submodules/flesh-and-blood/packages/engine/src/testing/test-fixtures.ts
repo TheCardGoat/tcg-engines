@@ -1,5 +1,6 @@
 import {
   registerFabCardDefinition,
+  startsEquippedFaceDown,
   toFabCardDefinition,
   type FabCardDefinitionInput,
 } from "../cards.ts";
@@ -592,6 +593,7 @@ export function deriveFabTestPublicCardIdentities(
   cardDefinitions: Readonly<Record<string, FabCardDefinitionInput>>,
 ): readonly import("@tcg/flesh-and-blood-types").FabPublicCardIdentity[] {
   const namesByCanonicalId = new Map<string, Set<string>>();
+  const diseaseTokenIds = new Set<string>();
   for (const definition of Object.values(cardDefinitions)) {
     const registered = registerFabCardDefinition(definition);
     const names =
@@ -602,6 +604,12 @@ export function deriveFabTestPublicCardIdentities(
             registered.layout.kind === "transcend"
           ? [registered.layout.front.name, registered.layout.back.name]
           : registered.base.names;
+    if (
+      registered.base.typeBox.metatypes.includes("Token") &&
+      registered.base.typeBox.subtypes.includes("Disease")
+    ) {
+      diseaseTokenIds.add(definition.canonicalId);
+    }
     const collected = namesByCanonicalId.get(definition.canonicalId) ?? new Set<string>();
     for (const name of names) collected.add(name);
     namesByCanonicalId.set(definition.canonicalId, collected);
@@ -609,6 +617,7 @@ export function deriveFabTestPublicCardIdentities(
   return [...namesByCanonicalId].map(([canonicalId, names]) => ({
     canonicalId,
     names: [...names],
+    ...(diseaseTokenIds.has(canonicalId) ? { isDiseaseToken: true } : {}),
   }));
 }
 
@@ -1359,6 +1368,9 @@ export function createFabTestState(fixture: FabTestFixture = {}): FabMatchState 
       }
     }
     // CR 8.3.36 cloaked: equip face-down; CR 8.3.30 modular: zone subtype stamp.
+    const heroId = state.players[playerId]?.heroCardId;
+    const startingHero = heroId && state.objects[heroId]?.canonicalId;
+    const startingHeroDefinition = startingHero ? state.cardDefinitions[startingHero] : undefined;
     const zoneSubtype = {
       head: "Head",
       chest: "Chest",
@@ -1369,7 +1381,7 @@ export function createFabTestState(fixture: FabTestFixture = {}): FabMatchState 
       for (const instanceId of state.containers.zonesByPlayerId[playerId]![zone]) {
         const def = state.cardDefinitions[state.objects[instanceId]?.canonicalId ?? ""];
         if (!def) continue;
-        if (baseKeywordNames(def).includes("cloaked")) {
+        if (startsEquippedFaceDown(def, startingHeroDefinition)) {
           setFabFixtureObjectSetup(state, instanceId, { faceDown: true });
         }
         if (baseKeywordNames(def).includes("modular")) {

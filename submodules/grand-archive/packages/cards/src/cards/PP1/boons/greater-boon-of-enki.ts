@@ -142,7 +142,7 @@ export const greaterBoonOfEnki: GrandArchiveCard<GrandArchiveAbilityDefinition, 
               },
               unique: true,
               candidates: {
-                kind: "card",
+                kind: "object",
                 binding: "summoned-token-batch",
               },
             },

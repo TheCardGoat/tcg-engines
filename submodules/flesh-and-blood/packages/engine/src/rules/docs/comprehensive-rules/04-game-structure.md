@@ -31,7 +31,7 @@ to `packages/engine/src`.
 | 4.1.3  | OUT OF SCOPE      | The engine accepts `firstPlayerId`; random selection and previous-game loser choice belong to match setup/UI and are explicitly outside this change.                          |
 | 4.1.4  | COVERED ELSEWHERE | `pregame.test.ts` — “classifies single-list arena cards and defaults to saved main deck cards.”                                                                               |
 | 4.1.4a | COVERED ELSEWHERE | `pregame.test.ts` — legal equipment loadout cases and “rejects duplicate body use, 2H combinations, and arena cards in the deck.”                                             |
-| 4.1.4b | DEFERRED          | Opponent-hidden, face-down arena selection during an interactive pregame procedure lacks an end-to-end engine proof.                                                          |
+| 4.1.4b | COVERED ELSEWHERE | `flesh-and-blood-server-adapter/src/index.test.ts` — “locks only legal arena cards and reveals no private deck or inventory (CR 4.1.4–6)”.                                    |
 | 4.1.5  | COVERED ELSEWHERE | `pregame.test.ts` — saved-main reconciliation and official deck/pool validation cases.                                                                                        |
 | 4.1.5a | COVERED ELSEWHERE | `pregame.test.ts` — “rejects duplicate body use, 2H combinations, and arena cards in the deck.”                                                                               |
 | 4.1.5b | COVERED ELSEWHERE | Meta-static starting-zone selections are represented by fixture `startOfGameCards`; specialized hero acceptance tests exercise the resulting zones.                           |
@@ -43,7 +43,7 @@ to `packages/engine/src`.
 | 4.1.7a | COVERED ELSEWHERE | `engine.test.ts` — “shuffles deterministically from the seed”; seated deck selection is immutable after initialization.                                                       |
 | 4.1.7b | COVERED ELSEWHERE | `engine.test.ts` — “hides the deck order from its owner and keeps own hand visible.”                                                                                          |
 | 4.1.8  | COVERED ELSEWHERE | `pregame.test.ts` equipment seating cases plus equip-trigger bootstrap acceptance exercise authoritative equipment zones and start-game equip observations.                   |
-| 4.1.8a | DEFERRED          | Multiple simultaneous start-of-game trigger ordering by the first-turn player lacks a dedicated public-choice acceptance test.                                                |
+| 4.1.8a | PROVEN            | `engine.test.ts` — “runs turn 1's Start Phase before opening action priority (2 equip triggers)” rejects the other player's order and accepts the first player's choice before resolving both copies of Seasoned Saviour.|
 | 4.1.8b | DEFERRED          | Turn-only triggers being suppressed during start-of-game lacks a dedicated behavioral boundary test.                                                                          |
 | 4.1.9  | PROVEN            | `engine.test.ts` — “seats both players, draws opening hands, and gives the first player priority” asserts both hands equal their heroes' intellect and the first seat begins. |
 
@@ -51,8 +51,8 @@ to `packages/engine/src`.
 
 | CR    | Status            | Evidence or gap                                                                                                                                                                                                                                                      |
 | ----- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 4.2.1 | DEFERRED          | Start Phase is automatic, but no dedicated public test proves that neither player receives priority inside it.                                                                                                                                                       |
-| 4.2.2 | COVERED ELSEWHERE | `rules/end-turn-procedure.test.ts` — “holds the turn transition at an end-phase triggered layer before granting next-turn priority” proves trigger settlement precedes next-turn priority. Start-of-turn duration/event details need their specialized effect tests. |
+| 4.2.1 | PROVEN            | `engine.test.ts` covers turn one with 0–2 equip triggers. `04-game-structure.test.ts` — “4.2.1: resolves the next player's Might before opening action priority” covers a later turn with playable Instants.                                                         |
+| 4.2.2 | COVERED ELSEWHERE | `rules/card-behavior/proven/equipment/equipment-fyendal-s-spring-tunic.test.ts` — “core mechanic: start of turn, accepting the optional counter adds energy (1→2→3)” covers the start-of-turn trigger.                                                              |
 | 4.2.3 | PROVEN            | `04-game-structure.test.ts` — “4.3.2: action phase grants the turn player 1 action point” observes the automatic transition into Action Phase.                                                                                                                       |
 
 ## 4.3 Action Phase
@@ -70,13 +70,13 @@ to `packages/engine/src`.
 
 | CR     | Status            | Evidence or gap                                                                                                                                                                                                                                                                                                                                                                                                           |
 | ------ | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 4.4.1  | DEFERRED          | The phase is procedural, but a dedicated boundary test that no player receives priority between its automatic steps is missing.                                                                                                                                                                                                                                                                                           |
-| 4.4.2  | COVERED ELSEWHERE | `rules/end-turn-procedure.test.ts` — “holds the turn transition at an end-phase triggered layer before granting next-turn priority.”                                                                                                                                                                                                                                                                                      |
+| 4.4.1  | PROVEN           | `rules/end-turn-procedure.test.ts` — “restores a simultaneous end-phase choice without permitting a pass or instant” and “resolves end-phase triggers without offering priority before the next action phase.”                                                                                                                                                                                                           |
+| 4.4.2  | PROVEN           | `packages/cards/src/cards/actions/restless-shieldmaiden.test.ts` — both orders of simultaneous Decay and Blood Debt at one life. `rules/end-turn-procedure.test.ts` covers settlement on restore.                                                                                                                                                                                                                        |
 | 4.4.3  | PROVEN            | `04-game-structure.test.ts` — “4.4.3 / 4.4.3f: both players' draw events update history and trigger before turn advance” proves a procedure step settles triggers before 4.4.4.                                                                                                                                                                                                                                           |
 | 4.4.3a | COVERED ELSEWHERE | `acceptance/rules/ally-contract.test.ts` — “8.2.8b: end phase resets combat damage on an ally to its base life.”                                                                                                                                                                                                                                                                                                          |
 | 4.4.3b | COVERED ELSEWHERE | `acceptance/rules/end-turn-arsenal-choice.test.ts` proves choose, decline, occupied-zone skip, face-down placement, and both turn-1 refills.                                                                                                                                                                                                                                                                              |
 | 4.4.3c | PROVEN            | `04-game-structure.test.ts` proves one-card bottoming and a persisted private multi-card ordering decision.                                                                                                                                                                                                                                                                                                               |
-| 4.4.3d | DEFERRED          | End-phase untap exists in the procedure but lacks a focused player-visible Chapter 4 acceptance test.                                                                                                                                                                                                                                                                                                                     |
+| 4.4.3d | PROVEN            | `04-game-structure.test.ts` — “4.4.3d: only the turn player's permanents untap before the next turn.” `acceptance/tokens/goldkiss-rum-token.test.ts` covers an untap restriction.                                                                                                                                                                                                                                         |
 | 4.4.3e | PROVEN            | `04-game-structure.test.ts` — “4.4.3e: resource points are lost at end of turn” and “4.4.3e/f” assert AP/RP cleanup.                                                                                                                                                                                                                                                                                                      |
 | 4.4.3f | PROVEN            | `04-game-structure.test.ts` proves real attack/defend turn 1 refill, later-turn exclusion, at/above intellect, per-seat intellect, short/empty decks without deck-out, shared-library uniqueness/order, and correctly attributed draw history/triggers. Persisted Arsenal/pitch-order tests prove resume equivalence; adapter and practice integration tests prove privacy-safe projections and the rendered hand refill. |
 | 4.4.4  | PROVEN            | Chapter 4 turn-1/turn-2 cases assert the next seat and turn number; `rules/end-turn-procedure.test.ts` proves this-turn intellect expires only after its final draw. Extra-turn ordering is covered by the CR 6 test above.                                                                                                                                                                                               |
@@ -85,7 +85,7 @@ to `packages/engine/src`.
 
 | CR     | Status       | Evidence or gap                                                                                                                                                      |
 | ------ | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 4.5.1  | PROVEN       | `04-game-structure.test.ts` life-zero and concede cases expose an immediate game-over result and winner.                                                             |
+| 4.5.1  | PROVEN       | `04-game-structure.test.ts` covers zero life and concession. JDG001 with Glyph Overlay stops before the next ability could grant life.                               |
 | 4.5.1a | OUT OF SCOPE | Product scope is exactly two seated players, so one player's loss always ends the game; removing a defeated seat from a continuing multiplayer game is not required. |
 | 4.5.2  | PROVEN       | The same life-zero and concede cases assert the remaining opponent as winner.                                                                                        |
 | 4.5.2a | PROVEN       | `04-game-structure.test.ts` — both loss cases assert the only remaining opponent wins.                                                                               |
@@ -94,8 +94,8 @@ to `packages/engine/src`.
 | 4.5.3a | PROVEN       | `04-game-structure.test.ts` — “4.5.3a: reducing hero life to 0 loses the game.” The no-hero branch remains a separate gap.                                           |
 | 4.5.3b | DEFERRED     | The effect vocabulary has no dedicated public acceptance test for “you lose the game.”                                                                               |
 | 4.5.3c | PROVEN       | `04-game-structure.test.ts` — “4.5.3c: concede loses the game for that player.”                                                                                      |
-| 4.5.4  | DEFERRED     | No generic public game-draw result is proven.                                                                                                                        |
-| 4.5.4a | DEFERRED     | Simultaneous zero-life draw is not covered by a public behavioral test.                                                                                              |
+| 4.5.4  | COVERED ELSEWHERE | ARC120 exposes a terminal draw with no winner. Other modes have separate entries below.                                                                              |
+| 4.5.4a | PROVEN       | `packages/cards/src/cards/actions/forked-lightning.test.ts` — either target order gives a draw at 2 life. Arcane Barrier leaves exactly one winner.                  |
 | 4.5.4b | DEFERRED     | “The game is a draw” effect support is not proven.                                                                                                                   |
 | 4.5.4c | OUT OF SCOPE | Intentional-draw agreement is tournament/platform policy, not an in-game simulator command.                                                                          |
 | 4.5.4d | DEFERRED     | Stalemate detection is not implemented or proven.                                                                                                                    |
@@ -103,12 +103,9 @@ to `packages/engine/src`.
 
 ## Gaps discovered by this audit
 
-- Start-of-game remains mostly an atomic initializer; it needs public procedure
-  tests for priority suppression, private selection, and simultaneous trigger
-  ordering before those clauses can become `PROVEN`.
+- Start-of-game still needs a dedicated test for suppression of turn-only
+  triggers while players equip (4.1.8b).
 - The rule-granted Action Phase AP needs explicit non-trigger and
   non-replacement boundary tests (4.3.2a–b).
-- End-phase priority suppression and permanent untap need focused public tests
-  (4.4.1 and 4.4.3d).
-- Effect-driven win/loss and all deterministic draw modes lack a unified public
-  result contract (4.5.2b, 4.5.3b, and 4.5.4).
+- Effect-driven wins, losses and draws and stalemate detection still need
+  public coverage (4.5.2b, 4.5.3b, 4.5.4b and 4.5.4d).

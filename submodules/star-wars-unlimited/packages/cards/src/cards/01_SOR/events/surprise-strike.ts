@@ -41,14 +41,6 @@ export const swuSurpriseStrike = {
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_220_Surprise_Strike_7cc3a7022a.png",
     },
     {
-      id: "SHD_231",
-      artId: "380",
-      setCode: "SHD",
-      collectorNumber: "231",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_220_Surprise_Strike_7cc3a7022a.png",
-    },
-    {
       id: "6688740534",
       artId: "380",
       setCode: "SOR",

@@ -9,9 +9,9 @@ export const jimHawkinsHonorablePirateI18n: Record<Languages, I18nProperties> = 
         title: "Bodyguard",
       },
       {
-        title: "HIRE",
+        title: "HIRE A CREW",
         description:
-          "A CREW When you play this character, look at the top 4 cards of your deck. You may reveal any number of Pirate character cards and put them into your hand. Put the rest on the bottom of your deck in any order.",
+          "When you play this character, look at the top 4 cards of your deck. You may reveal any number of Pirate character cards and put them into your hand. Put the rest on the bottom of your deck in any order.",
       },
     ],
   },

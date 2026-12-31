@@ -42,7 +42,8 @@ export const scroogesCountingHouseEbenezersOffice: LocationCard = {
         "(Once during your turn, you may pay 2 {I} to put the top card of your deck facedown under this location.)",
     },
     {
-      title: "Good Business This location gets +1 {W} and +1 {L} for each card under it.",
+      title: "GOOD BUSINESS",
+      description: "This location gets +1 {W} and +1 {L} for each card under it.",
     },
   ],
   abilities: [
@@ -58,7 +59,8 @@ export const scroogesCountingHouseEbenezersOffice: LocationCard = {
         type: "modify-stat",
       },
       type: "static",
-      text: "Good Business This location gets +1 {W} and +1 {L} for each card under it.",
+      name: "GOOD BUSINESS",
+      text: "GOOD BUSINESS This location gets +1 {W} and +1 {L} for each card under it.",
     },
     {
       id: "v62-3",
@@ -71,7 +73,8 @@ export const scroogesCountingHouseEbenezersOffice: LocationCard = {
         type: "modify-stat",
       },
       type: "static",
-      text: "Good Business This location gets +1 {W} and +1 {L} for each card under it.",
+      name: "GOOD BUSINESS",
+      text: "GOOD BUSINESS This location gets +1 {W} and +1 {L} for each card under it.",
     },
   ],
   i18n: scroogesCountingHouseEbenezersOfficeI18n,

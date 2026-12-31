@@ -18,7 +18,7 @@ export const annaBravingTheStormI18n: Record<Languages, I18nProperties> = {
       {
         title: "Ich bin so was von bereit",
         description:
-          "Wenn du mindestens eine andere Heldin oder einen Held im Spiel hast, erhält dieser Charakter +1 {L}.",
+          "Wenn du mindestens einen anderen Helden im Spiel hast, erhält dieser Charakter +1 {L}.",
       },
     ],
   },
@@ -39,7 +39,8 @@ export const annaBravingTheStormI18n: Record<Languages, I18nProperties> = {
     text: [
       {
         title: "Sono Nata Pronta",
-        description: "Se hai in gioco un altro personaggio Eroe, questo personaggio riceve +1 {L}.",
+        description:
+          "Mentre hai in gioco un altro personaggio Eroe, questo personaggio riceve +1 {L}.",
       },
     ],
   },

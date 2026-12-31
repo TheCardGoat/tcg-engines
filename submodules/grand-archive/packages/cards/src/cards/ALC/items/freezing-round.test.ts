@@ -80,6 +80,16 @@ describe("Freezing Round — random memory banish and delayed return", () => {
         const banished = opponent.zone("banishment");
         expect(banished).toHaveLength(hitsChampion && memoryCount > 0 ? 1 : 0);
         for (const ref of banished) expect(originalMemory).toContainEqual(ref);
+        for (const ref of banished)
+          expect(
+            game.state.eventHistory.findLast(
+              (event) =>
+                event.type === "object-moved" &&
+                event.objectId === ref.objectId &&
+                event.to === "banishment",
+            ),
+          ).toMatchObject({ actorId: opponent.id });
+
         expect(opponent.zone("memory")).toEqual(
           originalMemory.filter((ref) => !banished.some((gone) => gone.objectId === ref.objectId)),
         );

@@ -21,7 +21,7 @@ export const tTallgeese005: UnitCard = {
       },
       rarity: "common",
       finish: "standard",
-      imageUrl: "",
+      imageUrl: "https://cdn.tcg.online/public/gundam/cards/t/T-005.webp",
     },
   ],
   level: 0,

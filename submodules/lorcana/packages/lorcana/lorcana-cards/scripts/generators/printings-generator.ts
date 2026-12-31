@@ -128,7 +128,7 @@ export function computePrintingIdsInOrder(items: PrintingItem[]): string[] {
     const specialRarity = getSpecialRarity(card);
     let printingId = generatePrintingId(
       setId,
-      parsed.cardNumber,
+      parsed.collectorNumber ?? parsed.cardNumber,
       specialRarity ?? undefined,
       parsed.promoSheetCode,
     );
@@ -160,6 +160,7 @@ function buildPrintingFromIds(
     gameCardId: shortId,
     set: setId,
     cardNumber: parsed.cardNumber,
+    ...(parsed.collectorNumber ? { collectorNumber: parsed.collectorNumber } : {}),
     rarity: mapRarity(card.rarity),
     variants: deduplicateFoilImages((card.variants || []).map(transformVariant)),
   };
@@ -187,7 +188,7 @@ export function transformToPrinting(
   const specialRarity = getSpecialRarity(card);
   const printingId = generatePrintingId(
     setId,
-    parsed.cardNumber,
+    parsed.collectorNumber ?? parsed.cardNumber,
     specialRarity ?? undefined,
     parsed.promoSheetCode,
   );

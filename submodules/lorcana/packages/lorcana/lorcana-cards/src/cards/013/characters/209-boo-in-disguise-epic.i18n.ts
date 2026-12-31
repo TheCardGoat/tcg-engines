@@ -46,13 +46,13 @@ export const booInDisguiseEpicI18n: Record<Languages, I18nProperties> = {
     ],
   },
   es: {
-    name: "Boo",
-    version: "In Disguise",
+    name: "Abucheo",
+    version: "Disfrazado",
     text: [
       {
-        title: "You're Safe Now",
+        title: "Estás a salvo ahora",
         description:
-          "While you have an exerted character named Sulley in play, this character can't be challenged.",
+          "Si bien tienes en juego un personaje ejercido llamado Sulley, este personaje no puede ser desafiado.",
       },
     ],
   },

@@ -10,7 +10,7 @@ import { dash } from "../heroes/dash.ts";
 import { lightningPressRed } from "../instants/lightning-press.ts";
 import { brutalAssaultBlue, briar } from "../shared/test-recipients.ts";
 import { entwineLightningRed } from "./entwine-lightning.ts";
-import { invigorateRed } from "./invigorate.ts";
+import { invigorateRed, invigorateYellow, invigorateBlue } from "./invigorate.ts";
 
 /**
  * Invigorate, Red (ELE103) — Elemental Action, cost 0, 2{d}, go again.
@@ -38,11 +38,15 @@ describe("Invigorate family AAA", () => {
     expectFabCard(Briar, invigorateRed).toBeIn("graveyard");
   });
 
-  it("happy: fusing the next attack grants +4{p}", () => {
+  it.each([
+    { card: invigorateRed, expected: 8 },
+    { card: invigorateYellow, expected: 7 },
+    { card: invigorateBlue, expected: 6 },
+  ])("$card.slug increases the next fused attack", ({ card, expected }) => {
     const game = FabTestEngine.start(
       {
         hero: briar,
-        hand: [invigorateRed, entwineLightningRed, lightningPressRed],
+        hand: [card, entwineLightningRed, lightningPressRed],
         actionPoints: 2,
         deck: 6,
       },
@@ -51,16 +55,14 @@ describe("Invigorate family AAA", () => {
     );
     const Briar = game.as(briar);
 
-    Briar.play(invigorateRed);
+    Briar.play(card);
     game.helpers.resolveUntilIdle();
     Briar.attackWith(entwineLightningRed, {
       fuse: true,
       fuseCards: [lightningPressRed],
     });
     game.advanceCombatTo("defend");
-
-    // Entwine Lightning printed 4 + fused Invigorate +4 = 8.
-    expectCombat(game).toHaveAttackPower(8);
+    expectCombat(game).toHaveAttackPower(expected);
     expectFabCard(Briar, lightningPressRed).toBeIn("hand");
   });
 

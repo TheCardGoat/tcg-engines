@@ -45,6 +45,10 @@ export const dinnerBell: ItemCard = {
       effect: {
         steps: [
           {
+            type: "select-target",
+            target: "CHOSEN_CHARACTER_OF_YOURS",
+          },
+          {
             amount: {
               type: "damage-on-target",
             },
@@ -52,7 +56,7 @@ export const dinnerBell: ItemCard = {
             type: "draw",
           },
           {
-            target: "CHOSEN_CHARACTER_OF_YOURS",
+            target: { ref: "previous-target" },
             type: "banish",
           },
         ],

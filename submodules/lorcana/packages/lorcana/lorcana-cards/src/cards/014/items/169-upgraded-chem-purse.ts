@@ -25,6 +25,17 @@ export const upgradedChemPurse: ItemCard = {
   rarity: "rare",
   cost: 2,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_182d0618dfb84eeea0f7d2b03f02afc9",
+    tcgPlayer: "722519",
+  },
+  text: [
+    {
+      title: "IT'S GOT POCKETS!",
+      description:
+        "{E}, 1 {I}, Banish one of your other items — Look at the top 4 cards of your deck. You may reveal an item card and put it into your hand. Put the rest on the bottom of your deck in any order.",
+    },
+  ],
   abilities: [
     {
       id: "E31-1",
@@ -59,16 +70,6 @@ export const upgradedChemPurse: ItemCard = {
         ],
       },
       text: "IT'S GOT POCKETS! {E}, 1 {I}, Banish one of your other items — Look at the top 4 cards of your deck. You may reveal an item card and put it into your hand. Put the rest on the bottom of your deck in any order.",
-    },
-  ],
-  externalIds: {
-    lorcast: "crd_182d0618dfb84eeea0f7d2b03f02afc9",
-  },
-  text: [
-    {
-      title: "IT'S GOT POCKETS!",
-      description:
-        "{E}, 1 {I}, Banish one of your other items — Look at the top 4 cards of your deck. You may reveal an item card and put it into your hand. Put the rest on the bottom of your deck in any order.",
     },
   ],
   i18n: upgradedChemPurseI18n,

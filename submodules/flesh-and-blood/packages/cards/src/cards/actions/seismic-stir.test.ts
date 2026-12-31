@@ -1,13 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { describe, it } from "vitest";
 import {
   FAB_MANUAL_HARNESS,
   FabTestEngine,
+  expectFabUnplayable,
   expectFabCard,
   expectFabPlayer,
 } from "@tcg/flesh-and-blood-engine/testing";
 import { bravo } from "../heroes/bravo.ts";
 import { dash } from "../heroes/dash.ts";
-import { seismicStirRed } from "./seismic-stir.ts";
+import { seismicStirRed, seismicStirYellow, seismicStirBlue } from "./seismic-stir.ts";
 
 /**
  * Seismic Stir (Red) (EVR030) — Guardian Action.
@@ -22,12 +23,16 @@ import { seismicStirRed } from "./seismic-stir.ts";
  * fixed cost 2 must be paid; token counts stack across plays.
  */
 
-describe("Seismic Stir (Red) (EVR030) AAA", () => {
-  it("happy: paying 2 creates exactly 3 Seismic Surge tokens and refunds the action point", () => {
+describe("Seismic Stir (EVR030–032) AAA", () => {
+  it.each([
+    { card: seismicStirRed, expected: 3 },
+    { card: seismicStirYellow, expected: 2 },
+    { card: seismicStirBlue, expected: 1 },
+  ])("$card.slug creates the printed number of Seismic Surge tokens", ({ card, expected }) => {
     const game = FabTestEngine.start(
       {
         hero: bravo,
-        hand: [seismicStirRed],
+        hand: [card],
         resourcePoints: 2,
         actionPoints: 1,
         deck: 6,
@@ -37,13 +42,13 @@ describe("Seismic Stir (Red) (EVR030) AAA", () => {
     );
     const Bravo = game.as(bravo);
 
-    Bravo.play(seismicStirRed);
+    Bravo.play(card);
     game.helpers.resolveUntilIdle();
 
-    expectFabPlayer(Bravo).toHaveTokenCount("seismic-surge", 3);
+    expectFabPlayer(Bravo).toHaveTokenCount("seismic-surge", expected);
     expectFabPlayer(Bravo).toHaveResourceCount(0);
     expectFabPlayer(Bravo).toHaveAP(1); // go again refund
-    expectFabCard(Bravo, seismicStirRed).toBeIn("graveyard");
+    expectFabCard(Bravo, card).toBeIn("graveyard");
   });
 
   it("boundary: with unpayable resources the play is rejected and nothing is created", () => {
@@ -60,7 +65,7 @@ describe("Seismic Stir (Red) (EVR030) AAA", () => {
     );
     const Bravo = game.as(bravo);
 
-    expect(() => Bravo.play(seismicStirRed)).toThrow();
+    expectFabUnplayable(() => Bravo.play(seismicStirRed), /resource|pay|cost|pitch/i);
     expectFabCard(Bravo, seismicStirRed).toBeIn("hand");
     expectFabPlayer(Bravo).toHaveTokenCount("seismic-surge", 0);
     expectFabPlayer(Bravo).toHaveResourceCount(1);

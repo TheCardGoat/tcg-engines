@@ -3,6 +3,7 @@ packages:
   - tools/*
 
 catalog:
+  bun-types: 1.3.13
   "@types/node": ^24.13.3
   "@typescript/native": npm:typescript@7.0.2
   "@typescript/native-preview": npm:typescript@7.0.2

@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { compileGrandArchiveAbilities } from "../scripts/compile-card-abilities.ts";
+import {
+  compileGrandArchiveAbilities,
+  compileInstruction,
+} from "../scripts/compile-card-abilities.ts";
 
 function compile(rulesText: string) {
   return compileGrandArchiveAbilities({
@@ -11,6 +14,786 @@ function compile(rulesText: string) {
 }
 
 describe("Grand Archive ability compiler", () => {
+  it("compiles sheen removal as an optional action, not a mandatory payment", () => {
+    const masteryRemoval = {
+      kind: "remove-counter",
+      subject: { kind: "mastery", player: "controller", name: "Fractured Memories" },
+      counter: { named: "sheen" },
+      amount: 2,
+    };
+    const optional = {
+      kind: "optional",
+      player: "controller",
+      allOrNothing: true,
+      effect: { kind: "sequence", effects: [masteryRemoval, expect.any(Object)] },
+    };
+    const focal = compile(
+      "[Merlin Bonus] You may remove two sheen counters from your Fractured Memories. If you do, put two preparation counters on your champion.",
+    );
+    expect(focal.unparsedParagraphs).toBe(0);
+    expect(focal.abilities).toMatchObject([{ effect: optional }]);
+    const mote = compile(
+      "Deal 2 damage to target unit. Then you may remove two sheen counters from your Fractured Memories. If you do, deal an additional 2 damage to that unit. (The damage is dealt in two separate instances.)",
+    );
+    expect(mote.unparsedParagraphs).toBe(0);
+    expect(mote.abilities).toMatchObject([
+      { effect: { kind: "sequence", effects: [expect.any(Object), optional] } },
+    ]);
+  });
+  it("requires a defending Animal or Beast ally for Rousing Rattle Drum", () => {
+    const result = compileGrandArchiveAbilities({
+      canonicalId: "drum-fixture",
+      name: "Rousing Rattle Drum",
+      types: ["ITEM"],
+      rulesText: "Banish Rousing Rattle Drum: Wake up target defending Animal or Beast ally.",
+    });
+    expect(result.unparsedParagraphs).toBe(0);
+    expect(result.abilities).toMatchObject([
+      {
+        targets: [
+          {
+            candidates: {
+              filter: {
+                kind: "all",
+                filters: expect.arrayContaining([{ kind: "object-state", state: "defending" }]),
+              },
+            },
+          },
+        ],
+      },
+    ]);
+  });
+  it("declares fire cards in one graveyard as targets for Azure Protective Trinket", () => {
+    const result = compileGrandArchiveAbilities({
+      canonicalId: "azure-fixture",
+      name: "Azure Protective Trinket",
+      types: ["ITEM"],
+      rulesText:
+        "Banish Azure Protective Trinket: Banish up to three target fire element cards from a single graveyard.",
+    });
+    expect(result.unparsedParagraphs).toBe(0);
+    expect(result.abilities).toMatchObject([
+      {
+        kind: "activated",
+        cost: { kind: "banish-self" },
+        targets: [
+          {
+            id: "target-graveyard-cards",
+            declared: "announcement",
+            count: { kind: "up-to", amount: 3 },
+            singleZoneOwner: true,
+            candidates: {
+              kind: "card",
+              zones: ["graveyard"],
+              filter: { kind: "element", oneOf: ["FIRE"] },
+            },
+          },
+        ],
+        effect: {
+          kind: "banish-object",
+          subject: { kind: "bound", binding: "target-graveyard-cards" },
+        },
+      },
+    ]);
+  });
+  it("requires taunt on the target of Powercharged Shield", () => {
+    const result = compileGrandArchiveAbilities({
+      canonicalId: "shield-fixture",
+      name: "Powercharged Shield",
+      types: ["ITEM"],
+      rulesText:
+        "Banish Powercharged Shield: Target unit with taunt gains vigor until end of turn.",
+    });
+    expect(result.unparsedParagraphs).toBe(0);
+    expect(result.abilities).toMatchObject([
+      {
+        targets: [
+          {
+            candidates: {
+              filter: {
+                kind: "all",
+                filters: [
+                  { kind: "type", oneOf: ["ALLY", "CHAMPION"] },
+                  { kind: "has-keyword", keyword: "taunt" },
+                ],
+              },
+            },
+          },
+        ],
+      },
+    ]);
+  });
+
+  it("requires an object with Ally Link as the sacrifice cost", () => {
+    const result = compile(
+      "(2), Sacrifice an object with ally link: Draw a card into your memory.",
+    );
+    expect(result.unparsedParagraphs).toBe(0);
+    expect(result.abilities).toMatchObject([
+      {
+        kind: "activated",
+        cost: {
+          kind: "all",
+          costs: [
+            { kind: "pay-reserve", amount: 2 },
+            { kind: "select-and-sacrifice", filter: { kind: "has-link-keyword", target: "ally" } },
+          ],
+        },
+      },
+    ]);
+  });
+
+  it("keeps the source sacrifice and memory draw in CookTech Mixer's combined wording", () => {
+    const result = compileGrandArchiveAbilities({
+      canonicalId: "mixer-fixture",
+      name: "CookTech Mixer",
+      types: ["ITEM"],
+      rulesText:
+        "Sacrifice CookTech Mixer and a Powercell: Deal 3 damage to each champion and draw a card into your memory.",
+    });
+    expect(result.unparsedParagraphs).toBe(0);
+    expect(result.abilities).toMatchObject([
+      {
+        kind: "activated",
+        cost: {
+          kind: "all",
+          costs: [
+            { kind: "sacrifice", subject: { kind: "source" } },
+            { kind: "select-and-sacrifice", filter: { kind: "subtype", oneOf: ["POWERCELL"] } },
+          ],
+        },
+        effect: {
+          kind: "sequence",
+          effects: [
+            { kind: "deal-damage", amount: 3 },
+            { kind: "draw", player: "controller", amount: 1, to: "memory" },
+          ],
+        },
+      },
+    ]);
+  });
+
+  it("binds a conditional follow-up to the prior target", () => {
+    const result = compile(
+      "Remove all temporary damage from target ally. If that ally is an Automaton, put a buff counter on it.",
+    );
+    expect(result.unparsedParagraphs).toBe(0);
+    expect(result.abilities).toMatchObject([
+      {
+        effect: {
+          kind: "sequence",
+          effects: [
+            { kind: "remove-counter", subject: { kind: "bound", binding: "target-1" } },
+            {
+              kind: "conditional",
+              then: { kind: "add-counter", subject: { kind: "bound", binding: "target-1" } },
+            },
+          ],
+        },
+      },
+    ]);
+  });
+
+  it("targets Meteoric Slime's damage after revealing the cards", () => {
+    const result = compile(
+      "[Class Bonus] At the beginning of your end phase, glimpse 2. Then reveal the top two cards of your deck. When you do, as a Spell, deal X damage to target unit where X is the lowest reserve cost among the revealed cards.",
+    );
+    expect(result.unparsedParagraphs).toBe(0);
+    const ability = result.abilities[0];
+    expect(ability).not.toHaveProperty("targets");
+    expect(ability).toMatchObject({
+      kind: "triggered",
+      effect: {
+        kind: "sequence",
+        effects: [
+          { kind: "keyword-action", action: "glimpse", amount: 2 },
+          {
+            kind: "reflexive",
+            action: { kind: "reveal", selection: { id: "revealed-cards" } },
+            targets: [{ id: "target-1" }],
+            consequence: {
+              kind: "perform-as",
+              effect: {
+                kind: "deal-damage",
+                amount: {
+                  kind: "aggregate-property",
+                  operation: "minimum",
+                  collection: { binding: "revealed-cards" },
+                  property: "reserve-cost",
+                },
+              },
+            },
+          },
+        ],
+      },
+    });
+  });
+
+  it("uses the negated card's reserve cost for Reversal's Polarity", () => {
+    const result = compile(
+      "Whenever an arcane element card activation you control is negated, deal X damage to target champion, where X is that card's reserve cost.",
+    );
+    expect(result.unparsedParagraphs).toBe(0);
+    expect(result.abilities).toMatchObject([
+      {
+        kind: "triggered",
+        effect: {
+          kind: "deal-damage",
+          amount: {
+            kind: "property",
+            subject: { kind: "event-subject" },
+            property: "reserve-cost",
+            basis: "current",
+          },
+        },
+      },
+    ]);
+  });
+
+  it("binds Xukong's damage to preserved cards, not its target filter", () => {
+    const result = compile(
+      "[Kongming Bonus] Whenever your Shifting Currents change to facing the opposite direction, reveal the top three cards of your deck and put them into your material deck preserved. Then deal 6+X damage to target unit you don't control where X is the amount of preserved cards in your material deck.",
+    );
+    expect(result.unparsedParagraphs).toBe(0);
+    expect(result.abilities).toMatchObject([
+      {
+        kind: "triggered",
+        targets: [
+          {
+            id: "target-1",
+            candidates: { kind: "object", filter: { kind: "type", oneOf: ["ALLY", "CHAMPION"] } },
+          },
+        ],
+        effect: {
+          kind: "sequence",
+          effects: [
+            expect.anything(),
+            {
+              kind: "deal-damage",
+              amount: {
+                kind: "calculate",
+                operator: "add",
+                operands: [
+                  6,
+                  {
+                    kind: "count",
+                    collection: {
+                      zones: ["material-deck"],
+                      player: "controller",
+                      filter: { kind: "object-state", state: "preserved" },
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    ]);
+  });
+
+  it("uses the target's current sheen for Luminous Quartz damage", () => {
+    const result = compile(
+      "[Sheen 12+] REST, Remove a preparation counter from your champion: As a Spell, deal 1+X damage to target unit, where X is the amount of sheen counters on it. Activate this ability only at slow speed.",
+    );
+    expect(result.unparsedParagraphs).toBe(0);
+    expect(result.abilities).toMatchObject([
+      {
+        kind: "activated",
+        effect: {
+          kind: "perform-as",
+          effect: {
+            kind: "deal-damage",
+            amount: {
+              kind: "calculate",
+              operator: "add",
+              operands: [
+                1,
+                {
+                  kind: "counter-count",
+                  subject: { kind: "bound", binding: "target-1" },
+                  counter: { named: "sheen" },
+                },
+              ],
+            },
+          },
+        },
+      },
+    ]);
+  });
+
+  it("returns Sadi only from the field", () => {
+    const result = compileGrandArchiveAbilities({
+      canonicalId: "sadi-fixture",
+      name: "Sadi, Blood Harvester",
+      rulesText:
+        "(2): Return Sadi to its owner's hand. If you do, put a preparation counter on your champion.",
+      types: ["ALLY"],
+    });
+    expect(result.unparsedParagraphs).toBe(0);
+    expect(result.abilities).toMatchObject([
+      {
+        kind: "activated",
+        effect: {
+          kind: "sequence",
+          effects: [
+            {
+              kind: "attempt",
+              effect: {
+                kind: "move",
+                subject: { kind: "source" },
+                from: "field",
+                destination: { zone: "hand" },
+              },
+            },
+            { kind: "conditional", condition: { kind: "effect-succeeded" } },
+          ],
+        },
+      },
+    ]);
+  });
+
+  it("applies the Blightheart Penitent erratum at activation before choosing a cascade effect", () => {
+    const result = compile(
+      "REST: If you control an Elysian object, cascade—\n• 1— Prevent the next 2 damage that would be dealt to target unit this turn.\n• 2 and 3— Put a buff counter on target ally.\n(This ability changes each cascade.)",
+    );
+    expect(result.unparsedParagraphs).toBe(0);
+    expect(result.abilities).toMatchObject([
+      {
+        kind: "activated",
+        restrictions: [
+          {
+            kind: "static",
+            condition: {
+              kind: "controls",
+              player: "controller",
+              filter: { kind: "subtype", oneOf: ["ELYSIAN"] },
+            },
+          },
+        ],
+        cascade: {
+          modes: [{ effect: { kind: "replacement" } }, { effect: { kind: "add-counter" } }],
+        },
+      },
+    ]);
+    expect(result.abilities[0]).not.toHaveProperty("condition");
+  });
+
+  it("grants Seraphic Legion's target permission from banishment", () => {
+    const result = compile(
+      "[Level 3+] (1), REST: Until end of turn, you may activate target card banished by Seraphic Legion's Descent.",
+    );
+    expect(result.unparsedParagraphs).toBe(0);
+    expect(result.abilities).toMatchObject([
+      {
+        kind: "activated",
+        effect: {
+          kind: "rule-modification",
+          mode: "allow",
+          action: "activate",
+          fromZone: "banishment",
+          affectedSet: "locked",
+          subject: { kind: "bound", binding: "target-banished-card" },
+          duration: { kind: "this-turn" },
+        },
+      },
+    ]);
+  });
+
+  it("compares each opponent's ally count against the controller's count plus the threshold", () => {
+    const result = compile(
+      "REST, Banish Fixture: As a Spell, return target ally you don't control to its owner's memory. Activate this ability only if an opponent controls at least two more allies than you.",
+    );
+    expect(result.unparsedParagraphs).toBe(0);
+    expect(result.abilities).toMatchObject([
+      {
+        kind: "activated",
+        condition: {
+          kind: "player-zone-count",
+          players: "each-opponent",
+          quantifier: "any",
+          zone: "field",
+          operator: "gte",
+          filter: { kind: "type", oneOf: ["ALLY"] },
+          value: {
+            kind: "calculate",
+            operator: "add",
+            operands: [
+              { kind: "count", collection: { zones: ["field"], player: "controller" } },
+              2,
+            ],
+          },
+        },
+      },
+    ]);
+  });
+
+  it("applies the plural recovery prohibition to every opponent", () => {
+    const result = compile("Your opponents can't recover.");
+    expect(result.unparsedParagraphs).toBe(0);
+    expect(result.abilities).toMatchObject([
+      {
+        kind: "static",
+        staticKind: "effects",
+        effects: [
+          {
+            kind: "rule-modification",
+            mode: "forbid",
+            action: "recover",
+            subject: { kind: "player", player: "each-opponent" },
+          },
+        ],
+      },
+    ]);
+  });
+
+  for (const verb of ["banish", "discard"])
+    for (const targetKind of verb === "banish" ? ["opponent"] : ["player", "opponent"])
+      for (const pronoun of ["that player", "that opponent", "they"])
+        it(`binds conditional ${pronoun} ${verb} to the prior ${targetKind} target`, () => {
+          const zone = verb === "banish" ? " from their graveyard" : "";
+          const singular = verb === "banish" ? "banishes" : "discards";
+          const result = compile(
+            `On Enter: Target ${targetKind} ${singular} two cards${zone}. If you control an Animal or Beast ally, ${pronoun} ${pronoun === "they" ? verb : singular} four cards${zone} instead.`,
+          );
+          expect(result.unparsedParagraphs).toBe(0);
+          const ability = result.abilities[0];
+          if (ability?.kind !== "triggered" || "intrinsic" in ability || !ability.targets?.length)
+            throw new Error("Expected targeted trigger");
+          const binding = ability.targets[0]!.id;
+          expect(ability.effect).toMatchObject({
+            kind: "conditional",
+            then: {
+              kind: verb,
+              player: { binding },
+              selection: {
+                chooser: { binding },
+                count: { kind: "exactly", amount: 4 },
+                candidates: { player: { binding } },
+              },
+            },
+            else: {
+              kind: verb,
+              player: { binding },
+              selection: { count: { kind: "exactly", amount: 2 } },
+            },
+          });
+          expect(ability.targets).toHaveLength(1);
+        });
+
+  for (const text of [
+    "On Foster: Banish all cards in all graveyards.",
+    "Sacrifice Liquid Amnesia: For every three age counters that were on Liquid Amnesia, banish a card at random from target player’s memory.",
+    "At the beginning of your end phase, look at target opponent's memory and banish a card from it. Until the end of that opponent's next turn, they may activate that card.",
+    "On Enter: Banish the top four cards of target opponent’s deck face down. As long as they’re banished, you may play those cards, ignoring their elemental requirements.",
+    `Your champion's next attack this turn gets +2POWER. If Devised Conspiracy was prepared, until end of turn, your champion and allies you control named Ominous Shadow gain "On Champion Hit: Banish the top card of that player's deck face down. As long as it's banished, you may play it, ignoring its elemental requirements."`,
+  ])
+    it(`keeps the controller as performer of the imperative banishment: ${text}`, () => {
+      const result = compile(text);
+      expect(result.unparsedParagraphs).toBe(0);
+      const banishments: unknown[] = [];
+      const visit = (node: unknown): void => {
+        if (!node || typeof node !== "object") return;
+        if ("kind" in node && node.kind === "banish")
+          banishments.push({
+            player: "player" in node ? node.player : undefined,
+            selection: "selection" in node ? node.selection : undefined,
+          });
+        for (const child of Object.values(node)) visit(child);
+      };
+      visit(result.abilities);
+      expect(banishments).toHaveLength(1);
+      expect(banishments[0]).toMatchObject({
+        player: "controller",
+        selection: { chooser: "controller" },
+      });
+    });
+
+  it("attributes banishing an opponent's memory to the instructed controller, keeping candidates on the opponent", () => {
+    const result = compile(
+      "Banish a card at random from target opponent's memory. Return that card to their memory at the beginning of their next end phase.",
+    );
+    expect(result.unparsedParagraphs).toBe(0);
+    expect(result.abilities[0]).toMatchObject({
+      effect: {
+        kind: "sequence",
+        effects: [
+          {
+            kind: "banish",
+            player: "controller",
+            selection: {
+              chooser: "controller",
+              candidates: { player: { binding: "target-opponent" }, zones: ["memory"] },
+            },
+          },
+          {
+            kind: "create-delayed-trigger",
+            trigger: { event: { actor: { binding: "target-opponent" } } },
+          },
+        ],
+      },
+    });
+  });
+  for (const [clause, actor, owner] of [
+    ["you banish a card from your memory", "controller", "controller"],
+    ["a player banishes a card from your memory", undefined, "controller"],
+    ["a player banishes a card from their memory", undefined, "event-actor"],
+  ])
+    it(`keeps actor and zone owner distinct for ${clause}`, () => {
+      const result = compile(`Whenever ${clause}, draw a card.`);
+      expect(result.unparsedParagraphs).toBe(0);
+      const ability = result.abilities[0];
+      expect(ability).toMatchObject({
+        kind: "triggered",
+        trigger: {
+          kind: "event",
+          event: {
+            name: "card-banished",
+            from: "memory",
+            subject: { kind: "event-object", owner },
+          },
+        },
+      });
+      if (
+        ability?.kind !== "triggered" ||
+        "intrinsic" in ability ||
+        ability.trigger.kind !== "event"
+      )
+        throw new Error("Expected event trigger");
+      if ("anyOf" in ability.trigger.event) throw new Error("Expected a single event");
+      expect(ability.trigger.event.actor).toBe(actor);
+    });
+
+  it("defers Punishing Cartridge's modes until after discarding and retains the Gun target", () => {
+    const result = compileGrandArchiveAbilities({
+      canonicalId: "punishing-compiler-fixture",
+      name: "Punishing Cartridge",
+      types: ["ITEM"],
+      rulesText:
+        'Renewable\n\n[Class Bonus] REST: Load Punishing Cartridge into target unloaded Gun weapon you control.\n\nOn Attack: Discard up to two cards, then choose that many—\n• Change the target of this attack to another unit.\n• Punishing Cartridge gains "On Champion Hit: That opponent sacrifices an ally."',
+    });
+    expect(result.unparsedParagraphs).toBe(0);
+    expect(result.abilities[1]).toMatchObject({
+      targets: [
+        {
+          candidates: {
+            filter: { filters: expect.arrayContaining([{ kind: "subtype", oneOf: ["GUN"] }]) },
+          },
+        },
+      ],
+    });
+    expect(result.abilities[2]).toMatchObject({
+      effect: {
+        kind: "sequence",
+        effects: [
+          { kind: "discard", bindResultAs: "discarded-card-count" },
+          {
+            kind: "select-modes",
+            declared: "resolution",
+            choose: {
+              kind: "exactly",
+              amount: { kind: "binding-count", binding: "discarded-card-count" },
+            },
+          },
+        ],
+      },
+    });
+  });
+
+  it("compiles Shardforged's sacrifice as its own memory payment contribution", () => {
+    const result = compileGrandArchiveAbilities({
+      canonicalId: "shardforged-fixture",
+      name: "Shardforged Blade",
+      types: ["WEAPON"],
+      rulesText:
+        "You may sacrifice a Memorite object while paying for this card's memory cost to pay for 1 of that cost.",
+    });
+    expect(result.abilities).toMatchObject([
+      {
+        kind: "static",
+        staticKind: "effects",
+        effects: [
+          {
+            kind: "rule-modification",
+            mode: "payment-contribution",
+            action: "pay-cost",
+            subject: { kind: "source" },
+            costKind: "memory",
+            amount: 1,
+            cost: {
+              kind: "select-and-sacrifice",
+              count: { kind: "exactly", amount: 1 },
+              filter: { kind: "subtype", oneOf: ["MEMORITE"] },
+            },
+          },
+        ],
+      },
+    ]);
+  });
+  it("compiles Mantle's sacrifice as an Alice-gated activation cost from the material deck", () => {
+    const result = compileGrandArchiveAbilities({
+      canonicalId: "mantle-fixture",
+      name: "Mantle of the Abyss",
+      types: ["ITEM"],
+      rulesText:
+        "[Alice Bonus] You may sacrifice a Specter ally to activate this card from your material deck.",
+    });
+    expect(result.abilities).toMatchObject([
+      {
+        kind: "static",
+        staticKind: "effects",
+        functionalZones: ["material-deck"],
+        restrictions: [
+          { name: "champion-bonus", condition: { kind: "champion-lineage-is", name: "Alice" } },
+        ],
+        effects: [
+          {
+            kind: "rule-modification",
+            mode: "allow",
+            action: "activate",
+            subject: { kind: "source" },
+            fromZone: "material-deck",
+            cost: {
+              kind: "select-and-sacrifice",
+              count: { kind: "exactly", amount: 1 },
+              filter: {
+                kind: "all",
+                filters: [
+                  { kind: "type", oneOf: ["ALLY"] },
+                  { kind: "subtype", oneOf: ["SPECTER"] },
+                ],
+              },
+            },
+          },
+        ],
+      },
+    ]);
+  });
+
+  it("compiles Clarent's targeted prevention as an activated durability cost and a turn-long replacement", () => {
+    const result = compileGrandArchiveAbilities({
+      canonicalId: "clarent-fixture",
+      name: "Clarent, Reimagined",
+      types: ["WEAPON"],
+      rulesText:
+        "[Lorraine Bonus] Remove a durability counter from Clarent: If target unit would be dealt non-combat damage this turn, prevent 1 of that damage. Clarent gains spellshroud until end of turn.",
+    });
+    expect(result.abilities).toMatchObject([
+      {
+        kind: "activated",
+        activation: "ability",
+        cost: {
+          kind: "remove-counter",
+          subject: { kind: "source" },
+          counter: "durability",
+          amount: 1,
+        },
+        restrictions: [
+          { name: "champion-bonus", condition: { kind: "champion-lineage-is", name: "Lorraine" } },
+        ],
+        targets: [
+          { id: "target-1", candidates: { filter: { kind: "type", oneOf: ["ALLY", "CHAMPION"] } } },
+        ],
+        effect: {
+          kind: "sequence",
+          effects: [
+            {
+              kind: "replacement",
+              event: {
+                name: "damage-dealt",
+                recipient: { kind: "bound-object", binding: "target-1" },
+                combatDamage: false,
+              },
+              operation: { kind: "prevent", amount: 1 },
+              duration: { kind: "this-turn" },
+            },
+            {
+              kind: "continuous",
+              subjects: { kind: "source" },
+              duration: { kind: "this-turn" },
+              change: { kind: "grant-keyword", keyword: { name: "spellshroud" } },
+            },
+          ],
+        },
+      },
+    ]);
+  });
+
+  it("restricts opponents' cards, not their abilities or the controller's cards", () => {
+    expect(
+      compile(
+        "Until the beginning of your next turn, your opponents can't activate cards with an even reserve cost.",
+      ).abilities,
+    ).toMatchObject([
+      {
+        kind: "card-resolution",
+        effect: {
+          kind: "rule-modification",
+          subject: { kind: "player", player: "each-opponent" },
+          activationKind: "card",
+          filter: { kind: "parity", value: "even" },
+        },
+      },
+    ]);
+  });
+
+  it("derives Divine Comedy's page-four damage from counters actually removed", () => {
+    const result = compileInstruction(
+      "Remove all damage counters from your champion, then deal 20+X unpreventable damage to each champion your opponents control, where X is ten times the amount of damage counters removed this way",
+    );
+    expect(result?.variables).toEqual([
+      {
+        symbol: "X",
+        kind: "derived",
+        amount: {
+          kind: "calculate",
+          operator: "multiply",
+          operands: [{ kind: "modified-ability-result-amount", metric: "counters-removed" }, 10],
+        },
+      },
+    ]);
+  });
+
+  it("waits for actual destruction before generating Divine Comedy's recovery trigger", () => {
+    expect(
+      compile(
+        "As a Spell, destroy target non-champion object. When that object is destroyed this way, recover 4.",
+      ).abilities,
+    ).toMatchObject([
+      {
+        kind: "card-resolution",
+        effect: {
+          kind: "reflexive",
+          action: { kind: "perform-as", sourceKind: "spell", effect: { kind: "destroy" } },
+          requiredResult: { kind: "destroyed", binding: "target-1" },
+          consequence: { kind: "recover", player: "controller", amount: 4 },
+        },
+      },
+    ]);
+  });
+  it.each([
+    "(4): Draw a card. This ability costs (4) less to activate the first time you activate it.",
+    "(4): Activate this ability only once per turn, and only at slow speed. This ability costs (4) less to activate the first time you activate it. This ability's activation can't be negated. Cascade—\n• 1— Draw a card.\n• 2— Draw two cards.",
+  ])("keeps a first-ever activation discount across turn boundaries: %s", (text) => {
+    const result = compile(text);
+    expect(result.unparsedParagraphs).toBe(0);
+    expect(result.abilities).toMatchObject([
+      {
+        kind: "activated",
+        costModifiers: [
+          {
+            amount: 4,
+            condition: {
+              kind: "ability-activation-count",
+              scope: "source-instance",
+              window: "game",
+              value: 0,
+            },
+          },
+        ],
+      },
+    ]);
+  });
   it("keeps Prima Materia's next-source bonus across all unit recipients of that event", () => {
     const result = compile(
       "REST: Draw a card into your memory. If Prima Materia was brewed, the next time an astra element source you control would deal damage to one or more units this turn, it deals that much damage plus 3 to those units instead.",
@@ -744,7 +1527,7 @@ describe("Grand Archive ability compiler", () => {
             cost: {
               kind: "remove-counter",
               subject: { kind: "champion", player: "controller" },
-              counter: { named: "preparation" },
+              counter: "preparation",
               amount: 3,
             },
           },
@@ -768,7 +1551,7 @@ describe("Grand Archive ability compiler", () => {
         cost: {
           kind: "remove-counter",
           subject: { kind: "champion", player: "controller" },
-          counter: { named: "enlighten" },
+          counter: "enlighten",
           amount: 2,
         },
         effect: {
@@ -2223,21 +3006,20 @@ describe("Grand Archive ability compiler", () => {
     });
   });
 
-  it("limits a next-attack modifier to the first matching declaration", () => {
+  it("anchors the next-attack duration to the selected ally", () => {
     const [ability] = compile(
       "Target ally's next attack this turn gets +2 POWER until end of turn.",
     ).abilities;
     expect(ability).toMatchObject({
       kind: "card-resolution",
       effect: {
-        kind: "create-delayed-trigger",
-        limit: 1,
-        trigger: { event: { name: "attack-declared" } },
-        effect: {
-          kind: "continuous",
-          subjects: { kind: "current-attack" },
-          duration: { kind: "this-attack" },
+        kind: "continuous",
+        subjects: { kind: "attacks-by", attacker: { kind: "bound", binding: "target-1" } },
+        duration: {
+          kind: "next-attack-this-turn",
+          attacker: { kind: "bound", binding: "target-1" },
         },
+        change: { kind: "numeric", property: "power", operation: "add", amount: 2 },
       },
     });
   });
@@ -2247,14 +3029,10 @@ describe("Grand Archive ability compiler", () => {
     expect(ability).toMatchObject({
       kind: "card-resolution",
       effect: {
-        kind: "create-delayed-trigger",
-        limit: 1,
-        trigger: { event: { name: "attack-declared", subject: { kind: "source" } } },
-        effect: {
-          kind: "continuous",
-          subjects: { kind: "current-attack" },
-          duration: { kind: "this-attack" },
-        },
+        kind: "continuous",
+        subjects: { kind: "attacks-by", attacker: { kind: "source" } },
+        duration: { kind: "next-attack-this-turn", attacker: { kind: "source" } },
+        change: { kind: "numeric", property: "power", operation: "add", amount: 3 },
       },
     });
   });
@@ -2953,18 +3731,31 @@ describe("Grand Archive ability compiler", () => {
       types: ["CHAMPION"],
     });
     expect(report.unparsedParagraphs).toBe(0);
-    const ability = report.abilities[0];
-    expect(ability).toMatchObject({ kind: "triggered" });
-    if (ability?.kind !== "triggered" || ability.effect?.kind !== "create-delayed-trigger") {
-      throw new Error("Expected a delayed next-attack trigger");
-    }
-    expect(ability.effect.effect).toMatchObject({
-      kind: "sequence",
-      effects: [
-        { kind: "continuous", change: { kind: "numeric", property: "power", amount: 1 } },
-        { kind: "continuous", change: { kind: "grant-ability" } },
-        { kind: "wake", subject: { kind: "source" } },
-      ],
+    const duration = { kind: "next-attack-this-turn", attacker: { kind: "source" } };
+    expect(report.abilities[0]).toMatchObject({
+      kind: "triggered",
+      effect: {
+        kind: "sequence",
+        effects: [
+          {
+            kind: "continuous",
+            duration,
+            change: { kind: "numeric", property: "power", amount: 1 },
+          },
+          {
+            kind: "continuous",
+            duration,
+            change: {
+              kind: "grant-ability",
+              ability: {
+                kind: "triggered",
+                trigger: { event: { name: "attack-declared", subject: { kind: "source" } } },
+                effect: { kind: "wake", subject: { kind: "source" } },
+              },
+            },
+          },
+        ],
+      },
     });
   });
 
@@ -3651,4 +4442,833 @@ it("groups Hector's single prevention use across one damage event", () => {
       ],
     },
   ]);
+});
+
+it("preserves a domain's up-to-two mode count without changing exact-two conditions", () => {
+  for (const upTo of [true, false]) {
+    const result = compile(
+      `Choose one. If you control one or more domains, choose ${upTo ? "up to " : ""}two instead—\n• Up to one target ally gains stealth until end of turn.\n• Draw a card into your memory.`,
+    );
+    expect(result.unparsedParagraphs).toBe(0);
+    expect(result.abilities).toMatchObject([
+      {
+        effect: {
+          kind: "select-modes",
+          choose: upTo
+            ? {
+                kind: "conditional",
+                then: { kind: "up-to", amount: 2 },
+                else: { kind: "exactly", amount: 1 },
+              }
+            : { kind: "exactly", amount: { kind: "conditional", then: 2, else: 1 } },
+        },
+      },
+    ]);
+  }
+});
+
+it.each(["If", "When"])("places optional follow-up modes in the correct scope: %s", (word) => {
+  const result = compileInstruction(
+    `You may rest Fixture. ${word} you do, choose two—\n• Deal 3 damage to all other allies.\n• Empower 3.\n• Fixture gains vigor until end of turn.`,
+    "Fixture",
+  );
+  expect(result).not.toBeNull();
+  expect(result).toMatchObject({
+    effect: {
+      kind: "optional",
+      allOrNothing: true,
+      effect:
+        word === "When"
+          ? { kind: "reflexive", consequence: { kind: "select-modes" } }
+          : {
+              kind: "sequence",
+              effects: [
+                { kind: "attempt", bindSucceededAs: "optional-action-succeeded" },
+                {
+                  kind: "conditional",
+                  condition: { kind: "effect-succeeded", binding: "optional-action-succeeded" },
+                  then: {
+                    kind: "select-modes",
+                    declared: "resolution",
+                    choose: { kind: "exactly", amount: 2 },
+                  },
+                },
+              ],
+            },
+    },
+  });
+  if (word === "When") expect(JSON.stringify(result)).not.toContain('"declared":"resolution"');
+});
+
+it("defers Dante's upkeep payment alternatives until the end-phase trigger resolves", () => {
+  const result = compileGrandArchiveAbilities({
+    canonicalId: "dante-upkeep-fixture",
+    name: "Dante, Hematic Overdrive",
+    types: ["CHAMPION"],
+    rulesText:
+      'On Enter: You gain the Divine Comedy mastery. For the rest of the game, Dante has "At the beginning of your end phase, sacrifice an Elysian object or banish an Elysian card from your hand or memory. If you do neither, destroy Dante."',
+  });
+  expect(result.unparsedParagraphs).toBe(0);
+  expect(result.abilities).toMatchObject([
+    {
+      effect: {
+        kind: "sequence",
+        effects: [
+          { kind: "gain-mastery", mastery: "Divine Comedy" },
+          {
+            kind: "continuous",
+            duration: { kind: "permanent" },
+            change: {
+              kind: "grant-ability",
+              ability: {
+                effect: {
+                  kind: "unless-performed",
+                  alternative: {
+                    kind: "select-modes",
+                    declared: "resolution",
+                    choose: { kind: "exactly", amount: 1 },
+                  },
+                  otherwise: { kind: "destroy", subject: { kind: "ability-bearer" } },
+                },
+              },
+            },
+          },
+        ],
+      },
+    },
+  ]);
+});
+
+it("allows either player's attacking Chessman to enable Royal Line Defense", () => {
+  const result = compile(
+    "Choose one—\n• Target Chessman ally gets +3LIFE until end of turn.\n• Negate target card activation if a Chessman ally is attacking.",
+  );
+  expect(result.unparsedParagraphs).toBe(0);
+  expect(result.abilities).toMatchObject([
+    {
+      effect: {
+        kind: "select-modes",
+        modes: [
+          { id: "mode-1" },
+          {
+            id: "mode-2",
+            effect: {
+              kind: "conditional",
+              condition: {
+                kind: "combat-relation",
+                relation: "attacking",
+                subject: { kind: "each", collection: { player: "each-player" } },
+              },
+            },
+          },
+        ],
+      },
+    },
+  ]);
+});
+
+it("binds Materia's removed damage during resolution without an eager mode variable", () => {
+  const result = compileGrandArchiveAbilities({
+    canonicalId: "materia-delay-fixture",
+    name: "Heirloom of Materia",
+    types: ["ITEM"],
+    rulesText:
+      "Banish Heirloom of Materia: Choose one—\n• Remove all damage counters from target champion you don’t control. Return those counters onto that champion at the beginning of your next turn.\n• For each opponent, for every two token objects they control, they sacrifice one.",
+  });
+  expect(result.unparsedParagraphs).toBe(0);
+  const ability = result.abilities[0];
+  if (ability?.kind !== "activated" || ability.effect?.kind !== "select-modes")
+    throw new Error("Expected Materia's modal ability");
+  const mode = ability.effect.modes[0];
+  expect(mode?.variables).toBeUndefined();
+  expect(mode?.effect).toMatchObject({
+    kind: "bind-value",
+    bindAs: "removed-damage-count",
+    value: { kind: "counter-count", counter: "damage" },
+    effect: {
+      kind: "sequence",
+      effects: [
+        { kind: "remove-counter", amount: { kind: "binding", binding: "removed-damage-count" } },
+        {
+          kind: "create-delayed-trigger",
+          limit: 1,
+          effect: {
+            kind: "add-counter",
+            amount: { kind: "binding", binding: "removed-damage-count" },
+          },
+        },
+      ],
+    },
+  });
+});
+
+it("compiles Topsy's graveyard mode as one selection that directly banishes its answer", () => {
+  const result = compileGrandArchiveAbilities({
+    canonicalId: "topsy-choice-fixture",
+    name: "Topsy Decree",
+    types: ["ACTION"],
+    rulesText:
+      "Choose one. If Topsy Decree is imbued, choose two instead—\n• Your champion gains spellshroud until end of turn.\n• Up to one target opponent discards a card from their hand or memory.\n• Choose up to two cards from a single graveyard and banish them.",
+  });
+  expect(result.unparsedParagraphs).toBe(0);
+  const ability = result.abilities[0];
+  if (ability?.kind !== "card-resolution" || ability.effect?.kind !== "select-modes")
+    throw new Error("Expected Topsy's modal effect");
+  expect(ability.effect.modes.find((mode) => mode.id === "banish-graveyard")?.effect).toEqual({
+    kind: "banish",
+    player: "controller",
+    selection: {
+      id: "graveyard-cards",
+      kind: "choice",
+      declared: "resolution",
+      chooser: "controller",
+      count: { kind: "up-to", amount: 2 },
+      unique: true,
+      singleZoneOwner: true,
+      candidates: { kind: "card", zones: ["graveyard"], player: "each-player" },
+    },
+  });
+});
+
+it.each([false, true])(
+  "keeps targeted attack modifiers separate from unit power, optional=%s",
+  (optional) => {
+    const result = compile(
+      `${optional ? "Up to one target" : "Target"} unit’s attacks get -3POWER until end of turn.`,
+    );
+    expect(result.unparsedParagraphs).toBe(0);
+    expect(result.abilities).toMatchObject([
+      {
+        kind: "card-resolution",
+        targets: [{ id: "target-1", count: { kind: optional ? "up-to" : "exactly", amount: 1 } }],
+        effect: {
+          kind: "continuous",
+          subjects: { kind: "attacks-by", attacker: { kind: "bound", binding: "target-1" } },
+          affectedSet: "dynamic",
+          duration: { kind: "this-turn" },
+          change: { kind: "numeric", property: "power", operation: "subtract", amount: 3 },
+        },
+      },
+    ]);
+  },
+);
+
+it("compiles a preparation-counter material-deck permission as a cost, not a targeted resolution", () => {
+  expect(
+    compile(
+      "[Class Bonus] You may remove a preparation counter from your champion to activate this card from your material deck.",
+    ).abilities,
+  ).toMatchObject([
+    {
+      kind: "static",
+      staticKind: "effects",
+      functionalZones: ["material-deck"],
+      restrictions: [{ name: "class-bonus" }],
+      effects: [
+        {
+          kind: "rule-modification",
+          mode: "allow",
+          action: "activate",
+          fromZone: "material-deck",
+          cost: {
+            kind: "remove-counter",
+            subject: { kind: "champion", player: "controller" },
+            counter: "preparation",
+            amount: 1,
+          },
+        },
+      ],
+    },
+  ]);
+});
+it("keeps printed cost when a graveyard-paid material-deck permission does not waive it", () => {
+  const result = compile(
+    "[Class Bonus] [Element Bonus] You may banish three fire element cards from your graveyard to activate this card from your material deck.",
+  );
+  expect(result.abilities).toMatchObject([
+    {
+      kind: "static",
+      functionalZones: ["material-deck"],
+      restrictions: [{ name: "class-bonus" }, { name: "element-bonus" }],
+      effects: [
+        {
+          kind: "rule-modification",
+          mode: "allow",
+          action: "activate",
+          fromZone: "material-deck",
+          cost: {
+            kind: "select-and-move",
+            from: "graveyard",
+            to: "banishment",
+            count: { kind: "exactly", amount: 3 },
+            filter: { kind: "element", oneOf: ["FIRE"] },
+          },
+        },
+      ],
+    },
+  ]);
+  const ability = result.abilities[0];
+  if (ability?.kind !== "static" || ability.staticKind !== "effects")
+    throw new Error("Expected permission");
+  expect(ability.effects).toHaveLength(1);
+});
+
+it.each([
+  "For every five damage counters on your champion, Fixture gets +1 POWER.",
+  "Fixture gets +1 POWER for every five damage counters on your champion.",
+])("compiles champion-damage scaling as a live static modifier: %s", (text) => {
+  expect(compile(`[Class Bonus] ${text}`).abilities).toMatchObject([
+    {
+      kind: "static",
+      staticKind: "effects",
+      restrictions: [{ name: "class-bonus" }],
+      effects: [
+        {
+          kind: "continuous",
+          subjects: { kind: "source" },
+          affectedSet: "dynamic",
+          duration: { kind: "while-source-in-functional-zone" },
+          change: {
+            property: "power",
+            operation: "add",
+            amount: {
+              kind: "calculate",
+              operator: "divide",
+              rounding: "down",
+              operands: [
+                {
+                  kind: "counter-count",
+                  subject: { kind: "champion", player: "controller" },
+                  counter: "damage",
+                },
+                5,
+              ],
+            },
+          },
+        },
+      ],
+    },
+  ]);
+});
+
+it.each([
+  {
+    text: "For every five damage counters on your champion, Fixture gets +1 POWER until end of turn.",
+    kind: "card-resolution",
+  },
+  {
+    text: "On Enter: For every five damage counters on your champion, Fixture gets +1 POWER until end of turn.",
+    kind: "triggered",
+  },
+])("keeps scaled instructions in their declared timing context: $kind", ({ text, kind }) => {
+  expect(compile(text).abilities).toMatchObject([
+    {
+      kind,
+      effect: { kind: "repeat", effect: { kind: "continuous", duration: { kind: "this-turn" } } },
+    },
+  ]);
+});
+
+it.each([
+  ["a", 1],
+  ["two", 2],
+  ["3", 3],
+] as const)(
+  "compiles %s preparation counter(s) as an opposing-turn memory activation cost",
+  (word, count) => {
+    const result = compile(
+      `[Class Bonus] If it's not your turn, you may remove ${word} preparation counter${count === 1 ? "" : "s"} from your champion to activate this card from your memory without paying its reserve cost.`,
+    );
+    expect(result.abilities).toMatchObject([
+      {
+        kind: "static",
+        functionalZones: ["memory"],
+        restrictions: [{ name: "class-bonus" }],
+        effects: [
+          {
+            mode: "allow",
+            action: "activate",
+            fromZone: "memory",
+            condition: { kind: "not", condition: { kind: "turn-player", player: "controller" } },
+          },
+          {
+            mode: "replace-cost",
+            action: "activate",
+            fromZone: "memory",
+            costKind: "reserve",
+            cost: {
+              kind: "remove-counter",
+              subject: { kind: "champion", player: "controller" },
+              counter: "preparation",
+              amount: count,
+            },
+          },
+        ],
+      },
+    ]);
+  },
+);
+
+it("gives real Phantasia allies permission and stacks Shadow's Claw's durability trigger", () => {
+  const result = compile(
+    "[Tristan Bonus] Phantasia allies you control can attack using Shadow's Claw. When they do, put a durability counter on Shadow's Claw.",
+  );
+  expect(result.abilities).toMatchObject([
+    {
+      kind: "static",
+      restrictions: [{ name: "champion-bonus" }],
+      effects: [
+        {
+          action: "use-weapon-for-attack",
+          subject: {
+            kind: "each",
+            collection: {
+              player: "controller",
+              filter: {
+                kind: "all",
+                filters: [
+                  { kind: "type", oneOf: ["ALLY"] },
+                  { kind: "type", oneOf: ["PHANTASIA"] },
+                ],
+              },
+            },
+          },
+        },
+        {
+          kind: "continuous",
+          change: {
+            kind: "grant-ability",
+            ability: {
+              kind: "triggered",
+              trigger: {
+                kind: "event",
+                event: { name: "attack-declared", actor: "controller", using: { kind: "source" } },
+              },
+              effect: {
+                kind: "add-counter",
+                subject: { kind: "source" },
+                counter: "durability",
+                amount: 1,
+              },
+            },
+          },
+        },
+      ],
+    },
+  ]);
+});
+
+it("uses the Phantasia card type in Tristan Ascendant's granted attack-chain selection", () => {
+  const result = compile(
+    "(2025): Summon any amount of Ominous Shadow tokens. For the rest of the game, attack cards you own have “On Hit: You may rest and declare an attack with a phantasial ally you control. If you do, put this card in that attacker’s intent.” Activate this ability only if Tristan is an Ascendant.",
+  );
+  expect(result.abilities).toMatchObject([
+    {
+      kind: "activated",
+      effect: {
+        effects: [
+          { kind: "choose-value" },
+          { kind: "summon" },
+          {
+            kind: "continuous",
+            change: {
+              ability: {
+                effect: {
+                  effect: {
+                    selection: {
+                      candidates: {
+                        filter: {
+                          kind: "all",
+                          filters: [
+                            { kind: "type", oneOf: ["ALLY"] },
+                            { kind: "type", oneOf: ["PHANTASIA"] },
+                          ],
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        ],
+      },
+    },
+  ]);
+});
+
+it.each([
+  "[Lorraine Bonus] Non-combat damage dealt by sources you control is unpreventable.",
+  "Damage dealt by fire element sources you control can't be prevented.",
+])("does not restrict a damage-source prohibition to field and stack: %s", (text) => {
+  const result = compile(text);
+  const ability = result.abilities[0];
+  if (ability?.kind !== "static" || ability.staticKind !== "effects")
+    throw new Error("Expected a static source prohibition");
+  const rule = ability.effects[0];
+  if (rule?.kind !== "rule-modification" || rule.against?.kind !== "each")
+    throw new Error("Expected source collection");
+  expect(rule.against.collection.player).toBe("controller");
+  expect(rule.against.collection.zones).toBeUndefined();
+  expect(rule.against.collection.filter).toEqual(
+    text.startsWith("Damage") ? { kind: "element", oneOf: ["FIRE"] } : undefined,
+  );
+});
+
+it("treats a Phantasia without a reserve cost as zero for Scepter's base stats", () => {
+  const result = compile(
+    "(2), REST: Target phantasia you control becomes an ally in addition to its other types with base power and life equal to its reserve cost until end of turn. Put a buff counter on it.",
+  );
+  const ability = result.abilities[0];
+  if (ability?.kind !== "activated" || ability.effect?.kind !== "sequence")
+    throw new Error("Expected Scepter animation");
+  const stats = ability.effect.effects.filter(
+    (effect) => effect.kind === "continuous" && effect.change.kind === "numeric",
+  );
+  expect(stats).toHaveLength(2);
+  for (const effect of stats)
+    expect(effect).toMatchObject({
+      change: {
+        amount: { kind: "property", property: "reserve-cost", basis: "base", missing: "zero" },
+      },
+    });
+});
+
+for (const [transition, followUp, targeted] of [
+  ["South to North", "deal 3 damage to target champion", true],
+  ["West to South", "draw a card", false],
+] as const)
+  it(`creates a separate reflexive trigger for Shifting Currents ${transition}`, () => {
+    const result = compile(
+      `You may change the direction of your Shifting Currents to a different direction of your choice. When you change it from facing ${transition} this way, ${followUp}.`,
+    );
+    const ability = result.abilities[0];
+    if (
+      ability?.kind !== "card-resolution" ||
+      ability.effect?.kind !== "optional" ||
+      ability.effect.effect.kind !== "sequence"
+    )
+      throw new Error("Expected optional direction sequence");
+    expect(ability.targets).toBeUndefined();
+    const conditional = ability.effect.effect.effects[1];
+    if (conditional?.kind !== "conditional" || conditional.then.kind !== "create-reflexive-trigger")
+      throw new Error("Expected conditional reflexive creation");
+    expect(conditional.then.effect.kind).toBe(targeted ? "deal-damage" : "draw");
+    expect(conditional.then.targets?.length ?? 0).toBe(targeted ? 1 : 0);
+  });
+
+for (const suffix of ["", " unless its controller pays (2)"])
+  it(`restricts Upkeep negation to a labeled triggered ability${suffix}`, () => {
+    const result = compile(`REST: Negate up to one target upkeep trigger${suffix}.`);
+    const ability = result.abilities[0];
+    if (ability?.kind !== "activated") throw new Error("Expected activated negation");
+    expect(ability.targets?.[0]?.candidates).toMatchObject({
+      kind: "stack-item",
+      itemTypes: ["ability"],
+      abilityKinds: ["triggered"],
+      abilityLabel: "Upkeep",
+    });
+  });
+it("preserves Prismatic Sanctuary's Upkeep label", () => {
+  const result = compile(
+    "Upkeep — At the beginning of your recollection phase, reveal a card at random from your memory. If that card is not fire, water, nor wind element, sacrifice Prismatic Sanctuary.",
+  );
+  expect(result.abilities[0]).toMatchObject({ kind: "triggered", label: { name: "Upkeep" } });
+});
+for (const cost of ["(3+X)", "Remove X glimmer counters from your champion"])
+  it(`declares the chosen cost variable in ${cost}`, () => {
+    const result = compile(`${cost}: Deal X damage to target champion.`);
+    expect(result.abilities[0]).toMatchObject({
+      kind: "activated",
+      variables: [{ symbol: "X", kind: "chosen", minimum: 0 }],
+    });
+  });
+it("keeps an instruction-derived cost variable derived", () => {
+  const result = compile(
+    "(X): Deal X damage to target champion, where X is the amount of glimmer counters on your champion.",
+  );
+  expect(result.abilities[0]).toMatchObject({
+    kind: "activated",
+    variables: [{ symbol: "X", kind: "derived" }],
+  });
+});
+it("enables Reciprocity's material-deck cost reduction in its functional zone", () => {
+  const result = compile(
+    "[Tonoris Bonus] You may pay (6) to activate this card from your material deck. It costs (3) less to activate this way for each non-token domain you control.",
+  );
+  expect(result.abilities[0]).toMatchObject({ kind: "static", functionalZones: ["material-deck"] });
+});
+
+it("does not mistake an X in a cost's card name for a variable", () => {
+  const result = compileGrandArchiveAbilities({
+    canonicalId: "fixture",
+    name: "Battery Core X",
+    types: ["ITEM"],
+    rulesText: "Banish Battery Core X: Draw a card.",
+  });
+  const ability = result.abilities[0];
+  if (ability?.kind !== "activated") throw new Error("Expected activated ability");
+  expect(ability.variables).toBeUndefined();
+});
+
+for (const text of [
+  "On Enter: Put two static counters on linked object. Then if there are four or more static counters on it, draw a card into your memory.",
+  "On Enter: Put a durability counter on linked weapon. Then if that weapon has one or more static counters on it, put two static counters on Fixture.",
+])
+  it(`a broken link does not satisfy its counter threshold: ${text}`, () => {
+    const result = compile(text);
+    const ability = result.abilities[0];
+    if (
+      ability?.kind !== "triggered" ||
+      "intrinsic" in ability ||
+      ability.effect?.kind !== "sequence"
+    )
+      throw new Error("Expected entry sequence");
+    expect(ability.effect.effects[1]).toMatchObject({
+      kind: "conditional",
+      condition: {
+        kind: "compare",
+        comparison: {
+          left: { kind: "counter-count", subject: { kind: "linked-object" }, missing: "zero" },
+        },
+      },
+    });
+  });
+
+for (const [name, text] of [
+  [
+    "Fabled Sapphire Fatestone",
+    "[Guo Jia Bonus] Whenever one or more cards are put into your graveyard from your deck, put a quest counter on your champion.",
+  ],
+  [
+    "Fabled Ruby Fatestone",
+    "[Guo Jia Bonus] Whenever non-combat damage is dealt to one or more units by a fire element source you control, put a quest counter on your champion.",
+  ],
+  [
+    "Beacon Knight",
+    "[Class Bonus] Whenever one or more regalia enter the field under your control, put a buff counter on Beacon Knight.",
+  ],
+  [
+    "Lu Xun",
+    "[Class Bonus] Whenever one or more enlighten counters are removed from your champion, you may rest Lu Xun. If you do, empower 3.",
+  ],
+  [
+    "Fixture",
+    "Whenever a fire element source you control deals non-combat damage to one or more units, draw a card.",
+  ],
+])
+  it(`preserves one-or-more event cardinality for ${name}`, () => {
+    const result = compileGrandArchiveAbilities({
+      canonicalId: "fixture",
+      name,
+      types: ["ITEM"],
+      rulesText: text,
+    });
+    expect(result.unparsedParagraphs).toBe(0);
+    expect(result.abilities[0]).toMatchObject({
+      kind: "triggered",
+      trigger: { kind: "event", cardinality: "one-or-more" },
+    });
+  });
+it("keeps a single-recipient damage trigger per event observation", () => {
+  const result = compile(
+    "Whenever a fire element source you control deals non-combat damage to a unit, draw a card.",
+  );
+  expect(result.unparsedParagraphs).toBe(0);
+  const ability = result.abilities[0];
+  if (ability?.kind !== "triggered" || !ability.trigger) throw new Error("Expected trigger");
+  expect(ability.trigger).not.toHaveProperty("cardinality");
+});
+it("does not group an event because its effect tests one-or-more cards", () => {
+  const result = compileGrandArchiveAbilities({
+    canonicalId: "fixture",
+    name: "Hydrocask Droid",
+    types: ["ALLY"],
+    rulesText:
+      "On Enter: If you have one or more cards with floating memory in your graveyard, Hydrocask Droid gets +2POWER until end of turn.",
+  });
+  expect(result.unparsedParagraphs).toBe(0);
+  const ability = result.abilities[0];
+  if (ability?.kind !== "triggered" || !ability.trigger) throw new Error("Expected trigger");
+  expect(ability.trigger).not.toHaveProperty("cardinality");
+});
+
+it.each(["ally, item, or weapon", "item, weapon, or ally"])(
+  "preserves suppression target alternatives: %s",
+  (types) => {
+    expect(compileInstruction(`Suppress another target ${types}`)).toMatchObject({
+      targets: [
+        {
+          candidates: {
+            filter: {
+              kind: "all",
+              filters: [
+                { kind: "type", oneOf: ["ALLY", "ITEM", "WEAPON"] },
+                { kind: "not-source" },
+              ],
+            },
+          },
+        },
+      ],
+    });
+  },
+);
+
+it("preserves the choice in up-to champion counter removal", () => {
+  const result = compile("Remove up to nine enlighten counters from your champion.");
+  expect(result.unparsedParagraphs).toBe(0);
+  expect(result.abilities[0]).toMatchObject({
+    kind: "card-resolution",
+    effect: {
+      kind: "remove-counters-from-collection",
+      collection: {
+        zones: ["field"],
+        player: "controller",
+        filter: { kind: "type", oneOf: ["CHAMPION"] },
+      },
+      count: { kind: "up-to", amount: 9 },
+      chooser: "controller",
+      bindResultAs: "removed-counters",
+    },
+  });
+  expect(compile("Remove three enlighten counters from your champion.").abilities[0]).toMatchObject(
+    {
+      effect: { kind: "remove-counter", amount: 3 },
+    },
+  );
+});
+
+it("binds Stand Before the Queen to its own prevention instance", () => {
+  const result = compile(
+    "Prevent the next 2 damage that would be dealt to target unit this turn.\n\n[Sheen 8+] The first time damage is prevented from being dealt to a unit this way, that unit gains stealth until end of turn unless an opponent pays (2).",
+  );
+  expect(result.unparsedParagraphs).toBe(0);
+  expect(result.abilities[1]).toMatchObject({
+    kind: "ability-modifier",
+    operation: {
+      kind: "append-effect",
+      bindModifiedReplacementAs: "queen-prevention",
+      effect: {
+        kind: "create-delayed-trigger",
+        trigger: { event: { name: "damage-prevented", preventedByBinding: "queen-prevention" } },
+        limit: 1,
+        effect: { kind: "unless-paid", player: "any-opponent-in-turn-order" },
+      },
+    },
+  });
+});
+
+it("grants Tristan's permanent attack ability by ownership rather than current control", () => {
+  const result = compile(
+    "(2025): Summon any amount of Ominous Shadow tokens. For the rest of the game, attack cards you own have “On Hit: You may rest and declare an attack with a phantasial ally you control. If you do, put this card in that attacker’s intent.” Activate this ability only if Tristan is an Ascendant.",
+  );
+  expect(result.unparsedParagraphs).toBe(0);
+  const ability = result.abilities[0];
+  if (ability?.kind !== "activated" || ability.effect?.kind !== "sequence")
+    throw new Error("Expected Tristan activation");
+  const grant = ability.effect.effects.find((effect) => effect.kind === "continuous");
+  if (grant?.kind !== "continuous") throw new Error("Expected permanent grant");
+  expect(grant.subjects).toEqual({
+    kind: "each",
+    collection: {
+      zones: ["main-deck", "hand", "memory", "graveyard", "banishment", "effects-stack", "intent"],
+      owner: "controller",
+      filter: { kind: "type", oneOf: ["ATTACK"] },
+    },
+  });
+});
+
+it("wakes each controlled Chessman ally without a single-object choice", () => {
+  const result = compile("Wake up each Chessman ally you control.");
+  expect(result.unparsedParagraphs).toBe(0);
+  expect(result.abilities).toMatchObject([
+    {
+      kind: "card-resolution",
+      effect: {
+        kind: "wake",
+        subject: {
+          kind: "each",
+          collection: {
+            zones: ["field"],
+            player: "controller",
+            filter: {
+              kind: "all",
+              filters: [
+                { kind: "type", oneOf: ["ALLY"] },
+                { kind: "subtype", oneOf: ["CHESSMAN"] },
+              ],
+            },
+          },
+        },
+      },
+    },
+  ]);
+});
+
+it("keeps the subtype and controller after 'another target'", () => {
+  expect(
+    compileInstruction(
+      "Prevent the next 2 damage that would be dealt to another target Slime ally you control this turn",
+    ),
+  ).toMatchObject({
+    targets: [
+      {
+        candidates: {
+          relationship: "controlled-by",
+          player: "controller",
+          filter: {
+            kind: "all",
+            filters: expect.arrayContaining([
+              { kind: "type", oneOf: ["ALLY"] },
+              { kind: "not-source" },
+              { kind: "subtype", oneOf: ["SLIME"] },
+            ]),
+          },
+        },
+      },
+    ],
+  });
+});
+
+it("does not treat the first word of Another target as a subtype", () => {
+  expect(compileInstruction("Another target ally you control becomes fostered")).toMatchObject({
+    targets: [
+      {
+        candidates: {
+          filter: {
+            kind: "all",
+            filters: [{ kind: "type", oneOf: ["ALLY"] }, { kind: "not-source" }],
+          },
+        },
+      },
+    ],
+  });
+});
+
+it("keeps the activation permission and its extra cost tied to banishment", () => {
+  const result = compile(
+    "Banish the top three cards of your deck. For as long as they're banished, you may activate them. As an additional cost to activate each of those cards, deal 2 unpreventable damage to your champion.",
+  );
+  const rule = {
+    kind: "rule-modification",
+    action: "activate",
+    fromZone: "banishment",
+    affectedSet: "locked",
+    subject: { kind: "bound", binding: "banished-top-cards" },
+    duration: { kind: "while-subjects-in-zone", scope: "per-object", zone: "banishment" },
+  };
+  expect(result.abilities[0]).toMatchObject({
+    effect: {
+      kind: "sequence",
+      effects: [
+        {
+          kind: "banish",
+          bindResultAs: "banished-top-cards",
+          selection: { count: { kind: "exactly", amount: 3 }, candidates: { fromTop: true } },
+        },
+        { ...rule, mode: "allow" },
+        { ...rule, mode: "add-cost", cost: { kind: "take-damage", amount: 2, preventable: false } },
+      ],
+    },
+  });
 });

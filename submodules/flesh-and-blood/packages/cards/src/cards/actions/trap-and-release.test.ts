@@ -15,7 +15,7 @@ import { trapAndReleaseRed } from "./trap-and-release.ts";
  * Printed: When this hits a hero, mark them.
  */
 
-describe("Tag the Target (HNT095) AAA", () => {
+describe("Trap and Release", () => {
   it("happy: an unblocked hit marks the defending hero and refunds an action point", () => {
     const game = FabTestEngine.start(
       {

@@ -36,7 +36,8 @@ export const meilinLeePopularRedPandaEnchantedI18n: Record<Languages, I18nProper
     version: "Panda roux populaire",
     text: [
       {
-        title: "<Alter temporaire> 3 {I}",
+        title:
+          "<Alter temporaire> 3 {I} (Vous pouvez payer 3 {I} pour jouer ce personnage sur l'un de vos personnages nommé Meilin Lee. À la fin de votre tour, retirez tous les dommages de ce personnage et renvoyez uniquement cette carte dans votre main.)",
       },
       {
         title: "Reine du karaoké",

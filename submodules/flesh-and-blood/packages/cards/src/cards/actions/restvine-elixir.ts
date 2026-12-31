@@ -17,11 +17,8 @@ export const restvineElixir = definePitchFamily(fabPitchFamilies["restvine-elixi
         },
         duration: "this-turn",
         appliesTo: {
-          next: {
-            typeBox: {
-              subtypes: ["Attack"],
-            },
-          },
+          next: {},
+          events: ["attack"],
         },
       },
     },

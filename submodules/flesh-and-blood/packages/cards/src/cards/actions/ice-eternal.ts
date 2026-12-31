@@ -20,7 +20,8 @@ export const iceEternal = definePitchFamily(fabPitchFamilies["ice-eternal"], {
             type: "create-token",
             token: "frostbite",
             creator: "effect-controller",
-            controller: "any",
+            controller: "target-controller",
+            target: { selector: "any-hero" },
             count: {
               type: "x",
             },
@@ -47,7 +48,8 @@ export const iceEternal = definePitchFamily(fabPitchFamilies["ice-eternal"], {
                 },
               },
               target: {
-                selector: "any-hero",
+                selector: "hero",
+                who: "target-controller",
               },
             },
           },

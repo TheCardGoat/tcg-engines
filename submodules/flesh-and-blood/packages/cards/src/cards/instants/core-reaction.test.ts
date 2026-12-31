@@ -1,3 +1,8 @@
+import {
+  createFabMatchContext,
+  restoreFabMatchSnapshot,
+  serializeFabMatchSnapshot,
+} from "@tcg/flesh-and-blood-engine/runtime";
 import { describe, expect, it } from "vitest";
 import {
   FAB_MANUAL_HARNESS,
@@ -70,7 +75,22 @@ for (const { label, card, amount } of variants) {
         );
         Oscilio.targetRequired(recipient === "hero" ? Dromai : Dromai.ref(aetherAshwing));
         game.passBoth();
-        if (recipient === "hero") Dromai.chooseOptions();
+        if (recipient === "hero") {
+          // A prevention choice pauses before either instruction commits.
+          // Persisting it cannot claim a future incarnation is already live.
+          const state = game.getState();
+          const restored = FabTestEngine.fromState(
+            restoreFabMatchSnapshot(
+              serializeFabMatchSnapshot(state),
+              createFabMatchContext(state.cardDefinitions, state.publicCardIdentities),
+            ),
+          );
+          restored.as(dromai).chooseOptions();
+          restored.untilIdle();
+          expectFabCard(restored.as(oscilio), card).toBeIn("graveyard");
+          expectFabPlayer(restored.as(dromai)).toHaveLife(20 - amount);
+          Dromai.chooseOptions();
+        }
         game.untilIdle({ optionals: "throw", entityTargets: "throw" });
         expectFabCard(Oscilio, card).toBeIn("graveyard");
         expectFabPlayer(Dromai)

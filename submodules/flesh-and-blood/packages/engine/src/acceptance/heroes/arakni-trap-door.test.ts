@@ -42,7 +42,6 @@ describe("Arakni, Trap-Door (HNT008)", () => {
     game.helpers.resolveRestOfCombat();
     expect(game.getState().players[Dash.id]?.marked).toBe(true);
     Arakni.must.endTurn();
-    game.passBoth();
     game.advanceToDecision(Arakni, "boolean");
     Arakni.chooseBoolean(true);
     game.advanceToDecision(Arakni, "entity-target");
@@ -107,7 +106,6 @@ describe("Arakni, Trap-Door (HNT008)", () => {
     Arakni.must.activate(hunterSKlaive);
     game.helpers.resolveRestOfCombat();
     Arakni.must.endTurn();
-    game.passBoth();
     game.advanceToDecision(Arakni, "boolean");
     Arakni.chooseBoolean(false);
     game.helpers.resolveUntilIdle();
@@ -141,7 +139,6 @@ describe("Arakni, Trap-Door (HNT008)", () => {
     Arakni.must.activate(hunterSKlaive);
     game.helpers.resolveRestOfCombat();
     Arakni.must.endTurn();
-    game.passBoth();
     game.advanceToDecision(Arakni, "boolean");
     Arakni.chooseBoolean(true);
     game.advanceToDecision(Arakni, "entity-target");

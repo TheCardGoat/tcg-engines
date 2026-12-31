@@ -27,7 +27,8 @@ export const eradicate = definePitchFamily(fabPitchFamilies["eradicate"], {
             kind: "any",
           },
           observes: {
-            kind: "none",
+            kind: "source",
+            selector: "object",
           },
         },
       },

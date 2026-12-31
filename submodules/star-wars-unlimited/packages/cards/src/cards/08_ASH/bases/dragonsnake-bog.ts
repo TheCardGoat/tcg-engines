@@ -8,6 +8,7 @@ export const swuDragonsnakeBog = {
   id: "9756609647",
   rarity: "common",
   aspects: ["aggression"],
+  traits: ["dagobah"],
   types: ["base"],
   setId: {
     set: "ASH",
@@ -33,6 +34,14 @@ export const swuDragonsnakeBog = {
       rarity: "common",
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010024_EN_Dragonsnake_Bog_Base_28f48a9ad0.png",
+    },
+    {
+      id: "4121979942",
+      artId: "swu-db:4121979942",
+      setCode: "ASH",
+      collectorNumber: "288",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/288.png",
     },
   ],
 } satisfies SwuBaseCard;

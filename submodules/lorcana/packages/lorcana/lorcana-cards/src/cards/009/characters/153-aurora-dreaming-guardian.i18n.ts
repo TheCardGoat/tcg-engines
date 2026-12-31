@@ -20,42 +20,42 @@ export const auroraDreamingGuardianI18n: Record<Languages, I18nProperties> = {
     text: [
       {
         title:
-          "<Gestaltwandel> 3 (Du kannst 3 {I} zahlen, um diesen Charakter auf einen deiner Aurora Charaktere auszuspielen.)",
+          "<Gestaltwandel> 3 {I} (Du kannst 3 {I} zahlen, um diesen Charakter auf einen deiner Aurora-Charaktere auszuspielen.)",
       },
       {
         title: "Schützende Umarmung",
         description:
-          "Deine anderen Charaktere erhalten Behütet. (Gegnerische Karten können diese Charaktere nicht auswählen, außer um sie herauszufordern.)",
+          "Deine anderen Charaktere erhalten <Behütet>. (Gegnerische Karten können diese Charaktere nicht auswählen, außer um sie herauszufordern.)",
       },
     ],
   },
   fr: {
-    name: "AURORE",
+    name: "Aurore",
     version: "Gardienne rêveuse",
     text: [
       {
         title:
-          "<Alter> 3 (Vous pouvez payer 3 {I} pour jouer ce personnage sur un autre personnage Aurore.)",
+          "<Alter> 3 {I} (Vous pouvez payer 3 {I} pour jouer ce personnage sur l'un de vos personnages Aurore.)",
       },
       {
-        title: "ÉTREINTE PROTECTRICE",
+        title: "Étreinte protectrice",
         description:
-          "Vos autres personnages gagnent Hors d'atteinte. (Ils ne peuvent pas être choisis par vos adversaires, hormis pour un défi.)",
+          "Vos autres personnages gagnent <Hors d'atteinte>. (Ils ne peuvent pas être choisis par vos adversaires, hormis pour un défi.)",
       },
     ],
   },
   it: {
     name: "Aurora",
-    version: "Dreaming Guardian",
+    version: "Guardiana Sognante",
     text: [
       {
         title:
-          "<Shift> 3 (You may pay 3 {I} to play this on top of one of your characters named Aurora.)",
+          "<Trasformazione> 3 {I} (Puoi pagare 3 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Aurora.)",
       },
       {
-        title: "Protective Embrace",
+        title: "Abbraccio Protettivo",
         description:
-          "Your other characters gain <Ward>. (Opponents can't choose them except to challenge.)",
+          "I tuoi altri personaggi ottengono <Protetto>. (Gli avversari non possono sceglierli se non per sfidarli.)",
       },
     ],
   },

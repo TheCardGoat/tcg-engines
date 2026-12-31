@@ -208,14 +208,16 @@ These names were ingested with empty printings arrays and originally shipped as 
 | Whispers Within (red)              | New      | [test](../../../packages/cards/src/cards/actions/whispers-within.test.ts)               | [open](http://127.0.0.1:5190/flesh-and-blood/simulator/tests/usurp-preview-whispers-within-red)              | Pending  |
 | Wind Slicer (blue)                 | New      | [test](../../../packages/cards/src/cards/instants/wind-slicer.test.ts)                  | [open](http://127.0.0.1:5190/flesh-and-blood/simulator/tests/usurp-preview-wind-slicer-blue)                 | Pending  |
 
-Recorded gaps (no fake AAA for the gapped clause):
+### Resolved rules cases
 
-- **Hoodwink** — `amount/discarded-base-defense-sum` (X is the sum of discarded cards' base {d}). Instant is omitted until the primitive exists.
-- **Arknight Descendancy** "when this is banished from anywhere" rider — `trigger/banish-from-anywhere`. Cost reduction is tested.
-- **Consuming Command** / **Consuming Appetite** — `grant/future-token-ability`. Tokens already in arena at resolution get Attack/Go again; tokens created later this turn do not. `appliesTo.next` does not latch token creation.
-- **Blood Debt vs Decay** — `end-phase/blood-debt-decay-order`. Blood Debt snapshots the beginning-of-end-phase banished set (later Corpses miss, CR 8.3.11a). Turn-player CR 6.6.6b ordering of those pending layers vs Decay is not offered.
-- **Viserai, Between Worlds** — `transform/traverse-into-back-face`. Play-lines prove the 3-count vs <3 split without a twin-face flip.
+The [coverage ledger](../../../packages/cards/scripts/card-coverage/gaps.json) records the fixes. These tests cover engine behavior. The interaction review above is separate.
 
-`keyword/shadow-resist` is resolved (Dark Arcanite Boots / Restless Shieldmaiden).
+- [Hoodwink](../../../packages/cards/src/cards/actions/hoodwink.test.ts) — The discard cost accepts any number of cards. The effect uses the sum of their base defense values.
+- [Arknight Descendancy](../../../packages/cards/src/cards/actions/arknight-descendancy.test.ts) — The banish trigger also works from hidden zones.
+- [Consuming Command](../../../packages/cards/src/cards/actions/consuming-command.test.ts) — Tokens created later in the turn also gain the granted abilities.
+- [Consuming Appetite](../../../packages/cards/src/cards/actions/consuming-appetite.test.ts) — The tests cover both existing and new tokens.
+- [Restless Shieldmaiden](../../../packages/cards/src/cards/actions/restless-shieldmaiden.test.ts) — The turn player can order Decay and Blood Debt. Only cards already in public banishment at the beginning of the end phase trigger Blood Debt. Both lethal orders have tests at one life.
+- [Viserai, Between Worlds](../../../packages/cards/src/cards/heroes/viserai-between-worlds.test.ts) — The physical card traverses to its other face when the condition is met.
+- [Dark Arcanite Boots](../../../packages/cards/src/cards/equipment/dark-arcanite-boots.test.ts) — Shadow Resist prevention also has coverage on Restless Shieldmaiden.
 
 For logs, direct target selection, and the banished-card picker, see [Interaction QA](INTERACTION-QA.md).

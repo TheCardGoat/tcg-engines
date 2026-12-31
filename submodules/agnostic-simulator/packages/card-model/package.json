@@ -13,15 +13,10 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "check-types": "tsc --noEmit",
+    "check-types": "bun check --no-script",
     "test": "vp test run --configLoader runner"
   },
   "devDependencies": {
-    "@tcg/cyberpunk-types": "link:../../../cyberpunk/packages/types",
-    "@tcg/gundam-types": "link:../../../gundam/packages/types",
-    "@tcg/lorcana-types": "link:../../../lorcana/packages/lorcana/lorcana-types",
-    "@tcg/op-types": "link:../../../one-piece/packages/types",
-    "@tcg/star-wars-unlimited-types": "link:../../../star-wars-unlimited/packages/types",
     "@tcg/typescript-config": "link:../typescript-config",
     "@types/node": "^22.13.4",
     "@typescript/native": "catalog:"

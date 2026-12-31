@@ -4,8 +4,8 @@ import { lightningOverload } from "./lightning-overload.ts";
 export const lightningOverloadI18n = defineFamilyI18n(lightningOverload, {
   en: {
     name: "Lightning Overload",
-    text: (_parameter, color) =>
-      `Deal ${color === "red" ? 4 : color === "yellow" ? 2 : 3} arcane damage to any target.\nStarfall - If an instant card has been put into your graveyard this turn, create a Lightning Flow token.`,
+    text: (amount) =>
+      `Deal ${amount} arcane damage to any target.\nStarfall - If an instant card has been put into your graveyard this turn, create a Lightning Flow token.`,
     typeText: "Lightning Wizard Action",
   },
 });

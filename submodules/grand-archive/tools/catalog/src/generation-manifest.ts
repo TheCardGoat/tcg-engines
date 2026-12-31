@@ -63,6 +63,7 @@ if (unparsedAbilityCount !== 0)
 const manifest = {
   schemaVersion: 1,
   snapshot: grandArchiveCatalog.provenance,
+  rulesSnapshot: grandArchiveCatalog.rulesProvenance ?? grandArchiveCatalog.provenance,
   compilerVersion: GRAND_ARCHIVE_ABILITY_COMPILER_VERSION,
   cardCount: grandArchiveCatalog.cards.length,
   abilityCount,

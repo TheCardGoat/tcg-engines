@@ -12,7 +12,13 @@ import { createPortal } from "react-dom";
 export const CARD_PRESENTATION_LAYERS = {
   board: 0,
   motion: 1000,
+  effects: 1100,
+  combat: 1200,
   focus: 5500,
+  /** A card held by the pointer stays above board and inspection planes. */
+  held: 5501,
+  /** Scene-based boards share the presentation package scale, below dialogs. */
+  sceneFocus: "var(--tcg-layer-focus, 40)",
 } as const;
 
 export interface CardPresentationPlaneProps extends HTMLAttributes<HTMLDivElement> {

@@ -20,6 +20,12 @@ export function enqueueAttackerDestroyedDefenderTrigger(
   ctx: BattleEffCtx,
   defeatedPairedPilotId = g.pilotAssignments[defenderId],
 ): void {
+  // Q452–453. Capture the Pair before simultaneous destruction removes it.
+  // Pairing a survivor later cannot qualify an earlier battle.
+  if (g.pilotAssignments[attackerId]) {
+    const players = (g.turnMetadata.pairedUnitBattleKillPlayerIds ??= []);
+    if (!players.includes(attackerPlayerId)) players.push(attackerPlayerId);
+  }
   const event = {
     type: "attackerDestroyedDefender" as const,
     cardId: attackerId,

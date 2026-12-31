@@ -40,6 +40,7 @@ export function parseTokenSpec(tokenText: string): TokenSpec | undefined {
   const cantTargetPlayer =
     /(?:this Unit )?can['’]t choose the enemy player as its attack target/i.test(tokenText);
   const restrictions = [
+    ...(/paired with a Pilot or attack/i.test(inner) ? (["cannotAttack"] as const) : []),
     ...(/can['’]t be set as active/i.test(inner) ? (["cannotSetActive"] as const) : []),
     ...(/(?:can['’]t be |or )paired with a Pilot/i.test(inner)
       ? (["cannotPairPilot"] as const)
@@ -48,6 +49,9 @@ export function parseTokenSpec(tokenText: string): TokenSpec | undefined {
 
   return {
     name,
+    ...(name === "Bit / Funnel" && ap === 2 && hp === 2 && traits.includes("long-range weapon")
+      ? { printedCardNumber: "T-029" }
+      : {}),
     traits,
     ap,
     hp,

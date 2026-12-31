@@ -65,6 +65,14 @@ export const swuGeneralDodonnaMassassiGroupCommander = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//0132500en_General_Dodonna_HYP_Foil_ba4d6bd8f0.png",
     },
+    {
+      id: "0711440280",
+      artId: "swu-db:0711440280",
+      setCode: "SOR",
+      collectorNumber: "500",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/500.png",
+    },
   ],
   abilities: [
     {

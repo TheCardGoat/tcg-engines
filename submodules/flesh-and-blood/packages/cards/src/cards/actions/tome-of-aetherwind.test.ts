@@ -66,7 +66,7 @@ describe("Tome of Aetherwind (ARC122) AAA", () => {
     expectFabPlayer(Dash).toHaveLife(16); // 20 - (3 + 1)
   });
 
-  it("pin: repeating a mode answers both picks but only one instance executes (§5 engine/modal-allow-repeat-dead)", () => {
+  it("choosing draw twice adds two cards", () => {
     const game = FabTestEngine.start(
       { hero: kano, hand: [tomeOfAetherwindRed], resourcePoints: 1, actionPoints: 1, deck: 6 },
       { hero: dash, hand: [], deck: 6 },
@@ -80,8 +80,38 @@ describe("Tome of Aetherwind (ARC122) AAA", () => {
     chooseMode(game, Kano, `${tomeOfAetherwindRed.canonicalId}:chooseModes:drawCard`);
     game.helpers.resolveUntilIdle();
 
-    // Printed "you may choose the same mode more than once" should draw 2;
-    // the second instance of a repeated mode id never executes.
-    expectFabPlayer(Kano).toHaveHandCount(1);
+    expectFabPlayer(Kano).toHaveHandCount(2);
+  });
+
+  it("choosing damage twice adds both bonuses to the next card and none to the following card", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: kano,
+        hand: [tomeOfAetherwindRed, zapRed, zapRed],
+        resourcePoints: 1,
+        actionPoints: 3,
+        deck: 6,
+      },
+      { hero: dash, hand: [], deck: 6, life: 20 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Kano = game.as(kano);
+    const Dash = game.as(dash);
+    const tomeId = Kano.findCardInZone("hand", tomeOfAetherwindRed);
+    game.playInstance(Kano.id, tomeId, {}, "explicit");
+    for (let i = 0; i < 2; i++)
+      chooseMode(
+        game,
+        Kano,
+        `${tomeOfAetherwindRed.canonicalId}:chooseModes:increaseNextArcaneDamage`,
+      );
+    game.helpers.resolveUntilIdle({ ordering: "listed" });
+    expectFabPlayer(Kano).toHaveHandCount(2);
+    Kano.play(zapRed, { target: Dash.id });
+    game.helpers.resolveUntilIdle({ ordering: "listed" });
+    expectFabPlayer(Dash).toHaveLife(15);
+    Kano.play(zapRed, { target: Dash.id });
+    game.helpers.resolveUntilIdle({ ordering: "listed" });
+    expectFabPlayer(Dash).toHaveLife(12);
   });
 });

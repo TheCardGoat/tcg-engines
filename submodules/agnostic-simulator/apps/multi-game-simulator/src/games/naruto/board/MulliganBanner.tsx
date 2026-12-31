@@ -4,7 +4,6 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 
-import { cardImageUrl } from "../projection/labels.ts";
 import animations from "./animations.module.css";
 import classes from "./board.module.css";
 import cards from "./cards.module.css";
@@ -35,10 +34,8 @@ export function MulliganBanner({ kit }: { readonly kit: BoardKit }) {
               <span key={card.uid} className={cards.card} style={{ cursor: "default" }}>
                 <NarutoCardImage
                   className={cards.cardArt}
-                  src={card.visible ? cardImageUrl(card.cardId) : undefined}
-                  alt={card.visible ? card.name : "Hidden card"}
-                  draggable={false}
-                  fallbackLabel={card.visible ? card.name : "Card back"}
+                  cardId={card.visible ? card.cardId : undefined}
+                  title={card.visible ? card.name : "Card back"}
                 />
                 <span className={cards.cardName}>{card.visible ? card.name : "Hidden card"}</span>
               </span>

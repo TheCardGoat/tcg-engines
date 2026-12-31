@@ -1,10 +1,9 @@
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/read-the-ripples.generated.ts";
-import { opt } from "../shared/keywords.ts";
 
 export const readTheRipples = definePitchFamily(fabPitchFamilies["read-the-ripples"], {
-  keywords: [opt(1)],
-  abilities: (_parameter, { pitch }) => ({
+  parameters: pitchMap({ red: 3, yellow: 2, blue: 1 }),
+  abilities: (times) => ({
     triggeredEndPhaseSequenceDestroyDraw: {
       kind: "static",
       staticKind: "triggered",
@@ -32,18 +31,7 @@ export const readTheRipples = definePitchFamily(fabPitchFamilies["read-the-rippl
                 selector: "self",
               },
             },
-            ...(pitch === "1"
-              ? [{ type: "opt" as const, count: 1 }]
-              : pitch === "2"
-                ? [
-                    { type: "opt" as const, count: 1 },
-                    { type: "opt" as const, count: 1 },
-                  ]
-                : [
-                    { type: "opt" as const, count: 1 },
-                    { type: "opt" as const, count: 1 },
-                    { type: "opt" as const, count: 1 },
-                  ]),
+            { type: "repeat", times, effect: { type: "opt", count: 1 } },
             {
               type: "draw",
               count: 1,

@@ -34,11 +34,8 @@ export const fishFingers = defineCard(fabCardIdentitiesByCanonicalId["KGqmhqzwPD
         },
         duration: "this-turn",
         appliesTo: {
-          next: {
-            typeBox: {
-              subtypes: ["Attack"],
-            },
-          },
+          next: {},
+          events: ["attack"],
         },
       },
     },

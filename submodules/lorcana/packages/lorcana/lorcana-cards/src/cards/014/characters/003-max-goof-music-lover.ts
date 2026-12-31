@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { maxGoofMusicLoverI18n } from "./003-max-goof-music-lover.i18n";
+
 import { singer } from "../../../helpers/abilities/singer";
 
 export const maxGoofMusicLover: CharacterCard = {
@@ -30,12 +31,16 @@ export const maxGoofMusicLover: CharacterCard = {
   willpower: 4,
   lore: 1,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_10c3e3a8c0c84576bf9ea951574a04a2",
+    tcgPlayer: "722353",
+  },
   text: [
     {
       title: "Singer 5",
     },
     {
-      title: "Best Night Ever",
+      title: "BEST NIGHT EVER",
       description:
         "While you have another character with Singer in play, this character gets +1 {L}.",
     },

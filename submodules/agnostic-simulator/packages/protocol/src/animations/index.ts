@@ -4,3 +4,4 @@ export * from "./plan.js";
 export * from "./stagger.js";
 export * from "./cinematics.js";
 export * from "./scenes.js";
+export * from "./timing.js";

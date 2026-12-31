@@ -45,8 +45,17 @@ export const greaterBoonOfAstraeus: GrandArchiveCard<GrandArchiveAbilityDefiniti
                   zones: ["pantheon"],
                   player: "controller",
                   filter: {
-                    kind: "element",
-                    oneOf: ["WIND"],
+                    kind: "all",
+                    filters: [
+                      {
+                        kind: "facing",
+                        value: "face-up",
+                      },
+                      {
+                        kind: "element",
+                        oneOf: ["WIND"],
+                      },
+                    ],
                   },
                 },
               },
@@ -90,8 +99,17 @@ export const greaterBoonOfAstraeus: GrandArchiveCard<GrandArchiveAbilityDefiniti
                       zones: ["pantheon"],
                       player: "controller",
                       filter: {
-                        kind: "element",
-                        oneOf: ["WIND"],
+                        kind: "all",
+                        filters: [
+                          {
+                            kind: "facing",
+                            value: "face-up",
+                          },
+                          {
+                            kind: "element",
+                            oneOf: ["WIND"],
+                          },
+                        ],
                       },
                     },
                   },

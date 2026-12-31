@@ -27,7 +27,7 @@ export const chipNDaleRecoveryRangersEnchantedI18n: Record<Languages, I18nProper
           "<Gestaltwandel> 5 (Du kannst 5 {I} zahlen, um diesen Charakter auf einen deiner Chip-Charaktere oder einen deiner Chap-Charaktere auszuspielen.)",
       },
       {
-        title: "(Der Name dieses Charakters gilt sowohl als Chip wie auch als Chap)",
+        title: "(Der Name dieses Charakters gilt sowohl als Chip wie auch als Chap.)",
       },
       {
         title: "Suchen und Retten",

@@ -1,0 +1,34 @@
+import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { fabPitchFamilies } from "../../generated/card-identities/actions/wound-excavation.generated.ts";
+
+export const woundExcavation = definePitchFamily(fabPitchFamilies["wound-excavation"], {
+  abilities: () => ({
+    daggerHit: {
+      kind: "static",
+      staticKind: "triggered",
+      trigger: {
+        kind: "event-and-state",
+        event: {
+          name: "hit",
+          actor: { kind: "any" },
+          observes: { kind: "source", selector: "attack" },
+          target: { kind: "hero" },
+        },
+        state: {
+          type: "compare-amount",
+          amount: {
+            type: "count",
+            what: "attacks-hit-this-combat-chain",
+            filter: { typeBox: { subtypes: ["Dagger"] } },
+          },
+          comparison: { op: "gte", value: 1 },
+        },
+      },
+      resolution: {
+        kind: "effect",
+        effect: { type: "lose-life", target: { selector: "defending-hero" }, amount: 1 },
+      },
+    },
+  }),
+});
+export const { red: woundExcavationRed } = woundExcavation.cards;

@@ -1,0 +1,158 @@
+[
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "started",
+    "at": 45666
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "combat.hit",
+      "assetUrl": "https://cdn.tcg.online/public/riftbound/audio/fantasy-deck-builder/v1/combat-hit.6d0b519113b11a62.mp3",
+      "gain": 1
+    },
+    "at": 45830.39999999851
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "combat.hit",
+      "playbackId": 1063,
+      "timingSource": "howler-callback",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 45853.199999999255
+  },
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "settled",
+    "at": 46196.5
+  },
+  {
+    "id": "ordered:1:2",
+    "kind": "action-feedback",
+    "phase": "started",
+    "at": 46219
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "relation.change"
+    },
+    "at": 46380.599999997765
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "relation.change",
+      "playbackId": 1064,
+      "timingSource": "howler-callback",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 46399.099999997765
+  },
+  {
+    "id": "ordered:1:2",
+    "kind": "action-feedback",
+    "phase": "settled",
+    "at": 46597.599999997765
+  },
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "started",
+    "at": 46619.89999999851
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "combat.hit",
+      "assetUrl": "https://cdn.tcg.online/public/riftbound/audio/fantasy-deck-builder/v1/combat-hit.6d0b519113b11a62.mp3",
+      "gain": 1
+    },
+    "at": 46747
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "combat.hit",
+      "playbackId": 1065,
+      "timingSource": "howler-callback",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 46767
+  },
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "settled",
+    "at": 47114
+  },
+  {
+    "id": "ordered:1:4",
+    "kind": "action-feedback",
+    "phase": "started",
+    "at": 47137.89999999851
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "relation.change"
+    },
+    "at": 47297.5
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "relation.change",
+      "playbackId": 1066,
+      "timingSource": "howler-callback",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 47317.5
+  },
+  {
+    "id": "ordered:1:4",
+    "kind": "action-feedback",
+    "phase": "settled",
+    "at": 47512.800000000745
+  },
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "started",
+    "at": 47533.099999997765
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "combat.hit",
+      "assetUrl": "https://cdn.tcg.online/public/riftbound/audio/fantasy-deck-builder/v1/combat-hit.6d0b519113b11a62.mp3",
+      "gain": 1
+    },
+    "at": 47681.300000000745
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "combat.hit",
+      "playbackId": 1067,
+      "timingSource": "howler-callback",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 47691
+  },
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "settled",
+    "at": 48046.300000000745
+  }
+]

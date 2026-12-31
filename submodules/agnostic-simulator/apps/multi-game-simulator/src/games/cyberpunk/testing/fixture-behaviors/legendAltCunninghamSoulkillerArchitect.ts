@@ -1,51 +1,47 @@
 import {
-  welcomeToNightCityRetailCorpoSecurity,
   welcomeToNightCityRetailAltCunninghamSoulkillerArchitect,
+  welcomeToNightCityRetailCorporateSurveillance,
+  welcomeToNightCityRetailCorpoSecurity,
 } from "@tcg/cyberpunk-cards";
-
 import { CYBERPUNK_P1, CYBERPUNK_P2 } from "../cyberpunk-simulator-pom";
 import { expectEqual, type CyberpunkFixtureBehavior } from "./cyberpunk-fixture-behavior";
 
 export const legendAltCunninghamSoulkillerArchitectBehavior: CyberpunkFixtureBehavior = {
-  scenarioId: "legendAltCunninghamSoulkillerArchitect",
-  label: "Alt Cunningham - steal gig and replay a program",
+  scenarioId: "legendAltCunninghamSoulkillerArchitectRetail",
+  label: "Alt Cunningham - pays to replay a program from trash",
   references: ["packages/engine/src/cards/legends/alt-cunningham-soulkiller-architect.test.ts"],
   async run(pom) {
     const alt = await pom.getCardInZoneByDefinitionId(
-      "field",
+      "legendArea",
       CYBERPUNK_P1,
       welcomeToNightCityRetailAltCunninghamSoulkillerArchitect.id,
     );
-    const corpoSecurity = await pom.getCardInZoneByDefinitionId(
+    const program = await pom.getCardInZoneByDefinitionId(
+      "trash",
+      CYBERPUNK_P1,
+      welcomeToNightCityRetailCorporateSurveillance.id,
+    );
+    const target = await pom.getCardInZoneByDefinitionId(
       "field",
       CYBERPUNK_P2,
       welcomeToNightCityRetailCorpoSecurity.id,
     );
-
-    await pom.attackRival(alt.instanceId, CYBERPUNK_P1);
-    await pom.resolveAttack(CYBERPUNK_P1);
-    await pom.resolveAttack(CYBERPUNK_P2, { pass: true });
-    await pom.resolveAttack(CYBERPUNK_P1);
-
-    expectEqual(
-      "Alt removed after steal trigger",
-      await pom.getCardInstanceExists(alt.instanceId),
-      false,
-    );
-    await pom.expectGigCount(CYBERPUNK_P1, 3);
-    await pom.expectGigCount(CYBERPUNK_P2, 0);
+    const deckBefore = await pom.getDeckSize(CYBERPUNK_P1);
+    await pom.expectFieldCardSpent(CYBERPUNK_P2, target.instanceId, false);
+    await pom.activateAbility(alt.instanceId, 1, CYBERPUNK_P1);
     await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseTarget");
-
-    const targets = await pom.getEligibleTargetIds(CYBERPUNK_P1);
-    if (!targets.includes(corpoSecurity.instanceId)) {
-      throw new Error("Expected Corporate Surveillance to target rival Corpo Security.");
-    }
-
-    await pom.resolveEffectTarget([corpoSecurity.instanceId], CYBERPUNK_P1);
-
+    await pom.resolveEffectTarget([program.instanceId], CYBERPUNK_P1);
+    await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseTarget");
+    await pom.resolveEffectTarget([target.instanceId], CYBERPUNK_P1);
     await pom.expectPendingChoiceType(CYBERPUNK_P1, null);
-    await pom.expectEddies(CYBERPUNK_P1, 8);
+    await pom.expectLegendCardSpent(CYBERPUNK_P1, alt.instanceId, true);
+    await pom.expectFieldCardSpent(CYBERPUNK_P2, target.instanceId, true);
+    await pom.expectEddies(CYBERPUNK_P1, 5);
     await pom.expectTrashSize(CYBERPUNK_P1, 1);
-    await pom.expectFieldCardSpent(CYBERPUNK_P2, corpoSecurity.instanceId, true);
+    expectEqual(
+      "Replayed Program goes to the deck",
+      await pom.getDeckSize(CYBERPUNK_P1),
+      deckBefore + 1,
+    );
   },
 };

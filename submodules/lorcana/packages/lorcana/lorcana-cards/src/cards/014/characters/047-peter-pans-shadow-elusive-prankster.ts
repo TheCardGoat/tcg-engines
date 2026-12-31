@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { peterPansShadowElusivePranksterI18n } from "./047-peter-pans-shadow-elusive-prankster.i18n";
+
 import { evasive } from "../../../helpers/abilities/evasive";
 
 export const peterPansShadowElusivePrankster: CharacterCard = {
@@ -30,12 +31,16 @@ export const peterPansShadowElusivePrankster: CharacterCard = {
   willpower: 2,
   lore: 1,
   inkable: false,
+  externalIds: {
+    lorcast: "crd_7ef92d44777148e8850eb6f4f3e096bb",
+    tcgPlayer: "722397",
+  },
   text: [
     {
       title: "Evasive",
     },
     {
-      title: "Favorite Trick",
+      title: "FAVORITE TRICK",
       description: "When you play this character, you may exert chosen opposing character.",
     },
   ],

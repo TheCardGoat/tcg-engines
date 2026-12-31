@@ -54,7 +54,8 @@ export function PlayerSeatPlate({
 }: PlayerSeatPlateProps) {
   const shields = player.shields ?? 6;
   const lowShields = shields <= 2;
-  const isCompactLayout = compactLayout || useLayoutMode() !== "desktop";
+  const layoutMode = useLayoutMode();
+  const isCompactLayout = compactLayout || layoutMode !== "desktop";
 
   if (isCompactLayout) {
     return (

@@ -83,7 +83,6 @@ function createUnsafeDefaultAttackState(): MatchState {
     { field: [{ card: defender, spent: true }] },
     { seed: "adapter-default-unsafe-attack" },
   );
-  engine.passPhase();
 
   const attackerId = engine.findCardId(attacker, "field", P1);
   const effect: ActiveEffect = {
@@ -240,7 +239,7 @@ describe("server adapter automated action strategy dispatch", () => {
     expect(result.finalResult.success).toBe(true);
     expect(result.strategyId).toBe("expert-oracle");
     expect(result.decisionDiagnostics?.strategyId).toBe("expert-oracle");
-  });
+  }, 30_000);
 
   test("takeAutomatedAction uses the requested engine strategy to choose Program args", () => {
     const state = createProgramHeavyNoTargetState();
@@ -278,9 +277,12 @@ describe("server adapter automated action strategy dispatch", () => {
   });
 
   test("missing strategyId resolves to the default strategy and avoids losing Unit fights", () => {
-    const serverEngine = new CyberpunkServerEngine(
-      new LocalEngine(createUnsafeDefaultAttackState()),
-    );
+    const local = new LocalEngine(createUnsafeDefaultAttackState());
+    const serverEngine = new CyberpunkServerEngine(local);
+    expect(local.getEffectiveActivePlayerId()).toBe(P1);
+    const moves = local.getPrompt(P1).availableMoves.map((move) => move.moveId);
+    expect(moves).toContain("attackUnit");
+    expect(moves).not.toContain("attackRival");
 
     const result = serverEngine.takeAutomatedAction(
       {},

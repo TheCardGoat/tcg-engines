@@ -16,6 +16,7 @@ let container: HTMLDivElement | undefined;
 
 afterEach(() => {
   act(() => activeRoot?.unmount());
+  vi.useRealTimers();
   container?.remove();
   activeRoot = undefined;
   container = undefined;
@@ -25,6 +26,7 @@ afterEach(() => {
 
 describe("phase change interaction policy", () => {
   test("keeps the announcement visible after its command boundary releases", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     motionGlobal.__TCG_TEST_DISABLE_SIMULATOR_MOTION__ = false;
     vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
       callback(performance.now());
@@ -81,14 +83,13 @@ describe("phase change interaction policy", () => {
       );
     });
 
-    await vi.waitFor(() =>
-      expect(document.querySelector('[data-animation-overlay="phase-change"]')).not.toBeNull(),
-    );
-    await vi.waitFor(() =>
-      expect(
-        document.querySelector('[data-animation-interaction-boundary][aria-busy="true"]'),
-      ).toBeNull(),
-    );
+    // Let the command release while the one-second phase banner is still visible.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(100);
+    });
+    expect(
+      document.querySelector('[data-animation-interaction-boundary][aria-busy="true"]'),
+    ).toBeNull();
 
     expect(document.querySelector('[data-animation-overlay="phase-change"]')).not.toBeNull();
     expect(document.querySelector("button")?.disabled).toBe(false);

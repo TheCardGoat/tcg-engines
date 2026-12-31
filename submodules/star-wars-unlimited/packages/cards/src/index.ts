@@ -1,7 +1,9 @@
 import type { SwuCard } from "@tcg/star-wars-unlimited-types";
-import { allCards } from "./generated.ts";
+import { allCards, setCodeMap } from "./generated.ts";
 
 export { allCardDefinitions } from "./cards/index.ts";
+export { swuCardLegality } from "./legality.ts";
+export type { SwuConstructedFormat, SwuCardLegality } from "./legality.ts";
 
 export {
   allCards,
@@ -30,6 +32,14 @@ export function getCard(id: string): SwuCard {
     throw new Error(`Unknown Star Wars Unlimited card: ${id}`);
   }
   return card;
+}
+
+const byCollectorCode: Readonly<Record<string, string>> = setCodeMap;
+
+export function getCardBySetCode(key: string): SwuCard {
+  const id = byCollectorCode[key];
+  if (!id) throw new Error("Unknown Star Wars Unlimited set code: " + key);
+  return getCard(id);
 }
 
 export function hasCard(id: string): boolean {

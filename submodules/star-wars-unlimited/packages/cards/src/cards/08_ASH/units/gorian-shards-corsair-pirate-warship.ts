@@ -40,6 +40,46 @@ export const swuGorianShardsCorsairPirateWarship = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010196_EN_Gorian_Shard_s_Corsair_1f03d328fe.png",
     },
+    {
+      id: "2580260630",
+      artId: "swu-db:2580260630",
+      setCode: "ASH",
+      collectorNumber: "855",
+      rarity: "legendary",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/855.png",
+    },
+    {
+      id: "4321148842",
+      artId: "swu-db:4321148842",
+      setCode: "ASH",
+      collectorNumber: "698",
+      rarity: "legendary",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/698.png",
+    },
+    {
+      id: "4822287521",
+      artId: "swu-db:4822287521",
+      setCode: "ASH",
+      collectorNumber: "460",
+      rarity: "legendary",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/460.png",
+    },
+    {
+      id: "7071806014",
+      artId: "swu-db:7071806014",
+      setCode: "ASH",
+      collectorNumber: "808",
+      rarity: "legendary",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/808.png",
+    },
+    {
+      id: "7084930486",
+      artId: "swu-db:7084930486",
+      setCode: "ASH",
+      collectorNumber: "902",
+      rarity: "legendary",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/902.png",
+    },
   ],
   abilities: [
     {

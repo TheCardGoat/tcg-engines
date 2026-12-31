@@ -1791,6 +1791,32 @@ describe("Grand Archive engine foundation", () => {
       ),
     ).toEqual([]);
 
+    // Either player may get an extra turn after the delayed ability is set.
+    // The trigger follows its controller, not the original turn number estimate.
+    for (const [turns, armed] of [
+      [[p1], true],
+      [[p2, p2], false],
+      [[p2, p2, p1], true],
+    ] as const) {
+      const intervening = kernel.transact(
+        earlyReserve.state,
+        turns.map((playerId, i) => ({
+          type: "turn-started" as const,
+          playerId,
+          turnNumber: i + 2,
+        })),
+      ).state;
+      const probe = kernel.transact(intervening, [
+        { type: "object-moved", objectId: secondCardId, from: "hand", to: "memory", actorId: p1 },
+      ]);
+      const triggered = collectGrandArchiveTriggeredAbilityEvents(
+        program,
+        probe.state,
+        probe.result.events,
+      );
+      expect(triggered.some((e) => e.type === "pending-trigger-added")).toBe(armed);
+    }
+
     const nextControllerTurn = kernel.transact(earlyReserve.state, [
       { type: "turn-started", playerId: p2, turnNumber: 2 },
       { type: "turn-started", playerId: p1, turnNumber: 3 },
@@ -2581,7 +2607,7 @@ describe("Grand Archive engine foundation", () => {
 
     expect(runtime.execute({ move: "pass" }, { playerId: p1 }).ok).toBe(true);
     expect(runtime.execute({ move: "pass" }, { playerId: p2 }).ok).toBe(true);
-    expect(runtime.state.objects[targetId]?.damage).toBe(2);
+    expect(runtime.state.objects[targetId]?.temporaryDamage).toBe(2);
     expect(runtime.state.stack.map((item) => item.kind)).toEqual(["activated-ability"]);
   });
 
@@ -3768,8 +3794,8 @@ describe("Grand Archive engine foundation", () => {
     expect(runtime.execute({ move: "pass" }, { playerId: p2 }).ok).toBe(true);
     expect(runtime.state.combat).toBeNull();
     expect(runtime.state.turn.phase).toBe("main");
-    expect(runtime.state.objects[attackerId]?.damage).toBe(2);
-    expect(runtime.state.objects[defenderId]?.damage).toBe(3);
+    expect(runtime.state.objects[attackerId]?.temporaryDamage).toBe(2);
+    expect(runtime.state.objects[defenderId]?.temporaryDamage).toBe(3);
     expect(runtime.state.objects[attackerId]?.states.has("attacking")).toBe(false);
     expect(runtime.state.objects[defenderId]?.states.has("retaliating")).toBe(false);
     expect(runtime.state.objects[attackerId]?.states.has("rested")).toBe(true);
@@ -3886,8 +3912,8 @@ describe("Grand Archive engine foundation", () => {
     expect(runtime.state.objects[defenderId]?.states.has("rested")).toBe(true);
     expect(runtime.execute({ move: "pass" }, { playerId: p1 }).ok).toBe(true);
     expect(runtime.execute({ move: "pass" }, { playerId: p2 }).ok).toBe(true);
-    expect(runtime.state.objects[attackerId]?.damage).toBe(5);
-    expect(runtime.state.objects[defenderId]?.damage).toBe(4);
+    expect(runtime.state.objects[attackerId]?.temporaryDamage).toBe(5);
+    expect(runtime.state.objects[defenderId]?.temporaryDamage).toBe(4);
   });
 
   it("applies a mandatory static replacement before combat damage commits", () => {
@@ -4527,7 +4553,7 @@ describe("Grand Archive engine foundation", () => {
         to: "field",
         hostId: allyId,
       },
-      { type: "damage-marked", objectId: allyId, amount: 2 },
+      { type: "damage-marked", asTemporaryDamage: true, objectId: allyId, amount: 2 },
     ]).state;
     const replacementKernel = new GrandArchiveTransactionKernel({
       collectReplacements: (state, event) =>
@@ -4559,7 +4585,7 @@ describe("Grand Archive engine foundation", () => {
       },
     ]).state;
     expect(destroyed.objects[allyId]?.zone).toBe("field");
-    expect(destroyed.objects[allyId]?.damage).toBe(0);
+    expect(destroyed.objects[allyId]?.temporaryDamage).toBe(0);
     expect(destroyed.objects[shieldId]?.zone).toBe("graveyard");
 
     const sacrificed = replacementKernel.transact(positioned, [
@@ -4572,11 +4598,12 @@ describe("Grand Archive engine foundation", () => {
       },
     ]).state;
     expect(sacrificed.objects[allyId]?.zone).toBe("field");
-    expect(sacrificed.objects[allyId]?.damage).toBe(2);
+    // Link Shield removes temporary damage for sacrifice as well as destruction.
+    expect(sacrificed.objects[allyId]?.temporaryDamage).toBe(0);
     expect(sacrificed.objects[shieldId]?.zone).toBe("graveyard");
 
     const lethal = new GrandArchiveTransactionKernel().transact(positioned, [
-      { type: "damage-marked", objectId: allyId, amount: 3 },
+      { type: "damage-marked", asTemporaryDamage: true, objectId: allyId, amount: 3 },
     ]).state;
     const lethalEvents = collectGrandArchiveStateBasedEvents(program, lethal);
     expect(lethalEvents).toContainEqual(
@@ -4584,7 +4611,7 @@ describe("Grand Archive engine foundation", () => {
     );
     const savedFromLethal = replacementKernel.transact(lethal, lethalEvents).state;
     expect(savedFromLethal.objects[allyId]?.zone).toBe("field");
-    expect(savedFromLethal.objects[allyId]?.damage).toBe(0);
+    expect(savedFromLethal.objects[allyId]?.temporaryDamage).toBe(0);
     expect(savedFromLethal.objects[shieldId]?.zone).toBe("graveyard");
 
     const hostBanished = replacementKernel.transact(positioned, [
@@ -8112,12 +8139,17 @@ describe("Grand Archive engine foundation", () => {
       { playerId: p1 },
     );
     if (!activation.ok) throw new Error(activation.message);
-    expect(runtime.state.stack[0]).toMatchObject({
-      announcedCardResolutionAbilities: [
-        { ability: expect.objectContaining({ id: "pendingTextAction-a1" }), enabled: true },
-        { ability: expect.objectContaining({ id: "pendingTextAction-a2" }), enabled: true },
-      ],
-    });
+    const pending = runtime.state.stack[0];
+    if (pending?.kind !== "card-activation") throw new Error("Missing announced action");
+    expect(
+      pending.announcedCardResolutionAbilities.map(({ ability, enabled }) => ({
+        id: ability.id,
+        enabled,
+      })),
+    ).toEqual([
+      { id: "pendingTextAction-a1", enabled: true },
+      { id: "pendingTextAction-a2", enabled: true },
+    ]);
 
     const classChanged = kernel.transact(runtime.state, [
       {
@@ -9046,10 +9078,10 @@ describe("Grand Archive engine foundation", () => {
         )
         .map((event) => (event.type === "damage-marked" ? event.sourceId : undefined)),
     ).toEqual([secondDefenderId, firstDefenderId]);
-    expect(runtime.state.objects[attackerId]?.damage).toBe(3);
+    expect(runtime.state.objects[attackerId]?.temporaryDamage).toBe(3);
     expect(runtime.state.objects[championId]?.damage).toBe(3);
-    expect(runtime.state.objects[firstDefenderId]?.damage).toBe(3);
-    expect(runtime.state.objects[secondDefenderId]?.damage).toBe(3);
+    expect(runtime.state.objects[firstDefenderId]?.temporaryDamage).toBe(3);
+    expect(runtime.state.objects[secondDefenderId]?.temporaryDamage).toBe(3);
     expect(runtime.state.objects[weaponId]?.counters.durability).toBe(2);
     expect(runtime.state.combat).toBeNull();
   });
@@ -9311,9 +9343,9 @@ describe("Grand Archive engine foundation", () => {
         { playerId: p1 },
       ).ok,
     ).toBe(true);
-    expect(runtime.state.objects[attackerId]?.damage).toBe(5);
-    expect(runtime.state.objects[p2DefenderId]?.damage).toBe(4);
-    expect(runtime.state.objects[p3DefenderId]?.damage).toBe(4);
+    expect(runtime.state.objects[attackerId]?.temporaryDamage).toBe(5);
+    expect(runtime.state.objects[p2DefenderId]?.temporaryDamage).toBe(4);
+    expect(runtime.state.objects[p3DefenderId]?.temporaryDamage).toBe(4);
     expect(runtime.state.objects[p3AmbusherId]?.damage).toBe(0);
     expect(runtime.state.combat).toBeNull();
   });
@@ -10423,7 +10455,7 @@ describe("Grand Archive engine foundation", () => {
         { playerId: p3 },
       ).ok,
     ).toBe(true);
-    expect(paidRuntime.state.objects[defenderId]?.damage).toBe(3);
+    expect(paidRuntime.state.objects[defenderId]?.temporaryDamage).toBe(3);
     expect(paidRuntime.state.objects[p2DiscardId]?.zone).toBe("graveyard");
     for (const objectId of p3DiscardIds) {
       expect(paidRuntime.state.objects[objectId]?.zone).toBe("graveyard");
@@ -10460,7 +10492,7 @@ describe("Grand Archive engine foundation", () => {
         { playerId: p3 },
       ).ok,
     ).toBe(true);
-    expect(declinedRuntime.state.objects[defenderId]?.damage).toBe(6);
+    expect(declinedRuntime.state.objects[defenderId]?.temporaryDamage).toBe(6);
     expect(declinedRuntime.state.objects[p2DiscardId]?.zone).toBe("hand");
     for (const objectId of p3DiscardIds) {
       expect(declinedRuntime.state.objects[objectId]?.zone).toBe("hand");

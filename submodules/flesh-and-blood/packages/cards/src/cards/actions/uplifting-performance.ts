@@ -4,11 +4,13 @@ import { fabPitchFamilies } from "../../generated/card-identities/actions/uplift
 export const upliftingPerformance = definePitchFamily(fabPitchFamilies["uplifting-performance"], {
   abilities: () => ({
     controlConfidenceToughnessTokenGetsNumber1Power: {
-      kind: "resolution",
+      kind: "static",
+      staticKind: "continuous",
       condition: {
         type: "control-object",
+        zones: ["permanent"],
         filter: {
-          name: "Confidence Or Toughness",
+          or: [{ name: "Confidence" }, { name: "Toughness" }],
           typeBox: {
             metatypes: ["Token"],
           },
@@ -22,7 +24,7 @@ export const upliftingPerformance = definePitchFamily(fabPitchFamilies["upliftin
         target: {
           selector: "self",
         },
-        duration: "this-turn",
+        duration: "permanent",
       },
     },
     whenHitsHeroCreateConfidenceToughnessToken: {
@@ -48,9 +50,11 @@ export const upliftingPerformance = definePitchFamily(fabPitchFamilies["upliftin
       resolution: {
         kind: "effect",
         effect: {
-          type: "create-token",
-          token: "confidence-and-a-toughness",
-          controller: "controller",
+          type: "sequence",
+          steps: [
+            { type: "create-token", token: "confidence", controller: "controller" },
+            { type: "create-token", token: "toughness", controller: "controller" },
+          ],
         },
       },
     },

@@ -37,6 +37,22 @@ export const swuImprovisedIdentity = {
       rarity: "legendary",
       imageUrl: "https://cdn.starwarsunlimited.com//08010230_EN_Improvised_Identity_ab01f36a80.png",
     },
+    {
+      id: "0070898025",
+      artId: "swu-db:0070898025",
+      setCode: "ASH",
+      collectorNumber: "732",
+      rarity: "legendary",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/732.png",
+    },
+    {
+      id: "0362778252",
+      artId: "swu-db:0362778252",
+      setCode: "ASH",
+      collectorNumber: "494",
+      rarity: "legendary",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/494.png",
+    },
   ],
   abilities: [
     {

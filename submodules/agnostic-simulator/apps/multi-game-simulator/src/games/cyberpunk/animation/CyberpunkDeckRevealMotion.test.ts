@@ -35,11 +35,8 @@ describe("deckRevealCuesFromPlan", () => {
       {
         id: "plan:reveal-7:opponent",
         side: "opponent",
-        cards: [
-          { entityId: "first", title: "Revealed card" },
-          { entityId: "second", title: "Revealed card" },
-        ],
-        visibility: "public",
+        cards: [{ entityId: "first" }, { entityId: "second" }],
+        visibility: "private",
         cardTimings: [
           { startAtMs: 560, durationMs: 560 },
           { startAtMs: 630, durationMs: 560 },

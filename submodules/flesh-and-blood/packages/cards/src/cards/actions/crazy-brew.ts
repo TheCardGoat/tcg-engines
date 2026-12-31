@@ -128,11 +128,8 @@ export const crazyBrew = definePitchFamily(fabPitchFamilies["crazy-brew"], {
                   },
                   duration: "this-turn",
                   appliesTo: {
-                    next: {
-                      typeBox: {
-                        subtypes: ["Attack"],
-                      },
-                    },
+                    next: {},
+                    events: ["attack"],
                   },
                 },
               ],

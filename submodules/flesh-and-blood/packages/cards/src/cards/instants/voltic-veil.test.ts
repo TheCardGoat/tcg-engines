@@ -18,29 +18,35 @@ import { volticVeilRed } from "./voltic-veil.ts";
  */
 
 describe("Voltic Veil (PEN204) AAA", () => {
-  it("happy+pin: shields the next 4 damage with its rider resolved", () => {
-    const game = FabTestEngine.start(
-      { hero: bravo, hand: [snatchRed], actionPoints: 1, deck: 6 },
-      {
-        hero: kano,
-        hand: [flashBoltRed, volticVeilRed],
-        resourcePoints: 0,
-        life: 20,
-        deck: 6,
-      },
-      FAB_MANUAL_HARNESS,
-    );
-    const Bravo = game.as(bravo);
-    const Seat = game.as(kano);
+  it.each([
+    { pitch: flashBoltRed, expectedLife: 19 },
+    { pitch: snatchRed, expectedLife: 20 },
+  ])(
+    "prevents four damage and checks the Lightning pitch for $pitch.slug",
+    ({ pitch, expectedLife }) => {
+      const game = FabTestEngine.start(
+        { hero: bravo, hand: [snatchRed], actionPoints: 1, deck: 6 },
+        {
+          hero: kano,
+          hand: [pitch, volticVeilRed],
+          resourcePoints: 0,
+          life: 20,
+          deck: 6,
+        },
+        FAB_MANUAL_HARNESS,
+      );
+      const Bravo = game.as(bravo);
+      const Seat = game.as(kano);
 
-    Bravo.playAttack(snatchRed);
-    game.advanceCombatTo("reaction");
-    Bravo.pass();
-    Seat.must.pitch(flashBoltRed).play(volticVeilRed);
-    game.helpers.resolveUntilIdle();
+      Bravo.playAttack(snatchRed);
+      game.advanceCombatTo("reaction");
+      Bravo.pass();
+      Seat.must.pitch(pitch).play(volticVeilRed);
+      game.helpers.resolveUntilIdle();
 
-    expectFabPlayer(Seat).toHaveLife(20); // 20 - (4 - 4)
-    expectFabPlayer(Bravo).toHaveLife(19); // Lightning Bond
-    expectFabCard(Seat, volticVeilRed).toBeIn("graveyard");
-  });
+      expectFabPlayer(Seat).toHaveLife(20); // 20 - (4 - 4)
+      expectFabPlayer(Bravo).toHaveLife(expectedLife); // Lightning Bond
+      expectFabCard(Seat, volticVeilRed).toBeIn("graveyard");
+    },
+  );
 });

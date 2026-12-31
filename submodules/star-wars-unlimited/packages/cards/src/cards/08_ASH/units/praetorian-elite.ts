@@ -39,6 +39,22 @@ export const swuPraetorianElite = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010145_EN_Praetorian_Elite_23c01576c0.png",
     },
+    {
+      id: "1190975954",
+      artId: "swu-db:1190975954",
+      setCode: "ASH",
+      collectorNumber: "647",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/647.png",
+    },
+    {
+      id: "1468918615",
+      artId: "swu-db:1468918615",
+      setCode: "ASH",
+      collectorNumber: "409",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/409.png",
+    },
   ],
   abilities: [
     {

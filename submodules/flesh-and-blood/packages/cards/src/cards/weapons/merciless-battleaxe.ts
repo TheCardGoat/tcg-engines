@@ -43,6 +43,8 @@ export const mercilessBattleaxe = defineCard(
           },
           state: {
             type: "object-numeric-comparison",
+            // CR 7.2.2b. A weapon is the source. Its attack can carry separate modifiers.
+            target: { selector: "this-attack" },
             property: "power",
             left: "current",
             op: "gt",

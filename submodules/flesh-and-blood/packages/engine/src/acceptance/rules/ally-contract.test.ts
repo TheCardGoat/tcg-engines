@@ -11,7 +11,7 @@ import { barnacleYellow } from "../../../../cards/src/cards/actions/barnacle.ts"
 import { midasTouchYellow } from "../../../../cards/src/cards/actions/midas-touch.ts";
 import { snatchRed } from "../../../../cards/src/cards/actions/snatch.ts";
 import { sinkBelowRed } from "../../../../cards/src/cards/defense-reactions/sink-below.ts";
-import { FabTestEngine } from "../../testing/test-engine.ts";
+import { FabTestEngine, expectFabPlayer } from "../../testing/index.ts";
 import { bravo, dash } from "../../rules/fixtures.ts";
 
 describe("CR 8.2.8 Ally", () => {
@@ -161,7 +161,7 @@ describe("CR 8.2.8 Ally", () => {
     ).toBe("ally_target_no_defend");
   });
 
-  it("8.2.8e: ally combat damage does not count as damage dealt by its controller or hero", () => {
+  it("8.5.3a: an ally hit enables Second Strike for its controller", () => {
     const game = FabTestEngine.start(
       {
         hero: bravo,
@@ -183,16 +183,16 @@ describe("CR 8.2.8 Ally", () => {
     game.passBoth();
     game.helpers.resolveRestOfCombat();
 
-    expect(game.getState().players[Bravo.id]!.history.turn.dealtDamage).toBe(false);
-    const dashLife = game.as(dash).life();
+    const Dash = game.as(dash);
+    const dashLife = Dash.life();
+    expect(dashLife).toBeLessThan(20);
     Bravo.attackWith(secondStrikeRed);
     game.helpers.resolveRestOfCombat();
-    // Second Strike's real on-attack condition must remain false, so its
-    // 3-power attack does not receive the +1 power damage bonus.
-    expect(game.as(dash).life()).toBe(dashLife - 3);
+    // The ally hit gave Bravo credit for dealing damage this turn.
+    expectFabPlayer(Dash).toHaveLife(dashLife - 4);
   });
 
-  it("8.2.8f: damage to an ally does not count as damage dealt to its controller or hero", () => {
+  it("8.2.8e: damage to an ally does not count as damage dealt to its controller or hero", () => {
     const game = FabTestEngine.start(
       { hero: bravo, hand: [prowlBlue], deck: 6 },
       {

@@ -33,7 +33,13 @@ export const mauiStubbornTrickster: CharacterCard = {
     lorcast: "crd_e58f4c06ff8049e791b111019217c486",
     tcgPlayer: "630062",
   },
-  text: "I'M NOT FINISHED YET When this character is banished, choose one:\n- Put 2 damage counters on all opposing characters.\n- Banish all opposing items.\n- Banish all opposing locations.",
+  text: [
+    {
+      title: "I'M NOT FINISHED YET",
+      description:
+        "When this character is banished, choose one:\n- Put 2 damage counters on all opposing characters.\n- Banish all opposing items.\n- Banish all opposing locations.",
+    },
+  ],
   classifications: ["Storyborn", "Hero", "Deity"],
   abilities: [
     {

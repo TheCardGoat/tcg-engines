@@ -16,7 +16,6 @@ export const callToTheGrave = definePitchFamily(fabPitchFamilies["call-to-the-gr
             type: "search",
             zones: ["deck"],
             filter: {},
-            mayFail: true,
             to: {
               zone: "graveyard",
             },

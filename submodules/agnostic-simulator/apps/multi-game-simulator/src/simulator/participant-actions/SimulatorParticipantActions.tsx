@@ -657,12 +657,14 @@ export function SimulatorSettingsDialog({
   onOpenGameConfiguration,
   showCardInteraction = true,
   onClose,
+  actions,
 }: {
   readonly gameConfiguration: SimulatorGameConfigurationAction;
   readonly accountSettingsHref: string;
   readonly onOpenGameConfiguration?: () => void;
   readonly showCardInteraction?: boolean;
   readonly onClose: () => void;
+  readonly actions?: ReactNode;
 }) {
   const { settings, setSoundVolume, setCardInteractionMode } = useSimulatorSettings();
   const [activeTab, setActiveTab] = useState<"simulator" | "game" | "account">("simulator");
@@ -699,7 +701,7 @@ export function SimulatorSettingsDialog({
   };
 
   return (
-    <DialogShell title="Settings" onClose={onClose}>
+    <DialogShell title="Settings" onClose={onClose} actions={actions}>
       <div
         ref={tablistRef}
         className={classes.settingsTabs}

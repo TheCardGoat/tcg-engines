@@ -1,4 +1,4 @@
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   expectCombat,
   expectFabCard,
@@ -12,7 +12,11 @@ import { levia } from "../heroes/levia.ts";
 import { smashWithBigTreeRed } from "./smash-with-big-tree.ts";
 import { nimblismBlue } from "./nimblism.ts";
 import { snatchRed } from "./snatch.ts";
-import { unworldlyBellowRed } from "./unworldly-bellow.ts";
+import {
+  unworldlyBellowRed,
+  unworldlyBellowYellow,
+  unworldlyBellowBlue,
+} from "./unworldly-bellow.ts";
 
 /**
  * Unworldly Bellow (LEV015) — Shadow Brute Action, cost 1, 3{d}.
@@ -22,35 +26,39 @@ import { unworldlyBellowRed } from "./unworldly-bellow.ts";
  * The next Brute or Shadow attack action card you play this turn gains +4{p}.
  * Go again"
  *
- * ENGINE GAP: required graveyard-banish additional costs are not in
- * `isPayablePlayCost` (only optional count-1 GY banish is), so the play is
- * denied even with 3 graveyard cards. The 3{d} block is still public.
  */
 
 describe("Unworldly Bellow family AAA", () => {
-  it("happy: next Brute attack action this turn gets +4{p}", () => {
-    const game = FabTestEngine.start(
-      {
-        hero: levia,
-        hand: [unworldlyBellowRed],
-        graveyard: [nimblismBlue, nimblismBlue, nimblismBlue],
-        arsenal: [{ card: smashWithBigTreeRed, state: { faceDown: false } }],
-        resourcePoints: 3,
-        actionPoints: 1,
-        deck: 6,
-      },
-      { hero: dash, hand: [], deck: 6 },
-      FAB_MANUAL_HARNESS,
-    );
-    const Levia = game.as(levia);
-
-    Levia.play(unworldlyBellowRed);
-    game.helpers.untilIdle();
-    expectFabCard(Levia, unworldlyBellowRed).toBeIn("graveyard");
-    Levia.playAttack(smashWithBigTreeRed, { from: "arsenal" });
-    game.advanceCombatTo("defend");
-    expectCombat(game).toHaveAttackPower(11);
-  });
+  it.each([
+    { card: unworldlyBellowRed, bonus: 4 },
+    { card: unworldlyBellowYellow, bonus: 3 },
+    { card: unworldlyBellowBlue, bonus: 2 },
+  ])(
+    "$card.slug banishes three cards and adds $bonus power to the next Brute attack",
+    ({ card, bonus }) => {
+      const game = FabTestEngine.start(
+        {
+          hero: levia,
+          hand: [card],
+          graveyard: [nimblismBlue, nimblismBlue, nimblismBlue],
+          arsenal: [smashWithBigTreeRed],
+          resourcePoints: 3,
+          actionPoints: 1,
+          deck: 6,
+        },
+        { hero: dash, hand: [], deck: 6 },
+        FAB_MANUAL_HARNESS,
+      );
+      const Levia = game.as(levia);
+      Levia.play(card);
+      game.helpers.untilIdle();
+      expectFabCard(Levia, card).toBeIn("graveyard");
+      expect(Levia.zone("banished")).toEqual(Array(3).fill(nimblismBlue.canonicalId));
+      Levia.playAttack(smashWithBigTreeRed, { from: "arsenal" });
+      game.advanceCombatTo("defend");
+      expectCombat(game).toHaveAttackPower(7 + bonus);
+    },
+  );
 
   it("boundary: with an empty graveyard the required banish cost cannot be paid — the play is rejected", () => {
     const game = FabTestEngine.start(

@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import { cardMotionMs } from "@tcg/simulator-runtime/animation";
+import { useSimulatorMotion } from "../../../../simulator/settings/useSimulatorMotion";
 import { useEngineOptional } from "../../engine";
 
 /** Show the prepared shuffle when a hosted game mounts or a local chooser decides. */
 export function useSetupShuffle(animateLocalChoice = true): boolean {
   const engine = useEngineOptional();
+  const { speed } = useSimulatorMotion();
   const state = engine?.matchState;
   const pending = state?.G.turnMetadata.pendingChoice?.type === "chooseFirstPlayer";
   const inSetup = state?.G.gamePhase === "setup";
@@ -24,9 +27,15 @@ export function useSetupShuffle(animateLocalChoice = true): boolean {
 
   useEffect(() => {
     if (!active) return;
-    const timeout = window.setTimeout(() => setActive(false), 900);
+    if (speed === "off") {
+      setActive(false);
+      return;
+    }
+    // The third Legend starts two deal intervals after the first.
+    const durationMs = cardMotionMs("feedback", speed) + 2 * cardMotionMs("stagger", speed);
+    const timeout = window.setTimeout(() => setActive(false), durationMs);
     return () => window.clearTimeout(timeout);
-  }, [active]);
+  }, [active, speed]);
 
-  return active;
+  return active && speed !== "off";
 }

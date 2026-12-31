@@ -108,7 +108,7 @@
   min-height: 0;
   isolation: isolate;
   overflow: hidden;
-  transition: box-shadow 0.18s ease;
+  transition: box-shadow var(--tcg-motion-panel, 0.18s) ease;
 }
 
 .opponentSide > *,
@@ -149,7 +149,7 @@
   inset: -3px 0;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.18s ease;
+  transition: opacity var(--tcg-motion-panel, 0.18s) ease;
 }
 
 .opponentSide::before,
@@ -268,7 +268,8 @@
     0 0 12px rgb(var(--priority-rgb) / 38%),
     0 0 26px rgb(var(--priority-rgb) / 16%);
   transform-origin: 50% 50%;
-  animation: priority-cue-sweep 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: priority-cue-sweep var(--tcg-motion-reposition, 0.32s) cubic-bezier(0.16, 1, 0.3, 1)
+    both;
 }
 
 .priorityCue::after {
@@ -279,7 +280,7 @@
   height: 9px;
   background: rgb(var(--priority-rgb));
   filter: drop-shadow(0 0 6px rgb(var(--priority-rgb) / 70%));
-  animation: priority-cue-pulse 2.4s ease-in-out 0.4s infinite;
+  animation: priority-cue-pulse 2.4s ease-in-out 0.4s var(--tcg-motion-repeat, infinite);
 }
 
 /* Opponent half: cue sits at its bottom edge, triangle pointing up into it. */
@@ -372,9 +373,9 @@
   width: min(560px, calc(100% - 32px));
   pointer-events: auto;
   transition:
-    top 180ms ease-out,
-    bottom 180ms ease-out,
-    transform 180ms ease-out;
+    top var(--tcg-motion-panel, 180ms) ease-out,
+    bottom var(--tcg-motion-panel, 180ms) ease-out,
+    transform var(--tcg-motion-panel, 180ms) ease-out;
 }
 
 .actionPanelFloating[data-prompt-placement="rival"] {

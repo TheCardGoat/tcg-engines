@@ -8,6 +8,7 @@ export const swuEmperorsObservatory = {
   id: "6815244860",
   rarity: "common",
   aspects: ["cunning"],
+  traits: ["pillio"],
   types: ["base"],
   setId: {
     set: "ASH",
@@ -33,6 +34,14 @@ export const swuEmperorsObservatory = {
       rarity: "common",
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010025_EN_Emperor_s_Observatory_Base_f3080311d8.png",
+    },
+    {
+      id: "8182725024",
+      artId: "swu-db:8182725024",
+      setCode: "ASH",
+      collectorNumber: "289",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/289.png",
     },
   ],
 } satisfies SwuBaseCard;

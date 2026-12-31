@@ -15,8 +15,8 @@
   pointer-events: auto;
   backdrop-filter: blur(4px);
   transition:
-    border-color 200ms,
-    box-shadow 200ms;
+    border-color var(--tcg-motion-panel, 200ms),
+    box-shadow var(--tcg-motion-panel, 200ms);
 }
 
 .bannerView {
@@ -477,8 +477,8 @@
   transform: scaleX(0.88);
   transform-origin: left;
   transition:
-    opacity 140ms,
-    transform 140ms;
+    opacity var(--tcg-motion-control, 140ms),
+    transform var(--tcg-motion-control, 140ms);
 }
 
 .bannerTarget .sourceCardName:hover::after,
@@ -535,7 +535,7 @@
   content: "·";
   display: inline-block;
   margin-left: 6px;
-  animation: dot-pulse 1.4s steps(4, end) infinite;
+  animation: dot-pulse 1.4s steps(4, end) var(--tcg-motion-repeat, infinite);
 }
 
 @keyframes dot-pulse {
@@ -710,10 +710,10 @@
 /* Direct setup and Gig decisions keep every action visible on a phone. Place the
    prompt control beside the title so it cannot cover the last action. */
 .bannerAction.mobile.compact:is(
-    [data-state="choose-first-player"],
-    [data-state="gain-gig"],
-    [data-state="reroll-gig"]
-  ) {
+  [data-state="choose-first-player"],
+  [data-state="gain-gig"],
+  [data-state="reroll-gig"]
+) {
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto auto;
   align-items: start;
@@ -1185,8 +1185,8 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
   transition:
-    background-color 120ms,
-    border-color 120ms;
+    background-color var(--tcg-motion-control, 120ms),
+    border-color var(--tcg-motion-control, 120ms);
 }
 
 .verb:hover:not(:disabled) {
@@ -1283,9 +1283,9 @@
   cursor: pointer;
   pointer-events: auto;
   transition:
-    background-color 120ms,
-    border-color 120ms,
-    color 120ms;
+    background-color var(--tcg-motion-control, 120ms),
+    border-color var(--tcg-motion-control, 120ms),
+    color var(--tcg-motion-control, 120ms);
 }
 
 .iconButton:hover {

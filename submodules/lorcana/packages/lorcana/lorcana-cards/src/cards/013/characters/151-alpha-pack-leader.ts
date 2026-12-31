@@ -35,9 +35,9 @@ export const alphaPackLeader: CharacterCard = {
   },
   text: [
     {
-      title: "WHO WANTS",
+      title: "WHO WANTS A TREAT?",
       description:
-        "A TREAT? Whenever you play an item, chosen character gets +1 {S} and gains Resist +1 this turn.",
+        "Whenever you play an item, chosen character gets +1 {S} and gains Resist +1 this turn.",
     },
   ],
   classifications: ["Storyborn", "Ally"],

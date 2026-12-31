@@ -35,6 +35,7 @@ export const reelIn = definePitchFamily(fabPitchFamilies["reel-in"], {
           },
           {
             type: "search",
+            reveal: true,
             zones: [],
             fromBinding: "it",
             filter: {

@@ -143,11 +143,20 @@ describe("LocalEngine.fork", () => {
 
 describe("mctsStrategy", () => {
   test("returns a command from a real engine state", () => {
-    const { ctx } = makeContext("mcts-basic");
-    if (ctx.prompt.availableMoves.length === 0) return;
+    const { ctx, engine, activeId } = makeContext("mcts-basic");
+    expect(enumerateCandidateActions(ctx.prompt).length).toBeGreaterThan(1);
     const decision = mctsStrategy.decideAction(ctx);
-    expect(["command", "stuck"]).toContain(decision.kind);
-  });
+    if (decision.kind !== "command") throw new Error("Expected a command from the default search");
+    const result = engine.processCommand(
+      {
+        commandID: "mcts-basic-test",
+        move: decision.move,
+        input: decision.args ? { args: decision.args } : undefined,
+      },
+      activeId,
+    );
+    expect(result.success).toBe(true);
+  }, 15_000);
 
   test("is stuck without an engine handle", () => {
     const { ctx } = makeContext("mcts-no-engine");

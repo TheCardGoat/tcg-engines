@@ -3,46 +3,34 @@ import { fabPitchFamilies } from "../../generated/card-identities/instants/ion-c
 
 export const ionCharged = definePitchFamily(fabPitchFamilies["ion-charged"], {
   abilities: () => ({
-    untilEndTurnLightningElementalAttacksGet1While: {
+    powerWhileAttackHasGoAgain: {
       kind: "resolution",
       effect: {
-        type: "conditional",
-        condition: {
-          type: "has-keyword",
-          keyword: "go-again",
-        },
-        then: {
-          type: "modify-numeric",
-          property: "power",
-          op: "add",
-          amount: 1,
-          target: {
-            selector: "object",
-            declared: "at-resolution",
-            zones: ["combat-chain", "stack"],
-            filter: {
-              typeBox: {
-                subtypes: ["Attack"],
-              },
-              or: [
-                {
-                  typeBox: {
-                    supertypes: ["Lightning"],
-                  },
-                },
-                {
-                  typeBox: {
-                    supertypes: ["Elemental"],
-                  },
-                },
-              ],
-            },
-            count: {
-              type: "all",
-            },
+        type: "modify-numeric",
+        property: "power",
+        op: "add",
+        amount: {
+          type: "conditional",
+          condition: {
+            type: "has-keyword",
+            keyword: "go-again",
+            target: { selector: "this-attack" },
           },
-          duration: "this-turn",
+          then: 1,
         },
+        target: { selector: "this-attack" },
+        appliesTo: {
+          next: {
+            or: [
+              { typeBox: { supertypes: ["Lightning"] } },
+              { typeBox: { supertypes: ["Elemental"] } },
+            ],
+          },
+          controller: "any",
+          events: ["attack"],
+          count: { type: "all" },
+        },
+        duration: "this-turn",
       },
     },
   }),

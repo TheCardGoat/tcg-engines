@@ -1,10 +1,20 @@
-import { grandArchiveBanishmentProvenance } from "./evaluation.ts";
+import { grandArchiveCounterKind } from "@tcg/grand-archive-types";
+import {
+  assessGrandArchiveEffectMaterialization,
+  grandArchiveEffectMaterializationIsImpossible,
+  grandArchiveEffectActivationIsImpossible,
+} from "../activation/effect-play-eligibility.ts";
+import { grandArchiveRevealedInResolution } from "../../game/visibility.ts";
+import { advanceGrandArchiveDie } from "./die-results.ts";
+import { grandArchivePlayerHasState } from "../../rules/state/player-continuous.ts";
+import { grandArchiveEffectSourceIdentity } from "./evaluation.ts";
 import { proposeGrandArchiveAttackRedirection } from "../combat/combat.ts";
 import { grandArchiveCardIsObject, grandArchiveObjectFace } from "../../game/card-runtime.ts";
 import type {
   GrandArchiveAbilityCost,
   GrandArchiveAmount,
   GrandArchiveCardFilter,
+  GrandArchiveCardSelectionCandidates,
   GrandArchiveEffect,
   GrandArchiveMoveDestination,
   GrandArchiveObjectState,
@@ -17,27 +27,31 @@ import {
   grandArchiveEffectAttackCandidates,
   grandArchiveResolvedAttackCandidates,
 } from "../combat/combat.ts";
+import { grandArchiveAttackDeclarationIsPossible } from "../combat/attack-options.ts";
 import {
   deriveGrandArchiveCharacteristics,
   grandArchiveObjectCurrentCharacteristics,
 } from "../../rules/state/continuous.ts";
 import {
   grandArchiveCardHasActivationElements,
-  grandArchiveEffectMaterializationIsUnpayable,
   declareGrandArchiveModes,
+  collectGrandArchiveModeTargets,
+  grandArchiveScopedModes,
   declareGrandArchiveTargets,
   grandArchiveChampionLevelUpRequirements,
   deterministicallyDeclareGrandArchiveResolutionChoice,
+  constrainGrandArchiveSacrificeChoice,
   grandArchiveLevelUpCandidates,
   grandArchiveSelectionCountBounds,
+  grandArchiveSelectionRequiresAll,
   getGrandArchiveAnnouncementModes,
   grandArchiveTargetingContext,
   isGrandArchiveTargetCandidate,
   randomlyDeclareGrandArchiveResolutionChoice,
-  ruleGrantsPermissionToPlayer,
 } from "../activation/activation.ts";
 import {
   executeGrandArchiveEffect,
+  grandArchiveDestinationPlacement,
   grandArchiveEffectFieldEntryObjects,
 } from "./effect-executor.ts";
 import type {
@@ -60,6 +74,7 @@ import {
   GrandArchiveUnsupportedRuleError,
 } from "./evaluation.ts";
 import { grandArchiveDecisionId, grandArchiveObjectId } from "../../game/identity.ts";
+import { observeGrandArchiveCommittedEvent } from "../../kernel/observed-events.ts";
 import type {
   GrandArchiveObjectId,
   GrandArchivePlayerId,
@@ -71,7 +86,10 @@ import {
   grandArchiveLinkChoiceCandidates,
 } from "../../game/link.ts";
 import type { GrandArchiveMatchProgram } from "../../kernel/match-program.ts";
-import { grandArchiveMasteryCounterCount } from "../../game/mastery.ts";
+import {
+  grandArchiveMasteryCounterCount,
+  grandArchiveMasterySourceSubtypes,
+} from "../../game/mastery.ts";
 import type {
   GrandArchiveEffectResolution,
   GrandArchiveCardInstance,
@@ -88,24 +106,31 @@ import {
 } from "../../kernel/modified-results.ts";
 import {
   grandArchiveOpportunityIsSuppressed,
+  grandArchiveTurnOpportunityHolder,
   openGrandArchiveOpportunity,
 } from "../game-flow/opportunity.ts";
 import { nextGrandArchiveRandom, rollGrandArchiveDice } from "../../game/random.ts";
 import { applyGrandArchiveReferenceSubstitutions } from "../../kernel/reference-substitution.ts";
-import { composeGrandArchivePendingCardResolution } from "../activation/play-restrictions.ts";
+import {
+  captureGrandArchiveCardResolutionAbilities,
+  grandArchiveCardParagraphEffect,
+  grandArchivePendingCardParagraphs,
+} from "../activation/play-restrictions.ts";
 import {
   collectGrandArchiveActionRules,
+  ruleGrantsPermissionToPlayer,
   grandArchivePlayerActionIsForbidden,
 } from "../../rules/state/rule-modifications.ts";
 import {
   grandArchiveObjectHasActiveKeyword,
   grandArchivePlayerControlsActiveKeyword,
 } from "../../rules/abilities/intrinsic-keywords.ts";
+import { grandArchiveReflexiveTriggerEvent } from "../../rules/abilities/reflexive-triggers.ts";
 import {
   grandArchiveSimultaneousSelectionIsPublic,
   type GrandArchivePublicSimultaneousSelection,
 } from "../../projection/simultaneous-selection-visibility.ts";
-import { applyGrandArchiveInlineRestrictions } from "../../rules/abilities/ability-restrictions.ts";
+import { itemAbility, itemEffect, selectedModes } from "./stack-item-effects.ts";
 
 export interface GrandArchiveStackResolutionResult {
   readonly state: GrandArchiveMatchState;
@@ -116,109 +141,29 @@ export interface GrandArchiveStackResolutionResult {
   readonly triggerEvents: readonly GrandArchiveCommittedEvent[];
 }
 
-function itemEffect(
-  item: GrandArchiveStackItem,
-  ability = itemAbility(item),
-): GrandArchiveEffect | undefined {
-  if (item.kind === "replacement-follow-up") return item.effect;
-  if (
-    item.kind === "card-activation" ||
-    item.kind === "materialization" ||
-    item.kind === "bestowment"
-  ) {
-    const effects = [
-      ...(ability?.effect ? [applyGrandArchiveInlineRestrictions(ability, ability.effect)] : []),
-      ...(item.activationResult?.afterResolutionEffects ?? []),
-    ];
-    const [first, ...rest] = effects;
-    if (!first) return undefined;
-    return rest.length === 0 ? first : { kind: "sequence", effects: [first, ...rest] };
-  }
-  if (!ability) return undefined;
-  if ("effect" in ability && ability.effect) {
-    return applyGrandArchiveInlineRestrictions(ability, ability.effect);
-  }
-  if ("intrinsic" in ability && ability.intrinsic && ability.keyword.name === "intercept") {
-    return {
-      kind: "optional",
-      player: "controller",
-      allOrNothing: true,
-      effect: {
-        kind: "retarget",
-        subject: { kind: "current-attack" },
-        chooser: "controller",
-        oldTarget: { kind: "event-recipient" },
-        newTarget: { kind: "source" },
-        requireNewTargetObedience: true,
-      },
-    };
-  }
-  if ("intrinsic" in ability && ability.intrinsic && ability.keyword.name === "vigor") {
-    return { kind: "wake", subject: { kind: "source" } };
-  }
-  if ("intrinsic" in ability && ability.intrinsic && ability.keyword.name === "foster") {
-    return {
-      kind: "set-object-state",
-      subject: { kind: "source" },
-      state: "fostered",
-      value: true,
-    };
-  }
-  if ("intrinsic" in ability && ability.intrinsic && ability.keyword.name === "preserve") {
-    return {
-      kind: "sequence",
-      effects: [
-        {
-          kind: "move",
-          subject: { kind: "source" },
-          from: "graveyard",
-          destination: { zone: "material-deck" },
-          facing: "face-up",
-          bindResultAs: "preserved-card",
-        },
-        {
-          kind: "set-object-state",
-          subject: { kind: "bound", binding: "preserved-card" },
-          state: "preserved",
-          value: true,
-        },
-      ],
-    };
-  }
-  if ("cascade" in ability && ability.cascade) {
-    const selected = item.selectedModeIds.flatMap((modeId) => {
-      const mode = ability.cascade?.modes.find((entry) => entry.id === modeId);
-      return mode ? [mode] : [];
-    });
-    if (selected.length > 1) {
-      throw new Error("A Cascade ability selected more than one corresponding effect");
-    }
-    return selected[0]?.effect;
-  }
-  throw new GrandArchiveUnsupportedRuleError("intrinsic stack ability registry");
-}
-
-function itemAbility(item: GrandArchiveStackItem) {
-  return item.kind === "replacement-follow-up" ? undefined : item.ability;
-}
-
-function effectiveItemAbility(
+/** Resolution 2. A later paragraph can count objects created by earlier instructions. */
+function initialInstructionFrames(
   program: GrandArchiveMatchProgram,
   state: GrandArchiveMatchState,
   item: GrandArchiveStackItem,
   championLevelModifier: number,
   elysianAuraActive: boolean,
-) {
-  if (
-    item.kind !== "card-activation" &&
-    item.kind !== "materialization" &&
-    item.kind !== "bestowment"
-  ) {
-    return itemAbility(item);
+): readonly GrandArchiveResolutionFrame[] {
+  const cardItem =
+    item.kind === "card-activation" ||
+    item.kind === "materialization" ||
+    item.kind === "bestowment";
+  const source = cardItem ? state.objects[item.cardId] : undefined;
+  if (!cardItem || !source) {
+    const ability = itemAbility(item);
+    const effect = itemEffect(item, ability);
+    return [
+      ...variableFrames(ability?.variables),
+      ...(ability?.modes ? modeFrames(selectedModes(item, ability)) : []),
+      ...(effect ? effectFrames([effect]) : []),
+    ];
   }
-  const source = state.objects[item.cardId];
-  if (!source) return item.ability;
-  return composeGrandArchivePendingCardResolution(
+  const paragraphs = grandArchivePendingCardParagraphs(
     grandArchiveObjectFace(program, source),
     {
       program,
@@ -244,42 +189,14 @@ function effectiveItemAbility(
         item.elysianAuraActiveAtAnnouncement !== elysianAuraActive,
     },
   );
-}
-
-function allEmbeddedModes(
-  effect: import("@tcg/grand-archive-types").GrandArchiveEffect,
-): readonly import("@tcg/grand-archive-types").GrandArchiveModeEffect[] {
-  switch (effect.kind) {
-    case "select-modes":
-      return effect.modes;
-    case "sequence":
-      return effect.effects.flatMap(allEmbeddedModes);
-    case "conditional":
-      return [
-        ...allEmbeddedModes(effect.then),
-        ...(effect.else ? allEmbeddedModes(effect.else) : []),
-      ];
-    case "perform-as":
-    case "bind-value":
-    case "attempt":
-      return allEmbeddedModes(effect.effect);
-    case "unless-performed":
-      return [...allEmbeddedModes(effect.alternative), ...allEmbeddedModes(effect.otherwise)];
-    default:
-      return [];
-  }
-}
-
-function selectedModes(item: GrandArchiveStackItem, ability = itemAbility(item)) {
-  const explicit = ability?.modes?.modes ?? [];
-  const cascade = ability && "cascade" in ability ? (ability.cascade?.modes ?? []) : [];
-  const effect = itemEffect(item, ability);
-  const embedded = effect ? allEmbeddedModes(effect) : [];
-  return item.selectedModeIds.map((id) => {
-    const mode = [...explicit, ...cascade, ...embedded].find((candidate) => candidate.id === id);
-    if (!mode) throw new Error(`Selected mode no longer exists: ${id}`);
-    return mode;
-  });
+  return [
+    ...paragraphs.flatMap((paragraph) => [
+      ...variableFrames(paragraph.variables),
+      ...(paragraph.modes ? modeFrames(selectedModes(item, paragraph)) : []),
+      ...effectFrames([grandArchiveCardParagraphEffect(paragraph)]),
+    ]),
+    ...effectFrames(item.activationResult?.afterResolutionEffects ?? []),
+  ];
 }
 
 function targetDeclarationsForItem(
@@ -287,10 +204,7 @@ function targetDeclarationsForItem(
 ): readonly import("@tcg/grand-archive-types").GrandArchiveTargetDeclaration[] {
   if (item.targetDeclarations) return item.targetDeclarations;
   const ability = itemAbility(item);
-  return [
-    ...(ability?.targets ?? []),
-    ...selectedModes(item).flatMap((mode) => mode.targets ?? []),
-  ];
+  return collectGrandArchiveModeTargets(ability?.targets, selectedModes(item));
 }
 
 export function declareGrandArchiveRetargetedStackItem(
@@ -353,18 +267,16 @@ export function declareGrandArchiveRetargetedStackItem(
     ...(item.sourceLkiEventId ? { sourceLkiEventId: item.sourceLkiEventId } : {}),
     bindings: item.bindings,
     variables: item.variables,
-    ...(source
-      ? {
-          targeting: grandArchiveTargetingContext(
-            kind,
-            grandArchiveObjectCurrentCharacteristics(program, state, source).subtypes,
-            [itemEffect(item), ...selectedModes(item).map((mode) => mode.effect)],
-            item.kind === "triggered-ability" &&
-              "resolutionAs" in item.ability &&
-              item.ability.resolutionAs === "spell",
-          ),
-        }
-      : {}),
+    targeting: grandArchiveTargetingContext(
+      kind,
+      source
+        ? grandArchiveObjectCurrentCharacteristics(program, state, source).subtypes
+        : grandArchiveMasterySourceSubtypes(program, item.masterySource),
+      [itemEffect(item), ...selectedModes(item).map((mode) => mode.effect)],
+      item.kind === "triggered-ability" &&
+        "resolutionAs" in item.ability &&
+        item.ability.resolutionAs === "spell",
+    ),
   };
   const targets = declareGrandArchiveTargets(declarations, submitted, evaluation);
   return {
@@ -501,7 +413,7 @@ function defaultCardDestination(
     ? "field"
     : activatedViaEphemerate && !grandArchiveCardIsObject(face)
       ? "banishment"
-      : item.originZone === "material-deck" || item.paidCostKind === "memory"
+      : face.cost.kind === "memory" || characteristics.supertypes.includes("REGALIA")
         ? "banishment"
         : "graveyard";
   const declaredLinkTargetId = item.targets.find(
@@ -559,6 +471,18 @@ function dispositionPlacement(
   throw new GrandArchiveUnsupportedRuleError(`fizzled card placement ${placement.kind}`);
 }
 
+function branchForValue(
+  effect: Extract<GrandArchiveEffect, { kind: "branch-on-value" }>,
+  evaluation: GrandArchiveEvaluationContext,
+) {
+  const value = evaluateGrandArchiveAmount(effect.value, evaluation);
+  return effect.branches.find(
+    ({ minimum, maximum }) =>
+      value >= evaluateGrandArchiveAmount(minimum, evaluation) &&
+      (maximum === undefined || value <= evaluateGrandArchiveAmount(maximum, evaluation)),
+  );
+}
+
 /**
  * Reads only the resolving card's own zone-change instruction. Action rule 5.1
  * survives a fizzle, but the rest of the invalidated effect does not resolve.
@@ -607,14 +531,7 @@ function selfDispositionFromEffect(
     case "repeat":
       return selfDispositionFromEffect(effect.effect, item, evaluation);
     case "branch-on-value": {
-      const value = evaluateGrandArchiveAmount(effect.value, evaluation);
-      const branch = effect.branches.find((candidate) => {
-        const minimum = evaluateGrandArchiveAmount(candidate.minimum, evaluation);
-        const maximum = candidate.maximum
-          ? evaluateGrandArchiveAmount(candidate.maximum, evaluation)
-          : Number.POSITIVE_INFINITY;
-        return value >= minimum && value <= maximum;
-      });
+      const branch = branchForValue(effect, evaluation);
       return branch ? selfDispositionFromEffect(branch.effect, item, evaluation) : undefined;
     }
     case "select-modes":
@@ -701,7 +618,7 @@ export function grandArchiveFizzledCardDispositionEvent(
     ...(destination.zone === "banishment"
       ? { banishedBy: { sourceId: card.id, sourceIncarnation: card.incarnation } }
       : {}),
-    placement: dispositionPlacement(destination),
+    placement: grandArchiveDestinationPlacement(destination),
     ...(disposition.facing ? { entryFacing: disposition.facing } : {}),
     ...(destination.zone === "field" && destination.face ? { entryFace: destination.face } : {}),
     ...(disposition.facing === "face-down" ? { revealAtEndOfGame: true as const } : {}),
@@ -778,6 +695,7 @@ function copiedCardResolutionEvents(
     cascadeCounts: {},
     counters: face.stats.durability === undefined ? {} : { durability: face.stats.durability },
     damage: 0,
+    temporaryDamage: 0,
     incarnation: 1,
     objectVersion: 1,
   };
@@ -1056,7 +974,9 @@ function eventRepresentsPerformedAction(event: GrandArchiveCommittedEvent): bool
     case "combat-started":
     case "combat-step-changed":
     case "combat-ended":
+    case "combat-cleanup-started":
     case "phase-end-requested":
+    case "extra-turn-granted":
     case "turn-end-requested":
     case "continuous-effect-created":
     case "replacement-effect-created":
@@ -1074,6 +994,7 @@ function eventRepresentsPerformedAction(event: GrandArchiveCommittedEvent): bool
     case "phase-skip-consumed":
     case "object-ceased":
     case "object-removed-from-game":
+    case "pregame-decks-shuffled":
     case "pregame-player-advanced":
     case "pregame-starting-cards-entered":
     case "pregame-completed":
@@ -1106,6 +1027,8 @@ function eventRepresentsPerformedAction(event: GrandArchiveCommittedEvent): bool
     case "stack-item-deferred":
     case "stack-item-after-resolution-scheduled":
     case "stack-item-fizzled":
+    case "object-link-changed":
+    case "object-link-ended":
     case "stack-item-targets-invalidated":
     case "deferred-stack-item-promoted":
     case "stack-item-removed":
@@ -1324,12 +1247,28 @@ function activationFrames(
       "effect-granted activation requires exactly one activating player",
     );
   }
+  const paymentObject = effect.reservePaymentMethod
+    ? resolveGrandArchiveSubjectObjects(effect.reservePaymentMethod.subject, evaluation)[0]
+    : undefined;
+  if (effect.reservePaymentMethod && !paymentObject) return [];
+  const reservePaymentMethod =
+    effect.reservePaymentMethod && paymentObject
+      ? {
+          kind: "remove-counter" as const,
+          objectId: paymentObject.id,
+          incarnation: paymentObject.incarnation,
+          counter: effect.reservePaymentMethod.counter,
+        }
+      : undefined;
   return resolveGrandArchiveSubjectObjects(effect.subject, evaluation).map((object) => ({
     kind: "announce-activation" as const,
     playerId: activators[0]!,
     cardId: object.id,
-    ...(mayDecline ? { mayDecline } : {}),
+    ...(mayDecline || effect.asSongCopy ? { mayDecline: true as const } : {}),
+    ...(effect.asSongCopy ? { asSongCopy: true as const } : {}),
     payCosts: effect.payCosts !== false,
+    ...(reservePaymentMethod ? { reservePaymentMethod } : {}),
+    ...(effect.waiveReserveCost ? { waiveReserveCost: true as const } : {}),
     ignoreElementRequirements: effect.ignoreElementRequirements === true,
     ...(effect.speed ? { speed: effect.speed } : {}),
     costModifiers: effect.costModifiers ?? [],
@@ -1377,7 +1316,7 @@ function playFrames(
 function modeFrames(
   modes: readonly import("@tcg/grand-archive-types").GrandArchiveModeEffect[],
 ): readonly GrandArchiveResolutionFrame[] {
-  return modes.flatMap((mode): readonly GrandArchiveResolutionFrame[] => [
+  return grandArchiveScopedModes(modes).flatMap((mode): readonly GrandArchiveResolutionFrame[] => [
     ...variableFrames(mode.variables),
     { kind: "effect", effect: mode.effect },
   ]);
@@ -1496,10 +1435,8 @@ export function evaluateGrandArchiveStackItemTargetLegality(
       ? item.ability.targets
       : ability?.targets;
   const chosenModes = selectedModes(item);
-  const declarations = item.targetDeclarations ?? [
-    ...(baseDeclarations ?? []),
-    ...chosenModes.flatMap((mode) => mode.targets ?? []),
-  ];
+  const declarations =
+    item.targetDeclarations ?? collectGrandArchiveModeTargets(baseDeclarations, chosenModes);
   const bindings: Record<string, GrandArchiveExecutionBinding> = { ...item.bindings };
   const targets = item.targets.map((target) => ({ ...target }));
   const sourceInformationContext: GrandArchiveEvaluationContext = {
@@ -1528,7 +1465,46 @@ export function evaluateGrandArchiveStackItemTargetLegality(
   const sourceInformation = item.sourceId
     ? grandArchiveEvaluationObject(item.sourceId, sourceInformationContext, true)
     : undefined;
+  // Ardus, Floodborne Deacon (March 27, 2026). Only the gained
+  // instance loses its target if its multiplier leaves. A new required
+  // target can no longer be declared once the activation is on the stack.
+  const retired = new Set<string>();
+  let missingRequiredTarget = false;
+  if (
+    item.kind === "card-activation" &&
+    sourceInformation &&
+    item.announcedCardResolutionAbilities.some(
+      ({ ability }) => ability.label && ability.targets?.length,
+    )
+  ) {
+    const current = captureGrandArchiveCardResolutionAbilities(
+      grandArchiveObjectFace(program, sourceInformation),
+      sourceInformationContext,
+    );
+    const present = new Set<string>();
+    for (const { ability, enabled } of current) {
+      if (!enabled || !ability.label) continue;
+      for (const target of ability.targets ?? []) {
+        present.add(target.id);
+        if (
+          !targets.some((entry) => entry.binding === target.id) &&
+          grandArchiveSelectionCountBounds(target, sourceInformationContext).minimum > 0
+        ) {
+          missingRequiredTarget = true;
+        }
+      }
+    }
+    for (const { ability, enabled } of item.announcedCardResolutionAbilities) {
+      if (!enabled || !ability.label) continue;
+      for (const target of ability.targets ?? []) {
+        if (present.has(target.id)) continue;
+        retired.add(target.id);
+        delete bindings[target.id];
+      }
+    }
+  }
   for (const declaration of declarations) {
+    if (retired.has(declaration.id)) continue;
     const targetIndex = targets.findIndex((candidate) => candidate.binding === declaration.id);
     const target = targets[targetIndex];
     if (!target) continue;
@@ -1549,24 +1525,22 @@ export function evaluateGrandArchiveStackItemTargetLegality(
       ...(item.sourceLkiEventId ? { sourceLkiEventId: item.sourceLkiEventId } : {}),
       bindings,
       variables: item.variables,
-      ...(sourceInformation
-        ? {
-            targeting: grandArchiveTargetingContext(
-              item.kind === "materialization"
-                ? "materialization"
-                : item.kind === "activated-ability"
-                  ? "activated-ability"
-                  : item.kind === "triggered-ability"
-                    ? "triggered-ability"
-                    : "card-activation",
-              grandArchiveObjectCurrentCharacteristics(program, state, sourceInformation).subtypes,
-              [itemEffect(item), ...chosenModes.map((mode) => mode.effect)],
-              item.kind === "triggered-ability" &&
-                "resolutionAs" in item.ability &&
-                item.ability.resolutionAs === "spell",
-            ),
-          }
-        : {}),
+      targeting: grandArchiveTargetingContext(
+        item.kind === "materialization"
+          ? "materialization"
+          : item.kind === "activated-ability"
+            ? "activated-ability"
+            : item.kind === "triggered-ability"
+              ? "triggered-ability"
+              : "card-activation",
+        sourceInformation
+          ? grandArchiveObjectCurrentCharacteristics(program, state, sourceInformation).subtypes
+          : grandArchiveMasterySourceSubtypes(program, item.masterySource),
+        [itemEffect(item), ...chosenModes.map((mode) => mode.effect)],
+        item.kind === "triggered-ability" &&
+          "resolutionAs" in item.ability &&
+          item.ability.resolutionAs === "spell",
+      ),
       ...(championLevelModifier > 0
         ? {
             championLevelModifier: {
@@ -1588,17 +1562,19 @@ export function evaluateGrandArchiveStackItemTargetLegality(
     bindings[declaration.id] = legalTargetIds;
   }
   return {
-    targets,
+    targets: targets.filter((target) => !retired.has(target.binding)),
     bindings,
     championLevelModifier,
     elysianAuraActive,
-    anyRequiredTargetInvalid: item.targets.some((declaredTarget, index) => {
-      const legalTarget = targets[index];
-      return (
-        declaredTarget.required &&
-        (!legalTarget || legalTarget.targetIds.length !== declaredTarget.targetIds.length)
-      );
-    }),
+    anyRequiredTargetInvalid:
+      missingRequiredTarget ||
+      item.targets.some((declaredTarget, index) => {
+        const legalTarget = targets[index];
+        return (
+          declaredTarget.required &&
+          (!legalTarget || legalTarget.targetIds.length !== declaredTarget.targetIds.length)
+        );
+      }),
   };
 }
 
@@ -1693,10 +1669,14 @@ function resolutionChoiceCannotMeetMinimum(
       kind: "target",
       declared: "announcement",
     };
-    let eligible = 0;
+    const counts = new Map<GrandArchivePlayerId | undefined, number>();
     for (const object of Object.values(evaluation.state.objects)) {
-      if (isGrandArchiveTargetCandidate(object.id, declaration, evaluation)) eligible += 1;
-      if (eligible >= minimum) return false;
+      if (!isGrandArchiveTargetCandidate(object.id, declaration, evaluation)) continue;
+      // Two cards in different graveyards cannot satisfy a single-graveyard choice.
+      const owner = selection.singleZoneOwner ? object.ownerId : undefined;
+      const eligible = (counts.get(owner) ?? 0) + 1;
+      if (selection.allowRepeated || eligible >= minimum) return false;
+      counts.set(owner, eligible);
     }
     return true;
   } catch (error) {
@@ -1870,7 +1850,15 @@ function optionalEffectCannotBeFullyPerformed(
         (object) => object.zone !== "field" || object.states.has("rested") !== mustAlreadyBeRested,
       );
     }
-    case "choose":
+    case "choose": {
+      const selection = sacrificeChoiceForEffect(effect, evaluation);
+      const constrained = constrainGrandArchiveSacrificeChoice(selection, evaluation);
+      return (
+        grandArchiveSelectionCountBounds(constrained, evaluation).minimum <
+          grandArchiveSelectionCountBounds(selection, evaluation).minimum ||
+        resolutionChoiceCannotMeetMinimum(selection, evaluation)
+      );
+    }
     case "reveal":
       return resolutionChoiceCannotMeetMinimum(effect.selection, evaluation);
     case "banish":
@@ -2048,6 +2036,29 @@ function combineSelectionAndMoveOrder(
   };
 }
 
+function immediatelySacrificesBinding(
+  effect: GrandArchiveEffect | undefined,
+  binding: string,
+): boolean {
+  if (effect?.kind === "sequence") return immediatelySacrificesBinding(effect.effects[0], binding);
+  if (effect?.kind === "attempt") return immediatelySacrificesBinding(effect.effect, binding);
+  return (
+    effect?.kind === "sacrifice" &&
+    effect.subject.kind === "bound" &&
+    effect.subject.binding === binding
+  );
+}
+
+function sacrificeChoiceForEffect(
+  effect: Extract<GrandArchiveEffect, { readonly kind: "choose" }>,
+  evaluation: GrandArchiveEvaluationContext,
+): GrandArchiveResolutionChoice {
+  return !grandArchiveSelectionRequiresAll(effect.selection, evaluation) &&
+    immediatelySacrificesBinding(effect.effect, effect.selection.id)
+    ? { ...effect.selection, sacrificeGroup: true }
+    : effect.selection;
+}
+
 function prepareGrandArchivePlayerChoices(
   selection: GrandArchiveResolutionChoice,
   playerIds: readonly GrandArchivePlayerId[],
@@ -2055,7 +2066,7 @@ function prepareGrandArchivePlayerChoices(
   determineNonEmpty: boolean,
   options: { readonly mayFailToFind?: true } = {},
 ):
-  | { readonly kind: "determined"; readonly binding: readonly GrandArchiveObjectId[] }
+  | { readonly kind: "determined"; readonly binding: readonly GrandArchiveTargetId[] }
   | {
       readonly kind: "pending";
       readonly playerId: GrandArchivePlayerId;
@@ -2069,8 +2080,46 @@ function prepareGrandArchivePlayerChoices(
     throw new GrandArchiveUnsupportedRuleError("resolution choice without a deciding player");
   }
   const multiPlayer = playerIds.length > 1;
-  if (multiPlayer && selection.chooser !== "each-player" && selection.chooser !== "each-opponent") {
+  // A set of targeted players can each be instructed to choose from their
+  // own objects. Resolve these choices as one simultaneous group, just like
+  // "each player", without broadening the set to untargeted seats.
+  const boundParticipants =
+    typeof selection.chooser === "object" && "binding" in selection.chooser
+      ? selection.chooser.binding
+      : undefined;
+  const boundObjects =
+    selection.candidates.kind === "object" &&
+    "player" in selection.candidates &&
+    typeof selection.candidates.player === "object" &&
+    "binding" in selection.candidates.player &&
+    selection.candidates.player.binding === boundParticipants;
+  if (
+    multiPlayer &&
+    !boundObjects &&
+    selection.chooser !== "each-player" &&
+    selection.chooser !== "each-opponent"
+  ) {
     throw new GrandArchiveUnsupportedRuleError("unsupported multi-player choice set");
+  }
+  // An unordered "for each" over the stack takes all qualifying entries.
+  // Use the ordinary candidate checks, including who each entry targets.
+  if (
+    !multiPlayer &&
+    !selection.ordered &&
+    selection.candidates.kind === "stack-item" &&
+    grandArchiveSelectionRequiresAll(selection, evaluation)
+  ) {
+    const declaration: GrandArchiveTargetDeclaration = {
+      ...selection,
+      kind: "target",
+      declared: "announcement",
+    };
+    return {
+      kind: "determined",
+      binding: evaluation.state.stack
+        .map((item) => item.id)
+        .filter((id) => isGrandArchiveTargetCandidate(id, declaration, evaluation)),
+    };
   }
   const ordered = multiPlayer
     ? grandArchivePlayersFromTurnPlayer(evaluation.state, playerIds)
@@ -2082,16 +2131,22 @@ function prepareGrandArchivePlayerChoices(
     readonly selection: GrandArchiveResolutionChoice;
   }[] = [];
   for (const playerId of ordered) {
-    const scoped =
+    const playerEvaluation = { ...evaluation, ...(multiPlayer ? { controllerId: playerId } : {}) };
+    const scoped = constrainGrandArchiveSacrificeChoice(
       multiPlayer && (selection.chooser === "each-player" || selection.chooser === "each-opponent")
         ? grandArchiveMultiPlayerChoiceForController(selection, selection.chooser)
-        : selection;
+        : multiPlayer && boundObjects && selection.candidates.kind === "object"
+          ? {
+              ...selection,
+              chooser: "controller",
+              candidates: { ...selection.candidates, player: "controller" },
+            }
+          : selection,
+      playerEvaluation,
+    );
     const determined = deterministicallyDeclareGrandArchiveResolutionChoice(
       scoped,
-      {
-        ...evaluation,
-        ...(multiPlayer ? { controllerId: playerId } : {}),
-      },
+      playerEvaluation,
       options,
     );
     if (determined !== undefined && (determineNonEmpty || determined.length === 0)) {
@@ -2118,15 +2173,247 @@ function prepareGrandArchivePlayerChoices(
  * Searching and Finding 1.1–2: a characteristic-filtered search of a private
  * zone may fail to find, but an unfiltered instruction to find "a card" may not.
  */
-function grandArchiveSearchMayFailToFind(
-  effect: Extract<GrandArchiveEffect, { readonly kind: "search" }>,
+function searchObjectIsPublic(
+  object: GrandArchiveCardInstance,
+  evaluation: GrandArchiveEvaluationContext,
 ): boolean {
-  if (!["main-deck", "material-deck", "memory", "hand"].includes(effect.zone)) return false;
-  const candidates = effect.selection.candidates;
-  if (candidates.kind === "card") return candidates.filter !== undefined;
-  return (
-    candidates.kind === "union" && candidates.sources.every((source) => source.filter !== undefined)
+  if (
+    !["main-deck", "material-deck", "memory", "hand"].includes(object.zone) ||
+    object.facing === "face-up"
+  )
+    return true;
+  if (
+    object.zone === "main-deck" &&
+    evaluation.state.zones[object.ownerId]?.["main-deck"][0] === object.id &&
+    grandArchivePlayerHasState(evaluation.program, evaluation.state, object.ownerId, {
+      named: "top-main-deck-revealed",
+    })
+  )
+    return true;
+  return grandArchiveRevealedInResolution(
+    evaluation.state,
+    object,
+    evaluation.resolutionStartedEventHistoryIndex,
   );
+}
+
+function privateSearchSelectionMayFailToFind(
+  selection: GrandArchiveResolutionChoice,
+  evaluation: GrandArchiveEvaluationContext,
+  eligibleSelection: GrandArchiveResolutionChoice = selection,
+): boolean {
+  if (selection.method === "random" || selection.random === true) return false;
+  const candidates = selection.candidates;
+  const sources =
+    candidates.kind === "card"
+      ? [candidates]
+      : candidates.kind === "union"
+        ? candidates.sources
+        : [];
+  if (sources.length === 0 || sources.some((source) => source.filter === undefined)) return false;
+  const declaration: GrandArchiveTargetDeclaration = {
+    ...eligibleSelection,
+    kind: "target",
+    declared: "announcement",
+  };
+  const eligible = Object.values(evaluation.state.objects).filter((object) =>
+    isGrandArchiveTargetCandidate(object.id, declaration, evaluation),
+  );
+  return (
+    eligible.length > 0 && eligible.every((object) => !searchObjectIsPublic(object, evaluation))
+  );
+}
+
+/** Sequence and outcome bookkeeping do not intervene before their first instruction. */
+function immediatePlayInstruction(
+  effect: GrandArchiveEffect | undefined,
+):
+  | Extract<GrandArchiveEffect, { kind: "activate-card" | "materialize-card" | "play-card" }>
+  | undefined {
+  if (!effect) return undefined;
+  if (effect.kind === "sequence") return immediatePlayInstruction(effect.effects[0]);
+  if (effect.kind === "attempt" && effect.effect.kind === "materialize-card") return effect.effect;
+  if (
+    effect.kind === "activate-card" ||
+    effect.kind === "materialize-card" ||
+    effect.kind === "play-card"
+  )
+    return effect;
+  return undefined;
+}
+
+/** Searching and Finding 2–4 includes moving a characteristic-defined
+ * card from a private set. This grants no permission to decline a payment
+ * or to cancel the move once a selection is committed. */
+function implicitMoveSearchMayFailToFind(
+  effect: Extract<GrandArchiveEffect, { readonly kind: "choose" }>,
+  evaluation: GrandArchiveEvaluationContext,
+  selection: GrandArchiveResolutionChoice,
+): boolean {
+  const first = effect.effect?.kind === "sequence" ? effect.effect.effects[0] : effect.effect;
+  return (
+    first?.kind === "move" &&
+    first.subject.kind === "bound" &&
+    first.subject.binding === effect.selection.id &&
+    selection.count.kind === "exactly" &&
+    resolveGrandArchivePlayers(selection.chooser, evaluation).length === 1 &&
+    privateSearchSelectionMayFailToFind(effect.selection, evaluation, selection)
+  );
+}
+
+function playByChooser(
+  effect: GrandArchiveEffect | undefined,
+  selectionId: string,
+  bindResultAs: string | undefined,
+  chooser: readonly GrandArchivePlayerId[],
+  evaluation: GrandArchiveEvaluationContext,
+) {
+  const play = immediatePlayInstruction(effect);
+  if (
+    !play ||
+    play.subject.kind !== "bound" ||
+    (play.subject.binding !== selectionId && play.subject.binding !== bindResultAs) ||
+    chooser.length !== 1
+  )
+    return undefined;
+  const players = resolveGrandArchivePlayers(
+    play.kind === "activate-card"
+      ? (play.activator ?? "controller")
+      : play.kind === "materialize-card"
+        ? (play.materializer ?? "controller")
+        : (play.player ?? "controller"),
+    evaluation,
+  );
+  return players.length === 1 && chooser[0] === players[0] ? play : undefined;
+}
+
+/** Only a single immediate play has a known state before selection. */
+function impossiblePlayChoices(
+  selection: GrandArchiveResolutionChoice,
+  play: ReturnType<typeof playByChooser>,
+  evaluation: GrandArchiveEvaluationContext,
+): readonly GrandArchiveObjectId[] {
+  if (
+    !play ||
+    play.subject.kind !== "bound" ||
+    selection.method === "random" ||
+    selection.random ||
+    grandArchiveSelectionCountBounds(selection, evaluation).maximum !== 1 ||
+    (selection.candidates.kind !== "card" && selection.candidates.kind !== "union")
+  )
+    return [];
+  const playBinding = play.subject.binding;
+  // An optional activation can still be declined at announcement. Do not
+  // disclose the contents of a filtered private zone by pruning that choice.
+  if (
+    play.kind !== "materialize-card" &&
+    (grandArchiveSelectionCountBounds(selection, evaluation).minimum === 0 ||
+      privateSearchSelectionMayFailToFind(selection, evaluation))
+  )
+    return [];
+  const declaration: GrandArchiveTargetDeclaration = {
+    ...selection,
+    kind: "target",
+    declared: "announcement",
+  };
+  return Object.values(evaluation.state.objects)
+    .filter((object) => {
+      if (!isGrandArchiveTargetCandidate(object.id, declaration, evaluation)) return false;
+      const bound = {
+        ...evaluation,
+        bindings: {
+          ...evaluation.bindings,
+          [selection.id]: [object.id],
+          [playBinding]: [object.id],
+        },
+      };
+      const [frame] =
+        play.kind === "materialize-card"
+          ? materializationFrames(play, bound)
+          : play.kind === "activate-card"
+            ? activationFrames(play, bound)
+            : playFrames(play, bound);
+      if (!frame) return true;
+      if (frame.kind === "announce-activation")
+        return grandArchiveEffectActivationIsImpossible(
+          evaluation.program,
+          evaluation.state,
+          frame.playerId,
+          object.id,
+          frame,
+        );
+      if (frame.kind === "announce-materialization")
+        return grandArchiveEffectMaterializationIsImpossible(
+          evaluation.program,
+          evaluation.state,
+          frame.playerId,
+          object.id,
+          {
+            kind: "effect",
+            payCosts: frame.payCosts,
+            ignoreElementRequirements: frame.ignoreElementRequirements,
+            costModifiers: frame.costModifiers,
+          },
+        );
+      return false;
+    })
+    .map((object) => object.id);
+}
+
+function excludeBoundChoiceObjects(
+  selection: GrandArchiveResolutionChoice,
+  binding: string,
+): GrandArchiveResolutionChoice {
+  const exclude = (
+    source: GrandArchiveCardSelectionCandidates,
+  ): GrandArchiveCardSelectionCandidates => ({
+    ...source,
+    filter: {
+      kind: "all",
+      filters: [
+        ...(source.filter ? [source.filter] : []),
+        { kind: "not-subject", subject: { kind: "bound", binding } },
+      ],
+    },
+  });
+  const candidates = selection.candidates;
+  if (candidates.kind === "card") return { ...selection, candidates: exclude(candidates) };
+  if (candidates.kind === "union") {
+    const [first, second, ...rest] = candidates.sources;
+    return {
+      ...selection,
+      candidates: {
+        kind: "union",
+        sources: [exclude(first), exclude(second), ...rest.map(exclude)],
+      },
+    };
+  }
+  return selection;
+}
+
+/** The single private search and its immediate play announcement form one optional choice. */
+function framesAfterPrivateSearch(
+  frame: Extract<GrandArchiveResolutionFrame, { kind: "apply-selection" }>,
+  remaining: readonly GrandArchiveResolutionFrame[],
+  selected: readonly GrandArchiveCardInstance[],
+  evaluation: GrandArchiveEvaluationContext,
+): readonly GrandArchiveResolutionFrame[] {
+  const first = remaining[0];
+  if (
+    frame.operation !== "search" ||
+    !frame.mayFailToFind ||
+    frame.revealSearch ||
+    frame.playerIds.length !== 1 ||
+    selected.length !== 1 ||
+    selected.some((object) => searchObjectIsPublic(object, evaluation)) ||
+    first?.kind !== "effect"
+  )
+    return remaining;
+  if (
+    !playByChooser(first.effect, frame.selectionId, frame.bindResultAs, frame.playerIds, evaluation)
+  )
+    return remaining;
+  return [{ ...first, mayDeclinePlay: true }, ...remaining.slice(1)];
 }
 
 function randomlyDeclareGrandArchiveMultiPlayerChoices(
@@ -2177,15 +2464,9 @@ function initialResolution(
 ): { readonly resolution: GrandArchiveEffectResolution; readonly targetsInvalid: boolean } {
   const targetLegality = evaluateGrandArchiveStackItemTargetLegality(program, state, item);
   const { championLevelModifier, elysianAuraActive } = targetLegality;
-  const ability = effectiveItemAbility(
-    program,
-    state,
-    item,
-    championLevelModifier,
-    elysianAuraActive,
-  );
-  const effect = itemEffect(item, ability);
-  const chosenModes = selectedModes(item, ability);
+  const instructions = targetLegality.anyRequiredTargetInvalid
+    ? []
+    : initialInstructionFrames(program, state, item, championLevelModifier, elysianAuraActive);
   return {
     targetsInvalid: targetLegality.anyRequiredTargetInvalid,
     resolution: {
@@ -2202,9 +2483,7 @@ function initialResolution(
       elysianAuraEligible: itemUsesElysianAura(program, state, item),
       selectedModeIds: item.selectedModeIds,
       frames: [
-        ...variableFrames(ability?.variables),
-        ...(ability?.modes ? modeFrames(chosenModes) : []),
-        ...(effect ? [{ kind: "effect" as const, effect }] : []),
+        ...instructions,
         ...(item.kind === "replacement-follow-up" && item.resumeReplacementPreCommit
           ? [{ kind: "resume-replacement-pre-commit" as const }]
           : []),
@@ -2309,7 +2588,9 @@ function finishResolution(
     item.kind === "materialization" ||
     item.kind === "bestowment"
   ) {
-    if (item.isCopy) {
+    // A Song is a new activation of a copied card. It has no parent activation
+    // to track but its card still ceases when it leaves the Effects Stack.
+    if (item.isCopy || state.objects[item.cardId]?.copy) {
       finalEvents.push(...copiedCardResolutionEvents(program, state, item, fizzled));
     } else {
       const destination = defaultCardDestination(program, state, item, fizzled);
@@ -2379,14 +2660,26 @@ function finishResolution(
     deferredStackItems.length === 0 &&
     scheduledAfterResolutionItems.length === 0;
   if (resolvedAttackId) {
+    // The card's intent abilities, host and activation states first apply
+    // after the move. Preview only these proposed events, without running
+    // the live replacement chooser or consuming an Opportunity.
+    const entered = new GrandArchiveTransactionKernel().transact(state, finalEvents).state;
     const candidates = grandArchiveResolvedAttackCandidates(
       program,
-      state,
+      entered,
       item.controllerId,
       resolvedAttackId,
       item.attackAttackerId,
     );
-    if (candidates.attackerCandidates.length > 0 && candidates.targetCandidates.length > 0) {
+    if (
+      grandArchiveAttackDeclarationIsPossible(
+        program,
+        entered,
+        item.controllerId,
+        candidates,
+        resolvedAttackId,
+      )
+    ) {
       finalEvents.push({
         type: "decision-created",
         decision: {
@@ -2412,13 +2705,7 @@ function finishResolution(
       });
     }
   }
-  // A resolution can eliminate the turn player before state-based checks run.
-  // Continue with the next surviving player, or leave Opportunity closed if none remain.
-  const turnIndex = state.turnOrder.indexOf(state.turn.playerId);
-  const opportunityHolder = [
-    ...state.turnOrder.slice(turnIndex),
-    ...state.turnOrder.slice(0, turnIndex),
-  ].find((playerId) => !state.players[playerId]?.lost);
+  const opportunityHolder = grandArchiveTurnOpportunityHolder(state);
   if (
     opportunityHolder !== undefined &&
     item.kind !== "replacement-follow-up" &&
@@ -2472,6 +2759,7 @@ function advanceResolution(
         {
           type: "random-state-changed",
           random: rolled.random,
+          actorId: resolution.controllerId,
           result: { kind: "die-roll", sides, ...rolled.value },
           cause: { kind: "stack-item", stackItemId: item.id },
         },
@@ -2481,6 +2769,24 @@ function advanceResolution(
       return rolled.value.total;
     },
   });
+  // Keep the rejection set with the suspended resolution. Choice discovery,
+  // restored snapshots and answer validation all use the same filtered set.
+  const eligiblePlaySelection = (
+    selection: GrandArchiveResolutionChoice,
+    play: ReturnType<typeof playByChooser>,
+    evaluation: GrandArchiveEvaluationContext,
+  ) => {
+    const ineligible = impossiblePlayChoices(selection, play, evaluation);
+    if (!ineligible.length) return selection;
+    let ordinal = 0;
+    while (`play-ineligible-${ordinal}` in resolution.bindings) ordinal += 1;
+    const binding = `play-ineligible-${ordinal}`;
+    resolution = {
+      ...resolution,
+      bindings: { ...resolution.bindings, [binding]: ineligible },
+    };
+    return excludeBoundChoiceObjects(selection, binding);
+  };
   const fizzled =
     !startingResolution.legalityChecked &&
     stackItemFizzles(program, state, item, startingResolution);
@@ -2751,6 +3057,10 @@ function advanceResolution(
         frames: prependFrames(
           [
             { kind: "effect", effect: followUp.effect },
+            // Read the selection in the replacement's own binding context.
+            ...(followUp.additionalDamageRecipientBinding
+              ? [{ kind: "resume-replacement-pre-commit" as const }]
+              : []),
             {
               kind: "restore-resolution-context",
               context: {
@@ -2791,6 +3101,23 @@ function advanceResolution(
         variables: frame.context.variables,
         frames: remaining,
       };
+      continue;
+    }
+    if (frame.kind === "resolve-selected-modes") {
+      const binding = resolution.bindings[frame.selectionId];
+      const selected = typeof binding === "string" ? [binding] : binding;
+      if (!Array.isArray(selected) || !selected.every((id) => typeof id === "string"))
+        throw new GrandArchiveUnsupportedRuleError(
+          "resolution mode choice without option identities",
+        );
+      const modes = selected.map((id) => {
+        const mode = frame.modes.find((candidate) => candidate.id === id);
+        if (!mode) throw new Error(`Unknown resolution mode: ${id}`);
+        return mode;
+      });
+      // Selected instructions resolve in printed order, regardless of click order.
+      modes.sort((left, right) => frame.modes.indexOf(left) - frame.modes.indexOf(right));
+      resolution = { ...resolution, frames: prependFrames(modeFrames(modes), remaining) };
       continue;
     }
     if (frame.kind === "track-selected-characteristic") {
@@ -2842,7 +3169,21 @@ function advanceResolution(
       ]);
       current = cleared.state;
       events.push(...cleared.result.events);
-      const resumed = kernel.resumeReplacementPreCommit(current, pending.continuation);
+      const additionalBinding =
+        pending.followUp.kind === "effect"
+          ? pending.followUp.additionalDamageRecipientBinding
+          : undefined;
+      const additionalRecipient = additionalBinding
+        ? resolveGrandArchiveSubjectObjects(
+            { kind: "bound", binding: additionalBinding },
+            resolutionContext(program, current, resolution),
+          )[0]
+        : undefined;
+      const resumed = kernel.resumeReplacementPreCommit(
+        current,
+        pending.continuation,
+        additionalRecipient?.id,
+      );
       current = resumed.state;
       events.push(...resumed.result.events);
       resolution = { ...resolution, frames: remaining };
@@ -3033,20 +3374,31 @@ function advanceResolution(
       continue;
     }
     if (frame.kind === "announce-materialization") {
-      const mayDecline =
-        frame.mayDecline ||
-        grandArchiveEffectMaterializationIsUnpayable(
-          program,
-          current,
-          frame.playerId,
-          frame.cardId,
-          {
-            kind: "effect",
-            payCosts: frame.payCosts,
-            ignoreElementRequirements: frame.ignoreElementRequirements,
-            costModifiers: frame.costModifiers,
-          },
-        );
+      // Earlier materializations may change eligibility. Reassess each selected card
+      // at its instruction, rather than leaving an impossible mandatory decision.
+      const assessment = assessGrandArchiveEffectMaterialization(
+        program,
+        current,
+        frame.playerId,
+        frame.cardId,
+        {
+          kind: "effect",
+          payCosts: frame.payCosts,
+          ignoreElementRequirements: frame.ignoreElementRequirements,
+          costModifiers: frame.costModifiers,
+        },
+      );
+      if (assessment === "ineligible" || (assessment === "unpayable" && !frame.mayDecline)) {
+        resolution = {
+          ...resolution,
+          frames: remaining,
+          ...(frame.attemptBinding
+            ? { bindings: { ...resolution.bindings, [frame.attemptBinding]: false } }
+            : {}),
+        };
+        continue;
+      }
+      const mayDecline = frame.mayDecline;
       const suspended: GrandArchiveEffectResolution = {
         ...resolution,
         frames: remaining,
@@ -3095,6 +3447,20 @@ function advanceResolution(
       };
     }
     if (frame.kind === "announce-activation") {
+      // The preceding instruction may have spent the only eligible payment.
+      if (
+        !frame.mayDecline &&
+        grandArchiveEffectActivationIsImpossible(
+          program,
+          current,
+          frame.playerId,
+          frame.cardId,
+          frame,
+        )
+      ) {
+        resolution = { ...resolution, frames: remaining };
+        continue;
+      }
       const suspended: GrandArchiveEffectResolution = {
         ...resolution,
         frames: remaining,
@@ -3103,6 +3469,11 @@ function advanceResolution(
           cardId: frame.cardId,
           ...(frame.mayDecline ? { mayDecline: frame.mayDecline } : {}),
           payCosts: frame.payCosts,
+          ...(frame.reservePaymentMethod
+            ? { reservePaymentMethod: frame.reservePaymentMethod }
+            : {}),
+          ...(frame.asSongCopy ? { asSongCopy: true as const } : {}),
+          ...(frame.waiveReserveCost ? { waiveReserveCost: true as const } : {}),
           ignoreElementRequirements: frame.ignoreElementRequirements,
           ...(frame.speed ? { speed: frame.speed } : {}),
           costModifiers: frame.costModifiers,
@@ -3124,6 +3495,11 @@ function advanceResolution(
             cardId: frame.cardId,
             ...(frame.mayDecline ? { mayDecline: frame.mayDecline } : {}),
             payCosts: frame.payCosts,
+            ...(frame.reservePaymentMethod
+              ? { reservePaymentMethod: frame.reservePaymentMethod }
+              : {}),
+            ...(frame.asSongCopy ? { asSongCopy: true as const } : {}),
+            ...(frame.waiveReserveCost ? { waiveReserveCost: true as const } : {}),
             ignoreElementRequirements: frame.ignoreElementRequirements,
             ...(frame.speed ? { speed: frame.speed } : {}),
             costModifiers: frame.costModifiers,
@@ -3177,7 +3553,7 @@ function advanceResolution(
             to: destination,
             ...(frame.operation === "discard" ? { discarded: true as const } : {}),
             ...(frame.operation === "banish" && resolution.sourceId
-              ? { banishedBy: grandArchiveBanishmentProvenance(resolvingEvaluation()) }
+              ? { banishedBy: grandArchiveEffectSourceIdentity(resolvingEvaluation()) }
               : {}),
             actorId: affectedPlayer(object),
             cause: { kind: "stack-item", stackItemId: item.id },
@@ -3254,7 +3630,7 @@ function advanceResolution(
         frame.operation === "banish";
       resolution = {
         ...resolution,
-        frames: remaining,
+        frames: framesAfterPrivateSearch(frame, remaining, selectedObjects, resolvingEvaluation()),
         bindings: {
           ...resolution.bindings,
           ...(frame.bindResultAs ? { [frame.bindResultAs]: selected } : {}),
@@ -3302,41 +3678,59 @@ function advanceResolution(
       resolution = { ...resolution, frames: remaining };
       if (!frame.actionAlreadyPerformed && !actionEvents.some(eventRepresentsPerformedAction))
         continue;
+      if (frame.requiredResult) {
+        const resultIds = new Set(
+          resolveGrandArchiveSubjectObjects(
+            { kind: "bound", binding: frame.requiredResult.binding },
+            resolutionContext(program, current, resolution),
+          ).map((object) => object.id),
+        );
+        if (
+          !actionEvents.some(
+            (event) =>
+              event.type === "object-moved" &&
+              event.to === "graveyard" &&
+              resultIds.has(event.objectId) &&
+              observeGrandArchiveCommittedEvent(event).some(
+                (observed) => observed.name === "object-destroyed",
+              ),
+          )
+        )
+          continue;
+      }
       const sourceId = resolution.sourceId;
-      if (!sourceId) {
-        throw new GrandArchiveUnsupportedRuleError("reflexive trigger without source object");
+      const masterySource = !sourceId ? item.masterySource : undefined;
+      const sourceIdentity = sourceId
+        ? { sourceId }
+        : masterySource
+          ? { masterySource }
+          : undefined;
+      if (!sourceIdentity) {
+        throw new GrandArchiveUnsupportedRuleError(
+          "reflexive trigger without an identified source",
+        );
       }
       const resultIds = committedResultObjectIds(actionEvents);
       const instances: readonly (GrandArchiveObjectId | undefined)[] =
         frame.cardinality === "each-result-object" ? resultIds : [undefined];
       if (instances.length === 0) continue;
-      const generatedEvents: GrandArchiveProposedEvent[] = instances.map(
-        (resultObjectId, index) => {
-          const ordinal = current.nextGeneratedTriggerOrdinal + index;
-          return {
-            type: "reflexive-trigger-generated",
-            trigger: {
-              id: `reflexive-trigger-${ordinal}`,
-              sourceId,
-              controllerId: resolution.controllerId,
-              ability: {
-                id: `reflexive-${ordinal}-a1`,
-                kind: "triggered",
-                text: "Reflexive triggered effect.",
-                trigger: { kind: "event", event: { name: "effect-resolved" } },
-                ...(frame.targets ? { targets: frame.targets } : {}),
-                effect: frame.consequence,
-              },
-              bindings: {
-                ...resolution.bindings,
-                ...(resultObjectId ? { reflexiveResult: [resultObjectId] } : {}),
-              },
-              variables: resolution.variables,
-              createdAtVersion: current.stateVersion,
+      const generatedEvents = instances.map((resultObjectId, index) =>
+        grandArchiveReflexiveTriggerEvent(
+          current,
+          sourceIdentity,
+          frame.consequence,
+          {
+            controllerId: resolution.controllerId,
+            ...(frame.targets ? { targets: frame.targets } : {}),
+            bindings: {
+              ...resolution.bindings,
+              ...(resultObjectId ? { reflexiveResult: [resultObjectId] } : {}),
             },
+            variables: resolution.variables,
             cause: { kind: "stack-item", stackItemId: item.id },
-          };
-        },
+          },
+          index,
+        ),
       );
       const generated = kernel.transact(current, generatedEvents);
       current = generated.state;
@@ -3361,6 +3755,67 @@ function advanceResolution(
     const effect =
       frame.effect.kind === "choose" ? combineSelectionAndMoveOrder(frame.effect) : frame.effect;
     const evaluation = resolvingEvaluation();
+    const dieStep = advanceGrandArchiveDie(frame, evaluation);
+    if (dieStep) {
+      const bindings = { ...resolution.bindings };
+      if (frame.dice) delete bindings[frame.dice.awaiting.id];
+      const cause = { kind: "stack-item", stackItemId: item.id } as const;
+      if (dieStep.kind === "choose") {
+        const { playerId, selection, die, dice } = dieStep;
+        const suspended: GrandArchiveEffectResolution = {
+          ...resolution,
+          bindings,
+          frames: remaining,
+          pendingChoice: {
+            controllerId: playerId,
+            selection,
+            framesAfterChoice: [{ ...frame, dice }],
+          },
+        };
+        const transaction = kernel.transact(current, [
+          { type: "effect-resolution-suspended", resolution: suspended, cause },
+          {
+            type: "decision-created",
+            decision: {
+              id: grandArchiveDecisionId(`decision-${current.nextDecisionOrdinal}`),
+              kind: "resolve-effect-choice",
+              playerId,
+              stackItemId: item.id,
+              die,
+              selection,
+              stateVersion: current.stateVersion,
+            },
+            cause,
+          },
+        ]);
+        events.push(...transaction.result.events);
+        return {
+          state: transaction.state,
+          events,
+          resolvedItem: item,
+          fizzled: false,
+          paused: true,
+          triggerEvents: [],
+        };
+      }
+      const transaction = kernel.transact(current, [
+        {
+          type: "random-state-changed",
+          actorId: resolution.controllerId,
+          random: dieStep.random,
+          result: dieStep.result,
+          cause,
+        },
+      ]);
+      current = transaction.state;
+      events.push(...transaction.result.events);
+      resolution = {
+        ...resolution,
+        bindings,
+        frames: prependFrames([{ ...frame, effect: dieStep.effect, dice: undefined }], remaining),
+      };
+      continue;
+    }
     if (frame.entryLinkHostBindings === undefined) {
       const objects = (() => {
         if (
@@ -3668,7 +4123,13 @@ function advanceResolution(
         attacker.zone !== "field" ||
         attacker.controllerId !== resolution.controllerId ||
         candidates.targetCandidates.length === 0 ||
-        (current.combat !== null && (!effect.additional || current.combat.step !== "end"))
+        (current.combat !== null && (!effect.additional || current.combat.step !== "end")) ||
+        !grandArchiveAttackDeclarationIsPossible(
+          program,
+          current,
+          attacker.controllerId,
+          candidates,
+        )
       ) {
         resolution = { ...resolution, frames: remaining };
         continue;
@@ -4182,7 +4643,14 @@ function advanceResolution(
       case "sequence":
         resolution = {
           ...resolution,
-          frames: prependFrames(effectFrames(effect.effects), remaining),
+          frames: prependFrames(
+            effectFrames(effect.effects).map((child, index) =>
+              index === 0 && frame.mayDeclinePlay
+                ? { ...child, mayDeclinePlay: true as const }
+                : child,
+            ),
+            remaining,
+          ),
         };
         continue;
       case "conditional": {
@@ -4248,14 +4716,7 @@ function advanceResolution(
         };
         continue;
       case "branch-on-value": {
-        const value = evaluateGrandArchiveAmount(effect.value, evaluation);
-        const branch = effect.branches.find((candidate) => {
-          const minimum = evaluateGrandArchiveAmount(candidate.minimum, evaluation);
-          const maximum = candidate.maximum
-            ? evaluateGrandArchiveAmount(candidate.maximum, evaluation)
-            : Number.POSITIVE_INFINITY;
-          return value >= minimum && value <= maximum;
-        });
+        const branch = branchForValue(effect, evaluation);
         resolution = {
           ...resolution,
           frames: branch
@@ -4286,7 +4747,106 @@ function advanceResolution(
         };
         continue;
       }
+      case "remove-chosen-counters": {
+        const [target] = resolveGrandArchiveSubjectObjects(effect.subject, evaluation);
+        if (!target) {
+          resolution = { ...resolution, frames: remaining };
+          continue;
+        }
+        const counts = { ...target.counters, damage: target.damage };
+        const excluded = new Set(effect.exclude.map(grandArchiveCounterKey));
+        const [first, second, ...rest] = Object.entries(counts).flatMap(([key, value]) => {
+          if (value <= 0 || excluded.has(key)) return [];
+          const counter = key.startsWith("named:")
+            ? { named: key.slice(6) }
+            : grandArchiveCounterKind(key);
+          if (grandArchiveCounterKey(counter) !== key) return [];
+          const remove: GrandArchiveEffect = {
+            kind: "bind-value",
+            bindAs: effect.countAs,
+            value,
+            effect: {
+              kind: "remove-counter",
+              subject: effect.subject,
+              counter,
+              amount: effect.amount,
+            },
+          };
+          return [
+            {
+              id: key,
+              text: typeof counter === "string" ? counter : counter.named,
+              effect: remove,
+            },
+          ];
+        });
+        if (!first) {
+          resolution = { ...resolution, frames: remaining };
+          continue;
+        }
+        const next: GrandArchiveEffect = second
+          ? {
+              kind: "select-modes",
+              declared: "resolution",
+              choose: { kind: "exactly", amount: 1 },
+              modes: [first, second, ...rest],
+            }
+          : first.effect;
+        resolution = { ...resolution, frames: prependFrames(effectFrames([next]), remaining) };
+        continue;
+      }
       case "select-modes": {
+        if (effect.declared === "resolution") {
+          if (
+            effect.random ||
+            effect.trackChosenAs ||
+            effect.excludePreviouslyChosen ||
+            effect.modes.some(
+              (mode) =>
+                mode.targets !== undefined ||
+                mode.variables !== undefined ||
+                mode.condition !== undefined,
+            )
+          )
+            throw new GrandArchiveUnsupportedRuleError(
+              "resolution modes with announcement declarations or tracking",
+            );
+          const [first, second, ...rest] = effect.modes;
+          const selectionId = `${item.id}:resolution-modes`;
+          const selection: import("@tcg/grand-archive-types").GrandArchiveResolutionChoice = {
+            id: selectionId,
+            kind: "choice",
+            declared: "resolution",
+            chooser: "controller",
+            count: effect.choose,
+            ...(effect.allowRepeat ? { allowRepeated: true as const } : {}),
+            candidates: {
+              kind: "option",
+              options: [first.id, second.id, ...rest.map((mode) => mode.id)],
+            },
+          };
+          if (grandArchiveSelectionCountBounds(selection, evaluation).maximum === 0) {
+            resolution = { ...resolution, frames: remaining };
+            continue;
+          }
+          resolution = {
+            ...resolution,
+            frames: prependFrames(
+              [
+                {
+                  kind: "effect",
+                  effect: {
+                    kind: "choose",
+                    selection,
+                  },
+                },
+                { kind: "resolve-selected-modes", selectionId, modes: effect.modes },
+              ],
+              remaining,
+            ),
+          };
+          continue;
+        }
         const modes = resolution.selectedModeIds.map((id) => {
           const mode = effect.modes.find((candidate) => candidate.id === id);
           if (!mode) throw new Error(`Selected mode is not part of this effect: ${id}`);
@@ -4344,7 +4904,12 @@ function advanceResolution(
           }
         }
         if (effect.effect.kind === "materialize-card") {
-          const frames = materializationFrames(effect.effect, evaluation, effect.bindSucceededAs);
+          const frames = materializationFrames(
+            effect.effect,
+            evaluation,
+            effect.bindSucceededAs,
+            frame.mayDeclinePlay,
+          );
           resolution = {
             ...resolution,
             bindings:
@@ -4569,6 +5134,7 @@ function advanceResolution(
                 kind: "finish-reflexive",
                 startedEventHistoryIndex: current.eventHistory.length,
                 actionAlreadyPerformed: true,
+                ...(effect.targets ? { targets: effect.targets } : {}),
                 consequence: effect.effect,
               },
             ],
@@ -4586,6 +5152,7 @@ function advanceResolution(
               {
                 kind: "finish-reflexive",
                 startedEventHistoryIndex: current.eventHistory.length,
+                ...(effect.requiredResult ? { requiredResult: effect.requiredResult } : {}),
                 ...(effect.targets ? { targets: effect.targets } : {}),
                 ...(effect.cardinality ? { cardinality: effect.cardinality } : {}),
                 consequence: effect.consequence,
@@ -4655,6 +5222,18 @@ function advanceResolution(
             "tracked characteristic choice requires exactly one deciding player",
           );
         }
+        const candidates = effect.selection.candidates;
+        if (candidates.kind === "number" && candidates.maximum !== undefined) {
+          const minimum = evaluateGrandArchiveAmount(candidates.minimum, evaluation);
+          if (minimum === evaluateGrandArchiveAmount(candidates.maximum, evaluation)) {
+            resolution = {
+              ...resolution,
+              bindings: { ...resolution.bindings, [effect.selection.id]: minimum },
+              frames: remaining,
+            };
+            continue;
+          }
+        }
         const suspended: GrandArchiveEffectResolution = {
           ...resolution,
           frames: remaining,
@@ -4704,7 +5283,6 @@ function advanceResolution(
       case "reveal":
       case "look-at":
       case "search": {
-        const mayFailToFind = effect.kind === "search" && grandArchiveSearchMayFailToFind(effect);
         const operationPlayerIds = resolveGrandArchivePlayers(effect.player, evaluation).filter(
           (playerId) => !current.players[playerId]?.lost,
         );
@@ -4734,12 +5312,33 @@ function advanceResolution(
             `${effect.kind} selection requires at least one participating player`,
           );
         }
+        const next = remaining[0];
+        const play =
+          effect.kind === "search" && next?.kind === "effect"
+            ? playByChooser(
+                next.effect,
+                effect.selection.id,
+                effect.bindResultAs,
+                choosingPlayers,
+                evaluation,
+              )
+            : undefined;
+        const selection = eligiblePlaySelection(effect.selection, play, evaluation);
+        const choiceEvaluation = resolvingEvaluation();
+        // Searching and Finding 2–5. Only a *legal* public card prevents a
+        // filtered private search from failing to find. Keep the original
+        // filter for this distinction, even if an unfiltered choice is pruned.
+        const mayFailToFind =
+          effect.kind === "search" &&
+          ["main-deck", "material-deck", "memory", "hand"].includes(effect.zone) &&
+          privateSearchSelectionMayFailToFind(effect.selection, choiceEvaluation, selection);
         const applicationFrame: GrandArchiveResolutionFrame = {
           kind: "apply-selection",
           selectionId: effect.selection.id,
           operation: effect.kind,
           playerIds: [affectedPlayerIds[0]!, ...affectedPlayerIds.slice(1)],
           ...(effect.kind === "search" && effect.reveal ? { revealSearch: true } : {}),
+          ...(mayFailToFind ? { mayFailToFind: true as const } : {}),
           ...((effect.kind === "discard" || effect.kind === "banish") && effect.faceDown
             ? { faceDown: true }
             : {}),
@@ -4776,8 +5375,8 @@ function advanceResolution(
           continue;
         }
         const determined = deterministicallyDeclareGrandArchiveResolutionChoice(
-          effect.selection,
-          evaluation,
+          selection,
+          choiceEvaluation,
           mayFailToFind ? { mayFailToFind: true } : {},
         );
         if (determined !== undefined) {
@@ -4793,9 +5392,9 @@ function advanceResolution(
           continue;
         }
         const prepared = prepareGrandArchivePlayerChoices(
-          effect.selection,
+          selection,
           choosingPlayers,
-          evaluation,
+          choiceEvaluation,
           true,
           mayFailToFind ? { mayFailToFind: true } : {},
         );
@@ -4896,11 +5495,58 @@ function advanceResolution(
           };
           continue;
         }
-        const prepared = prepareGrandArchivePlayerChoices(
-          effect.selection,
+        const play = playByChooser(
+          effect.effect,
+          effect.selection.id,
+          undefined,
           players,
           evaluation,
-          effect.selection.count.kind === "all",
+        );
+        const selection = eligiblePlaySelection(
+          sacrificeChoiceForEffect(effect, evaluation),
+          play,
+          evaluation,
+        );
+        const choiceEvaluation = resolvingEvaluation();
+        const playsCard = Boolean(play);
+        const mayFailToFind = playsCard
+          ? privateSearchSelectionMayFailToFind(effect.selection, choiceEvaluation, selection)
+          : implicitMoveSearchMayFailToFind(effect, choiceEvaluation, selection);
+        const bounds = grandArchiveSelectionCountBounds(selection, choiceEvaluation);
+        // Selecting a card is not yet a completed "may play" action. Preserve
+        // that choice until the chooser commits the associated announcement.
+        const mayDeclinePlay =
+          playsCard &&
+          bounds.maximum === 1 &&
+          (mayFailToFind || bounds.minimum === 0 || frame.mayDeclinePlay);
+        const framesAfterChoice: readonly GrandArchiveResolutionFrame[] = effect.effect
+          ? [
+              {
+                kind: "effect",
+                effect: effect.effect,
+                ...(mayDeclinePlay ? { mayDeclinePlay: true as const } : {}),
+              },
+            ]
+          : [];
+        // A mandatory move of the top or bottom N cards has no player choice.
+        // Move the available cards on a short deck, without revealing any other
+        // identities to the chooser. "Up to N" and ordering choices still prompt.
+        const edgeMove =
+          selection.count.kind === "exactly" &&
+          !selection.ordered &&
+          selection.candidates.kind === "card" &&
+          !("binding" in selection.candidates) &&
+          !selection.candidates.filter &&
+          (selection.candidates.fromTop || selection.candidates.fromBottom) &&
+          effect.effect?.kind === "move" &&
+          effect.effect.subject.kind === "bound" &&
+          effect.effect.subject.binding === selection.id;
+        const prepared = prepareGrandArchivePlayerChoices(
+          selection,
+          players,
+          choiceEvaluation,
+          effect.selection.count.kind === "all" || Boolean(edgeMove),
+          mayFailToFind ? { mayFailToFind: true } : {},
         );
         if (prepared.kind === "determined") {
           const requiredSelections = players.reduce(
@@ -4921,8 +5567,10 @@ function advanceResolution(
             // A nested instruction contingent on a mandatory resolution
             // choice cannot run when the choice has no legal selection.
             frames:
-              prepared.binding.length >= requiredSelections && effect.effect
-                ? prependFrames([{ kind: "effect", effect: effect.effect }], remaining)
+              (prepared.binding.length >= requiredSelections ||
+                (edgeMove && prepared.binding.length > 0)) &&
+              effect.effect
+                ? prependFrames(framesAfterChoice, remaining)
                 : remaining,
           };
           continue;
@@ -4932,7 +5580,8 @@ function advanceResolution(
           frames: remaining,
           pendingChoice: {
             selection: prepared.selection,
-            framesAfterChoice: effect.effect ? [{ kind: "effect", effect: effect.effect }] : [],
+            framesAfterChoice,
+            ...(mayFailToFind ? { mayFailToFind: true as const } : {}),
             ...(prepared.controllerId ? { controllerId: prepared.controllerId } : {}),
             ...(prepared.simultaneous ? { simultaneous: prepared.simultaneous } : {}),
           },
@@ -4951,6 +5600,7 @@ function advanceResolution(
               playerId: prepared.playerId,
               stackItemId: item.id,
               selection: prepared.selection,
+              ...(mayFailToFind ? { mayFailToFind: true as const } : {}),
               ...(prepared.simultaneous?.publicSelections?.length
                 ? { publicSelections: prepared.simultaneous.publicSelections }
                 : {}),
@@ -5190,7 +5840,9 @@ function integrateGrandArchiveReplacementPreCommit(
       frames: prependFrames(
         [
           { kind: "replacement-follow-up", followUp: pending.followUp },
-          { kind: "resume-replacement-pre-commit" },
+          ...(pending.followUp.additionalDamageRecipientBinding
+            ? []
+            : [{ kind: "resume-replacement-pre-commit" as const }]),
         ],
         resolution.frames,
       ),

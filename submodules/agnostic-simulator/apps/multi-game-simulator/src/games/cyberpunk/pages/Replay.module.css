@@ -206,11 +206,25 @@
   font-size: 12px;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .controls {
-    flex-wrap: wrap;
-    justify-content: center;
+    /* Keep the controls in two rows, clear of the mobile deck summaries. */
+    display: grid;
+    grid-template-columns: auto auto 1fr auto auto;
+    width: 360px;
+    gap: 2px 4px;
+    padding: 2px 4px;
     border-radius: 8px;
+  }
+
+  .stepControls {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-content: space-evenly;
+  }
+
+  .textButton {
+    padding-inline: 4px;
   }
 
   .controlsPlayerActive:not(.controlsDragged) {
@@ -219,19 +233,18 @@
   }
 
   .controlsOpponentActive:not(.controlsDragged) {
-    top: 10px;
+    top: 2px;
     bottom: auto;
   }
 
   .forkMenu {
     top: auto;
-    bottom: 76px;
+    bottom: 94px;
   }
 
   .position {
-    order: -1;
-    width: 100%;
     border-inline: 0;
+    padding-inline: 0;
     text-align: center;
   }
 }

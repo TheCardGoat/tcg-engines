@@ -3,8 +3,7 @@ import { ResourceCardZone } from "@tcg/simulator-ui";
 
 import { CardImage } from "./CardImage";
 import { usePaymentSelectionOptional } from "../PaymentSelection/PaymentSelectionContext";
-import { useDragDrop } from "./DragDropContext";
-import { useZoneDroppable } from "./useZoneDroppable";
+import { useSellDroppable } from "./useZoneDroppable";
 import type { Side } from "../../engine";
 import { cyberpunkCardZoneToSimulatorZone } from "../../engine/projectSimulator";
 import classes from "./EddiesZone.module.css";
@@ -56,10 +55,9 @@ export function EddiesZone({
   const zoneName = opponent ? "opp-eddies" : "p-eddies";
   const resolvedSide = side ?? (opponent ? "opponent" : "player");
   const zone = cyberpunkCardZoneToSimulatorZone("eddieArea", resolvedSide);
-  const drop = useZoneDroppable(zoneName);
-  const { activeSource } = useDragDrop();
+  const { drop, enabled } = useSellDroppable(opponent);
   const paymentSelection = usePaymentSelectionOptional();
-  const dropReady = activeSource?.zone === "p-hand" && zoneName === "p-eddies" ? "sell" : undefined;
+  const dropReady = enabled ? "sell" : undefined;
   const counterLabel = `${availableCount}/${totalCount}`;
   const physicalCards = cards ?? [];
   const physicalSpentCount = physicalCards.filter((card) => card.spent).length;

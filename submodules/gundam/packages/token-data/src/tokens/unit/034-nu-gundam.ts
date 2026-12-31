@@ -1,0 +1,46 @@
+import type { UnitCard } from "@tcg/gundam-types";
+
+export const tNuGundam034: UnitCard = {
+  cardNumber: "T-034",
+  name: "Nu Gundam",
+  type: "unit",
+  traits: ["londo bell"],
+  id: "T-034",
+  canonicalId: "T-034",
+  externalIds: { bandai: "gundam:t-034" },
+  slug: "nu-gundam-t-034",
+  displayName: "Nu Gundam",
+  rulesText:
+    "<First Strike> (While this Unit is attacking, it deals damage before the enemy Unit.)",
+  set: { code: "GD06", name: "Stardust Trails [GD06]", packageId: "616106" },
+  printNumber: "T-034",
+  printings: [
+    {
+      id: "T-034",
+      artId: "T-034",
+      setCode: "GD06",
+      collectorNumber: "T-034",
+      cardNumber: "T-034",
+      set: { code: "GD06", name: "Stardust Trails [GD06]", packageId: "616106" },
+      rarity: "common",
+      finish: "standard",
+      imageUrl: "",
+      sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/T-034.webp?261016",
+      productName: "Stardust Trails [GD06]",
+    },
+  ],
+  selectedPrintingId: "T-034",
+  imageUrl: "",
+  sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/T-034.webp?261016",
+  legality: "legal",
+  sourceTitle: "Mobile Suit Gundam: Char's Counterattack",
+  level: 0,
+  cost: 0,
+  ap: 3,
+  hp: 3,
+  effect: "<First Strike> (While this Unit is attacking, it deals damage before the enemy Unit.)",
+  effects: [],
+  keywordEffects: [{ keyword: "FirstStrike" }],
+  rarity: "common",
+};
+export const gd06NuGundam034 = tNuGundam034;

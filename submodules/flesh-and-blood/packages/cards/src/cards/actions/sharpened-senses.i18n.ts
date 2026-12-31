@@ -6,7 +6,7 @@ export const sharpenedSensesYellowI18n: FleshAndBloodCardI18n = {
     en: {
       name: "Sharpened Senses",
       text: "Go again\nYour weapon attacks get +1{p}. If their {p} is greater than twice their base, they get go again.\nAt the beginning of your end phase, destroy this.",
-      typeText: "Warior Action - Aura",
+      typeText: "Warrior Action - Aura",
     },
   },
 };

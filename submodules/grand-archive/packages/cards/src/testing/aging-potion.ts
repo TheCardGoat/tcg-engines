@@ -1,6 +1,10 @@
 import type { GrandArchiveAbilityDefinition, GrandArchiveAnyCard } from "@tcg/grand-archive-types";
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 import { expect, it } from "vitest";
+import {
+  restoreGrandArchiveMatchSnapshot,
+  serializeGrandArchiveMatchSnapshot,
+} from "@tcg/grand-archive-engine/simulator";
 
 import { woodlandSquirrels } from "../cards/DOA/allies/woodland-squirrels.ts";
 import { createClassBonusTestChampion } from "./class-bonus-test-champion.ts";
@@ -30,32 +34,55 @@ export function advanceToRecollection(game: GrandArchiveTestEngine, playerId: st
 
 export function proveAgingPotion({
   card,
+  classBonus = false,
 }: {
   readonly card: GrandArchiveAnyCard<GrandArchiveAbilityDefinition>;
+  readonly classBonus?: boolean;
 }): void {
-  it("gains one age on each own recollection trigger, never on an opponent's recollection", () => {
-    const champion = createClassBonusTestChampion(card, true, "activation-discount");
-    const game = GrandArchiveTestEngine.startFixture({
-      playerOne: {
-        champion,
-        zones: { field: [card], "main-deck": Array.from({ length: 4 }, () => woodlandSquirrels) },
-      },
-      playerTwo: {
-        champion,
-        zones: { "main-deck": Array.from({ length: 4 }, () => woodlandSquirrels) },
-      },
-    });
-    const potion = game.player("player-one").card(card, { zone: "field" });
-    const age = () => game.state.objects[potion.objectId]?.counters["named:age"] ?? 0;
-    for (const previousAge of [0, 1]) {
-      advanceToRecollection(game, "player-two");
-      expect(age()).toBe(previousAge);
-      expect(game.state.stack).toHaveLength(0);
-      advanceToRecollection(game, "player-one");
-      expect(age()).toBe(previousAge);
-      expect(game.state.stack).toHaveLength(1);
-      passEffectsStack(game);
-      expect(age()).toBe(previousAge + 1);
-    }
-  });
+  for (const actor of ["p1", "p2"])
+    for (const matching of [false, true])
+      for (const onField of [false, true])
+        it(`${actor}: age at own recollection, class=${matching}, field=${onField}`, () => {
+          const other = actor === "p1" ? "p2" : "p1";
+          const champion = createClassBonusTestChampion(card, matching, "activation-discount");
+          const zones = {
+            field: onField ? [card] : [],
+            graveyard: onField ? [] : [card],
+            memory: [woodlandSquirrels],
+            "main-deck": Array.from({ length: 8 }, () => woodlandSquirrels),
+          };
+          let game = GrandArchiveTestEngine.startFixture({
+            playerOne: { id: actor, champion, zones },
+            playerTwo: { id: other, champion, zones },
+          });
+          const source = game.player(actor).card(card).objectId;
+          const opposing = game.player(other).card(card).objectId;
+          const age = (id: typeof source) => game.state.objects[id]!.counters["named:age"] ?? 0;
+          const enabled = onField && (!classBonus || matching);
+          for (let cycle = 0; cycle < 2; cycle++) {
+            advanceToRecollection(game, other);
+            expect(age(source)).toBe(enabled ? cycle : 0);
+            expect(age(opposing)).toBe(enabled ? cycle : 0);
+            expect(game.state.stack).toHaveLength(enabled ? 1 : 0);
+            if (cycle === 0) expect(game.player(other).zone("memory")).toHaveLength(1);
+            passEffectsStack(game);
+            expect(age(source)).toBe(enabled ? cycle : 0);
+            expect(age(opposing)).toBe(enabled ? cycle + 1 : 0);
+            advanceToRecollection(game, actor);
+            expect(age(source)).toBe(enabled ? cycle : 0);
+            expect(game.state.stack).toHaveLength(enabled ? 1 : 0);
+            if (cycle === 0) expect(game.player(actor).zone("memory")).toHaveLength(1);
+            game = GrandArchiveTestEngine.fromState(
+              game.program,
+              restoreGrandArchiveMatchSnapshot(
+                game.program,
+                JSON.parse(JSON.stringify(serializeGrandArchiveMatchSnapshot(game.state))),
+              ),
+            );
+            passEffectsStack(game);
+            expect(age(source)).toBe(enabled ? cycle + 1 : 0);
+            expect(age(opposing)).toBe(enabled ? cycle + 1 : 0);
+            if (cycle === 0) expect(game.player(actor).zone("memory")).toHaveLength(1);
+          }
+        });
 }

@@ -136,7 +136,7 @@ export function CyberpunkThreeFeedbackLayer({
     >
       {enablePhaseSweep ? (
         <>
-          <SimulatorEffectCanvas active={active}>
+          <SimulatorEffectCanvas active={active} fallback={false}>
             {visiblePhases.map((item) => (
               <PhaseSweep
                 key={item.id}

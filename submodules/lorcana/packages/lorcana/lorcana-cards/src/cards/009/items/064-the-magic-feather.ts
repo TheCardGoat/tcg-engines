@@ -36,8 +36,8 @@ export const theMagicFeather: ItemCard = {
         "When you play this item, choose a character of yours. While this item is in play, that character gains Evasive.",
     },
     {
-      title: "GROUNDED 3",
-      description: "{I} — Return this item to your hand.",
+      title: "GROUNDED",
+      description: "3 {I} — Return this item to your hand.",
     },
   ],
   abilities: [

@@ -78,9 +78,12 @@ describe("Lunar Mirage (PEN127) AAA", () => {
     Dash.attackWith(swingBigRed);
     game.advanceCombatTo("defend");
     Zyggy.defendWith(lunarMirageRed);
+    game.advanceCombatTo("reaction");
+    expectFabCard(Zyggy, lunarMirageRed).toBeIn("graveyard");
+    expectFabPlayer(Zyggy).toHaveLife(40);
     game.helpers.resolveRestOfCombat();
 
     expectFabCard(Zyggy, lunarMirageRed).toBeIn("graveyard");
-    expectFabPlayer(Zyggy).toHaveLife(35);
+    expectFabPlayer(Zyggy).toHaveLife(32);
   });
 });

@@ -57,37 +57,11 @@ export const searingRebuke: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
         },
         {
           id: "hdvpug4d5m-a2",
-          kind: "triggered",
+          kind: "ability-modifier",
           text: "[Class Bonus] Whenever damage is prevented this way, deal 3 damage to target champion you don't control.",
-          trigger: {
-            kind: "event",
-            event: {
-              name: "damage-prevented",
-            },
+          modifies: {
+            kind: "preceding-non-modifier-ability",
           },
-          targets: [
-            {
-              id: "target-1",
-              kind: "target",
-              declared: "announcement",
-              chooser: "controller",
-              count: {
-                kind: "exactly",
-                amount: 1,
-              },
-              unique: true,
-              candidates: {
-                kind: "object",
-                zones: ["field"],
-                relationship: "controlled-by",
-                player: "opponent",
-                filter: {
-                  kind: "type",
-                  oneOf: ["CHAMPION"],
-                },
-              },
-            },
-          ],
           restrictions: [
             {
               kind: "static",
@@ -98,16 +72,56 @@ export const searingRebuke: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
               },
             },
           ],
-          effect: {
-            kind: "deal-damage",
-            source: {
-              kind: "source",
+          operation: {
+            kind: "append-effect",
+            bindModifiedReplacementAs: "preceding-prevention",
+            effect: {
+              kind: "create-delayed-trigger",
+              trigger: {
+                kind: "event",
+                event: {
+                  name: "damage-prevented",
+                  preventedByBinding: "preceding-prevention",
+                },
+              },
+              targets: [
+                {
+                  id: "target-1",
+                  kind: "target",
+                  declared: "announcement",
+                  chooser: "controller",
+                  count: {
+                    kind: "exactly",
+                    amount: 1,
+                  },
+                  unique: true,
+                  candidates: {
+                    kind: "object",
+                    zones: ["field"],
+                    relationship: "controlled-by",
+                    player: "opponent",
+                    filter: {
+                      kind: "type",
+                      oneOf: ["CHAMPION"],
+                    },
+                  },
+                },
+              ],
+              expires: {
+                kind: "this-turn",
+              },
+              effect: {
+                kind: "deal-damage",
+                source: {
+                  kind: "source",
+                },
+                recipient: {
+                  kind: "bound",
+                  binding: "target-1",
+                },
+                amount: 3,
+              },
             },
-            recipient: {
-              kind: "bound",
-              binding: "target-1",
-            },
-            amount: 3,
           },
         },
       ],

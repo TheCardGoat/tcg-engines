@@ -22,12 +22,12 @@ export const jafarKeeperOfSecretsI18n: Record<Languages, I18nProperties> = {
     ],
   },
   fr: {
-    name: "JAFAR",
+    name: "Jafar",
     version: "Gardien des Secrets",
     text: [
       {
-        title: "MERVEILLES CACHÉES",
-        description: "La {S} de ce personnage augmente de 1 par carte dans votre main.",
+        title: "Merveilles cachées",
+        description: "Ce personnage gagne +1 {S} par carte dans votre main.",
       },
     ],
   },

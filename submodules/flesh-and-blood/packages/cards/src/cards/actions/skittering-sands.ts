@@ -15,7 +15,7 @@ export const skitteringSands = definePitchFamily(fabPitchFamilies["skittering-sa
             type: "transform",
             target: {
               selector: "object",
-              declared: "at-resolution",
+              declared: "on-stack",
               player: "controller",
               zones: ["permanent"],
               filter: {
@@ -23,7 +23,7 @@ export const skitteringSands = definePitchFamily(fabPitchFamilies["skittering-sa
               },
               count: 1,
             },
-            into: "an-aether-ashwing",
+            into: "aether-ashwing",
           },
           {
             type: "modify-numeric",
@@ -31,7 +31,8 @@ export const skitteringSands = definePitchFamily(fabPitchFamilies["skittering-sa
             op: "add",
             amount: value1,
             target: {
-              selector: "self",
+              selector: "binding",
+              binding: "transformed",
             },
             duration: "this-turn",
           },

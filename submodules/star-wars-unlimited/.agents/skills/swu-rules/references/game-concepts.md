@@ -1,9 +1,10 @@
 ---
 official_source:
   publisher: "Fantasy Flight Games"
-  url: "https://cdn.starwarsunlimited.com//SWH_Comp_Rules_2_0_abd621bde5.pdf"
+  url: "https://cdn.svc.asmodee.net/production-payload-swu/media/SWH_Comp_Rules_v9_0.pdf"
   relation: "exact_document"
-  copy_version: "2.0"
+  copy_version: "9.0"
+  retrieved_at: "2026-12-16"
 ---
 
 # Game Concepts
@@ -33,6 +34,7 @@ actions, game state, and information.
 - `1.15`: Actions.
 - `1.16`: Game state.
 - `1.17`: Open and hidden information.
+- `1.18` covers responsibility for a game effect.
 
 ## Implementation Notes
 

@@ -4,7 +4,6 @@ official_source:
   url: "https://rules.gatcg.com/game-mechanics/game-mechanics-playing-cards/playing-cards-card-materialization"
   relation: "current_index"
 ---
-
 # Playing Cards - Card Materialization
 
 #### General Rules:
@@ -27,7 +26,7 @@ official_source:
 **3.3 Paying Costs**: Next, the player pays the memory cost and any additional or alternative costs of the card. If the costs cannot be paid, then the materialization is illegal and the game state is reversed before materialization was initiated.
 
 1. Costs may be paid through replacement effects.
-2. Unlike Activation, Materialization costs have to follow a specific order: if any [Floating Memory](/glossary/keywords-and-abilities.md#floating-memory) abilities are used to pay for a memory cost, those must be used first before any other costs and rendered and paid.
+2. Unlike Activation, Materialization costs have to follow a specific order: if any [Floating Memory](https://rules.gatcg.com/glossary/keywords-and-abilities.md#floating-memory) abilities are used to pay for a memory cost, those must be used first before any other costs and rendered and paid.
 
 **3.4 Materialization**: Then, the card is considered materialized, and the player who materialized the card gains opportunity. The card materialization is placed at the top-most index of the Effects Stack (following first-in-last-out resolution ordering). Any additional instances beyond the originally instanced materialization are given the "copy" property.
 

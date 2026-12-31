@@ -20,12 +20,13 @@
   },
   "scripts": {
     "build": "vp pack",
-    "check-types": "tsc -p tsconfig.json --noEmit",
+    "check-types": "bun check --no-script",
     "coverage:cards": "node --experimental-transform-types --no-warnings scripts/card-coverage.ts",
     "coverage:cards:check": "node --experimental-transform-types --no-warnings scripts/card-coverage.ts --check",
+    "coverage:cards:complete": "node --experimental-transform-types --no-warnings scripts/card-coverage.ts --check --complete",
     "coverage:cards:write": "node --experimental-transform-types --no-warnings scripts/card-coverage.ts --write",
     "coverage:cards:next": "node --experimental-transform-types --no-warnings scripts/card-coverage.ts --next-cluster",
-    "generate:cards": "node --experimental-transform-types --no-warnings scripts/generate-card-objects.ts && vp fmt scripts/generate-card-objects.ts src/cards src/generated/grand-archive-card-registry.ts",
+    "generate:cards": "node --experimental-transform-types --no-warnings scripts/generate-card-objects.ts && bun fmt --no-script scripts/generate-card-objects.ts src/cards src/generated/grand-archive-card-registry.ts '!src/cards/**/*.test.ts'",
     "test": "vp test run --maxWorkers=2 --testTimeout=15000"
   },
   "dependencies": {

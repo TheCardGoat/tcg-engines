@@ -255,6 +255,8 @@ export const seraphicLegionsDescent: GrandArchiveCard<GrandArchiveAbilityDefinit
             kind: "rule-modification",
             mode: "allow",
             action: "activate",
+            fromZone: "banishment",
+            affectedSet: "locked",
             subject: {
               kind: "bound",
               binding: "target-banished-card",

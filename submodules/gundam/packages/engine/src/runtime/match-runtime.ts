@@ -522,19 +522,18 @@ export class MatchRuntime {
   // ── View ───────────────────────────────────────────────────────────────
 
   getFilteredView(roleCtx: ViewRoleContext): FilteredMatchView<GundamG> {
+    const pending =
+      roleCtx.role !== "spectator" && this.state.G.pendingEffects.length
+        ? this.getPendingChoice(roleCtx)
+        : undefined;
     const view = filterMatchView(this.state, roleCtx, gundamZones, {
+      authorizedReveals:
+        pending?.kind === "deckLook" ? new Set(pending.revealedCardIds) : undefined,
       getDefinitionId: (instanceId: string) =>
         this.staticResources.cardsMaps.instances.get(instanceId)?.definitionId,
       getDefinition: (definitionId: string) => this.staticResources.getDefinition(definitionId),
     });
     const framework = this.buildFrameworkReadAPI(this.state as Draft<MatchState<GundamG>>);
-
-    // Deck-look choices authorize the controller (and judges) to see the
-    // looked-at identities while the rest of the deck stays secret. Zone
-    // visibility alone keeps deck cards face-down; surface those cards in
-    // the projection so live clients can render faces without a side-channel
-    // definition lookup (FilteredCardView.definition is the source of truth).
-    this.revealAuthorizedDeckLookCards(view, roleCtx);
 
     // `FilteredCardView.meta` is deliberately game-agnostic and extensible.
     // Project Gundam's derived combat stats and structured effective keywords
@@ -562,50 +561,6 @@ export class MatchRuntime {
     }
 
     return view;
-  }
-
-  /**
-   * When a deck-look prompt is pending for this viewer, upgrade the looked-at
-   * deck cards from hidden stubs to full identities in the filtered view.
-   * Opponents still see face-down stubs because `getPendingChoice` withholds
-   * the prompt from non-controllers.
-   */
-  private revealAuthorizedDeckLookCards(
-    view: FilteredMatchView<GundamG>,
-    roleCtx: ViewRoleContext,
-  ): void {
-    // Spectators never receive deck-look prompts, and nothing can be revealed
-    // when no effect is waiting on a choice. Skip the full board projection
-    // that `getPendingChoice` would otherwise trigger on every filtered view.
-    if (roleCtx.role === "spectator") return;
-    if (this.state.G.pendingEffects.length === 0) return;
-
-    const pending = this.getPendingChoice(roleCtx);
-    if (pending?.kind !== "deckLook" || pending.revealedCardIds.length === 0) return;
-
-    const authorized = new Set(pending.revealedCardIds);
-    for (const zone of Object.values(view.zones.zones)) {
-      for (let index = 0; index < zone.cards.length; index++) {
-        const card = zone.cards[index]!;
-        if (!authorized.has(card.instanceId) || !card.faceDown) continue;
-
-        const mapping = this.staticResources.cardsMaps.instances.get(card.instanceId);
-        const definitionId = mapping?.definitionId;
-        // Never project a face-up stub without an identity — that would break
-        // the FilteredCardView hidden-cardback contract and live hydration.
-        if (!definitionId) continue;
-        const definition = this.staticResources.getDefinition(definitionId) ?? null;
-        const meta = this.state.ctx.zones.private.cardMeta[card.instanceId] ?? null;
-
-        zone.cards[index] = {
-          ...card,
-          definition,
-          definitionId,
-          meta,
-          faceDown: false,
-        };
-      }
-    }
   }
 
   // ── Available moves ────────────────────────────────────────────────────

@@ -1,4 +1,5 @@
 import type {
+  GrandArchivePrintedCost,
   GrandArchiveActivationState,
   GrandArchiveClass,
   GrandArchiveElement,
@@ -41,7 +42,7 @@ export interface GrandArchiveHeuristicCard {
   readonly states: ReadonlySet<GrandArchiveObjectState>;
   readonly activationStates: ReadonlySet<GrandArchiveActivationState>;
   readonly counters: Readonly<Record<string, number>>;
-  readonly costKind: "reserve" | "memory" | "none";
+  readonly costKind: GrandArchivePrintedCost["kind"];
   readonly cost: number | null;
   readonly level: number | null;
   readonly power: number | null;

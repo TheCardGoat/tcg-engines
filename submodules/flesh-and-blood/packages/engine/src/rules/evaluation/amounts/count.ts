@@ -104,6 +104,12 @@ export function evaluateCount(
       value = distinctCosts.size;
       break;
     }
+    case "damage-taken-from-clubs-this-turn":
+      value = playerIdsForFacts(amount.player ?? "controller", context).reduce(
+        (total, id) => total + (context.facts?.playerDamageTakenFromClubs?.[id] ?? 0),
+        0,
+      );
+      break;
     case "damage-dealt": {
       const facts = context.facts;
       if (!facts) {
@@ -129,10 +135,18 @@ export function evaluateCount(
       }
       value = playerIdsForFacts(amount.player ?? "controller", context).reduce(
         (total, playerId) => {
-          const damage =
+          const dealt = facts.playerDamageDealt[playerId];
+          let damage =
             amount.recipient === "opposing-heroes"
-              ? facts.playerDamageDealt[playerId]?.opposingHeroes?.[scopeName]
-              : facts.playerDamageDealt[playerId]?.[scopeName];
+              ? dealt?.opposingHeroes?.[scopeName]
+              : dealt?.[scopeName];
+          if (amount.recipient === "target-hero") {
+            const recipient = context.bindings?.strings?.["target-controller"];
+            if (!recipient || !Object.hasOwn(facts.playerLife, recipient)) return total;
+            // Each of the two seats has one hero. An ally does not count
+            // towards either recipient's total (CR 8.5.3).
+            damage = recipient === playerId ? dealt?.ownHeroThisTurn : dealt?.opposingHeroes?.turn;
+          }
           if (!damage) return total;
           return (
             total +
@@ -191,7 +205,7 @@ export function evaluateCount(
         value = 0;
         break;
       }
-      const history = [...(combat.closedLinkHits ?? []), combat.didHit];
+      const history = [...(combat.closedLinkHits ?? []), combat.linkDidHit];
       let run = 0;
       for (let i = history.length - 1; i >= 0; i--) {
         if (!history[i]) break;
@@ -212,6 +226,22 @@ export function evaluateCount(
         (total, playerId) => total + (context.facts?.playerWeaponAttacks[playerId] ?? 0),
         0,
       );
+      break;
+    }
+    case "activations-of-source-this-turn": {
+      const source = context.source ?? context.subject;
+      value = source
+        ? playerIdsForFacts(amount.player ?? "controller", context).reduce(
+            (total, id) =>
+              total +
+              (context.facts?.playerActivationsThisTurn?.[id]?.filter(
+                (entry) =>
+                  entry.instanceId === source.instanceId &&
+                  (entry.incarnation === undefined || entry.incarnation === source.incarnation),
+              ).length ?? 0),
+            0,
+          )
+        : 0;
       break;
     }
     case "attacks-with-subject-this-turn": {
@@ -655,7 +685,7 @@ export function evaluateCount(
       }
       value = daggerOnly
         ? (context.facts?.playerDaggerHitsThisCombatChain[context.controllerId] ?? 0)
-        : (context.facts?.playerCombatChainHits[context.controllerId] ?? 0);
+        : (context.facts?.playerCombatChainAttackHits[context.controllerId] ?? 0);
       break;
     }
     case "different-names-among-aura-tokens": {

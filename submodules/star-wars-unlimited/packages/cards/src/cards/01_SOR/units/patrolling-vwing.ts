@@ -43,14 +43,6 @@ export const swuPatrollingVwing = {
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_111_Patrolling_V_Wing_3a3a53da96.png",
     },
     {
-      id: "TWI_107",
-      artId: "402",
-      setCode: "TWI",
-      collectorNumber: "107",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_111_Patrolling_V_Wing_3a3a53da96.png",
-    },
-    {
       id: "0248471329",
       artId: "402",
       setCode: "SOR",

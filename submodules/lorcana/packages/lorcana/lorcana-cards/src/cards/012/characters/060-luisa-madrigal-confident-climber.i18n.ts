@@ -9,9 +9,9 @@ export const luisaMadrigalConfidentClimberI18n: Record<Languages, I18nProperties
         title: "Shift 3 {I}",
       },
       {
-        title: "I CAN TAKE IT 1",
+        title: "I CAN TAKE IT",
         description:
-          "{I} — Move up to 1 damage from chosen character of yours to this character. Then, if this character has 3 or more damage, move all damage from this character to chosen opposing character.",
+          "1 {I} — Move up to 1 damage from chosen character of yours to this character. Then, if this character has 3 or more damage, move all damage from this character to chosen opposing character.",
       },
     ],
   },
@@ -20,7 +20,8 @@ export const luisaMadrigalConfidentClimberI18n: Record<Languages, I18nProperties
     version: "Selbstbewusste Kletterin",
     text: [
       {
-        title: "<Gestaltwandel> 3 {I}",
+        title:
+          "<Gestaltwandel> 3 {I} (Du kannst 3 {I} zahlen, um diesen Charakter auf einen deiner Luisa-Madrigal-Charaktere auszuspielen.)",
       },
       {
         title: "Ich halte das aus",
@@ -34,7 +35,8 @@ export const luisaMadrigalConfidentClimberI18n: Record<Languages, I18nProperties
     version: "Grimpeuse sûre d’elle",
     text: [
       {
-        title: "<Alter> 3 {I}",
+        title:
+          "<Alter> 3 {I} (Vous pouvez payer 3 {I} pour jouer ce personnage sur l'un de vos personnages nommé Luisa Madrigal.)",
       },
       {
         title: "Je peux encaisser",
@@ -48,7 +50,8 @@ export const luisaMadrigalConfidentClimberI18n: Record<Languages, I18nProperties
     version: "Scalatrice Sicura di Sé",
     text: [
       {
-        title: "<Trasformazione> 3 {I}",
+        title:
+          "<Trasformazione> 3 {I} (Puoi pagare 3 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Luisa Madrigal.)",
       },
       {
         title: "Ce la Faccio",

@@ -2,13 +2,13 @@ import { useState } from "react";
 import { buildMountedHref } from "../../routes/router-paths";
 import classes from "./ProductionBoardPreview.module.css";
 
-/** The existing fixture route mounts the production board with its real providers and skin. */
+/** The existing fixture or practice route mounts the production board with its real providers and skin. */
 export default function ProductionBoardPreview({ href, game }: { href: string; game: string }) {
   const [loaded, setLoaded] = useState(false);
   const [portrait, setPortrait] = useState(false);
   return (
     <section aria-label={`${game} production board fixture`} className={classes.preview}>
-      <p>Same board, providers, and styles as the game’s existing visual fixture route.</p>
+      <p>Load the game’s board with its own controls, artwork and layout.</p>
       <div className={classes.controls}>
         <button type="button" onClick={() => setLoaded(!loaded)}>
           {loaded ? "Unload" : "Load"} production board
@@ -22,7 +22,7 @@ export default function ProductionBoardPreview({ href, game }: { href: string; g
           Phone viewport
         </label>
         <a href={buildMountedHref(href)} target="_blank" rel="noreferrer">
-          Open fixture route ↗
+          Open board route ↗
         </a>
       </div>
       {loaded && (

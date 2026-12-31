@@ -1073,6 +1073,8 @@ export function getAppliedCostReductions(args: {
   ownerID?: PlayerId;
   zoneID?: string;
   actorPlayerId?: PlayerId;
+  /** Resolve a granted play from a non-hand zone; this does not grant play permission. */
+  duringPlay?: boolean;
   getDefinitionByInstanceId: (cardId: CardInstanceId) => LorcanaCardDefinition | undefined;
   playMethod?: "shift" | "standard";
   shiftTargetId?: CardInstanceId;
@@ -1085,6 +1087,7 @@ export function getAppliedCostReductions(args: {
     ownerID,
     zoneID,
     actorPlayerId,
+    duringPlay,
     getDefinitionByInstanceId,
     playMethod,
     shiftTargetId,
@@ -1096,7 +1099,11 @@ export function getAppliedCostReductions(args: {
   }
 
   const normalizedZone = zoneID?.split(":")[0];
-  const isSupportedPlaySourceZone = normalizedZone === "hand" || normalizedZone === "discard";
+  const isSupportedPlaySourceZone =
+    normalizedZone === "hand" ||
+    normalizedZone === "discard" ||
+    (duringPlay === true &&
+      (normalizedZone === "deck" || normalizedZone === "inkwell" || normalizedZone === "limbo"));
   if (!actorPlayerId || ownerID !== actorPlayerId || !isSupportedPlaySourceZone) {
     return { reductionAmount: 0, consumeIndexes: [] };
   }
@@ -1155,7 +1162,11 @@ export function getAppliedCostReductions(args: {
     cardId: cardInstanceId,
     controllerId: actorPlayerId,
     definition,
-    sourceZone: normalizedZone as "play" | "hand" | "discard" | "inkwell" | undefined,
+    duringPlay,
+    sourceZone:
+      normalizedZone === "hand" || normalizedZone === "discard" || normalizedZone === "inkwell"
+        ? normalizedZone
+        : undefined,
     getDefinitionByInstanceId,
     getCardStrengthByInstanceId,
   });

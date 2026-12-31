@@ -46,9 +46,11 @@ describe("Searing Touch (UPR099) AAA", () => {
     Fai.playAttack(headJabBlue);
     game.advanceCombatTo("resolution");
     Fai.playAttack(searingTouchRed, { stopAt: "on-attack" });
-    Fai.target(Dash);
+    Fai.targetRequired(Dash);
+    game.advanceUntil({ stopAt: "defend", optionals: "decline" });
+    expectFabPlayer(Dash).toHaveLife(15);
     game.closeCombat({ ordering: "listed" });
-    expectFabPlayer(Dash).toHaveLife(14); // 1+1+1+3; granted on-attack ping does not fire
+    expectFabPlayer(Dash).toHaveLife(12);
   });
 
   it("boundary: defends for its printed 3{d}", () => {

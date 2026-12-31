@@ -26,7 +26,7 @@ export const mulanEliteArcherI18n: Record<Languages, I18nProperties> = {
     text: [
       {
         title:
-          "<Gestaltwandel> 5 (Du kannst 5 {I} zahlen, um diesen Charakter auf einen deiner Mulan-Charaktere auszuspielen.)",
+          "<Gestaltwandel> 5 {I} (Du kannst 5 {I} zahlen, um diesen Charakter auf einen deiner Mulan-Charaktere auszuspielen.)",
       },
       {
         title: "Scharfschützin",
@@ -46,7 +46,7 @@ export const mulanEliteArcherI18n: Record<Languages, I18nProperties> = {
     text: [
       {
         title:
-          "<Alter> 5 (Vous pouvez payer 5 {I} pour jouer ce personnage sur l'un de vos personnages Mulan.)",
+          "<Alter> 5 {I} (Vous pouvez payer 5 {I} pour jouer ce personnage sur l'un de vos personnages Mulan.)",
       },
       {
         title: "Tireuse d'élite",
@@ -66,7 +66,7 @@ export const mulanEliteArcherI18n: Record<Languages, I18nProperties> = {
     text: [
       {
         title:
-          "<Trasformazione> 5 (Puoi pagare 5 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Mulan.)",
+          "<Trasformazione> 5 {I} (Puoi pagare 5 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Mulan.)",
       },
       {
         title: "Tiratrice Precisa",
@@ -76,7 +76,7 @@ export const mulanEliteArcherI18n: Record<Languages, I18nProperties> = {
       {
         title: "Triplo Bersaglio",
         description:
-          "Durante il tuo turno, ogni volta che questo personaggio infligge danno a un altro personaggio durante una sfida, infliggi lo stesso ammontare di danno a fino a 2 altri personaggi a tua scelta.",
+          "Durante il tuo turno, ogni volta che questo personaggio infligge danno a un altro personaggio in una sfida, infliggi lo stesso ammontare di danno a fino a 2 altri personaggi a tua scelta.",
       },
     ],
   },

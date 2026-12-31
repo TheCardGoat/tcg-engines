@@ -9,7 +9,13 @@ import {
   welcomeToNightCityRetailSwordwiseHuscle,
 } from "@tcg/cyberpunk-cards";
 import { enMessages, formatActionLog, stripPrivateFields } from "../../logging/index.ts";
-import { CyberpunkTestEngine, P1, P2, expectNotSellable } from "../../testing/index.ts";
+import {
+  CyberpunkTestEngine,
+  P1,
+  P2,
+  expectSellable,
+  expectNotSellable,
+} from "../../testing/index.ts";
 
 describe("Bootleg Black Sapphire Show", () => {
   it("registers its sold Eddie as a physical payment source", () => {
@@ -49,7 +55,7 @@ describe("Bootleg Black Sapphire Show", () => {
     expect(welcomeToNightCityRetailBootlegBlackSapphireShow.abilities).toHaveLength(1);
   });
 
-  it("counts its deck sale as the Sell action and draws 2 with even and odd friendly Gigs", () => {
+  it("keeps the Main Phase Sell action and draws 2 with even and odd friendly Gigs", () => {
     const engine = CyberpunkTestEngine.createWithFixture({
       hand: [welcomeToNightCityRetailBootlegBlackSapphireShow, welcomeToNightCityRetailFloorIt],
       deck: [
@@ -70,16 +76,19 @@ describe("Bootleg Black Sapphire Show", () => {
 
     const result = engine.playCard(welcomeToNightCityRetailBootlegBlackSapphireShow, { as: P1 });
 
-    const saleReveal = result.animationScript.steps.find(
-      (step) => step.kind === "cardReveal" && step.cardId === soldCard.instanceId,
+    expect(result.animationScript.steps).not.toContainEqual(
+      expect.objectContaining({ kind: "cardReveal", cardId: soldCard.instanceId }),
     );
-    expect(saleReveal).toMatchObject({
-      kind: "cardReveal",
-      fromZone: "deck",
-      toZone: "eddieArea",
-      audience: "public",
-      ownerId: P1,
-    });
+    expect(result.animationScript.steps).toContainEqual(
+      expect.objectContaining({
+        kind: "cardMove",
+        cardId: soldCard.instanceId,
+        fromZone: "deck",
+        toZone: "eddieArea",
+        sourceFace: "hidden",
+        destinationFace: "hidden",
+      }),
+    );
     expect(result.animationScript.steps).toContainEqual(
       expect.objectContaining({
         kind: "resourceFloat",
@@ -94,7 +103,7 @@ describe("Bootleg Black Sapphire Show", () => {
     );
     expect(engine.getCardsInZone("eddieArea", P1)[0]?.meta).toMatchObject({
       faceDown: true,
-      revealed: true,
+      revealed: false,
       spent: false,
     });
     expect(engine.getCardsInZone("hand", P1).map((card) => card.definitionId)).toEqual([
@@ -106,15 +115,15 @@ describe("Bootleg Black Sapphire Show", () => {
       welcomeToNightCityRetailBootlegBlackSapphireShow.id,
     );
     expect(engine.getEddies(P1)).toBe(1);
-    expect(engine.getState().G.players[P1]!.soldThisTurn).toBe(true);
-    // CR 11.9.2.2: an effect that says to Sell counts as the Main Phase Sell action.
-    const secondSell = engine.expectFailure(() =>
-      engine.sellCard(welcomeToNightCityRetailFloorIt, { as: P1 }),
-    );
-    expect(secondSell.errorCode).toBe("ALREADY_SOLD");
+    // CR 11.12.2.2. Selling from the deck leaves the Main Phase action available.
+    expect(engine.getState().G.players[P1]!.soldThisTurn).toBe(false);
     expect(engine.getCardsInZone("hand", P1).map((card) => card.definitionId)).toContain(
       welcomeToNightCityRetailFloorIt.id,
     );
+    expectSellable(engine, welcomeToNightCityRetailFloorIt, { as: P1 });
+    engine.sellCard(welcomeToNightCityRetailFloorIt, { as: P1 });
+    expect(engine.getEddies(P1)).toBe(2);
+    expect(engine.getState().G.players[P1]!.soldThisTurn).toBe(true);
     const sellFromDeckLog = result.moveLogs.find(
       (log) => log.type === "action" && log.messageKey === "effect.sellFromDeck.resolved",
     );
@@ -124,8 +133,6 @@ describe("Bootleg Black Sapphire Show", () => {
     expect(sellFromDeckLog?.params).toMatchObject({
       sourceCardName: "Bootleg Black Sapphire Show",
       soldCount: 1,
-      soldCardNames: "Corpo Security",
-      soldCardNamesList: ["Corpo Security"],
     });
     const visibleSellFromDeckLog = stripPrivateFields(sellFromDeckLog, P1);
     expect(
@@ -140,7 +147,7 @@ describe("Bootleg Black Sapphire Show", () => {
             enMessages,
           )
         : "",
-    ).toBe("Bootleg Black Sapphire Show sold Corpo Security from the top of the deck.");
+    ).toBe("Bootleg Black Sapphire Show sold 1 card(s) from the top of the deck.");
 
     const drawLog = result.moveLogs.find(
       (log) => log.type === "action" && log.messageKey === "effect.draw.resolved",
@@ -176,11 +183,21 @@ describe("Bootleg Black Sapphire Show", () => {
       drawnCount: 2,
     });
     expect(stripPrivateFields(drawLog, P2)?.params).not.toHaveProperty("drawnCardNames");
-    expect(stripPrivateFields(sellFromDeckLog, P2)?.params).toMatchObject({
-      sourceCardName: "Bootleg Black Sapphire Show",
-      soldCount: 1,
-      soldCardNames: "Corpo Security",
-    });
+    for (const viewer of [P1, P2]) {
+      const log = stripPrivateFields(sellFromDeckLog, viewer);
+      expect(log?.params).toEqual({ sourceCardName: "Bootleg Black Sapphire Show", soldCount: 1 });
+      const eddies = engine.getFilteredView(viewer).players[P1]!.zones.eddieArea;
+      expect(eddies).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            instanceId: soldCard.instanceId,
+            definitionId: "",
+            cardName: null,
+            faceDown: true,
+          }),
+        ]),
+      );
+    }
   });
 
   it("still sells the top card but does not draw without both even and odd friendly Gigs", () => {
@@ -234,11 +251,12 @@ describe("Bootleg Black Sapphire Show", () => {
     expect(engine.getCardsInZone("deck", P1)).toHaveLength(deckCountBefore - 1);
   });
 
-  it("uses the Sell action for the turn even when the Sell came from the Program effect", () => {
+  it("allows exactly one Sell for Turn after selling from the deck", () => {
     const engine = CyberpunkTestEngine.createWithFixture({
       hand: [
         welcomeToNightCityRetailBootlegBlackSapphireShow,
         welcomeToNightCityRetailAfterpartyAtLizzieS,
+        welcomeToNightCityRetailFloorIt,
       ],
       deck: [welcomeToNightCityRetailCorpoSecurity],
       eddies: 5,
@@ -246,7 +264,36 @@ describe("Bootleg Black Sapphire Show", () => {
 
     engine.playCard(welcomeToNightCityRetailBootlegBlackSapphireShow, { as: P1 });
 
+    engine.sellCard(welcomeToNightCityRetailFloorIt, { as: P1 });
+    expect(engine.getEddies(P1)).toBe(2);
+    expect(engine.getState().G.players[P1]!.soldThisTurn).toBe(true);
     expectNotSellable(engine, welcomeToNightCityRetailAfterpartyAtLizzieS, { as: P1 });
+    const second = engine.expectFailure(() =>
+      engine.sellCard(welcomeToNightCityRetailAfterpartyAtLizzieS, { as: P1 }),
+    );
+    expect(second.errorCode).toBe("ALREADY_SOLD");
+  });
+
+  it("allows an effect sale after a manual sale without granting another action (CR 5.8.2, 11.12.2.2)", () => {
+    const engine = CyberpunkTestEngine.createWithFixture({
+      hand: [
+        welcomeToNightCityRetailBootlegBlackSapphireShow,
+        welcomeToNightCityRetailFloorIt,
+        welcomeToNightCityRetailAfterpartyAtLizzieS,
+      ],
+      deck: [welcomeToNightCityRetailCorpoSecurity],
+      eddies: 4,
+    });
+    engine.sellCard(welcomeToNightCityRetailFloorIt, { as: P1 });
+    engine.playCard(welcomeToNightCityRetailBootlegBlackSapphireShow, { as: P1 });
+
+    expect(engine.getEddies(P1)).toBe(1);
+    expect(engine.getCardsInZone("eddieArea", P1)).toHaveLength(2);
+    expectNotSellable(engine, welcomeToNightCityRetailAfterpartyAtLizzieS, { as: P1 });
+    const blocked = engine.expectFailure(() =>
+      engine.sellCard(welcomeToNightCityRetailAfterpartyAtLizzieS, { as: P1 }),
+    );
+    expect(blocked.errorCode).toBe("ALREADY_SOLD");
   });
 
   it("loses when its conditional draw reaches an empty deck after selling the last card", () => {

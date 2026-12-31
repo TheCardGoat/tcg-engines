@@ -53,6 +53,7 @@ export const dawnsReversal: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
                 kind: "history",
                 event: "stack-item-negated",
                 window: "this-turn",
+                itemTypes: ["card-activation"],
                 minimum: 1,
               },
               costKind: "reserve",

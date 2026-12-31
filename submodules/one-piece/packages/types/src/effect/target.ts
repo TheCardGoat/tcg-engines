@@ -124,6 +124,7 @@ export interface AttachedDonFilter {
 export interface HasKeywordFilter {
   filter: "hasKeyword";
   value: Keyword;
+  negate?: boolean;
 }
 
 export interface HasTriggerFilter {

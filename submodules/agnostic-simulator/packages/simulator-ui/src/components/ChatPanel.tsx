@@ -14,6 +14,7 @@ export interface ChatPanelProps {
   messages: ReadonlyArray<ChatMessage>;
   presets: ReadonlyArray<{ id: string; label: string }>;
   canSend?: boolean;
+  readOnly?: boolean;
   freeTextEnabled?: boolean;
   freeTextProposalPending?: boolean;
   canRequestFreeText?: boolean;
@@ -37,6 +38,7 @@ export function ChatPanel({
   messages,
   presets,
   canSend = true,
+  readOnly = false,
   freeTextEnabled = false,
   freeTextProposalPending = false,
   canRequestFreeText = false,
@@ -105,73 +107,77 @@ export function ChatPanel({
         </div>
       ) : null}
 
-      <div className={classes.presets} data-testid="chat-presets">
-        {presets.map((preset) => (
-          <button
-            key={preset.id}
-            type="button"
-            className={classes.presetBtn}
-            data-testid="chat-quick"
-            data-quick-id={preset.id}
-            onClick={() => onSendPreset?.(preset.id)}
-            disabled={!canSend}
-          >
-            {preset.label}
-          </button>
-        ))}
-      </div>
+      {!readOnly && (
+        <>
+          <div className={classes.presets} data-testid="chat-presets">
+            {presets.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                className={classes.presetBtn}
+                data-testid="chat-quick"
+                data-quick-id={preset.id}
+                onClick={() => onSendPreset?.(preset.id)}
+                disabled={!canSend}
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
 
-      {freeTextEnabled ? (
-        <div className={classes.inputRow}>
-          <input
-            type="text"
-            className={classes.input}
-            data-testid="chat-input"
-            value={draft}
-            onChange={handleChange}
-            onKeyDown={handleKeyDown}
-            placeholder={placeholder}
-            maxLength={maxLength}
-            aria-label="Chat message"
-          />
-          <button
-            type="button"
-            className={classes.sendBtn}
-            data-testid="chat-send"
-            onClick={handleSend}
-            disabled={!canSendText}
-          >
-            Send
-          </button>
-        </div>
-      ) : (
-        <div className={classes.freeTextGate} data-testid="chat-free-text-gate">
-          <span className={classes.freeTextGateText}>
-            {!canSend
-              ? "Spectators cannot send messages."
-              : canRequestFreeText
-                ? "Free text requires opponent approval."
-                : "Preset messages only in this match."}
-          </span>
-          {canSend && canRequestFreeText ? (
-            <button
-              type="button"
-              className={classes.requestBtn}
-              data-testid="chat-request-free-text"
-              onClick={() => onRequestFreeText?.()}
-              disabled={!canRequest}
-            >
-              {freeTextProposalPending ? "Waiting for opponent..." : "Request free text"}
-            </button>
-          ) : null}
-        </div>
+          {freeTextEnabled ? (
+            <div className={classes.inputRow}>
+              <input
+                type="text"
+                className={classes.input}
+                data-testid="chat-input"
+                value={draft}
+                onChange={handleChange}
+                onKeyDown={handleKeyDown}
+                placeholder={placeholder}
+                maxLength={maxLength}
+                aria-label="Chat message"
+              />
+              <button
+                type="button"
+                className={classes.sendBtn}
+                data-testid="chat-send"
+                onClick={handleSend}
+                disabled={!canSendText}
+              >
+                Send
+              </button>
+            </div>
+          ) : (
+            <div className={classes.freeTextGate} data-testid="chat-free-text-gate">
+              <span className={classes.freeTextGateText}>
+                {!canSend
+                  ? "Spectators cannot send messages."
+                  : canRequestFreeText
+                    ? "Free text requires opponent approval."
+                    : "Preset messages only in this match."}
+              </span>
+              {canSend && canRequestFreeText ? (
+                <button
+                  type="button"
+                  className={classes.requestBtn}
+                  data-testid="chat-request-free-text"
+                  onClick={() => onRequestFreeText?.()}
+                  disabled={!canRequest}
+                >
+                  {freeTextProposalPending ? "Waiting for opponent..." : "Request free text"}
+                </button>
+              ) : null}
+            </div>
+          )}
+        </>
       )}
     </div>
   );
 }
 
 function speakerKey(message: ChatMessage): string {
-  return message.senderSide;
+  return message.senderSide + ":" + message.senderLabel;
 }
 
 function ChatBubble({ message, grouped }: { message: ChatMessage; grouped: boolean }) {

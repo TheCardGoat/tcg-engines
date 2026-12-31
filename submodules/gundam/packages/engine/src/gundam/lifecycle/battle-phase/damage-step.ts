@@ -1,7 +1,7 @@
 import type { LifecycleContext } from "../../../types/index.ts";
 import type { GundamG } from "../../types.ts";
 import { resolveDirectBattle } from "./combat/resolve-direct.ts";
-import { resolveBlockedBattle } from "./combat/resolve-blocked.ts";
+import { resolveUnitBattleDamage } from "./combat/resolve-unit.ts";
 import { isCombatBroken } from "./combat/is-combat-broken.ts";
 import { battleEndStepOnEnter } from "./battle-end-step.ts";
 import { logPhaseEntered } from "../../logging.ts";
@@ -31,7 +31,7 @@ export function battlePhaseDamageStepOnEnter(ctx: LifecycleContext): void {
   };
 
   if (blockerId && blockerPlayerId) {
-    resolveBlockedBattle(g, attackerId, attackerPlayerId, blockerId, blockerPlayerId, effCtx);
+    resolveUnitBattleDamage(g, attackerId, attackerPlayerId, blockerId, blockerPlayerId, effCtx);
   } else {
     resolveDirectBattle(g, attackerId, attackerPlayerId, target, effCtx);
   }

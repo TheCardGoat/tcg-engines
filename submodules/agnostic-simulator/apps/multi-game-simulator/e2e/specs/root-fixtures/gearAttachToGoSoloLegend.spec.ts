@@ -9,11 +9,9 @@ import { CYBERPUNK_P1 } from "@cyberpunk/testing/cyberpunk-simulator-pom";
 import { createPlaywrightCyberpunkSimulatorPom } from "@e2e/poms/CyberpunkPlaywrightHarnessClient";
 
 test("Mantis Blades - attach to a GO SOLO legend on field", async ({ page }) => {
-  await page.goto(
-    "/cyberpunk/simulator/tests/gearAttachToGoSoloLegend?ai=off&auto-advance-attack=off",
-  );
-
-  const pom = await createPlaywrightCyberpunkSimulatorPom(page);
+  const pom = await createPlaywrightCyberpunkSimulatorPom(page, {
+    scenarioId: "gearAttachToGoSoloLegend",
+  });
 
   const gear = await pom.getCardInZoneByDefinitionId(
     "hand",

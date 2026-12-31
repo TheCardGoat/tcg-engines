@@ -4,7 +4,8 @@ import { leadWithPower } from "./lead-with-power.ts";
 export const leadWithPowerI18n = defineFamilyI18n(leadWithPower, {
   en: {
     name: "Lead with Power",
-    text: "Your next Brute or Guardian attack this turn gets +3{p}.\nCreate a Might token.\nGo again",
+    text: (bonus) =>
+      `Your next Brute or Guardian attack this turn gets +${bonus}{p}.\nCreate a Might token.\nGo again`,
     typeText: "Brute / Guardian Action",
   },
 });

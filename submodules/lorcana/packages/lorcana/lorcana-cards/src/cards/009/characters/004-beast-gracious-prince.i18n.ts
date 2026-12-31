@@ -12,32 +12,32 @@ export const beastGraciousPrinceI18n: Record<Languages, I18nProperties> = {
     ],
   },
   de: {
-    name: "Beast",
-    version: "Gracious Prince",
+    name: "Biest",
+    version: "Anmutiger Prinz",
     text: [
       {
-        title: "Full Dance Card",
-        description: "Your Princess characters get +1 {S} and +1 {W}.",
+        title: "Volle Tanzkarte",
+        description: "Deine Prinzessinnen erhalten +1 {S} und +1 {W}.",
       },
     ],
   },
   fr: {
-    name: "Beast",
-    version: "Gracious Prince",
+    name: "La Bête",
+    version: "Prince courtois",
     text: [
       {
-        title: "Full Dance Card",
-        description: "Your Princess characters get +1 {S} and +1 {W}.",
+        title: "Carnet de bal bien rempli",
+        description: "Vos personnages Princesse gagnent +1 {S} et +1 {W}.",
       },
     ],
   },
   it: {
-    name: "Beast",
-    version: "Gracious Prince",
+    name: "La Bestia",
+    version: "Principe Cortese",
     text: [
       {
-        title: "Full Dance Card",
-        description: "Your Princess characters get +1 {S} and +1 {W}.",
+        title: "Carnet di Ballo Pieno",
+        description: "I tuoi personaggi Principessa ricevono +1 {S} e +1 {W}.",
       },
     ],
   },

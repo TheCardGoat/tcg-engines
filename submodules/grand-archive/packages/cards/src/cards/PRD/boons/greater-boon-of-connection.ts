@@ -137,8 +137,8 @@ export const greaterBoonOfConnection: GrandArchiveCard<GrandArchiveAbilityDefini
                 },
                 bindResultAs: "sacrificed-object",
                 filter: {
-                  kind: "type",
-                  oneOf: ["ALLY"],
+                  kind: "has-link-keyword",
+                  target: "ally",
                 },
               },
             ],

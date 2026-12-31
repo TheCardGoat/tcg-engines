@@ -20,7 +20,8 @@ export const arielEtherealVoiceI18n: Record<Languages, I18nProperties> = {
     version: "Ätherische Stimme",
     text: [
       {
-        title: "<Stärken> 1 {I}",
+        title:
+          "<Stärken> 1 {I} (Einmal während deines Zuges darfst du 1 {I} bezahlen, um die oberste Karte deines Decks verdeckt unter diesen Charakter zu legen.)",
       },
       {
         title: "Anordnung zum Auftritt",
@@ -34,7 +35,8 @@ export const arielEtherealVoiceI18n: Record<Languages, I18nProperties> = {
     version: "Voix éthérée",
     text: [
       {
-        title: "<Boost> 1 {I}",
+        title:
+          "<Boost >1 {I} (Une fois durant votre tour, vous pouvez payer 1 {I} pour placer la carte du dessus de votre pioche sous cette carte, face cachée.)",
       },
       {
         title: "Commande spéciale",
@@ -48,7 +50,8 @@ export const arielEtherealVoiceI18n: Record<Languages, I18nProperties> = {
     version: "Voce Eterea",
     text: [
       {
-        title: "<Potenziamento> 1 {I}",
+        title:
+          "<Potenziamento> 1 {I} (Una volta durante il tuo turno, puoi pagare 1 {I} per mettere la prima carta del tuo mazzo a faccia in giù sotto a questo personaggio.)",
       },
       {
         title: "Richiesta di Esibizione",

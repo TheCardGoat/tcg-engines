@@ -6,7 +6,6 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 
-import { cardImageUrl } from "../projection/labels.ts";
 import type { ChoiceView } from "../projection/projectSimulator.ts";
 import animations from "./animations.module.css";
 import classes from "./board.module.css";
@@ -56,12 +55,7 @@ export function ChoiceModal({ choice, onResolve }: ChoiceModalProps) {
                 data-testid={`naruto-choice-option-${option.key}`}
                 onClick={() => onResolve(option.key)}
               >
-                <NarutoCardImage
-                  src={cardImageUrl(option.cardId)}
-                  alt=""
-                  draggable={false}
-                  fallbackLabel={option.name}
-                />
+                <NarutoCardImage cardId={option.cardId} title={option.name} />
                 <span>{option.name}</span>
                 <span>{ZONE_LABELS[option.zone] ?? option.zone}</span>
               </button>

@@ -11,7 +11,10 @@ import type { FabMatchState } from "../state.ts";
 import type { FabPendingTrigger } from "../rules/process.ts";
 import type { FabProcessId, ProposedEvent } from "../rules/events.ts";
 import { commitFabKernelBatch } from "./commit.ts";
-import { nextFabDestinationRef } from "../rules/snapshots.ts";
+import { nextFabDestinationRef, snapshotFunctionalTriggerSources } from "../rules/snapshots.ts";
+import type { FabTriggerPort } from "./process-runner/types.ts";
+import { collectEventTriggers } from "../rules/trigger-matcher.ts";
+import { applyTriggerCollection } from "./trigger-collection.ts";
 import {
   createFabEntityTargetDecision,
   createFabOptionDecision,
@@ -95,7 +98,7 @@ export interface FabTriggerDeclarationOptions
 /** Advances pending trigger declarations until a decision or priority boundary. */
 export function advanceTriggerDeclarations(
   state: FabMatchState,
-  options: FabTriggerDeclarationOptions,
+  options: FabTriggerDeclarationOptions & FabTriggerPort,
 ): FabMatchState {
   const process = state.rulesProcess;
   if (!process || process.stage !== "layer-declaration" || state.decision) return state;
@@ -387,6 +390,18 @@ export function advanceTriggerDeclarations(
     preservedProcess.pendingTriggers = preservedProcess.pendingTriggers.filter(
       (candidate) => candidate.pendingTriggerId !== pending.pendingTriggerId,
     );
+    // A triggered effect acquires its targets at declaration, after any
+    // mode and target choices. It did not have these targets at trigger time.
+    if (Object.keys(layer.targets).length > 0) {
+      const observers = snapshotFunctionalTriggerSources(state);
+      const matches = collectEventTriggers(
+        state,
+        declared.batch,
+        observers,
+        options.triggerContext,
+      );
+      applyTriggerCollection(state, matches);
+    }
     const additionalCostEvents =
       additionalCost && pending.additionalCostResolved === true
         ? triggeredAdditionalCostEvents(state, pending, additionalCost, process.processId)
@@ -446,6 +461,18 @@ function targetRequirements(pending: FabPendingTrigger): readonly FabDeclaredTar
   return effects.flatMap((effect, index) => collectDeclaredTargets(effect, `effect-${index}`));
 }
 
+// CR 1.8.5d and 8.5.3c. A damage target needs life when it is
+// declared. Do not restrict the separate source (e.g. a thrown dagger).
+function damageTarget(target: FabDeclaredTarget): FabDeclaredTarget {
+  if (target.selector !== "object" || target.filter?.hasProperty === "life") return target;
+  return {
+    ...target,
+    filter: target.filter?.hasProperty
+      ? { and: [target.filter, { hasProperty: "life" }] }
+      : { ...target.filter, hasProperty: "life" },
+  };
+}
+
 export function collectDeclaredTargets(
   effect: FabEffect,
   path: string,
@@ -453,24 +480,7 @@ export function collectDeclaredTargets(
   optionalEffectPath?: string,
 ): readonly FabDeclaredTargetRequirement[] {
   const targets: FabDeclaredTargetRequirement[] = [];
-  if (
-    "target" in effect &&
-    isDeclaredTarget(effect.target) &&
-    !isSameDeclaredTarget(effect.target, skipDirectTarget)
-  ) {
-    targets.push({ key: `${path}:target`, target: effect.target, optionalEffectPath });
-  }
-  if (effect.type === "transform-into-resolving-card" && effect.additionalTargets) {
-    effect.additionalTargets.forEach((target, index) => {
-      if (isDeclaredTarget(target)) {
-        targets.push({
-          key: `${path}:additional-target-${index}`,
-          target,
-          optionalEffectPath,
-        });
-      }
-    });
-  }
+  // Establish the hero before enumerating objects controlled by that hero.
   const directTarget = "target" in effect ? effect.target : undefined;
   if (
     typeof directTarget === "object" &&
@@ -486,18 +496,94 @@ export function collectDeclaredTargets(
       optionalEffectPath,
     });
   }
+  if (
+    "target" in effect &&
+    isDeclaredTarget(effect.target) &&
+    !isSameDeclaredTarget(effect.target, skipDirectTarget)
+  ) {
+    targets.push({
+      key: `${path}:target`,
+      target: effect.type === "deal-damage" ? damageTarget(effect.target) : effect.target,
+      ...(effect.type === "deal-damage" ? { damageAmount: effect.amount, damageGroup: path } : {}),
+      optionalEffectPath,
+    });
+  }
+  if (effect.type === "deal-damage") {
+    effect.additionalTargets?.forEach((target, index) => {
+      if (!isDeclaredTarget(target)) return;
+      targets.push({
+        key: `${path}:additional-${index}:target`,
+        target: damageTarget(target),
+        damageAmount: effect.amount,
+        damageGroup: path,
+        optionalEffectPath,
+      });
+    });
+  }
+  if (effect.type === "transform-into-resolving-card" && effect.additionalTargets) {
+    effect.additionalTargets.forEach((target, index) => {
+      if (isDeclaredTarget(target)) {
+        targets.push({
+          key: `${path}:additional-target-${index}`,
+          target,
+          optionalEffectPath,
+        });
+      }
+    });
+  }
   if (effect.type === "conditional") {
     const sharedTarget = sharedConditionalBranchTarget(effect);
-    if (sharedTarget) {
-      targets.push(
-        ...collectDeclaredTargets(effect.then, `${path}:then`, undefined, optionalEffectPath),
-      );
-      if (effect.else)
-        targets.push(
-          ...collectDeclaredTargets(effect.else, `${path}:else`, sharedTarget, optionalEffectPath),
-        );
-      return targets;
+    // A shared answer still has two possible damage amounts (Starfall).
+    // Keep the condition until a consumer asks how much this source would deal.
+    const thenTargets = collectDeclaredTargets(
+      effect.then,
+      `${path}:then`,
+      undefined,
+      optionalEffectPath,
+    );
+    for (const entry of thenTargets) {
+      const sharedDamage =
+        sharedTarget && entry.key === `${path}:then:target` && effect.else?.type === "deal-damage"
+          ? effect.else.amount
+          : undefined;
+      if (entry.damageAmount === undefined && sharedDamage === undefined) {
+        targets.push(entry);
+      } else {
+        targets.push({
+          ...entry,
+          damageAmount: {
+            type: "conditional",
+            condition: effect.condition,
+            then: entry.damageAmount ?? 0,
+            else: sharedDamage ?? 0,
+          },
+        });
+      }
     }
+    if (effect.else) {
+      const elseTargets = collectDeclaredTargets(
+        effect.else,
+        `${path}:else`,
+        sharedTarget ?? undefined,
+        optionalEffectPath,
+      );
+      for (const entry of elseTargets) {
+        targets.push(
+          entry.damageAmount === undefined
+            ? entry
+            : {
+                ...entry,
+                damageAmount: {
+                  type: "conditional",
+                  condition: effect.condition,
+                  then: 0,
+                  else: entry.damageAmount,
+                },
+              },
+        );
+      }
+    }
+    return targets;
   }
   // Yoji-style prevention: "another target hero" is declared on the prevention's
   // `shielded` field (on-stack object), not `target`.
@@ -539,11 +625,6 @@ export function collectDeclaredTargets(
   if ("then" in effect && effect.then) {
     targets.push(
       ...collectDeclaredTargets(effect.then, `${path}:then`, undefined, optionalEffectPath),
-    );
-  }
-  if ("else" in effect && effect.else) {
-    targets.push(
-      ...collectDeclaredTargets(effect.else, `${path}:else`, undefined, optionalEffectPath),
     );
   }
   // CR 1.8.5 / 1.8.5e: optional targeted effects declare zero-or-targets at
@@ -599,6 +680,8 @@ export function collectAutomaticTargets(effect: FabEffect): readonly FabTarget[]
 }
 
 export interface FabDeclaredTargetRequirement {
+  readonly damageGroup?: string;
+  readonly damageAmount?: import("@tcg/flesh-and-blood-types").FabAmount;
   readonly key: string;
   readonly target: FabDeclaredTarget;
   /** Effect-tree path of the optional whose target declaration is its may-choice. */

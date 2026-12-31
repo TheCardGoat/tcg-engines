@@ -1,54 +1,11 @@
-import type { SimulatorEntity, SimulatorZone } from "@tcg/simulator-contract";
-
 import { AnimatedZoneSlot } from "../animation";
-import { CardFan } from "./CardFan";
-import type { CardInteractionStateResolver } from "../interactions/card-interaction";
+import { CardFan, type CardFanProps } from "./CardFan";
 
-export interface HandZoneProps {
-  entities: SimulatorEntity[];
-  /** Entity ids that are currently legal spatial choices. */
-  highlightedIds?: ReadonlySet<string>;
-  /** Controls the amount of rotation while retaining the shared hand layout. */
-  fanStyle?: "arc" | "shallow";
-  density?: "compact" | "normal";
-  selectedId?: string;
-  selectionOrder?: ReadonlyMap<string, number>;
-  interactionStateFor?: CardInteractionStateResolver;
-  orientation?: "portrait" | "landscape";
-  onSelect?: (entity: SimulatorEntity) => void;
-  onPlay?: (entity: SimulatorEntity) => void;
-  zone?: SimulatorZone;
-}
+export type HandZoneProps = CardFanProps;
 
-export function HandZone({
-  entities,
-  highlightedIds,
-  fanStyle,
-  density = "compact",
-  selectedId,
-  selectionOrder,
-  interactionStateFor,
-  orientation = "portrait",
-  onSelect,
-  onPlay,
-  zone,
-}: HandZoneProps) {
-  const contents = (
-    <CardFan
-      entities={entities}
-      highlightedIds={highlightedIds}
-      fanStyle={fanStyle}
-      density={density}
-      selectedId={selectedId}
-      selectionOrder={selectionOrder}
-      interactionStateFor={interactionStateFor}
-      orientation={orientation}
-      ariaLabel="Hand zone"
-      onSelect={onSelect}
-      onPlay={onPlay}
-      zone={zone}
-    />
-  );
+/** A hand adds one zone anchor around the fan's individual card anchors. */
+export function HandZone({ zone, ariaLabel = "Hand zone", ...props }: HandZoneProps) {
+  const contents = <CardFan {...props} ariaLabel={ariaLabel} zone={zone} />;
   return zone ? (
     <AnimatedZoneSlot animationRef={{ kind: "zone", id: zone.id, ownerId: zone.ownerId }}>
       {contents}

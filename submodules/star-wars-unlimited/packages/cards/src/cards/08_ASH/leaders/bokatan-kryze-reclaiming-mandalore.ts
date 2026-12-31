@@ -45,6 +45,22 @@ export const swuBokatanKryzeReclaimingMandalore = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010010_EN_Bo_Katan_Kryze_Leader_6f767daa86.png",
     },
+    {
+      id: "5008647581",
+      artId: "swu-db:5008647581",
+      setCode: "ASH",
+      collectorNumber: "776",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/776.png",
+    },
+    {
+      id: "6174278398",
+      artId: "swu-db:6174278398",
+      setCode: "ASH",
+      collectorNumber: "274",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/274.png",
+    },
   ],
   abilities: [
     ability.action({

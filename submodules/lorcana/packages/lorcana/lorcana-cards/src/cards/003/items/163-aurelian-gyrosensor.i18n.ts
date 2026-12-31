@@ -27,7 +27,7 @@ export const aurelianGyrosensorI18n: Record<Languages, I18nProperties> = {
       {
         title: "À la recherche du savoir",
         description:
-          "Chaque fois que vous envoyez l'un de vos personnages à l'aventure, vous pouvez regarder la première carte de votre pioche. Remettez-la soit sur le dessus de votre pioche, soit en dessous.",
+          "Chaque fois que vous envoyez l'un de vos personnages à l'aventure, vous pouvez regarder la carte du dessus de votre pioche. Placez-la sur ou sous votre pioche.",
       },
     ],
   },

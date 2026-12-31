@@ -5,9 +5,11 @@ export { pegasusGiftForHerculesC2Challenge as pegasusGiftForHerculesC2ChallengeC
 export { pongoDeterminedFather } from "./002-pongo-determined-father";
 export { aliceAccidentallyAdriftP3Promo } from "./p3-002-alice-accidentally-adrift-promo";
 export { stitchRockStar } from "./003-stitch-rock-star";
+export { stitchRockStarDISPromo } from "./dis-003-stitch-rock-star-promo";
 export { theQueenConceitedRulerP3Challenge } from "./p3-003-the-queen-conceited-ruler-challenge";
 export { beastGraciousPrince } from "./004-beast-gracious-prince";
 export { mulanEliteArcherCC1Promo } from "./cc1-004-mulan-elite-archer-promo";
+export { lumiereFieryFriendCC2Promo } from "./cc2-004-lumiere-fiery-friend-promo";
 export { maleficentMonstrousDragonP3Challenge as maleficentMonstrousDragonP3ChallengeP3004MaleficentMonstrousDragonChallenge } from "./p3-004-maleficent-monstrous-dragon-challenge";
 export { minnieMouseSweetheartPrincess } from "./005-minnie-mouse-sweetheart-princess";
 export { maleficentMonstrousDragonP3Challenge as maleficentMonstrousDragonP3ChallengeP3005MaleficentMonstrousDragonChallenge } from "./p3-005-maleficent-monstrous-dragon-challenge";

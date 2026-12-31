@@ -72,6 +72,7 @@ export const fabledSapphireFatestone: GrandArchiveCard<GrandArchiveAbilityDefini
           text: "[Guo Jia Bonus] Whenever one or more cards are put into your graveyard from your deck, put a quest counter on your champion.",
           trigger: {
             kind: "event",
+            cardinality: "one-or-more",
             event: {
               name: "card-moved",
               subject: {
@@ -262,15 +263,8 @@ export const fabledSapphireFatestone: GrandArchiveCard<GrandArchiveAbilityDefini
               property: "life",
               operation: "add",
               amount: {
-                kind: "count",
-                collection: {
-                  zones: ["graveyard"],
-                  player: "controller",
-                  filter: {
-                    kind: "element",
-                    oneOf: ["WATER"],
-                  },
-                },
+                kind: "variable",
+                symbol: "X",
               },
             },
           },

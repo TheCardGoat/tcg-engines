@@ -1,7 +1,69 @@
 import type { Scenario } from "./types";
-import { c, CyberpunkTestEngine, P1, scenarioSeed } from "./shared";
+import { c, cardScenario, CyberpunkTestEngine, fullGigArea, P1, scenarioSeed } from "./shared";
 
 export const programScenarios: Scenario[] = [
+  cardScenario({
+    id: "progAppetiteForDestruction",
+    group: "program-gig",
+    label: "Appetite for Destruction · steal after a win",
+    description:
+      "Play the Program, then attack the spent Corpo Security with Offduty Malfini. Win by exactly 3 power to steal a Gig.",
+    player: {
+      hand: [c.welcomeToNightCityRetailAppetiteForDestruction],
+      eddies: 3,
+      field: [{ card: c.welcomeToNightCityRetailOffdutyMalfini, hasLag: false }],
+    },
+    rival: {
+      field: [{ card: c.welcomeToNightCityRetailCorpoSecurity, spent: true }],
+      gigArea: [{ dieType: "d6", faceValue: 3 }],
+    },
+  }),
+  cardScenario({
+    id: "progLesElemens",
+    group: "program-bounce",
+    label: "Les Élémens · lowest power tie",
+    description:
+      "Play Les Élémens. Choose between the two 2-power Units. The 3-power Swordwise Huscle must stay on the field.",
+    player: { hand: [c.welcomeToNightCityRetailLesElemens], eddies: 5 },
+    rival: {
+      field: [
+        c.welcomeToNightCityRetailFieldOperator,
+        c.welcomeToNightCityRetailCorpoSecurity,
+        c.welcomeToNightCityRetailSwordwiseHuscle,
+      ],
+    },
+  }),
+  cardScenario({
+    id: "progMemoryRelapse",
+    group: "program-spend",
+    label: "Memory Relapse · even Street Cred",
+    description:
+      "Play Memory Relapse with 4 Street Cred. Spend the rival Unit and draw one card. Check that the Unit stays spent during the rival refresh.",
+    player: {
+      hand: [c.welcomeToNightCityRetailMemoryRelapse],
+      eddies: 4,
+      gigArea: [{ dieType: "d6", faceValue: 4 }],
+    },
+    rival: { field: [{ card: c.welcomeToNightCityRetailSwordwiseHuscle, hasLag: false }] },
+  }),
+  cardScenario({
+    id: "progUnlikelyBond",
+    group: "program-bounce",
+    label: "Unlikely Bond · ready and spent targets",
+    description:
+      "Bottom-deck your ready Swordwise Huscle and then the spent rival Field Operator. The ready rival Unit is ineligible.",
+    player: {
+      hand: [c.welcomeToNightCityRetailUnlikelyBond],
+      eddies: 4,
+      field: [{ card: c.welcomeToNightCityRetailSwordwiseHuscle, hasLag: false }],
+    },
+    rival: {
+      field: [
+        { card: c.welcomeToNightCityRetailFieldOperator, spent: true },
+        c.welcomeToNightCityRetailCorpoSecurity,
+      ],
+    },
+  }),
   {
     id: "progLiveWithTheAftermathRetail",
     group: "program-spend",
@@ -101,7 +163,7 @@ export const programScenarios: Scenario[] = [
     group: "program-spend",
     label: "Corporate Surveillance · rival field has targets",
     description:
-      "P1 holds Corporate Surveillance (cost 2, green). Rival field includes Corpo Security (cost 2) and a spent Jackie Welles (cost 6). Only Corpo Security is a valid target (cost ≤ 3).",
+      "P1 holds Corporate Surveillance (cost 2, green). Either copy of Corpo Security (cost 2) is a valid target. The spent Jackie Welles (cost 6) is ineligible.",
     build: () =>
       CyberpunkTestEngine.createWithFixture(
         {
@@ -115,10 +177,7 @@ export const programScenarios: Scenario[] = [
           field: [{ card: c.welcomeToNightCityRetailSwordwiseHuscle, spent: false }],
           legendArea: [c.theHeistRetailStarterDeckVCorporateExile],
           eddies: 3,
-          gigArea: [
-            { dieType: "d4", faceValue: 2 },
-            { dieType: "d20", faceValue: 8 },
-          ],
+          gigArea: fullGigArea({ d4: 2, d20: 8 }),
         },
         {
           field: [
@@ -130,7 +189,7 @@ export const programScenarios: Scenario[] = [
           eddies: 3,
           gigArea: [
             { dieType: "d6", faceValue: 3 },
-            { dieType: "d20", faceValue: 7 },
+            { dieType: "d8", faceValue: 7 },
           ],
         },
         { seed: scenarioSeed("progCorporateSurveillance"), autoGainGig: false },
@@ -586,7 +645,7 @@ export const programScenarios: Scenario[] = [
     group: "program-gig-manipulation",
     label: "Bootleg Black Sapphire Show (Retail) · two sales in one turn",
     description:
-      "P1 can play two copies of Bootleg Black Sapphire Show in one turn. Each copy sells a different top deck card, so the V2 sale rail can show both public cards.",
+      "P1 can play two copies of Bootleg Black Sapphire Show in one turn. Each copy sells a top deck card face-down into the Eddie area.",
     build: () =>
       CyberpunkTestEngine.createWithFixture(
         {
@@ -810,7 +869,7 @@ export const programScenarios: Scenario[] = [
           field: [{ card: c.welcomeToNightCityRetailSwordwiseHuscle, spent: false }],
           legendArea: [c.theHeistRetailStarterDeckVCorporateExile],
           eddies: 4,
-          gigArea: [{ dieType: "d20", faceValue: 7 }],
+          gigArea: fullGigArea({ d20: 7 }),
         },
         {
           field: [
@@ -1075,7 +1134,7 @@ export const programScenarios: Scenario[] = [
           eddies: 5,
           gigArea: [
             { dieType: "d6", faceValue: 3 },
-            { dieType: "d6", faceValue: 4 },
+            { dieType: "d8", faceValue: 4 },
           ],
         },
         { seed: scenarioSeed("progTowerfall"), autoGainGig: false },

@@ -28,7 +28,7 @@ export const undercoverAcquisition = definePitchFamily(fabPitchFamilies["underco
       resolution: {
         kind: "effect",
         effect: {
-          type: "gain-control",
+          type: "steal",
           target: {
             selector: "object",
             declared: "at-resolution",
@@ -42,7 +42,6 @@ export const undercoverAcquisition = definePitchFamily(fabPitchFamilies["underco
             count: 1,
           },
           controller: "controller",
-          duration: "this-turn",
         },
       },
       label: {

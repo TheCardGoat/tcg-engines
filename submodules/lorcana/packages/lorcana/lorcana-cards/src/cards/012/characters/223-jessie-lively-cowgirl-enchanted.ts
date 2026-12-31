@@ -36,9 +36,9 @@ export const jessieLivelyCowgirlEnchanted: CharacterCard = {
   },
   text: [
     {
-      title: "PART OF",
+      title: "PART OF A FAMILY",
       description:
-        "A FAMILY Whenever this character quests, if you have 2 or more other Toy characters in play, you may draw a card.",
+        "Whenever this character quests, if you have 2 or more other Toy characters in play, you may draw a card.",
     },
     {
       title: "YODEL-AY-HEE-HOO!",

@@ -1,6 +1,6 @@
 import type { SimulatorEntity } from "@tcg/simulator-contract";
 
-import { CardFace } from "./CardFace";
+import { GameCardFace } from "../animation/components/SimulatorEntityVisual";
 import { CardInteractionFrame } from "./CardInteractionFrame";
 import {
   cardInteractionStateFromFlags,
@@ -25,7 +25,7 @@ export function Card({
   const faceDensity = density === "compact" ? "compact" : density === "large" ? "large" : "normal";
   return (
     <CardInteractionFrame state={interactionState ?? cardInteractionStateFromFlags({ selected })}>
-      <CardFace entity={entity} density={faceDensity} selected={selected} as={as} />
+      <GameCardFace entity={entity} density={faceDensity} selected={selected} as={as} />
     </CardInteractionFrame>
   );
 }

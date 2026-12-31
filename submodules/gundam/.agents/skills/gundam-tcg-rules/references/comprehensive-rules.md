@@ -1,14 +1,14 @@
 ---
 official_source:
   publisher: "Bandai"
-  url: "https://www.gundam-gcg.com/en/pdf/comprehensiverules_en.pdf?260917="
+  url: "https://www.gundam-gcg.com/en/pdf/comprehensiverules_en.pdf?261016"
   relation: "current_index"
-  copy_version: "1.7.0"
+  copy_version: "1.10.0"
 ---
 
-# Gundam Card Game Comprehensive Rules Ver. 1.7.0
+# Gundam Card Game Comprehensive Rules Ver. 1.10.0
 
-**Updated May 22, 2026**
+**Updated October 16, 2026**
 
 ## Table of Contents
 
@@ -240,7 +240,7 @@ Ex: When you pair the Pilot Garrod Ran & Tiffa Adill with a Gundam X that has th
 
 3-3-3. A Pilot can only exist in the battle area if it is paired with a Unit.
 
-3-3-4. As a rule, a Unit can only have at most one Pilot paired with it.
+3-3-4. You normally pair no more than one Pilot with each Unit you control.
 
 3-3-5. You cannot freely remove a paired Pilot from a Unit or exchange it with another Pilot.
 
@@ -281,6 +281,8 @@ it activates, the Pilot card activates that effect.
 3-4-6-2. When played, a Command card with a 【Pilot】 effect can be paired with a Unit as a Pilot instead of activating its command effect.
 
 3-4-6-3. It is a “Pilot” while paired and a “Command card” if it is in any other location.
+
+3-4-6-3-1. An effect can explicitly refer to and activate the Command portion of a paired Command card. Resolve that portion as a Command effect.
 
 3-4-6-4. While it is paired as a Pilot, rules for Pilots apply to it. (See 3-3. Pilots)
 
@@ -587,6 +589,20 @@ section.
 5-21-2. If the amount reduced is equal to or exceeds the amount of damage originally received, then damage received becomes zero.
 
 5-21-2-1. When damage received is zero, damage is neither dealt nor received.
+
+### 5-22. Battle
+
+5-22-1. An attack against a Unit or player starts a battle. The participating Units, Bases and Shields are battling.
+
+5-22-2. When the target changes, the new target takes the old target's place in battle. This includes a change made by <Blocker>.
+
+5-22-3. If a Unit's own effect starts a battle without an attack step, the enemy Unit it selects is the attack target.
+
+5-22-3-1. Without an attack step, neither 【Attack】 effects nor effects triggered by a Unit attacking activate.
+
+5-22-4. When an effect starts a battle between two chosen Units without an attack step, the first chosen Unit is the attacker and the second is the target.
+
+5-22-4-1. The same restriction on attack triggers in 5-22-3-1 applies.
 
 ## 6. Preparing to Play
 
@@ -1008,6 +1024,8 @@ after the colon.
 
 12-2-8. Action steps are performed in order starting with the next player after the active player. They end when all players have chosen to pass.
 
+12-2-9. In Battle Royale, you may use <Blocker> only for attacks against you or your Units.
+
 12-3. Team battle rules are for multiplayer battles between two teams consisting of two players each. Rules for deck construction (see 6. Preparing to Play) and game progression (see 7. Game Progression) are generally the same as those for two player battles.
 
 12-3-1. Each team proceeds through each turn phase as a team rather than individually.
@@ -1020,7 +1038,7 @@ after the colon.
 
 disagreement, the team leader has the final say.
 
-12-3-5. Unlike preparing to play for a two-player battle (see 6. Preparing to Play), each player takes the top four cards of their deck, one at a time while taking turns, and places them face down into the team’s shared shield area without looking at them. When doing so, place each card so it overlaps the previous one, starting with the card nearest to you.
+12-3-5. Team members review their opening hands together. Each player on Team One makes a redraw decision. If both redraw, they do so together. Team Two follows the same procedure. Players then alternate placing four cards each from their decks face down in the shared Shield area. Place them in overlapping order, starting with the nearest card. Do not look at these cards.
 
 12-3-6. When placing EX Resources while preparing to play, each player on Team Two places one card.
 
@@ -1044,7 +1062,9 @@ disagreement, the team leader has the final say.
 
 12-3-14. In team battle, Units in the battle area are limited to six per team at the most. Battle area excess management is the same as for two players. (11-4. Battle Area Excess Management)
 
-12-3-14-1. If the battle area is at its upper limit when a Unit card is being played or a Unit is being deployed by an effect, choose one of the team’s Units already in the battle area and place it into its owner’s
+12-3-14-1. If the battle area is at its upper limit when a Unit card is being played or a Unit is being deployed by an effect, choose one of the team’s Units already in the battle area and place it into its owner’s trash.
+
+12-3-15. A player normally pairs Pilots only with their own Units.
 
 ## 13. Keyword Effects and Keywords
 
@@ -1087,6 +1107,8 @@ disagreement, the team leader has the final say.
 13-1-5-2. Dealing battle damage before the enemy means it deals battle damage first during the damage step (8-5). During normal management, both Units deal battle damage simultaneously, but a Unit with <First Strike> deals damage first, after which the Unit targeted for attack deals damage. If the enemy Unit or Base is destroyed by this battle damage, battle damage from the Unit or Base targeted for attack is not received.
 
 13-1-5-3. Multiple copies of <First Strike> cannot be given to the same Unit.
+
+13-1-5-4. <First Strike> still changes the order of damage if an effect starts a battle at the damage step and skips all other steps.
 
 #### 13-1-6. <High-Maneuver>
 
@@ -1191,6 +1213,18 @@ Ex: An effect reading “【During Link】【Attack】Draw 1” lets you draw a 
 13-2-13-1. 【Once per Turn】 is the keyword indicating that that effect can only be activated one time during that turn.
 
 13-2-13-2. If multiple cards have a copy of the same effect with 【Once per Turn】, each card can activate it one time.
+
+### Ver. 1.10.0 (October 16, 2026) Update
+
+Added 12-2-9 and revised 12-3-5.
+
+### Ver. 1.9.0 (September 11, 2026) Update
+
+Revised 3-3-4 and 13-1-5-4. Added 5-22-4, 5-22-4-1 and 12-3-15.
+
+### Ver. 1.8.0 (June 12, 2026) Update
+
+Added 3-4-6-3-1, 5-22 and 13-1-5-4. The new and revised entries above summarize the publisher's changes. See the linked PDF for exact wording.
 
 ### Ver. 1.7.0 (May 22, 2026) Update
 

@@ -1,6 +1,6 @@
 # Turn Actions - By Topic Index
 
-**Comprehensive Rules Version 2.0.1** - Effective February 5, 2026
+**[Comprehensive Rules 2.3.0](https://files.disneylorcana.com/CRUpdate_EN_Oct-2026.pdf) index** - Effective October 16, 2026
 
 ## Overview
 

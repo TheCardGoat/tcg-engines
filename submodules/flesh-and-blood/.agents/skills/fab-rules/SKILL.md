@@ -24,7 +24,9 @@ printed text, the Comprehensive Rules, or a release note.
 1. `references/errata-bulletins.md` — official errata bulletins. **Errata is
    authoritative over every other local reference**, including a conflicting
    Comprehensive Rules passage or release note.
-2. `references/flesh-and-blood-comprehensive-rules/` (official Comprehensive Rules, rules.fabtcg.com/en/cr/)
+2. [Current changes](references/comprehensive-changes.md) and linked live
+   Comprehensive Rules. The `references/flesh-and-blood-comprehensive-rules/`
+   archive predates the September and October 2026 changes.
 3. `references/flesh-and-blood-comprehensive-rules/glossary.md` (official glossary)
 4. `references/release-notes.md` — official set release notes. These explain
    a release's intended interactions but are historical snapshots and may not

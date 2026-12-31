@@ -18,7 +18,7 @@ export const weDontTalkAboutBrunoEnchantedI18n: Record<Languages, I18nProperties
       },
       {
         title:
-          "Choisissez un personnage et renvoyez-le dans la main de son propriétaire. Puis, ce joueur doit défausser une carte au hasard de sa main.",
+          "Choisissez un personnage et renvoyez-le dans la main de son propriétaire. Puis ce joueur doit défausser une carte au hasard de sa main.",
       },
     ],
   },

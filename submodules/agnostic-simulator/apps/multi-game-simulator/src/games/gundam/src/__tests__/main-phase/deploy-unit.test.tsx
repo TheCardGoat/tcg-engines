@@ -71,7 +71,9 @@ describe("Main-phase · Deploy Unit", () => {
                 entry.animation.data.toZone === "battleArea",
             ),
         ).toBe(true);
-        expect(document.querySelector('[aria-busy="true"]')).not.toBeNull();
+        expect(
+          document.querySelector('[data-animation-interaction-boundary][aria-busy="true"]'),
+        ).not.toBeNull();
       });
 
       expect(
@@ -83,8 +85,10 @@ describe("Main-phase · Deploy Unit", () => {
 
       await waitFor(
         () => {
-          expect(document.querySelector('[aria-busy="true"]')).toBeNull();
-          expect(document.querySelector("[inert]")).toBeNull();
+          expect(
+            document.querySelector('[data-animation-interaction-boundary][aria-busy="true"]'),
+          ).toBeNull();
+          expect(document.querySelector("[data-animation-interaction-boundary][inert]")).toBeNull();
         },
         { timeout: 3_000 },
       );

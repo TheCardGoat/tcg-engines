@@ -312,6 +312,52 @@ function snapshotFunctionalTriggerSourcesUnprofiled(state: FabRulesSnapshot): Fa
           view,
         )
       : null;
+  // CR 8.3.25 / 6.6.5c. A defense reaction can join during Reaction, or
+  // a power increase can satisfy Mirage after the Defend Step. Bind the
+  // defender so the state condition can also be checked at resolution.
+  if (activeAttack) {
+    for (const defender of view.combat()?.defenders ?? []) {
+      if (
+        defender.visibility !== "public" ||
+        !defender.current.keywords.some((keyword) => keyword.name === "mirage")
+      )
+        continue;
+      const controllerId = defender.controllerId ?? defender.ownerId;
+      const source = snapshotObject(
+        state,
+        defender.ref.instanceId,
+        controllerId,
+        "combatChain",
+        view,
+      );
+      sources.push({
+        abilityId: "keyword:mirage",
+        controllerId,
+        source,
+        triggerBindings: { defender: source },
+        trigger: {
+          kind: "state",
+          state: {
+            type: "and",
+            conditions: [
+              {
+                type: "binding-matches",
+                binding: "defender",
+                filter: {
+                  defendingAgainst: { typeBox: { excludeSupertypes: ["Illusionist"] } },
+                },
+              },
+              { type: "attack-power", comparison: { op: "gte", value: 6 } },
+            ],
+          },
+        },
+        resolution: { kind: "effect", effect: { type: "destroy", target: { selector: "self" } } },
+        layerKeywords: [],
+        functionalZones: ["combat-chain"],
+        origin: "keyword",
+      });
+    }
+  }
   if (activeAttack?.current.keywords.some((keyword) => keyword.name === "phantasm")) {
     sources.push({
       abilityId: "keyword:phantasm",
@@ -404,6 +450,54 @@ function grantedAbilityBindings(
   );
 }
 
+/**
+ * CR 4.4.2, 6.6.5a/b and 6.6.6b. Snapshot these keyword abilities once
+ * before the end-phase event, alongside the printed and delayed triggers.
+ * A new Corpse created when Decay resolves has missed this event.
+ */
+function endPhaseKeywordSources(state: FabRulesSnapshot, playerId: string): FabTriggerSource[] {
+  const zones = state.containers.zonesByPlayerId[playerId]!;
+  const sources: FabTriggerSource[] = [];
+  const view = buildFabRulesView(state);
+  for (const zone of ["arena", "banished"] as const) {
+    const keyword = zone === "arena" ? "decay" : "blood-debt";
+    for (const instanceId of zones[zone]) {
+      const source = snapshotObject(state, instanceId, playerId, zone, view);
+      // CR 8.3.11a: Blood Debt is only functional in public banishment.
+      if (source.faceDown || !source.current.keywords.some((k) => k.name === keyword)) continue;
+      sources.push({
+        abilityId: "keyword:" + keyword,
+        controllerId: playerId,
+        source,
+        trigger: {
+          kind: "event",
+          event: {
+            name: "end-phase",
+            actor: { kind: "player", player: "ability-controller" },
+            observes: { kind: "none" },
+          },
+        },
+        resolution: {
+          kind: "effect",
+          effect:
+            keyword === "decay"
+              ? {
+                  type: "add-counter",
+                  counter: { kind: "numeric", property: "life", value: -1 },
+                  count: 1,
+                  target: { selector: "self" },
+                }
+              : { type: "lose-life", target: { selector: "controller" }, amount: 1 },
+        },
+        layerKeywords: [],
+        functionalZones: keyword === "decay" ? ["permanent"] : ["banished"],
+        origin: "keyword",
+      });
+    }
+  }
+  return sources;
+}
+
 /** Trigger abilities on the exact changing object retain functionality via LKI. */
 export function snapshotEventSubjectTriggerSources(
   state: FabRulesSnapshot,
@@ -412,17 +506,22 @@ export function snapshotEventSubjectTriggerSources(
   const sources: FabTriggerSource[] = [];
   const seen = new Set<string>();
   for (const event of events) {
+    if (event.name === "end-phase")
+      sources.push(...endPhaseKeywordSources(state, event.data.turnPlayerId));
     for (const object of event.affected) {
-      // Face-down / private LKI (arsenal) may hide current.abilities. Printed
-      // "from anywhere" triggers still function from the base text box and the
-      // registered definition (CR 6.6 hidden triggered abilities).
-      const definition = object.canonicalId ? state.cardDefinitions[object.canonicalId] : undefined;
-      const printed = definition ? basePropertiesOf(definition).abilities : [];
-      const abilities = uniqueTriggeredAbilities(
-        object.current.abilities,
-        object.base.abilities,
-        printed,
-      );
+      // Hidden cards can have an empty text box in the event snapshot. Keep
+      // their printed "from anywhere" triggers available. A visible object
+      // already has its evaluated text, including copies and lost abilities.
+      const hidden = object.faceDown || object.visibility === "private";
+      const definition =
+        hidden && object.canonicalId ? state.cardDefinitions[object.canonicalId] : undefined;
+      const abilities = hidden
+        ? uniqueTriggeredAbilities(
+            object.current.abilities,
+            object.base.abilities,
+            definition ? basePropertiesOf(definition).abilities : [],
+          )
+        : object.current.abilities.filter(isTriggeredAbility);
       for (const ability of abilities) {
         if (ability.trigger.kind === "state") continue;
         const key = `${object.instanceId}:${ability.id}`;
@@ -506,16 +605,6 @@ function triggeredResolution(ability: TriggeredAbility): FabTriggeredResolution 
   return { kind: "effect", effect: ability.resolution.effect };
 }
 
-/** True when a trigger expression includes the complete-contract event. */
-function observesCompleteContract(
-  expression: import("@tcg/flesh-and-blood-types").FabTriggerEventExpression,
-): boolean {
-  if ("patterns" in expression) {
-    return expression.patterns.some((pattern) => pattern.name === "complete-contract");
-  }
-  return expression.name === "complete-contract";
-}
-
 function defaultFunctionalZones(ability: TriggeredAbility): readonly FabZone[] {
   const permanentZones = [
     "permanent",
@@ -532,14 +621,6 @@ function defaultFunctionalZones(ability: TriggeredAbility): readonly FabZone[] {
   // stack mid-play before enter-arena replacement seeding (Optekal Monocle).
   if (ability.trigger.kind === "state") {
     return permanentZones;
-  }
-
-  // CR 8.5.39a: a contract is a continuous effect that starts when generated
-  // and ends only when the effect ceases to exist — an attack-action contract
-  // is always in the graveyard by the time it completes, so its "whenever you
-  // complete this contract" reward must function from there.
-  if (ability.trigger.kind === "event" && observesCompleteContract(ability.trigger.event)) {
-    return [...permanentZones, "combat-chain", "stack", "graveyard"];
   }
 
   // Event static triggers also function on combat-chain/stack so attack-action

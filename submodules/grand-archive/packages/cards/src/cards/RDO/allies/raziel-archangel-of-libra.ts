@@ -92,41 +92,61 @@ export const razielArchangelOfLibra: GrandArchiveCard<GrandArchiveAbilityDefinit
                     destination: {
                       zone: "banishment",
                     },
+                    bindResultAs: "banished-from-memory",
                   },
                   {
-                    kind: "keyword-action",
-                    action: "glimpse",
-                    amount: 3,
-                  },
-                  {
-                    kind: "choose",
-                    selection: {
-                      id: "top-cards",
-                      kind: "choice",
-                      declared: "resolution",
-                      chooser: "controller",
-                      count: {
-                        kind: "exactly",
-                        amount: 2,
-                      },
-                      candidates: {
-                        kind: "card",
-                        zones: ["main-deck"],
-                        relationship: "zone-of",
-                        player: "controller",
-                        fromTop: true,
+                    kind: "conditional",
+                    condition: {
+                      kind: "compare",
+                      comparison: {
+                        left: {
+                          kind: "binding-count",
+                          binding: "banished-from-memory",
+                        },
+                        operator: "eq",
+                        right: 2,
                       },
                     },
-                    effect: {
-                      kind: "move",
-                      subject: {
-                        kind: "bound",
-                        binding: "top-cards",
-                      },
-                      from: "main-deck",
-                      destination: {
-                        zone: "memory",
-                      },
+                    then: {
+                      kind: "sequence",
+                      effects: [
+                        {
+                          kind: "keyword-action",
+                          action: "glimpse",
+                          amount: 3,
+                        },
+                        {
+                          kind: "choose",
+                          selection: {
+                            id: "top-cards",
+                            kind: "choice",
+                            declared: "resolution",
+                            chooser: "controller",
+                            count: {
+                              kind: "exactly",
+                              amount: 2,
+                            },
+                            candidates: {
+                              kind: "card",
+                              zones: ["main-deck"],
+                              relationship: "zone-of",
+                              player: "controller",
+                              fromTop: true,
+                            },
+                          },
+                          effect: {
+                            kind: "move",
+                            subject: {
+                              kind: "bound",
+                              binding: "top-cards",
+                            },
+                            from: "main-deck",
+                            destination: {
+                              zone: "memory",
+                            },
+                          },
+                        },
+                      ],
                     },
                   },
                 ],

@@ -47,6 +47,7 @@ export const sadiBloodHarvester: GrandArchiveCard<GrandArchiveAbilityDefinition,
                   subject: {
                     kind: "source",
                   },
+                  from: "field",
                   destination: {
                     zone: "hand",
                   },

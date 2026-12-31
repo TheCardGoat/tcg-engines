@@ -26,7 +26,8 @@ export const leaveNoWitnesses = definePitchFamily(fabPitchFamilies["leave-no-wit
             kind: "any",
           },
           observes: {
-            kind: "none",
+            kind: "source",
+            selector: "object",
           },
         },
       },

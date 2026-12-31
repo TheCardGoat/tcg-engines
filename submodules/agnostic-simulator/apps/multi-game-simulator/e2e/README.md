@@ -10,19 +10,19 @@ tests, not Playwright.
 ## Quickstart
 
 ```sh
+pnpm run check-types # app, Playwright config, specs and card tests
+pnpm e2e:install     # install Chromium, Firefox, WebKit and their dependencies
 pnpm e2e             # headless run
-pnpm e2e:ui          # Playwright UI mode (recommended for debugging)
-pnpm e2e:install     # install the chromium browser (one-time per machine)
+pnpm e2e:ui          # Playwright UI mode
 ```
 
 The Playwright dev server boots `vp dev --port 5193` automatically (see
 [../playwright.config.ts](../playwright.config.ts)). On macOS, browser
 binaries are cached at `~/Library/Caches/ms-playwright`.
 
-The harness must run against `vp dev`, never `vp preview`. The dev-only engine
-bridges (`window.__cyberpunkEngine` / `window.__cyberpunkSimulator`) are
-reachable only under `vp dev`; the `/cyberpunk/simulator/tests/*` fixture routes
-themselves render in both development and production.
+Use `vp dev` for the Cyberpunk harness. It uses the development-only
+`window.__cyberpunkSimulator` bridge to wait for the fixture, switch seats
+and inspect the dispatch log.
 
 ## Architecture
 
@@ -31,20 +31,19 @@ e2e/
   poms/
     CyberpunkPlaywrightHarnessClient.ts  # Playwright factory + harness client
   specs/
-    root-fixtures/                        # one behavior spec per root fixture scenario
+    root-fixtures/                        # interaction and layout tests for selected fixtures
     root-fixtures-pom.spec.ts             # structural smoke tests for every fixture
     two-turns.spec.ts                     # full SETUP → MULLIGAN → 4 half-turns flow
-    retail-card-catalog.spec.ts           # static render of every official retail card
+    retail-card-catalog.spec.ts           # verify the catalog and load every assigned scenario
     main-routes.spec.ts                   # route / navigation smoke tests
     ...
-  tsconfig.json                           # scoped to e2e/**/*.ts
+  tsconfig.json                           # also checks Playwright config and card-tests
 ```
 
-This harness intentionally excludes animation, viewport, hover, and other
-visual-only Playwright specs. Cover animation plan mapping, resolver behavior,
-and rendered semantic state in unit or jsdom tests.
+Use Playwright for routing, complete interactions and layout checks that
+need a browser. Use unit tests or jsdom for animation plans and resolvers.
 
-The entry point for every test is `createPlaywrightCyberpunkSimulatorPom`:
+Start a classic Cyberpunk board with `createPlaywrightCyberpunkSimulatorPom`.
 
 ```ts
 import { test, expect } from "@playwright/test";
@@ -61,30 +60,36 @@ test("my flow", async ({ page }) => {
 
 The factory:
 
-1. Navigates to `/cyberpunk/simulator/tests/${scenarioId}?ai=off&auto-advance-attack=off`.
+1. Navigates to `/cyberpunk/simulator/tests/${scenarioId}?ui=v1&ai=off&auto-advance-attack=off`.
 2. Builds a `CyberpunkSimulatorPom` backed by `PlaywrightDomDriver` and `PlaywrightCyberpunkHarnessClient`.
-3. Waits for rendered board state and asserts the structural DOM.
+3. Waits for the board to accept input and checks the rendered structure.
 
-## Action path: InteractionPanel only
+For a V2 interaction, open the fixture with `?ui=v2` and wait for
+`cyberpunk-board-v2`. V2 uses a single board. The classic page object
+expects a separate board for each seat.
 
-`CyberpunkSimulatorPom` methods such as `mulligan`, `keepHand`, `passPhase`,
-`playCardFromHand`, `attackRival`, `attackUnit`, `gainGig`, `resolveAttack`,
-etc., all click elements inside the shared `InteractionPanel`. The underlying
-`InteractionPanelPom` translates those clicks into:
+## Actions
+
+Drive actions through the controls that a player uses. These include the
+card menu, choice prompts, the board and the shared `InteractionPanel`.
+The Playwright driver waits after clicks until input is ready and the
+animation phase is idle. After a raw Playwright action that commits a
+move, call `waitForCyberpunkInput(page)` before issuing the next one.
+
+The interaction panel exposes these selectors.
 
 - `data-move-command` selectors for the interaction card,
 - `data-testid="interaction-candidate:${interactionId}:${entityId}"` for candidates,
 - `data-testid="choice-chip:${optionId}"` for option chips,
 - `data-testid="interaction-submit:${interactionId}"` for the submit button.
 
-The engine bridge is not part of the Playwright contract. Do not use
-`page.evaluate` to inspect Cyberpunk engine state, dispatch engine moves, or
-read private setup data.
+Keep engine operations and hidden card identities out of browser tests.
+Use an engine or jsdom test when you need access to them.
 
 ## Visible Assertions
 
-The POM's `expect*` helpers should assert rendered DOM state through Playwright
-auto-retrying matchers. If an assertion requires hidden cards, private prompts,
+Use Playwright locators for changing elements. Use the POM to check stable
+board state. If an assertion requires hidden cards, private prompts,
 or raw engine fields, move it to `submodules/cyberpunk` engine tests or a jsdom
 integration test.
 
@@ -100,55 +105,36 @@ All helpers live on `CyberpunkSimulatorPom`
 | `createPlaywrightCyberpunkSimulatorPom(page, { fixture: { scenarioId } })` | Navigates to the fixture and returns a ready POM.       |
 | `pom.waitForReady()`                                                       | Waits for the simulator bridge and the rendered board.  |
 | `pom.takeControl(player)`                                                  | Flips the human seat to the side that maps to `player`. |
-| `pom.getHumanSide()`                                                       | Reads the current human seat.                           |
 
 ### UI-driven moves
 
-| Helper                                             | InteractionPanel move command |
-| -------------------------------------------------- | ----------------------------- |
-| `pom.mulligan(as)`                                 | `cyberpunk.mulligan`          |
-| `pom.keepHand(as)`                                 | `cyberpunk.keepHand`          |
-| `pom.passPhase(as)`                                | `cyberpunk.passPhase`         |
-| `pom.gainGig(dieId, as)`                           | `cyberpunk.gainGig`           |
-| `pom.playCardFromHand(cardOrRef, as)`              | `cyberpunk.playCard`          |
-| `pom.attachGearFromHand(gearId, attachToId, as)`   | `cyberpunk.playCard`          |
-| `pom.goSolo(cardOrRef, as)`                        | `cyberpunk.goSolo`            |
-| `pom.callLegend(legendId, as)`                     | `cyberpunk.callLegend`        |
-| `pom.attackRival(attackerId, as)`                  | `cyberpunk.attackRival`       |
-| `pom.attackUnit(attackerId, defenderId, as)`       | `cyberpunk.attackUnit`        |
-| `pom.useBlocker(blockerId, as)`                    | `cyberpunk.useBlocker`        |
-| `pom.resolveAttack(as, { pass?, gigIdsToSteal? })` | `cyberpunk.resolveAttack`     |
-| `pom.resolveStealGigs(dieIds, as)`                 | `cyberpunk.resolveStealGigs`  |
+| Helper                                             | Move command                 |
+| -------------------------------------------------- | ---------------------------- |
+| `pom.mulligan(as)`                                 | `cyberpunk.mulligan`         |
+| `pom.keepHand(as)`                                 | `cyberpunk.keepHand`         |
+| `pom.passPhase(as)`                                | `cyberpunk.passPhase`        |
+| `pom.gainGig(dieId, as)`                           | `cyberpunk.gainGig`          |
+| `pom.playCardFromHand(cardOrRef, as)`              | `cyberpunk.playCard`         |
+| `pom.attachGearFromHand(gearId, attachToId, as)`   | `cyberpunk.playCard`         |
+| `pom.goSolo(cardOrRef, as)`                        | `cyberpunk.goSolo`           |
+| `pom.callLegend(legendId, as)`                     | `cyberpunk.callLegend`       |
+| `pom.attackRival(attackerId, as)`                  | `cyberpunk.attackRival`      |
+| `pom.attackUnit(attackerId, defenderId, as)`       | `cyberpunk.attackUnit`       |
+| `pom.useBlocker(blockerId, as)`                    | `cyberpunk.useBlocker`       |
+| `pom.resolveAttack(as, { pass?, gigIdsToSteal? })` | `cyberpunk.resolveAttack`    |
+| `pom.resolveStealGigs(dieIds, as)`                 | `cyberpunk.resolveStealGigs` |
 
-### Engine state reads (bridge-only)
+### State and dispatch checks
 
-`getPhase`, `getTurnNumber`, `getActivePlayerId`, `getOpponentOf(player)`,
-`getCardsInZone(zone, player)`, `getHandSize(player)`, `getFieldSize(player)`,
-`getFixerDiceCount(player)`, `getGigCount(player)`, `getGigDice(player)`,
-`getEddies(player)`, `getAllowedGigDice(player)`, `pickFirstAllowedDie(player)`,
-`getPendingChoiceType(player)`, `isGameOver()`.
+Read the rendered board with methods such as `getPhase()`,
+`getCardsInZone(zone, player)` and `getPendingChoiceType(player)`.
+Use `expectHandSize`, `expectFieldSize` and `expectEddies` to verify the result.
+A face-down Legend has a slot and no visible card identity. Use its index
+until the player reveals it.
 
-### Combined engine + DOM assertions
-
-| Helper                                  | Engine value                             | DOM hook                          |
-| --------------------------------------- | ---------------------------------------- | --------------------------------- |
-| `expectHandSize(player, n)`             | `getCardsInZone("hand")`                 | zone `data-count` + visible cards |
-| `expectFieldSize(player, n)`            | `getCardsInZone("field")`                | zone `data-count` + field cards   |
-| `expectFixerDiceCount(player, n)`       | `getFixerDice().length`                  | zone `data-count` + dice          |
-| `expectGigCount(player, n)`             | `getGigCount()`                          | zone `data-count` + dice          |
-| `expectEddies(player, n)`               | `getEddies()`                            | zone `data-count`                 |
-| `expectTrashSize(player, n)`            | `getCardsInZone("trash").length`         | zone `data-count`                 |
-| `expectFaceDownLegendsCount(player, n)` | `getCardsInZone("legendArea")` face-down | face-down legend slots            |
-| `expectBoardMode(player, mode)`         | active player / prompt                   | board `data-mode`                 |
-
-### Dispatch spy
-
-| Helper                            | Purpose                                          |
-| --------------------------------- | ------------------------------------------------ |
-| `clearDispatchLog()`              | Reset the log between phases / actions.          |
-| `getDispatchLog()`                | Read the recorded actions + results.             |
-| `expectLastDispatch({ type, … })` | Deep-equality on every key in the latest action. |
-| `expectDispatch({ type, … })`     | True if any action in the scoped log matches.    |
+Use `clearDispatchLog()` to start a new sequence. `expectLastDispatch`
+compares the specified fields of the latest action. Inspect
+`getDispatchLog()` for sequences and list-valued arguments.
 
 ## `data-testid` conventions
 
@@ -179,21 +165,19 @@ Cards and dice inside zones carry `data-testid="card"` and `data-card-kind`.
 
 ## Determinism
 
-Every scenario in [../src/engine/fixtures/scenarios.ts](../src/engine/fixtures/scenarios.ts)
-pins its own seed via the `SCENARIO_SEEDS` map. `createMatchState` defaults
+Every scenario in [the Cyberpunk fixtures](../src/games/cyberpunk/engine/fixtures/scenarios/index.ts)
+pins its own seed via the [`SCENARIO_SEEDS` map](../src/games/cyberpunk/engine/fixtures/scenarios/shared.ts). `createMatchState` defaults
 to a stable `"default"` seed (no `Date.now()`), so reloading the same fixture
 produces identical state.
 
-`createPlaywrightCyberpunkSimulatorPom` always passes `?ai=off` and
-`auto-advance-attack=off` unless explicitly overridden — the default Board page
-boots a greedy AI on the rival seat that would race the test driver and resolve
-pending choices before assertions could run.
+The fixture factory disables AI and automatic attack advancement. This
+lets the test choose when to respond to a prompt.
 
 ## Adding a new spec — checklist
 
 1. Branch off `main`.
 2. If the flow needs a new starting state, add a fixture entry to
-   [../src/engine/fixtures/scenarios.ts](../src/engine/fixtures/scenarios.ts)
+   [the Cyberpunk fixtures](../src/games/cyberpunk/engine/fixtures/scenarios/index.ts)
    and pin a seed in `SCENARIO_SEEDS`.
 3. Create `e2e/specs/your-flow.spec.ts` and import from `@playwright/test`:
    ```ts
@@ -209,10 +193,9 @@ pending choices before assertions could run.
      // …
    });
    ```
-5. Prefer `pom.expect*` over raw `getX` so engine and UI are asserted together.
-6. Drive every action through the POM (`mulligan`, `playCardFromHand`, `attackRival`,
-   etc.) and add `expectLastDispatch` to verify the action shape.
-7. Run locally: `pnpm e2e specs/your-flow.spec.ts`.
+5. Exercise the interaction through the page object and check the visible result.
+6. Verify the move with `expectLastDispatch` or `getDispatchLog`.
+7. Run `pnpm exec playwright test --project=chromium e2e/specs/your-flow.spec.ts`.
 
 ## Debugging a failing spec
 
@@ -222,19 +205,10 @@ pending choices before assertions could run.
   Traces are auto-captured `on-first-retry` per
   [../playwright.config.ts](../playwright.config.ts).
 - **HTML report** — open `playwright-report/index.html` after a run.
-- **CI failures** — the workflow uploads `playwright-report/` and
-  `test-results/` artifacts on failure.
 
 ### Determinism debugging
 
-Specs in this harness should not be flaky. If you observe flakiness, suspect:
-
-- **AI raced you.** Confirm the spec used `createPlaywrightCyberpunkSimulatorPom`
-  without an `{ ai: "greedy" }` override — the default is `?ai=off`.
-- **Stale render.** `expect*` helpers assert the DOM through Playwright's
-  auto-retrying matchers. A bare `await pom.getHandSize(p)` returns the latest
-  engine snapshot with no retry — if you need to wait for a UI update, assert
-  via `expect*`.
-- **Different seed.** If you pulled a new fixture into `SCENARIO_SEEDS`, earlier
-  hand contents may shift — pin the seed to a value that gives you the cards you
-  need rather than asserting on whichever cards happened to draw last time.
+- Check that the fixture uses its pinned seed and the intended board version.
+- Watch for AI or automatic attack advancement if you navigate directly.
+- Verify that input is ready before the next action. Use a retrying
+  Playwright matcher when a control changes during an animation.

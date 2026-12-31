@@ -20,7 +20,8 @@ export const pocahontasPeacekeeperIconicI18n: Record<Languages, I18nProperties> 
     version: "Friedenshüterin",
     text: [
       {
-        title: "<Gestaltwandel> 3 {I}",
+        title:
+          "<Gestaltwandel> 3 {I} (Du kannst 3 {I} zahlen, um diesen Charakter auf einen deiner Pocahontas-Charaktere auszuspielen.)",
       },
       {
         title: "Beruhigende Worte",
@@ -34,10 +35,12 @@ export const pocahontasPeacekeeperIconicI18n: Record<Languages, I18nProperties> 
     version: "Gardienne de la paix",
     text: [
       {
-        title: "<Alter> 3 {I}",
+        title:
+          "<Alter> 3 {I} (Vous pouvez payer 3 {I} pour jouer ce personnage sur l'un de vos personnages Pocahontas.)",
       },
       {
-        title:
+        title: "Paroles apaisantes",
+        description:
           "Lorsque vous jouez ce personnage via sa capacité <Alter>, si aucun de vos personnages n'a défié ce tour-ci, les personnages ne peuvent pas défier jusqu'au début de votre prochain tour.",
       },
     ],
@@ -47,7 +50,8 @@ export const pocahontasPeacekeeperIconicI18n: Record<Languages, I18nProperties> 
     version: "Pacificatrice",
     text: [
       {
-        title: "<Trasformazione> 3 {I}",
+        title:
+          "<Trasformazione> 3 {I} (Puoi pagare 3 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Pocahontas.)",
       },
       {
         title: "Voce Rassicurante",

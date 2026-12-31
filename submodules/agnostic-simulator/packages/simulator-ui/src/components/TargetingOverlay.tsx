@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import type { SimulatorTargetingIntent } from "@tcg/simulator-contract";
 
-import { TargetingArrow } from "./TargetingArrow";
+import { TargetingArrow, type TargetingArrowVariant } from "./TargetingArrow";
 import { TargetingPreviewBadge } from "./TargetingPreviewBadge";
 import { TargetingSpotlight } from "./TargetingSpotlight";
 
@@ -18,6 +18,8 @@ interface TargetingLine {
 interface Rect {
   left: number;
   top: number;
+  width: number;
+  height: number;
 }
 
 export interface TargetingOverlayProps {
@@ -28,6 +30,13 @@ export interface TargetingOverlayProps {
   showSpotlight?: boolean;
   arrowColor?: string;
   className?: string;
+  /** Portalled sources may connect to authorized board anchors outside their plane. */
+  globalAnchors?: boolean;
+  anchorEdges?: boolean;
+  /** Follow animated and draggable anchors even when their sizes are unchanged. */
+  trackAnchors?: boolean;
+  animated?: boolean;
+  variant?: TargetingArrowVariant;
 }
 
 function cssEscape(value: string): string {
@@ -46,6 +55,11 @@ export function TargetingOverlay({
   showSpotlight = true,
   arrowColor,
   className,
+  globalAnchors = false,
+  anchorEdges = false,
+  trackAnchors = false,
+  animated = true,
+  variant = "candidate",
 }: TargetingOverlayProps) {
   const [lines, setLines] = useState<TargetingLine[]>([]);
   const [containerRect, setContainerRect] = useState<DOMRect | null>(null);
@@ -56,17 +70,26 @@ export function TargetingOverlay({
     entityId: string,
     rect: DOMRect | null,
   ): Rect | null => {
-    const el = container.querySelector(entitySelector(entityId));
+    const el =
+      container.querySelector(entitySelector(entityId)) ??
+      (globalAnchors ? document.querySelector(entitySelector(entityId)) : null);
     if (!el || !rect) return null;
     const r = el.getBoundingClientRect();
-    return { left: r.left - rect.left + r.width / 2, top: r.top - rect.top + r.height / 2 };
+    return {
+      left: r.left - rect.left + r.width / 2,
+      top: r.top - rect.top + r.height / 2,
+      width: r.width,
+      height: r.height,
+    };
   };
 
   const updateLines = () => {
     const container = document.querySelector(containerSelector);
     if (!container) return;
     const cRect = container.getBoundingClientRect();
-    setContainerRect(cRect);
+    setContainerRect((previous) =>
+      previous?.width === cRect.width && previous.height === cRect.height ? previous : cRect,
+    );
 
     const newLines: TargetingLine[] = [];
     for (const intent of targetingIntents) {
@@ -78,10 +101,7 @@ export function TargetingOverlay({
         if (!targetCenter) continue;
         newLines.push({
           id: `${intent.id}-${targetId}`,
-          x1: sourceCenter.left,
-          y1: sourceCenter.top,
-          x2: targetCenter.left,
-          y2: targetCenter.top,
+          ...targetingEndpoints(sourceCenter, targetCenter, anchorEdges),
           preview: intent.preview,
         });
       }
@@ -100,10 +120,36 @@ export function TargetingOverlay({
         });
       }
     }
-    setLines(newLines);
+    setLines((previous) =>
+      trackAnchors &&
+      previous.length === newLines.length &&
+      previous.every((line, index) => {
+        const next = newLines[index]!;
+        return (
+          line.id === next.id &&
+          line.x1 === next.x1 &&
+          line.y1 === next.y1 &&
+          line.x2 === next.x2 &&
+          line.y2 === next.y2 &&
+          line.preview === next.preview
+        );
+      })
+        ? previous
+        : newLines,
+    );
   };
 
   useEffect(() => {
+    if (trackAnchors && targetingIntents.length) {
+      const track = () => {
+        updateLines();
+        rafRef.current = requestAnimationFrame(track);
+      };
+      track();
+      return () => {
+        if (rafRef.current !== undefined) cancelAnimationFrame(rafRef.current);
+      };
+    }
     const schedule = () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       rafRef.current = requestAnimationFrame(updateLines);
@@ -114,13 +160,39 @@ export function TargetingOverlay({
     const boardEl = document.querySelector(containerSelector);
     if (boardEl) resizeObserver.observe(boardEl);
     window.addEventListener("resize", schedule);
+    window.addEventListener("scroll", schedule, true);
+    // Anchors can mount after a portal or canvas initializes. Ignore our own geometry updates.
+    const mutations = new MutationObserver((records) => {
+      if (
+        records.some(
+          (record) =>
+            !(record.target instanceof Element && record.target.closest(".targeting-overlay")),
+        )
+      )
+        schedule();
+    });
+    if (boardEl)
+      mutations.observe(globalAnchors ? document.body : boardEl, {
+        childList: true,
+        subtree: true,
+      });
 
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       resizeObserver.disconnect();
+      mutations.disconnect();
+      window.removeEventListener("scroll", schedule, true);
       window.removeEventListener("resize", schedule);
     };
-  }, [targetingIntents, containerSelector, entitySelector, zoneSelector]);
+  }, [
+    targetingIntents,
+    containerSelector,
+    entitySelector,
+    zoneSelector,
+    globalAnchors,
+    anchorEdges,
+    trackAnchors,
+  ]);
 
   if (!lines.length || !containerRect) return null;
 
@@ -162,7 +234,8 @@ export function TargetingOverlay({
             x2={line.x2}
             y2={line.y2}
             curved
-            animated
+            animated={animated}
+            variant={variant}
             color={arrowColor}
           />
         ))}
@@ -181,4 +254,19 @@ export function TargetingOverlay({
       )}
     </div>
   );
+}
+
+function targetingEndpoints(source: Rect, target: Rect, edges: boolean) {
+  const point = (from: Rect, to: Rect) => {
+    const dx = to.left - from.left,
+      dy = to.top - from.top;
+    const fraction =
+      edges && (dx || dy)
+        ? Math.min(Math.abs((from.width / 2 + 3) / dx), Math.abs((from.height / 2 + 3) / dy), 0.45)
+        : 0;
+    return { x: from.left + dx * fraction, y: from.top + dy * fraction };
+  };
+  const a = point(source, target),
+    b = point(target, source);
+  return { x1: a.x, y1: a.y, x2: b.x, y2: b.y };
 }

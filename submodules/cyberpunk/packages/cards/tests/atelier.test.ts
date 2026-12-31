@@ -260,8 +260,7 @@ describe("cyberpunkPrintingEffectiveRarityCode", () => {
 
 describe("getCyberpunkPrintingImageUrl", () => {
   it("builds a CDN URL from (setCode, collectorNumber) matching the catalog transform", () => {
-    // Verbatim parity with `cyberpunkCardImageUrl` in
-    // `platform/apps/general-api/src/modules/cyberpunk/service.ts`.
+    // Keep these URLs in sync with the catalog's `cyberpunkCardImageUrl`.
     expect(getCyberpunkPrintingImageUrl("promo", "N001")).toBe(
       "https://cdn.tcg.online/public/cyberpunk/cards/promo/n001.webp",
     );
@@ -271,9 +270,9 @@ describe("getCyberpunkPrintingImageUrl", () => {
   });
 
   it("normalizes Greek-prefix collector numbers to ASCII for the asset path", () => {
-    // α062 → a062, β008 → b008 (the assets repo layout). Catalog parity.
-    expect(getCyberpunkPrintingImageUrl("welcometonightcityretail", "\u03b1062")).toBe(
-      "https://cdn.tcg.online/public/cyberpunk/cards/welcometonightcityretail/a062.webp",
+    // Use real files from the alpha and beta sets.
+    expect(getCyberpunkPrintingImageUrl("alpha", "\u03b1001")).toBe(
+      "https://cdn.tcg.online/public/cyberpunk/cards/alpha/a001.webp",
     );
     expect(getCyberpunkPrintingImageUrl("theheistbetastarterdeck", "\u03b2008")).toBe(
       "https://cdn.tcg.online/public/cyberpunk/cards/theheistbetastarterdeck/b008.webp",

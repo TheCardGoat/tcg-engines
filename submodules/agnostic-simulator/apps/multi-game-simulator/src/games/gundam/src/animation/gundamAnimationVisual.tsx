@@ -1,36 +1,23 @@
 import type { SimulatorEntity } from "@tcg/simulator-contract";
-import type { SimulatorEntityVisualProps } from "@tcg/simulator-ui";
+import { CARD_FACE_WIDTH, type SimulatorEntityVisualProps } from "@tcg/simulator-ui";
 import type { CSSProperties } from "react";
 
+import { toSimulatorEntity } from "../components/ui/card/to-simulator-entity.ts";
 import { GameCardVisual } from "../components/ui/GameCard.tsx";
-import {
-  CARD_IMAGE_DIMENSIONS,
-  GUNDAM_FULL_CARD_ASPECT_RATIO,
-  type CardSize,
-} from "../components/ui/card/card-image-format.ts";
+import { CARD_IMAGE_DIMENSIONS, type CardSize } from "../components/ui/card/card-image-format.ts";
 import type { CardType, GameCardData } from "../components/ui/types.ts";
 
 export function gundamAnimationEntityForCard(card: GameCardData, ownerId: string): SimulatorEntity {
+  const projected = toSimulatorEntity(card, { ownerId });
+  if (card.faceDown) {
+    // Transfers and flips refer to the instance even while its printed face is concealed.
+    return { ...projected, id: card.id ?? projected.id };
+  }
   return {
+    ...projected,
     id: card.id ?? `${ownerId}:${card.name}`,
-    title: card.name,
     subtitle: card.cardType ?? "card",
     kind: simulatorKind(card.cardType),
-    ownerId,
-    face: card.faceDown ? "hidden" : "public",
-    imageAspectRatio: GUNDAM_FULL_CARD_ASPECT_RATIO,
-    states: card.exerted ? ["rested"] : [],
-    stats: [
-      ...(card.cost === undefined ? [] : [{ label: "Cost", value: String(card.cost) }]),
-      ...(card.ap === undefined || card.ap === null
-        ? []
-        : [{ label: "AP", value: String(card.ap) }]),
-      ...(card.hp === undefined || card.hp === null
-        ? []
-        : [{ label: "HP", value: String(card.hp) }]),
-    ],
-    traits: [...(card.traits ?? [])],
-    ...(card.img ? { imageUrl: card.img } : {}),
     dataAttributes: {
       cardType: card.cardType,
       color: card.color,
@@ -47,6 +34,7 @@ export function GundamSimulatorEntityVisual({
   density,
   className,
   presentation,
+  faceProps,
 }: SimulatorEntityVisualProps) {
   const attributes = entity.dataAttributes ?? {};
   const cardType = cardTypeOf(attributes.cardType, entity.subtitle);
@@ -59,7 +47,14 @@ export function GundamSimulatorEntityVisual({
   const containerStyle: CSSProperties = {
     width: "100%",
     height: "100%",
-    containerType: "size",
+    ...(faceProps
+      ? {
+          width: faceProps.fill ? "100%" : CARD_FACE_WIDTH[faceProps.density ?? density],
+          height: "auto",
+          maxWidth: "100%",
+          aspectRatio: cardAspectRatio,
+        }
+      : { containerType: "size" }),
     display: "grid",
     placeItems: "center",
   };
@@ -67,19 +62,22 @@ export function GundamSimulatorEntityVisual({
     "--zone-card-width": string;
     "--zone-card-height": string;
   } = {
-    width: `min(100cqw, calc(100cqh * ${cardAspectRatio}))`,
+    width: faceProps ? "100%" : `min(100cqw, calc(100cqh * ${cardAspectRatio}))`,
     aspectRatio: `${cardWidth} / ${cardHeight}`,
     "--zone-card-width": "100%",
     "--zone-card-height": "100%",
   };
 
   return (
-    <div className={className} style={containerStyle}>
+    <div data-gundam-card-face="" className={className} style={containerStyle}>
       <div style={cardStyle}>
         <GameCardVisual
+          faceProps={faceProps}
           imageLoading="eager"
+          id={faceProps && entity.face === "public" ? entity.id : undefined}
           name={entity.title}
           cardType={cardType}
+          level={numberAttribute(undefined, entity, "Level")}
           img={entity.imageUrl}
           faceDown={entity.face === "hidden"}
           // Animation layers already own the visual's transform. Reapplying the
@@ -94,6 +92,10 @@ export function GundamSimulatorEntityVisual({
           cost={cost}
           ap={ap}
           hp={hp}
+          traits={entity.traits}
+          effect={entity.details?.rules
+            ?.map((rule) => [rule.label, rule.text].filter(Boolean).join(" "))
+            .join("\n")}
           damage={damage}
           size={cardSizeForDensity(density)}
           useContainerSize

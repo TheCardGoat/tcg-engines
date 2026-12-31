@@ -8,8 +8,8 @@ import {
   type ReactNode,
 } from "react";
 import { AspectRatio } from "@mantine/core";
-import { STANDARD_CARD_IMAGE_ASPECT_RATIO, type SimulatorEntity } from "@tcg/simulator-contract";
-import { ViewerSafeCardImage } from "@tcg/simulator-ui";
+import { STANDARD_CARD_IMAGE_ASPECT_RATIO } from "@tcg/simulator-contract";
+import { CyberpunkCardFace, cyberpunkCardEntity } from "./CyberpunkCardFace";
 import { useHasHover } from "../../../../lib/media-query";
 import { useCardPreview, type CardPreviewDetails } from "../CardPreview/CardPreviewContext";
 import { useCardInspect } from "./CardInspectContext";
@@ -71,41 +71,33 @@ export function CardImage({
   const cardBacks = useContext(CardBackContext);
   const backImageUrl =
     cardType === "legend" ? LEGEND_CARD_BACK : ((side ? cardBacks[side] : undefined) ?? CARD_BACK);
-  const src = faceDown || !imageUrl ? backImageUrl : imageUrl;
-  const entity: SimulatorEntity = {
-    id: faceDown ? "hidden-card" : alt || "card",
-    title: faceDown ? "Hidden card" : alt || "Card",
-    subtitle: cardType ?? "Card",
-    kind: "card",
-    ownerId: "viewer",
-    face: faceDown ? "hidden" : "public",
-    states: [],
-    stats: [],
-    traits: [],
+  const entity = cyberpunkCardEntity({
+    name: alt,
+    cardType,
     imageUrl,
     backImageUrl,
-    imageAspectRatio: CARD_ASPECT_RATIO,
-  };
+    face: faceDown ? "hidden" : "public",
+  });
   const imageRef = useRef<HTMLImageElement | null>(null);
   const { show, hide } = useCardPreview();
   const { inspect } = useCardInspect();
   const hasHover = useHasHover();
   // Face-down cards (deck/eddies/legend backs) don't reveal the actual card,
   // so previewing them adds no information.
-  const previewable = !disablePreview && !faceDown && !!imageUrl;
+  const previewable = !disablePreview && !faceDown && Boolean(imageUrl || previewDetails || alt);
   const hoverPreviewable = previewable && hasHover;
   const tapInspectable = previewable && inspectOnTap && !hasHover;
   const showPreview = useCallback(() => {
     if (!previewable) return;
 
     show({
-      imageUrl: src,
+      imageUrl,
       face: "public",
       alt,
       color,
       details: previewDetails ?? { name: alt },
     });
-  }, [alt, color, previewDetails, previewable, show, src]);
+  }, [alt, color, previewDetails, previewable, show, imageUrl]);
   const openInspect = useCallback(
     (event: MouseEvent<HTMLElement>) => {
       if (!tapInspectable) return;
@@ -114,13 +106,14 @@ export function CardImage({
       event.stopPropagation();
       hide();
       inspect({
-        imageUrl: src,
+        imageUrl,
         face: "public",
         name: previewDetails?.name ?? alt,
+        details: previewDetails,
         color,
       });
     },
-    [alt, color, hide, inspect, previewDetails?.name, src, tapInspectable],
+    [alt, color, hide, inspect, previewDetails, imageUrl, tapInspectable],
   );
 
   useEffect(() => {
@@ -146,10 +139,10 @@ export function CardImage({
       onBlur={hoverPreviewable ? () => hide() : undefined}
       onClick={tapInspectable ? openInspect : undefined}
     >
-      <ViewerSafeCardImage
+      <CyberpunkCardFace
         entity={entity}
-        alt={faceDown ? "Hidden card" : alt}
-        className={classes.img}
+        imageLoading="lazy"
+        details={previewDetails}
         imageRef={imageRef}
         onImageLoad={onImageLoad}
         onImageError={onImageError}

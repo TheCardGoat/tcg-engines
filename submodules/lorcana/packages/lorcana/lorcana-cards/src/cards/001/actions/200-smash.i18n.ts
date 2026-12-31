@@ -10,7 +10,7 @@ export const smashI18n: Record<Languages, I18nProperties> = {
     text: "Füge einem Charakter deiner Wahl 3 Schaden zu.",
   },
   fr: {
-    name: "FRACASSER !",
+    name: "Fracasser !",
     text: "Choisissez un personnage et infligez-lui 3 dommages.",
   },
   it: {

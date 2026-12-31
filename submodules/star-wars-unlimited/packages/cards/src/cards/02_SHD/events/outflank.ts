@@ -42,14 +42,6 @@ export const swuOutflank = {
       imageUrl: "https://cdn.starwarsunlimited.com//0201128_EN_Outflank_f7213b61fa.png",
     },
     {
-      id: "TWI_123",
-      artId: "5951",
-      setCode: "TWI",
-      collectorNumber: "123",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com//0201128_EN_Outflank_f7213b61fa.png",
-    },
-    {
       id: "2789865397",
       artId: "5951",
       setCode: "SHD",

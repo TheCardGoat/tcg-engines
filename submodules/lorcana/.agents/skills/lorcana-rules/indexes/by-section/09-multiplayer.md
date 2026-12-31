@@ -1,6 +1,6 @@
 # Section 9: Multiplayer
 
-**Comprehensive Rules Version 2.0.1** - Rule References 9.1-9.3
+**[Comprehensive Rules 2.3.0](https://files.disneylorcana.com/CRUpdate_EN_Oct-2026.pdf) index** - Rule References 9.1-9.3
 
 ## Overview
 

@@ -152,7 +152,7 @@ export const ladyBarthimont = defineCard(fabCardIdentitiesByCanonicalId.rpqF9GbW
                     type: "search",
                     zones: ["deck"],
                     filter: {
-                      moniker: "Specialization",
+                      hasKeyword: "specialization",
                     },
                     mayFail: true,
                     to: {

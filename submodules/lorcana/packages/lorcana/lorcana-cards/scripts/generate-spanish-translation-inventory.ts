@@ -11,12 +11,13 @@
  */
 
 import fs from "node:fs";
+import { extractI18nRecordFromExistingFile } from "./generators/file-generator";
 import path from "node:path";
 
 const PACKAGE_ROOT = path.resolve(import.meta.dir, "..");
 const CARDS_ROOT = path.join(PACKAGE_ROOT, "src/cards");
 const CANONICAL_CARDS_PATH = path.join(PACKAGE_ROOT, "src/data/canonical-cards.json");
-const PRINTINGS_PATH = path.join(PACKAGE_ROOT, "src/data/printings.json");
+const PRINTINGS_PATH = path.join(PACKAGE_ROOT, "src/data/cards.aux.printing-metadata.json");
 const IDENTITY_REGISTRY_PATH = path.join(PACKAGE_ROOT, "src/data/cards.identity-registry.json");
 const OUTPUT_PATH = path.join(PACKAGE_ROOT, "data/spanish-translation-inventory.csv");
 
@@ -26,7 +27,7 @@ interface CanonicalCard {
   cardType: string;
   name: string;
   version?: string;
-  rulesText: string;
+  rulesText?: string;
 }
 
 interface Printing {
@@ -34,6 +35,7 @@ interface Printing {
   gameCardId: string;
   set: string;
   cardNumber: number;
+  collectorNumber?: string;
   flavorText?: string;
 }
 
@@ -82,8 +84,11 @@ function i18nFileByShortId(): Map<string, string> {
   return filesByShortId;
 }
 
-function csvValue(value: string | number): string {
-  return `"${String(value).replaceAll('"', '""')}"`;
+export function csvValue(value: string | number): string {
+  // Normalize line endings only in the translator's export. Preserve the
+  // line breaks, intentional indentation and literal quotes inside cells.
+  const text = String(value).replace(/[ \t]*(?:\r\n?|\n)/g, "\n");
+  return `"${text.replaceAll('"', '""')}"`;
 }
 
 function main(): void {
@@ -103,32 +108,35 @@ function main(): void {
       const i18nFile = i18nPaths.get(card.id);
       if (!i18nFile) throw new Error(`Missing i18n file for ${printingId} (${card.id})`);
 
-      const [, setCode = "", collectorNumber = ""] =
-        printingId.match(/^(.+)-(\d+)(?:-[^-]+)?$/) ?? [];
-      if (!setCode || !collectorNumber) {
-        throw new Error(`Unexpected printing id ${printingId}`);
-      }
       const printing = printings[printingId];
+      if (!printing) throw new Error("Missing printing metadata for " + printingId);
+      const locales = extractI18nRecordFromExistingFile(
+        fs.readFileSync(path.join(PACKAGE_ROOT, i18nFile), "utf8"),
+      );
+      if (!locales?.en || !locales.es) throw new Error("Missing language in " + i18nFile);
+      const translated = JSON.stringify(locales.es) !== JSON.stringify(locales.en);
 
       return [
         printingId,
         card.id,
         card.canonicalId,
-        printing?.set ?? setCode,
-        printing?.cardNumber ?? Number(collectorNumber),
+        printing.set,
+        printing.collectorNumber ?? String(printing.cardNumber),
         card.cardType,
         card.name,
         card.version ?? "",
-        card.rulesText,
+        card.rulesText ?? "",
         printing?.flavorText ?? "",
         i18nFile,
-        "pending",
+        translated ? "translated" : "pending",
       ];
     })
     .sort((left, right) => left[0].localeCompare(right[0], "en"));
 
   if (rows.length !== i18nPaths.size) {
-    throw new Error(`Expected ${i18nPaths.size} rows from card i18n files, generated ${rows.length}`);
+    throw new Error(
+      `Expected ${i18nPaths.size} rows from card i18n files, generated ${rows.length}`,
+    );
   }
 
   const header = [
@@ -151,4 +159,4 @@ function main(): void {
   console.log(`Wrote ${rows.length} Spanish translation inventory rows to ${OUTPUT_PATH}`);
 }
 
-main();
+if (import.meta.main) main();

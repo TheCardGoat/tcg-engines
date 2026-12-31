@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { hctorRiveraGoneToPiecesI18n } from "./121-hector-rivera-gone-to-pieces.i18n";
+
 import { singer } from "../../../helpers/abilities/singer";
 
 export const hctorRiveraGoneToPieces: CharacterCard = {
@@ -31,14 +32,15 @@ export const hctorRiveraGoneToPieces: CharacterCard = {
   lore: 1,
   inkable: true,
   externalIds: {
-    lorcast: "crd_5f7b5237476649afba3b201770efe75f",
+    lorcast: "crd_f476fbdebdae4dbcb2e5f3ed3818f845",
+    tcgPlayer: "722471",
   },
   text: [
     {
       title: "Singer 6",
     },
     {
-      title: "Feel the Music",
+      title: "FEEL THE MUSIC",
       description:
         "While you have a song card in your discard, this character gets +1 {L} and gains Evasive.",
     },

@@ -27,17 +27,17 @@ export const dinnerBellI18n: Record<Languages, I18nProperties> = {
       {
         title: "Tu sais ce qui se passe",
         description:
-          "{E}, 2 {I} — Choisissez l'un de vos personnages blessés et piochez une carte pour chaque jeton Dommage sur lui, puis bannissez-le.",
+          "{E}, 2 {I} — Choisissez l'un de vos personnages et piochez une carte pour chaque dommage sur lui, puis bannissez-le.",
       },
     ],
   },
   it: {
-    name: "Dinner Bell",
+    name: "Campanella della Cena",
     text: [
       {
-        title: "You Know What Happens",
+        title: "Tu Sai Bene Cosa Succede",
         description:
-          "{E}, 2 {I} — Draw cards equal to the damage on chosen character of yours, then banish them.",
+          "{E}, 2 {I} — Pesca carte pari al danno su un tuo personaggio a tua scelta, poi esilialo.",
       },
     ],
   },

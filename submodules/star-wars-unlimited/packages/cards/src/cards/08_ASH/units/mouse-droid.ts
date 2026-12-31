@@ -39,6 +39,22 @@ export const swuMouseDroid = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010237_EN_Mouse_Droid_67bf6c4712.png",
     },
+    {
+      id: "1035695112",
+      artId: "swu-db:1035695112",
+      setCode: "ASH",
+      collectorNumber: "501",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/501.png",
+    },
+    {
+      id: "3711942115",
+      artId: "swu-db:3711942115",
+      setCode: "ASH",
+      collectorNumber: "739",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/739.png",
+    },
   ],
   abilities: [
     {

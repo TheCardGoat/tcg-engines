@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { cardTestsForReview } from "./audit-card-test-quality.mjs";
 import { auditCardReleaseAudit, renderReleaseAuditDoc } from "./audit-card-release-audit.mjs";
 import {
   currentUnitDigests,
@@ -28,6 +29,7 @@ function parseArguments(argv) {
       : DEFAULT_PACKAGE_ROOT;
   return {
     packageRoot,
+    invalidateStale: argv.includes("--invalidate-stale"),
     excludeOpenGaps: argv.includes("--exclude-open-gaps"),
     migrateFromDocs: argv.includes("--migrate-from-docs"),
     refreshReviewedUnits: parseOption(argv, "--refresh-reviewed-units"),
@@ -133,6 +135,28 @@ export function mapOpenGapUnits(report, gaps) {
   return { openGapUnits, errors };
 }
 
+// A monthly import can change a reviewed card, test, or family membership.
+// Invalidate that exact review. Never copy a reviewer onto new source bytes.
+export function invalidateChangedReviews({ evidence, report, readDigests, generatedAt }) {
+  const rows = new Map(report.unitsAll.map((unit) => [unit.unit, unit]));
+  const units = {};
+  const removed = [];
+  for (const [name, review] of Object.entries(evidence.units)) {
+    const unit = rows.get(name);
+    if (!unit)
+      throw new Error(`Missing reviewed card ${name}. Check the import before reconciliation.`);
+    const current = readDigests(name);
+    const reasons = ["definitionSha256", "i18nSha256", "testSha256"].filter(
+      (field) => current[field] !== review[field],
+    );
+    if (!sameStrings(canonicalIds(unit.cards), canonicalIds(review.coveredCanonicalIds)))
+      reasons.push("coveredCanonicalIds");
+    if (reasons.length === 0) units[name] = review;
+    else removed.push({ unit: name, reasons });
+  }
+  return { evidence: removed.length ? { ...evidence, generatedAt, units } : evidence, removed };
+}
+
 export function reconcileEvidenceAgainstOpenGaps({ evidence, report, gaps }) {
   const errors = validateGapRegistry(gaps);
   if (errors.length > 0) return { ok: false, errors, evidence, removed: [] };
@@ -224,7 +248,10 @@ export function prepareReviewedEvidenceRefresh({
   };
 }
 
-export function auditCardReleaseConsistency({ packageRoot = DEFAULT_PACKAGE_ROOT } = {}) {
+export function auditCardReleaseConsistency({
+  packageRoot = DEFAULT_PACKAGE_ROOT,
+  includeQueue = false,
+} = {}) {
   const report = auditCardReleaseAudit({ packageRoot });
   const evidence = loadReleaseEvidence(packageRoot, { required: true });
   const gaps = readGaps(packageRoot);
@@ -285,10 +312,22 @@ export function auditCardReleaseConsistency({ packageRoot = DEFAULT_PACKAGE_ROOT
   if (rendered !== docs)
     errors.push("generated audit document is stale; run the write-docs command");
 
+  const testReview = includeQueue ? cardTestsForReview(packageRoot, unitsByName.keys()) : [];
   return {
     ok: errors.length === 0,
     errors,
     auditedUnits: evidenceMarks.length,
+    ...(includeQueue && {
+      testReview,
+      testReviewUnits: testReview.length,
+      awaitingReview: [...unitsByName.keys()]
+        .filter((unit) => !Object.hasOwn(evidence.units, unit))
+        .sort(),
+      families: gaps.families
+        .filter((f) => f.status !== "resolved")
+        .map((f) => f.family)
+        .sort(),
+    }),
     openGapFamilies: gaps.families.filter((family) => family.status !== "resolved").length,
     openGapMembers: [...openGapUnits.values()].reduce(
       (total, families) => total + families.length,
@@ -354,6 +393,7 @@ function migrateEvidenceFromDocs(packageRoot, useHead) {
 export async function run(argv = process.argv.slice(2)) {
   const {
     packageRoot,
+    invalidateStale,
     excludeOpenGaps,
     migrateFromDocs,
     refreshReviewedUnits,
@@ -361,10 +401,15 @@ export async function run(argv = process.argv.slice(2)) {
     useHead,
   } = parseArguments(argv);
   const mutationCount =
-    Number(excludeOpenGaps) + Number(migrateFromDocs) + Number(refreshReviewedUnits !== undefined);
+    Number(invalidateStale) +
+    Number(excludeOpenGaps) +
+    Number(migrateFromDocs) +
+    Number(refreshReviewedUnits !== undefined);
+  if (mutationCount && argv.includes("--queue-json"))
+    throw new Error("The queue report is read-only");
   if (mutationCount > 1) {
     throw new Error(
-      "Choose only one mutation: --exclude-open-gaps, --migrate-from-docs, or --refresh-reviewed-units",
+      "Choose only one mutation: --invalidate-stale, --exclude-open-gaps, --migrate-from-docs, or --refresh-reviewed-units",
     );
   }
   if (reviewedBy !== undefined && refreshReviewedUnits === undefined) {
@@ -374,6 +419,28 @@ export async function run(argv = process.argv.slice(2)) {
     throw new Error(
       "--use-head is only valid with --migrate-from-docs; review refresh always hashes current files",
     );
+  }
+  if (invalidateStale) {
+    const report = auditCardReleaseAudit({ packageRoot });
+    if (!report.authoredSideOk || report.orphanCatalogUnits.length > 0) {
+      throw new Error("Resolve authored card gaps before invalidating stale reviews.");
+    }
+    const result = invalidateChangedReviews({
+      evidence: loadReleaseEvidence(packageRoot, { required: true }),
+      report,
+      readDigests: (name) => currentUnitDigests(packageRoot, name),
+      generatedAt: currentLocalDate(),
+    });
+    if (result.removed.length > 0) {
+      writeFileSync(
+        releaseEvidencePath(packageRoot),
+        `${JSON.stringify(result.evidence, null, 2)}\n`,
+      );
+    }
+    process.stdout.write(
+      `${JSON.stringify({ ok: true, removed: result.removed, retainedUnits: Object.keys(result.evidence.units).length }, null, 2)}\n`,
+    );
+    return 0;
   }
   if (refreshReviewedUnits !== undefined) {
     const unitNames = parseRefreshReviewedUnits(refreshReviewedUnits);
@@ -434,7 +501,10 @@ export async function run(argv = process.argv.slice(2)) {
     );
     return 0;
   }
-  const result = auditCardReleaseConsistency({ packageRoot });
+  const result = auditCardReleaseConsistency({
+    packageRoot,
+    includeQueue: argv.includes("--queue-json"),
+  });
   process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
   return result.ok ? 0 : 1;
 }

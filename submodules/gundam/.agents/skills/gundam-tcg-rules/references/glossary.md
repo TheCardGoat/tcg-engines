@@ -1,9 +1,9 @@
 ---
 official_source:
   publisher: "Bandai"
-  url: "https://www.gundam-gcg.com/en/pdf/comprehensiverules_en.pdf?260917="
+  url: "https://www.gundam-gcg.com/en/pdf/comprehensiverules_en.pdf?261016"
   relation: "current_index"
-  copy_version: "1.7.0"
+  copy_version: "1.10.0"
 ---
 
 # Gundam Glossary
@@ -21,7 +21,7 @@ Load this file before rules-facing Gundam work. Use these terms in player-facing
 ## Card Values
 
 - AP: Attack Points. A Unit deals battle damage equal to its AP.
-- HP: Hit Points. A Unit, Base, or Shield is destroyed when damage causes HP to reach zero or less.
+- HP: Hit Points. A Unit, Base, or Shield is destroyed when damage causes HP to reach zero or less. For effects, use current HP after modifiers and damage counters. Apply this to both sides of a comparison and to ties for highest or lowest HP. See [official Q96](https://www.gundam-gcg.com/en/rules/faqs/list.php?sub_category=HP).
 - Lv.: Resource-level requirement. A player can play a card only when their resource count is at least that Lv.
 - Cost: Number of active Resources rested to play a card or activate an effect.
 - Color: Blue, green, red, white, or purple.
@@ -81,7 +81,7 @@ Load this file before rules-facing Gundam work. Use these terms in player-facing
 - <Breach>: Deals additional damage to the first card in the enemy shield area after destroying an enemy Unit with battle damage.
 - <Repair>: Heals damage at end of turn.
 - <Blocker>: Rest this active Unit during the Block Step to change the attack target to it.
-- <First Strike>: Deals battle damage before the enemy during the Damage Step.
+- <First Strike>: Deals battle damage before the enemy during the Damage Step, including battles that skip the Attack Step.
 - <High-Maneuver>: While attacking, enemy Units cannot activate <Blocker>.
 - <Suppression>: Deals damage to the first two Shields simultaneously when damaging enemy Shields.
 - Development: Keyword effect typically nested in timing keywords.

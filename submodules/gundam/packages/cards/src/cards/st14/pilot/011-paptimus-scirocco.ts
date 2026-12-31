@@ -1,0 +1,85 @@
+import type { CardEffect, PilotCard } from "@tcg/gundam-types";
+
+export const st14PaptimusScirocco011: PilotCard = {
+  cardNumber: "ST14-011",
+  name: "Paptimus Scirocco",
+  type: "pilot",
+  color: "white",
+  traits: ["titans", "jupitris", "newtype"],
+  id: "ST14-011",
+  canonicalId: "ST14-011",
+  externalIds: { bandai: "gundam:st14-011" },
+  slug: "paptimus-scirocco-st14-011",
+  displayName: "Paptimus Scirocco",
+  rulesText:
+    "【Burst】Add this card to your hand.\n【Attack】Choose 1 enemy Unit. Reduce its AP during this battle by an amount equal to the number of rested enemy Units.",
+  set: { code: "ST14", name: "Heavy Dominion [ST14]", packageId: "616014" },
+  printNumber: "ST14-011",
+  printings: [
+    {
+      id: "ST14-011",
+      artId: "ST14-011",
+      setCode: "ST14",
+      collectorNumber: "ST14-011",
+      cardNumber: "ST14-011",
+      set: { code: "ST14", name: "Heavy Dominion [ST14]", packageId: "616014" },
+      rarity: "common",
+      finish: "standard",
+      imageUrl: "",
+      sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/ST14-011.webp?261016",
+      productName: "Heavy Dominion [ST14]",
+    },
+    {
+      id: "ST14-011-p1",
+      artId: "ST14-011_p1",
+      setCode: "ST14",
+      collectorNumber: "ST14-011-p1",
+      cardNumber: "ST14-011",
+      set: { code: "ST14", name: "Heavy Dominion [ST14]", packageId: "616014" },
+      rarity: "common",
+      finish: "parallel",
+      imageUrl: "",
+      sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/ST14-011_p1.webp?261016",
+      productName: "Heavy Dominion [ST14]",
+    },
+  ],
+  selectedPrintingId: "ST14-011",
+  imageUrl: "",
+  sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/ST14-011.webp?261016",
+  legality: "legal",
+  sourceTitle: "Mobile Suit Z Gundam",
+  level: 4,
+  cost: 1,
+  apBonus: 2,
+  hpBonus: 1,
+  effect:
+    "【Burst】Add this card to your hand.\n【Attack】Choose 1 enemy Unit. Reduce its AP during this battle by an amount equal to the number of rested enemy Units.",
+  effects: [
+    {
+      type: "triggered",
+      activation: { timing: ["burst"] },
+      directives: [{ action: { action: "addSelfToHand" } }],
+      sourceText: "【Burst】Add this card to your hand.",
+    },
+    {
+      type: "triggered",
+      activation: { timing: ["attack"] },
+      directives: [
+        {
+          action: {
+            action: "statModifierByCount",
+            target: { owner: "opponent", cardType: "unit", count: 1 },
+            countFilter: { owner: "opponent", cardType: "unit", state: "rested" },
+            stat: "ap",
+            amountPerMatch: -1,
+            duration: "thisBattle",
+          },
+        },
+      ],
+      sourceText:
+        "【Attack】Choose 1 enemy Unit. Reduce its AP during this battle by an amount equal to the number of rested enemy Units.",
+    },
+  ] as CardEffect[],
+  keywordEffects: [],
+  rarity: "common",
+};

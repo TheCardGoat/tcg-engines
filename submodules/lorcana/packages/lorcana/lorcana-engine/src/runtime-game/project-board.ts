@@ -1,3 +1,4 @@
+import { effectPaymentForViewer } from "./effect-payment-view";
 import {
   buildEngineProjectionSnapshot,
   type EngineBoardProjection,
@@ -908,28 +909,34 @@ export function projectLorcanaBoardView(
     activeEffects: projection.activeEffects,
     pendingEffects: projection.pendingEffects
       .filter((pendingEffect) => pendingEffect.source !== "priority")
-      .map((pendingEffect) => ({
-        ...pendingEffect,
-        abilityIndex:
-          pendingEffect.source === "game" &&
-          pendingEffect.payload &&
-          typeof pendingEffect.payload === "object" &&
-          "abilityIndex" in pendingEffect.payload &&
-          typeof pendingEffect.payload.abilityIndex === "number"
-            ? pendingEffect.payload.abilityIndex
-            : undefined,
-        selectionContext:
-          pendingEffect.source === "game" &&
-          pendingEffect.payload &&
-          typeof pendingEffect.payload === "object" &&
-          "selectionContext" in pendingEffect.payload
-            ? ((
-                pendingEffect.payload as {
-                  selectionContext?: LorcanaProjectedBoardView["bagEffects"][number]["selectionContext"];
-                }
-              ).selectionContext ?? undefined)
-            : undefined,
-      })),
+      .map((originalEffect) => {
+        const native = state.G.pendingEffects.find((entry) => entry.id === originalEffect.id);
+        const pendingEffect = native
+          ? { ...originalEffect, payload: effectPaymentForViewer(native, roleCtx) }
+          : originalEffect;
+        return {
+          ...pendingEffect,
+          abilityIndex:
+            pendingEffect.source === "game" &&
+            pendingEffect.payload &&
+            typeof pendingEffect.payload === "object" &&
+            "abilityIndex" in pendingEffect.payload &&
+            typeof pendingEffect.payload.abilityIndex === "number"
+              ? pendingEffect.payload.abilityIndex
+              : undefined,
+          selectionContext:
+            pendingEffect.source === "game" &&
+            pendingEffect.payload &&
+            typeof pendingEffect.payload === "object" &&
+            "selectionContext" in pendingEffect.payload
+              ? ((
+                  pendingEffect.payload as {
+                    selectionContext?: LorcanaProjectedBoardView["bagEffects"][number]["selectionContext"];
+                  }
+                ).selectionContext ?? undefined)
+              : undefined,
+        };
+      }),
     pendingChoice: pendingChoice
       ? {
           type: pendingChoice.type,

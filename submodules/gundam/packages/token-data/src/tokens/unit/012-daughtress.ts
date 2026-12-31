@@ -21,7 +21,7 @@ export const tDaughtress012: UnitCard = {
       },
       rarity: "common",
       finish: "standard",
-      imageUrl: "",
+      imageUrl: "https://cdn.tcg.online/public/gundam/cards/t/T-012.webp",
     },
   ],
   level: 0,

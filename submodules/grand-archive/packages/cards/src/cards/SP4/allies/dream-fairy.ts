@@ -108,6 +108,13 @@ export const dreamFairy: GrandArchiveCard<GrandArchiveAbilityDefinition, "card">
                   key: "returned-ally-name",
                   characteristic: "card-name",
                 },
+                condition: {
+                  kind: "controls-subject",
+                  player: "controller",
+                  subject: {
+                    kind: "source",
+                  },
+                },
                 duration: {
                   kind: "while-source-on-field",
                 },

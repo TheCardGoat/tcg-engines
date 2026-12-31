@@ -494,6 +494,16 @@ export const EFFECT_LEAF_CONTRACTS: readonly EffectLeafContract[] = [
     edgeExpected: false,
   },
   {
+    type: "cut",
+    cr: "8.5.59",
+    effect: { type: "cut" },
+    setup: { effectResolutionOptionId: "2" },
+    primary: (g) =>
+      g.committedEvents().some((event) => event.name === "cut" && event.data.count === 2),
+    happyExpected: true,
+    edgeExpected: false,
+  },
+  {
     type: "opt",
     cr: "8.5.22",
     effect: { type: "opt", count: 2 },
@@ -1022,9 +1032,20 @@ export const EFFECT_LEAF_CONTRACTS: readonly EffectLeafContract[] = [
       completeOn: "banish",
       filter: { color: ["red"] },
     },
-    primary: (g) => g.getState().players[bravoId(g)]!.activeContract,
-    happyExpected: "banish opponents' red cards",
-    edgeExpected: null,
+    // The test drains through combat close. The task must have been
+    // registered on hit and must already have expired at that boundary.
+    primary: (g) => ({
+      registered: g
+        .committedEvents()
+        .some(
+          (event) =>
+            event.name === "set-status" &&
+            event.data.status === "contract:banish opponents' red cards",
+        ),
+      activeAfterClose: g.getState().players[bravoId(g)]!.activeContract,
+    }),
+    happyExpected: { registered: true, activeAfterClose: null },
+    edgeExpected: { registered: false, activeAfterClose: null },
   },
   {
     type: "take-extra-turn",

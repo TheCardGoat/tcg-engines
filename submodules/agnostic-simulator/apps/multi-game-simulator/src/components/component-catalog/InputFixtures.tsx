@@ -1,3 +1,4 @@
+import { sharedFixtures } from "./fixture-registry";
 import { useId, useState } from "react";
 import type { SimulatorEntity, SimulatorTable } from "@tcg/simulator-contract";
 import {
@@ -27,21 +28,6 @@ import {
 import { LiveFixtureFrame as Frame } from "./LiveFixtureFrame";
 import classes from "./LiveFixtures.module.css";
 
-export const inspectionFixtureComponents = [
-  "CardInspector",
-  "CardDetailSheet",
-  "CardActionPicker",
-  "CardInteractionFrame",
-  "ChoiceChips",
-  "ChoiceModal",
-  "ChoiceResolutionOverlay",
-  "PromptBanner",
-  "TargetFilterModal",
-  "ResolvingEntityStage",
-  "CardPresentationPlane",
-  "PendingResolutionCards",
-  "CardInspectionDialog",
-] as const;
 export function InspectionFixtures({
   entities,
   table,
@@ -242,12 +228,6 @@ export function InspectionFixtures({
     </>
   );
 }
-export const dragFixtureComponents = [
-  "PointerDragDropSurface",
-  "PointerDraggable",
-  "PointerDroppable",
-  "DropTargetFrame",
-] as const;
 export function DragFixtures({ entities }: { entities: readonly SimulatorEntity[] }) {
   const card = entities.find((e) => e.face === "public");
   const [disabled, setDisabled] = useState(false);
@@ -262,7 +242,10 @@ export function DragFixtures({ entities }: { entities: readonly SimulatorEntity[
     </div>
   );
   return (
-    <Frame title="Pointer, touch and keyboard drag/drop" components={dragFixtureComponents}>
+    <Frame
+      title="Pointer, touch and keyboard drag/drop"
+      components={sharedFixtures["Drag and drop"]}
+    >
       <div className={classes.controls}>
         <label>
           <input
@@ -338,14 +321,6 @@ export function DragFixtures({ entities }: { entities: readonly SimulatorEntity[
     </Frame>
   );
 }
-export const targetingFixtureComponents = [
-  "CombatIntentOverlay",
-  "TargetingOverlay",
-  "TargetingArrow",
-  "TargetingSpotlight",
-  "TargetingPreviewBadge",
-  "TargetingProvider",
-] as const;
 export function TargetingFixtures({ entities }: { entities: readonly SimulatorEntity[] }) {
   const id = `catalog-targets-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const cards = entities.filter((e) => e.face === "public").slice(0, 3);
@@ -358,7 +333,7 @@ export function TargetingFixtures({ entities }: { entities: readonly SimulatorEn
   const source = cards[0],
     target = phase === "redirected" ? (cards[2] ?? cards[1]) : cards[1];
   return (
-    <Frame title="Combat intent and target geometry" components={targetingFixtureComponents}>
+    <Frame title="Combat intent and target geometry" components={sharedFixtures["Targeting"]}>
       <div className={classes.controls}>
         <label>
           Combat phase{" "}

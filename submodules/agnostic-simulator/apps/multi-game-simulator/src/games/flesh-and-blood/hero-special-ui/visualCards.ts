@@ -27,8 +27,8 @@ export const HERO_SPECIAL_TOKEN_DEFS: Record<string, FabCardDefinitionInput> = {
     { power: 1, health: 1 },
   ),
   "viz-azvolai": def("viz-azvolai", "Azvolai", ["Dragon", "Ally", "Draconic", "Illusionist"], {
-    power: 6,
-    health: 6,
+    power: 2,
+    health: 3,
   }),
   "viz-runechant": def("viz-runechant", "Runechant", ["Token", "Aura"]),
   "viz-soul-shackle": def("viz-soul-shackle", "Soul Shackle", ["Token", "Aura"]),
@@ -43,8 +43,8 @@ export const HERO_SPECIAL_TOKEN_DEFS: Record<string, FabCardDefinitionInput> = {
   ]),
   "viz-figment-tenacity": def(
     "viz-figment-tenacity",
-    "Figment of Tenacity",
-    ["Figment", "Illusionist", "Ally"],
+    "Metis, Archangel of Tenacity",
+    ["Light", "Angel", "Ally"],
     { power: 4, health: 4 },
   ),
   "viz-gold": def("viz-gold", "Gold", ["Token", "Item"]),
@@ -75,30 +75,26 @@ export const HERO_SPECIAL_TOKEN_DEFS: Record<string, FabCardDefinitionInput> = {
   }),
   "viz-goldkiss-rum": def("viz-goldkiss-rum", "Goldkiss Rum", ["Token", "Item"]),
   "viz-zombie": def("viz-zombie", "Risen Zombie", ["Ally", "Zombie"], { power: 3, health: 2 }),
-  "viz-corrupted-corpse": def("viz-corrupted-corpse", "Corrupted Corpse", ["Token"]),
+  "viz-corrupted-corpse": def(
+    "viz-corrupted-corpse",
+    "Corrupted Corpse",
+    ["Shadow", "Necromancer", "Action", "Zombie", "Ally"],
+    { power: 3, cost: 2, health: 3 },
+  ),
   "viz-phoenix-flame": def("viz-phoenix-flame", "Phoenix Flame", ["Action", "Draconic"], {
     pitch: 1,
+    power: 0,
     cost: 0,
-    power: 4,
-    defense: 3,
   }),
   "viz-crouching-tiger": def("viz-crouching-tiger", "Crouching Tiger", ["Attack", "Action"], {
-    pitch: 1,
+    power: 0,
     cost: 0,
-    power: 3,
-    defense: 2,
   }),
   "viz-blood-debt-attack": def(
     "viz-blood-debt-attack",
     "Shadow of Blasmophet",
     ["Attack", "Action", "Shadow"],
-    {
-      pitch: 1,
-      cost: 2,
-      power: 6,
-      defense: 3,
-      keywords: [{ name: "blood-debt" }],
-    },
+    { pitch: 1, power: 6, cost: 2, keywords: [{ name: "blood-debt" }] },
   ),
   "viz-blood-debt-6": def(
     "viz-blood-debt-6",
@@ -125,7 +121,7 @@ export const HERO_SPECIAL_TOKEN_DEFS: Record<string, FabCardDefinitionInput> = {
   }),
   "viz-lightning-aura": def("viz-lightning-aura", "Lightning Aura", ["Aura", "Lightning"]),
   "viz-suspense-aura": def("viz-suspense-aura", "Aura of Suspense", ["Aura"]),
-  "viz-gate": def("viz-gate", "Gate to i'Arathael", ["Landmark", "Shadow"]),
+  "viz-gate": def("viz-gate", "Gate to i'Arathael", ["Shadow", "Token", "Aura"]),
   "viz-evo": def(
     "viz-evo",
     "Evo Steel Soul Module",
@@ -135,11 +131,11 @@ export const HERO_SPECIAL_TOKEN_DEFS: Record<string, FabCardDefinitionInput> = {
       defense: 1,
     },
   ),
-  "viz-combo": def("viz-combo", "Flic Flak", ["Attack", "Action", "Ninja"], {
+  "viz-combo": def("viz-combo", "Hundred Winds", ["Ninja", "Action", "Attack"], {
     pitch: 1,
-    cost: 0,
     power: 3,
     defense: 2,
+    cost: 0,
     keywords: [{ name: "combo" }],
   }),
   "viz-arrow": def("viz-arrow", "Red in the Ledger", ["Attack", "Action", "Arrow", "Ranger"], {
@@ -158,23 +154,21 @@ export const HERO_SPECIAL_TOKEN_DEFS: Record<string, FabCardDefinitionInput> = {
     power: 3,
   }),
   "viz-bow": def("viz-bow", "Death Dealer", ["Weapon", "Bow", "2H", "Ranger"]),
-  "viz-tome": def("viz-tome", "Tome of Firebrand", ["Action", "Generic"], {
-    pitch: 3,
-    cost: 0,
-  }),
+  "viz-tome": def("viz-tome", "Tome of Firebrand", ["Draconic", "Instant"], { pitch: 1, cost: 1 }),
   "viz-equip-arms": def("viz-equip-arms", "Snapdragon Scalers", ["Equipment", "Legs"], {
     defense: 0,
   }),
   "viz-cracked-bauble": def("viz-cracked-bauble", "Cracked Bauble", ["Resource", "Generic"], {
-    pitch: 3,
+    pitch: 2,
   }),
   "viz-herald": def("viz-herald", "Herald of Triumph", ["Attack", "Action", "Light"], {
     pitch: 1,
-    cost: 2,
-    power: 4,
+    power: 7,
     defense: 3,
+    cost: 2,
   }),
-  "viz-item-mech": def("viz-item-mech", "Teklo Foundry Heart", ["Item", "Mechanologist"], {
+  "viz-item-mech": def("viz-item-mech", "Teklo Pounder", ["Mechanologist", "Action", "Item"], {
+    pitch: 3,
     cost: 2,
   }),
   "viz-cintari-sellsword": def(
@@ -217,7 +211,7 @@ export const HERO_SPECIAL_HERO_DEFS: Record<string, FabCardDefinitionInput> = {
     "viz-hero-prism-awakener",
     "Prism, Awakener of Sol",
     ["Hero", "Light", "Illusionist"],
-    { health: 40, intelligence: 4 },
+    { health: 32, intelligence: 4 },
   ),
   nuu: def("viz-hero-nuu", "Nuu, Alluring Desire", ["Hero", "Mystic", "Assassin"], {
     health: 40,
@@ -232,7 +226,7 @@ export const HERO_SPECIAL_HERO_DEFS: Record<string, FabCardDefinitionInput> = {
     intelligence: 4,
   }),
   maxx: def("viz-hero-maxx", "Maxx 'The Hype' Nitro", ["Hero", "Mechanologist"], {
-    health: 36,
+    health: 40,
     intelligence: 4,
   }),
   dash: def("viz-hero-dash", "Dash I/O", ["Hero", "Mechanologist"], {
@@ -246,8 +240,8 @@ export const HERO_SPECIAL_HERO_DEFS: Record<string, FabCardDefinitionInput> = {
     { health: 40, intelligence: 4 },
   ),
   "data-doll": def("viz-hero-data-doll", "Data Doll MKII", ["Hero", "Mechanologist"], {
-    health: 16,
-    intelligence: 4,
+    health: 20,
+    intelligence: 3,
   }),
   malice: def("viz-hero-malice", "Malice, Domina of the Dead", ["Hero", "Necromancer"], {
     health: 40,
@@ -323,7 +317,7 @@ export const HERO_SPECIAL_HERO_DEFS: Record<string, FabCardDefinitionInput> = {
     "viz-hero-oscilio-flow",
     "Oscilio, Forked Continuum",
     ["Hero", "Lightning", "Wizard"],
-    { health: 40, intelligence: 4 },
+    { health: 38, intelligence: 4 },
   ),
   pleiades: def("viz-hero-pleiades", "Pleiades, Superstar", ["Hero", "Guardian"], {
     health: 40,
@@ -368,7 +362,7 @@ export const HERO_SPECIAL_HERO_DEFS: Record<string, FabCardDefinitionInput> = {
     intelligence: 4,
   }),
   iyslander: def("viz-hero-iyslander", "Iyslander, Stormbind", ["Hero", "Elemental", "Wizard"], {
-    health: 40,
+    health: 36,
     intelligence: 4,
   }),
   lexi: def("viz-hero-lexi", "Lexi, Livewire", ["Hero", "Elemental", "Ranger"], {
@@ -395,7 +389,7 @@ export const HERO_SPECIAL_HERO_DEFS: Record<string, FabCardDefinitionInput> = {
   }),
   lyath: def("viz-hero-lyath", "Lyath Goldmane, Vile Savant", ["Hero", "Reviled", "Guardian"], {
     health: 40,
-    intelligence: 4,
+    intelligence: 5,
   }),
   "kayo-sup": def("viz-hero-kayo-sup", "Kayo, Underhanded Cheat", ["Hero", "Brute"], {
     health: 40,
@@ -410,13 +404,13 @@ export const HERO_SPECIAL_HERO_DEFS: Record<string, FabCardDefinitionInput> = {
     intelligence: 4,
   }),
   kano: def("viz-hero-kano", "Kano, Dracai of Aether", ["Hero", "Wizard"], {
-    health: 40,
+    health: 30,
     intelligence: 4,
   }),
   florian: def(
     "viz-hero-florian",
     "Florian, Rotwood Harbinger",
-    ["Hero", "Elemental", "Illusionist"],
+    ["Elemental", "Runeblade", "Hero"],
     { health: 40, intelligence: 4 },
   ),
   yorick: def("viz-hero-yorick", "Yorick, Weaver of Tales", ["Hero", "Bard", "Young"], {
@@ -436,11 +430,11 @@ export const HERO_SPECIAL_HERO_DEFS: Record<string, FabCardDefinitionInput> = {
     intelligence: 4,
   }),
   reya: def("viz-hero-reya", "Reya, the Unyielding", ["Hero", "Guardian", "Pit-Fighter"], {
-    health: 20,
+    health: 21,
     intelligence: 4,
   }),
   squizzy: def("viz-hero-squizzy", "Squizzy & Floof", ["Hero", "Merchant"], {
-    health: 16,
+    health: 20,
     intelligence: 4,
   }),
   genis: def("viz-hero-genis", "Genis Wotchuneed", ["Hero", "Merchant"], {
@@ -455,7 +449,7 @@ export const HERO_SPECIAL_HERO_DEFS: Record<string, FabCardDefinitionInput> = {
     "viz-hero-fightmaster-kox",
     "Fightmaster Kox",
     ["Hero", "Guardian", "Pit-Fighter"],
-    { health: 20, intelligence: 4 },
+    { health: 19, intelligence: 4 },
   ),
   betsy: def("viz-hero-betsy", "Betsy, Skin in the Game", ["Hero", "Guardian"], {
     health: 40,
@@ -466,7 +460,7 @@ export const HERO_SPECIAL_HERO_DEFS: Record<string, FabCardDefinitionInput> = {
     intelligence: 4,
   }),
   riptide: def("viz-hero-riptide", "Riptide, Lurker of the Deep", ["Hero", "Ranger"], {
-    health: 40,
+    health: 38,
     intelligence: 4,
   }),
   dorinthea: def("viz-hero-dorinthea", "Dorinthea, Ironsong", ["Hero", "Warrior"], {
@@ -486,7 +480,7 @@ export const HERO_SPECIAL_HERO_DEFS: Record<string, FabCardDefinitionInput> = {
     intelligence: 4,
   }),
   "kayo-runt": def("viz-hero-kayo-runt", "Kayo, Berserker Runt", ["Hero", "Brute", "Young"], {
-    health: 17,
+    health: 19,
     intelligence: 4,
   }),
   crix: def("viz-hero-crix", "Groundbreaker Crix", ["Hero", "Guardian", "Pit-Fighter"], {
@@ -501,10 +495,7 @@ export const HERO_SPECIAL_HERO_DEFS: Record<string, FabCardDefinitionInput> = {
     "viz-hero-oscilio-classic",
     "Oscilio, Constella Intelligence",
     ["Hero", "Wizard"],
-    {
-      health: 40,
-      intelligence: 4,
-    },
+    { health: 36, intelligence: 4 },
   ),
   "arakni-huntsman": def("viz-hero-arakni-huntsman", "Arakni, Huntsman", ["Hero", "Assassin"], {
     health: 40,
@@ -514,10 +505,7 @@ export const HERO_SPECIAL_HERO_DEFS: Record<string, FabCardDefinitionInput> = {
     "viz-hero-arakni-stealth",
     "Arakni, Solitary Confinement",
     ["Hero", "Assassin"],
-    {
-      health: 40,
-      intelligence: 4,
-    },
+    { health: 19, intelligence: 4 },
   ),
 };
 

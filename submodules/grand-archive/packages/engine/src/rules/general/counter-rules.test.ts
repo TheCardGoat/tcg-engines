@@ -6,7 +6,10 @@ import type {
   GrandArchivePlayableCardType,
 } from "@tcg/grand-archive-types";
 import { describe, expect, it } from "vitest";
-import { grandArchiveCurrentNumericProperty } from "../../game/card-runtime.ts";
+import {
+  flattenGrandArchiveAbilities,
+  grandArchiveCurrentNumericProperty,
+} from "../../game/card-runtime.ts";
 import { deriveGrandArchiveNumericProperty } from "../state/continuous.ts";
 import { executeGrandArchiveEffect } from "../../procedures/effects/effect-executor.ts";
 import { prepareGrandArchiveRuleBoundEvent } from "../../kernel/event-admission.ts";
@@ -74,7 +77,10 @@ function resonatingFugueEffect(): Extract<GrandArchiveEffect, { readonly kind: "
   if (resonatingFugue.layout.kind !== "single-faced") {
     throw new Error("Resonating Fugue must be single-faced");
   }
-  const ability = resonatingFugue.layout.face.abilities[0];
+  const parsed = resonatingFugue.layout.face.abilities.filter((part) => part.kind !== "unparsed");
+  const ability = flattenGrandArchiveAbilities(parsed).find(
+    (part) => part.kind === "card-resolution",
+  );
   if (ability?.kind !== "card-resolution" || ability.effect?.kind !== "continuous") {
     throw new Error("Resonating Fugue must have its catalog continuous effect");
   }

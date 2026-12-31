@@ -34,7 +34,7 @@ export const mickeyMouseFriendlyFaceP1: CharacterCard = {
   },
   text: [
     {
-      title: "Glad You're Here!",
+      title: "GLAD YOU'RE HERE!",
       description:
         "Whenever this character quests, you pay 3 {I} less for the next character you play this turn.",
     },

@@ -6,9 +6,9 @@ export const flynnRiderBreakingAndEnteringI18n: Record<Languages, I18nProperties
     version: "Breaking and Entering",
     text: [
       {
-        title: "THIS IS",
+        title: "THIS IS A VERY BIG DAY",
         description:
-          "A VERY BIG DAY Whenever this character is challenged, the challenging player may choose and discard a card. If they don't, you gain 2 lore.",
+          "Whenever this character is challenged, the challenging player may choose and discard a card. If they don't, you gain 2 lore.",
       },
     ],
   },

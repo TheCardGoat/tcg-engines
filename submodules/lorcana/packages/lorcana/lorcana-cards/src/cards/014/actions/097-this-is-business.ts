@@ -27,6 +27,7 @@ export const thisIsBusiness: ActionCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_37a9e3decc584edda6f380f475146fb8",
+    tcgPlayer: "722447",
   },
   text: [
     {

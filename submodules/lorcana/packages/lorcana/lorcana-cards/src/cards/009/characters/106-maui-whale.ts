@@ -39,8 +39,8 @@ export const mauiWhale: CharacterCard = {
       description: "This character can't ready at the start of your turn.",
     },
     {
-      title: "I GOT YOUR BACK 2",
-      description: "{I} — Ready this character. He can't quest for the rest of this turn.",
+      title: "I GOT YOUR BACK",
+      description: "2 {I} — Ready this character. He can't quest for the rest of this turn.",
     },
   ],
   classifications: ["Storyborn", "Hero", "Deity"],

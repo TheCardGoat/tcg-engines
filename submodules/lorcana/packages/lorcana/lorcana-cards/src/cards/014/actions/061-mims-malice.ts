@@ -25,6 +25,10 @@ export const mimsMalice: ActionCard = {
   rarity: "common",
   cost: 2,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_eca6988ae20d4526901d2168dce80800",
+    tcgPlayer: "722411",
+  },
   text: "Move up to 3 damage from chosen character to chosen opposing character.",
   abilities: [
     {

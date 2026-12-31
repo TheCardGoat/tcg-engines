@@ -41,6 +41,22 @@ export const swuShinHatisFiendFighterCompactAndAgile = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010191_EN_Shin_Hati_s_Fiend_Fighter_cd6ceab9d8.png",
     },
+    {
+      id: "5384300504",
+      artId: "swu-db:5384300504",
+      setCode: "ASH",
+      collectorNumber: "693",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/693.png",
+    },
+    {
+      id: "6490880346",
+      artId: "swu-db:6490880346",
+      setCode: "ASH",
+      collectorNumber: "455",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/455.png",
+    },
   ],
   abilities: [
     ability.triggered(

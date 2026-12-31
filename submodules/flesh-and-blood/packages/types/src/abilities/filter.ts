@@ -55,6 +55,8 @@ export interface FabCardFilter {
     readonly fragments: readonly string[];
   };
   name?: string;
+  /** A name remembered on the physical source by a previous name-card effect. */
+  namedBySource?: true;
   /** Share a name with the exact object captured in this binding. */
   sameNameAs?: { readonly binding: string };
   /** Exact type-box matching. This is the canonical authoring surface. */
@@ -113,6 +115,8 @@ export interface FabCardFilter {
   controllerPerformedThisTurn?: FabTurnHistoryEvent;
   /** The object's controller currently controls an arena object matching this filter. */
   controllerControls?: FabCardFilter;
+  /** This exact banished incarnation was banished by you to boost this turn. */
+  banishedByYourBoostThisTurn?: true;
   /** The object was banished face-down by intimidate during this turn. */
   banishedByIntimidateThisTurn?: true;
   /** The object's controller destroyed a token with this printed name this turn. */

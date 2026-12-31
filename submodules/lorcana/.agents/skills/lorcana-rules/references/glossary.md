@@ -1,9 +1,10 @@
 ---
 official_source:
   publisher: "Ravensburger"
-  url: "https://files.disneylorcana.com/Comprehensive-Rules_2.2.0-EN.pdf"
+  url: "https://files.disneylorcana.com/CRUpdate_EN_Oct-2026.pdf"
   relation: "current_index"
-  copy_version: "2.0.1"
+  copy_version: "2.3.0"
+  retrieved_at: "2026-12-20"
 ---
 
 # Lorcana Glossary
@@ -59,14 +60,18 @@ Load this file before rules-facing Lorcana work. Use these terms in player-facin
 - Damage: Counters on characters or locations that count against Willpower.
 - Ink cost: Ink required to play a card or pay a cost.
 
+- Ink drop (1.13.1.2). A counter in the inkwell that can pay one ink. It is separate from the ink cards.
+
 ## Keywords
 
+- Adventurous (8.16). Cannot challenge. Blocks declaring end of turn while ready and able to quest.
+- Boost N (8.4). Pay N once on your turn to put the top card facedown under this card.
 - Bodyguard: Opposing challenges must choose a character with Bodyguard if able.
 - Evasive: Can be challenged only by characters with Evasive.
 - Reckless: Cannot quest and can restrict ending the turn while able to challenge.
-- Resist +N: Reduces damage dealt by N.
+- Resist +N: Reduces damage dealt by N. A hit reduced to zero still counts as dealt, and the recipient takes none (1.9.5).
 - Rush: Can challenge as though dry.
-- Shift: Alternate play method that puts a character on top of another character.
+- Shift: Alternate play method that puts a character on top of one or more eligible cards (8.10).
 - Singer: Can sing songs of a stated cost or less.
 - Sing Together: Multiple ready characters can exert together to sing.
 - Support: Triggered ability that adds Strength to another chosen character this turn.

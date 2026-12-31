@@ -42,14 +42,6 @@ export const swuWaylay = {
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_222_Waylay_cccabd353c.png",
     },
     {
-      id: "TWI_226",
-      artId: "272",
-      setCode: "TWI",
-      collectorNumber: "226",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_222_Waylay_cccabd353c.png",
-    },
-    {
       id: "1576585935",
       artId: "272",
       setCode: "SOR",
@@ -64,6 +56,14 @@ export const swuWaylay = {
       collectorNumber: "484",
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//0132484en_Waylay_HYP_Foil_c5e1adf624.png",
+    },
+    {
+      id: "2852924500",
+      artId: "swu-db:2852924500",
+      setCode: "SOR",
+      collectorNumber: "484",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/484.png",
     },
   ],
   abilities: [

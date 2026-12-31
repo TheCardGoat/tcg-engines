@@ -38,6 +38,7 @@ export type PitchFamilyParameters<Value extends PartialPitchFamilyMap<unknown>> 
 
 type PitchFamilyNumericProperties = {
   readonly cost?: number;
+  readonly costXMultiplier?: number;
   readonly power?: number;
   readonly defense?: number;
   readonly health?: number;

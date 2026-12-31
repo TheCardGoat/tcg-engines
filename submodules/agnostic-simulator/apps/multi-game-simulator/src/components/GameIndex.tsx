@@ -15,7 +15,7 @@ export default function GameIndex({ onNavigate }: GameIndexProps) {
 
   const games = listIndexGames();
   const hubCount = games.length + 5;
-  const routeCount = games.length + 14;
+  const routeCount = games.length + 15;
 
   return (
     <main className={classes.page}>
@@ -59,6 +59,15 @@ export default function GameIndex({ onNavigate }: GameIndexProps) {
                 <a className={classes.railLink} href={buildMountedHref("/simulator-ui-fixtures")}>
                   <span>Shared UI</span>
                   <span>/simulator-ui-fixtures</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  className={classes.railLink}
+                  href={buildMountedHref("/hubworld-aidalon/simulator/practice")}
+                >
+                  <span>Hubworld: Aidalon</span>
+                  <span>Local two-player practice</span>
                 </a>
               </li>
               {games.map((game) => {

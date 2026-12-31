@@ -2,6 +2,7 @@ import { test } from "@playwright/test";
 
 import {
   welcomeToNightCityRetailDelamainCab,
+  welcomeToNightCityRetailZetatechFaceplate,
   welcomeToNightCityRetailSwordwiseHuscle,
 } from "@tcg/cyberpunk-cards";
 import { CYBERPUNK_P1, CYBERPUNK_P2 } from "@cyberpunk/testing/cyberpunk-simulator-pom";
@@ -36,7 +37,13 @@ test("Zetatech Faceplate (Retail) - spend trigger adjusts a gig and draws", asyn
   await pom.expectFieldCardAttachedGearCount(CYBERPUNK_P1, host.instanceId, 1);
   await pom.expectFieldCardAttachedGearCount(CYBERPUNK_P2, rivalHost.instanceId, 1);
 
+  const faceplate = await pom.getCardInZoneByDefinitionId(
+    "field",
+    CYBERPUNK_P1,
+    welcomeToNightCityRetailZetatechFaceplate.id,
+  );
   await pom.attackRival(host.instanceId, CYBERPUNK_P1);
+  await pom.resolveTriggerForCard(faceplate.instanceId, CYBERPUNK_P1);
   await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseTarget");
 
   const eligible = await pom.getEligibleTargetIds(CYBERPUNK_P1);
@@ -82,7 +89,13 @@ test("Zetatech Faceplate (Retail) - both players control it and active player ta
   await pom.expectFieldCardAttachedGearCount(CYBERPUNK_P1, host.instanceId, 1);
   await pom.expectFieldCardAttachedGearCount(CYBERPUNK_P2, rivalHost.instanceId, 1);
 
+  const faceplate = await pom.getCardInZoneByDefinitionId(
+    "field",
+    CYBERPUNK_P1,
+    welcomeToNightCityRetailZetatechFaceplate.id,
+  );
   await pom.attackRival(host.instanceId, CYBERPUNK_P1);
+  await pom.resolveTriggerForCard(faceplate.instanceId, CYBERPUNK_P1);
   await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseTarget");
   await page.getByRole("button", { name: "Take none", exact: true }).click();
 

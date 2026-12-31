@@ -87,58 +87,35 @@ export const righteousRetribution: GrandArchiveCard<GrandArchiveAbilityDefinitio
               },
               bindAs: "prevented-damage",
               effect: {
-                kind: "create-delayed-trigger",
-                trigger: {
-                  kind: "event",
-                  event: {
-                    name: "turn-begins",
-                    actor: "controller",
+                kind: "continuous",
+                subjects: {
+                  kind: "attacks-by",
+                  attacker: {
+                    kind: "champion",
+                    player: "controller",
                   },
                 },
-                limit: 1,
-                effect: {
-                  kind: "create-delayed-trigger",
-                  trigger: {
-                    kind: "event",
-                    event: {
-                      name: "attack-declared",
-                      subject: {
-                        kind: "event-object",
-                        controller: "controller",
-                        filter: {
-                          kind: "type",
-                          oneOf: ["CHAMPION"],
-                        },
-                      },
-                    },
+                affectedSet: "dynamic",
+                duration: {
+                  kind: "first-attack-next-turn",
+                  whose: "controller",
+                  attacker: {
+                    kind: "champion",
+                    player: "controller",
                   },
-                  limit: 1,
-                  expires: {
-                    kind: "this-turn",
-                  },
-                  effect: {
-                    kind: "continuous",
-                    subjects: {
-                      kind: "event-subject",
-                    },
-                    affectedSet: "locked",
-                    duration: {
-                      kind: "this-attack",
-                    },
-                    layer: {
-                      layer: "E",
-                      modifies: "stat",
-                      sublayer: "modifier",
-                    },
-                    change: {
-                      kind: "numeric",
-                      property: "power",
-                      operation: "add",
-                      amount: {
-                        kind: "binding",
-                        binding: "prevented-damage",
-                      },
-                    },
+                },
+                layer: {
+                  layer: "E",
+                  modifies: "stat",
+                  sublayer: "modifier",
+                },
+                change: {
+                  kind: "numeric",
+                  property: "power",
+                  operation: "add",
+                  amount: {
+                    kind: "binding",
+                    binding: "prevented-damage",
                   },
                 },
               },

@@ -17,46 +17,46 @@ export const belleAccomplishedMysticP3PromoI18n: Record<Languages, I18nPropertie
   },
   de: {
     name: "Belle",
-    version: "Accomplished Mystic",
+    version: "Vollendete Mystikerin",
     text: [
       {
         title:
-          "<Shift> 3 (You may pay 3 {I} to play this on top of one of your characters named Belle.)",
+          "<Gestaltwandel> 3 {I} (Du kannst 3 {I} zahlen, um diesen Charakter auf einen deiner Belle-Charaktere auszuspielen.)",
       },
       {
-        title: "Enhanced Healing",
+        title: "Verstärkte Heilung",
         description:
-          "When you play this character, move up to 3 damage counters from chosen character to chosen opposing character.",
+          "Wenn du diesen Charakter ausspielst, verschiebe bis zu 3 Schadensmarker von einem Charakter deiner Wahl zu einem gegnerischen Charakter deiner Wahl.",
       },
     ],
   },
   fr: {
     name: "Belle",
-    version: "Accomplished Mystic",
+    version: "Mystique accomplie",
     text: [
       {
         title:
-          "<Shift> 3 (You may pay 3 {I} to play this on top of one of your characters named Belle.)",
+          "<Alter> 3 {I} (Vous pouvez payer 3 {I} pour jouer ce personnage sur l'un de vos personnages Belle.)",
       },
       {
-        title: "Enhanced Healing",
+        title: "Guérison améliorée",
         description:
-          "When you play this character, move up to 3 damage counters from chosen character to chosen opposing character.",
+          "Lorsque vous jouez ce personnage, choisissez un personnage et déplacez jusqu'à 3 de ses dommages sur un personnage adverse de votre choix.",
       },
     ],
   },
   it: {
     name: "Belle",
-    version: "Accomplished Mystic",
+    version: "Abile Mistica",
     text: [
       {
         title:
-          "<Shift> 3 (You may pay 3 {I} to play this on top of one of your characters named Belle.)",
+          "<Trasformazione> 3 (Puoi pagare 3 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Belle.)",
       },
       {
-        title: "Enhanced Healing",
+        title: "Guarigione Migliorata",
         description:
-          "When you play this character, move up to 3 damage counters from chosen character to chosen opposing character.",
+          "Quando giochi questo personaggio, sposta fino a 3 segnalini danno da un personaggio a tua scelta a un personaggio avversario a tua scelta.",
       },
     ],
   },

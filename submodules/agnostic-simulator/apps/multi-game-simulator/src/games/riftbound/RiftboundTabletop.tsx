@@ -1,49 +1,79 @@
-import { SimulatorSettingsButton } from "../../simulator/settings/SimulatorSettingsButton";
-import {
-  STANDARD_CARD_IMAGE_ASPECT_RATIO,
-  type SimulatorEntity,
-  type SimulatorZone,
-} from "@tcg/simulator-contract";
-import {
-  AnimatedEntityCollection,
-  AnimatedEntitySlot,
-  AnimatedZoneSlot,
-  AnimationInteractionBoundary,
-  createSimulatorAnimationScope,
-  DefaultSimulatorEntityVisual,
-  DeckStackZone,
-  PointerDraggable,
-  PointerDragDropSurface,
-  PointerDroppable,
-  SimulatorEntityVisual,
-  SimulatorViewportShell,
-  TabletopStatementsPanel,
-} from "@tcg/simulator-ui";
-import { useCallback, useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { m } from "../../i18n/messages";
+import { Ellipsis, Play, Pause, SkipForward, Settings, ChevronRight, List } from "lucide-react";
+import { BoardTransferContacts, RuneTransferContacts } from "./transfer-contacts";
+import { type RiftboundCorrectionSession } from "./RiftboundCorrection";
+import type { OpeningStage, RiftboundOpeningSelection } from "./RiftboundMatchOpening";
+import type { RiftboundBoardInteraction } from "./automated-board-interactions";
+import type { SimulatorAudioCueId } from "@tcg/protocol";
 
-import { riftboundActionToAnimationPlan } from "./animation";
+import { useManualFeedback } from "./manual-feedback";
+import { useManualCardFlights, type AutomatedFlightHints } from "./ManualCardFlights";
+import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { createPortal } from "react-dom";
+import { useRiftboundNeedsLandscape } from "./use-riftbound-orientation";
+import { Alert, Modal, Portal } from "@mantine/core";
+import { useLocalStorage } from "@mantine/hooks";
+import { IconMenu2 } from "@tabler/icons-react";
+import { type SimulatorZone } from "@tcg/simulator-contract";
+import {
+  LandscapeNotice,
+  SimulatorViewportShell,
+  useSimulatorViewportSidebarTools,
+  TabletopStatementsPanel,
+  CARD_PRESENTATION_LAYERS,
+} from "@tcg/simulator-ui";
 import type {
   RiftboundClientCardV1,
   RiftboundClientMatchActionInputV1,
   RiftboundClientMatchActionV1,
   RiftboundClientMatchStateV1,
-  RiftboundZone,
+  RiftboundTableZone,
 } from "@tcg/riftbound-tabletop";
-import { reduceRiftboundClientMatchStateV1 } from "@tcg/riftbound-tabletop";
+import { RiftboundWaitingPass } from "./RiftboundPrimaryButton";
+import { RiftboundSettings } from "./RiftboundSettings";
+import { RiftboundArena } from "./RiftboundArena";
+import { RiftboundMatchActions } from "./RiftboundMatchActions";
+import { RiftboundMoveLog } from "./RiftboundMoveLog";
+import { AssistedHelpers } from "./AssistedHelpers";
 import "./riftbound.css";
+import "./riftbound-corner.css";
 
 export interface RiftboundTabletopProps {
   sessionKey?: string;
   state: RiftboundClientMatchStateV1;
   viewerId: string;
   readOnly?: boolean;
+  readOnlyLabel?: string;
+  /** Automated live steps can animate while player mutations remain locked. */
+  animateReadOnly?: boolean;
+  feedbackCues?: readonly SimulatorAudioCueId[];
+  captureTransitionRef?: RefObject<((hints?: AutomatedFlightHints) => void) | null>;
+  defaultSidebarOpen?: boolean;
   pending?: boolean;
   conflict?: string | null;
+  onDismissConflict?: () => void;
+  openingControls?: ReactNode;
+  openingSelection?: RiftboundOpeningSelection;
+  openingStage?: OpeningStage;
+  boardInteraction?: RiftboundBoardInteraction;
+  decisionOwner?: "p1" | "p2";
+  boardControls?: ReactNode;
+  botPlayback?: {
+    automatic: boolean;
+    canStep: boolean;
+    onStep: () => void;
+    onAutomaticChange: (automatic: boolean) => void;
+  };
+  gameSettings?: ReactNode;
+  correction?: RiftboundCorrectionSession;
+  spectating?: boolean;
   sidebarExtra?: ReactNode;
   replayControls?: ReactNode;
+  recoveryPrompt?: ReactNode;
   renderActionControls?: (
     dispatch: (action: RiftboundClientMatchActionInputV1) => void,
   ) => ReactNode;
+  onRecover?: (direction: "rewind" | "forward") => void;
   onAction?: (action: RiftboundClientMatchActionV1) => void;
 }
 
@@ -51,150 +81,223 @@ export function RiftboundTabletop({
   sessionKey,
   state,
   viewerId,
-  ...props
-}: RiftboundTabletopProps) {
-  const animationSessionKey = sessionKey ?? `riftbound:${state.players.join(":")}:${viewerId}`;
-  return (
-    <RiftboundAnimation.Root
-      sessionKey={animationSessionKey}
-      initialState={state}
-      initialVersion={0}
-      projection={{
-        getEntity: (projectedState, entityId, face) => {
-          const card = projectedState.cards[entityId];
-          return card ? entityFor(card, projectedState, face === "public") : null;
-        },
-        getZone: (projectedState, ref) => {
-          const [ownerId, zone] = ref.id.split(":") as [string, RiftboundZone];
-          return zone ? zoneModel(ownerId, zone, cardsIn(projectedState, ownerId, zone)) : null;
-        },
-      }}
-      entityRenderer={DefaultSimulatorEntityVisual}
-      viewerSeatId={viewerId}
-      animationSpeed="normal"
-    >
-      <RiftboundAnimationBridge state={state} viewerId={viewerId} {...props} />
-    </RiftboundAnimation.Root>
-  );
-}
-
-const RiftboundAnimation = createSimulatorAnimationScope<RiftboundClientMatchStateV1>();
-
-function RiftboundAnimationBridge({ state, viewerId, onAction, ...props }: RiftboundTabletopProps) {
-  const snapshot = RiftboundAnimation.useState();
-  const { enqueue, replaceFromSync } = RiftboundAnimation.useActions();
-  const versionRef = useRef(0);
-  const previousStateRef = useRef(state);
-  const locallyAnimatedActionIdRef = useRef<string | null>(null);
-  useEffect(() => {
-    if (previousStateRef.current === state) return;
-    previousStateRef.current = state;
-    const localActionId = locallyAnimatedActionIdRef.current;
-    if (localActionId && state.activity.at(-1)?.id === localActionId) {
-      locallyAnimatedActionIdRef.current = null;
-      return;
-    }
-    replaceFromSync({ state, version: ++versionRef.current });
-  }, [replaceFromSync, state]);
-
-  const dispatch = useCallback(
-    (action: RiftboundClientMatchActionV1) => {
-      const fromState = snapshot.authoritativeState ?? state;
-      const toState = reduceRiftboundClientMatchStateV1(fromState, action);
-      const fromVersion = snapshot.authoritativeVersion ?? versionRef.current;
-      const toVersion = Math.max(versionRef.current, fromVersion) + 1;
-      const plan = riftboundActionToAnimationPlan({
-        fromState,
-        toState,
-        action,
-        viewerId,
-        transitionId: action.actionId,
-      });
-      locallyAnimatedActionIdRef.current = action.actionId;
-      versionRef.current = toVersion;
-      enqueue({
-        correlationId: action.actionId,
-        source: "local",
-        state: toState,
-        version: toVersion,
-        plan,
-      });
-      onAction?.(action);
-    },
-    [
-      enqueue,
-      onAction,
-      snapshot.authoritativeState,
-      snapshot.authoritativeVersion,
-      state,
-      viewerId,
-    ],
-  );
-
-  return (
-    <RiftboundTabletopContent
-      state={snapshot.presentationState ?? state}
-      viewerId={viewerId}
-      {...props}
-      onAction={dispatch}
-    />
-  );
-}
-
-function RiftboundTabletopContent({
-  state,
-  viewerId,
   readOnly = false,
+  readOnlyLabel = m.replay_read_only(),
+  animateReadOnly = false,
+  feedbackCues,
+  captureTransitionRef,
+  defaultSidebarOpen = false,
   pending = false,
   conflict,
+  onDismissConflict,
+  openingControls,
+  openingSelection,
+  openingStage,
+  boardInteraction,
+  decisionOwner,
+  boardControls,
+  botPlayback,
+  gameSettings,
+  correction,
+  spectating,
   sidebarExtra,
   replayControls,
+  recoveryPrompt,
   renderActionControls,
   onAction,
+  onRecover,
 }: RiftboundTabletopProps) {
-  const animationStatus = RiftboundAnimation.useStatus();
+  const [menuOpen, setMenuOpen] = useState(defaultSidebarOpen);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [theme, setTheme] = useLocalStorage({
+    key: "riftbound.corner-theme",
+    defaultValue: "runeforge",
+  });
+  const sidebarTools = useSimulatorViewportSidebarTools();
+  const [sidebarActionsHost, setSidebarActionsHost] = useState<HTMLDivElement | null>(null);
+  const [helperTriggerHost, setHelperTriggerHost] = useState<HTMLDivElement | null>(null);
+  useManualFeedback(state, readOnly && !animateReadOnly, viewerId, feedbackCues);
+  const transferHints = useRef<AutomatedFlightHints | undefined>(undefined);
+  const cardFlights = useManualCardFlights(
+    state,
+    readOnly && !animateReadOnly,
+    viewerId,
+    spectating,
+  );
+  useLayoutEffect(() => {
+    if (!captureTransitionRef) return;
+    captureTransitionRef.current = (hints) => {
+      transferHints.current = hints;
+      cardFlights.capture(undefined, true, hints);
+    };
+    return () => {
+      captureTransitionRef.current = null;
+    };
+  });
   const opponentId = state.players.find((id) => id !== viewerId) ?? state.players[1];
-  const controlsDisabled = readOnly || pending || animationStatus.isAnimating;
-  const status = readOnly ? "Replay · read only" : pending ? "Saving…" : (conflict ?? "Synced");
+  const needsLandscape = useRiftboundNeedsLandscape();
+  const controlsDisabled = readOnly || pending || !!state.terminal || needsLandscape;
+  const hosted = state.runtimeProfile === "automated-hosted";
+  const automated = hosted || state.runtimeProfile === "automated-practice";
+  const status = automated
+    ? hosted
+      ? m.hosted_automated()
+      : m.practice_vs_bot()
+    : readOnly
+      ? readOnlyLabel
+      : pending
+        ? m.saving()
+        : (conflict ?? m.synced());
   const dispatch = (action: RiftboundClientMatchActionInputV1) => {
     if (controlsDisabled) return;
+    cardFlights.capture(action);
     onAction?.({
       ...action,
       actorId: viewerId,
       actionId: crypto.randomUUID(),
       at: Date.now(),
-    } as RiftboundClientMatchActionV1);
+    });
   };
+
+  const botTools = botPlayback && (
+    <div className="riftbound-bot-playback" role="group" aria-label={m.bot_playback()}>
+      {!botPlayback.automatic && (
+        <button
+          type="button"
+          className="riftbound-bot-labeled"
+          aria-label={m.next_bot_decision()}
+          title={m.next_bot_decision()}
+          disabled={!botPlayback.canStep}
+          onClick={botPlayback.onStep}
+        >
+          <SkipForward size={16} aria-hidden="true" />
+          <span>
+            {m.next()}
+            <span className="riftbound-bot-step-detail"> {m.bot_decision()}</span>
+          </span>
+        </button>
+      )}
+      <button
+        type="button"
+        className={botPlayback.automatic ? "riftbound-bot-labeled" : undefined}
+        aria-label={botPlayback.automatic ? m.pause_bot() : m.resume_automatic_play()}
+        data-paused={!botPlayback.automatic}
+        title={botPlayback.automatic ? m.pause_bot() : m.resume_automatic_play()}
+        onClick={() => botPlayback.onAutomaticChange(!botPlayback.automatic)}
+      >
+        {botPlayback.automatic ? (
+          <>
+            <Pause size={16} aria-hidden="true" />
+            <span>{m.pause_bot()}</span>
+          </>
+        ) : (
+          <>
+            <Play size={16} aria-hidden="true" />
+            <span>{m.play()}</span>
+          </>
+        )}
+      </button>
+    </div>
+  );
+
+  const cornerControls = (mobile: boolean) => (
+    <nav
+      className={mobile ? "riftbound-mobile-tools" : "riftbound-board-tools"}
+      data-corner-theme={theme}
+      aria-label={m.board_controls()}
+    >
+      <button
+        type="button"
+        onClick={() => setMenuOpen(true)}
+        aria-label={mobile ? m.open_match_panel() : m.expand_sidebar()}
+        aria-expanded={menuOpen}
+        title={m.match_panel()}
+      >
+        <IconMenu2 size={18} aria-hidden="true" />
+        <Ellipsis className="riftbound-more" aria-hidden size={20} />
+      </button>
+      <button
+        className="riftbound-settings-trigger"
+        aria-label={m.settings()}
+        title={m.settings()}
+        aria-expanded={settingsOpen}
+        onClick={() => setSettingsOpen(true)}
+      >
+        <Settings size={18} aria-hidden="true" />
+      </button>
+      {botTools}
+      {automated && (
+        <RiftboundMoveLog spectating={spectating} state={state} viewerId={viewerId} floating />
+      )}
+    </nav>
+  );
 
   const matchActions =
     !readOnly && !state.terminal ? (
       <RiftboundMatchActions
         onDraw={() => dispatch({ type: "draw", ownerId: viewerId, count: 1 })}
         onConcede={() => dispatch({ type: "end_game", winnerId: opponentId, reason: "concession" })}
-        disabled={pending}
+        disabled={controlsDisabled}
       />
     ) : null;
 
   const sidebar = (
     <div className="riftbound-sidebar">
+      {openingControls ? (
+        <section className="riftbound-sidebar-extra">{openingControls}</section>
+      ) : null}
       <header className="riftbound-sidebar-header">
         <div>
-          <strong>Riftbound private match</strong>
-          <span>Client authoritative · trusted players</span>
+          <strong>{m.riftbound_label()}</strong>
+          <span>
+            {automated
+              ? hosted
+                ? m.hosted_automated()
+                : m.practice_vs_bot()
+              : m.assisted_tabletop()}
+          </span>
         </div>
         <div className="riftbound-status" aria-live="polite">
           {status}
         </div>
       </header>
-      <SimulatorSettingsButton />
-      <TabletopStatementsPanel
-        className="riftbound-statements"
-        state={state}
-        viewerId={viewerId}
-        readOnly={readOnly}
-        disabled={pending}
-        onAction={dispatch}
-      />
+      <button className="riftbound-menu-primary" onClick={() => setMenuOpen(false)}>
+        <Play size={20} aria-hidden="true" />
+        {m.return_to_game()}
+      </button>
+      <button
+        className="riftbound-menu-settings"
+        onClick={() => {
+          setMenuOpen(false);
+          setSettingsOpen(true);
+        }}
+      >
+        <Settings size={20} aria-hidden="true" />
+        <span>{m.settings()}</span>
+        <ChevronRight size={18} aria-hidden="true" />
+      </button>
+      {!readOnly && !automated && (
+        <section className="riftbound-sidebar-extra">
+          <div ref={setHelperTriggerHost} />
+        </section>
+      )}
+      {!sidebarExtra && botTools}
+      <div ref={setSidebarActionsHost} />
+      <RiftboundMoveLog spectating={spectating} state={state} viewerId={viewerId} />
+      <details className="riftbound-menu-activity">
+        <summary>
+          <List size={20} aria-hidden="true" />
+          {m.match_activity()} <ChevronRight size={18} aria-hidden="true" />
+        </summary>
+        <TabletopStatementsPanel
+          className="riftbound-statements"
+          state={state}
+          viewerId={viewerId}
+          readOnly={readOnly}
+          disabled={pending}
+          onAction={dispatch}
+        />
+      </details>
       {sidebarExtra ? <section className="riftbound-sidebar-extra">{sidebarExtra}</section> : null}
       {renderActionControls ? (
         <section className="riftbound-sidebar-extra">{renderActionControls(dispatch)}</section>
@@ -204,306 +307,156 @@ function RiftboundTabletopContent({
   );
 
   const tabletop = (
-    <PointerDragDropSurface
-      id="riftbound-tabletop-dnd"
-      decodeSource={(id) => (id.startsWith("card:") ? id.slice(5) : null)}
-      renderOverlay={(cardId) => (
-        <SimulatorEntityVisual entity={entityFor(state.cards[cardId]!, state)} density="compact" />
-      )}
-      onDragEnd={(cardId, overId) => {
-        if (!cardId || !overId?.startsWith("zone:")) return { kind: "rejected" };
-        dispatch({ type: "move_card", cardId, zone: overId.split(":").at(-1) as RiftboundZone });
-        return { kind: "accepted" };
-      }}
-    >
-      <div className="riftbound-board">
-        <PlayerBoard
+    <RuneTransferContacts.Provider value={transferHints.current?.runes}>
+      <BoardTransferContacts.Provider value={transferHints.current?.board}>
+        <RiftboundArena
+          readOnlyLabel={readOnlyLabel}
+          key={sessionKey}
           state={state}
-          playerId={opponentId}
           viewerId={viewerId}
+          disabled={controlsDisabled}
+          readOnly={readOnly}
+          animateReadOnly={animateReadOnly}
+          pending={pending}
           dispatch={dispatch}
-          readOnly
-        />
-        <section className="riftbound-center">
-          <DropZone id="play" ownerId="shared" disabled={controlsDisabled}>
-            <h2>Shared play area</h2>
-            <RiftboundZoneCards
-              zone={zoneModel("shared", "play", cardsIn(state, undefined, "play"))}
-              cards={cardsIn(state, undefined, "play")}
-              state={state}
-              disabled={controlsDisabled}
-            />
-          </DropZone>
-        </section>
-        <PlayerBoard
-          state={state}
-          playerId={viewerId}
-          viewerId={viewerId}
-          dispatch={dispatch}
-          readOnly={controlsDisabled}
-        />
-      </div>
-    </PointerDragDropSurface>
-  );
-
-  return (
-    <AnimationInteractionBoundary active={animationStatus.isAnimating}>
-      <SimulatorViewportShell
-        className="riftbound-tabletop"
-        tabletop={tabletop}
-        sidebar={sidebar}
-        mobilePanel={sidebar}
-        mobileTopRail={({ openSidebar }) => (
-          <div className="riftbound-mobile-top-rail">
-            <div>
-              <small>Opponent</small>
-              <strong>{opponentId}</strong>
-            </div>
-            <span>{status}</span>
-            <button type="button" onClick={openSidebar} aria-label="Open match panel">
-              Panel
-            </button>
-          </div>
-        )}
-        mobileBottomRail={
-          <div className="riftbound-mobile-bottom-rail">
-            <div>
-              <small>You</small>
-              <strong>{viewerId}</strong>
-            </div>
-            {replayControls ?? matchActions}
-          </div>
-        }
-      />
-    </AnimationInteractionBoundary>
-  );
-}
-
-function RiftboundMatchActions({
-  onDraw,
-  onConcede,
-  disabled,
-}: {
-  readonly onDraw: () => void;
-  readonly onConcede: () => void;
-  readonly disabled: boolean;
-}) {
-  return (
-    <div className="riftbound-actions">
-      <button type="button" disabled={disabled} onClick={onDraw}>
-        Draw
-      </button>
-      <button type="button" disabled={disabled} onClick={onConcede}>
-        Concede
-      </button>
-    </div>
-  );
-}
-
-function PlayerBoard({
-  state,
-  playerId,
-  viewerId,
-  dispatch,
-  readOnly,
-}: {
-  state: RiftboundClientMatchStateV1;
-  playerId: string;
-  viewerId: string;
-  readOnly: boolean;
-  dispatch: (action: RiftboundClientMatchActionInputV1) => void;
-}) {
-  const deck = cardsIn(state, playerId, "deck").map((card) => entityFor(card, state));
-  const hand = cardsIn(state, playerId, "hand").map((card) =>
-    entityFor(card, state, card.ownerId === viewerId),
-  );
-  const zones: RiftboundZone[] = ["legend", "battlefields", "runes", "discard"];
-  return (
-    <section className="riftbound-player" data-player-id={playerId}>
-      <div className="riftbound-player-label">{playerId === viewerId ? "You" : "Opponent"}</div>
-      <div className="riftbound-fixed-zones" data-bounded-scroller="true">
-        <DeckStackZone
-          zone={zoneModel(playerId, "deck", cardsIn(state, playerId, "deck"))}
-          entities={deck}
-          entityCount={deck.length}
-        />
-        {zones.map((zone) => {
-          const cards = cardsIn(state, playerId, zone);
-          const model = zoneModel(playerId, zone, cards);
-          return (
-            <DropZone id={zone} ownerId={playerId} key={zone} disabled={readOnly}>
-              <RiftboundZoneCards zone={model} cards={cards} state={state} disabled={readOnly} />
-            </DropZone>
-          );
-        })}
-      </div>
-      <DropZone id="hand" ownerId={playerId} disabled={readOnly}>
-        <RiftboundZoneCards
-          cards={cardsIn(state, playerId, "hand")}
-          state={state}
-          zone={zoneModel(playerId, "hand", cardsIn(state, playerId, "hand"))}
-          entities={hand}
-          disabled={readOnly}
-          hand
-          onPlay={
-            readOnly
-              ? undefined
-              : (entity) => dispatch({ type: "move_card", cardId: entity.id, zone: "play" })
+          recover={onRecover}
+          sidebarActionsHost={sidebarActionsHost}
+          closeMatchMenu={() => setMenuOpen(false)}
+          transferringCards={cardFlights.masked}
+          captureDragSource={cardFlights.captureDragSource}
+          flyingCards={cardFlights.flyingCards}
+          clearDragSource={cardFlights.clearDragSource}
+          openingSelection={openingSelection}
+          openingStage={openingStage}
+          boardInteraction={boardInteraction}
+          decisionOwner={decisionOwner}
+          recoveryPrompt={recoveryPrompt}
+          boardControls={
+            openingStage && boardInteraction && !boardControls ? (
+              <div className="riftbound-turn-control" aria-label={m.turn_controls()}>
+                <div className="riftbound-turn-action-row">
+                  <RiftboundWaitingPass reason={m.finish_opening_hand()} />
+                </div>
+              </div>
+            ) : (
+              boardControls
+            )
           }
+          correction={correction}
         />
-      </DropZone>
-    </section>
+      </BoardTransferContacts.Provider>
+    </RuneTransferContacts.Provider>
   );
-}
 
-function RiftboundZoneCards({
-  zone,
-  cards,
-  state,
-  entities = cards.map((card) => entityFor(card, state)),
-  disabled,
-  hand = false,
-  onPlay,
-}: {
-  readonly zone: SimulatorZone;
-  readonly cards: readonly RiftboundClientCardV1[];
-  readonly state: RiftboundClientMatchStateV1;
-  readonly entities?: readonly SimulatorEntity[];
-  readonly disabled: boolean;
-  readonly hand?: boolean;
-  readonly onPlay?: (entity: SimulatorEntity) => void;
-}) {
-  const entityById = new Map(entities.map((entity) => [entity.id, entity]));
   return (
-    <AnimatedZoneSlot
-      animationRef={{ kind: "zone", id: zone.id, ownerId: zone.ownerId }}
-      className={hand ? "riftbound-hand flex gap-2 overflow-x-auto" : "card-grid grid gap-2"}
-    >
-      <AnimatedEntityCollection>
-        {cards.map((card) => {
-          const entity = entityById.get(card.id) ?? entityFor(card, state);
-          return (
-            <AnimatedEntitySlot
-              key={card.id}
-              entity={entity}
-              zoneRef={{ kind: "zone", id: zone.id, ownerId: zone.ownerId }}
-              density="compact"
-              className="min-w-0"
-            >
-              <DraggableCard
-                card={card}
-                entity={entity}
-                disabled={disabled}
-                onPlay={onPlay ? () => onPlay(entity) : undefined}
-              />
-            </AnimatedEntitySlot>
-          );
-        })}
-      </AnimatedEntityCollection>
-    </AnimatedZoneSlot>
-  );
-}
-
-function DraggableCard({
-  card,
-  entity,
-  disabled,
-  onPlay,
-}: {
-  card: RiftboundClientCardV1;
-  entity: SimulatorEntity;
-  disabled: boolean;
-  onPlay?: () => void;
-}) {
-  const style: CSSProperties = { rotate: `${card.rotation}deg` };
-  return (
-    <PointerDraggable
-      id={`card:${card.id}`}
-      disabled={disabled}
-      style={style}
-      onDoubleClick={onPlay}
-      className="riftbound-card-button"
-    >
-      {({ isDragging }) => (
-        <div style={{ opacity: isDragging ? 0.25 : 1 }}>
-          <SimulatorEntityVisual entity={entity} density="compact" />
-        </div>
+    <>
+      {conflict && (!readOnly || hosted) && (
+        <Portal>
+          <Alert
+            className="riftbound-server-feedback"
+            style={{ zIndex: CARD_PRESENTATION_LAYERS.focus + 2 }}
+            color="red"
+            title={m.table_update()}
+            role="alert"
+            withCloseButton={!!onDismissConflict}
+            closeButtonLabel={m.dismiss_table_update()}
+            onClose={onDismissConflict}
+          >
+            {conflict}
+          </Alert>
+        </Portal>
       )}
-    </PointerDraggable>
+      {needsLandscape &&
+        createPortal(
+          <LandscapeNotice
+            className="riftbound-orientation-notice"
+            title={m.rotate_to_landscape()}
+            body={m.rotate_phone()}
+            detail={m.match_stays_open()}
+          />,
+          document.body,
+        )}
+      <div inert={needsLandscape} style={{ display: "contents" }}>
+        {cardFlights.layer}
+        <Modal
+          returnFocus={!settingsOpen}
+          opened={menuOpen && !needsLandscape}
+          onClose={() => setMenuOpen(false)}
+          title={m.match_menu()}
+          closeButtonProps={{ "aria-label": m.close_match_menu() }}
+          centered
+          size={440}
+          classNames={{
+            content: "riftbound-menu-dialog",
+            header: "riftbound-menu-heading",
+            title: "riftbound-menu-title",
+            body: "riftbound-menu-body",
+          }}
+          overlayProps={{ backgroundOpacity: 0.55, blur: 1 }}
+        >
+          {sidebar}
+          {sidebarTools && <div aria-label={m.simulator_debug_tools()}>{sidebarTools}</div>}
+        </Modal>
+        {settingsOpen && !needsLandscape && (
+          <RiftboundSettings
+            theme={theme}
+            onThemeChange={setTheme}
+            gameSettings={gameSettings}
+            onBack={() => {
+              setSettingsOpen(false);
+              setMenuOpen(true);
+            }}
+            onClose={() => setSettingsOpen(false)}
+          />
+        )}
+        <SimulatorViewportShell
+          className={`riftbound-tabletop riftbound-frame-${theme}`}
+          tabletopClassName={automated ? "riftbound-automated-playfield" : undefined}
+          defaultSidebarOpen={false}
+          desktopCollapsedControls={() => cornerControls(false)}
+          tabletop={tabletop}
+          sidebar={sidebar}
+          mobilePanel={sidebar}
+          mobileChrome="overlay"
+          mobileTopRail={() => cornerControls(true)}
+        >
+          {!readOnly && !automated && (
+            <AssistedHelpers
+              state={state}
+              viewerId={viewerId}
+              disabled={controlsDisabled}
+              dispatch={dispatch}
+              triggerHost={helperTriggerHost}
+              closeMatchMenu={() => setMenuOpen(false)}
+            />
+          )}
+        </SimulatorViewportShell>
+      </div>
+    </>
   );
-}
-
-function DropZone({
-  id,
-  ownerId,
-  disabled,
-  children,
-}: {
-  id: RiftboundZone;
-  ownerId: string;
-  disabled: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <PointerDroppable
-      id={`zone:${ownerId}:${id}`}
-      disabled={disabled}
-      data-zone={id}
-      className="riftbound-drop-wrap"
-    >
-      {({ isOver }) => (
-        <div className={isOver ? "riftbound-drop is-over" : "riftbound-drop"}>{children}</div>
-      )}
-    </PointerDroppable>
-  );
-}
-
-function cardsIn(
-  state: RiftboundClientMatchStateV1,
-  ownerId: string | undefined,
-  zone: RiftboundZone,
-): RiftboundClientCardV1[] {
-  return Object.values(state.cards).filter(
-    (card) => card.zone === zone && (ownerId === undefined || card.ownerId === ownerId),
-  );
-}
-
-export function entityFor(
-  card: RiftboundClientCardV1,
-  state: RiftboundClientMatchStateV1,
-  reveal = true,
-): SimulatorEntity {
-  const definition = state.cardDefinitions[card.cardId];
-  return {
-    id: card.id,
-    title: reveal ? (definition?.name ?? "Unknown card") : "Hidden card",
-    subtitle: reveal ? (definition?.cardType ?? "Riftbound") : "Private information",
-    kind: "card",
-    ownerId: card.ownerId,
-    face: reveal && card.face === "up" ? "public" : "hidden",
-    states: card.rotation === 90 ? ["rested"] : ["ready"],
-    stats: Object.entries(card.counters).map(([label, value]) => ({ label, value: String(value) })),
-    traits: definition?.domains ? [...definition.domains] : [],
-    imageUrl: reveal ? definition?.imageUrl : undefined,
-    imageAspectRatio: STANDARD_CARD_IMAGE_ASPECT_RATIO,
-  };
 }
 
 export function zoneModel(
   ownerId: string,
-  zone: RiftboundZone,
+  zone: RiftboundTableZone,
   cards: RiftboundClientCardV1[],
 ): SimulatorZone {
   const role =
-    zone === "play"
+    zone === "play" || zone === "battlefieldTwo" || zone === "battlefieldThree" || zone === "base"
       ? "battlefield"
-      : zone === "runes"
-        ? "resource"
-        : zone === "battlefields"
-          ? "support"
-          : zone === "legend"
-            ? "leader"
-            : zone;
+      : zone === "runeDeck"
+        ? "deck"
+        : zone === "champion"
+          ? "leader"
+          : zone === "runes"
+            ? "resource"
+            : zone === "battlefields"
+              ? "support"
+              : zone === "legend"
+                ? "leader"
+                : zone === "banished" || zone === "chain"
+                  ? "custom"
+                  : zone;
   return {
     id: `${ownerId}:${zone}`,
     label: zone[0]!.toUpperCase() + zone.slice(1),

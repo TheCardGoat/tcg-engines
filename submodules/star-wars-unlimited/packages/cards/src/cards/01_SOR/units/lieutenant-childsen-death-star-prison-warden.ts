@@ -58,6 +58,14 @@ export const swuLieutenantChildsenDeathStarPrisonWarden = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//0132301en_Liutenant_Chilsen_HYP_Foil_48c844cacf.png",
     },
+    {
+      id: "5696031727",
+      artId: "swu-db:5696031727",
+      setCode: "SOR",
+      collectorNumber: "301",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/301.png",
+    },
   ],
   abilities: [
     {

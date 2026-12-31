@@ -112,7 +112,7 @@ export const tristanAscendantShadow: GrandArchiveCard<GrandArchiveAbilityDefinit
                       "effects-stack",
                       "intent",
                     ],
-                    player: "controller",
+                    owner: "controller",
                     filter: {
                       kind: "type",
                       oneOf: ["ATTACK"],
@@ -170,7 +170,7 @@ export const tristanAscendantShadow: GrandArchiveCard<GrandArchiveAbilityDefinit
                                   oneOf: ["ALLY"],
                                 },
                                 {
-                                  kind: "subtype",
+                                  kind: "type",
                                   oneOf: ["PHANTASIA"],
                                 },
                               ],

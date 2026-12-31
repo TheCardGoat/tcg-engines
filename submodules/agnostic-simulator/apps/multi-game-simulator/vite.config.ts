@@ -1,4 +1,6 @@
+import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import tailwindcss from "@tailwindcss/vite";
+import { lorcanaFixtureRouter } from "./server/lorcana-fixtures.mjs";
 import { reactRouter } from "@react-router/dev/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
@@ -14,27 +16,25 @@ const isVitest = process.env.VITEST === "true";
 const immerEntry = fileURLToPath(import.meta.resolve("immer"));
 const mantineCoreEntry = fileURLToPath(import.meta.resolve("@mantine/core"));
 const mantineHooksEntry = fileURLToPath(import.meta.resolve("@mantine/hooks"));
-const cyberpunkFixtureTestPatterns = [
-  "card-tests/cyberpunk/**",
-  "src/games/cyberpunk/testing/fixtures/jsdom/**",
-  "src/games/cyberpunk/testing/cyberpunk-simulator-pom-root-fixtures.test.tsx",
-];
-
-function isCyberpunkFixtureTestArg(arg: string): boolean {
-  return cyberpunkFixtureTestPatterns.some((pattern) => {
-    const pathPrefix = pattern.replace(/\/\*\*$/, "");
-    return arg.includes(pathPrefix);
-  });
-}
-
-const includeCyberpunkFixtureTests =
-  process.env.CYBERPUNK_FIXTURE_TESTS === "1" || process.argv.some(isCyberpunkFixtureTestArg);
 
 const CARD_PACKAGES_BY_GAME = {
   cyberpunk: ["@tcg/cyberpunk-cards"],
-  "flesh-and-blood": ["@tcg/flesh-and-blood-cards"],
+  // Practice and the server adapter import the authored registry through
+  // different entrypoints. Each can fan out into thousands of card modules.
+  "flesh-and-blood": [
+    "@tcg/flesh-and-blood-cards",
+    "@tcg/flesh-and-blood-cards/deck-library",
+    "@tcg/flesh-and-blood-cards/runtime-registry",
+  ],
   "grand-archive": ["@tcg/grand-archive-cards"],
   gundam: ["@tcg/gundam-cards"],
+  lorcana: [
+    "@tcg/lorcana-cards",
+    "@tcg/lorcana-cards/cards/sync",
+    "@tcg/lorcana-cards/simulator-fixtures",
+    "@tcg/lorcana-engine",
+    "@tcg/lorcana-engine/testing",
+  ],
   naruto: ["@tcg-engines/naruto-cards"],
   "one-piece": ["@tcg/op-cards"],
 } as const;
@@ -43,14 +43,7 @@ const selectedCardPackages =
 const prebundleSelectedCards =
   process.env.VITE_OPTIMIZE_DEPS_DISCOVERY === "false" && selectedCardPackages.length > 0;
 
-const testExclude = [
-  "e2e/**",
-  "**/e2e.test.ts",
-  "**/*.e2e.test.ts",
-  "node_modules/**",
-  "dist/**",
-  ...(includeCyberpunkFixtureTests ? [] : cyberpunkFixtureTestPatterns),
-];
+const testExclude = ["e2e/**", "**/e2e.test.ts", "**/*.e2e.test.ts", "node_modules/**", "dist/**"];
 
 export default defineConfig({
   base: process.env.VITE_BASE_URL || "/",
@@ -81,6 +74,7 @@ export default defineConfig({
             "react-dom",
             "react-router",
             "react-router-dom",
+            "@tcg/lorcana-engine > seedrandom",
             "socket.io-client",
             "socket.io-msgpack-parser",
             "@react-three/fiber",
@@ -105,10 +99,48 @@ export default defineConfig({
       allow: [repoRoot],
     },
   },
-  plugins: [tailwindcss(), isVitest ? react() : reactRouter()],
+  plugins: [
+    {
+      name: "lorcana-fixture-tools",
+      configureServer(server) {
+        server.middlewares.use(lorcanaFixtureRouter({ buildOnDemand: true }));
+      },
+    },
+    paraglideVitePlugin({ project: "./project.inlang" }),
+    tailwindcss(),
+    isVitest ? react() : reactRouter(),
+  ],
   resolve: {
     dedupe: ["react", "react-dom", "three"],
     alias: [
+      {
+        find: /^@tcg\/riftbound-cards\/display-text$/,
+        replacement: resolve(configDir, "../../../riftbound/packages/cards/src/display-text.ts"),
+      },
+      {
+        find: /^@tcg\/riftbound-cards\/rules-text$/,
+        replacement: resolve(configDir, "../../../riftbound/packages/cards/src/rules-text.ts"),
+      },
+      {
+        find: /^@tcg\/riftbound-decks$/,
+        replacement: resolve(configDir, "../../../riftbound/packages/decks/src/index.ts"),
+      },
+      {
+        find: /^@tcg\/riftbound-engine$/,
+        replacement: resolve(configDir, "../../../riftbound/packages/engine/src/index.ts"),
+      },
+      {
+        find: /^@tcg\/riftbound-cards\/gameplay$/,
+        replacement: resolve(configDir, "../../../riftbound/packages/cards/src/gameplay/index.ts"),
+      },
+      {
+        find: /^@tcg\/riftbound-cards$/,
+        replacement: resolve(configDir, "../../../riftbound/packages/cards/src/index.ts"),
+      },
+      {
+        find: /^@tcg\/riftbound-types$/,
+        replacement: resolve(configDir, "../../../riftbound/packages/types/src/index.ts"),
+      },
       {
         find: /^@cyberpunk-simulator$/,
         replacement: resolve(configDir, "src/games/cyberpunk"),
@@ -399,6 +431,16 @@ export default defineConfig({
     ],
   },
   test: {
+    // Fiber's default Node entry loads the CommonJS build of Three, but
+    // scene code and Three addons use ES modules. Share one set of constructors.
+    alias: [
+      {
+        find: /^@react-three\/fiber$/,
+        replacement: fileURLToPath(
+          import.meta.resolve("@react-three/fiber/dist/react-three-fiber.esm.js"),
+        ),
+      },
+    ],
     environment: "jsdom",
     exclude: testExclude,
     setupFiles: "./vitest.setup.mjs",

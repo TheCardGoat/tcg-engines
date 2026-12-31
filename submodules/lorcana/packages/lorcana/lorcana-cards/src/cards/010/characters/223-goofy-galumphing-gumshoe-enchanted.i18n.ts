@@ -35,7 +35,8 @@ export const goofyGalumphingGumshoeEnchantedI18n: Record<Languages, I18nProperti
     version: "Détective pas très privé",
     text: [
       {
-        title: "<Alter> 5 {I}",
+        title:
+          "<Alter> 5 {I} (Vous pouvez payer 5 {I} pour jouer ce personnage sur l'un de vos personnages nommé Dingo.)",
       },
       {
         title: "Poursuite effrénée",
@@ -49,7 +50,8 @@ export const goofyGalumphingGumshoeEnchantedI18n: Record<Languages, I18nProperti
     version: "Investigatore Goffo",
     text: [
       {
-        title: "<Trasformazione> 5 {I}",
+        title:
+          "<Trasformazione> 5 {I} (Puoi pagare 5 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Pippo.)",
       },
       {
         title: "Inseguimento Serrato",

@@ -27,15 +27,8 @@ export const hunterOrHunted = definePitchFamily(fabPitchFamilies["hunter-or-hunt
           steps: [
             {
               type: "name-card",
+              rememberOn: "source",
               suggestions: ["visible-cards"],
-            },
-            {
-              type: "contract-task",
-              task: "banish opponents' cards with the chosen name",
-              completeOn: "banish",
-              filter: {
-                hasStatus: "named-card",
-              },
             },
             {
               type: "reveal",
@@ -70,6 +63,8 @@ export const hunterOrHunted = definePitchFamily(fabPitchFamilies["hunter-or-hunt
                   },
                   {
                     type: "search",
+                    chooser: "controller",
+                    shuffle: true,
                     zones: ["hand", "deck", "arsenal"],
                     player: "attacking-hero",
                     filter: {
@@ -85,9 +80,6 @@ export const hunterOrHunted = definePitchFamily(fabPitchFamilies["hunter-or-hunt
                   },
                 ],
               },
-            },
-            {
-              type: "shuffle",
             },
           ],
         },
@@ -120,9 +112,7 @@ export const hunterOrHunted = definePitchFamily(fabPitchFamilies["hunter-or-hunt
           actor: {
             kind: "any",
           },
-          observes: {
-            kind: "none",
-          },
+          observes: { kind: "source", selector: "object" },
         },
         state: {
           type: "has-status",

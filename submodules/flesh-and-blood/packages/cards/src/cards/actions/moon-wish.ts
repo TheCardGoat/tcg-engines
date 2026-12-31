@@ -42,6 +42,7 @@ export const moonWish = definePitchFamily(fabPitchFamilies["moon-wish"], {
           steps: [
             {
               type: "search",
+              reveal: true,
               zones: ["deck"],
               filter: {
                 name: "Sun Kiss",

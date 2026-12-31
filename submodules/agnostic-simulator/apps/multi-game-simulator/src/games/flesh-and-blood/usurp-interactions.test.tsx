@@ -38,11 +38,11 @@ describe("Usurp preview interaction QA", () => {
     const gate = await screen.findByRole(
       "radio",
       {
-        name: /^Create a Gate to i.*Arathael token$/,
+        name: /^Create a Gate to i.*Arathael token\.$/,
       },
       { timeout: 5_000 },
     );
-    expect(screen.getByRole("radio", { name: /^This gets go again$/ })).toBeDefined();
+    expect(screen.getByRole("radio", { name: /^This gets go again\.$/ })).toBeDefined();
     fireEvent.click(gate);
     await waitFor(
       () =>

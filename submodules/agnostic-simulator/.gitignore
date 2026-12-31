@@ -28,6 +28,7 @@ storybook-static
 .claude/worktrees/
 
 # Mobile validation harness: generated/regenerable artifacts
+/*.png
 # (scripts under apps/multi-game-simulator/mobile-validation/ are tracked source)
 apps/multi-game-simulator/mobile-validation/results*.json
 apps/multi-game-simulator/mobile-validation/card-qa-snapshot.json

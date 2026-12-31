@@ -17,11 +17,8 @@ export const ladenWithFrost = definePitchFamily(fabPitchFamilies["laden-with-fro
         },
         duration: "this-turn",
         appliesTo: {
-          next: {
-            typeBox: {
-              subtypes: ["Attack"],
-            },
-          },
+          next: {},
+          events: ["attack"],
         },
       },
     },
@@ -36,7 +33,8 @@ export const ladenWithFrost = definePitchFamily(fabPitchFamilies["laden-with-fro
         type: "create-token",
         token: "frostbite",
         creator: "effect-controller",
-        controller: "any",
+        controller: "target-controller",
+        target: { selector: "any-hero" },
       },
       label: {
         name: "ice-bond",

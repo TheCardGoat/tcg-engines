@@ -1,0 +1,14 @@
+[
+  {
+    "id": "fixture:unit",
+    "kind": "board-pose",
+    "phase": "started",
+    "at": 83722.69999999925
+  },
+  {
+    "id": "fixture:unit",
+    "kind": "board-pose",
+    "phase": "released",
+    "at": 83988.59999999776
+  }
+]

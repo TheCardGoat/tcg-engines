@@ -51,16 +51,24 @@ describe("Carnage at the Colosseum", () => {
           hand: [carnage],
           eddies: 2,
           field: [{ card: friendlyHigh }],
-          gigArea: [2, 3, 8, 9, 10, 11],
+          gigArea: [
+            { dieType: "d4", faceValue: 2 },
+            { dieType: "d6", faceValue: 3 },
+            { dieType: "d8", faceValue: 8 },
+            { dieType: "d10", faceValue: 9 },
+            { dieType: "d12", faceValue: 10 },
+            { dieType: "d20", faceValue: 11 },
+          ],
         },
         { field: [{ card: rival5 }] },
         { autoGainGig: false },
       );
+      expect(engine.getGigCount(P1)).toBe(6);
       engine.playCard(carnage);
       expect(engine.getEddies(P1)).toBe(0);
     });
 
-    it("is NOT playable when Gigs reduce it to the floor (1) but you have 0 €$", () => {
+    it("requires payment even with two qualifying Gigs and no eddies", () => {
       const engine = CyberpunkTestEngine.createWithFixture(
         { hand: [carnage], eddies: 0, gigArea: [8, 9] },
         { field: [{ card: rival5 }] },

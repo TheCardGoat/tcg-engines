@@ -70,16 +70,8 @@ export const displace: GrandArchiveCard<GrandArchiveAbilityDefinition, "card"> =
                 from: "banishment",
                 destination: {
                   zone: "field",
+                  entersWithStates: ["rested"],
                 },
-              },
-              {
-                kind: "set-object-state",
-                subject: {
-                  kind: "bound",
-                  binding: "target-1",
-                },
-                state: "rested",
-                value: true,
               },
             ],
           },

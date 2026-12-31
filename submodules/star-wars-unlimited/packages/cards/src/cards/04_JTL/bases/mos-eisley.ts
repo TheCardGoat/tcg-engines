@@ -8,6 +8,7 @@ export const swuMosEisley = {
   id: "4751899478",
   rarity: "common",
   aspects: ["cunning"],
+  traits: ["tatooine"],
   types: ["base"],
   setId: {
     set: "JTL",

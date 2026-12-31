@@ -11,12 +11,12 @@ import {
   type BotTerminationReason,
 } from "@tcg/bot-core";
 
-import { DECK_FIXTURES } from "../../../../../lorcana/packages/lorcana/lorcana-simulator/src/lib/features/simulator-devtools/deck-fixtures/index.ts";
+import { DECK_FIXTURES } from "@tcg/lorcana-cards/practice-decks";
 import {
   simulateAutomatedDeckMatch,
   type StrategyMatchSummary,
-} from "../../../../../lorcana/packages/lorcana/lorcana-simulator/src/testing/ai-strategy/strategy-suite.ts";
-import { CORE_STRATEGY_BENCHMARK_DECK_IDS } from "../../../../../lorcana/packages/lorcana/lorcana-simulator/src/testing/ai-strategy/strategy-iteration.ts";
+} from "@tcg/lorcana-bot-lab/strategy-suite";
+import { CORE_STRATEGY_BENCHMARK_DECK_IDS } from "@tcg/lorcana-bot-lab/strategy-iteration";
 import type { BotLabAdapter, BotLabMatchInput } from "../adapter.ts";
 import { candidateWinner, promotionWrite, strategyDescriptor } from "./shared.ts";
 

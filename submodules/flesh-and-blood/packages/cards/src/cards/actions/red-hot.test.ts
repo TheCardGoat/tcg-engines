@@ -6,6 +6,7 @@ import {
   expectFabPlayer,
 } from "@tcg/flesh-and-blood-engine/testing";
 import { dash } from "../heroes/dash.ts";
+import { fai } from "../heroes/fai.ts";
 import { dromai } from "../heroes/dromai.ts";
 import { headJabBlue } from "./head-jab.ts";
 import { snatchRed } from "./snatch.ts";
@@ -25,28 +26,40 @@ describe("Red Hot (DRO009) AAA", () => {
     expectFabPlayer(game.as(dash)).toHaveLife(16);
   });
 
-  it("happy: as chain link 4, the on-attack rider is granted", () => {
-    const game = FabTestEngine.start(
-      {
-        hero: dromai,
-        hand: [headJabBlue, headJabBlue, headJabBlue, redHotRed],
-        resourcePoints: 2,
-        actionPoints: 4,
-        deck: 6,
-      },
-      { hero: dash, hand: [], life: 20, deck: 6 },
-      FAB_MANUAL_HARNESS,
-    );
-    const Dromai = game.as(dromai);
-    Dromai.playAttack(headJabBlue);
-    game.advanceCombatTo("resolution");
-    Dromai.playAttack(headJabBlue);
-    game.advanceCombatTo("resolution");
-    Dromai.playAttack(headJabBlue);
-    game.advanceCombatTo("resolution");
-    Dromai.playAttack(redHotRed, { stopAt: "on-attack" });
-    expectCombat(game).toHaveAttackPower(4);
-  });
+  it.each([
+    { top: snatchRed, damage: 1 },
+    { top: headJabBlue, damage: 0 },
+  ])(
+    "chain link 4 reveals one card for the only Draconic attack and deals $damage before defense",
+    ({ top, damage }) => {
+      const game = FabTestEngine.start(
+        {
+          hero: fai,
+          hand: [headJabBlue, headJabBlue, headJabBlue, redHotRed],
+          resourcePoints: 2,
+          actionPoints: 4,
+          deck: [snatchRed, snatchRed, top],
+        },
+        { hero: dash, hand: [], life: 20, deck: 6 },
+        FAB_MANUAL_HARNESS,
+      );
+      const Fai = game.as(fai);
+      Fai.playAttack(headJabBlue);
+      game.advanceCombatTo("resolution");
+      Fai.playAttack(headJabBlue);
+      game.advanceCombatTo("resolution");
+      Fai.playAttack(headJabBlue);
+      game.advanceCombatTo("resolution");
+      Fai.playAttack(redHotRed, { stopAt: "on-attack" });
+      const Dash = game.as(dash);
+      Fai.targetRequired(Dash);
+      game.advanceUntil({ stopAt: "defend", optionals: "decline" });
+      expectFabPlayer(Dash).toHaveLife(17 - damage);
+      expectCombat(game).toHaveAttackPower(4);
+      game.closeCombat({ ordering: "listed" });
+      expectFabPlayer(Dash).toHaveLife(13 - damage);
+    },
+  );
 
   it("boundary: defends for its printed 3{d}", () => {
     const game = FabTestEngine.start(

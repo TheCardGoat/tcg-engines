@@ -29,13 +29,18 @@ export const merlinsShopAndSmithyMagicalMarket: LocationCard = {
   moveCost: 2,
   lore: 0,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_ac48e83f0cec4636ae8d4db35632ba27",
+    tcgPlayer: "722418",
+  },
   text: [
     {
-      title: "Open for Business",
+      title: "OPEN FOR BUSINESS",
       description:
         "Once during your turn, whenever a character moves here, draw a card and gain 1 lore.",
     },
   ],
+  classifications: ["Hyperia City"],
   abilities: [
     {
       id: "12o-1",
@@ -73,6 +78,5 @@ export const merlinsShopAndSmithyMagicalMarket: LocationCard = {
       },
     },
   ],
-  classifications: ["Hyperia City"],
   i18n: merlinsShopAndSmithyMagicalMarketI18n,
 };

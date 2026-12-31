@@ -207,7 +207,8 @@ export class OfficialSiteScraper implements Scraper {
       const detailUrl = new URL(DETAIL_URL);
       detailUrl.searchParams.set("detailSearch", id);
       const card = parseOfficialCardDetail(await this.#fetchText(detailUrl.toString()), id, set);
-      if (card) cards.push(card);
+      if (!card) throw new Error("No card detail for " + id + " in " + set.id);
+      cards.push(card);
       process.stdout.write(`\r  ${set.id}: ${index + 1}/${ids.length}`);
     }
 

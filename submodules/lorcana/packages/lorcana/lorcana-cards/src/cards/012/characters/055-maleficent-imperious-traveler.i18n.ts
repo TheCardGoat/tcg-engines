@@ -13,35 +13,35 @@ export const maleficentImperiousTravelerI18n: Record<Languages, I18nProperties> 
     ],
   },
   de: {
-    name: "Maleficent",
-    version: "Imperious Traveler",
+    name: "Malefiz",
+    version: "Herrische Reisende",
     text: [
       {
-        title: "Heed My Words",
+        title: "Beachtet meine Worte",
         description:
-          "Whenever this character quests, if you played another character this turn, you may exert chosen opposing character.",
+          "Jedes Mal, wenn dieser Charakter erkundet, falls du in diesem Zug mindestens einen anderen Charakter ausgespielt hast, darfst du einen gegnerischen Charakter deiner Wahl erschöpfen.",
       },
     ],
   },
   fr: {
-    name: "Maleficent",
-    version: "Imperious Traveler",
+    name: "Maléfique",
+    version: "Voyageuse impérieuse",
     text: [
       {
-        title: "Heed My Words",
+        title: "Écoute mes mots",
         description:
-          "Whenever this character quests, if you played another character this turn, you may exert chosen opposing character.",
+          "Chaque fois que ce personnage est envoyé à l'aventure, si vous avez joué un autre personnage ce tour-ci, vous pouvez choisir un personnage adverse et l'épuiser.",
       },
     ],
   },
   it: {
-    name: "Maleficent",
-    version: "Imperious Traveler",
+    name: "Malefica",
+    version: "Viaggiatrice Imperiosa",
     text: [
       {
-        title: "Heed My Words",
+        title: "Ascoltate le Mie Parole",
         description:
-          "Whenever this character quests, if you played another character this turn, you may exert chosen opposing character.",
+          "Ogni volta che questo personaggio va all'avventura, se hai giocato un altro personaggio in questo turno, puoi impegnare un personaggio avversario a tua scelta.",
       },
     ],
   },

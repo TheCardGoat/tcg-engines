@@ -15,7 +15,7 @@ export const tianaDiligentWaitressI18n: Record<Languages, I18nProperties> = {
   },
   it: {
     name: "Tiana",
-    version: "Diligent Waitress",
+    version: "Cameriera Diligente",
   },
   es: {
     name: "Tiana",

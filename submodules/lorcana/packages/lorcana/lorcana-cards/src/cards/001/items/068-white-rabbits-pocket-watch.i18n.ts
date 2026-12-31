@@ -17,27 +17,27 @@ export const whiteRabbitsPocketWatchI18n: Record<Languages, I18nProperties> = {
       {
         title: "Zu spät!",
         description:
-          "{E}, 1 {I} — Ein Charakter deiner Wahl erhält in diesem Zug Rasant. (Der Charakter kann im selben Zug herausfordern, in dem er ausgespielt wird.)",
+          "{E}, 1 {I} — Ein Charakter deiner Wahl erhält in diesem Zug <Rasant>. (Der Charakter kann im selben Zug herausfordern, in dem er ausgespielt wird.)",
       },
     ],
   },
   fr: {
-    name: "MONTRE À GOUSSET",
+    name: "Montre à Gousset",
     text: [
       {
-        title: "EN RETARD!",
+        title: "En retard!",
         description:
-          "{E}, 1 {I} — Choisissez un personnage, il gagne Charge pour le reste de ce tour. (Il peut défier le tour où il est joué.)",
+          "{E}, 1 {I} — Choisissez un personnage qui gagne <Charge> pour le reste de ce tour. (Il peut défier le tour où il est joué.)",
       },
     ],
   },
   it: {
-    name: "White Rabbit’s Pocket Watch",
+    name: "Orologio del Bianconiglio",
     text: [
       {
-        title: "I'm Late!",
+        title: "È Tardi!",
         description:
-          "{E}, 1 {I} — Chosen character gains <Rush> this turn. (They can challenge the turn they're played.)",
+          "{E}, 1 {I} — Un personaggio a tua scelta ottiene <Lesto> per questo turno. (Può sfidare nel turno in cui viene giocato.)",
       },
     ],
   },

@@ -1,0 +1,112 @@
+.screen {
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  background:
+    radial-gradient(ellipse at 50% 40%, #19535770, transparent 52%),
+    linear-gradient(130deg, #03131933 15%, transparent 50%, #010c14a6),
+    #082329 url("./arena-surface.svg") center / cover;
+  color: #f4e7c9;
+}
+
+.screen::before {
+  content: "";
+  position: absolute;
+  inset: clamp(8px, 2vmin, 24px);
+  border: 1px solid #c9ae7333;
+  pointer-events: none;
+}
+
+.seal {
+  position: relative;
+  width: clamp(74px, 29vmin, 250px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 1px solid #bd9e6047;
+  border-radius: 50%;
+  background: radial-gradient(circle, #6caa8e2b, transparent 68%);
+  box-shadow:
+    inset 0 0 0 5px #08292d,
+    inset 0 0 0 6px #cdb37326;
+}
+
+.dial {
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#e3c78499 0deg 0.7deg, transparent 0.7deg 10deg);
+  mask-image: radial-gradient(closest-side, transparent 93%, black 94%);
+}
+
+.cards {
+  position: relative;
+  width: 34%;
+  aspect-ratio: 744 / 1039;
+  filter: drop-shadow(0 7px 5px #001217aa);
+}
+
+.cards i {
+  position: absolute;
+  inset: 0;
+  background: url("./assets/riftbound-card-back.svg") center / contain no-repeat;
+  transform-origin: 50% 95%;
+}
+
+.cards i:first-child {
+  transform: rotate(-23deg);
+}
+.cards i:nth-child(2) {
+  transform: rotate(23deg);
+}
+
+.title {
+  margin-top: clamp(10px, 3vmin, 30px);
+  padding-left: 0.12em;
+  font:
+    500 clamp(28px, 8vmin, 74px)/1 Georgia,
+    serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 12px #001016;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: clamp(8px, 2vmin, 20px);
+  font:
+    500 13px/1.5 system-ui,
+    sans-serif;
+  letter-spacing: 0.05em;
+  color: #d2ded8;
+}
+
+.status::before,
+.status::after {
+  content: "";
+  width: 32px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #c1a366);
+}
+
+.status::after {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dial {
+    animation: riftbound-dial-turn 45s linear var(--tcg-motion-repeat, infinite);
+  }
+}
+
+@keyframes riftbound-dial-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}

@@ -292,7 +292,9 @@ describe("Invocation / Construct resolving-card transform", () => {
     game.passBoth();
     expect(Dromai.zone("arena")).toContain(invokeYenduraiRed.canonicalId);
     expect(game.getState().containers.subcardsByHostId[invokeId]).toBeUndefined();
-    expect(game.getState().objects[ashId]?.canonicalId).toBe("token:aether-ashwing");
+    const wing = Dromai.cardIn("arena", "token:aether-ashwing");
+    expect(game.getState().containers.subcardsByHostId[wing.instanceId]).toEqual([ashId]);
+    expect(game.getState().objects[ashId]?.canonicalId).toBe(ash.canonicalId);
     expect(game.getState().objects[invokeId]?.activeFace).toMatchObject({
       activeFaceIds: [`${invokeYenduraiRed.canonicalId}:face:back`],
     });

@@ -1,0 +1,142 @@
+[
+  {
+    "id": "fixture:unit",
+    "kind": "board-pose",
+    "phase": "started",
+    "at": 10773.800000000745
+  },
+  {
+    "id": "fixture:gear",
+    "kind": "board-pose",
+    "phase": "started",
+    "at": 10773.900000002235
+  },
+  {
+    "id": "fixture:unit",
+    "kind": "board-pose",
+    "phase": "released",
+    "at": 11032.900000002235
+  },
+  {
+    "id": "fixture:unit",
+    "kind": "board-pose",
+    "phase": "settled",
+    "at": 11033
+  },
+  {
+    "id": "fixture:gear",
+    "kind": "board-pose",
+    "phase": "released",
+    "at": 11033.5
+  },
+  {
+    "id": "fixture:gear",
+    "kind": "board-pose",
+    "phase": "settled",
+    "at": 11033.5
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "card.exhaust"
+    },
+    "at": 11034.10000000149
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "card.exhaust",
+      "playbackId": 1063,
+      "timingSource": "howler-callback",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 11060.60000000149
+  },
+  {
+    "id": "fixture:unit",
+    "kind": "board-pose",
+    "phase": "started",
+    "at": 11066.300000000745
+  },
+  {
+    "id": "fixture:gear",
+    "kind": "board-pose",
+    "phase": "started",
+    "at": 11066.400000002235
+  },
+  {
+    "id": "fixture:unit",
+    "kind": "board-pose",
+    "phase": "released",
+    "at": 11349.5
+  },
+  {
+    "id": "fixture:unit",
+    "kind": "board-pose",
+    "phase": "settled",
+    "at": 11349.699999999255
+  },
+  {
+    "id": "fixture:gear",
+    "kind": "board-pose",
+    "phase": "released",
+    "at": 11349.800000000745
+  },
+  {
+    "id": "fixture:gear",
+    "kind": "board-pose",
+    "phase": "settled",
+    "at": 11349.800000000745
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "card.ready"
+    },
+    "at": 11350.300000000745
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "card.ready",
+      "playbackId": 1064,
+      "timingSource": "howler-callback",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 11375.300000000745
+  },
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "started",
+    "at": 11378.800000000745
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "combat.hit",
+      "assetUrl": "https://cdn.tcg.online/public/riftbound/audio/fantasy-deck-builder/v1/combat-hit.6d0b519113b11a62.mp3",
+      "gain": 1
+    },
+    "at": 11516.5
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "combat.hit",
+      "playbackId": 1065,
+      "timingSource": "howler-callback",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 11540.60000000149
+  },
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "settled",
+    "at": 11883.60000000149
+  }
+]

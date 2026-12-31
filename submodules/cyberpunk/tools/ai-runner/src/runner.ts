@@ -249,21 +249,26 @@ function printMatchGameLog(index: number, seed: string, result: AutoMatchResult)
   for (const entry of result.log) {
     if (entry.result.kind !== "acted" || !entry.result.result.success) continue;
     for (const log of entry.result.result.moveLogs) {
-      const record = log as unknown as Record<string, unknown>;
       const name =
-        record.cardName ?? record.legendName ?? record.attackerName ?? record.blockerName ?? "";
-      const cost = record.cost ?? "";
+        "cardName" in log
+          ? (log.cardName ?? "")
+          : "legendName" in log
+            ? log.legendName
+            : "attackerName" in log
+              ? log.attackerName
+              : "";
+      const cost = "cost" in log ? log.cost : "";
       console.log(
-        `GAMELOG ${index + 1} ${entry.playerId} moveLog ${String(record.type)} name=${String(name)} cost=${String(cost)}`,
+        `GAMELOG ${index + 1} ${entry.playerId} moveLog ${log.type} name=${name} cost=${cost}`,
       );
     }
     for (const event of entry.result.result.gameEvents) {
-      const record = event as unknown as Record<string, unknown>;
-      if (record.type !== "actionLog" && record.type !== "ruleGranted") continue;
-      const params = record.params ? JSON.stringify(record.params) : "";
-      const rule = record.rule ? String(record.rule) : "";
+      if (event.type !== "actionLog" && event.type !== "ruleGranted") continue;
+      const params = event.type === "actionLog" ? JSON.stringify(event.params) : "";
+      const key = event.type === "actionLog" ? event.messageKey : "";
+      const rule = event.type === "ruleGranted" ? event.rule : "";
       console.log(
-        `GAMELOG ${index + 1} ${entry.playerId} event ${String(record.type)} key=${String(record.messageKey ?? "")} rule=${rule} params=${params}`,
+        `GAMELOG ${index + 1} ${entry.playerId} event ${event.type} key=${key} rule=${rule} params=${params}`,
       );
     }
   }

@@ -9,7 +9,7 @@ import { fai } from "../heroes/fai.ts";
 import { dash } from "../heroes/dash.ts";
 import { snatchRed } from "./snatch.ts";
 import { roninRenegadeRed } from "./ronin-renegade.ts";
-import { growClawsRed } from "./grow-claws.ts";
+import { growClawsRed, growClawsYellow, growClawsBlue } from "./grow-claws.ts";
 
 /**
  * Grow Claws, Red (CIN013) — Ninja Attack Action.
@@ -28,16 +28,6 @@ import { growClawsRed } from "./grow-claws.ts";
  *       Draconic attack; as the first link of the chain (or after a
  *       non-Draconic attack) the card stays at its printed 4{p}.
  *     - Go again refunds the action point when the link resolves.
- *   ENGINE GAP RESOLVED (FIX-5, plan §5 — module fixed): the condition
- *     was reshaped from `names: ["Draconic Attack"]` (a type-line
- *     pseudo-name no card carries; the engine compares condition names
- *     against the previous attack's printed card NAME by exact normalized
- *     match, so the condition never matched) to the MST164 typeBox filter
- *     `supertypes: ["Draconic"] + subtypes: ["Attack"]`.
- *   Fragment verdicts (all RESOLVED):
- *     - printed 4{p} first link; Go again AP refund;
- *     - non-Draconic last-attack boundary (4{p});
- *     - +1{p} after a Draconic last attack (5{p}) — proven below.
  */
 
 describe("Grow Claws (CIN013) AAA", () => {
@@ -88,11 +78,15 @@ describe("Grow Claws (CIN013) AAA", () => {
     expectCombat(game).toHaveAttackPower(4);
   });
 
-  it("happy: after a Draconic last attack the +1{p} lands — 5{p}", () => {
+  it.each([
+    { card: growClawsRed, power: 5 },
+    { card: growClawsYellow, power: 4 },
+    { card: growClawsBlue, power: 3 },
+  ])("adds one to $card.slug after a Draconic attack", ({ card, power }) => {
     const game = FabTestEngine.start(
       {
         hero: fai,
-        hand: [roninRenegadeRed, growClawsRed],
+        hand: [roninRenegadeRed, card],
         resourcePoints: 1,
         actionPoints: 2,
         deck: 6,
@@ -108,13 +102,11 @@ describe("Grow Claws (CIN013) AAA", () => {
     Fai.must.playAttack(roninRenegadeRed);
     game.advanceCombatTo("resolution");
 
-    Fai.must.playAttack(growClawsRed);
+    Fai.must.playAttack(card);
     game.advanceCombatTo("defend");
-    // The last attack on the chain was Draconic: printed 4{p} + 1{p} = 5{p}.
-    expectCombat(game).toHaveAttackPower(5);
+    expectCombat(game).toHaveAttackPower(power);
 
     game.helpers.resolveRestOfCombat();
-    // 3 (Ronin Renegade) + 5 (Grow Claws) — the buff is combat-real.
-    expectFabPlayer(Dash).toHaveLife(12);
+    expectFabPlayer(Dash).toHaveLife(20 - 3 - power);
   });
 });

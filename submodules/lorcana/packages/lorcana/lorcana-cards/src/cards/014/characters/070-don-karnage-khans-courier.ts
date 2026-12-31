@@ -30,6 +30,10 @@ export const donKarnageKhansCourier: CharacterCard = {
   lore: 1,
   inkable: true,
   vanilla: true,
+  externalIds: {
+    lorcast: "crd_e0b684be664d4be6ad54627dfdbc32e3",
+    tcgPlayer: "722420",
+  },
   classifications: ["Storyborn", "Villain", "Prince", "Pirate"],
   i18n: donKarnageKhansCourierI18n,
 };

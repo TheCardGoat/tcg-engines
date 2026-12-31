@@ -25,6 +25,7 @@ export const brevantCivicProtector = defineCard(
           kind: "event",
           event: {
             name: "protect",
+            protectedHero: "another-hero",
             actor: {
               kind: "player",
               player: "ability-controller",

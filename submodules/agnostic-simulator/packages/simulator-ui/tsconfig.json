@@ -6,5 +6,5 @@
     "jsxImportSource": "react",
     "types": ["vite-plus/client", "@types/bun"]
   },
-  "include": ["src"]
+  "include": ["src", ".storybook/*.ts", ".storybook/*.tsx"]
 }

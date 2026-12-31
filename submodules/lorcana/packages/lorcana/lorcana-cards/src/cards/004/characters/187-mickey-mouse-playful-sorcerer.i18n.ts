@@ -19,56 +19,57 @@ export const mickeyMousePlayfulSorcererI18n: Record<Languages, I18nProperties> =
     ],
   },
   de: {
-    name: "Mickey Mouse",
-    version: "Playful Sorcerer",
+    name: "Micky Maus",
+    version: "Verspielter Zauberer",
     text: [
       {
         title:
-          "<Shift> 3 (You may pay 3 {I} to play this on top of one of your characters named Mickey Mouse.)",
+          "<Gestaltwandel> 3 (Du kannst 3 {I} zahlen, um diesen Charakter auf einen deiner Micky-Maus-Charaktere auszuspielen.)",
       },
       {
-        title: "<Resist> +1 (Damage dealt to this character is reduced by 1.)",
+        title:
+          "<Robust> +1 (Reduziere jeglichen Schaden, der diesem Charakter zugefügt wird, um 1.)",
       },
       {
-        title: "Sweep Away",
+        title: "Wegfegen",
         description:
-          "When you play this character, deal damage to chosen character equal to the number of Broom characters you have in play.",
+          "Wenn du diesen Charakter ausspielst, zähle deine Besen im Spiel. Füge einem Charakter deiner Wahl dieselbe Anzahl Schaden zu.",
       },
     ],
   },
   fr: {
     name: "Mickey Mouse",
-    version: "Playful Sorcerer",
+    version: "Sorcier espiègle",
     text: [
       {
         title:
-          "<Shift> 3 (You may pay 3 {I} to play this on top of one of your characters named Mickey Mouse.)",
+          "<Alter> 3 (Vous pouvez payer 3 {I} pour jouer ce personnage sur l'un de vos personnages Mickey Mouse.)",
       },
       {
-        title: "<Resist> +1 (Damage dealt to this character is reduced by 1.)",
+        title: "<Résistance> +1",
       },
       {
-        title: "Sweep Away",
+        title: "Balayé",
         description:
-          "When you play this character, deal damage to chosen character equal to the number of Broom characters you have in play.",
+          "Lorsque vous jouez ce personnage, choisissez un personnage et infligez-lui un nombre de dommages égal au nombre de personnages Balai que vous avez en jeu.",
       },
     ],
   },
   it: {
-    name: "Mickey Mouse",
-    version: "Playful Sorcerer",
+    name: "Topolino",
+    version: "Stregone Giocoso",
     text: [
       {
         title:
-          "<Shift> 3 (You may pay 3 {I} to play this on top of one of your characters named Mickey Mouse.)",
+          "<Trasformazione> 3 (Puoi pagare 3 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Topolino.)",
       },
       {
-        title: "<Resist> +1 (Damage dealt to this character is reduced by 1.)",
+        title: "<Resistere> +1",
       },
       {
-        title: "Sweep Away",
+        title: "Spazzare Via",
         description:
-          "When you play this character, deal damage to chosen character equal to the number of Broom characters you have in play.",
+          "Quando giochi questo personaggio, infliggi danno a un personaggio a tua scelta pari al numero di personaggi Scopa che hai in gioco.",
       },
     ],
   },

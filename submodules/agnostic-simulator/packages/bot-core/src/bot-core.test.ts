@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { describe, expect, test } from "vitest";
 
 import {
@@ -13,8 +14,8 @@ import {
   validateCardHeuristicProfile,
   type BotCardHeuristicProfileV1,
   type BotEvaluationSpecV1,
-} from "./index.js";
-import { botCandidateManifestV1Schema } from "./schemas.js";
+} from "./index.ts";
+import { botCandidateManifestV1Schema } from "./schemas.ts";
 
 const promotionSpec: BotEvaluationSpecV1 = {
   suiteId: "promotion",
@@ -26,6 +27,21 @@ const promotionSpec: BotEvaluationSpecV1 = {
   minimumMeanImprovement: 0.02,
   maximumCellRegression: 0.05,
 };
+
+test("Node can load both source entry points without a bundler", () => {
+  const version = execFileSync(
+    process.execPath,
+    [
+      "--input-type=module",
+      "--eval",
+      'import { BOT_CORE_SCHEMA_VERSION } from "@tcg/bot-core";' +
+        'import "@tcg/bot-core/schemas";' +
+        "process.stdout.write(String(BOT_CORE_SCHEMA_VERSION));",
+    ],
+    { cwd: import.meta.dirname, encoding: "utf8" },
+  );
+  expect(version).toBe(String(BOT_CORE_SCHEMA_VERSION));
+});
 
 test("a zero regression limit admits a neutral cell and rejects an actual loss", () => {
   const input = {

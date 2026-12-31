@@ -12,7 +12,9 @@ describe("Cyberpunk metadata projection", () => {
   });
 
   it("projects Legends, their lineup, and exact colors deterministically", () => {
-    const legends = structuredCards.filter((card) => card.type === "legend").slice(0, 3);
+    const legends = structuredCards
+      .filter((card) => card.type === "legend" && card.ram !== null)
+      .slice(0, 3);
     expect(legends).toHaveLength(3);
     const deck = legends.map((card) => ({ cardId: card.id, quantity: 1 }));
 
@@ -27,25 +29,34 @@ describe("Cyberpunk metadata projection", () => {
     expect(first.facets.filter((facet) => facet.type === "color-combination")).toHaveLength(1);
   });
 
-  it("uses the approved alpha RAM for Rebecca in both public-id and canonical projections", () => {
+  it("preserves unknown catalog RAM in public-id and canonical projections", () => {
     const rebecca = structuredCards.find((card) => card.canonicalId === "rebecca-having-a-moment")!;
-    expect(rebecca.ram).toBe(2);
+    expect(rebecca.ram).toBeNull();
     expect(rebecca.color).toBe("red");
     for (const cardId of [rebecca.id, rebecca.canonicalId]) {
       const result = cyberpunkServerAdapter.metadata!.projectDeck([{ cardId, quantity: 1 }]);
       expect(
         result.facets.find((facet) => facet.type === "legend")?.members?.[0].attributes?.ram,
-      ).toBe(2);
+      ).toBeUndefined();
       expect(result.facets.some((facet) => facet.type === "ram-coalition")).toBe(false);
+      const known = structuredCards
+        .filter((card) => card.type === "legend" && card.ram !== null)
+        .slice(0, 2);
+      const completeLineup = cyberpunkServerAdapter.metadata!.projectDeck([
+        { cardId, quantity: 1 },
+        ...known.map((card) => ({ cardId: card.id, quantity: 1 })),
+      ]);
+      expect(completeLineup.facets.filter((facet) => facet.type === "legend")).toHaveLength(3);
+      expect(completeLineup.facets.some((facet) => facet.type === "ram-coalition")).toBe(false);
     }
   });
 
   it("keeps opposite RAM allocations separate for real catalog Legends", () => {
     const green = structuredCards
-      .filter((card) => card.type === "legend" && card.color === "green")
+      .filter((card) => card.type === "legend" && card.color === "green" && card.ram === 2)
       .slice(0, 2);
     const red = structuredCards
-      .filter((card) => card.type === "legend" && card.color === "red")
+      .filter((card) => card.type === "legend" && card.color === "red" && card.ram === 2)
       .slice(0, 2);
     expect(green).toHaveLength(2);
     expect(red).toHaveLength(2);

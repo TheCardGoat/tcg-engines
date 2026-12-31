@@ -40,6 +40,22 @@ export const swuGarSaxonCovetingPower = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010047_EN_Gar_Saxon_8bb631a3a7.png",
     },
+    {
+      id: "2448636953",
+      artId: "swu-db:2448636953",
+      setCode: "ASH",
+      collectorNumber: "549",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/549.png",
+    },
+    {
+      id: "6042719738",
+      artId: "swu-db:6042719738",
+      setCode: "ASH",
+      collectorNumber: "311",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/311.png",
+    },
   ],
   abilities: [
     ability.triggered(

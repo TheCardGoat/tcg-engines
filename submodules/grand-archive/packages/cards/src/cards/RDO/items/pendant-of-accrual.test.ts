@@ -61,6 +61,13 @@ describe("Pendant of Accrual's opponent payment and debt draw", () => {
                 .slice(0, 2)
                 .map((c) => ({ kind: "card" as const, cardId: c.objectId }));
               const snapshot = game.state;
+              const single = game.legalCommands(q.id, { maximumDecisionCandidates: 1 });
+              expect(single).toHaveLength(1);
+              expect(single[0]?.command).toMatchObject({
+                move: "answer-decision",
+                answer: { reservePayment: payment },
+              });
+              expect(game.state).toBe(snapshot);
               expect(() =>
                 answerDecision(game, "resolve-effect-payment", {
                   reservePayment: payment.slice(0, 1),

@@ -9,9 +9,9 @@ export const fortisphereI18n: Record<Languages, I18nProperties> = {
         description: "When you play this item, you may draw a card.",
       },
       {
-        title: "EXTRACT OF STEEL 1",
+        title: "EXTRACT OF STEEL",
         description:
-          "{I}, Banish this item — Chosen character of yours gains Bodyguard until the start of your next turn. (An opposing character who challenges one of your characters must choose one with Bodyguard if able.)",
+          "1 {I}, Banish this item — Chosen character of yours gains Bodyguard until the start of your next turn. (An opposing character who challenges one of your characters must choose one with Bodyguard if able.)",
       },
     ],
   },

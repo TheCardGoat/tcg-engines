@@ -43,6 +43,22 @@ export const swuCadBaneStillFasterThanYou = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010011_EN_Cad_Bane_Leader_ec7bb7f9a7.png",
     },
+    {
+      id: "5967950597",
+      artId: "swu-db:5967950597",
+      setCode: "ASH",
+      collectorNumber: "777",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/777.png",
+    },
+    {
+      id: "7084987997",
+      artId: "swu-db:7084987997",
+      setCode: "ASH",
+      collectorNumber: "275",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/275.png",
+    },
   ],
   abilities: [
     {

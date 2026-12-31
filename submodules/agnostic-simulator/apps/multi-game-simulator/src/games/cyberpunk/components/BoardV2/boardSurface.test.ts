@@ -85,7 +85,7 @@ test("preloadBoardSurface resolves for the default and warms an anonymous-CORS i
     onload: (() => void) | null = null;
     onerror: (() => void) | null = null;
     set src(value: string) {
-      expect(value).toBe(CYBERPUNK_BOARD_SURFACES.plates.src);
+      expect(value).toBe(CYBERPUNK_BOARD_SURFACES.plates.src + "?artwork-cors=1");
       expect(this.crossOrigin).toBe("anonymous");
       loaded = this.onload;
       queueMicrotask(() => loaded?.());

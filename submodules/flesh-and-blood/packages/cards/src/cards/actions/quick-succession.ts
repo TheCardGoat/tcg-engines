@@ -39,40 +39,24 @@ export const quickSuccession = definePitchFamily(fabPitchFamilies["quick-success
         }),
       },
     },
-    conditionalHasKeywordGoAgainModifyNumericPowerThisTurn: {
+    powerWhileAttackHasGoAgain: {
       kind: "resolution",
       effect: {
-        type: "conditional",
-        condition: {
-          type: "has-keyword",
-          keyword: "go-again",
-        },
-        then: {
-          type: "modify-numeric",
-          property: "power",
-          op: "add",
-          amount: 1,
-          target: {
-            selector: "this-attack",
+        type: "modify-numeric",
+        property: "power",
+        op: "add",
+        amount: {
+          type: "conditional",
+          condition: {
+            type: "has-keyword",
+            keyword: "go-again",
+            target: { selector: "this-attack" },
           },
-          duration: "this-turn",
-          appliesTo: {
-            next: {
-              typeBox: {
-                subtypes: ["Attack"],
-              },
-            },
-            count: attacks,
-          },
+          then: 1,
         },
-        appliesTo: {
-          next: {
-            typeBox: {
-              subtypes: ["Attack"],
-            },
-          },
-          count: attacks,
-        },
+        target: { selector: "this-attack" },
+        duration: "this-turn",
+        appliesTo: { next: {}, events: ["attack"], count: attacks },
       },
     },
   }),

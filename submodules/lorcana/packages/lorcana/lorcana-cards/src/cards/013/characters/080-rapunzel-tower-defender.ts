@@ -44,7 +44,7 @@ export const rapunzelTowerDefender: CharacterCard = {
   abilities: [
     {
       id: "uOc-1",
-      name: "THE FATE'S DESIGN",
+      name: "THE FATES' DESIGN",
       type: "triggered",
       trigger: {
         event: "play",
@@ -70,7 +70,7 @@ export const rapunzelTowerDefender: CharacterCard = {
           ],
         },
       },
-      text: "THE FATE'S DESIGN When you play this character, you may choose and discard a card. If you do, return chosen character to their player's hand.",
+      text: "THE FATES' DESIGN When you play this character, you may choose and discard a card. If you do, return chosen character to their player's hand.",
     },
   ],
   i18n: rapunzelTowerDefenderI18n,

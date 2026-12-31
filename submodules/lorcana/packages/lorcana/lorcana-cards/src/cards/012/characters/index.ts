@@ -206,3 +206,4 @@ export { syndromeOutForRevengeEnchanted } from "./238-syndrome-out-for-revenge-e
 export { mrsIncredibleDeterminedRescuerEnchanted } from "./239-mrs-incredible-determined-rescuer-enchanted";
 export { buzzLightyearJungleRangerIconic } from "./241-buzz-lightyear-jungle-ranger-iconic";
 export { meridaFormidableArcherIconic } from "./242-merida-formidable-archer-iconic";
+export { mrIncredibleSuperStrongIconic } from "./243-mr-incredible-super-strong-iconic";

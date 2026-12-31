@@ -129,10 +129,11 @@ describe("Mother Gothel - Evil as Ever", () => {
         moveType: "resolveEffect",
         public: expect.arrayContaining([
           {
-            key: "lorcana.effect.resolve.optionalSelection.rejected",
+            key: "lorcana.effect.resolve.optionalSelection.rejected.named",
             values: {
               playerId: PLAYER_ONE,
               sourceCardId: rapunzelFlynnId,
+              abilityName: "FRESH START",
             },
           },
         ]),

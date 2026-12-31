@@ -5,9 +5,10 @@
 		supportEmail: string;
 		legalEmail: string;
 		privacyEmail: string;
+		privacyHref?: string;
 	}
 
-	let { siteName, siteUrl, supportEmail, legalEmail, privacyEmail }: Props = $props();
+	let { siteName, siteUrl, supportEmail, legalEmail, privacyEmail, privacyHref = "/privacy-policy" }: Props = $props();
 </script>
 
 <svelte:head>
@@ -28,7 +29,7 @@
 			These Terms of Service ("Terms") govern your access to and use of <strong>{siteName}</strong> ("{siteName}",
 			"we", "our", or "us"), available at <a href="https://{siteUrl}">{siteUrl}</a> and related services
 				(the "Service"). By creating an account or using the Service, you agree to these Terms. Our
-				<a href="/privacy-policy">Privacy Policy</a> explains how personal data is processed and is not a
+				<a href={privacyHref}>Privacy Policy</a> explains how personal data is processed and is not a
 				separate contract or blanket consent. If you do not agree to these Terms, do not use the Service.
 		</p>
 		<p>
@@ -72,7 +73,7 @@
 				require renaming of usernames that violate community standards.
 			</li>
 			<li>
-				You may delete your account at any time. See our <a href="/privacy-policy">Privacy Policy</a> for data
+				You may delete your account at any time. See our <a href={privacyHref}>Privacy Policy</a> for data
 				retention details.
 			</li>
 		</ul>
@@ -121,7 +122,7 @@
 			<li>
 				If you submit a deck link or key to a third-party statistics or analytics service through the
 				Service, you consent to {siteName} sharing the relevant deck and play data with that provider.
-				See our <a href="/privacy-policy">Privacy Policy</a> for details.
+				See our <a href={privacyHref}>Privacy Policy</a> for details.
 			</li>
 			<li>
 				You are responsible for the content of your decks, names, and chat messages. Do not include
@@ -173,7 +174,7 @@
 			advertising cookies load only with your consent through our Consent Management Platform. Under
 			California law (CCPA/CPRA), you may opt out of "sharing" of personal information for cross-context
 			behavioral advertising, including via the Global Privacy Control signal. See our <a
-				href="/privacy-policy">Privacy Policy</a
+				href={privacyHref}>Privacy Policy</a
 			> for details. Premium subscribers do not see advertisements during authenticated sessions.
 		</p>
 
@@ -187,7 +188,7 @@
 
 		<h2>9. Privacy</h2>
 		<p>
-			Our <a href="/privacy-policy">Privacy Policy</a> describes how we collect, use, and protect your personal
+			Our <a href={privacyHref}>Privacy Policy</a> describes how we collect, use, and protect your personal
 				information, including cookies, analytics (Google Analytics 4), advertising (Playwire), and applicable
 				privacy rights. Consent for optional processing is requested separately where required.
 		</p>

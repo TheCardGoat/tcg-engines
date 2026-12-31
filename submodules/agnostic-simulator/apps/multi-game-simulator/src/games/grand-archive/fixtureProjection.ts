@@ -15,6 +15,36 @@ export interface GrandArchiveHarnessFixture extends HarnessFixture {
   readonly waitState: GrandArchiveSimulatorWaitState;
 }
 
+/**
+ * The engine offers a complete attack draft and also concrete declarations
+ * for clients without previews. Present one route to the board and sidebar.
+ */
+export function withGrandArchiveAttackControls(
+  fixture: GrandArchiveHarnessFixture,
+  supportsPreview: boolean,
+): GrandArchiveHarnessFixture {
+  const view = fixture.interactionView;
+  const draft = view?.actions.find(
+    (action) => action.intent === "attack" && action.enabled && action.requiresPreview,
+  );
+  if (!view || !draft) return fixture;
+  const hidden = new Set(
+    fixture.interactions
+      .filter(
+        (entry) =>
+          entry.movePreview.command === "declare-attack" &&
+          (entry.id === draft.id) !== supportsPreview,
+      )
+      .map((entry) => entry.id),
+  );
+  if (!hidden.size) return fixture;
+  return {
+    ...fixture,
+    interactions: fixture.interactions.filter((entry) => !hidden.has(entry.id)),
+    interactionView: { ...view, actions: view.actions.filter((action) => !hidden.has(action.id)) },
+  };
+}
+
 export function grandArchiveHarnessFixture(
   id: string,
   name: string,

@@ -60,6 +60,7 @@ export interface SimulatorAnimationRootProps<TState> {
   readonly suppressedOverlayStepTypes?: readonly AnimationStepV2["type"][];
   readonly viewerSeatId: string | null;
   readonly animationSpeed: AnimationSpeed;
+  /** Cue times are remaining delays from this callback, in milliseconds. */
   readonly onScheduleAudio?: (steps: readonly CompiledAudioCue[]) => void;
   readonly onCancelAudio?: () => void;
   readonly onTransitionSettled?: (event: SimulatorTransitionSettledEvent) => void;
@@ -213,7 +214,8 @@ export function createSimulatorAnimationScope<TState>() {
           | { type: "reset" } = { type: "finish" },
       ) => {
         const current = store.getSnapshot();
-        callbacks.current.onCancelAudio?.();
+        // Nonblocking feedback can outlast a completed command.
+        if (action.type !== "finish") callbacks.current.onCancelAudio?.();
         if (current.activeTransition) notifySettled(current.activeTransition, outcome);
         if (action.type === "latest" || action.type === "sync" || action.type === "reset") {
           for (const queued of current.queuedTransitions) notifySettled(queued, outcome);
@@ -308,7 +310,18 @@ export function createSimulatorAnimationScope<TState>() {
             durationMs: entry.durationMs,
           })),
         });
-        callbacks.current.onScheduleAudio?.(compiledPlan.audioCues);
+        // The visual driver already seeks past time spent rendering and measuring.
+        // Keep the compiled timestamps intact and give the scheduler only the delay left.
+        const elapsedMs =
+          playbackStartedAtMs === undefined
+            ? 0
+            : Math.max(0, performance.now() - playbackStartedAtMs);
+        callbacks.current.onScheduleAudio?.(
+          compiledPlan.audioCues.map((cue) => ({
+            ...cue,
+            startAtMs: Math.max(0, cue.startAtMs - elapsedMs),
+          })),
+        );
       }
       // The compiled timeline owns completion. Missing nodes and visual callbacks
       // cannot extend gameplay locks or prevent the next transition from starting.
@@ -546,14 +559,14 @@ export function withViewerRelativeResultAudio(
   );
   if (!viewerSeatId) return { ...plan, audioCues: nonResultCues };
 
-  const resultCues = plan.steps.flatMap(({ step, startAtMs }) => {
+  const resultCues = plan.steps.flatMap(({ step, startAtMs, audioStartAtMs }) => {
     if (step.type !== "gameResult" || step.outcome !== "winner" || !step.winner) return [];
     return [
       {
         planId: plan.id,
         stepId: step.id,
         cue: step.winner.id === viewerSeatId ? ("game.win" as const) : ("game.loss" as const),
-        startAtMs,
+        startAtMs: audioStartAtMs ?? startAtMs,
       },
     ];
   });

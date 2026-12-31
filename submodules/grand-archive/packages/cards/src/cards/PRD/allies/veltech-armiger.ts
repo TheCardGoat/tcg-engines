@@ -47,9 +47,6 @@ export const veltechArmiger: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
             event: {
               name: "object-linked",
               subject: {
-                kind: "source",
-              },
-              host: {
                 kind: "event-object",
                 filter: {
                   kind: "all",
@@ -64,6 +61,9 @@ export const veltechArmiger: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
                     },
                   ],
                 },
+              },
+              host: {
+                kind: "source",
               },
             },
           },

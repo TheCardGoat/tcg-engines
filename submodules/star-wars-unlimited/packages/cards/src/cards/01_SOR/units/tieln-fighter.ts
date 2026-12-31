@@ -54,6 +54,14 @@ export const swuTielnFighter = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//0132487en_TIELN_Fighter_HYP_Foil_d4238687ed.png",
     },
+    {
+      id: "9510651427",
+      artId: "swu-db:9510651427",
+      setCode: "SOR",
+      collectorNumber: "487",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/487.png",
+    },
   ],
 } satisfies SwuUnitCard;
 

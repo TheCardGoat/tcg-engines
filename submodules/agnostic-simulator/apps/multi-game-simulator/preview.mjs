@@ -3,4 +3,5 @@
 process.env.NODE_ENV = "production";
 process.env.PORT ||= "4173";
 
-await import("./server.js");
+const { startServer } = await import("./server.js");
+startServer();

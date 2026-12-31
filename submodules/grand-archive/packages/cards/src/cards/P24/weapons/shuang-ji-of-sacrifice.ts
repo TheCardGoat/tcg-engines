@@ -30,7 +30,8 @@ export const shuangJiOfSacrifice: GrandArchiveCard<GrandArchiveAbilityDefinition
       abilities: [
         {
           id: "y1tyo32voa-a1",
-          kind: "card-resolution",
+          kind: "static",
+          staticKind: "effects",
           text: "[Class Bonus] For every five damage counters on your champion, Shuang Ji of Sacrifice gets +1 POWER.",
           restrictions: [
             {
@@ -42,32 +43,15 @@ export const shuangJiOfSacrifice: GrandArchiveCard<GrandArchiveAbilityDefinition
               },
             },
           ],
-          effect: {
-            kind: "repeat",
-            count: {
-              kind: "calculate",
-              operator: "divide",
-              operands: [
-                {
-                  kind: "counter-count",
-                  subject: {
-                    kind: "champion",
-                    player: "controller",
-                  },
-                  counter: "damage",
-                },
-                5,
-              ],
-              rounding: "down",
-            },
-            effect: {
+          effects: [
+            {
               kind: "continuous",
               subjects: {
                 kind: "source",
               },
-              affectedSet: "locked",
+              affectedSet: "dynamic",
               duration: {
-                kind: "permanent",
+                kind: "while-source-in-functional-zone",
               },
               layer: {
                 layer: "E",
@@ -78,10 +62,25 @@ export const shuangJiOfSacrifice: GrandArchiveCard<GrandArchiveAbilityDefinition
                 kind: "numeric",
                 property: "power",
                 operation: "add",
-                amount: 1,
+                amount: {
+                  kind: "calculate",
+                  operator: "divide",
+                  operands: [
+                    {
+                      kind: "counter-count",
+                      subject: {
+                        kind: "champion",
+                        player: "controller",
+                      },
+                      counter: "damage",
+                    },
+                    5,
+                  ],
+                  rounding: "down",
+                },
               },
             },
-          },
+          ],
         },
         {
           id: "y1tyo32voa-a2",

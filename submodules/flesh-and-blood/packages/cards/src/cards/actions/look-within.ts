@@ -9,6 +9,8 @@ export const lookWithin = definePitchFamily(fabPitchFamilies["look-within"], {
       kind: "resolution",
       effect: {
         type: "search",
+        reveal: true,
+        shuffle: true,
         zones: ["deck"],
         filter: {
           typeBox: {

@@ -9,6 +9,40 @@ import {
   type GrandArchiveTargetId,
 } from "../game/identity.ts";
 
+/** A compact counter payment, validated against the cost and current balances before expansion. */
+export interface GrandArchiveCounterCostSelection {
+  readonly kind: "counter-allocation";
+  readonly allocations: readonly {
+    readonly objectId: GrandArchiveObjectId;
+    readonly amount: number;
+  }[];
+}
+/** Optional selection for the next structured memory cost in payment order.
+ * Empty lists explicitly decline both Floating and Active Memory for
+ * that component; use it to distinguish adjacent memory costs. Legacy object-ID
+ * selections remain reserved for other costs and are not consumed by memory.
+ */
+export interface GrandArchiveMemoryCostSelection {
+  readonly kind: "memory-payment";
+  readonly floatingMemoryCardIds: readonly GrandArchiveObjectId[];
+  readonly activeMemoryObjectIds?: readonly GrandArchiveObjectId[];
+}
+export type GrandArchiveCostSelection =
+  | readonly GrandArchiveObjectId[]
+  | GrandArchiveCounterCostSelection
+  | GrandArchiveMemoryCostSelection;
+export function isGrandArchiveCounterCostSelection(
+  selection: GrandArchiveCostSelection,
+): selection is GrandArchiveCounterCostSelection {
+  return "kind" in selection && selection.kind === "counter-allocation";
+}
+
+export function isGrandArchiveMemoryCostSelection(
+  selection: GrandArchiveCostSelection,
+): selection is GrandArchiveMemoryCostSelection {
+  return "kind" in selection && selection.kind === "memory-payment";
+}
+
 export const GRAND_ARCHIVE_MOVE_NAMES = [
   "pass",
   "concede",
@@ -65,7 +99,7 @@ export interface GrandArchivePaymentContributionDeclaration {
   /** Reserve sources required by the contribution rule's own structured cost, if any. */
   readonly reservePayment?: readonly GrandArchiveReservePaymentSource[];
   /** Objects selected by the rule's structured cost, in that cost's declaration order. */
-  readonly costSelections?: readonly (readonly GrandArchiveObjectId[])[];
+  readonly costSelections?: readonly GrandArchiveCostSelection[];
   readonly costPaymentOrders?: readonly GrandArchiveCostPaymentOrder[];
   readonly costOptionIndex?: number;
   readonly payOptionalCost?: boolean;
@@ -88,7 +122,7 @@ export interface GrandArchiveStarcallingAnswer {
   /** Fire-element graveyard cards banished to pay this activation's Kindle allowance. */
   readonly kindleCardIds?: readonly GrandArchiveObjectId[];
   readonly paymentContributions?: readonly GrandArchivePaymentContributionDeclaration[];
-  readonly costSelections?: readonly (readonly GrandArchiveObjectId[])[];
+  readonly costSelections?: readonly GrandArchiveCostSelection[];
   readonly costPaymentOrders?: readonly GrandArchiveCostPaymentOrder[];
   readonly costOptionIndex?: number;
   readonly payOptionalCost?: boolean;
@@ -114,8 +148,9 @@ export interface GrandArchiveMaterializationDeclaration {
   readonly targets?: Readonly<Record<string, readonly GrandArchiveTargetId[]>>;
   readonly reservePayment?: readonly GrandArchiveReservePaymentSource[];
   readonly floatingMemoryCardIds?: readonly GrandArchiveObjectId[];
+  readonly activeMemoryObjectIds?: readonly GrandArchiveObjectId[];
   readonly paymentContributions?: readonly GrandArchivePaymentContributionDeclaration[];
-  readonly costSelections?: readonly (readonly GrandArchiveObjectId[])[];
+  readonly costSelections?: readonly GrandArchiveCostSelection[];
   readonly costPaymentOrders?: readonly GrandArchiveCostPaymentOrder[];
   readonly costOptionIndex?: number;
   readonly payOptionalCost?: boolean;
@@ -140,7 +175,7 @@ export type GrandArchiveCommand =
       readonly targets?: Readonly<Record<string, readonly GrandArchiveTargetId[]>>;
       readonly reservePayment?: readonly GrandArchiveReservePaymentSource[];
       readonly paymentContributions?: readonly GrandArchivePaymentContributionDeclaration[];
-      readonly costSelections?: readonly (readonly GrandArchiveObjectId[])[];
+      readonly costSelections?: readonly GrandArchiveCostSelection[];
       readonly costPaymentOrders?: readonly GrandArchiveCostPaymentOrder[];
       readonly costOptionIndex?: number;
       readonly payOptionalCost?: boolean;
@@ -163,8 +198,9 @@ export type GrandArchiveCommand =
       /** Fire-element graveyard cards banished through an active Kindle ability. */
       readonly kindleCardIds?: readonly GrandArchiveObjectId[];
       readonly floatingMemoryCardIds?: readonly GrandArchiveObjectId[];
+      readonly activeMemoryObjectIds?: readonly GrandArchiveObjectId[];
       readonly paymentContributions?: readonly GrandArchivePaymentContributionDeclaration[];
-      readonly costSelections?: readonly (readonly GrandArchiveObjectId[])[];
+      readonly costSelections?: readonly GrandArchiveCostSelection[];
       readonly costPaymentOrders?: readonly GrandArchiveCostPaymentOrder[];
       readonly costOptionIndex?: number;
       readonly payOptionalCost?: boolean;
@@ -172,20 +208,22 @@ export type GrandArchiveCommand =
       readonly prepareAbilityIndexes?: GrandArchivePrepareAbilityIndexes;
       readonly variables?: Readonly<Partial<Record<"X" | "Y" | "Z", number>>>;
     }
-  | {
+  | ({
       readonly move: "activate-ability";
-      readonly sourceId: GrandArchiveObjectId;
       readonly abilityId: string;
       readonly modeIds?: readonly string[];
       readonly targets?: Readonly<Record<string, readonly GrandArchiveTargetId[]>>;
       readonly reservePayment?: readonly GrandArchiveReservePaymentSource[];
       readonly paymentContributions?: readonly GrandArchivePaymentContributionDeclaration[];
-      readonly costSelections?: readonly (readonly GrandArchiveObjectId[])[];
+      readonly costSelections?: readonly GrandArchiveCostSelection[];
       readonly costPaymentOrders?: readonly GrandArchiveCostPaymentOrder[];
       readonly variables?: Readonly<Partial<Record<"X" | "Y" | "Z", number>>>;
       readonly costOptionIndex?: number;
       readonly payOptionalCost?: boolean;
-    }
+    } & (
+      | { readonly sourceId: GrandArchiveObjectId; readonly masteryName?: never }
+      | { readonly sourceId?: never; readonly masteryName: string }
+    ))
   | {
       readonly move: "declare-attack";
       readonly attackerId: GrandArchiveObjectId;
@@ -196,7 +234,7 @@ export type GrandArchiveCommand =
       readonly attackCardId?: GrandArchiveObjectId;
       readonly weaponIds?: readonly GrandArchiveObjectId[];
       readonly reservePayment?: readonly GrandArchiveReservePaymentSource[];
-      readonly costSelections?: readonly (readonly GrandArchiveObjectId[])[];
+      readonly costSelections?: readonly GrandArchiveCostSelection[];
       readonly costPaymentOrders?: readonly GrandArchiveCostPaymentOrder[];
       readonly costOptionIndex?: number;
       readonly payOptionalCost?: boolean;
@@ -217,7 +255,7 @@ interface ParsedActivationDeclaration {
   readonly targets?: Readonly<Record<string, readonly GrandArchiveTargetId[]>>;
   readonly reservePayment?: readonly GrandArchiveReservePaymentSource[];
   readonly paymentContributions?: readonly GrandArchivePaymentContributionDeclaration[];
-  readonly costSelections?: readonly (readonly GrandArchiveObjectId[])[];
+  readonly costSelections?: readonly GrandArchiveCostSelection[];
   readonly costPaymentOrders?: readonly GrandArchiveCostPaymentOrder[];
   readonly costOptionIndex?: number;
   readonly payOptionalCost?: boolean;
@@ -323,12 +361,55 @@ function optionalReservePayment(
   });
 }
 
-function optionalCostSelections(
+export function parseGrandArchiveCostSelections(
   value: unknown,
-): readonly (readonly GrandArchiveObjectId[])[] | undefined {
+): readonly GrandArchiveCostSelection[] | undefined {
   if (value === undefined) return undefined;
   if (!Array.isArray(value)) throw new Error("Cost selections must be an array");
-  return value.map(requiredObjectIds);
+  return value.map((selection): GrandArchiveCostSelection => {
+    if (Array.isArray(selection)) return requiredObjectIds(selection);
+    if (!isRecord(selection))
+      throw new Error("Cost selection must be object identifiers or a counter allocation");
+    if (selection.kind === "memory-payment") {
+      requireOnly(selection, ["kind", "floatingMemoryCardIds", "activeMemoryObjectIds"]);
+      const floatingMemoryCardIds = requiredObjectIds(selection.floatingMemoryCardIds);
+      if (new Set(floatingMemoryCardIds).size !== floatingMemoryCardIds.length)
+        throw new Error("Floating Memory payment objects must be distinct");
+      const activeMemoryObjectIds = optionalObjectIds(selection.activeMemoryObjectIds);
+      if (
+        activeMemoryObjectIds &&
+        new Set([...floatingMemoryCardIds, ...activeMemoryObjectIds]).size !==
+          floatingMemoryCardIds.length + activeMemoryObjectIds.length
+      )
+        throw new Error("Memory payment objects must be distinct");
+      return {
+        kind: "memory-payment",
+        floatingMemoryCardIds,
+        ...(activeMemoryObjectIds ? { activeMemoryObjectIds } : {}),
+      };
+    }
+    requireOnly(selection, ["kind", "allocations"]);
+    if (selection.kind !== "counter-allocation" || !Array.isArray(selection.allocations))
+      throw new Error("Invalid counter allocation");
+    const used = new Set<GrandArchiveObjectId>();
+    return {
+      kind: "counter-allocation",
+      allocations: selection.allocations.map((entry) => {
+        if (!isRecord(entry)) throw new Error("Counter allocation entry must be an object");
+        requireOnly(entry, ["objectId", "amount"]);
+        const objectId = grandArchiveObjectId(identifier(entry.objectId));
+        if (
+          typeof entry.amount !== "number" ||
+          !Number.isSafeInteger(entry.amount) ||
+          entry.amount <= 0
+        )
+          throw new Error("Counter allocation amounts must be positive safe integers");
+        if (used.has(objectId)) throw new Error("Counter allocation objects must be distinct");
+        used.add(objectId);
+        return { objectId, amount: entry.amount };
+      }),
+    };
+  });
 }
 
 function optionalCostPaymentOrders(
@@ -391,8 +472,8 @@ function optionalPaymentContributions(
       ...(optionalReservePayment(entry.reservePayment)
         ? { reservePayment: optionalReservePayment(entry.reservePayment) }
         : {}),
-      ...(optionalCostSelections(entry.costSelections)
-        ? { costSelections: optionalCostSelections(entry.costSelections) }
+      ...(parseGrandArchiveCostSelections(entry.costSelections)
+        ? { costSelections: parseGrandArchiveCostSelections(entry.costSelections) }
         : {}),
       ...(optionalCostPaymentOrders(entry.costPaymentOrders)
         ? { costPaymentOrders: optionalCostPaymentOrders(entry.costPaymentOrders) }
@@ -415,7 +496,7 @@ function activationDeclaration(record: Record<string, unknown>): ParsedActivatio
   const targets = optionalTargets(record.targets);
   const reservePayment = optionalReservePayment(record.reservePayment);
   const paymentContributions = optionalPaymentContributions(record.paymentContributions);
-  const costSelections = optionalCostSelections(record.costSelections);
+  const costSelections = parseGrandArchiveCostSelections(record.costSelections);
   const costPaymentOrders = optionalCostPaymentOrders(record.costPaymentOrders);
   const costOptionIndex = optionalIndex(record.costOptionIndex);
   const payOptionalCost = optionalBoolean(record.payOptionalCost);
@@ -448,12 +529,19 @@ const ACTIVATION_FIELDS = [
 function materializationDeclaration(
   record: Record<string, unknown>,
 ): GrandArchiveMaterializationDeclaration {
-  requireOnly(record, ["cardId", "floatingMemoryCardIds", ...ACTIVATION_FIELDS]);
+  requireOnly(record, [
+    "cardId",
+    "floatingMemoryCardIds",
+    "activeMemoryObjectIds",
+    ...ACTIVATION_FIELDS,
+  ]);
   const floatingMemoryCardIds = optionalObjectIds(record.floatingMemoryCardIds);
+  const activeMemoryObjectIds = optionalObjectIds(record.activeMemoryObjectIds);
   return {
     cardId: grandArchiveObjectId(identifier(record.cardId)),
     ...activationDeclaration(record),
     ...(floatingMemoryCardIds ? { floatingMemoryCardIds } : {}),
+    ...(activeMemoryObjectIds ? { activeMemoryObjectIds } : {}),
   };
 }
 
@@ -500,6 +588,7 @@ export function decodeGrandArchiveCommand(
           "revealForImbue",
           "kindleCardIds",
           "floatingMemoryCardIds",
+          "activeMemoryObjectIds",
           "prepareAbilityIndexes",
           ...ACTIVATION_FIELDS,
         ]);
@@ -530,20 +619,30 @@ export function decodeGrandArchiveCommand(
           ...(optionalObjectIds(payload.kindleCardIds)
             ? { kindleCardIds: optionalObjectIds(payload.kindleCardIds) }
             : {}),
+          ...(optionalObjectIds(payload.activeMemoryObjectIds)
+            ? { activeMemoryObjectIds: optionalObjectIds(payload.activeMemoryObjectIds) }
+            : {}),
           ...(optionalObjectIds(payload.floatingMemoryCardIds)
             ? { floatingMemoryCardIds: optionalObjectIds(payload.floatingMemoryCardIds) }
             : {}),
           ...(prepareAbilityIndexes ? { prepareAbilityIndexes } : {}),
         };
       }
-      case "activate-ability":
-        requireOnly(payload, ["sourceId", "abilityId", ...ACTIVATION_FIELDS]);
+      case "activate-ability": {
+        requireOnly(payload, ["sourceId", "masteryName", "abilityId", ...ACTIVATION_FIELDS]);
+        if ((payload.sourceId !== undefined) === (payload.masteryName !== undefined))
+          throw new Error("Ability activation requires exactly one source identity");
+        const source =
+          payload.masteryName !== undefined
+            ? { masteryName: identifier(payload.masteryName) }
+            : { sourceId: grandArchiveObjectId(identifier(payload.sourceId)) };
         return {
           move,
-          sourceId: grandArchiveObjectId(identifier(payload.sourceId)),
+          ...source,
           abilityId: identifier(payload.abilityId),
           ...activationDeclaration(payload),
         };
+      }
       case "declare-attack":
         requireOnly(payload, [
           "attackerId",

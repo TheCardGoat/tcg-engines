@@ -37,9 +37,9 @@ export const yendurai = defineCard(fabCardIdentitiesByCanonicalId.gqTpfTkztdLpN8
         shielded: {
           selector: "self",
         },
-        optionalCost: {
-          class: "effect",
+        additionalModification: {
           type: "remove-counters",
+          target: { selector: "self" },
           counter: {
             kind: "named",
             name: "endurance",

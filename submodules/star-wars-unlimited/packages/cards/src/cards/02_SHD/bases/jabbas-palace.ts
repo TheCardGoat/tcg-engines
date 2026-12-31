@@ -8,6 +8,7 @@ export const swuJabbasPalace = {
   id: "9617095664",
   rarity: "common",
   aspects: ["cunning"],
+  traits: ["tatooine"],
   types: ["base"],
   setId: {
     set: "SHD",

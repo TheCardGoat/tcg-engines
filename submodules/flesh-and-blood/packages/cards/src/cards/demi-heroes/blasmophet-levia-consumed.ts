@@ -21,9 +21,8 @@ export const blasmophetLeviaConsumed = defineCard(
           kind: "event-and-state",
           event: {
             name: "lose-life",
-            actor: {
-              kind: "any",
-            },
+            actor: { kind: "player", player: "ability-controller" },
+            source: "blood-debt",
             observes: {
               kind: "none",
             },

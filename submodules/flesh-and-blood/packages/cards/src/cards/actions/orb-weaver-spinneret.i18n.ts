@@ -4,7 +4,8 @@ import { orbWeaverSpinneret } from "./orb-weaver-spinneret.ts";
 export const orbWeaverSpinneretI18n = defineFamilyI18n(orbWeaverSpinneret, {
   en: {
     name: "Orb-Weaver Spinneret",
-    text: "Equip a Graphene Chelicera token.\nYour next attack with stealth this turn gets +3{p}.\nGo again",
+    text: (bonus) =>
+      `Equip a Graphene Chelicera token.\nYour next attack with stealth this turn gets +${bonus}{p}.\nGo again`,
     typeText: "Assassin Action",
   },
 });

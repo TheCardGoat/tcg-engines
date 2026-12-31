@@ -4,13 +4,18 @@ import {
   useFabPresentationRegistry,
   useFabPresentationSnapshot,
 } from "./FabPresentationCatalog";
-import { CardFace } from "@tcg/simulator-ui";
+import {
+  CardCounterRow,
+  TabletopCounterBadge,
+  type SimulatorEntityVisualProps,
+} from "@tcg/simulator-ui";
 import type { SimulatorEntity, SimulatorEntityDecoration } from "@tcg/simulator-contract";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { useFabCardLocale } from "./FabPresentationCatalog";
 import { useFabImageRetry } from "./useFabImageRetry";
-import { FabCardPreviewFallback, useFabPreviewTarget } from "./FabCardPreview";
+import { FabCardPreviewContext } from "./FabCardPreviewContext";
+import { FabCardFace, useFabPreviewTarget } from "./FabCardPreview";
 import { hiddenCardPresentationForFabLayout } from "./projection";
 import { isFabFixtureArtPlaceholder } from "./fixture-art-placeholders";
 
@@ -54,14 +59,15 @@ function FabCardCounter({ decoration }: { readonly decoration: SimulatorEntityDe
   const icon = iconForFabCounter(decoration.ariaLabel);
 
   return (
-    <span
+    <TabletopCounterBadge
+      variant="marker"
+      label={decoration.ariaLabel}
+      value={value}
       className="fab-card-counter"
       data-fab-counter-icon={icon}
       data-fab-counter-stacked={value.includes("×") ? "true" : undefined}
       data-testid="fab-card-counter"
-    >
-      {value}
-    </span>
+    />
   );
 }
 
@@ -69,10 +75,12 @@ export function FabBoardCardFace({
   entity,
   density,
   fill = false,
+  faceProps,
   frameBadges = "show",
   preview = true,
 }: {
   entity: SimulatorEntity;
+  faceProps?: SimulatorEntityVisualProps["faceProps"];
   density: "mini" | "compact" | "normal" | "large" | "full";
   fill?: boolean;
   /** Context wrappers may replace tactical badges while retaining one card face. */
@@ -170,8 +178,6 @@ export function FabBoardCardFace({
       return `${decoration.ariaLabel}: ${count}`;
     })
     .join(", ");
-  const visibleCounterDecorations = counterDecorations.slice(0, MAX_VISIBLE_COUNTER_TYPES);
-  const hiddenCounterTypeCount = counterDecorations.length - visibleCounterDecorations.length;
   const boardEntity = {
     ...resolvedBoardEntity,
     decorations: visibleDecorations,
@@ -186,7 +192,6 @@ export function FabBoardCardFace({
         }
       : {}),
   };
-  const usesImageFallback = boardEntity.face === "public" && !boardImageCandidate;
   const canonicalId = typeof canonicalIdAttribute === "string" ? canonicalIdAttribute : undefined;
   const placeholder = isFabFixtureArtPlaceholder(canonicalId);
   const records = registry.getRecords();
@@ -228,16 +233,18 @@ export function FabBoardCardFace({
       }}
       {...previewTarget.previewProps}
     >
-      <CardFace
+      <FabCardFace
         key={retry.key}
         entity={boardEntity}
         density={density}
-        as="div"
         highlighted={highlightedEntityIds.has(entity.id)}
         fill={fill}
-        fullImageChrome="edge-to-edge"
         fullImageFit="cover"
-        onImageLoad={() => setLoadedImageKey(boardImageCandidateKey)}
+        {...faceProps}
+        missingStatus={missingImageStatus}
+        onImageLoad={() => {
+          setLoadedImageKey(boardImageCandidateKey);
+        }}
         onImageError={
           boardImageCandidate
             ? () => {
@@ -249,24 +256,46 @@ export function FabBoardCardFace({
             : undefined
         }
       />
-      {usesImageFallback ? (
-        <FabCardPreviewFallback entity={boardEntity} status={missingImageStatus} variant="board" />
-      ) : null}
-      {counterDecorations.length > 0 ? (
-        <span className="fab-card-counter-row" aria-hidden="true">
-          {visibleCounterDecorations.map((decoration) => (
-            <FabCardCounter key={decoration.id} decoration={decoration} />
-          ))}
-          {hiddenCounterTypeCount > 0 ? (
-            <span
-              className="fab-card-counter fab-card-counter-overflow"
-              data-testid="fab-card-counter-overflow"
-            >
-              +{hiddenCounterTypeCount}
-            </span>
-          ) : null}
-        </span>
-      ) : null}
+      <CardCounterRow
+        counters={counterDecorations}
+        limit={MAX_VISIBLE_COUNTER_TYPES}
+        className="fab-card-counter-row"
+        overflowClassName="fab-card-counter fab-card-counter-overflow"
+        overflowTestId="fab-card-counter-overflow"
+      >
+        {(decoration) => <FabCardCounter decoration={decoration} />}
+      </CardCounterRow>
+    </div>
+  );
+}
+
+export function FabTabletopCardFace({
+  faceProps,
+  entity,
+  density,
+  className,
+  presentation,
+}: SimulatorEntityVisualProps) {
+  const previewContext = useContext(FabCardPreviewContext);
+  if (!previewContext) {
+    const face = <FabCardFace entity={entity} density={density} {...faceProps} />;
+    return className ? <div className={className}>{face}</div> : face;
+  }
+  const transfer = presentation === "transfer";
+  const preview = presentation === undefined || presentation === "default";
+  return (
+    <div
+      className={className}
+      data-fab-card-surface="tabletop"
+      data-fab-card-presentation={presentation ?? "default"}
+    >
+      <FabBoardCardFace
+        entity={entity}
+        density={density}
+        frameBadges={transfer ? "hide" : "show"}
+        preview={preview}
+        faceProps={faceProps}
+      />
     </div>
   );
 }

@@ -13,31 +13,31 @@ export const elsaSnowQueenEpicI18n: Record<Languages, I18nProperties> = {
   },
   de: {
     name: "Elsa",
-    version: "Snow Queen",
+    version: "Eiskönigin",
     text: [
       {
-        title: "Freeze",
-        description: "{E} — Exert chosen opposing character.",
+        title: "Einfrieren",
+        description: "{E} — Erschöpfe einen gegnerischen Charakter deiner Wahl.",
       },
     ],
   },
   fr: {
     name: "Elsa",
-    version: "Snow Queen",
+    version: "Reine des Neiges",
     text: [
       {
-        title: "Freeze",
-        description: "{E} — Exert chosen opposing character.",
+        title: "Geler",
+        description: "{E} — Choisissez un personnage adverse et épuisez-le.",
       },
     ],
   },
   it: {
     name: "Elsa",
-    version: "Snow Queen",
+    version: "Regina delle Nevi",
     text: [
       {
-        title: "Freeze",
-        description: "{E} — Exert chosen opposing character.",
+        title: "Congelare",
+        description: "{E} — Impegna un personaggio avversario a tua scelta.",
       },
     ],
   },

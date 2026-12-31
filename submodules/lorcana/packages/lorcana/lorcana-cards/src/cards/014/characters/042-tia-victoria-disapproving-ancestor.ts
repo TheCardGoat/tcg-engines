@@ -29,6 +29,10 @@ export const taVictoriaDisapprovingAncestor: CharacterCard = {
   willpower: 7,
   lore: 2,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_c6d848d839874028aef4f4ca35eba62b",
+    tcgPlayer: "722392",
+  },
   text: [
     {
       title: "Withering Glare",

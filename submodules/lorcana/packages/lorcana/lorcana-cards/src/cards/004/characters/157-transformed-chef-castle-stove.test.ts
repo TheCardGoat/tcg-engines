@@ -7,7 +7,7 @@ const damagedCharacter = createMockCharacter({
   name: "Damaged Character",
   cost: 2,
   strength: 2,
-  willpower: 5,
+  willpower: 6,
 });
 
 describe("Transformed Chef - Castle Stove", () => {

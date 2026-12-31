@@ -6,7 +6,7 @@ export const johnSilverFerociousFriendI18n: Record<Languages, I18nProperties> = 
     version: "Ferocious Friend",
     text: [
       {
-        title: "YOU HAVE TO CHART YOUR OWN COURSE",
+        title: "CHART YOUR OWN COURSE",
         description:
           "Whenever this character quests, you may deal 1 damage to one of your other characters. If you do, ready that character. They cannot quest this turn.",
       },
@@ -50,7 +50,7 @@ export const johnSilverFerociousFriendI18n: Record<Languages, I18nProperties> = 
     version: "Amigo feroz",
     text: [
       {
-        title: "TIENES QUE TRAZAR TU PROPIO CURSO",
+        title: "TRAZA TU PROPIO RUMBO",
         description:
           "Siempre que este personaje realice una misión, puedes infligir 1 daño a uno de tus otros personajes. Si lo haces, prepara ese personaje. No pueden realizar misiones en este turno.",
       },

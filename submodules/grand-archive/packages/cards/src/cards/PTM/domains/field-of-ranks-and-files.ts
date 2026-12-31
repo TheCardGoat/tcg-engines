@@ -38,7 +38,6 @@ export const fieldOfRanksAndFiles: GrandArchiveCard<GrandArchiveAbilityDefinitio
               occurrence: {
                 count: 1,
                 window: "this-turn",
-                actorScope: "same-player",
               },
               subject: {
                 kind: "event-object",
@@ -95,7 +94,6 @@ export const fieldOfRanksAndFiles: GrandArchiveCard<GrandArchiveAbilityDefinitio
               kind: "replacement",
               event: {
                 name: "card-moved",
-                actor: "controller",
                 to: "intent",
                 cause: {
                   kind: "card-activation",
@@ -118,11 +116,38 @@ export const fieldOfRanksAndFiles: GrandArchiveCard<GrandArchiveAbilityDefinitio
                     ],
                   },
                 },
-                occurrence: {
-                  count: 1,
-                  window: "this-turn",
-                  actorScope: "same-player",
-                },
+              },
+              condition: {
+                kind: "all",
+                conditions: [
+                  {
+                    kind: "turn-player",
+                    player: "controller",
+                  },
+                  {
+                    kind: "not",
+                    condition: {
+                      kind: "history",
+                      event: "card-activated",
+                      actor: "controller",
+                      filter: {
+                        kind: "all",
+                        filters: [
+                          {
+                            kind: "subtype",
+                            oneOf: ["CHESSMAN"],
+                          },
+                          {
+                            kind: "subtype",
+                            oneOf: ["COMMAND"],
+                          },
+                        ],
+                      },
+                      window: "this-turn",
+                      minimum: 2,
+                    },
+                  },
+                ],
               },
               operation: {
                 kind: "modify-characteristic",

@@ -18,6 +18,10 @@ import { GrandArchiveTransactionKernel } from "../../kernel/kernel.ts";
 import { createGrandArchiveMatchProgram } from "../../kernel/match-program.ts";
 import type { GrandArchiveDecision, GrandArchiveMatchState } from "../../game/model.ts";
 import { GrandArchiveMatchRuntime } from "../game-flow/runtime.ts";
+import {
+  restoreGrandArchiveMatchSnapshot,
+  serializeGrandArchiveMatchSnapshot,
+} from "../../snapshot/snapshot.ts";
 
 function zanderOpponentChoice(): GrandArchiveEffect {
   if (zanderBlindingSteel.layout.kind !== "single-faced") {
@@ -309,6 +313,47 @@ describe("Grand Archive each-opponent selections", () => {
       expect(runtime.state.objects[fixture.handIds.p3]?.zone).toBe("memory");
       expect(runtime.state.objects[fixture.handIds.p2]?.zone).toBe("hand");
     });
+
+  it.each(["current", "next", "last"])(
+    "keeps the surviving opponent's private choice when the %s chooser concedes",
+    (position) => {
+      const { program, state, players, championId, handIds } = setup(true);
+      const runtime = new GrandArchiveMatchRuntime(program, state);
+      const activation = runtime.execute(
+        { move: "activate-ability", sourceId: championId, abilityId: "eachOpponentChampion-a3" },
+        { playerId: players.p2 },
+      );
+      if (!activation.ok) throw new Error(activation.message);
+      const first = passUntilDecision(runtime);
+      expect(first.playerId).toBe(players.p3);
+      if (position === "last") answer(runtime, first, handIds.p3);
+      const leaving = position === "current" ? "p3" : "p1";
+      const remaining = position === "current" ? "p1" : "p3";
+      const loss = runtime.execute({ move: "concede" }, { playerId: players[leaving] });
+      if (!loss.ok) throw new Error(loss.diagnostic?.cause ?? loss.message);
+      const restored = new GrandArchiveMatchRuntime(
+        program,
+        restoreGrandArchiveMatchSnapshot(
+          program,
+          serializeGrandArchiveMatchSnapshot(runtime.state),
+        ),
+      );
+      if (position !== "last") {
+        const decision = restored.state.decision;
+        if (!decision) throw new Error("Missing survivor's selection");
+        expect(decision.playerId).toBe(players[remaining]);
+        expect(restored.state.objects[handIds[remaining]]?.zone).toBe("hand");
+        answer(restored, decision, handIds[remaining]);
+      }
+      expect(restored.state.decision).toBeNull();
+      expect(restored.state.resolution).toBeNull();
+      expect(restored.state.stack).toHaveLength(0);
+      expect(restored.state.objects[handIds[remaining]]?.zone).toBe("memory");
+      expect(restored.state.objects[handIds[leaving]]).toBeUndefined();
+      expect(restored.state.objects[handIds.p2]?.zone).toBe("hand");
+      expect(restored.state.opportunity?.holderId).toBe(players.p2);
+    },
+  );
 
   it("randomly discards per opponent and treats an empty memory as a no-op", () => {
     const fixture = setup();

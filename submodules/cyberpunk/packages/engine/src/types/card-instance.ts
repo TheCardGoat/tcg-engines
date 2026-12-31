@@ -18,6 +18,8 @@ export interface CardMeta {
   hasLag: boolean;
   /** A played card can lose Lag without ceasing to have been played this turn. */
   playedThisTurn?: boolean;
+  /** Replacement for a resolving Program's normal destination. */
+  programAfterResolve?: "deckTop" | "deckBottom";
   hasAttackedThisTurn: boolean;
   hasStolenGigThisTurn: boolean;
 }

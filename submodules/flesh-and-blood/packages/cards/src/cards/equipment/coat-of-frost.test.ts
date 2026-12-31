@@ -36,28 +36,11 @@ describe("Coat of Frost (ELE145) AAA", () => {
       move: "activate",
       payload: { instanceId: Bravo.ref(coatOfFrost).instanceId },
     });
-    const decision = game.getState().decision;
-    if (decision?.kind === "entity-target") {
-      const objects = game.getState().objects;
-      const dashInstance = decision.candidates.find(
-        (c) => objects[c.instanceId]?.canonicalId === dash.canonicalId,
-      )?.instanceId;
-      game.exec({
-        move: "answer-decision",
-        actorId: decision.actorId,
-        payload: {
-          decisionId: decision.decisionId,
-          stateVersion: decision.stateVersion,
-          answer: {
-            kind: "entity-target",
-            instanceIds: [dashInstance ?? decision.candidates[0]!.instanceId],
-          },
-        },
-      });
-    }
+    Bravo.targetRequired(Dash);
     game.passBoth();
 
     expectFabCard(Bravo, coatOfFrost).toBeIn("graveyard");
+    expectFabPlayer(Bravo).toHaveTokenCount("frostbite", 0);
     expectFabPlayer(Dash).toHaveTokenCount("frostbite", 1);
     expectFabPlayer(Bravo).toHaveAP(1);
   });
@@ -94,34 +77,18 @@ describe("Coat of Frost (ELE145) AAA", () => {
       FAB_MANUAL_HARNESS,
     );
     const Bravo = game.as(bravo);
-    const _Dash = game.as(dash);
+    const Dash = game.as(dash);
 
     Bravo.exec({
       move: "activate",
       payload: { instanceId: Bravo.ref(coatOfFrost).instanceId },
     });
-    const decision = game.getState().decision;
-    if (decision?.kind === "entity-target") {
-      const objects = game.getState().objects;
-      const bravoInstance = decision.candidates.find(
-        (c) => objects[c.instanceId]?.canonicalId === bravo.canonicalId,
-      )?.instanceId;
-      game.exec({
-        move: "answer-decision",
-        actorId: decision.actorId,
-        payload: {
-          decisionId: decision.decisionId,
-          stateVersion: decision.stateVersion,
-          answer: {
-            kind: "entity-target",
-            instanceIds: [bravoInstance ?? decision.candidates[0]!.instanceId],
-          },
-        },
-      });
-    }
+    Bravo.targetRequired(Bravo);
     game.passBoth();
 
     expectFabPlayer(Bravo).toHaveAP(1);
+    expectFabPlayer(Bravo).toHaveTokenCount("frostbite", 1);
+    expectFabPlayer(Dash).toHaveTokenCount("frostbite", 0);
     expectFabCard(Bravo, coatOfFrost).toBeIn("graveyard");
   });
 });

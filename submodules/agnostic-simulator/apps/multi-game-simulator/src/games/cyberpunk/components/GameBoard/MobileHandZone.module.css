@@ -70,10 +70,10 @@
   opacity: 1;
   transform: scale(0.985);
   transition:
-    transform 140ms ease,
-    border-color 140ms ease,
-    background 140ms ease,
-    box-shadow 140ms ease;
+    transform var(--tcg-motion-control, 140ms) ease,
+    border-color var(--tcg-motion-control, 140ms) ease,
+    background var(--tcg-motion-control, 140ms) ease,
+    box-shadow var(--tcg-motion-control, 140ms) ease;
 }
 
 .zone[data-drop-over="true"]::before {
@@ -180,7 +180,7 @@
   overflow: visible;
   touch-action: pan-x;
   scroll-snap-align: end;
-  transition: transform 160ms ease;
+  transition: transform var(--tcg-motion-panel, 160ms) ease;
 }
 
 .slot:has(:global(.stack[data-draggable="true"])) {

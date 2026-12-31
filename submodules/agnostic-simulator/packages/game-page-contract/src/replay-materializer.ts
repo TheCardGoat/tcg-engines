@@ -61,7 +61,7 @@ function mutatePointer(
   if (segments.length === 0) return op === "remove" ? null : structuredClone(value);
   const parent = segments.slice(0, -1).reduce<unknown>((current, key) => {
     if (Array.isArray(current)) return current[Number(key)];
-    if (isRecord(current)) return current[key];
+    if (isRecord(current) && Object.hasOwn(current, key)) return current[key];
     throw new Error(`Invalid replay patch path: ${pointer}`);
   }, root);
   const key = segments.at(-1)!;
@@ -86,7 +86,13 @@ function mutatePointer(
     else parent[index] = structuredClone(value);
   } else if (isRecord(parent)) {
     if (op === "remove") delete parent[key];
-    else parent[key] = structuredClone(value);
+    else
+      Object.defineProperty(parent, key, {
+        value: structuredClone(value),
+        enumerable: true,
+        writable: true,
+        configurable: true,
+      });
   } else {
     throw new Error(`Invalid replay patch parent: ${pointer}`);
   }
@@ -96,7 +102,7 @@ function mutatePointer(
 function readPointer(root: unknown, pointer: string): unknown {
   return parsePointer(pointer).reduce<unknown>((current, key) => {
     if (Array.isArray(current)) return current[Number(key)];
-    if (isRecord(current)) return current[key];
+    if (isRecord(current) && Object.hasOwn(current, key)) return current[key];
     throw new Error(`Invalid replay pointer: ${pointer}`);
   }, root);
 }

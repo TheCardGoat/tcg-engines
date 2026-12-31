@@ -30,11 +30,13 @@ describe("Genie - Magical Researcher", () => {
       kind: "ability",
       abilityIndex: 0,
       abilityLabel: "Boost 1",
+      inkCost: 1,
     });
 
     expect(
       player.activateAbility(genieMagicalResearcher, { ability: "Boost" }),
     ).toBeSuccessfulCommand();
+    expect(testEngine.asServer().getAvailableInk(PLAYER_ONE)).toBe(0);
     expect(testEngine.getCardsUnder(genieMagicalResearcher)).toHaveLength(1);
     expect(testEngine.asPlayerOne().getCardLore(genieMagicalResearcher)).toBe(
       genieMagicalResearcher.lore + 1,

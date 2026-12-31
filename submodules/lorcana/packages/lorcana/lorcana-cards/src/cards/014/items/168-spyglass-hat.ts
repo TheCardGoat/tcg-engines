@@ -27,6 +27,7 @@ export const spyglassHat: ItemCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_9177aee61f9c4737912612c5253a6aab",
+    tcgPlayer: "722518",
   },
   text: [
     {

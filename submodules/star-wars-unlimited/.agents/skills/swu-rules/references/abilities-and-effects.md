@@ -1,9 +1,10 @@
 ---
 official_source:
   publisher: "Fantasy Flight Games"
-  url: "https://cdn.starwarsunlimited.com//SWH_Comp_Rules_2_0_abd621bde5.pdf"
+  url: "https://cdn.svc.asmodee.net/production-payload-swu/media/SWH_Comp_Rules_v9_0.pdf"
   relation: "exact_document"
-  copy_version: "2.0"
+  copy_version: "9.0"
+  retrieved_at: "2026-12-16"
 ---
 
 # Abilities And Effects
@@ -19,9 +20,9 @@ resolution.
 - `7.4`: Event abilities.
 - `7.5`: Keyword abilities.
 - `7.5.1`: Keywords in general.
-- `7.5.2`: Experience token.
-- `7.5.3`: Shield token.
-- `7.5.4`: Coordinate.
+- `3.7.5` and `3.7.6` cover Experience and Shield upgrades.
+- `3.7.15` through `3.7.17` cover Advantage, Weakness and Beast tokens.
+- `7.5.2` through `7.5.4` cover automatic and duplicate keywords.
 - `7.5.5`: Ambush.
 - `7.5.6`: Grit.
 - `7.5.7`: Overwhelm.
@@ -32,8 +33,8 @@ resolution.
 - `7.5.12`: Shielded.
 - `7.5.13`: Bounty.
 - `7.5.14`: Smuggle.
-- `7.5.15`: Exploit.
-- `7.5.16`: Piloting.
+- `7.5.15` through `7.5.17` cover Coordinate, Exploit and Piloting.
+- `7.5.18` through `7.5.21` cover Hidden, Plot, Support and Fortify.
 - `7.6`: Triggered abilities.
 - `7.7`: Effects.
 

@@ -131,9 +131,9 @@ export const interactionGameAudit = [
   {
     game: "Riftbound",
     boundary:
-      "Manual tabletop action reducer. No shared prompt projection found in its server engine.",
+      "Native practice commands use applyAction and native payment plans. The assisted tabletop remains a separate mode.",
     families:
-      "Tabletop actions and viewer-safe state. Do not mark shared prompt support from protocol registration alone.",
-    cases: [],
+      "Direct card and board gestures; viewer-safe CardGrid and shared choice, ordering, allocation and number controls. See the Riftbound native inventory for all moves and prompts.",
+    cases: ["single-target", "ordering", "allocation", "number", "optional-target"],
   },
 ] as const;

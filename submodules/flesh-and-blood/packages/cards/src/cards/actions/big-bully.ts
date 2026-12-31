@@ -48,7 +48,7 @@ export const bigBully = definePitchFamily(fabPitchFamilies["big-bully"], {
       effect: {
         type: "modify-numeric",
         property: "power",
-        op: "multiply",
+        op: "multiply-base",
         amount: 2,
         target: {
           selector: "self",

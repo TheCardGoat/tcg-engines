@@ -27,12 +27,13 @@ export const jukebox: ItemCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_5dc5db4d928b415e92f2202aa861f8bf",
+    tcgPlayer: "722484",
   },
   text: [
     {
       title: "ON REPEAT",
       description:
-        "Once during your turn, whenever you play a song, if it has the same name as another card in your discard, you may ready chosen character. If you do, they can't quest for the rest of this turn.",
+        "Once during your turn, whenever you play a song, if it has the same name as a card in your discard, you may ready chosen character. If you do, they can't quest for the rest of this turn.",
     },
   ],
   abilities: [

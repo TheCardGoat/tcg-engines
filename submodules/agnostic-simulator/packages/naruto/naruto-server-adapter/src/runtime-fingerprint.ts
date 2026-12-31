@@ -4,7 +4,7 @@ import {
   LOG_KEYS,
   NARUTO_PREVIEW_RULES_PROFILE,
   PROVISIONAL_RULES,
-} from "@tcg-engines/naruto-engine";
+} from "@tcg-engines/naruto-engine/deck";
 import type { GameRuntimeFingerprint } from "@tcg/shared/game-adapter";
 
 const ACTION_TYPES = [

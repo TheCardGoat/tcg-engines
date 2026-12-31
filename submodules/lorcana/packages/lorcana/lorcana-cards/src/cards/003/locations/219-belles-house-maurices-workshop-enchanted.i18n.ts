@@ -18,7 +18,7 @@ export const bellesHouseMauricesWorkshopEnchantedI18n: Record<Languages, I18nPro
       {
         title: "Laboratorium",
         description:
-          "Solange du mindestens einen Charakter an diesem Ort hast, zahlst du 1 {I} weniger, um Gegenstände auszuspielen.",
+          "Wenn du mindestens einen Charakter an diesem Ort hast, zahlst du 1 {I} weniger, um Gegenstände auszuspielen.",
       },
     ],
   },
@@ -40,7 +40,7 @@ export const bellesHouseMauricesWorkshopEnchantedI18n: Record<Languages, I18nPro
       {
         title: "Laboratorio",
         description:
-          "Mentre hai uno o più personaggi in questo luogo, paga 1 {I} in meno per giocare gli oggetti.",
+          "Se hai un personaggio in questo luogo, paga 1 {I} in meno per giocare gli oggetti.",
       },
     ],
   },

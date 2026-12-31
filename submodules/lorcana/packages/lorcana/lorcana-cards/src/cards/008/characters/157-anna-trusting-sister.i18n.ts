@@ -14,34 +14,34 @@ export const annaTrustingSisterI18n: Record<Languages, I18nProperties> = {
   },
   de: {
     name: "Anna",
-    version: "Trusting Sister",
+    version: "Vertrauensvolle Schwester",
     text: [
       {
-        title: "We Can Do This Together",
+        title: "Wir können das gemeinsam schaffen",
         description:
-          "When you play this character, if you have a character named Elsa in play, you may put the top card of your deck into your inkwell facedown and exerted.",
+          "Wenn du diesen Charakter ausspielst und einen Elsa-Charakter im Spiel hast, darfst du die oberste Karte deines Decks verdeckt und erschöpft in deinen Tintenvorrat legen.",
       },
     ],
   },
   fr: {
     name: "Anna",
-    version: "Trusting Sister",
+    version: "Sœur confiante",
     text: [
       {
-        title: "We Can Do This Together",
+        title: "Ensemble, nous pouvons y parvenir",
         description:
-          "When you play this character, if you have a character named Elsa in play, you may put the top card of your deck into your inkwell facedown and exerted.",
+          "Lorsque vous jouez ce personnage, si vous avez un personnage nommé Elsa en jeu, vous pouvez placer la première carte de votre pioche dans votre réserve d'encre, face cachée et épuisée.",
       },
     ],
   },
   it: {
     name: "Anna",
-    version: "Trusting Sister",
+    version: "Sorella Fiduciosa",
     text: [
       {
-        title: "We Can Do This Together",
+        title: "Insieme Possiamo Farcela",
         description:
-          "When you play this character, if you have a character named Elsa in play, you may put the top card of your deck into your inkwell facedown and exerted.",
+          "Quando giochi questo personaggio, se hai in gioco un personaggio chiamato Elsa, puoi aggiungere la prima carta del tuo mazzo al tuo calamaio, a faccia in giù e impegnata.",
       },
     ],
   },

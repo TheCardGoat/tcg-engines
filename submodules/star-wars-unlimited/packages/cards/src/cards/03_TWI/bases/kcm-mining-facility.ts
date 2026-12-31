@@ -8,6 +8,7 @@ export const swuKcmMiningFacility = {
   id: "0109520913",
   rarity: "common",
   aspects: ["aggression"],
+  traits: ["mustafar"],
   types: ["base"],
   setId: {
     set: "TWI",

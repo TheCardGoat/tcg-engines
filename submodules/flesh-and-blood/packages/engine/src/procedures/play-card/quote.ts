@@ -83,6 +83,18 @@ export function executeFabPlayQuote(
     beatChestInstanceId,
   );
   if (specialCostFailure) return failure(current, specialCostFailure, "additional_cost_failed");
+  const extra = quote.extraTargetCost;
+  if (
+    extra &&
+    ((declaredOptionalCostAbilityIds.includes(extra.abilityId) &&
+      paidOptionalCostAbilityIds.includes(extra.abilityId) !== extra.selected) ||
+      (!extra.selected && paidOptionalCostAbilityIds.includes(extra.abilityId)))
+  )
+    return failure(
+      current,
+      "The extra payment and the second attack target must be declared together.",
+      "illegal_attack_target",
+    );
   const state = mutateInPlace(current, (draft) => {
     draft.stateID += 1;
     draft.counters.process += 1;
@@ -104,7 +116,10 @@ export function executeFabPlayQuote(
       actorId,
       object,
       from,
-      resourceCost,
+      // The public quote includes the declared additional cost. The payment
+      // procedure applies all declared costs together at CR 5.1.6.
+      resourceCost - (extra?.selected ? extra.resources : 0),
+      quote.variableCostBase,
       actionPointCost,
       playTiming,
       quote.attackTarget,
@@ -120,6 +135,7 @@ export function executeFabPlayQuote(
       quote.additionalAttackTargets,
       banishCostInstanceId,
       selectedPlayPermissionId,
+      quote.playLimits,
     );
     if (declaredOptionalCostAbilityIds.length > 0 && process.procedure?.kind === "play-card") {
       const declared = new Set(declaredOptionalCostAbilityIds);
@@ -134,6 +150,12 @@ export function executeFabPlayQuote(
           )
           .map((spec) => [playCostDeclaredKey(spec.abilityId), paid.has(spec.abilityId)]),
       );
+    }
+    if (extra && process.procedure?.kind === "play-card") {
+      process.procedure.costBindings = {
+        ...process.procedure.costBindings,
+        [playCostDeclaredKey(extra.abilityId)]: extra.selected,
+      };
     }
     startFabRulesProcess(draft, process);
     appendFabEventGroup(process, [

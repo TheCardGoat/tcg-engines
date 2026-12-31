@@ -1,6 +1,5 @@
 import type { SimulatorEntity } from "@tcg/simulator-contract";
-import { CardFace } from "@tcg/simulator-ui";
-import { getGrandArchiveCard } from "@tcg/grand-archive-cards";
+import { GrandArchiveCardFace } from "./GrandArchiveCardFace";
 import {
   createContext,
   useCallback,
@@ -10,7 +9,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { grandArchiveCardPresentation } from "@tcg/grand-archive-server-adapter";
 
 interface GrandArchiveCardPreviewContextValue {
   readonly previewedEntityId?: string;
@@ -21,25 +19,6 @@ interface GrandArchiveCardPreviewContextValue {
 const GrandArchiveCardPreviewContext = createContext<GrandArchiveCardPreviewContextValue | null>(
   null,
 );
-
-export function grandArchiveEntityWithPrintedDetails(entity: SimulatorEntity): SimulatorEntity {
-  if (entity.face !== "public" || entity.details) return entity;
-  const definitionId = entity.dataAttributes?.["data-definition-id"];
-  const card = typeof definitionId === "string" ? getGrandArchiveCard(definitionId) : undefined;
-  if (!card?.effect) return entity;
-  return {
-    ...entity,
-    details: {
-      rules: [
-        {
-          id: "printed-text",
-          kind: "text",
-          text: card.effect.replace(/\*\*([^*]+)\*\*/g, "$1").replace(/\*([^*]+)\*/g, "$1"),
-        },
-      ],
-    },
-  };
-}
 
 export function GrandArchiveCardPreviewProvider({ children }: { readonly children: ReactNode }) {
   const [preview, setPreview] = useState<SimulatorEntity>();
@@ -84,23 +63,12 @@ export function GrandArchiveCardPreviewProvider({ children }: { readonly childre
           role="dialog"
           aria-label={`Card preview: ${preview.title}`}
         >
-          <CardFace
+          <GrandArchiveCardFace
+            embedded
             crossOrigin="anonymous"
             as="div"
-            entity={grandArchiveCardPresentation({
-              ...preview,
-              ...(typeof preview.dataAttributes?.["data-ga-printed-image-url"] === "string"
-                ? {
-                    imageUrl: preview.dataAttributes["data-ga-printed-image-url"],
-                    imageAspectRatio:
-                      typeof preview.dataAttributes["data-ga-printed-image-aspect-ratio"] ===
-                      "number"
-                        ? preview.dataAttributes["data-ga-printed-image-aspect-ratio"]
-                        : 5 / 7,
-                  }
-                : {}),
-              decorations: [],
-            })}
+            entity={preview}
+            printed
             density="full"
             fill
             fullImageFit="contain"

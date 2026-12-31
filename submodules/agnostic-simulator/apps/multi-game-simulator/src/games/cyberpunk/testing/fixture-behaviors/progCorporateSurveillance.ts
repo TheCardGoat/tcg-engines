@@ -1,3 +1,4 @@
+import { welcomeToNightCityRetailCorporateSurveillance } from "@tcg/cyberpunk-cards";
 import { CYBERPUNK_P1, CYBERPUNK_P2 } from "../cyberpunk-simulator-pom";
 import {
   expectDefined,
@@ -10,18 +11,19 @@ export const progCorporateSurveillanceBehavior: CyberpunkFixtureBehavior = {
   label: "Corporate Surveillance - rival field has targets",
   references: ["packages/engine/src/cards/programs/corporate-surveillance.test.ts"],
   async run(pom) {
-    await pom.expectHandSize(CYBERPUNK_P1, 1);
+    await pom.expectHandSize(CYBERPUNK_P1, 5);
     await pom.expectEddies(CYBERPUNK_P1, 3);
 
-    const program = expectDefined(
-      "Corporate Surveillance in hand",
-      (await pom.getCardsInZone("hand", CYBERPUNK_P1))[0],
+    const program = await pom.getCardInZoneByDefinitionId(
+      "hand",
+      CYBERPUNK_P1,
+      welcomeToNightCityRetailCorporateSurveillance.id,
     );
     await pom.playCardFromHand(program.instanceId, CYBERPUNK_P1);
 
-    await pom.expectHandSize(CYBERPUNK_P1, 0);
+    await pom.expectHandSize(CYBERPUNK_P1, 4);
     await pom.expectEddies(CYBERPUNK_P1, 1);
-    await pom.expectTrashSize(CYBERPUNK_P1, 1);
+    await pom.expectTrashSize(CYBERPUNK_P1, 0);
     await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseTarget");
 
     const eligible = await pom.getEligibleTargetIds(CYBERPUNK_P1);
@@ -31,6 +33,8 @@ export const progCorporateSurveillanceBehavior: CyberpunkFixtureBehavior = {
     await pom.resolveEffectTarget([targetId], CYBERPUNK_P1);
 
     await pom.expectPendingChoiceType(CYBERPUNK_P1, null);
+    await pom.expectTrashSize(CYBERPUNK_P1, 1);
+    await pom.getCardInZoneByInstanceId("trash", CYBERPUNK_P1, program.instanceId);
     await pom.expectFieldCardSpent(CYBERPUNK_P2, targetId, true);
     await pom.expectFieldSize(CYBERPUNK_P2, 3);
   },

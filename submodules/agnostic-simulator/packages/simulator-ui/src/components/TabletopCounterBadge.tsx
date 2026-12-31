@@ -2,10 +2,10 @@ import type { HTMLAttributes } from "react";
 
 import { cx } from "../class-names";
 
-export interface TabletopCounterBadgeProps extends HTMLAttributes<HTMLDivElement> {
+export interface TabletopCounterBadgeProps extends HTMLAttributes<HTMLSpanElement> {
   label: string;
   value: string | number;
-  variant?: "circle" | "compact" | "pill";
+  variant?: "circle" | "compact" | "pill" | "marker";
   mono?: boolean;
 }
 
@@ -15,11 +15,26 @@ export function TabletopCounterBadge({
   variant = "pill",
   mono = false,
   className,
+  children,
   "aria-label": ariaLabel,
   ...props
 }: TabletopCounterBadgeProps) {
+  // Small on-card markers inherit their geometry and skin from the board.
+  // Keep the entire value accessible even when the visible face uses a glyph.
+  if (variant === "marker") {
+    return (
+      <span
+        {...props}
+        className={cx("tabletop-counter-badge", mono && "font-mono tabular-nums", className)}
+        role="note"
+        aria-label={ariaLabel ?? `${label}: ${value}`}
+      >
+        {children ?? value}
+      </span>
+    );
+  }
   return (
-    <div
+    <span
       {...props}
       className={cx(
         "tabletop-counter-badge w-fit",
@@ -47,6 +62,6 @@ export function TabletopCounterBadge({
           <strong>{value}</strong>
         </>
       )}
-    </div>
+    </span>
   );
 }

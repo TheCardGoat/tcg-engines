@@ -566,6 +566,9 @@ function hasValidProcedure(
         hasValidObjectSnapshot(value.object, context) &&
         hasValidTargetMap(value.declaredTargets, context) &&
         (value.chosenX === null || (isInteger(value.chosenX) && value.chosenX >= 0)) &&
+        (value.variableCostBase === undefined ||
+          value.variableCostBase === "free" ||
+          isInteger(value.variableCostBase)) &&
         isStringArray(value.effectCostTargetIds) &&
         value.effectCostTargetIds.every((id) => isLiveObjectId(id, context)) &&
         hasValidBindings(value.costBindings, context, false)
@@ -755,6 +758,23 @@ function hasValidContinuousAtom(value: unknown): boolean {
   const stageByKind: Readonly<Record<string, unknown>> = FAB_CONTINUOUS_ATOM_STAGE;
   if (!Object.hasOwn(stageByKind, value.kind) || value.stage !== stageByKind[value.kind])
     return false;
+  if (value.kind === "copy-abilities" && value.frozenAbilities !== undefined) {
+    return (
+      Array.isArray(value.frozenAbilities) &&
+      value.frozenAbilities.length > 0 &&
+      value.frozenAbilities.every(
+        (group) =>
+          isRecord(group) &&
+          Array.isArray(group.abilities) &&
+          group.abilities.every(
+            (ability) =>
+              isRecord(ability) && isNonEmptyString(ability.id) && isNonEmptyString(ability.kind),
+          ) &&
+          Array.isArray(group.keywords) &&
+          group.keywords.every((keyword) => isRecord(keyword) && isNonEmptyString(keyword.name)),
+      )
+    );
+  }
   if (value.kind !== "copy") return true;
   return (
     (value.except === null || value.except === "base-life") &&
@@ -1118,6 +1138,8 @@ function hasValidPersistedFabEffect(value: unknown): value is FabEffect {
     case "gain-action-points":
     case "gain-resources":
     case "gain-chi":
+    case "cut":
+      return true;
     case "opt":
     case "amp":
     case "create-extra":
@@ -1159,7 +1181,17 @@ function hasValidPersistedFabEffect(value: unknown): value is FabEffect {
     case "bind-aura":
       return hasRecord(value, "target");
     case "search":
-      return Array.isArray(value.zones) && hasRecord(value, "filter") && hasRecord(value, "to");
+      return (
+        Array.isArray(value.zones) &&
+        hasRecord(value, "filter") &&
+        hasRecord(value, "to") &&
+        (value.chooser === undefined ||
+          hasString(value, "chooser") ||
+          hasRecord(value, "chooser")) &&
+        (value.mayFail === undefined || typeof value.mayFail === "boolean") &&
+        (value.reveal === undefined || typeof value.reveal === "boolean") &&
+        (value.shuffle === undefined || typeof value.shuffle === "boolean")
+      );
     case "shuffle":
     case "win-clash":
     case "choose-color":
@@ -1168,8 +1200,9 @@ function hasValidPersistedFabEffect(value: unknown): value is FabEffect {
     case "cancel-event":
     case "return-to-brood":
     case "win-wager":
-    case "name-card":
       return true;
+    case "name-card":
+      return value.rememberOn === undefined || value.rememberOn === "source";
     case "choose-same-name-group":
       return (
         hasRecord(value, "target") &&
@@ -1188,6 +1221,7 @@ function hasValidPersistedFabEffect(value: unknown): value is FabEffect {
       return Array.isArray(value.options) && value.options.every(isNonEmptyString);
     case "choose-and-create-token":
       return (
+        (value.create === undefined || value.create === "unchosen") &&
         Array.isArray(value.options) &&
         value.options.every(isNonEmptyString) &&
         hasString(value, "chooser")
@@ -1200,7 +1234,12 @@ function hasValidPersistedFabEffect(value: unknown): value is FabEffect {
       );
     case "contract-task":
       return (
-        hasString(value, "task") && hasString(value, "completeOn") && hasRecord(value, "filter")
+        hasString(value, "task") &&
+        (value.completeOn === "banish" ||
+          value.completeOn === "hit" ||
+          value.completeOn === "create") &&
+        hasRecord(value, "filter") &&
+        (value.requiredHero === undefined || hasRecord(value, "requiredHero"))
       );
     case "contract-watch":
       return hasRecord(value, "condition") && hasEffect(value, "effect");
@@ -1238,6 +1277,8 @@ function hasValidPersistedFabEffect(value: unknown): value is FabEffect {
       );
     case "reclash":
       return value.from === "replaced-clash" && hasRecord(value, "cost");
+    case "remove-from-game":
+      return isRecord(value.target) && value.target.selector === "self";
     case "swap-clash-reveals":
       return value.prize === undefined || hasValidPersistedFabEffect(value.prize);
     case "retrieve":

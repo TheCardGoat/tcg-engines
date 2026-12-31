@@ -30,6 +30,10 @@ export const captainHookConcernedCaptain: CharacterCard = {
   lore: 3,
   inkable: true,
   vanilla: true,
+  externalIds: {
+    lorcast: "crd_518099589c214aa6aee7c9a30d9ba2fa",
+    tcgPlayer: "722427",
+  },
   classifications: ["Dreamborn", "Villain", "Pirate", "Captain"],
   i18n: captainHookConcernedCaptainI18n,
 };

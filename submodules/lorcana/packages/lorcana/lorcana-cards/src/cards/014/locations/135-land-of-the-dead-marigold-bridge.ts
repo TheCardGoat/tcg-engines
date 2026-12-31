@@ -29,9 +29,13 @@ export const landOfTheDeadMarigoldBridge: LocationCard = {
   moveCost: 1,
   lore: 1,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_909a0a2ade0447fe89843c81d8a58137",
+    tcgPlayer: "722485",
+  },
   text: [
     {
-      title: "Honored Offerings",
+      title: "HONORED OFFERINGS",
       description: "While you have 10 or more cards in your discard, this location gets +2 {L}.",
     },
   ],

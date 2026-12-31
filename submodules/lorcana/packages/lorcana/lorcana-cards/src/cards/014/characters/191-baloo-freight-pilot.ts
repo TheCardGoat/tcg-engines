@@ -1,6 +1,7 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
-import { resist } from "../../../helpers/abilities";
 import { balooFreightPilotI18n } from "./191-baloo-freight-pilot.i18n";
+
+import { resist } from "../../../helpers/abilities";
 
 export const balooFreightPilot: CharacterCard = {
   id: "mVf",
@@ -32,9 +33,10 @@ export const balooFreightPilot: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_4996f25eae264a578b050d364524c014",
+    tcgPlayer: "722541",
   },
   text: "Resist +1",
-  abilities: [resist(1)],
   classifications: ["Storyborn", "Hero", "Captain"],
+  abilities: [resist(1)],
   i18n: balooFreightPilotI18n,
 };

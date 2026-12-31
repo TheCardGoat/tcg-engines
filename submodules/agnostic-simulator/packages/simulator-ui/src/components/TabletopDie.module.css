@@ -38,9 +38,10 @@
   background: transparent;
   color: inherit;
   cursor: pointer;
-  transition: transform 120ms ease-out;
+  transition: transform var(--tcg-motion-control, 120ms) ease-out;
 }
 
+.bareButton:focus-visible,
 .button:focus-visible {
   outline: 3px solid var(--game-accent, #d9b75f);
   outline-offset: 3px;

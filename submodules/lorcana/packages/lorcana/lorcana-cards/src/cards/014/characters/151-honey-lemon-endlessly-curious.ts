@@ -31,6 +31,7 @@ export const honeyLemonEndlesslyCurious: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_616a995dbb1f4084beb40ed36986b1e1",
+    tcgPlayer: "722501",
   },
   text: [
     {

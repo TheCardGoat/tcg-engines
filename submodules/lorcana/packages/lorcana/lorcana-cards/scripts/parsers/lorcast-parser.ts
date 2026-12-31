@@ -8,7 +8,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { createMatchKey } from "./input-parser";
+import { createMatchKey, parseCardIdentifier } from "./input-parser";
 
 /**
  * Lorcast card structure (relevant fields only)
@@ -37,13 +37,14 @@ export type LorcastTextIndex = Map<string, string>;
  * Full Lorcast card index - maps card key to full card data
  * Used for accessing prices, legalities, image URIs, etc.
  */
-export type LorcastFullIndex = Map<string, LorcastCard>;
+export type LorcastFullIndex = Map<string, LorcastFullCard>;
 
 /**
  * Full Lorcast card data interface (extends LorcastCard with additional fields)
  */
 export interface LorcastFullCard extends LorcastCard {
-  tcgplayer_id?: number;
+  layout?: string;
+  tcgplayer_id?: number | null;
   legalities: Record<string, string>;
   prices: Record<string, string>;
   image_uris: {
@@ -136,19 +137,42 @@ export function getLorcastText(
  * Format: "1/204 EN 10" -> "10"
  */
 export function extractSetCodeFromIdentifier(identifier: string): string | null {
-  // Match pattern: "1/204 EN 10" -> capture "10"
-  const match = identifier.match(/\d+\/\d+\s+\w+\s+(\d+)/);
-  return match ? match[1] : null;
+  const parsed = parseCardIdentifier(identifier);
+  return parsed?.promoSheetCode ?? parsed?.setNumber?.toString() ?? null;
 }
 
-/**
- * Extract card number from Ravensburger card_identifier
- * Format: "1/204 EN 10" -> 1
- */
-export function extractCardNumberFromIdentifier(identifier: string): number | null {
-  // Match pattern: "1/204 EN 10" -> capture "1"
-  const match = identifier.match(/^(\d+)\//);
-  return match ? Number.parseInt(match[1], 10) : null;
+export function extractCardNumberFromIdentifier(identifier: string): number | string | null {
+  const parsed = parseCardIdentifier(identifier);
+  return parsed?.collectorNumber ?? parsed?.cardNumber ?? null;
+}
+
+function physicalKey(set: string, collector: string, name: string, version: string | undefined) {
+  // Lorcast omits accents for some names in otherwise identical printings.
+  const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "");
+  const normalizedName =
+    set === "14" && collector === "20" && name === "Russell" && version === "Finding Adventure"
+      ? "Russel"
+      : name;
+  return generateLookupKey(set, collector, fold(normalizedName), fold(version ?? ""));
+}
+
+/** Prefer a verified printing match. Do not assign a lettered variant an
+ * external ID obtained from a different variant with the same full name. */
+export function lookupLorcastPrinting(
+  index: LorcastFullIndex,
+  name: string,
+  version: string | undefined,
+  identifier: string,
+) {
+  const parsed = parseCardIdentifier(identifier);
+  const set = extractSetCodeFromIdentifier(identifier);
+  if (parsed && set) {
+    const exact = index.get(
+      physicalKey(set, parsed.collectorNumber ?? String(parsed.cardNumber), name, version),
+    );
+    if (exact || parsed.collectorNumber) return exact;
+  }
+  return index.get(createMatchKey(name, version));
 }
 
 /**
@@ -162,6 +186,7 @@ export function buildLorcastFullIndex(cards: LorcastFullCard[]): LorcastFullInde
   const sampleKeys: string[] = [];
 
   for (const card of cards) {
+    index.set(physicalKey(card.set.code, card.collector_number, card.name, card.version), card);
     const key = createMatchKey(card.name, card.version);
     const incumbent = index.get(key);
     if (!incumbent) {

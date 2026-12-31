@@ -42,6 +42,22 @@ export const swuVaneQuarrelsomePirate = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010012_EN_Vane_Leader_9be4fbe184.png",
     },
+    {
+      id: "0358697127",
+      artId: "swu-db:0358697127",
+      setCode: "ASH",
+      collectorNumber: "276",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/276.png",
+    },
+    {
+      id: "4352245760",
+      artId: "swu-db:4352245760",
+      setCode: "ASH",
+      collectorNumber: "778",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/778.png",
+    },
   ],
   abilities: [
     {

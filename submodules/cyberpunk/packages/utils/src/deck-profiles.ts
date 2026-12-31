@@ -697,6 +697,92 @@ const rawDeckStrategyProfiles: Record<AuthoredBotLabDeckId, AuthoredDeckStrategy
     blockDirectStealsAtLeast: 1,
     pacing: "develop-first",
   },
+  "meta-4y2r-smasher-tempo": {
+    deckId: "meta-4y2r-smasher-tempo",
+    plan: "Aggro tempo: flood cheap units from turn 2, attack from turn 4, use Detonate and Live with the Aftermath as removal, close with Smasher and Satori. Survive the rival's turn-4-9 attack wave and win the long game.",
+    coreCards: [
+      "Johnny Silverhand: Never Stop Fighting",
+      "Mantis Blades",
+      "Detonate",
+      "Adam Smasher: Ender of Legends",
+    ],
+    mulligan: {
+      cheapUnitCost: 3,
+      minCheapUnits: 2,
+      minSellable: 1,
+      congestionNames: ["Adam Smasher: Ender of Legends"],
+      congestionMinCopies: 1,
+    },
+    gearHosts: {
+      "Mantis Blades": [
+        "Johnny Silverhand: Never Stop Fighting",
+        "Meredith Stout: Stone Cold Corpo",
+      ],
+      "Satori: Sword of Saburo": [
+        "Johnny Silverhand: Never Stop Fighting",
+        "River Ward: Detective on the Hunt",
+      ],
+    },
+    gearHostTypes: {
+      "Mantis Blades": "unit",
+      "Satori: Sword of Saburo": "unit",
+    },
+    priorityPlays: ["Johnny Silverhand: Never Stop Fighting"],
+    blockDirectStealsAtLeast: 1,
+    pacing: "attack-first",
+  },
+  "meta-4b2g-towerfall-control": {
+    deckId: "meta-4b2g-towerfall-control",
+    plan: "Control: deny rival gigs with Towerfall and Three Mouths, hold blockers (Maman Brigitte, Placide), refill with Peace Offering and Chrome Reverie, and close with Lizzy Wizzy once the rival's curve stalls.",
+    coreCards: [
+      "Towerfall",
+      "Three Mouths, One Desire",
+      "Peace Offering",
+      "Maman Brigitte: Spirit of Death",
+    ],
+    mulligan: {
+      cheapUnitCost: 3,
+      minCheapUnits: 1,
+      minSellable: 1,
+      congestionNames: ["Towerfall"],
+      congestionMinCopies: 1,
+    },
+    gearHosts: {
+      "Riot Shield": ["Maman Brigitte: Spirit of Death"],
+    },
+    gearHostTypes: {
+      "Riot Shield": "unit",
+    },
+    blockDirectStealsAtLeast: 1,
+    pacing: "develop-first",
+  },
+  "meta-4r2g-smasher-steel-dragon": {
+    deckId: "meta-4r2g-smasher-steel-dragon",
+    plan: "Steel Dragon mirror: race cheap units (6th Street, Pepe) into Yorinobu and Carnage burst, hold Riot Shield blocks through the rival's turn-4-9 wave, then double-attack with Steel Dragon to close.",
+    coreCards: [
+      "Yorinobu Arasaka: Steel Dragon",
+      "Carnage at the Colosseum",
+      "Mantis Blades",
+      "Adam Smasher: Ender of Legends",
+    ],
+    mulligan: {
+      cheapUnitCost: 3,
+      minCheapUnits: 2,
+      minSellable: 1,
+      congestionNames: ["Yorinobu Arasaka: Steel Dragon"],
+      congestionMinCopies: 2,
+    },
+    gearHosts: {
+      "Mantis Blades": ["Pepe Najarro: Working Doubles", "Meredith Stout: Stone Cold Corpo"],
+      "Satori: Sword of Saburo": ["Yorinobu Arasaka: Steel Dragon", "V: Streetkid"],
+    },
+    gearHostTypes: {
+      "Mantis Blades": "unit",
+      "Satori: Sword of Saburo": "unit",
+    },
+    blockDirectStealsAtLeast: 1,
+    pacing: "attack-first",
+  },
 };
 
 function translateProfile(profile: AuthoredDeckStrategyProfile): AuthoredDeckStrategyProfile {

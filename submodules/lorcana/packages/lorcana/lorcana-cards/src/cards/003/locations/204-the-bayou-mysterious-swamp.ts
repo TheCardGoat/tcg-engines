@@ -35,7 +35,7 @@ export const theBayouMysteriousSwamp: LocationCard = {
   },
   text: [
     {
-      title: "SHOW ME THE WAY",
+      title: "GONNA TAKE YOU THERE",
       description:
         "Whenever a character quests while here, you may draw a card, then choose and discard a card.",
     },
@@ -64,8 +64,8 @@ export const theBayouMysteriousSwamp: LocationCard = {
         type: "optional",
       },
       id: "2bw-1",
-      name: "SHOW ME THE WAY",
-      text: "SHOW ME THE WAY Whenever a character quests while here, you may draw a card, then choose and discard a card.",
+      name: "GONNA TAKE YOU THERE",
+      text: "GONNA TAKE YOU THERE Whenever a character quests while here, you may draw a card, then choose and discard a card.",
       trigger: {
         event: "quest",
         on: "CHARACTERS_HERE",

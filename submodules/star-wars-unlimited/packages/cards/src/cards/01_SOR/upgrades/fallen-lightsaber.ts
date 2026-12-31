@@ -55,6 +55,14 @@ export const swuFallenLightsaber = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//0132400en_Fallen_Lightsaber_HYP_Foil_4db12a50b1.png",
     },
+    {
+      id: "3342978793",
+      artId: "swu-db:3342978793",
+      setCode: "SOR",
+      collectorNumber: "400",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/400.png",
+    },
   ],
   abilities: [
     {

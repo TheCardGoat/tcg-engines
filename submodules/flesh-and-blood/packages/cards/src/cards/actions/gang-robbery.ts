@@ -27,7 +27,7 @@ export const gangRobbery = definePitchFamily(fabPitchFamilies["gang-robbery"], {
       resolution: {
         kind: "effect",
         effect: {
-          type: "gain-control",
+          type: "steal",
           target: {
             selector: "object",
             declared: "at-resolution",
@@ -35,13 +35,13 @@ export const gangRobbery = definePitchFamily(fabPitchFamilies["gang-robbery"], {
             zones: ["permanent"],
             filter: {
               typeBox: {
+                metatypes: ["Token"],
                 subtypes: ["Aura"],
               },
             },
             count: 1,
           },
           controller: "controller",
-          duration: "this-turn",
         },
       },
       label: {
@@ -49,7 +49,8 @@ export const gangRobbery = definePitchFamily(fabPitchFamilies["gang-robbery"], {
       },
     },
     ifControl3MoreAurasGets3: {
-      kind: "resolution",
+      kind: "static",
+      staticKind: "while",
       condition: {
         type: "zone-count",
         zone: "permanent",
@@ -72,7 +73,7 @@ export const gangRobbery = definePitchFamily(fabPitchFamilies["gang-robbery"], {
         target: {
           selector: "self",
         },
-        duration: "this-turn",
+        duration: "permanent",
       },
       label: {
         name: "steal",

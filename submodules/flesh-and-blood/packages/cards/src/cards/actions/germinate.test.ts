@@ -22,7 +22,7 @@ describe("Germinate (ROS004) AAA", () => {
       {
         hero: florian,
         hand: [germinateBlue],
-        resourcePoints: 1,
+        resourcePoints: 2,
         actionPoints: 1,
         life: 20,
         deck: 6,
@@ -33,6 +33,7 @@ describe("Germinate (ROS004) AAA", () => {
     const Florian = game.as(florian);
 
     Florian.play(germinateBlue, { xValue: 1 });
+    expectFabPlayer(Florian).toHaveResourceCount(0);
     game.passBoth();
     Florian.choose("runechant");
     Florian.choose("runechant");
@@ -58,6 +59,7 @@ describe("Germinate (ROS004) AAA", () => {
     const Florian = game.as(florian);
 
     Florian.play(germinateBlue, { xValue: 0 });
+    expectFabPlayer(Florian).toHaveResourceCount(0);
     game.passBoth();
     Florian.choose("runechant");
     game.untilIdle();
@@ -82,6 +84,7 @@ describe("Germinate (ROS004) AAA", () => {
     const Florian = game.as(florian);
 
     Florian.play(germinateBlue, { xValue: 0 });
+    expectFabPlayer(Florian).toHaveResourceCount(0);
     expectFabCard(Florian, germinateBlue).toBeIn("stack");
     game.passBoth();
     Florian.choose("runechant");

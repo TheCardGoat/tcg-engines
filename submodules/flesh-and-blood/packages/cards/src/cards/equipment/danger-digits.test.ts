@@ -58,6 +58,26 @@ describe("Danger Digits (ARK005) AAA", () => {
     expectFabCard(Arakni, dangerDigits).toBeIn("arms");
   });
 
+  it("cannot use the attacking dagger itself", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: arakni,
+        arms: [dangerDigits],
+        weapon1: [zephyrNeedle],
+        resourcePoints: 1,
+        actionPoints: 1,
+        deck: 6,
+      },
+      { hero: dash, hand: [], deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Arakni = game.as(arakni);
+    Arakni.activateAttack(zephyrNeedle);
+    game.advanceCombatTo("reaction");
+    Arakni.expectActivationRejected(dangerDigits);
+    expectFabCard(Arakni, dangerDigits).toBeIn("arms");
+  });
+
   it("timing: the AR is illegal outside the reaction step", () => {
     const game = FabTestEngine.start(
       {

@@ -9,9 +9,6 @@ export {
   tDaughtress012,
   TOKEN_PRINTINGS,
 } from "@tcg/gundam-token-data";
-// These three official Token cards have Edition Beta parallel printings. The
-// legacy token-data records intentionally carry only gameplay setup data, so
-// export the catalog definitions here to retain the complete printing set.
 export { tGundam001 } from "./001-gundam.ts";
 export { tGuncannon002 } from "./002-guncannon.ts";
 export { tGuntank003 } from "./003-guntank.ts";
@@ -33,3 +30,12 @@ export { tAlvaaron024 } from "./024-alvaaron.ts";
 export { tGundnode026 } from "./026-gundnode.ts";
 export { tPluma027 } from "./027-pluma.ts";
 export { tGundamExia025 } from "./025-gundam-exia.ts";
+export { tGoohn028 } from "./028-goohn.ts";
+export { tBitFunnel029 } from "./029-bit-funnel.ts";
+export { tGozzo030 } from "./030-gozzo.ts";
+export { tTurnXArms031 } from "./031-turn-x-arms.ts";
+export { tTurnXLegs032 } from "./032-turn-x-legs.ts";
+export { tSazabi033 } from "./033-sazabi.ts";
+export { tNuGundam034 } from "./034-nu-gundam.ts";
+export { tGundamCalibarn035 } from "./035-gundam-calibarn.ts";
+export { tGundamAerialRebuild036 } from "./036-gundam-aerial-rebuild.ts";

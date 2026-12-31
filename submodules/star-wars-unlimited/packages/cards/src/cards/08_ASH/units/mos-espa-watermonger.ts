@@ -38,6 +38,22 @@ export const swuMosEspaWatermonger = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010260_EN_Mos_Espa_Watermonger_03ab4ffdf4.png",
     },
+    {
+      id: "5663415582",
+      artId: "swu-db:5663415582",
+      setCode: "ASH",
+      collectorNumber: "524",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/524.png",
+    },
+    {
+      id: "8444436663",
+      artId: "swu-db:8444436663",
+      setCode: "ASH",
+      collectorNumber: "762",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/762.png",
+    },
   ],
   abilities: [
     {

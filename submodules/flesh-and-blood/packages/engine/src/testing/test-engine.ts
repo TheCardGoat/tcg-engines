@@ -1,3 +1,4 @@
+import { distinctPrintedNames } from "../kernel/different-names.ts";
 import {
   FAB_MOVE_NAMES,
   decodeFabCommand,
@@ -860,9 +861,13 @@ export class FabTestEngine {
       (policy.entityTargets === "minimum" || policy.entityTargets === "maximum") &&
       decision.candidates.length >= (policy.entityTargets === "maximum" ? 0 : decision.min)
     ) {
+      const candidates = decision.differentNames
+        ? distinctPrintedNames(decision.candidates)
+        : decision.candidates;
+      if (candidates.length < decision.min) return false;
       const take =
         policy.entityTargets === "maximum"
-          ? Math.min(decision.max, decision.candidates.length)
+          ? Math.min(decision.max, candidates.length)
           : decision.min;
       this.exec({
         move: "answer-decision",
@@ -872,9 +877,7 @@ export class FabTestEngine {
           stateVersion: decision.stateVersion,
           answer: {
             kind: "entity-target",
-            instanceIds: decision.candidates
-              .slice(0, take)
-              .map((candidate) => candidate.instanceId),
+            instanceIds: candidates.slice(0, take).map((candidate) => candidate.instanceId),
           },
         },
       });
@@ -1461,6 +1464,10 @@ export class FabTestEngine {
             requested >= decision.min &&
             requested <= decision.max;
           if (!isExplicit) {
+            if (requested !== undefined && decision.continuation.kind === "play-x")
+              throw new Error(
+                `Requested X ${requested} is outside the legal range ${decision.min}–${decision.max}.`,
+              );
             if (drive === "explicit") return result;
             // Non-explicit plays default to the minimum X so they proceed deterministically.
             answer = { kind: "numeric", value: decision.min };

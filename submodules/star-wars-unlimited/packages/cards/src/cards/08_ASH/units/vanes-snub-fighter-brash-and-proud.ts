@@ -40,6 +40,22 @@ export const swuVanesSnubFighterBrashAndProud = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010144_EN_Vane_s_Snub_Fighter_b2e9d3220b.png",
     },
+    {
+      id: "0957716766",
+      artId: "swu-db:0957716766",
+      setCode: "ASH",
+      collectorNumber: "646",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/646.png",
+    },
+    {
+      id: "7112620586",
+      artId: "swu-db:7112620586",
+      setCode: "ASH",
+      collectorNumber: "408",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/408.png",
+    },
   ],
   abilities: [
     ability.triggered(

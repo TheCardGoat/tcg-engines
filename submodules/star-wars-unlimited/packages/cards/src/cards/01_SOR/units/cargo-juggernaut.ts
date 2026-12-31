@@ -44,14 +44,6 @@ export const swuCargoJuggernaut = {
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_068_Cargo_Juggernaut_a018dfb1c5.png",
     },
     {
-      id: "SHD_066",
-      artId: "934",
-      setCode: "SHD",
-      collectorNumber: "66",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_068_Cargo_Juggernaut_a018dfb1c5.png",
-    },
-    {
       id: "4252559738",
       artId: "934",
       setCode: "SOR",

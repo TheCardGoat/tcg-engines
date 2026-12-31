@@ -34,6 +34,7 @@ const abilities = {
             type: "optional",
             effect: {
               type: "deal-damage",
+              sourceHitsIfDealt: true,
               damageType: "generic",
               amount: 1,
               target: {
@@ -52,25 +53,6 @@ const abilities = {
                 count: 1,
               },
               outputBinding: "it",
-            },
-          },
-          {
-            type: "conditional",
-            condition: {
-              type: "binding-numeric",
-              binding: "damage-dealt-this-way",
-              comparison: {
-                op: "gt",
-                value: 0,
-              },
-            },
-            then: {
-              type: "set-status",
-              status: "hit",
-              target: {
-                selector: "binding",
-                binding: "it",
-              },
             },
           },
           {

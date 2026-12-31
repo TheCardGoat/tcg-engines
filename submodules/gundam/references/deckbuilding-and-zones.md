@@ -1,89 +1,31 @@
 ---
 official_source:
   publisher: "Bandai"
-  url: "https://www.gundam-gcg.com/en/pdf/comprehensiverules_en.pdf?260917="
+  url: "https://www.gundam-gcg.com/en/pdf/comprehensiverules_en.pdf?261016"
   relation: "current_index"
-  copy_version: "1.5.0"
+  retrieved_at: "2026-12-20"
+  copy_version: "1.10.0"
 ---
 
-# Deckbuilding & Zones
+# Deckbuilding and zones
 
-Reference for deck construction rules, game zones, and resource management.  
-Source: Gundam Card Game Comprehensive Rules Ver. 1.5.0
+These notes use the [Gundam comprehensive rules, version 1.10.0](https://www.gundam-gcg.com/en/pdf/comprehensiverules_en.pdf?261016).
 
----
+## Deck construction (section 6-1)
 
-## Deck Construction (Section 6-1)
+- Use exactly 50 Unit, Pilot, Command and Base cards across one or two colors. Count all printings of a card number together. The normal limit is four.
+- The separate Resource deck has exactly ten Resource cards. All ten can have the same number (6-1-1-5).
+- Prepare the EX Base, EX Resource and any other required tokens separately.
+- For organized play also check the [current restrictions](https://www.gundam-gcg.com/en/news/01_279.html). The rule about effectless level 2 Units also applies to matching cards from later sets. Check the [April](https://www.gundam-gcg.com/en/news/01_234.html) and [July](https://www.gundam-gcg.com/en/news/01_277.html) notices before applying an exception to an unchanged starter deck.
 
-- **Main Deck**: Exactly **50 cards**.
-- **Resource Deck**: Exactly **10 cards** (Resource-type cards only).
-- **Max 4 copies** of any single card number across both decks combined.
-- Cards are identified by **card number**, not by name (cards may share names but have different numbers).
+## Game zones (section 4)
 
----
+The main deck and Resource deck are separate face-down piles. The hand is private. The active player discards down to ten during the hand step. Public locations include the battle area, base section, resource area and trash. The removal area is separate from the trash.
 
-## Game Zones (Section 4)
+- A player can have six Units. To deploy another at capacity, put an existing Unit in the trash. The same procedure applies to an existing Base when a new Base enters its single slot. These moves do not count as destruction (11-4 and 11-5).
+- The Shield area includes the Base and six initial face-down Shields. Check the Base before a Shield when resolving a direct attack (8-5-2).
+- The resource area holds up to 15 Resources, including at most five EX Resources (4-4-2). Count rested Resources toward level. Spend an EX Resource by removing it from the game.
 
-### Deck (4-2)
+## Tokens (section 5-17)
 
-- Face-down, private.
-- Draw from the top.
-- Reaching 0 cards = **defeat**.
-
-### Resource Deck (4-3)
-
-- Separate face-down pile for Resource cards.
-- Same visibility rules as the main deck.
-
-### Resource Area (4-4)
-
-- Holds deployed resources.
-- **Maximum 15 resources**.
-- Resources are rested to pay costs, then readied at the start of each turn.
-
-### Battle Area (4-5)
-
-- Holds deployed Units.
-- **Maximum 6 Units** per player.
-- If the limit is exceeded, the player must send excess Units to the trash (rules management).
-
-### Shield Area (4-6)
-
-- Holds **shields** (face-down cards) and **Bases**.
-- Start with 6 shields.
-- Shields absorb battle damage. Flipped shields with 【Burst】 may activate.
-- Bases sit in the shield area and take damage before shields.
-
-### Removal Area (4-7)
-
-- **Public** zone.
-- Cards sent here by "remove" effects.
-- Cards in the removal area are generally not recoverable.
-
-### Hand (4-8)
-
-- Private zone.
-- **Maximum 10 cards**. Discard excess during the End Phase.
-
-### Trash (4-9)
-
-- **Public** discard pile.
-- Destroyed Units, resolved Commands, and discarded cards go here.
-
----
-
-## Resource Management
-
-- During the **Resource Phase**, the active player may place 1 card from the resource deck into the resource area.
-- Resources enter play **active** (upright).
-- To pay a card's cost, rest resources equal to the printed cost.
-- The player's **resource level** = the number of resources in their resource area. Cards with a level requirement can only be played when the player's resource level meets or exceeds it.
-- Player Two receives an **EX Resource** during setup to offset going second.
-
----
-
-## Tokens (Section 5)
-
-- Created by card effects (e.g., `deployToken`).
-- Tokens are **removed from the game** when they leave a valid zone (e.g., if sent to hand or trash).
-- Tokens have no card number and do not count toward deck limits.
+A Unit token can pair with a Pilot. Tokens have no color and have level and cost zero. A token that leaves all three permitted areas briefly enters its destination, so a matching trigger can occur. Then put it outside the game, separate from the removal area.

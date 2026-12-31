@@ -7,32 +7,38 @@ import {
   withViewerRelativeResultAudio,
 } from "./createSimulatorAnimationScope";
 
-const resultPlan = compileAnimationPlan({
-  id: "result-plan",
-  version: 2,
-  steps: [
-    {
-      id: "result",
-      type: "gameResult",
-      outcome: "winner",
-      winner: { kind: "player", id: "p1" },
-      audioCue: "game.win",
-    },
-  ],
-});
-
-describe("withViewerRelativeResultAudio", () => {
-  it("derives victory and defeat from the viewer seat", () => {
-    expect(withViewerRelativeResultAudio(resultPlan, "p1").audioCues).toMatchObject([
-      { cue: "game.win" },
-    ]);
-    expect(withViewerRelativeResultAudio(resultPlan, "p2").audioCues).toMatchObject([
-      { cue: "game.loss" },
-    ]);
+const resultPlan = (audioCue?: "game.win") =>
+  compileAnimationPlan({
+    id: "result-plan",
+    version: 2,
+    steps: [
+      {
+        id: "result",
+        type: "gameResult",
+        outcome: "winner",
+        winner: { kind: "player", id: "p1" },
+        audioCue,
+        audioOffsetMs: 300,
+      },
+    ],
   });
 
+describe("withViewerRelativeResultAudio", () => {
+  it.each(["game.win", undefined] as const)(
+    "uses the compiled timestamp for both viewers with explicit cue %s",
+    (audioCue) => {
+      const plan = resultPlan(audioCue);
+      expect(withViewerRelativeResultAudio(plan, "p1").audioCues).toMatchObject([
+        { cue: "game.win", startAtMs: 210 },
+      ]);
+      expect(withViewerRelativeResultAudio(plan, "p2").audioCues).toMatchObject([
+        { cue: "game.loss", startAtMs: 210 },
+      ]);
+    },
+  );
+
   it("does not play a perspective result cue to spectators", () => {
-    expect(withViewerRelativeResultAudio(resultPlan, null).audioCues).toEqual([]);
+    expect(withViewerRelativeResultAudio(resultPlan("game.win"), null).audioCues).toEqual([]);
   });
 });
 

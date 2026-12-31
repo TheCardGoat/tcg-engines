@@ -4,7 +4,6 @@ official_source:
   url: "https://rules.gatcg.com/glossary/game-terms"
   relation: "current_index"
 ---
-
 # Game Terms
 
 #### Activate/Activating
@@ -29,11 +28,17 @@ official_source:
 1. Buff counters increase an object’s power and life stats by +1 for each buff counter on that object.
 2. Stat modifications due to buff counters are static.
 
+#### Compiled
+
+1. Compiled is a state of cards in banishment.
+2. Effects may move cards to banishment or banish a card compiled, which will make that card compiled in banishment.
+3. Players may activate compiled cards they own from their banishment.
+
 #### Control and Ownership
 
 1. Control of an object or card activation is given to the player who activated the corresponding card by default.
 2. The player that controls a specified object is referred to as that object’s controller.
-3. If control of a card, object, effect, or ability is not specified, control defaults to the owner. E.g., if an ally is [suppressed](/glossary/game-terms.md#suppress), the new object ally will be under the control of the owner of that ally card.
+3. If control of a card, object, effect, or ability is not specified, control defaults to the owner. E.g., if an ally is [suppressed](https://rules.gatcg.com/glossary/game-terms.md#suppress), the new object ally will be under the control of the owner of that ally card.
 4. If a triggered ability is placed onto the Effects Stack from a card or object, control of that ability is granted to the controller of that card or object as the ability was placed onto the Effects Stack; changes in control of that object will not retroactively change the player in control of that ability.
 5. The owner of the card does not necessarily always control the card.
 6. Ownership of a card (within a game of Grand Archive) is designated to the player that began the game with that card in their main deck, material deck, or sideboard.
@@ -68,6 +73,13 @@ official_source:
 Banishment as a result of a destruction effect does not allow effects dependent upon that object dying or being sent to the graveyard to happen as there is not a time during the game in which that card can be considered to have entered the graveyard.
 {% endhint %}
 
+#### Devoted (to)
+
+1. Devoted is a property of players.
+2. A player is devoted when they have two or more [boons](https://rules.gatcg.com/general-rules/general-rules-card-types/card-types-boons.md) from the same God or Aspect in their Pantheon.
+   1. Devotion will only count face-up boons in the Pantheon Zone.
+   2. A player is not devoted if they don't fulfill the condition in 2.
+
 #### Died/Dies and Kills/Killed <a href="#dies" id="dies"></a>
 
 1. Dies is a term used to denote when a unit on the field would enter the graveyard. Units on the field die when they are either destroyed directly by an effect or by state-based effects, such as having 0 or less life.
@@ -99,7 +111,7 @@ If it would be banished instead of being sent to the graveyard, the card is, by 
 #### Durability Counters
 
 1. Weapons have durability counters that represent how many times they may be successfully wielded for an attack.
-   1. A weapon being wielded will only cause it to lose durability during the [Damage Step](/game-mechanics/game-mechanics-turn-order/turn-order-combat-phase/combat-phase-damage-step.md) of combat.
+   1. A weapon being wielded will only cause it to lose durability during the [Damage Step](https://rules.gatcg.com/game-mechanics/game-mechanics-turn-order/turn-order-combat-phase/combat-phase-damage-step.md) of combat.
 2. Durability counters can be added to exceed the durability stat of a weapon.
 3. Weapons are destroyed when durability reaches 0.
 
@@ -107,7 +119,7 @@ If it would be banished instead of being sent to the graveyard, the card is, by 
 
 1. The element of a card is represented by a name and symbol on the top right of its card face.
 2. Elements apply a restriction on players from playing cards unless that element is within the element identity of one of their champions.
-3. Elements fall under three categories: Norm, Basic, a d Advanced.
+3. Elements fall under three categories: Norm, Basic, and Advanced.
    1. Norm is a default element without any restrictions; players always have access to playing cards of this element.
    2. Basic elements are Water, Fire, and Wind, and are typically unlocked by the Level 0 champion that is put into play during the start of a game. Other effects can enable these elements as well.
    3. Advanced elements are any elements that do not fall under either Norm or the Basic element categories. These elements are typically unlocked either after a champion reaches level 3 in its lineage or under special circumstances.
@@ -199,10 +211,11 @@ Combat damage is any damage dealt directly by units during combat based on attac
 * Harmonize: This keyword represents that a card will offer additional effects based on whether a Melody subclass card was activated previously during this turn during the resolution of the card.
 * Upkeep: This keyword presents a cost or condition that must be fulfilled each turn, usually with the adverse effect of not fulfilling the upkeep condition.
 * Equestrian: This keyword reflects abilities that function in conjunction with controlling a Horse ally. The Horse ally may have any typing so long as "Horse" exists as a subtype and "Ally" exists as a type.
+* Finale: This keyword reflects the condition on some Song cards as they resolve. The condition for their last effects is dependent on whether there are four or more face-up cards in the [Song Deck](https://rules.gatcg.com/game-mechanics/game-mechanics-game-zones/game-zones-unlockable-decks.md). Songs are turned face up in the Song Deck when [Casella Sings](https://rules.gatcg.com/glossary/keywords-and-abilities.md#casella-sings).
 
 #### Last-Known Information
 
-1. [Last-known information](/game-mechanics/game-mechanics-card-and-object-information.md) is information such as status, characteristics, or stats of an object or card that is tracked when that card changes zones.
+1. [Last-known information](https://rules.gatcg.com/game-mechanics/game-mechanics-card-and-object-information.md) is information such as status, characteristics, or stats of an object or card that is tracked when that card changes zones.
 2. Some effects are reliant on information while a card or object was in a specific zone and will use the information as if that card was still in that zone for determination of effects.
 3. Last-known information only considers the last zone change that happened and not any information carried from zone changes prior to that.
 
@@ -227,8 +240,14 @@ Combat damage is any damage dealt directly by units during combat based on attac
 
 #### Lineage (term)
 
-1. A lineage is the entire group of cards dedicated to representing a champion. A lineage includes all cards including the [inner lineage](/game-mechanics/game-mechanics-game-zones/game-zones-object-specific-zones.md#inner-lineage) as well as the topmost card (i.e. the representative champion).
+1. A lineage is the entire group of cards dedicated to representing a champion. A lineage includes all cards including the [inner lineage](https://rules.gatcg.com/game-mechanics/game-mechanics-game-zones/game-zones-object-specific-zones.md#inner-lineage) as well as the topmost card (i.e. the representative champion).
 2. The name of a lineage follows the name (excluding titles or monikers) of the topmost card and any leveling restrictions or champion restriction abilities will use that name as a basis.&#x20;
+
+#### Linked / Linked to
+
+1. Linked is a game term that describes when one object has a [Link](https://rules.gatcg.com/glossary/keywords-and-abilities.md#link) to another object.
+   1. These objects are said to be *linked to* eachother.
+2. Each link ability can only directly link one object to another. If the other object in the link also has one or more links to other objects (due to other Link abilities), those objects would not also become linked to the new linked object. E.g., If objects A and B are linked, and objects B and C are linked, objects A and C do not become linked; there is no implied link between objects A and C.
 
 #### Load
 
@@ -238,13 +257,19 @@ Combat damage is any damage dealt directly by units during combat based on attac
 
 1. Loaded is a property of objects.
 2. Cards are unloaded by default.
-3. Cards are considered loaded when an object has cards in its [Loaded Cards ](/game-mechanics/game-mechanics-game-zones/game-zones-object-specific-zones.md#loaded-cards)zone.
+3. Cards are considered loaded when an object has cards in its [Loaded Cards ](https://rules.gatcg.com/game-mechanics/game-mechanics-game-zones/game-zones-object-specific-zones.md#loaded-cards)zone.
 
 #### LV
 
 1. "LV" refers to the level of your champion as a sum of the level denoted on your champion card in addition to level modifying effects in the game.
 2. LV is generally used for effects or rules text requiring a calculation or a referential variable.
 3. LV can take on negative values. If being used to calculate cost reductions (such as with Efficiency), a negative LV value will increase costs. When being used to count or select cards, counters, or objects, a negative LV is considered 0 (you can't select negative amounts of cards or objects).
+
+#### Marked
+
+1. Marked is a property of an object. Objects may be Marked by effects and are Unmarked by default.
+2. If an object is Marked, it will stop being marked as a state-based effect at the beginning of that object's controller's next turn.
+   1. Losing the Marked property is not a trigger; players will not be given Opportunity.
 
 #### Modes
 
@@ -327,7 +352,7 @@ E.g., Umbra Sight optionally allows a player to draw a card into their memory an
 #### Reserve
 
 1. Reserve refers to the player action of taking a card from their hand and placing it into their Memory zone.
-2. Reserved cards are returned to the player's hand during the [Recollection](/game-mechanics/game-mechanics-turn-order/turn-order-recollection-phase.md) phase.
+2. Reserved cards are returned to the player's hand during the [Recollection](https://rules.gatcg.com/game-mechanics/game-mechanics-turn-order/turn-order-recollection-phase.md) phase.
 
 #### Rest/Rested
 
@@ -345,7 +370,7 @@ E.g., Umbra Sight optionally allows a player to draw a card into their memory an
 4. When retaliation is declared, the retaliating unit causes the attacking unit to become the retaliation target, which is maintained even if the attacking unit stops attacking during the combat phase.
 5. Units without a power stat or have a power of 0 cannot retaliate.
 6. Retaliation is the act of a defending unit resting to deal damage according to its power against a unit attacking it.
-7. A unit can only retaliate if it was an object on the field “before retaliation” (see [Retaliation Step](/game-mechanics/game-mechanics-turn-order/turn-order-combat-phase/combat-phase-retaliation-step.md) of combat).
+7. A unit can only retaliate if it was an object on the field “before retaliation” (see [Retaliation Step](https://rules.gatcg.com/game-mechanics/game-mechanics-turn-order/turn-order-combat-phase/combat-phase-retaliation-step.md) of combat).
 8. A unit that gains stealth after being declared as retaliating during the combat phase will still retaliate against its attacker during the damage step and deal damage accordingly.
 
 #### Reveal
@@ -435,4 +460,4 @@ E.g., Umbra Sight optionally allows a player to draw a card into their memory an
 1. Wield means to use a weapon during an attack declaration.
 2. A weapon used during an attack is said to be "wielded" and becomes wielded when it is announced as being wield in combat.
 3. Champions can wield weapons to declare attacks.
-4. Some weapons with [functional subtypes](/general-rules/general-rules-card-types/card-types-functional-subtypes.md) can't be wielded unless they are loaded.
+4. Some weapons with [functional subtypes](https://rules.gatcg.com/general-rules/general-rules-card-types/card-types-functional-subtypes.md) can't be wielded unless they are loaded.

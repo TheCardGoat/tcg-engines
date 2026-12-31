@@ -27,6 +27,7 @@ export const higitusFigitus: ActionCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_5d135313607b447594c17113428fcdbf",
+    tcgPlayer: "722412",
   },
   text: "Get 3 ink drops. (Each ink drop may be removed to pay 1 {I}.)",
   actionSubtype: "song",

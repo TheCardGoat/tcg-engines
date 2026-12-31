@@ -41,6 +41,22 @@ export const swuSabineWrenGalvanizedRevolutionary = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_014_Sabine_Wren_Leader_9f5d2ca6b1.png",
     },
+    {
+      id: "1577790898",
+      artId: "swu-db:1577790898",
+      setCode: "SOR",
+      collectorNumber: "264",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/264.png",
+    },
+    {
+      id: "4406716801",
+      artId: "swu-db:4406716801",
+      setCode: "SOR",
+      collectorNumber: "280",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/280.png",
+    },
   ],
   abilities: [
     {

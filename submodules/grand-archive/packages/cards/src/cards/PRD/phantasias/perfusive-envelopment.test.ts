@@ -170,3 +170,8 @@ describe("Perfusive Envelopment resolves its current blood count", () => {
         expect(game.state.objects[hero.objectId]!.damage).toBe(3);
       });
 });
+
+import { proveAllySacrificeCounter } from "../../../testing/ally-sacrifice-counter.ts";
+/** @covers rRfRKqCBqF-a2 */
+describe("Perfusive Envelopment — ally sacrifice", () =>
+  proveAllySacrificeCounter(perfusiveEnvelopment, "rRfRKqCBqF-a2", "named:blood"));

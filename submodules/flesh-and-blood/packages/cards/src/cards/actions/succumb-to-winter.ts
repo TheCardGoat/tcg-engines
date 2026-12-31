@@ -1,10 +1,11 @@
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fusion } from "../shared/keywords.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/succumb-to-winter.generated.ts";
 
 export const succumbToWinter = definePitchFamily(fabPitchFamilies["succumb-to-winter"], {
   keywords: [fusion("Ice")],
-  abilities: (_parameter, { pitch }) => ({
+  parameters: pitchMap({ red: 5, yellow: 4, blue: 3 }),
+  abilities: (amount) => ({
     resolutionSequence: {
       kind: "resolution",
       effect: {
@@ -13,7 +14,7 @@ export const succumbToWinter = definePitchFamily(fabPitchFamilies["succumb-to-wi
           {
             type: "deal-damage",
             damageType: "arcane",
-            amount: 6 - Number(pitch),
+            amount,
             target: {
               selector: "object",
               declared: "on-stack",

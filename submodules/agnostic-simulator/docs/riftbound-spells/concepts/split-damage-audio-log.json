@@ -1,0 +1,14 @@
+[
+  {
+    "level": "debug",
+    "message": "[sim-audio] played Object",
+    "timestamp": "2026-11-05T13:45:28.357Z",
+    "url": "http://127.0.0.1:5196/@fs/<checkout>/submodules/agnostic-simulator/packages/simulator-presentation/src/audio/debug.ts"
+  },
+  {
+    "level": "debug",
+    "message": "[sim-audio] started Object",
+    "timestamp": "2026-11-05T13:45:28.358Z",
+    "url": "http://127.0.0.1:5196/@fs/<checkout>/submodules/agnostic-simulator/packages/simulator-presentation/src/audio/debug.ts"
+  }
+]

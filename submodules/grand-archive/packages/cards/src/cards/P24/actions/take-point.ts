@@ -24,12 +24,12 @@ export const takePoint: GrandArchiveCard<GrandArchiveAbilityDefinition, "card"> 
       speed: "slow",
       stats: {},
       rulesText:
-        "Your champion gains taunt until the beginning of your next turn. (While awake, this unit must be targeted before other units you control during your opponents' attack declarations if able.)\n\n[Class Bonus] Floating Memory",
+        "Your champion gains taunt until the beginning of your next turn. (While awake, this unit must be targeted before other objects you control during your opponents' attack declarations if able.)\n\n[Class Bonus] Floating Memory",
       abilities: [
         {
           id: "098kmoi0a5-a1",
           kind: "card-resolution",
-          text: "Your champion gains taunt until the beginning of your next turn. (While awake, this unit must be targeted before other units you control during your opponents' attack declarations if able.)",
+          text: "Your champion gains taunt until the beginning of your next turn. (While awake, this unit must be targeted before other objects you control during your opponents' attack declarations if able.)",
           effect: {
             kind: "continuous",
             subjects: {

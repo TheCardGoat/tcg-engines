@@ -30,6 +30,10 @@ export const abigailCallaghanSeasonedTestPilot: CharacterCard = {
   lore: 1,
   inkable: true,
   vanilla: true,
+  externalIds: {
+    lorcast: "crd_81c7c439586c4dbc9531124a405e8e08",
+    tcgPlayer: "722458",
+  },
   classifications: ["Storyborn", "Ally"],
   i18n: abigailCallaghanSeasonedTestPilotI18n,
 };

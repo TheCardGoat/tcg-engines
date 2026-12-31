@@ -17,7 +17,7 @@ export const strikeAGoodMatchI18n: Record<Languages, I18nProperties> = {
           "(Vous pouvez {E} un personnage coûtant 2 ou plus pour chanter cette chanson gratuitement.)",
       },
       {
-        title: "Piochez 2 cartes puis choisissez et défaussez une carte.",
+        title: "Piochez 2 cartes puis défaussez une carte.",
       },
     ],
   },
@@ -26,10 +26,10 @@ export const strikeAGoodMatchI18n: Record<Languages, I18nProperties> = {
     text: [
       {
         title:
-          "(Un personaggio con costo 2 o superiore può {E} per giocare questa canzone gratis.)",
+          "(Un personaggio con costo 2 o superiore può {E} per cantare questa canzone gratis.)",
       },
       {
-        title: "Pesca 2 carte, poi scegli e scarta 1 carta.",
+        title: "Pesca 2 carte, poi scegli e scarta una carta.",
       },
     ],
   },

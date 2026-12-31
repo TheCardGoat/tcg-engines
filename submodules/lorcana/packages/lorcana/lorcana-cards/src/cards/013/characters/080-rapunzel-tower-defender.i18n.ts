@@ -6,7 +6,7 @@ export const rapunzelTowerDefenderI18n: Record<Languages, I18nProperties> = {
     version: "Tower Defender",
     text: [
       {
-        title: "THE FATE'S DESIGN",
+        title: "THE FATES' DESIGN",
         description:
           "When you play this character, you may choose and discard a card. If you do, return chosen character to their player's hand.",
       },

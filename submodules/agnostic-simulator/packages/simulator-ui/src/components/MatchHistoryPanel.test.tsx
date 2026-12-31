@@ -6,8 +6,6 @@ import { describe, expect, it, vi } from "vite-plus/test";
 
 import { MatchHistoryPanel } from "./MatchHistoryPanel";
 
-(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
-  true;
 Object.defineProperty(window, "matchMedia", {
   configurable: true,
   value: vi.fn((query: string) => ({

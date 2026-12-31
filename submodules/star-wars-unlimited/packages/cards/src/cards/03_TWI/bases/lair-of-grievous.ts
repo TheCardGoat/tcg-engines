@@ -8,6 +8,7 @@ export const swuLairOfGrievous = {
   id: "7827173440",
   rarity: "common",
   aspects: ["command"],
+  traits: ["vassek"],
   types: ["base"],
   setId: {
     set: "TWI",

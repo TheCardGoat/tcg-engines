@@ -17,11 +17,8 @@ export const hackToReality = definePitchFamily(fabPitchFamilies["hack-to-reality
         },
         duration: "this-turn",
         appliesTo: {
-          next: {
-            typeBox: {
-              subtypes: ["Attack"],
-            },
-          },
+          next: {},
+          events: ["attack"],
         },
       },
     },

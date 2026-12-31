@@ -1,9 +1,15 @@
 import type { Preview } from "@storybook/react-vite";
 
-import { createSimulatorAnimationScope, DefaultSimulatorEntityVisual } from "../src/animation";
+import { createSimulatorAnimationScope, type SimulatorEntityVisualProps } from "../src/animation";
+import { CardFace } from "../src/components/CardFace";
 import { entities, zones } from "../src/storybook/fixtures";
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- Vite resolves stylesheet side-effect imports for Storybook.
 import "../src/storybook/preview.css";
+
+// Stories use the neutral face. A running game provides its own renderer.
+function StoryCardFace({ entity, density, className, faceProps }: SimulatorEntityVisualProps) {
+  const face = <CardFace as="div" entity={entity} density={density} {...faceProps} />;
+  return className ? <div className={className}>{face}</div> : face;
+}
 
 const StorybookAnimation = createSimulatorAnimationScope<{
   entities: typeof entities;
@@ -22,7 +28,7 @@ const preview: Preview = {
             state.entities.find((entity) => entity.id === entityId) ?? null,
           getZone: (state, ref) => state.zones.find((zone) => zone.id === ref.id) ?? null,
         }}
-        entityRenderer={DefaultSimulatorEntityVisual}
+        entityRenderer={StoryCardFace}
         viewerSeatId={null}
         animationSpeed="off"
       >

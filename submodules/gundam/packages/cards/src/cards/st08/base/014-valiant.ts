@@ -59,40 +59,33 @@ export const st08Valiant014: BaseCard = {
   effects: [
     {
       type: "triggered",
-      activation: {
-        timing: ["burst"],
-      },
-      directives: [
-        {
-          action: {
-            action: "deploySelf",
-          },
-        },
-      ],
+      activation: { timing: ["burst"] },
+      directives: [{ action: { action: "deploySelf" } }],
       sourceText: "【Burst】Deploy this card.",
     },
     {
       type: "triggered",
-      activation: {
-        timing: ["deploy"],
-      },
+      activation: { timing: ["deploy"] },
       directives: [
         {
           action: {
-            action: "addShieldToHand",
-            count: 1,
-          },
-        },
-        {
-          action: {
-            action: "statModifier",
-            stat: "ap",
-            amount: 2,
-            duration: "thisTurn",
-            target: {
-              owner: "friendly",
-              cardType: "unit",
-              count: 1,
+            action: "resolveThenQueue",
+            first: { action: "addShieldToHand", count: 1 },
+            followUp: {
+              type: "triggered",
+              activation: { timing: [] },
+              directives: [
+                {
+                  action: {
+                    action: "statModifier",
+                    stat: "ap",
+                    amount: 2,
+                    duration: "thisTurn",
+                    target: { owner: "friendly", cardType: "unit", count: 1 },
+                  },
+                },
+              ],
+              sourceText: "choose 1 of your Units. It gets AP+2 during this turn.",
             },
           },
         },

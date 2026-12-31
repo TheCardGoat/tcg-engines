@@ -24,13 +24,13 @@ export const belleInventiveEngineerI18n: Record<Languages, I18nProperties> = {
     ],
   },
   fr: {
-    name: "BELLE",
+    name: "Belle",
     version: "Inventrice",
     text: [
       {
-        title: "BRICOLEUSE",
+        title: "Bricoleuse",
         description:
-          "Lorsque ce personnage est envoyé à l'aventure, le prochain objet que vous jouez durant ce tour coûte 1 {I} de moins.",
+          "Chaque fois que ce personnage est envoyé à l'aventure, le prochain objet que vous jouez ce tour-ci vous coûte 1 {I} de moins.",
       },
     ],
   },

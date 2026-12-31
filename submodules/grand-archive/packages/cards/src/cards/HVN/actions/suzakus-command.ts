@@ -61,119 +61,134 @@ export const suzakusCommand: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
             },
           ],
           effect: {
-            kind: "create-delayed-trigger",
-            trigger: {
-              kind: "event",
-              event: {
-                name: "attack-declared",
-                subject: {
-                  kind: "bound-object",
-                  binding: "target-beast",
+            kind: "sequence",
+            effects: [
+              {
+                kind: "continuous",
+                subjects: {
+                  kind: "attacks-by",
+                  attacker: {
+                    kind: "bound",
+                    binding: "target-beast",
+                  },
+                },
+                affectedSet: "dynamic",
+                duration: {
+                  kind: "next-attack-this-turn",
+                  attacker: {
+                    kind: "bound",
+                    binding: "target-beast",
+                  },
+                },
+                layer: {
+                  layer: "D",
+                  modifies: "ability",
+                },
+                change: {
+                  kind: "grant-keyword",
+                  keyword: {
+                    name: "unblockable",
+                  },
                 },
               },
-            },
-            limit: 1,
-            expires: {
-              kind: "this-turn",
-            },
-            effect: {
-              kind: "sequence",
-              effects: [
-                {
-                  kind: "continuous",
-                  subjects: {
-                    kind: "current-attack",
-                  },
-                  affectedSet: "locked",
-                  duration: {
-                    kind: "this-attack",
-                  },
-                  layer: {
-                    layer: "D",
-                    modifies: "ability",
-                  },
-                  change: {
-                    kind: "grant-keyword",
-                    keyword: {
-                      name: "unblockable",
-                    },
+              {
+                kind: "continuous",
+                subjects: {
+                  kind: "attacks-by",
+                  attacker: {
+                    kind: "bound",
+                    binding: "target-beast",
                   },
                 },
-                {
-                  kind: "continuous",
-                  subjects: {
-                    kind: "current-attack",
-                  },
-                  affectedSet: "locked",
-                  duration: {
-                    kind: "this-attack",
-                  },
-                  layer: {
-                    layer: "E",
-                    modifies: "stat",
-                    sublayer: "modifier",
-                  },
-                  change: {
-                    kind: "numeric",
-                    property: "power",
-                    operation: "add",
-                    amount: 2,
+                affectedSet: "dynamic",
+                duration: {
+                  kind: "next-attack-this-turn",
+                  attacker: {
+                    kind: "bound",
+                    binding: "target-beast",
                   },
                 },
-                {
-                  kind: "conditional",
-                  condition: {
-                    kind: "subject-matches",
-                    subject: {
-                      kind: "bound",
-                      binding: "target-beast",
-                    },
-                    filter: {
-                      kind: "subtype",
-                      oneOf: ["SHENJU"],
-                    },
+                layer: {
+                  layer: "E",
+                  modifies: "stat",
+                  sublayer: "modifier",
+                },
+                change: {
+                  kind: "numeric",
+                  property: "power",
+                  operation: "add",
+                  amount: 2,
+                },
+              },
+              {
+                kind: "conditional",
+                condition: {
+                  kind: "subject-matches",
+                  subject: {
+                    kind: "bound",
+                    binding: "target-beast",
                   },
-                  then: {
-                    kind: "sequence",
-                    effects: [
-                      {
-                        kind: "continuous",
-                        subjects: {
-                          kind: "current-attack",
-                        },
-                        affectedSet: "locked",
-                        duration: {
-                          kind: "this-attack",
-                        },
-                        layer: {
-                          layer: "E",
-                          modifies: "stat",
-                          sublayer: "modifier",
-                        },
-                        change: {
-                          kind: "numeric",
-                          property: "power",
-                          operation: "add",
-                          amount: 2,
+                  filter: {
+                    kind: "subtype",
+                    oneOf: ["SHENJU"],
+                  },
+                },
+                then: {
+                  kind: "sequence",
+                  effects: [
+                    {
+                      kind: "continuous",
+                      subjects: {
+                        kind: "attacks-by",
+                        attacker: {
+                          kind: "bound",
+                          binding: "target-beast",
                         },
                       },
-                      {
-                        kind: "rule-modification",
-                        mode: "forbid",
-                        action: "prevent-damage",
-                        subject: {
-                          kind: "current-attack",
-                        },
-                        damageKind: "combat",
-                        duration: {
-                          kind: "this-attack",
+                      affectedSet: "dynamic",
+                      duration: {
+                        kind: "next-attack-this-turn",
+                        attacker: {
+                          kind: "bound",
+                          binding: "target-beast",
                         },
                       },
-                    ],
-                  },
+                      layer: {
+                        layer: "E",
+                        modifies: "stat",
+                        sublayer: "modifier",
+                      },
+                      change: {
+                        kind: "numeric",
+                        property: "power",
+                        operation: "add",
+                        amount: 2,
+                      },
+                    },
+                    {
+                      kind: "rule-modification",
+                      mode: "forbid",
+                      action: "prevent-damage",
+                      subject: {
+                        kind: "attacks-by",
+                        attacker: {
+                          kind: "bound",
+                          binding: "target-beast",
+                        },
+                      },
+                      damageKind: "combat",
+                      duration: {
+                        kind: "next-attack-this-turn",
+                        attacker: {
+                          kind: "bound",
+                          binding: "target-beast",
+                        },
+                      },
+                    },
+                  ],
                 },
-              ],
-            },
+              },
+            ],
           },
         },
       ],

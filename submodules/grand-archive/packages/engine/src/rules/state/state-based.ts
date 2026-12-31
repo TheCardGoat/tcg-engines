@@ -1,3 +1,5 @@
+import { grandArchiveObjectMarkedDamage } from "../../game/object-state.ts";
+import { grandArchiveObjectFace } from "../../game/card-runtime.ts";
 import type { GrandArchiveProposedEvent } from "../../kernel/events.ts";
 import { grandArchiveDecisionId } from "../../game/identity.ts";
 import { grandArchiveCharacteristicsAreSiegeable } from "../../game/functional-subtypes.ts";
@@ -17,7 +19,11 @@ import {
   grandArchiveObjectCurrentCharacteristics,
 } from "./continuous.ts";
 import { collectExpiredGrandArchiveDelayedTriggers } from "../abilities/delayed-triggers.ts";
-import { collectGrandArchiveInvalidCombatRoleEvents } from "../../procedures/combat/combat.ts";
+import {
+  collectGrandArchiveInvalidCombatRoleEvents,
+  grandArchiveForcedCombatCleanupEvents,
+} from "../../procedures/combat/combat.ts";
+import { nextGrandArchivePlayer } from "../../procedures/game-flow/opportunity.ts";
 import {
   grandArchiveObjectActiveAbilities,
   grandArchiveObjectHasActiveKeyword,
@@ -276,18 +282,7 @@ function playerLossCleanupEvents(
   return events;
 }
 
-function playerLossFlowEvents(
-  state: GrandArchiveMatchState,
-  activePlayers: readonly GrandArchivePlayerId[],
-): readonly GrandArchiveProposedEvent[] {
-  const nextActivePlayerAfter = (playerId: GrandArchivePlayerId) => {
-    const start = state.turnOrder.indexOf(playerId);
-    for (let offset = 1; offset <= state.turnOrder.length; offset += 1) {
-      const candidate = state.turnOrder[(start + offset) % state.turnOrder.length];
-      if (candidate && activePlayers.includes(candidate)) return candidate;
-    }
-    return undefined;
-  };
+function playerLossFlowEvents(state: GrandArchiveMatchState): readonly GrandArchiveProposedEvent[] {
   const activeTurnPlayerLost = state.players[state.turn.playerId]?.lost === true;
   if (
     activeTurnPlayerLost &&
@@ -295,8 +290,7 @@ function playerLossFlowEvents(
     !state.resolution &&
     state.turn.phase !== "end"
   ) {
-    const nextPlayerId = nextActivePlayerAfter(state.turn.playerId);
-    if (!nextPlayerId) return [];
+    const nextPlayerId = nextGrandArchivePlayer(state, state.turn.playerId);
     return [
       ...(state.opportunity
         ? ([
@@ -306,6 +300,7 @@ function playerLossFlowEvents(
             },
           ] as const)
         : []),
+      ...grandArchiveForcedCombatCleanupEvents(state, { suppressOpportunity: true }),
       {
         type: "phase-changed",
         phase: "end",
@@ -325,8 +320,7 @@ function playerLossFlowEvents(
     ];
   }
   if (state.opportunity && state.players[state.opportunity.holderId]?.lost) {
-    const nextPlayerId = nextActivePlayerAfter(state.opportunity.holderId);
-    if (!nextPlayerId) return [];
+    const nextPlayerId = nextGrandArchivePlayer(state, state.opportunity.holderId);
     return [
       {
         type: "opportunity-closed",
@@ -348,15 +342,21 @@ function playerLossFlowEvents(
 }
 
 function lethalCombatParticipantIds(
+  program: GrandArchiveMatchProgram,
   state: GrandArchiveMatchState,
   object: GrandArchiveCardInstance,
   life: number,
 ): readonly GrandArchiveObjectId[] {
+  const isChampion = grandArchiveObjectCurrentCharacteristics(
+    program,
+    state,
+    object,
+  ).types.includes("CHAMPION");
   let resetIndex = -1;
   for (let index = state.eventHistory.length - 1; index >= 0; index -= 1) {
     const event = state.eventHistory[index]!;
     if (
-      (event.type === "damage-cleared" && event.objectId === object.id) ||
+      (!isChampion && event.type === "damage-cleared" && event.objectId === object.id) ||
       (event.type === "object-moved" && event.objectId === object.id && event.to === "field") ||
       (event.type === "object-created" && event.object.id === object.id) ||
       (event.type === "tokens-summoned" &&
@@ -373,7 +373,12 @@ function lethalCombatParticipantIds(
     readonly combatParticipantIds?: readonly GrandArchiveObjectId[];
   }[] = [];
   for (const event of state.eventHistory.slice(resetIndex + 1)) {
-    if (event.type === "damage-marked" && event.objectId === object.id) {
+    if (
+      event.type === "damage-marked" &&
+      event.objectId === object.id &&
+      !event.asDurabilityLoss &&
+      (event.asTemporaryDamage !== true) === isChampion
+    ) {
       contributions.push({
         delta: event.amount,
         combatDamage: event.combatDamage === true,
@@ -382,11 +387,12 @@ function lethalCombatParticipantIds(
       });
       continue;
     }
-    if (event.type === "damage-removed" && event.objectId === object.id) {
+    if (isChampion && event.type === "damage-removed" && event.objectId === object.id) {
       contributions.push({ delta: -event.amount, combatDamage: false });
       continue;
     }
     if (
+      isChampion &&
       event.type === "counter-changed" &&
       event.objectId === object.id &&
       event.counter === "damage"
@@ -394,7 +400,9 @@ function lethalCombatParticipantIds(
       contributions.push({ delta: event.delta, combatDamage: false });
     }
   }
-  let markedDamage = object.damage - contributions.reduce((total, entry) => total + entry.delta, 0);
+  let markedDamage =
+    grandArchiveObjectMarkedDamage(program, state, object) -
+    contributions.reduce((total, entry) => total + entry.delta, 0);
   for (const contribution of contributions) {
     const before = markedDamage;
     markedDamage += contribution.delta;
@@ -455,7 +463,11 @@ function collectDamageStateBasedEvents(
       bindings: {},
     });
     const immortal = grandArchiveObjectHasActiveKeyword(program, state, object, "immortality");
-    if (isUnit && life !== undefined && object.damage >= life) {
+    if (
+      isUnit &&
+      life !== undefined &&
+      grandArchiveObjectMarkedDamage(program, state, object) >= life
+    ) {
       if (!immortal) {
         deaths.push(object);
         if (characteristics.types.includes("CHAMPION")) losingPlayers.add(object.controllerId);
@@ -474,7 +486,8 @@ function collectDamageStateBasedEvents(
       abilityBearerId: object.id,
       bindings: {},
     });
-    const killedByIds = life === undefined ? [] : lethalCombatParticipantIds(state, object, life);
+    const killedByIds =
+      life === undefined ? [] : lethalCombatParticipantIds(program, state, object, life);
     events.push({
       type: "object-moved",
       objectId: object.id,
@@ -618,19 +631,24 @@ export function collectGrandArchiveStateBasedEvents(
   }
   const lossCleanup = playerLossCleanupEvents(program, state);
   if (lossCleanup.length > 0) return lossCleanup;
-  const lossFlow = playerLossFlowEvents(state, activePlayers);
+  const lossFlow = playerLossFlowEvents(state);
   if (lossFlow.length > 0) return lossFlow;
   // Continuous layers define the current state inspected by the ordered checks below.
   const controlChanges = collectControlDerivationEvents(program, state);
   if (controlChanges.length > 0) return controlChanges;
+  // This state is shared by all the player's Rangers. Derive it once
+  // per controller in this checkpoint and discard it after any change.
+  const distantByController = new Map<string, boolean>();
   const alwaysDistantRangers = Object.values(state.objects).filter((object) => {
     if (object.zone !== "field" || object.states.has("distant")) return false;
-    if (
-      !grandArchivePlayerHasState(program, state, object.controllerId, {
+    let alwaysDistant = distantByController.get(object.controllerId);
+    if (alwaysDistant === undefined) {
+      alwaysDistant = grandArchivePlayerHasState(program, state, object.controllerId, {
         named: "ranger-units-always-distant",
-      })
-    )
-      return false;
+      });
+      distantByController.set(object.controllerId, alwaysDistant);
+    }
+    if (!alwaysDistant) return false;
     const characteristics = grandArchiveObjectCurrentCharacteristics(program, state, object);
     return (
       characteristics.classes.includes("RANGER") &&
@@ -661,12 +679,14 @@ export function collectGrandArchiveStateBasedEvents(
   );
   if (championAbsentPlayers.size > 0) {
     return [
-      ...[...championAbsentPlayers].map((playerId): GrandArchiveProposedEvent => ({
-        type: "player-lost",
-        playerId,
-        reason: "champion-absent",
-        cause: { kind: "rule", rule: "champion-absent-state-check" },
-      })),
+      ...[...championAbsentPlayers].map(
+        (playerId): GrandArchiveProposedEvent => ({
+          type: "player-lost",
+          playerId,
+          reason: "champion-absent",
+          cause: { kind: "rule", rule: "champion-absent-state-check" },
+        }),
+      ),
       ...finishEvents(state, championAbsentPlayers),
     ];
   }
@@ -698,6 +718,24 @@ export function collectGrandArchiveStateBasedEvents(
       cause: { kind: "rule" as const, rule: "copy-duration-ended" },
     }));
   }
+  // Palvor Sword, Index rulings of 2025-12-04. The banishment is tied to
+  // the source incarnation, independently of any abilities it still has.
+  const endedBanishments: GrandArchiveProposedEvent[] = [];
+  for (const object of Object.values(state.objects)) {
+    const link = object.banishedBy;
+    if (object.zone !== "banishment" || !link?.untilSourceLeavesField) continue;
+    const source = state.objects[link.sourceId];
+    if (source?.zone === "field" && source.incarnation === link.sourceIncarnation) continue;
+    endedBanishments.push({
+      type: "object-moved",
+      objectId: object.id,
+      from: "banishment",
+      to: link.untilSourceLeavesField.returnTo,
+      entryFacing: link.untilSourceLeavesField.returnTo === "memory" ? "face-down" : "face-up",
+      cause: { kind: "rule", rule: "banishment-duration-ended" },
+    });
+  }
+  if (endedBanishments.length > 0) return endedBanishments;
   const orphanedObjectSpecificZoneCards = Object.values(state.objects).filter((object) =>
     objectSpecificZoneHostLeftField(state, object),
   );
@@ -715,29 +753,6 @@ export function collectGrandArchiveStateBasedEvents(
     }));
   }
 
-  const brokenLinks = Object.values(state.objects).filter(
-    (object) =>
-      object.zone === "field" &&
-      (object.hostId !== undefined ||
-        grandArchiveActiveLinkKeywords(program, state, object).length > 0) &&
-      !grandArchiveLinkIsLegal(program, state, object),
-  );
-  if (brokenLinks.length > 0) {
-    return brokenLinks.map((object) => {
-      const linkShield = grandArchiveObjectHasActiveKeyword(program, state, object, "link-shield");
-      return {
-        type: "object-moved" as const,
-        objectId: object.id,
-        from: "field" as const,
-        to: "graveyard" as const,
-        cause: {
-          kind: "rule" as const,
-          rule: linkShield ? "broken-link-shield-destroy" : "broken-link-sacrifice",
-        },
-      };
-    });
-  }
-
   const invalidCombatRoles = collectGrandArchiveInvalidCombatRoleEvents(program, state);
   if (invalidCombatRoles.length > 0) return invalidCombatRoles;
 
@@ -753,7 +768,7 @@ export function collectGrandArchiveStateBasedEvents(
       );
     });
     if (!changed) return [];
-    const updatedItem = { ...item, targets: legality.targets };
+    const updatedItem = { ...item, targets: legality.targets, bindings: legality.bindings };
     return legality.anyRequiredTargetInvalid
       ? [
           {
@@ -801,8 +816,7 @@ export function collectGrandArchiveStateBasedEvents(
       const characteristics = grandArchiveObjectCurrentCharacteristics(program, state, object);
       const to =
         item.activationStates.includes("ephemeral") ||
-        item.originZone === "material-deck" ||
-        item.paidCostKind === "memory" ||
+        grandArchiveObjectFace(program, object).cost.kind === "memory" ||
         characteristics.supertypes.includes("REGALIA")
           ? ("banishment" as const)
           : ("graveyard" as const);
@@ -839,6 +853,36 @@ export function collectGrandArchiveStateBasedEvents(
     );
     return [...fizzledStackItems, ...stackFizzleOpportunityEvents(state, fizzledIds)];
   }
+
+  // CR State-Based Checks — Type 11: end a lost Link. Only an object that still has
+  // Link can be sacrificed for a broken or absent connection (Link 5).
+  const linkChanges: GrandArchiveProposedEvent[] = [];
+  for (const object of Object.values(state.objects)) {
+    if (object.zone !== "field") continue;
+    if (!grandArchiveActiveLinkKeywords(program, state, object).length) {
+      if (object.hostId)
+        linkChanges.push({
+          type: "object-link-ended",
+          objectId: object.id,
+          previousHostId: object.hostId,
+          cause: { kind: "rule", rule: "link-ability-lost" },
+        });
+      continue;
+    }
+    if (grandArchiveLinkIsLegal(program, state, object)) continue;
+    const linkShield = grandArchiveObjectHasActiveKeyword(program, state, object, "link-shield");
+    linkChanges.push({
+      type: "object-moved",
+      objectId: object.id,
+      from: "field",
+      to: "graveyard",
+      cause: {
+        kind: "rule",
+        rule: linkShield ? "broken-link-shield-destroy" : "broken-link-sacrifice",
+      },
+    });
+  }
+  if (linkChanges.length) return linkChanges;
 
   const expiredDelayedTriggers = collectExpiredGrandArchiveDelayedTriggers(state);
   if (expiredDelayedTriggers.length > 0) {

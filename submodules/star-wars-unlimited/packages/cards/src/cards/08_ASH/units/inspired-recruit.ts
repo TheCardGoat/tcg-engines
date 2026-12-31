@@ -37,6 +37,22 @@ export const swuInspiredRecruit = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010152_EN_Inspired_Recruit_6376161c60.png",
     },
+    {
+      id: "7385894679",
+      artId: "swu-db:7385894679",
+      setCode: "ASH",
+      collectorNumber: "416",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/416.png",
+    },
+    {
+      id: "8655490551",
+      artId: "swu-db:8655490551",
+      setCode: "ASH",
+      collectorNumber: "654",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/654.png",
+    },
   ],
 } satisfies SwuUnitCard;
 

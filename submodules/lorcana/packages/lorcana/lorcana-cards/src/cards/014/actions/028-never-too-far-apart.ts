@@ -27,11 +27,15 @@ export const neverTooFarApart: ActionCard = {
   rarity: "rare",
   cost: 9,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_e47c85d105e64ec3a91cba6dde1658ad",
+    tcgPlayer: "722378",
+  },
   text: [
     {
       title: "Sing Together 9",
       description:
-        "(Any number of your or your teammates' characters with total cost 9 or more may {E} to sing this song for free.)",
+        "(Any number of you or your teammates' characters with total cost 9 or more may {E} to sing this song for free.)",
     },
     {
       title:

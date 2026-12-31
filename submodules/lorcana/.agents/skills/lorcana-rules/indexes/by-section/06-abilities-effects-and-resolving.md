@@ -1,6 +1,6 @@
 # Section 6: Abilities, Effects, and Resolving
 
-**Comprehensive Rules Version 2.0.1** - Rule References 6.1-6.7
+**[Comprehensive Rules 2.3.0](https://files.disneylorcana.com/CRUpdate_EN_Oct-2026.pdf) index** - Rule References 6.1-6.7
 
 ## Overview
 
@@ -129,7 +129,7 @@ Activated abilities are used by paying a cost.
 
 ## 6.4 Static Abilities
 
-**Rule refs:** 6.4.1-6.4.5
+**Rule refs:** 6.4.1-6.4.3
 
 Static abilities continuously alter characteristics or rules.
 
@@ -160,18 +160,18 @@ Static abilities continuously alter characteristics or rules.
 - Lasts while source card in play
 - Ends immediately when source leaves play
 
-### 6.4.3 Conditional Static Abilities
+### Conditional effects (6.1.15)
 
 - Tie effect and condition with "unless" or "if"
 - Check if condition true/false to determine if effect applies
 
-### 6.4.4 Conditional Patterns
+### Conditional patterns (6.1.16)
 
 - **[Effect] unless [Condition]:** Effect applies while condition false
 - **If [Condition], [Effect]:** Effect applies while condition true
 - **[Effect] if [Condition]:** Effect applies while condition true
 
-### 6.4.5 Skip Effects
+### 6.4.3 Skip Effects
 
 - "Skip [Step/Phase]" means that step/phase doesn't happen
 - No abilities or effects from that step/phase happen
@@ -273,7 +273,7 @@ Modifiers change characteristics like Ⓒ, ⣇, or ◇.
 
 ## 6.7 Resolving Cards and Effects
 
-**Rule refs:** 6.7.1-6.7.8
+**Rule refs:** 6.7.1-6.7.9
 
 Comprehensive process for resolving played cards and effects.
 
@@ -290,46 +290,20 @@ Comprehensive process for resolving played cards and effects.
 - Effect resolves immediately
 - Put into discard after effect
 
-### 6.7.2 Resolving Effects (in order)
+### 6.7.2 Resolving Effects
 
-1. **Count "for each"** - Determine number if effect uses "for each" (6.7.2.1)
-2. **Check secondary "if"** - If false, resolve with no effect (6.7.2.1)
-3. **Check replacement effects** - Apply any that would modify resolving effect (6.7.2.2)
-4. **Calculate damage** - If dealing damage, apply modifiers to determine final amount (6.7.2.3)
-5. **Perform instructions** - Follow all instructions in order, make choices (6.7.2.4)
+1. Count the “for each” quantity. Make choices for a secondary condition and check it (6.7.2.1).
+2. Choose recipients and calculate damage (6.7.2.2).
+3. Make remaining choices and follow instructions in order. Apply replacements as events occur (6.7.2.3).
 
-### 6.7.3 Triggered Abilities During Resolution
+### 6.7.3–6.7.9 Choices and timing
 
-- Added to bag but don't resolve yet
-- Wait until current effect fully resolves
-- If multiple effects, wait until all done
-
-### 6.7.4 Game State Check
-
-- Happens after every effect resolves
-
-### 6.7.5 Multiple Players Acting
-
-- Active player goes first
-- Then proceed in turn order
-- Each part is same resolution
-
-### 6.7.6 Last Known Value
-
-- If referencing characteristic of card no longer in play
-- Use last known value from before it left play
-
-### 6.7.7 Playing Cards During Resolution
-
-- Card played while effect resolving
-- Its effects wait to resolve until initial effect finishes
-- Applies to effects of instructed card too
-
-### 6.7.8 Modify How Card Enters Play
-
-- Some effects modify entry
-- Resolves along with card being played
-- No moment where card is in play without modification
+- Pay required ink. Meet selection requirements and limiters (6.7.3).
+- Queue triggers. Complete all effects of the action or ability before the state check (6.7.4–5).
+- For each part, start with the active player and go in turn order before starting the next part (6.7.6).
+- Use last known characteristics for a card that left play (6.7.7).
+- Play a nested card immediately. Its action resolves after the parent and before the bag (6.7.8).
+- Apply the card’s own entry modifiers first and other modifiers before entry (6.7.9).
 
 ---
 

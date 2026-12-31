@@ -1,12 +1,12 @@
 {
   "schemaVersion": 2,
   "source": "https://api.netdeck.gg/api/faqs/cyberpunk?scope=card",
-  "verifiedDate": "2026-10-08",
+  "verifiedDate": "2026-12-17",
   "entries": [
     {
       "id": "ed0b637f-567a-418c-a759-ab8deb631ce4",
-      "question": "If a friendly Unit steals two d6s simultaneously, can I increase two Gigs?",
-      "answer": "Yes, the effect triggers for each stolen d6.",
+      "question": "If a friendly Unit steals two d6 simultaneously, can you trigger this effect for each d6 that is stolen?",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "ed0b637f-567a-418c-a759-ab8deb631ce4",
@@ -24,8 +24,8 @@
     },
     {
       "id": "4dc5a7cb-cb53-4a44-bcd4-33e373dafbd3",
-      "question": "Does Adam Smasher’s [PLAY] effect trigger when he is called or flipped face-up as a Legend?",
-      "answer": "No, the [PLAY] effect only activates when you play Adam Smasher to the field area.",
+      "question": "When Adam Smasher is called or flipped to the face-up position, will the [Play] effect trigger?",
+      "answer": "No.",
       "sources": [
         {
           "id": "4dc5a7cb-cb53-4a44-bcd4-33e373dafbd3",
@@ -43,8 +43,8 @@
     },
     {
       "id": "439b43af-068f-4296-923b-fd7a55ec73a9",
-      "question": "Does Adam Smasher’s [PLAY] effect trigger when he Goes Solo?",
-      "answer": "Yes. [GO SOLO] plays Adam Smasher to the field area and triggers the [PLAY] effect.",
+      "question": "When you activate the [Go Solo] effect and play your Adam Smasher to the field area will the [Play] effect trigger?",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "439b43af-068f-4296-923b-fd7a55ec73a9",
@@ -62,7 +62,7 @@
     },
     {
       "id": "89104f80-8329-4ad9-85ff-cb23f3320d53",
-      "question": "If Adam Smasher is removed from the field area after being played to the field area is Adam Smasher removed from the game instead of being placed in the designated area?",
+      "question": "If Adam Smasher is moved to an invalid area, will it be removed from the game?",
       "answer": "Yes.",
       "sources": [
         {
@@ -80,27 +80,8 @@
       ]
     },
     {
-      "id": "321ab46b-ddf1-4110-9078-9e691a8267e6",
-      "question": "If Adam Smasher’s cost is reduced does that also reduce cost to activate [GO SOLO]?",
-      "answer": "Yes.",
-      "sources": [
-        {
-          "id": "321ab46b-ddf1-4110-9078-9e691a8267e6",
-          "slug": "adam-smasher-ender-of-legends",
-          "name": "Adam Smasher: Ender of Legends"
-        }
-      ],
-      "tests": [
-        {
-          "file": "packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts",
-          "title": "adam-smasher-ender-of-legends FAQ 4",
-          "faqIds": ["321ab46b-ddf1-4110-9078-9e691a8267e6"]
-        }
-      ]
-    },
-    {
       "id": "a40401c6-6467-486a-9e91-a0e95a95b210",
-      "question": "If I manage to play Adam Smasher on my Rival's turn. Does it still get the [PLAY] effect?",
+      "question": "If your Adam Smasher is played during your Rival's turn will the [Play] effect trigger?",
       "answer": "Yes.",
       "sources": [
         {
@@ -119,8 +100,8 @@
     },
     {
       "id": "fc82d674-d5c0-42f8-9fd9-a47a71be9ec7",
-      "question": "If my Rival controls exactly 2 more Gigs than me when I play Adrenline Converter but I steal a Gig before I attack with the equipped Unit,  does it still have [ADRENALINE]?",
-      "answer": "No, the Unit only has [ADRENALINE] while the conditions are met.",
+      "question": "If your Rival controls exactly 2 more Gigs than you when you play Adrenaline Converter on a Unit you played earlier this turn, you then steal a Gig with another friendly Unit, and your Rival only controls 1 more Gig than you now. Can you now declare an attack with your Unit equipped with Adrenaline Converter?",
+      "answer": "No.",
       "sources": [
         {
           "id": "fc82d674-d5c0-42f8-9fd9-a47a71be9ec7",
@@ -137,8 +118,77 @@
       ]
     },
     {
+      "id": "21a17dbf-59fe-41b0-a076-015b380c8f44",
+      "question": "If a Unit or Legend is equipped with a Gear, does that Unit or Legend gain the Gear's tags?",
+      "answer": "No.",
+      "sources": [
+        {
+          "id": "21a17dbf-59fe-41b0-a076-015b380c8f44",
+          "slug": "adrenaline-converter",
+          "name": "Adrenaline Converter"
+        },
+        {
+          "id": "7ea458e4-bb1c-4d06-b02c-0caf6bccbfdc",
+          "slug": "arasaka-emergency-radioport",
+          "name": "Arasaka Emergency Radioport"
+        },
+        {
+          "id": "fa2a899b-1345-4714-b803-4bc5c2f04f1d",
+          "slug": "deadman-transmitter",
+          "name": "Deadman Transmitter"
+        },
+        {
+          "id": "043520f5-44f4-48a7-9d4a-bdc820a6ddf5",
+          "slug": "dying-night-v-s-pistol",
+          "name": "Dying Night: V's Pistol"
+        },
+        {
+          "id": "dd7abf4b-52b3-4401-bfc3-ef07ce5974f6",
+          "slug": "mantis-blades",
+          "name": "Mantis Blades"
+        },
+        {
+          "id": "df287cf5-d06b-4958-8501-2ee0fb2c68cf",
+          "slug": "zetatech-berserk",
+          "name": "Zetatech Berserk"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "adrenaline-converter keeps its tags separate from both hosts",
+          "faqIds": ["21a17dbf-59fe-41b0-a076-015b380c8f44"]
+        },
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "arasaka-emergency-radioport keeps its tags separate from both hosts",
+          "faqIds": ["7ea458e4-bb1c-4d06-b02c-0caf6bccbfdc"]
+        },
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "deadman-transmitter keeps its tags separate from both hosts",
+          "faqIds": ["fa2a899b-1345-4714-b803-4bc5c2f04f1d"]
+        },
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "dying-night-v-s-pistol keeps its tags separate from both hosts",
+          "faqIds": ["043520f5-44f4-48a7-9d4a-bdc820a6ddf5"]
+        },
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "mantis-blades keeps its tags separate from both hosts",
+          "faqIds": ["dd7abf4b-52b3-4401-bfc3-ef07ce5974f6"]
+        },
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "zetatech-berserk keeps its tags separate from both hosts",
+          "faqIds": ["df287cf5-d06b-4958-8501-2ee0fb2c68cf"]
+        }
+      ]
+    },
+    {
       "id": "e81b51a1-5dd8-4a2b-9bb8-28b93b227bee",
-      "question": "If I choose not to adjust a Gig, can I still draw 1 if I control 2 or more Gigs with different values?",
+      "question": "When resolving this Program's effect, if you choose 0 when adjusting a Gig and control 2 or more Gigs with different values, will you draw 1?",
       "answer": "Yes.",
       "sources": [
         {
@@ -156,8 +206,27 @@
       ]
     },
     {
+      "id": "76dce69b-77b1-4461-aec1-d2cc7a71526f",
+      "question": "Can you play this Program if there are no Gigs to adjust?",
+      "answer": "Yes.",
+      "sources": [
+        {
+          "id": "76dce69b-77b1-4461-aec1-d2cc7a71526f",
+          "slug": "afterparty-at-lizzie-s",
+          "name": "Afterparty at Lizzie's"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "afterparty-at-lizzie-s resolves on an empty board without a target",
+          "faqIds": ["76dce69b-77b1-4461-aec1-d2cc7a71526f"]
+        }
+      ]
+    },
+    {
       "id": "6f7d6a80-3536-4417-bbb8-c27485f07557",
-      "question": "If All is Lost trashes one or more Units, do I have to add them to my hand  even if I don't want to?",
+      "question": "When resolving the Program's effect, after you Trash 3, do you have to add a Unit from among the trashed cards if a valid target exists?",
       "answer": "Yes.",
       "sources": [
         {
@@ -176,7 +245,7 @@
     },
     {
       "id": "086fb943-7bfb-4fee-8645-01f3cf132232",
-      "question": "If All is Lost's effect trashes no Units, can I still add a Unit to my hand?",
+      "question": "When resolving the Program's effect, after you Trash 3, if you trash no Units, can you still add a Unit from the trash area to your hand?",
       "answer": "No.",
       "sources": [
         {
@@ -195,8 +264,8 @@
     },
     {
       "id": "8227301d-f845-4e94-b4ff-556fd7c9e5d0",
-      "question": "If I have fewer than 3 cards in my deck, can I still play All is Lost?",
-      "answer": "Yes. Trash as many cards as possible, instead.",
+      "question": "When resolving this Program's effect, if you have only two cards in your deck, do you still have to Trash 3?",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "8227301d-f845-4e94-b4ff-556fd7c9e5d0",
@@ -214,7 +283,7 @@
     },
     {
       "id": "9c300537-ed1f-4196-a9c7-076dc5fd4603",
-      "question": "Do both effects work on either players turn?",
+      "question": "Will both effects of Alt Cunningham be able to trigger on both players' turns?",
       "answer": "Yes.",
       "sources": [
         {
@@ -233,7 +302,7 @@
     },
     {
       "id": "f6e95797-6d5e-4a78-b1ab-dbc01b1821f4",
-      "question": "Does Alt Cunningham's first effect apply to Programs played from Trash, too?",
+      "question": "After you resolve the first [Spend Icon:] effect of Alt Cunningham, if you play your next Program from the trash, does it count as your next Program for this effect?",
       "answer": "Yes.",
       "sources": [
         {
@@ -252,7 +321,7 @@
     },
     {
       "id": "c2b026c3-6e44-4b3e-97db-abef28faa220",
-      "question": "If I ready Alt Cunningham after using her first effect and use it again before playing a Program, does the discount stack?",
+      "question": "After you resolve the first [Spend Icon:] effect of Alt Cunningham, you then ready Alt Cunningham and resolve the first [Spend Icon:] for a second time before you play your next Program this turn. Will both of the activated [Spend Icon:] effects reduce the amount of €$ played together to a minimum of 1 €$?",
       "answer": "Yes.",
       "sources": [
         {
@@ -271,8 +340,8 @@
     },
     {
       "id": "dd4138dc-c8ee-4d08-899a-d3f69fb00fc7",
-      "question": "I activated Alt Cunningham's first effect with 2 friendly min Gigs, but before I play my next Program I acquire a 3rd min Gig. Does my next Program play for -3 €$ instead of -2€$?",
-      "answer": "No, the reduction amount is determined when you activate the effect.",
+      "question": "After you resolve the first [Spend] icon effect of Alt Cunningham, you will reduce the next Program you play this turn by -2 €$ to a minimum of 1€$. Before you play your next Program this turn, you now have 3 friendly Min Gigs when you play it. Will your Program now play for -3 €$ to a minimum of 1€$?",
+      "answer": "No.",
       "sources": [
         {
           "id": "dd4138dc-c8ee-4d08-899a-d3f69fb00fc7",
@@ -290,8 +359,8 @@
     },
     {
       "id": "f7e7ce23-ddae-4f92-a770-e2e7a0fe368e",
-      "question": "When I play Appetite for Destruction, do I choose a friendly Unit, or can any friendly Unit satisfy the effect later this turn?",
-      "answer": "You must choose a friendly Unit when you play this card. The condition will only be met when that Unit wins a fight.",
+      "question": "When resolving this Program's effect, do you need to choose a friendly Unit currently in the field area?",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "f7e7ce23-ddae-4f92-a770-e2e7a0fe368e",
@@ -299,23 +368,23 @@
           "name": "Appetite for Destruction"
         }
       ],
+      "conflict": {
+        "reason": "The FAQ requires choosing one Unit when played. Current retail text applies to the next friendly Unit that wins a fight by 3+ power, without choosing one on play.",
+        "policy": "Awaiting source-policy decision; preserve current card text and CR behavior.",
+        "cardSource": "https://cyberpunktcg.com/cards/appetite-for-destruction",
+        "rulesSource": "https://cyberpunktcg.com/comprehensive-rules"
+      },
       "tests": [
         {
           "file": "packages/engine/src/cards/programs/appetite-for-destruction.test.ts",
           "title": "lets the next friendly Unit that wins by 3 power steal a chosen Gig",
           "faqIds": ["f7e7ce23-ddae-4f92-a770-e2e7a0fe368e"]
         }
-      ],
-      "conflict": {
-        "reason": "The FAQ requires choosing one Unit when played. Current retail text applies to the next friendly Unit that wins a fight by 3+ power, without choosing one on play.",
-        "policy": "Awaiting source-policy decision; preserve current card text and CR behavior.",
-        "cardSource": "https://cyberpunktcg.com/cards/appetite-for-destruction",
-        "rulesSource": "https://cyberpunktcg.com/comprehensive-rules"
-      }
+      ]
     },
     {
       "id": "dd350a6e-8ee0-4c1f-9418-2d22a5160c40",
-      "question": "If a Unit steals a Gig because of Appetite for Destruction, does that count as that Unit stealing a Gig for effects that trigger when that Unit steals a Gig?",
+      "question": "If a Unit steals a Gig with the Appetite for Destruction effect, is that Unit the one stealing the Gig?",
       "answer": "Yes.",
       "sources": [
         {
@@ -334,7 +403,7 @@
     },
     {
       "id": "82802953-08ff-450a-8630-517546b3091a",
-      "question": "If the friendly Unit cannot defeat the rival Unit but still wins the fight, does it still steal a Gig?",
+      "question": "If your friendly Unit wins a fight by 3+ power against a Unit, but that opposing Unit cannot be defeated in a fight. Will your friendly Unit still be able to steal a Gig from the effect of Appetite For Destruction?",
       "answer": "Yes.",
       "sources": [
         {
@@ -353,7 +422,7 @@
     },
     {
       "id": "d3587386-2389-4745-b6e9-8953bc790bfe",
-      "question": "If the equipped Unit or Legend is spent as part of an attack, can Arasaka Emergency Radioport Call a Legend before that Unit’s [ATTACK] effect resolves?",
+      "question": "A Unit's [Attack] trigger goes into pending at the same time as this Gear's \"When this Unit or Legend is spent\" effect. If you activate the pending Arasaka Emergency Radioport effect first, can you fully resolve it to call a Legend before resolving the pending [Attack] trigger?",
       "answer": "Yes.",
       "sources": [
         {
@@ -372,7 +441,7 @@
     },
     {
       "id": "1dc1d892-bdbf-46a6-a217-ab452b6c0c63",
-      "question": "Can I use [BLOCKER] even if my Rival has no cards in their hand?",
+      "question": "Can you activate [Blocker] on this Unit if your Rival has no cards in their hand?",
       "answer": "Yes.",
       "sources": [
         {
@@ -391,7 +460,7 @@
     },
     {
       "id": "b3bcae3f-acb3-4891-a985-4d69fea65fc7",
-      "question": "If a Rival controls at least 2 more Gigs than me, can I still choose to defeat only one Unit?",
+      "question": "If a Rival controls at least 2 more Gigs than you, can you still choose to defeat only one Unit when resolving this Program's effect?",
       "answer": "Yes.",
       "sources": [
         {
@@ -409,8 +478,27 @@
       ]
     },
     {
+      "id": "e4f428d9-4dfe-4d12-a42a-5755ae5afc79",
+      "question": "Can you play this Program even if there are no rival Units?",
+      "answer": "Yes.",
+      "sources": [
+        {
+          "id": "e4f428d9-4dfe-4d12-a42a-5755ae5afc79",
+          "slug": "bonnie-and-clyde",
+          "name": "Bonnie and Clyde"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "bonnie-and-clyde resolves on an empty board without a target",
+          "faqIds": ["e4f428d9-4dfe-4d12-a42a-5755ae5afc79"]
+        }
+      ]
+    },
+    {
       "id": "63c9a5f8-27f2-485d-a779-79587ac49d91",
-      "question": "Do I reveal or get to look at the card I am selling?",
+      "question": "When resolving this Program's effect, do you reveal the card being sold from the top of the deck?",
       "answer": "No.",
       "sources": [
         {
@@ -422,21 +510,15 @@
       "tests": [
         {
           "file": "packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts",
-          "title": "Bootleg current Sell reveal behavior (source conflict)",
+          "title": "bootleg-black-sapphire-show FAQ 1",
           "faqIds": ["63c9a5f8-27f2-485d-a779-79587ac49d91"]
         }
-      ],
-      "conflict": {
-        "reason": "The FAQ says to sell the top card without revealing it. CR 11.9.1 defines Sell as revealing the card before placing it face-down. Current retail text only says Sell the top card.",
-        "policy": "Awaiting source-policy decision; preserve current card text and CR behavior.",
-        "cardSource": "https://cyberpunktcg.com/cards/bootleg-black-sapphire-show",
-        "rulesSource": "https://cyberpunktcg.com/comprehensive-rules"
-      }
+      ]
     },
     {
       "id": "71cfd404-4021-41e1-bebe-a468e11f0a3d",
-      "question": "If the top card of my deck doesn't have a sell tag, do I still sell it for this effect?",
-      "answer": "Yes.",
+      "question": "When resolving this Program's effect, can you look at the card being sold to confirm it has the sell tag?",
+      "answer": "No.",
       "sources": [
         {
           "id": "71cfd404-4021-41e1-bebe-a468e11f0a3d",
@@ -446,15 +528,20 @@
       ],
       "tests": [
         {
-          "file": "packages/engine/src/cards/programs/bootleg-black-sapphire-show.test.ts",
-          "title": "still sells the top card but does not draw without both even and odd friendly Gigs",
+          "file": "packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts",
+          "title": "bootleg-black-sapphire-show FAQ 1",
+          "faqIds": ["71cfd404-4021-41e1-bebe-a468e11f0a3d"]
+        },
+        {
+          "file": "packages/engine/tests/comprehensive-rules/cr-golden-sell.test.ts",
+          "title": "sells a deck card without a Sell Tag, in order, preserving Sell for Turn",
           "faqIds": ["71cfd404-4021-41e1-bebe-a468e11f0a3d"]
         }
       ]
     },
     {
       "id": "68737f4d-0d40-42b9-b490-30d02b06544f",
-      "question": "If I already sold a card during my main phase, can I still sell a card from Bootleg Sapphire's effect?",
+      "question": "If you have already taken the \"Sell for Turn\" game action this turn, can you still sell a card when resolving this Program's effect?",
       "answer": "Yes.",
       "sources": [
         {
@@ -472,8 +559,27 @@
       ]
     },
     {
+      "id": "303bd280-4d2b-40a6-9fa3-662ab125767f",
+      "question": "After resolving this Program's effect, can you still use your \"Sell for Turn\" game action on the same turn?",
+      "answer": "Yes.",
+      "sources": [
+        {
+          "id": "303bd280-4d2b-40a6-9fa3-662ab125767f",
+          "slug": "bootleg-black-sapphire-show",
+          "name": "Bootleg Black Sapphire Show"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/src/cards/programs/bootleg-black-sapphire-show.test.ts",
+          "title": "allows exactly one Sell for Turn after selling from the deck",
+          "faqIds": ["303bd280-4d2b-40a6-9fa3-662ab125767f"]
+        }
+      ]
+    },
+    {
       "id": "31c66530-6c62-4ba8-a521-e34ec9be6b01",
-      "question": "Do I have to defeat a rival Unit with cost 2 or less even if I don't want to?",
+      "question": "When resolving the [Play] effect of Caliber, do you have to defeat a rival Unit with cost 2 or less if there is a valid target?",
       "answer": "Yes.",
       "sources": [
         {
@@ -497,7 +603,7 @@
     },
     {
       "id": "03bc1552-a6ba-410b-8c26-4fbc895a57d5",
-      "question": "If the second card my Rival discards also has a cost equal to a friendly Gig, does my rival have to discard again?",
+      "question": "When resolving the [Defeated] effect, if the Rival discards 1 more and that card's cost equals the value of a friendly Gig, will that Rival have to discard 1 more?",
       "answer": "No.",
       "sources": [
         {
@@ -516,8 +622,8 @@
     },
     {
       "id": "31ed50ec-6a68-4eff-9f47-fc232e4e90e6",
-      "question": "When I play this Program for less because of it's effect does that change the cost of the card too?",
-      "answer": "No.",
+      "question": "When you play this Program the effect only reduces the €$ required to play the card; it does not change its cost value.",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "31ed50ec-6a68-4eff-9f47-fc232e4e90e6",
@@ -535,8 +641,8 @@
     },
     {
       "id": "42c38a1d-103c-4c9a-adf0-e199853a16e9",
-      "question": "Does Chrome Fang’s effect apply to all rival Units?",
-      "answer": "Yes. Including any new rival Units played after Chrome Fang.",
+      "question": "Last turn, your rival resolved the [Play] effect of a Chrome Fang. Then, on your turn, you play a friendly Unit with [Adrenaline] and successfully attack the rival's Gig area. Can you steal a rival Gig with a value higher than that Unit's power?",
+      "answer": "No.",
       "sources": [
         {
           "id": "42c38a1d-103c-4c9a-adf0-e199853a16e9",
@@ -554,8 +660,8 @@
     },
     {
       "id": "eb37dc38-f33d-49c8-aade-383f879945c8",
-      "question": "Does Chrome Fang’s effect continue to apply if Chrome Fang leaves the field before your next turn?",
-      "answer": "Yes.",
+      "question": "If you resolve the effect of a Chrome Fang's [Play] effect and it is then defeated on the same turn, will rival Units now be able to steal friendly Gigs with value higher than their power on the following rival's turn?",
+      "answer": "No.",
       "sources": [
         {
           "id": "eb37dc38-f33d-49c8-aade-383f879945c8",
@@ -573,7 +679,7 @@
     },
     {
       "id": "28a0d1ab-e3a1-4dd4-a952-b0ad4403f831",
-      "question": "If my rival Unit has power 6 can it steal a friendly Gig with value 6?",
+      "question": "After resolving the [Play] effect, will rival Units be able to steal a friendly Gig with a value matching their power?",
       "answer": "Yes.",
       "sources": [
         {
@@ -592,8 +698,8 @@
     },
     {
       "id": "18a0c359-400b-43de-9055-c7fc79baf415",
-      "question": "What happens if a rival Unit attacks my Gig area while Chrome Fang's effect is active, but all friendly Gig values are higher than its power?",
-      "answer": "The attack still happens, but the rival Unit does not steal any Gigs.",
+      "question": "After you resolve Chrome Fang's [Play] effect, can your rival Units still declare an attack on your friendly Gig area, even if all friendly Gigs have a value higher than their power?",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "18a0c359-400b-43de-9055-c7fc79baf415",
@@ -611,8 +717,8 @@
     },
     {
       "id": "fa5d28f5-57df-451f-8246-cd8949f324ad",
-      "question": "If an effect says a Unit steals an additional Gig (like Gorilla Arms), does Chrome Fang's effect apply?",
-      "answer": "Yes.",
+      "question": "If a rival Unit has an effect \"When this Unit steals a Gig, steal an additional Gig,\" can it steal a friendly Gig with a higher value than its power if you resolved the [Play] effect on Chrome Fang the previous turn?",
+      "answer": "No.",
       "sources": [
         {
           "id": "fa5d28f5-57df-451f-8246-cd8949f324ad",
@@ -630,7 +736,7 @@
     },
     {
       "id": "9caf46ed-3bf8-4dd7-9110-7d9e147e821e",
-      "question": "If I the chosen rival Unit that can't attack until my next turn is given the effect to attack. Can it?",
+      "question": "If a rival Unit under the effect of Chrome Reverie is given the effect \"Declare an attack on spent Units\", will that rival Unit now be able to declare an attack on spent Units?",
       "answer": "No.",
       "sources": [
         {
@@ -650,7 +756,7 @@
     {
       "id": "5139f71f-b1f8-4819-8a83-51880067dbea",
       "question": "What is a min Gig?",
-      "answer": "A Gig showing it's 1 value.",
+      "answer": "A Gig that is showing its minimum value or a value of 1.",
       "sources": [
         {
           "id": "5139f71f-b1f8-4819-8a83-51880067dbea",
@@ -673,7 +779,7 @@
     },
     {
       "id": "1dc8b307-ebd1-43e8-9d14-d11a7893c1d1",
-      "question": "When resolving this effect and do not choose to Call a Legend for free. Can I call a Legend for free later in the turn from this effect?",
+      "question": "If you do not Call a Legend for free when resolving the Program's effect. If you use the Call a Legend game action later this turn, can you do it for free?",
       "answer": "No.",
       "sources": [
         {
@@ -692,7 +798,7 @@
     },
     {
       "id": "4496adf7-0641-4c06-a1f7-6eb120c075bf",
-      "question": "Can I play this card without a rival Unit on the field?",
+      "question": "Can you play this Program without a rival Unit in the field area?",
       "answer": "Yes.",
       "sources": [
         {
@@ -711,18 +817,13 @@
     },
     {
       "id": "00513475-b873-4eec-b582-c8bb969fe1e5",
-      "question": "Can I choose a Unit that's already spent for this card's effect?",
+      "question": "When resolving this Program's effect can you choose a Unit that was already in the spent position before the Program was activated?",
       "answer": "Yes.",
       "sources": [
         {
           "id": "00513475-b873-4eec-b582-c8bb969fe1e5",
           "slug": "corporate-surveillance",
           "name": "Corporate Surveillance"
-        },
-        {
-          "id": "5e7e7fa9-d975-45fd-aaaf-27cd449ac788",
-          "slug": "memory-relapse",
-          "name": "Memory Relapse"
         }
       ],
       "tests": [
@@ -730,17 +831,12 @@
           "file": "packages/engine/src/cards/programs/corporate-surveillance.test.ts",
           "title": "targets an already-spent rival Unit: the spend no-ops and the program still resolves",
           "faqIds": ["00513475-b873-4eec-b582-c8bb969fe1e5"]
-        },
-        {
-          "file": "packages/engine/src/cards/programs/memory-relapse.test.ts",
-          "title": "targets an already-spent rival Unit: the spend no-ops, the lock holds, and even Street Cred draws",
-          "faqIds": ["5e7e7fa9-d975-45fd-aaaf-27cd449ac788"]
         }
       ]
     },
     {
       "id": "030e8902-1692-4ba3-86de-56b83c036897",
-      "question": "If this Unit gains [ADRENALINE] the turn it's played, can it attack?",
+      "question": "When you play this Unit with [Adrenaline], can it declare an attack this turn?",
       "answer": "No.",
       "sources": [
         {
@@ -759,7 +855,7 @@
     },
     {
       "id": "b59cc194-67ee-4b3e-9e4e-6858131f2903",
-      "question": "Can I choose an equipped rival Unit with this effect?",
+      "question": "Can you choose an equipped rival Unit or an equipped friendly Unit when resolving this effect?",
       "answer": "Yes.",
       "sources": [
         {
@@ -771,6 +867,11 @@
       "tests": [
         {
           "file": "packages/engine/src/cards/programs/cyberpsychosis.test.ts",
+          "title": "gives exactly +3 power per equipped Gear for this turn and does not defeat an idle Unit",
+          "faqIds": ["b59cc194-67ee-4b3e-9e4e-6858131f2903"]
+        },
+        {
+          "file": "packages/engine/src/cards/programs/cyberpsychosis.test.ts",
           "title": "can target a rival equipped attacker as a QUICK reaction and defeats it after it steals",
           "faqIds": ["b59cc194-67ee-4b3e-9e4e-6858131f2903"]
         }
@@ -778,8 +879,8 @@
     },
     {
       "id": "0f661d5c-bfc7-4c2a-8174-b4f98e7d8b61",
-      "question": "If I play this Program [QUICK] as a reaction and choose the attacking rival Unit for the effect, what happens?",
-      "answer": "The rival Unit gets the power boost for the ensuing fight and is defeated at the end of the turn.",
+      "question": "You play this Program and choose an attacking rival Unit with the effect during the React step; that Unit then steals a Gig from that attack. Will it be defeated at the end of this turn?",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "0f661d5c-bfc7-4c2a-8174-b4f98e7d8b61",
@@ -797,7 +898,7 @@
     },
     {
       "id": "0a4c62a0-f5aa-4b7e-9341-db86caf28c81",
-      "question": "If a Unit  under the effect of Cyberpsychosis attacks but does not make it to the Fight or Steal step, is it still defeated at the end of the turn?",
+      "question": "If a Unit with the effect of Cyberpsychosis attacks but does not manage to fight or steal. Will that Unit under Cyberpsychosis be defeated at the end of this turn?",
       "answer": "No.",
       "sources": [
         {
@@ -815,9 +916,33 @@
       ]
     },
     {
+      "id": "9c061c73-93ac-4b63-bdf4-b7768623dad1",
+      "question": "If you've already stolen or fought with an equipped friendly Unit, then resolve Cyberpsychosis choosing that friendly Unit, and then end your turn. Will that friendly Unit be defeated by Cyberpsychosis at the end of the turn?",
+      "answer": "No.",
+      "sources": [
+        {
+          "id": "9c061c73-93ac-4b63-bdf4-b7768623dad1",
+          "slug": "cyberpsychosis",
+          "name": "Cyberpsychosis"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "Cyberpsychosis ignores an earlier fight",
+          "faqIds": ["9c061c73-93ac-4b63-bdf4-b7768623dad1"]
+        },
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "Cyberpsychosis ignores an earlier steal",
+          "faqIds": ["9c061c73-93ac-4b63-bdf4-b7768623dad1"]
+        }
+      ]
+    },
+    {
       "id": "307b211e-ebe4-46db-9baa-e652918576fe",
-      "question": "If a Unit or Legend with two or more Deadman Transmitters is defeated, do I have to defeat both Deadman Transmitters?",
-      "answer": "No, choose one of them.",
+      "question": "When a Unit equipped with two Deadman Transmitters would be defeated, will only one Deadman Transmitter be defeated instead of the Unit?",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "307b211e-ebe4-46db-9baa-e652918576fe",
@@ -835,7 +960,7 @@
     },
     {
       "id": "4b85693e-f6d3-4895-8606-e9917f6c706a",
-      "question": "If Deadman Transmitter protects a Unit from being defeated in a fight did that Unit still lose the fight?",
+      "question": "When the Deadman Transmitter is defeated instead of the equipped Unit in a fight, does the equipped Unit still lose the fight?",
       "answer": "Yes.",
       "sources": [
         {
@@ -854,7 +979,7 @@
     },
     {
       "id": "59552a2f-6661-4130-95cd-6f119a95f6b6",
-      "question": "If this Unit steals a Gig but is no longer in the field area at the end of the turn, do I still ready 1 Eddie?",
+      "question": "If this Unit steals a Gig and is then defeated before your turn ends, can you still ready 1 Eddie at the end of your turn?",
       "answer": "No.",
       "sources": [
         {
@@ -873,7 +998,7 @@
     },
     {
       "id": "cdc01e4e-6e36-43a8-a193-90564776528d",
-      "question": "Do I have to Draw 2 with this card's [PLAY] effect even if I don't want to?",
+      "question": "When resolving the [Play] effect, do you have to draw 2?",
       "answer": "Yes.",
       "sources": [
         {
@@ -892,7 +1017,7 @@
     },
     {
       "id": "2ae2b855-aecf-4b12-9858-234649764cf1",
-      "question": "Can Detonate defeat Gear equipped to a face-up Legend?",
+      "question": "When resolving Detonate, can you choose a Gear equipped to a face-up Legend in the legends area or field area?",
       "answer": "Yes.",
       "sources": [
         {
@@ -911,7 +1036,7 @@
     },
     {
       "id": "c459acd1-042d-47ae-9278-3cdd05d98283",
-      "question": "Can I play Detonate if there are no rival Gears in play?",
+      "question": "Can you play Detonate if there are no rival Gears in the field or the legends area to defeat?",
       "answer": "Yes.",
       "sources": [
         {
@@ -930,8 +1055,8 @@
     },
     {
       "id": "47feaf18-6dff-4cf7-b24f-ba01d2a92514",
-      "question": "If I don't have a friendly Unit on the field when I call Dexter Deshawn, do I have to choose Draw 1?",
-      "answer": "No, you can still choose the other effect, it just fails.",
+      "question": "When you are resolving the [Call] effect of Dexter Deshawn, can you choose \"Give a friendly Unit +2 power this turn\" even if there are no friendly Units?",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "47feaf18-6dff-4cf7-b24f-ba01d2a92514",
@@ -949,7 +1074,7 @@
     },
     {
       "id": "f868fe18-6a35-457a-9ed5-004b48956db9",
-      "question": "If I call Dexter Deshawn as a reaction, can I play a [QUICK] card that I drew off of Dexter's effect?",
+      "question": "During the React step, you chose Draw 1 when resolving Dexter Deshawn's [Call]. If that card has the [Quick] Keyword, can you play it during the same React step?",
       "answer": "Yes.",
       "sources": [
         {
@@ -968,7 +1093,7 @@
     },
     {
       "id": "2a8619f2-2d2b-4b22-a190-623617b0b515",
-      "question": "Can Dexter Deshawn ’s [Spend Icon:] effect increase either a friendly Gig or a rival Gig?",
+      "question": "When resolving the [Spend Icon:] effect, can you increase a friendly or rival Gig by up to 2?",
       "answer": "Yes.",
       "sources": [
         {
@@ -987,7 +1112,7 @@
     },
     {
       "id": "ac95df60-d8dd-44bc-b04f-1246a08a8540",
-      "question": "With the [Play] and [Attack] effect. If I choose to adjust up to 0. Does that still count as adjusting a Gig?",
+      "question": "When resolving the [Play] or [Attack] effect, if you choose 0 when adjusting a Gig, does that still count as adjusting the Gig?",
       "answer": "No.",
       "sources": [
         {
@@ -1006,7 +1131,7 @@
     },
     {
       "id": "fc26a153-0d04-43ec-8f94-beaa97ce3a93",
-      "question": "If all rival Units are already spent, can I still use this card?",
+      "question": "Can you play this Program if all rival Units are spent?",
       "answer": "Yes.",
       "sources": [
         {
@@ -1025,7 +1150,7 @@
     },
     {
       "id": "1715a8ca-857b-4dcc-9c1c-4782ccd13c04",
-      "question": "Can I defeat a spent Unit that I did not spend with this effect?",
+      "question": "When resolving this Program's effect, can you defeat a Unit already in the spent position before the Program was played?",
       "answer": "Yes.",
       "sources": [
         {
@@ -1044,7 +1169,7 @@
     },
     {
       "id": "94144c1c-7f0c-4bb0-898f-a9edaa1d0cd9",
-      "question": "Can Dum Dum’s [QUICK] effect choose a friendly Unit with no equipped Gear?",
+      "question": "When resolving the [Quick] 1 €$ [Spend Icon:] effect of Dum Dum, can you choose a friendly Unit that has no Gear equipped?",
       "answer": "Yes.",
       "sources": [
         {
@@ -1063,7 +1188,7 @@
     },
     {
       "id": "bfb1adc4-7e30-4d4c-8219-c62ee23df515",
-      "question": "If the chosen Unit gains or loses Gear after Dum Dum’s [QUICK] effect resolves, does the power bonus change?",
+      "question": "Once you have resolved the [Quick] 1 €$, [Spend] effect of Dum Dum on a friendly Unit equipped with one Gear. If that Gear is defeated during this turn, will the friendly Unit lose the +1 power?",
       "answer": "No.",
       "sources": [
         {
@@ -1081,27 +1206,8 @@
       ]
     },
     {
-      "id": "5f960b7a-2008-4b2c-bbfd-ec852848651f",
-      "question": "If I choose not to decrease a Gig, can I still ready 2 Eddies at the end of my turn if the equipped Unit is named \"V\"?",
-      "answer": "Yes.",
-      "sources": [
-        {
-          "id": "5f960b7a-2008-4b2c-bbfd-ec852848651f",
-          "slug": "dying-night-v-s-pistol",
-          "name": "Dying Night: V's Pistol"
-        }
-      ],
-      "tests": [
-        {
-          "file": "packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts",
-          "title": "dying-night-v-s-pistol FAQ 1",
-          "faqIds": ["5f960b7a-2008-4b2c-bbfd-ec852848651f"]
-        }
-      ]
-    },
-    {
       "id": "881c635b-268e-4855-8617-a84587951a8f",
-      "question": "If this Gear is attached to a Unit named \"V\" and the Unit attacks but is defeated before the end of the turn, can I still ready 2 Eddies?",
+      "question": "Your [Attack] effect on a V equipped with Dying Night resolves, and then that V is defeated. You end your turn. Will you still get to ready 2 Eddies?",
       "answer": "Yes.",
       "sources": [
         {
@@ -1110,23 +1216,23 @@
           "name": "Dying Night: V's Pistol"
         }
       ],
+      "conflict": {
+        "reason": "The FAQ keeps an end-of-turn Eddie ready effect after the host leaves. Current retail text is a separate end-of-turn ability, which needs the Gear and host in play to trigger.",
+        "policy": "Awaiting source-policy decision; preserve current card text and CR behavior.",
+        "cardSource": "https://cyberpunktcg.com/cards/dying-night-v-s-pistol",
+        "rulesSource": "https://cyberpunktcg.com/comprehensive-rules"
+      },
       "tests": [
         {
           "file": "packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts",
           "title": "Dying Night current end-turn text needs its host in play (source conflict)",
           "faqIds": ["881c635b-268e-4855-8617-a84587951a8f"]
         }
-      ],
-      "conflict": {
-        "reason": "The FAQ keeps an end-of-turn Eddie ready effect after the host leaves. Current retail text is a separate end-of-turn ability, which needs the Gear and host in play to trigger.",
-        "policy": "Awaiting source-policy decision; preserve current card text and CR behavior.",
-        "cardSource": "https://cyberpunktcg.com/cards/dying-night-v-s-pistol",
-        "rulesSource": "https://cyberpunktcg.com/comprehensive-rules"
-      }
+      ]
     },
     {
       "id": "2984e648-802f-48da-9ecd-0e0c0434f9e3",
-      "question": "If I control multiple friendly max Gigs, can I choose which one El Sombrerón's effect uses?",
+      "question": "When you resolve El Sombrerón's [Attack] effect, can you choose any max Gig if there are multiple?",
       "answer": "Yes.",
       "sources": [
         {
@@ -1145,7 +1251,7 @@
     },
     {
       "id": "71386fef-475e-4a5f-9a81-084f6a32f02b",
-      "question": "If the value of my chosen friendly max Gig changes later in the turn, does El Sombrerón’s gained power change too?",
+      "question": "After you resolve El Sombrerón's [Attack] effect, if the chosen max Gig's value changes, will the power gained from the resolved [Attack] effect also change?",
       "answer": "No.",
       "sources": [
         {
@@ -1164,8 +1270,8 @@
     },
     {
       "id": "a51b1f00-a914-4586-8baf-9926b76fcbec",
-      "question": "If I do not control a friendly max Gig can I still pay 2 €$ for El Sombrerón’s effect?",
-      "answer": "Yes, but El Sombrerón won't gain any power from it.",
+      "question": "When resolving the [Attack] effect, can you choose not to pay 2 €$ even if you can?",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "a51b1f00-a914-4586-8baf-9926b76fcbec",
@@ -1175,16 +1281,16 @@
       ],
       "tests": [
         {
-          "file": "packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts",
-          "title": "el-sombrero-n-la-venganza-lenta FAQ 3",
+          "file": "packages/engine/src/cards/units/el-sombreron-la-venganza-lenta.test.ts",
+          "title": "may decline the payable Attack trigger without paying or gaining power",
           "faqIds": ["a51b1f00-a914-4586-8baf-9926b76fcbec"]
         }
       ]
     },
     {
       "id": "6f60b8fc-5126-488c-9aeb-5ee39226a5f0",
-      "question": "If a rival Unit chosen by Evenlyn Parker's second effect makes an attack and then readies in the same turn, is it forced to make another attack?",
-      "answer": "Yes; as long as the chosen Unit can attack, your Rival cannot end their turn until it attacks.",
+      "question": "If a Unit with Evelyn Parker's [Spend Icon:] effect makes an attack and is put into the ready position in the same turn, does it have to make another attack if it can?",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "6f60b8fc-5126-488c-9aeb-5ee39226a5f0",
@@ -1202,8 +1308,8 @@
     },
     {
       "id": "99f345a2-35ad-4d4e-8f7b-c6da08c50b4a",
-      "question": "If I have a Unit chosen by Evelyn Parker's second effect, do I have to attack with it as soon as possible, or can I play other cards first?",
-      "answer": "You may do other actions but cannot end your turn if the Unit chosen by Evelyn Parker can still legally declare an attack.",
+      "question": "If you have a Unit affected by Evelyn Parker's [Spend Icon:] effect, do you have to attack with that Unit at the start of the Main Phase?",
+      "answer": "No. - You may do other actions before declaring an attack with the Unit; you will not be able to end your turn if it is still possible to declare an attack with the Unit.",
       "sources": [
         {
           "id": "99f345a2-35ad-4d4e-8f7b-c6da08c50b4a",
@@ -1221,7 +1327,7 @@
     },
     {
       "id": "21199b77-ad4d-42ac-834c-416bf3d458b5",
-      "question": "Is Evelyn Parker's [ATTACK] effect mandatory?",
+      "question": "When resolving the [Attack] effect, do you have to draw 1?",
       "answer": "Yes.",
       "sources": [
         {
@@ -1240,7 +1346,7 @@
     },
     {
       "id": "e83fc5f6-3649-4162-9415-f1ff3fde56ed",
-      "question": "Does 0 count as an even number?",
+      "question": "If your ☆ (Street Cred) is 0, is that considered an even number?",
       "answer": "No.",
       "sources": [
         {
@@ -1277,8 +1383,27 @@
       ]
     },
     {
+      "id": "cf31b32f-6c76-4290-8d38-81516be33aba",
+      "question": "Can you choose a rival Unit with 0 power with this Program's effect?",
+      "answer": "Yes.",
+      "sources": [
+        {
+          "id": "cf31b32f-6c76-4290-8d38-81516be33aba",
+          "slug": "floor-it",
+          "name": "Floor It"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "Floor It can choose a zero-power rival Unit and still draws",
+          "faqIds": ["cf31b32f-6c76-4290-8d38-81516be33aba"]
+        }
+      ]
+    },
+    {
       "id": "7cc65141-2888-4258-9e95-b77b60f43754",
-      "question": "When I reveal the top 2 cards of my deck, are they still considered part of my deck?",
+      "question": "When you reveal the top 2 cards of the deck, are they still considered part of the deck before you add them to your hand or trash them?",
       "answer": "Yes.",
       "sources": [
         {
@@ -1297,7 +1422,7 @@
     },
     {
       "id": "db8d72b0-4892-45a9-82fb-9d7cf1df3791",
-      "question": "If my Rival does not have a Unit, may I still defeat a friendly Gear?",
+      "question": "When resolving the [Play] effect, can you still defeat a friendly Gear even if there is no rival Unit with cost 3 or less?",
       "answer": "Yes.",
       "sources": [
         {
@@ -1316,8 +1441,8 @@
     },
     {
       "id": "978f0a21-058a-4676-8366-ce220a6f6aa4",
-      "question": "Who steals the Gig with this effect; the player, or the Unit equipped with Gorilla arms?",
-      "answer": "The Unit.",
+      "question": "When you resolve Gorilla Arms' effect, does the Unit equipped with Gorilla Arms trigger and resolve its effect?",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "978f0a21-058a-4676-8366-ce220a6f6aa4",
@@ -1334,8 +1459,27 @@
       ]
     },
     {
+      "id": "cc4b6cc1-d357-448e-a021-7181a3b51b81",
+      "question": "The first time a Unit steals 2 Gigs by attacking with 10 or more power while equipped with Gorilla Arms. Will you get two triggers from the Gorilla Arms effect?",
+      "answer": "No.",
+      "sources": [
+        {
+          "id": "cc4b6cc1-d357-448e-a021-7181a3b51b81",
+          "slug": "gorilla-arms",
+          "name": "Gorilla Arms"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "Gorilla Arms triggers only once for a simultaneous two-Gig steal",
+          "faqIds": ["cc4b6cc1-d357-448e-a021-7181a3b51b81"]
+        }
+      ]
+    },
+    {
       "id": "9ad7e1cf-9965-4ba0-8503-ac17c897ffbd",
-      "question": "Can I use this Legend's [Blocker] in the Legend area?",
+      "question": "Can you activate [Blocker] on Goro Takemura during the React step in the legends area?",
       "answer": "No.",
       "sources": [
         {
@@ -1354,7 +1498,7 @@
     },
     {
       "id": "0c5b038a-705c-44ba-bff6-95403c35f032",
-      "question": "If all my friendly Legends become face-up after I declare an attack, does Goro Takemura's effect trigger?",
+      "question": "After you resolve Goro Takemura's [Attack] effect with none of your friendly Legends face-up, will Goro Takemura have +5 later during the same turn if all of your friendly Legends become face-up?",
       "answer": "No.",
       "sources": [
         {
@@ -1372,8 +1516,65 @@
       ]
     },
     {
+      "id": "998c10e4-6f82-4a35-83de-b4178f7f0ce7",
+      "question": "During the same turn after the [Attack] effect on Goro Takemura resolves, if at any point a friendly Legend that is face-up is turned face-down, or is otherwise not face-up but remains friendly, will your Goro Takemura no longer have the +5 power?",
+      "answer": "No.",
+      "sources": [
+        {
+          "id": "998c10e4-6f82-4a35-83de-b4178f7f0ce7",
+          "slug": "goro-takemura-losing-his-way",
+          "name": "Goro Takemura: Losing His Way"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "Goro retains his resolved bonus when a Legend is turned face-down",
+          "faqIds": ["998c10e4-6f82-4a35-83de-b4178f7f0ce7"]
+        }
+      ]
+    },
+    {
+      "id": "134dcec6-35cc-483b-b461-2962e7959998",
+      "question": "During the same turn, after the [Attack] effect on Goro Takemura resolves when there are no face-up friendly Legends, and later that turn all your friendly Legends are face-up, will Goro Takemura have +5 power?",
+      "answer": "No.",
+      "sources": [
+        {
+          "id": "134dcec6-35cc-483b-b461-2962e7959998",
+          "slug": "goro-takemura-losing-his-way",
+          "name": "Goro Takemura: Losing His Way"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "Goro's missed Attack bonus does not appear when the last Legend turns face up",
+          "faqIds": ["134dcec6-35cc-483b-b461-2962e7959998"]
+        }
+      ]
+    },
+    {
+      "id": "7afe8eca-66ce-4a6d-901c-bb36b456edd7",
+      "question": "When resolving Goro Takemura's [Attack] effect, if there are no friendly Legends in the field or the legends area, does Goro Takemura have +5 power?",
+      "answer": "No. - If there are 0 friendly Legends, then there are no friendly Legends face-up.",
+      "sources": [
+        {
+          "id": "7afe8eca-66ce-4a6d-901c-bb36b456edd7",
+          "slug": "goro-takemura-losing-his-way",
+          "name": "Goro Takemura: Losing His Way"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "Goro gets no bonus with no friendly Legends",
+          "faqIds": ["7afe8eca-66ce-4a6d-901c-bb36b456edd7"]
+        }
+      ]
+    },
+    {
       "id": "c40c2c04-c8eb-453b-8a04-2cb0cb4fd1a4",
-      "question": "If I manage to play a Unit during my React step and I give it [BLOCKER] from Goro Takemura, can that friendly Unit use [BLOCKER] immediately?",
+      "question": "If you play a Unit during the React step and then give it [Blocker] with Goro Takemura's [Spend Icon:] effect, will you be able to then activate [Blocker] on the Unit you played this turn?",
       "answer": "Yes.",
       "sources": [
         {
@@ -1392,7 +1593,7 @@
     },
     {
       "id": "46be1b50-5788-41f0-92de-af2fb2f670be",
-      "question": "When a friendly Unit uses [BLOCKER] am I forced to discard 1?",
+      "question": "When resolving Goro Takemura's second effect, do you have to discard 1?",
       "answer": "No.",
       "sources": [
         {
@@ -1411,8 +1612,8 @@
     },
     {
       "id": "3e703f01-25ac-4255-ae2f-b3c0fb7a816c",
-      "question": "If I have no cards in deck may I still discard 1?",
-      "answer": "Yes, but you must draw 1 after, so you will lose the game.",
+      "question": "If you have no cards in your deck when resolving Goro Takemura's second effect, and you discard 1, do you have to draw 1 and lose the game?",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "3e703f01-25ac-4255-ae2f-b3c0fb7a816c",
@@ -1430,8 +1631,8 @@
     },
     {
       "id": "048e77d0-3873-4e27-a4ee-b419fc503d3d",
-      "question": "Does a friendly Unit using [BLOCKER] trigger Goro Takemura's second effect even if it's not a result of first effect?",
-      "answer": "Yes.",
+      "question": "Does a friendly Unit have to use [Blocker] given to it by the [Quick] 1 €$,[Spend icon:] effect from Goro Takemura to trigger Goro Takemura's second effect?",
+      "answer": "No.",
       "sources": [
         {
           "id": "048e77d0-3873-4e27-a4ee-b419fc503d3d",
@@ -1449,8 +1650,8 @@
     },
     {
       "id": "2a901389-f319-4b65-ae4b-00483f4e80f5",
-      "question": "Can I choose the order of the two effects?",
-      "answer": "No. You must resolve the effect from top to bottom.",
+      "question": "When giving a friendly Unit these effects, can you choose to \"Give this Unit +3 power this turn\" before \"The next time this Unit attacks this turn, it may attack ready Units\"?",
+      "answer": "No.",
       "sources": [
         {
           "id": "2a901389-f319-4b65-ae4b-00483f4e80f5",
@@ -1487,7 +1688,7 @@
     },
     {
       "id": "d7f37678-fda8-4c98-b027-af22cc68b7c6",
-      "question": "After I trash 3 with this effect do I have to add a Program to hand from those 3?",
+      "question": "When you resolve the [Play] effect after you trash 3, do you have to add a Program from among the trashed cards to your hand?",
       "answer": "Yes.",
       "sources": [
         {
@@ -1506,7 +1707,7 @@
     },
     {
       "id": "b9dffd87-5e0a-45a6-92c3-dae20f68df5f",
-      "question": "If either myself or my Rival controls 0 Gigs, can I swap?",
+      "question": "When resolving the [Spend Icon:] effect, if either you or a Rival controls 0 Gigs, can you swap?",
       "answer": "No.",
       "sources": [
         {
@@ -1525,7 +1726,7 @@
     },
     {
       "id": "1b9a65e5-250a-446e-971f-867ab7f688fb",
-      "question": "Is swapping Gigs considered stealing?",
+      "question": "When you swap a Gig, is it considered stealing a Gig?",
       "answer": "No.",
       "sources": [
         {
@@ -1544,8 +1745,8 @@
     },
     {
       "id": "4b611db2-a369-4b7f-b074-377613c6cada",
-      "question": "When I activate this effect, do I get to choose the rival Gig too?",
-      "answer": "Yes, you choose both Gigs involved in the swap.",
+      "question": "When you resolve the [Spend Icon:] effect, will you choose which Gigs are swapped?",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "4b611db2-a369-4b7f-b074-377613c6cada",
@@ -1563,7 +1764,7 @@
     },
     {
       "id": "89eca244-872c-4c28-bf2c-7dbf294e0e6c",
-      "question": "May I defeat a Gear if I don't have any Gigs that match cost with value?",
+      "question": "When resolving the [Play] effect, can you defeat a Gear even if the cost does not equal the value of a friendly Gig?",
       "answer": "Yes.",
       "sources": [
         {
@@ -1582,8 +1783,8 @@
     },
     {
       "id": "ad3b75f8-1401-485f-891d-7e54fdbfe30f",
-      "question": "Can I choose to increase a Gig by 0?",
-      "answer": "Yes, but it does not count as \"adjusting\" a Gig for effects triggered by \"adjusting a Gig.\"",
+      "question": "When resolving the Program's effect, can you choose 0 when attempting to increase the Gig value?",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "ad3b75f8-1401-485f-891d-7e54fdbfe30f",
@@ -1601,7 +1802,7 @@
     },
     {
       "id": "2f4ce47f-25ba-4321-a673-809fc8f75bd7",
-      "question": "Can I adjust a rival Gig?",
+      "question": "When resolving the Program's effect, can you choose a rival's Gig?",
       "answer": "Yes.",
       "sources": [
         {
@@ -1619,8 +1820,27 @@
       ]
     },
     {
+      "id": "8f2d9cb3-7782-4200-b06a-0ac764ed27cb",
+      "question": "Can you play this Program if there are no Gigs to increase?",
+      "answer": "Yes.",
+      "sources": [
+        {
+          "id": "8f2d9cb3-7782-4200-b06a-0ac764ed27cb",
+          "slug": "industrial-assembly",
+          "name": "Industrial Assembly"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "industrial-assembly resolves on an empty board without a target",
+          "faqIds": ["8f2d9cb3-7782-4200-b06a-0ac764ed27cb"]
+        }
+      ]
+    },
+    {
       "id": "39c1b729-a65b-4cf6-81dd-150719aa38b3",
-      "question": "If this Unit gains [ADRENALINE] the turn it's played , can it attack even if I haven't played a Program yet?",
+      "question": "If this Unit gains [Adrenaline] the turn it's played, but you have not played a Program yet. Can this Unit attack?",
       "answer": "No.",
       "sources": [
         {
@@ -1638,8 +1858,27 @@
       ]
     },
     {
+      "id": "2e7fbbd3-de95-4da6-aae5-b21266ef3d03",
+      "question": "On the same turn after you resolved playing a Program, you play a Jacked-In Voodoo Boy with [Adrenaline]. Can you declare an attack with the Jacked-In Voodoo Boy?",
+      "answer": "Yes.",
+      "sources": [
+        {
+          "id": "2e7fbbd3-de95-4da6-aae5-b21266ef3d03",
+          "slug": "jacked-in-voodoo-boy",
+          "name": "Jacked-In Voodoo Boy"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "Jacked-In Voodoo Boy attacks with Adrenaline after a prior Program",
+          "faqIds": ["2e7fbbd3-de95-4da6-aae5-b21266ef3d03"]
+        }
+      ]
+    },
+    {
       "id": "739fcd51-c571-4770-9ceb-dc6d7c785842",
-      "question": "When I defeat Jackie Welles instead of a friendly Unit, does the Unit's [DEFEATED] effect trigger?",
+      "question": "When Jackie Welles is defeated by his own effect instead of the friendly Unit, will that friendly Unit's [DEFEAT] effect still trigger?",
       "answer": "No.",
       "sources": [
         {
@@ -1658,7 +1897,7 @@
     },
     {
       "id": "659dec0e-519c-445d-966e-6e27e4ad5c1f",
-      "question": "Can I use this effect if Jackie Welles is in the Field area as a Unit?",
+      "question": "Will you be able to defeat Jackie Welles instead of a friendly Unit if Jackie Welles is currently in the field area?",
       "answer": "Yes.",
       "sources": [
         {
@@ -1669,15 +1908,15 @@
       ],
       "tests": [
         {
-          "file": "packages/engine/src/cards/legends/jackie-welles-mama-s-favorite.test.ts",
-          "title": "can replace its own defeat after going solo and is removed from the game",
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "Jackie in the field can replace a different Unit's defeat when Adam defeats all other Units",
           "faqIds": ["659dec0e-519c-445d-966e-6e27e4ad5c1f"]
         }
       ]
     },
     {
       "id": "2d22697d-50af-4372-bffb-29cae81f45cc",
-      "question": "Can I use this effect if Jackie Welles is in the Legends area?",
+      "question": "Will you be able to defeat Jackie Welles instead of a friendly Unit if Jackie Welles is currently in the Legends area?",
       "answer": "Yes.",
       "sources": [
         {
@@ -1696,7 +1935,7 @@
     },
     {
       "id": "ab195483-70b3-4bdf-9d42-488148b666ec",
-      "question": "If Jackie Welles would be defeated while it's a Unit, could I use Jackie Welle's effect to defeat himself instead of being defeated the other way?",
+      "question": "If Jackie Welles is the only friendly Unit in the field area and would be defeated by your rival's effect. Could you defeat Jackie Welles with his own effect instead of the rival's effect defeating it?",
       "answer": "Yes.",
       "sources": [
         {
@@ -1714,8 +1953,27 @@
       ]
     },
     {
+      "id": "f5220c5b-0204-44a8-b552-3fc139179fbb",
+      "question": "If your Jackie Welles is in the field Area with another friendly Unit, and your Rival resolves an effect that reads \"Defeat all Units,\" can you use Jackie Welles's second effect to keep the other friendly Unit from being defeated by the Rival's effect?",
+      "answer": "Yes.",
+      "sources": [
+        {
+          "id": "f5220c5b-0204-44a8-b552-3fc139179fbb",
+          "slug": "jackie-welles-mama-s-favorite",
+          "name": "Jackie Welles: Mama's Favorite"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "Jackie in the field can replace a different Unit's defeat when Adam defeats all other Units",
+          "faqIds": ["f5220c5b-0204-44a8-b552-3fc139179fbb"]
+        }
+      ]
+    },
+    {
       "id": "15b27a52-f1e8-48fb-9c59-ac9d2d4c6824",
-      "question": "If I've already played a Blue Unit or Gear this turn before Jackie Welles is face-up, then flip Jackie, can I trigger Jackie's effect that turn by playing another Blue Gear or Unit?",
+      "question": "If you've played a Blue Unit this turn, then Call a Legend and flip Jackie Welles face up in your legends area. If you play another Blue Unit or Blue Gear this turn, will Jackie Welles's effect trigger?",
       "answer": "No.",
       "sources": [
         {
@@ -1734,7 +1992,7 @@
     },
     {
       "id": "763356ba-0750-492a-86d2-2b7b75325208",
-      "question": "Does playing a Legend from the Legends area to the field, trigger Jackie Welles's effect?",
+      "question": "When you play a Blue Legend from the legends area, does it trigger Jackie Welles' effect if it's the first Blue Unit you've played this turn?",
       "answer": "Yes.",
       "sources": [
         {
@@ -1753,7 +2011,7 @@
     },
     {
       "id": "c58d792f-af25-4060-b261-dc7369c18aa2",
-      "question": "If I choose an already min Gig for Jackie Welles's effect, can I draw 1?",
+      "question": "When resolving Jackie Welles's effect, if you choose a Gig already at its minimum value, you can't decrease it. Because it is a min Gig, will you still get the draw 1 even if you don't decrease it?",
       "answer": "No.",
       "sources": [
         {
@@ -1810,7 +2068,7 @@
     },
     {
       "id": "cce96f5d-9d4d-4a30-b6ba-5e49c53280dc",
-      "question": "Can Japantown Jonin choose itself with its own [PLAY] effect?",
+      "question": "When resolving the [Play] effect, can Japantown Jonin choose itself?",
       "answer": "Yes.",
       "sources": [
         {
@@ -1829,8 +2087,8 @@
     },
     {
       "id": "3cfb42c3-4d87-44db-9b06-7f48c24b912f",
-      "question": "What \"This Unit wins all fights against CORPO Units\" mean?",
-      "answer": "When Johnny Silvlerhand attacks (or is attacked by) a CORPO Unit,  he always wins the fight, regardless of power. So, Johnny Silverhand defeats the opposing CORPO Unit (as long as he has power 1+).",
+      "question": "What does the text \"This Unit wins all fights against CORPO Units.\" mean?",
+      "answer": "This applies when this Unit fights an opposing CORPO Unit. This Unit will always be determined to be the potential winner when comparing power in a fight.",
       "sources": [
         {
           "id": "3cfb42c3-4d87-44db-9b06-7f48c24b912f",
@@ -1853,7 +2111,7 @@
     },
     {
       "id": "e512816e-a856-491a-896b-fde16d661ea7",
-      "question": "If Johnny wins a fight during a Rival’s turn, does he still ready from his effect?",
+      "question": "If your Johnny Silverhand wins a fight for the first time during your rival's turn. Will the first effect of Johnny Silverhand trigger?",
       "answer": "Yes.",
       "sources": [
         {
@@ -1872,7 +2130,7 @@
     },
     {
       "id": "d33a4200-b3f8-48ee-8a83-35c113ee45da",
-      "question": "If Johnny wins his first fight this turn but is already ready, can I use the effect on his next attack instead?",
+      "question": "If Johnny Silverhand is in the ready position when the first effect resolves, will the first effect be able to trigger again the next time Johnny Silverhand wins a fight this turn?",
       "answer": "No.",
       "sources": [
         {
@@ -1891,8 +2149,8 @@
     },
     {
       "id": "69794180-6e80-4a4c-b0dc-df8c290bdc19",
-      "question": "If Johnny has power 0 when he fights a CORPO Unit., does he still defeat the opposing rival Unit?",
-      "answer": "No. Johnny Silverhand still wins the fight, but Units at power 0 can't defeat other Units in a fight, so neither Unit is defeated.",
+      "question": "If Johnny Silverhand has a power of 0 when determining the winner of a fight against an opposing CORPO Unit, will Johnny Silverhand defeat the opposing CORPO Unit?",
+      "answer": "No.",
       "sources": [
         {
           "id": "69794180-6e80-4a4c-b0dc-df8c290bdc19",
@@ -1910,8 +2168,8 @@
     },
     {
       "id": "97a58f36-cd0e-4e0b-9be0-b1ff61a9d2b4",
-      "question": "Can I reduce Johnny Silverhand’s effect cost to 0 €$?",
-      "answer": "Yes, but you still need to spend Johnny Silverhand to activate it.",
+      "question": "Can you activate the [Spend Icon:] for 0 €$ if you have 2 or more friendly Gigs with 8+ value?",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "97a58f36-cd0e-4e0b-9be0-b1ff61a9d2b4",
@@ -1929,7 +2187,7 @@
     },
     {
       "id": "7af4302f-2f3e-4ddc-9445-fe0ac9f755d7",
-      "question": "Can I use Johnny's effect on a Unit that wasn't played this turn?",
+      "question": "When you resolve the [Spend Icon:] effect, can you choose a friendly Unit already in the field from a previous turn?",
       "answer": "Yes.",
       "sources": [
         {
@@ -1948,7 +2206,7 @@
     },
     {
       "id": "e403c866-e7b1-4982-8c0c-0b7d672b7185",
-      "question": "Can a Unit played on a previous turn still attack the rival Gig area if I use Johnny's effect on it?",
+      "question": "When you resolve the [Spend Icon:] effect on a friendly Unit that was played on a previous turn. Will that friendly Unit still be able to attack the rival's Gig area?",
       "answer": "Yes.",
       "sources": [
         {
@@ -1966,8 +2224,46 @@
       ]
     },
     {
+      "id": "2e51228f-cea1-4185-9cd0-6a859932232b",
+      "question": "You activated Johnny Silverhand's [spend icon] effect and chose a friendly ROCKER Unit you played this turn. That same friendly ROCKER Unit is given the effect \"The next time this Unit attacks this turn, it may attack ready Units.\" Can you then declare an attack with the friendly ROCKER Unit towards a ready rival Unit?",
+      "answer": "Yes. - Once you declare the attack, you can also choose to target a ready Unit as a valid attack target through the given effect of \"The next time this Unit attacks this turn, it may attack ready Units.\"",
+      "sources": [
+        {
+          "id": "2e51228f-cea1-4185-9cd0-6a859932232b",
+          "slug": "johnny-silverhand-rocking-renegade",
+          "name": "Johnny Silverhand: Rocking Renegade"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "Johnny's played-turn permission combines with a later ready-Unit permission for a ROCKER",
+          "faqIds": ["2e51228f-cea1-4185-9cd0-6a859932232b"]
+        }
+      ]
+    },
+    {
+      "id": "2ffc8e87-969a-4e5c-8329-ee8ac132f2bd",
+      "question": "If a Unit with the effect \"A friendly Unit can attack spent rival Units this turn it's played.\" from Johnny Silverhand is then given the effect \"The next time this Unit attacks this turn, it may attack ready Units,\" will that Unit now be able to declare an attack on ready Units the turn it's played?",
+      "answer": "Yes.",
+      "sources": [
+        {
+          "id": "2ffc8e87-969a-4e5c-8329-ee8ac132f2bd",
+          "slug": "johnny-silverhand-rocking-renegade",
+          "name": "Johnny Silverhand: Rocking Renegade"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "Johnny's played-turn permission combines with a later ready-Unit permission for a ROCKER",
+          "faqIds": ["2ffc8e87-969a-4e5c-8329-ee8ac132f2bd"]
+        }
+      ]
+    },
+    {
       "id": "3dbd8dd8-e076-4ca2-8103-e648718f35e6",
-      "question": "If I play a Program from my trash, does the first effect still trigger?",
+      "question": "If you play a BRAINDANCE Program from your trash, will it trigger the first effect?",
       "answer": "Yes.",
       "sources": [
         {
@@ -1986,7 +2282,7 @@
     },
     {
       "id": "179be304-b54b-47f7-8358-eac64e44f31e",
-      "question": "Can I trigger the first effect multiple times in a turn by playing multiple BRAINDANCE Programs?",
+      "question": "Does the first effect trigger for each BRAINDANCE Program you play?",
       "answer": "Yes.",
       "sources": [
         {
@@ -2005,7 +2301,7 @@
     },
     {
       "id": "5822e4e8-3878-49b3-b0d0-fb241272ae6d",
-      "question": "Can I choose the same friendly Unit with this card's first effect each time I play a Program?",
+      "question": "When resolving the first effect, can you choose a friendly Unit that you've already chosen for the same effect from this Legend if you resolved it earlier?",
       "answer": "Yes.",
       "sources": [
         {
@@ -2024,7 +2320,7 @@
     },
     {
       "id": "284c60bf-247b-4ff1-8bcb-d60361138dad",
-      "question": "If I play a [QUICK] BRAINDANCE Program as a reaction on my Rival's turn, does first effect trigger?",
+      "question": "If you play a BRAINDANCE Program during your rival's turn, does the first effect of your face-up Judy Álvarez Legend trigger?",
       "answer": "Yes.",
       "sources": [
         {
@@ -2043,7 +2339,7 @@
     },
     {
       "id": "90d8581b-b42a-4061-a7d4-d589879389cc",
-      "question": "Can I activate this card's effect if I have no cards left in my deck?",
+      "question": "Can you activate the [Spend Icon:] effect when your deck has no cards left?",
       "answer": "Yes.",
       "sources": [
         {
@@ -2062,7 +2358,7 @@
     },
     {
       "id": "91ff465b-38fc-45b1-8db2-d8cbe6b465cc",
-      "question": "If I roll a 1 on a friendly Gig and choose to reroll with Kerry Eurodyne's effect, but don't roll a 1 or 20 on that Gig, do I still get the draw effect for the first result?",
+      "question": "If you roll a min or max value on a friendly Gig and choose to reroll using Kerry Eurodyne's first effect, but don't roll a min or max value on the reroll, do you still get to trigger Kerry Eurodyne's second effect?",
       "answer": "No.",
       "sources": [
         {
@@ -2081,7 +2377,7 @@
     },
     {
       "id": "d23941b5-53c4-4036-b19d-cfa8bf059c5a",
-      "question": "Can I activate Kerry's [Spend Icon:] effect the turn I play him?",
+      "question": "Can you activate the [Spend Icon:] effect the same turn you play Kerry Eurodyne?",
       "answer": "No.",
       "sources": [
         {
@@ -2100,8 +2396,8 @@
     },
     {
       "id": "1da9b201-025a-487d-b49b-b1c8523579a8",
-      "question": "Can I activate Kerry’s [Spend Icon:] effect if I do not control an 8+ Gig?",
-      "answer": "Yes, but you won't get to draw 2.",
+      "question": "Can you activate the [Spend Icon:] even if you don't control a Gig with 8+ value?",
+      "answer": "Yes. But if you do not have an 8+ value on resolution, you will not be able to draw 2.",
       "sources": [
         {
           "id": "1da9b201-025a-487d-b49b-b1c8523579a8",
@@ -2119,7 +2415,7 @@
     },
     {
       "id": "498e223a-b488-4fc8-a8cf-35f5e800543a",
-      "question": "If Kerry readies after I activated his [Spend Icon:] effect, can I activate  it again on the same turn?",
+      "question": "If you've already activated [Spend Icon:] effect once this turn and your Kerry Eurodyne is put back into the ready position, can you activate [Spend Icon:] again?",
       "answer": "Yes.",
       "sources": [
         {
@@ -2138,7 +2434,7 @@
     },
     {
       "id": "22d75516-cd32-4b86-bce5-915d075c3ec3",
-      "question": "Do I have to look at at friendly face-down Legend even if I don't want to?",
+      "question": "When resolving the [Attack] effect, do you have to look at a friendly face-down Legend?",
       "answer": "Yes.",
       "sources": [
         {
@@ -2176,8 +2472,8 @@
     },
     {
       "id": "10236d8a-b781-4d18-8857-57f7b3555983",
-      "question": "Can I use  a different Unit's [BLOCKER] effect after I block with La Llorna to redirect the attack again?",
-      "answer": "Yes. There is no limit of how many times you can use [BLOCKER] in one turn.",
+      "question": "If you already used [Blocker] on another Unit, can you activate [Blocker] again on La Llorona during the same React step?",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "10236d8a-b781-4d18-8857-57f7b3555983",
@@ -2187,8 +2483,8 @@
       ],
       "tests": [
         {
-          "file": "packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts",
-          "title": "la-llorona-ghost-of-the-past FAQ 2",
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "La Llorona can block after another Blocker redirects the attack",
           "faqIds": ["10236d8a-b781-4d18-8857-57f7b3555983"]
         }
       ]
@@ -2224,8 +2520,8 @@
     },
     {
       "id": "9a85bf8b-c371-4d1a-8d13-22976fb78130",
-      "question": "Who chooses?",
-      "answer": "The Player activating the card Chooses.",
+      "question": "If there are multiple, who chooses the unit for the bottom-deck?",
+      "answer": "The player who played the Program and activated it's effect.",
       "sources": [
         {
           "id": "9a85bf8b-c371-4d1a-8d13-22976fb78130",
@@ -2243,7 +2539,7 @@
     },
     {
       "id": "072482a5-a9f6-4f39-9d18-53f483613eed",
-      "question": "Can I play this card if there is no Rival Unit?",
+      "question": "Can you play this card if there are no rival Units?",
       "answer": "Yes.",
       "sources": [
         {
@@ -2262,7 +2558,7 @@
     },
     {
       "id": "3c7f6d4d-2ff5-42a8-a56b-71767d912551",
-      "question": "Can I play this Program if I do not have a friendly Unit in the field area?",
+      "question": "Can you play this Program if you do not have a friendly Unit in the field area?",
       "answer": "Yes.",
       "sources": [
         {
@@ -2281,7 +2577,7 @@
     },
     {
       "id": "a391a6fc-a480-4d18-b451-438ba58948e1",
-      "question": "Can I play this Program if there is no rival Unit in the field area?",
+      "question": "Can you play this Program if there are no rival Units in the field area?",
       "answer": "Yes.",
       "sources": [
         {
@@ -2300,7 +2596,7 @@
     },
     {
       "id": "8ebfb418-5733-4153-a981-8076cb0e9f41",
-      "question": "Can I play this Program if there are no Units in the field area?",
+      "question": "Can you play this Program if neither player has any Units in their field area?",
       "answer": "Yes.",
       "sources": [
         {
@@ -2318,8 +2614,56 @@
       ]
     },
     {
+      "id": "302a8e57-a185-4e0d-9dcd-1879e78900a8",
+      "question": "When you finish resolving the activated program's effect with Lizzy Wizzy's effect. Will you place the Program in the trash before you bottom-deck it?",
+      "answer": "No.",
+      "sources": [
+        {
+          "id": "302a8e57-a185-4e0d-9dcd-1879e78900a8",
+          "slug": "lizzy-wizzy-delicate-weapon",
+          "name": "Lizzy Wizzy: Delicate Weapon"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/src/cards/units/lizzy-wizzy-delicate-weapon.test.ts",
+          "title": "plays a cheap Program from trash for free, finishes it, then bottom-decks it",
+          "faqIds": ["302a8e57-a185-4e0d-9dcd-1879e78900a8"]
+        },
+        {
+          "file": "packages/engine/src/cards/units/lizzy-wizzy-delicate-weapon.test.ts",
+          "title": "does not offer Jackie again when Lizzy bottom-decks Bonnie and Clyde after its defeat resolves",
+          "faqIds": ["302a8e57-a185-4e0d-9dcd-1879e78900a8"]
+        },
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "Lizzy finishes and bottom-decks her Program before the other pending Play trigger",
+          "faqIds": ["302a8e57-a185-4e0d-9dcd-1879e78900a8"]
+        }
+      ]
+    },
+    {
+      "id": "7160b6d5-6c36-4951-9753-4bff17b3d3e8",
+      "question": "If an effect triggers at the same time the [Play] effect from Lizzy Wizzy triggers and go into pending. You choose to resolve the Lizzy Wizzy effect first to play a Program from your trash. Can you resolve the previous pending effect before the played Program resolves?",
+      "answer": "No.",
+      "sources": [
+        {
+          "id": "7160b6d5-6c36-4951-9753-4bff17b3d3e8",
+          "slug": "lizzy-wizzy-delicate-weapon",
+          "name": "Lizzy Wizzy: Delicate Weapon"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "Lizzy finishes and bottom-decks her Program before the other pending Play trigger",
+          "faqIds": ["7160b6d5-6c36-4951-9753-4bff17b3d3e8"]
+        }
+      ]
+    },
+    {
       "id": "bd1e1e2f-a20a-40dc-be90-265bfcb367aa",
-      "question": "If I steal more than 1 Gig at a time, does my Rival have to discard more than 1?",
+      "question": "Will this effect trigger for each Gig stolen when this Unit steals 2 or more Gigs in the Steal step of an attack, while equipped?",
       "answer": "Yes.",
       "sources": [
         {
@@ -2337,32 +2681,8 @@
       ]
     },
     {
-      "id": "a40d7f07-d5ed-4ae5-88f7-f5e4e4d4b28f",
-      "question": "What is \"the opposing rival Unit?\"",
-      "answer": "It's the Unit in a fight with your friendly Unit.",
-      "sources": [
-        {
-          "id": "a40d7f07-d5ed-4ae5-88f7-f5e4e4d4b28f",
-          "slug": "maelstrom-zealots",
-          "name": "Maelstrom Zealots"
-        }
-      ],
-      "tests": [
-        {
-          "file": "packages/engine/src/cards/units/maelstrom-zealots.test.ts",
-          "title": "defeats the opposing rival Unit when it loses a fight as the attacker",
-          "faqIds": ["a40d7f07-d5ed-4ae5-88f7-f5e4e4d4b28f"]
-        },
-        {
-          "file": "packages/engine/src/cards/units/maelstrom-zealots.test.ts",
-          "title": "defeats the opposing attacker when it loses a fight as the defender",
-          "faqIds": ["a40d7f07-d5ed-4ae5-88f7-f5e4e4d4b28f"]
-        }
-      ]
-    },
-    {
       "id": "3dc2ff22-518e-4809-ae1e-f778621642f0",
-      "question": "If my Unit loses a fight but has an effect that it cannot be defeated, does it still lose the fight?",
+      "question": "If this Unit has an effect, \"This Unit cannot be defeated in a fight this turn,\" can it still lose the fight?",
       "answer": "Yes.",
       "sources": [
         {
@@ -2380,9 +2700,33 @@
       ]
     },
     {
+      "id": "be847e04-e0f7-4337-9ba1-d3a795024d1c",
+      "question": "When your Maelstrom Zealots' effect defeats the opposing rival Unit. Will your Maelstrom Zealots still be defeated in the fight by the opposing Unit?",
+      "answer": "Yes.",
+      "sources": [
+        {
+          "id": "be847e04-e0f7-4337-9ba1-d3a795024d1c",
+          "slug": "maelstrom-zealots",
+          "name": "Maelstrom Zealots"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/src/cards/units/maelstrom-zealots.test.ts",
+          "title": "defeats the opposing rival Unit when it loses a fight as the attacker",
+          "faqIds": ["be847e04-e0f7-4337-9ba1-d3a795024d1c"]
+        },
+        {
+          "file": "packages/engine/src/cards/units/maelstrom-zealots.test.ts",
+          "title": "defeats the opposing attacker when it loses a fight as the defender",
+          "faqIds": ["be847e04-e0f7-4337-9ba1-d3a795024d1c"]
+        }
+      ]
+    },
+    {
       "id": "9d6d9ce9-9dca-42f9-bb90-0e89c5fed80b",
-      "question": "If I can't discard 2 Programs to gain the rest of the effect, can I choose to just discard 1 anyway?",
-      "answer": "No. You may discard 2 to resolve the full effect or none at all.",
+      "question": "When resolving the [Play] effect, can you discard 1 Program even if you do not get the rest of the effect?",
+      "answer": "No.",
       "sources": [
         {
           "id": "9d6d9ce9-9dca-42f9-bb90-0e89c5fed80b",
@@ -2400,7 +2744,7 @@
     },
     {
       "id": "9dfba4f9-6ebe-46ab-adcf-757a0e407d11",
-      "question": "Am I forced to Swap Gigs?",
+      "question": "When you resolve the [Play] effect, do you have to swap a friendly Gig with a rival Gig?",
       "answer": "No.",
       "sources": [
         {
@@ -2419,13 +2763,23 @@
     },
     {
       "id": "86289bd1-7a4f-4b3e-b588-b8acc2212ad7",
-      "question": "Does MaxTac Heavy's effect change the cost of the card?",
-      "answer": "No, only the amount you pay.",
+      "question": "When you play this Unit, the effect only reduces the €$ required to play the card; it does not change its cost value.",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "86289bd1-7a4f-4b3e-b588-b8acc2212ad7",
           "slug": "maxtac-heavy",
           "name": "MaxTac Heavy"
+        },
+        {
+          "id": "79a2970c-40e7-4d7f-a419-57a4b8eb3c76",
+          "slug": "octant",
+          "name": "Octant"
+        },
+        {
+          "id": "b7e62adb-5a98-482e-8ec7-39fc3d176aa1",
+          "slug": "trauma-team-operatives",
+          "name": "Trauma Team Operatives"
         }
       ],
       "tests": [
@@ -2433,13 +2787,23 @@
           "file": "packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts",
           "title": "maxtac-heavy FAQ 1",
           "faqIds": ["86289bd1-7a4f-4b3e-b588-b8acc2212ad7"]
+        },
+        {
+          "file": "packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts",
+          "title": "octant FAQ 1",
+          "faqIds": ["79a2970c-40e7-4d7f-a419-57a4b8eb3c76"]
+        },
+        {
+          "file": "packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts",
+          "title": "trauma-team-operatives FAQ 1",
+          "faqIds": ["b7e62adb-5a98-482e-8ec7-39fc3d176aa1"]
         }
       ]
     },
     {
       "id": "36ecf80a-cd64-4a27-91ac-a079e8d4250b",
-      "question": "If I ready my Maxtac Squadron with a different end-of-turn effect before I resolve this effect, can I still ready a friendly face-up Legend?",
-      "answer": "No. To avoid invalidating Maxtac Squadron's effect, resolve it before any effects that would ready it.",
+      "question": "When resolving the first effect of Maxtac, if Maxtac is ready, can you ready a friendly-face-up Legend?",
+      "answer": "No.",
       "sources": [
         {
           "id": "36ecf80a-cd64-4a27-91ac-a079e8d4250b",
@@ -2457,7 +2821,7 @@
     },
     {
       "id": "00a253c5-f0a2-4f13-a7a3-520c703c2402",
-      "question": "I played a friendly Legend to the field area with [GO SOLO] this turn. Can it attack even if my rival has a Maxtax Suppression Team?",
+      "question": "If I played a Legend with [Go Solo], can it declare an attack if my rival has a MaxTac Suppression Team?",
       "answer": "No.",
       "sources": [
         {
@@ -2475,8 +2839,65 @@
       ]
     },
     {
+      "id": "8923c8fb-4c07-4d04-84af-c759285c212a",
+      "question": "If you played a Unit with [Adrenaline] and then defeated a rival's MaxTac Suppression Team that was already in the rival's Field area. Can the Unit with [Adrenaline] that you played now declare an attack?",
+      "answer": "Yes.",
+      "sources": [
+        {
+          "id": "8923c8fb-4c07-4d04-84af-c759285c212a",
+          "slug": "maxtac-suppression-team",
+          "name": "MaxTac Suppression Team"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/src/cards/units/maxtac-suppression-team.test.ts",
+          "title": "stops restricting the rival Unit as soon as MaxTac leaves the field",
+          "faqIds": ["8923c8fb-4c07-4d04-84af-c759285c212a"]
+        }
+      ]
+    },
+    {
+      "id": "5e7e7fa9-d975-45fd-aaaf-27cd449ac788",
+      "question": "Can you choose a rival Unit that is already spent when resolving this effect?",
+      "answer": "Yes.",
+      "sources": [
+        {
+          "id": "5e7e7fa9-d975-45fd-aaaf-27cd449ac788",
+          "slug": "memory-relapse",
+          "name": "Memory Relapse"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/src/cards/programs/memory-relapse.test.ts",
+          "title": "targets an already-spent rival Unit: the spend no-ops, the lock holds, and even Street Cred draws",
+          "faqIds": ["5e7e7fa9-d975-45fd-aaaf-27cd449ac788"]
+        }
+      ]
+    },
+    {
+      "id": "5c2726d7-d041-482c-bcf3-30c164e23d22",
+      "question": "Can you play this Program if there are no rival Units in play?",
+      "answer": "Yes.",
+      "sources": [
+        {
+          "id": "5c2726d7-d041-482c-bcf3-30c164e23d22",
+          "slug": "memory-relapse",
+          "name": "Memory Relapse"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "memory-relapse resolves on an empty board without a target",
+          "faqIds": ["5c2726d7-d041-482c-bcf3-30c164e23d22"]
+        }
+      ]
+    },
+    {
       "id": "ae3bd50b-b937-4a8a-8c8a-24dab0acd367",
-      "question": "If a Rival adjusts or swaps multiple friendly Gigs simultaneously, does Meredith Stout's effect trigger for each of them?",
+      "question": "If your Rival adjusts or swaps multiple friendly Gigs simultaneously, will the third effect of Meredith Stout trigger for each swap?",
       "answer": "No.",
       "sources": [
         {
@@ -2494,27 +2915,8 @@
       ]
     },
     {
-      "id": "a6bfa127-ff5b-4aed-a261-fac2be6a71c5",
-      "question": "Can I still play this card if I don't have more Street Cred than my Rival?",
-      "answer": "Yes.",
-      "sources": [
-        {
-          "id": "a6bfa127-ff5b-4aed-a261-fac2be6a71c5",
-          "slug": "minotaur",
-          "name": "Minotaur"
-        }
-      ],
-      "tests": [
-        {
-          "file": "packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts",
-          "title": "minotaur FAQ 1",
-          "faqIds": ["a6bfa127-ff5b-4aed-a261-fac2be6a71c5"]
-        }
-      ]
-    },
-    {
       "id": "1528eec2-100f-4436-9874-d45f3589e9af",
-      "question": "Do I have to defeat a rival Unit with power 5 or less, even if I don't want to?",
+      "question": "When resolving the [Play] effect, do I have to choose a rival Unit to defeat if there is a valid target?",
       "answer": "Yes.",
       "sources": [
         {
@@ -2533,29 +2935,41 @@
     },
     {
       "id": "e82502be-aaff-4d75-bd4b-87e00e760fa1",
-      "question": "Do card types include Legends?",
+      "question": "At the end of your turn, when choosing a card type. Can you choose Legend as a valid card type?",
       "answer": "Yes.",
       "sources": [
         {
           "id": "e82502be-aaff-4d75-bd4b-87e00e760fa1",
           "slug": "misty-olszewski-mender-of-broken-spirits",
           "name": "Misty Olszewski: Mender of Broken Spirits"
-        },
-        {
-          "id": "1d61a391-26ad-484b-9ae5-621df7aa2adc",
-          "slug": "misty-olszewski-mender-of-broken-spirits",
-          "name": "Misty Olszewski: Mender of Broken Spirits",
-          "question": "Can I choose \"Legends\" for this effect?"
         }
       ],
       "tests": [
         {
           "file": "packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts",
           "title": "misty-olszewski-mender-of-broken-spirits FAQ 2",
-          "faqIds": ["e82502be-aaff-4d75-bd4b-87e00e760fa1", "1d61a391-26ad-484b-9ae5-621df7aa2adc"]
+          "faqIds": ["e82502be-aaff-4d75-bd4b-87e00e760fa1"]
+        }
+      ]
+    },
+    {
+      "id": "9afdaa8c-8662-4a0d-aced-d69786b199d3",
+      "question": "If Misty has an effect that reads, \"This Unit must attack if it can,\" Can you declare an attack with Misty?",
+      "answer": "No.",
+      "sources": [
+        {
+          "id": "9afdaa8c-8662-4a0d-aced-d69786b199d3",
+          "slug": "misty-olszewski-mender-of-broken-spirits",
+          "name": "Misty Olszewski: Mender of Broken Spirits"
         }
       ],
-      "consolidation": "Equivalent wording: both questions ask whether Legends are a valid card type choice."
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "Misty still cannot attack after Mox Inciters requires her to attack if able",
+          "faqIds": ["9afdaa8c-8662-4a0d-aced-d69786b199d3"]
+        }
+      ]
     },
     {
       "id": "e6eaf7b6-9d18-41a9-8e01-d2d060dafc03",
@@ -2577,8 +2991,32 @@
       ]
     },
     {
+      "id": "4b894ff4-3838-4abf-ab05-67f4f7fc1811",
+      "question": "At the end of your turn, Modded Kusanagi's effect triggers while it is under Cyberpsychosis. Can you resolve Modded Kusanagi's effect first to return it to your hand, and then avoid being defeated by Cyberpsychosis?",
+      "answer": "Yes.",
+      "sources": [
+        {
+          "id": "4b894ff4-3838-4abf-ab05-67f4f7fc1811",
+          "slug": "modded-kusanagi",
+          "name": "Modded Kusanagi"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "resolves Modded Kusanagi first at end of turn and leaves the Unit and Gear in that zone",
+          "faqIds": ["4b894ff4-3838-4abf-ab05-67f4f7fc1811"]
+        },
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "resolves Cyberpsychosis first at end of turn and leaves the Unit and Gear in that zone",
+          "faqIds": ["4b894ff4-3838-4abf-ab05-67f4f7fc1811"]
+        }
+      ]
+    },
+    {
       "id": "d0a32e18-0674-4b46-ae37-e4f5dd4ab053",
-      "question": "If I have less (Street Cred) than a Rival at the end of my turn, am I forced to ready this Unit?",
+      "question": "At the end of your turn, if you have less ☆ (Street Cred) than a Rival, do you have to ready this Unit if it is spent?",
       "answer": "Yes.",
       "sources": [
         {
@@ -2597,7 +3035,7 @@
     },
     {
       "id": "993d5dde-b6f3-4e0a-b6de-48fe2efda10c",
-      "question": "I use this on my rival's Unit that has an effect that reads \"This Unit can't attack.\" will that Unit be able to make an attack?",
+      "question": "If you resolve the [Play] effect on a rival Unit that has the text \"This Unit can't attack,\" will that rival Unit now be able to attack on the Rival's next turn?",
       "answer": "No.",
       "sources": [
         {
@@ -2616,7 +3054,7 @@
     },
     {
       "id": "b0b79c55-4167-448c-8717-b9f9f60b7ea6",
-      "question": "Am I able to sell this card even if it is a Unit?",
+      "question": "Can you choose this card to sell even if it is a Unit?",
       "answer": "Yes.",
       "sources": [
         {
@@ -2635,8 +3073,8 @@
     },
     {
       "id": "4ab27f37-6192-43a3-97eb-cf81060bb6d3",
-      "question": "If I have lower Street Cred when I attack with MT0D12 Flathead, but triggered effects or reactions make my Rival's Street Cred lower than mine, can my Rival then block the MT0D12 Flathead's attack?",
-      "answer": "No.",
+      "question": "When you have less ☆ (Street Cred) than a Rival, you declare an attack on that Rival's Gig area. During that attack's React step, your Rival now has more ☆ (Street Cred) than you. Will your Rival now be able to activate [Blocker] on a rival Unit?",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "4ab27f37-6192-43a3-97eb-cf81060bb6d3",
@@ -2644,18 +3082,29 @@
           "name": "MT0D12 Flathead"
         }
       ],
+      "conflict": {
+        "reason": "The FAQ gives the attacker less Street Cred both before and during React, yet permits Blocker. The printed ability prevents blocking in that situation.",
+        "policy": "Preserve the printed restriction until the publisher clarifies which player should have more Street Cred.",
+        "cardSource": "https://cyberpunktcg.com/cards/mt0d12-flathead",
+        "rulesSource": "https://cyberpunktcg.com/comprehensive-rules"
+      },
       "tests": [
         {
           "file": "packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts",
           "title": "mt0d12-flathead FAQ 2",
+          "faqIds": ["4ab27f37-6192-43a3-97eb-cf81060bb6d3"]
+        },
+        {
+          "file": "packages/engine/src/cards/units/mt0d12-flathead.test.ts",
+          "title": "can't be blocked while friendly Street Cred is less than a Rival's",
           "faqIds": ["4ab27f37-6192-43a3-97eb-cf81060bb6d3"]
         }
       ]
     },
     {
       "id": "63f515ca-17b9-40ee-83ae-30abb4404bb4",
-      "question": "If I do not have a friendly Unit, do I have to choose the Draw 1 effect?",
-      "answer": "No. You can still \"choose\" the other effect, it just fails.",
+      "question": "When you are resolving the [Call] effect of Muamar Reyes, can you choose \"A friendly Unit can't be defeated in a fight this turn.\" even if there are no friendly Units?",
+      "answer": "Yes. - There will be no Units to choose from at the time of resolution, and you will do as much as you can when resolving the effect.",
       "sources": [
         {
           "id": "63f515ca-17b9-40ee-83ae-30abb4404bb4",
@@ -2673,7 +3122,7 @@
     },
     {
       "id": "329babc2-5aa7-40ee-a760-126d86bdc2c5",
-      "question": "Does Muamar Reyes's effect each fight the Unit is in this turn?",
+      "question": "Does \"A friendly Unit can't be defeated in a fight this turn.\" count for each time that Unit is in a fight this turn?",
       "answer": "Yes.",
       "sources": [
         {
@@ -2692,7 +3141,7 @@
     },
     {
       "id": "c155d52c-a1ee-42f6-8698-13721cb2b6b9",
-      "question": "If the chosen Unit with Muamar Reye's effect can't be defeated, can it still lose a fight?",
+      "question": "If a Unit can't be defeated in a fight, can it still lose?",
       "answer": "Yes.",
       "sources": [
         {
@@ -2710,9 +3159,28 @@
       ]
     },
     {
-      "id": "526169c5-08ff-4dfe-9690-c385754b658c",
-      "question": "If Nadia attacks the rival Gig area the turn she is played but an effect causes my Rival to have less Gig's than me, does that cancel Nadia's attack?",
+      "id": "58c1eb56-21db-410b-842a-b06c4e931848",
+      "question": "Will Muamar Reyes's effect, \"A friendly Unit can't be defeated in a fight this turn,\" keep a friendly Unit from being defeated by an effect in the Fight step?",
       "answer": "No.",
+      "sources": [
+        {
+          "id": "58c1eb56-21db-410b-842a-b06c4e931848",
+          "slug": "muamar-reyes-el-capita-n",
+          "name": "Muamar Reyes: El Capitán"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "Muamar protects against losing a fight but not a defeat effect in that fight",
+          "faqIds": ["58c1eb56-21db-410b-842a-b06c4e931848"]
+        }
+      ]
+    },
+    {
+      "id": "526169c5-08ff-4dfe-9690-c385754b658c",
+      "question": "If you played Nadia this turn while you controlled more Gigs than your rival, and during the same turn your rival now controls more Gigs than you, can you declare an attack with Nadia?",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "526169c5-08ff-4dfe-9690-c385754b658c",
@@ -2722,16 +3190,16 @@
       ],
       "tests": [
         {
-          "file": "packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts",
-          "title": "nadia-fighting-through-grief FAQ 1",
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "Nadia can attack after the Rival overtakes her in Gigs",
           "faqIds": ["526169c5-08ff-4dfe-9690-c385754b658c"]
         }
       ]
     },
     {
       "id": "44cc0af1-c683-4dd4-882e-7eefd4c443b3",
-      "question": "When I spend a Unit equipped with Netwatch Netdriver to declare an attack, do I get Netwatch Netdriver's effect before or after I resolve the attack?",
-      "answer": "Before.",
+      "question": "When a friendly Unit equipped with a NetWatch Netdriver is spent when declaring an attack, can you resolve the NetWatch Netdriver's triggered effect before the React step and before the attack ends?",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "44cc0af1-c683-4dd4-882e-7eefd4c443b3",
@@ -2749,8 +3217,8 @@
     },
     {
       "id": "e7efa410-6ebf-4195-9e8e-8a31a00f20b2",
-      "question": "If I spend a Unit equipped with Netwatch Netdriver to declare an attack, and the Unit or Legend has an [ATTACK] effect, do I get Netwatch Netdriver's effect before or after the [ATTACK] effect?",
-      "answer": "You can choose the order you resolve these effects.",
+      "question": "When you spend a friendly Unit with the [ATTACK]  keyword to declare an attack while equipped with NetWatch Netdriver, both effects trigger at the same time. Can you choose the order in which to resolve the two now-pending effects??",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "e7efa410-6ebf-4195-9e8e-8a31a00f20b2",
@@ -2773,8 +3241,8 @@
     },
     {
       "id": "6a903897-b1e2-486f-835e-3c702fcbe77c",
-      "question": "If I spend a Unit or Legend equipped with Netwatch Netdriver to activate the Unit/Legend's [Spend Icon:] effect, do I resolve Netwatch Netdriver's effect before or after the activated effect?",
-      "answer": "After. Resolve the activated [Spend Icon:] effect first.",
+      "question": "When you choose to activate the [Spend Icon:] on a friendly Unit or Legend, the equipped NetWatch Netdriver's effect will trigger. Can you resolve the now pending NetWatch Netdriver effect before the activated [Spend Icon:] effect?",
+      "answer": "No.",
       "sources": [
         {
           "id": "6a903897-b1e2-486f-835e-3c702fcbe77c",
@@ -2792,8 +3260,8 @@
     },
     {
       "id": "52e98457-4afa-4996-972b-5ec373a331c5",
-      "question": "If I spend a Legend equipped with Netwatch Netdriver to pay a card's cost, do I resolve Netwatch Netdriver's effect before or after I play the card?",
-      "answer": "After.",
+      "question": "When paying the cost to play a card or activate an effect, you spend a friendly face-up Legend, triggering the effect of the equipped NetWatch Netdriver. Can you resolve the now-pending NetWatch Netdriver effect before you finish resolving the activated Program?",
+      "answer": "No.",
       "sources": [
         {
           "id": "52e98457-4afa-4996-972b-5ec373a331c5",
@@ -2811,8 +3279,8 @@
     },
     {
       "id": "d1fecc2d-4186-438c-9de7-de02184f0ad7",
-      "question": "How do I know if my fixer area is empty?",
-      "answer": "If there are no longer any Gig die in the fixer area then the fixer area is now empty.",
+      "question": "When is the fixer area empty?",
+      "answer": "When you no longer have a d4, d6, d8, d10, d12 or d20 in the fixer area.",
       "sources": [
         {
           "id": "d1fecc2d-4186-438c-9de7-de02184f0ad7",
@@ -2835,7 +3303,7 @@
     },
     {
       "id": "d9d3bf9e-e13a-4a19-9220-7fcc74e47eae",
-      "question": "May I chose an effect even if I cannot meet the requirements to fufill the effect?",
+      "question": "When choosing an effect, can you select \"A Unit can't attack until your next turn\" even if there are no Units in the Field?",
       "answer": "Yes.",
       "sources": [
         {
@@ -2854,8 +3322,8 @@
     },
     {
       "id": "0bba2dd4-1887-48bc-a577-9411b1081a64",
-      "question": "If your fixer area is empty am I forced to play this for 1 eddie?",
-      "answer": "Yes.",
+      "question": "If your fixer area is empty, can you play this Program for 3 €$ instead of 1 €$?",
+      "answer": "No.",
       "sources": [
         {
           "id": "0bba2dd4-1887-48bc-a577-9411b1081a64",
@@ -2872,27 +3340,8 @@
       ]
     },
     {
-      "id": "79a2970c-40e7-4d7f-a419-57a4b8eb3c76",
-      "question": "Does Octant's effect change the cost of the card?",
-      "answer": "No, only the amount you pay.",
-      "sources": [
-        {
-          "id": "79a2970c-40e7-4d7f-a419-57a4b8eb3c76",
-          "slug": "octant",
-          "name": "Octant"
-        }
-      ],
-      "tests": [
-        {
-          "file": "packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts",
-          "title": "octant FAQ 1",
-          "faqIds": ["79a2970c-40e7-4d7f-a419-57a4b8eb3c76"]
-        }
-      ]
-    },
-    {
       "id": "b91fa741-e2c0-4974-8663-74d7f661d3e3",
-      "question": "If my Rival does not have a Unit on the field when I play Offduty Malfini, do I still have to spend it?",
+      "question": "When resolving the [Play] effect, will this Unit be spent even if there is no rival Unit?",
       "answer": "Yes.",
       "sources": [
         {
@@ -2911,7 +3360,7 @@
     },
     {
       "id": "3aec4fa6-6b30-466a-a4a8-7449ce7ab078",
-      "question": "Can I use this to defeat a Unit with 0 power if I do not have a friendly D20?",
+      "question": "When resolving this effect, can you defeat a Unit with 0 power without a friendly d20?",
       "answer": "No.",
       "sources": [
         {
@@ -2930,7 +3379,7 @@
     },
     {
       "id": "6b61f796-5665-4ae0-bb6a-4b607cb20b28",
-      "question": "Can I defeat my own Unit with this effect?",
+      "question": "Can you defeat a friendly Unit with this Program's effect?",
       "answer": "Yes.",
       "sources": [
         {
@@ -2949,8 +3398,8 @@
     },
     {
       "id": "00b41165-2bad-41c3-8a4a-be0c6747f4d7",
-      "question": "If I do not control a friendly d20, can I play Over the Edge?",
-      "answer": "Yes, but you cannot defeat a Unit.",
+      "question": "If you don't control a friendly d20, can you play Over the Edge?",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "00b41165-2bad-41c3-8a4a-be0c6747f4d7",
@@ -2967,9 +3416,28 @@
       ]
     },
     {
+      "id": "995ef005-e877-4ffd-9fb4-2ac61ab90889",
+      "question": "Is a d20 in your Fixer area a friendly Gig?",
+      "answer": "No.",
+      "sources": [
+        {
+          "id": "995ef005-e877-4ffd-9fb4-2ac61ab90889",
+          "slug": "over-the-edge",
+          "name": "Over the Edge"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "Over the Edge cannot use a d20 still in the Fixer area",
+          "faqIds": ["995ef005-e877-4ffd-9fb4-2ac61ab90889"]
+        }
+      ]
+    },
+    {
       "id": "7f11608a-92cf-4b9f-a3b0-9d170ef231c7",
-      "question": "If I use this card's [Spend Icon:] effect but my hand is empty, can I still do the rest of the effect?",
-      "answer": "No, you must discard 1.",
+      "question": "Can you activate the [Spend Icon:] effect even if your hand is empty?",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "7f11608a-92cf-4b9f-a3b0-9d170ef231c7",
@@ -2986,8 +3454,38 @@
       ]
     },
     {
+      "id": "5514dcc7-6fee-4f37-8049-922a23664c21",
+      "question": "If an equipped Zetatech Faceplate is triggered and goes into pending when you activate the [Quick] 1 €$ [Spend Icon:] effect. When you resolve the [Spend Icon:] effect, you move the Zetatech Faceplate to another Unit; can you resolve the pending effect from the Zetatech Faceplate?",
+      "answer": "Yes. The effect went into pending from the Unit the Zetatech Faceplate was equipped with before it was moved, and the Unit will resolve the effect from the Zetatech Faceplate even if it is no longer equipped.",
+      "sources": [
+        {
+          "id": "5514dcc7-6fee-4f37-8049-922a23664c21",
+          "slug": "overwatch-panam-s-gift",
+          "name": "Overwatch: Panam's Gift"
+        }
+      ],
+      "conflict": {
+        "reason": "The FAQ describes moving Zetatech Faceplate when Overwatch resolves. Overwatch discards a card and defeats a Unit. Panam Palmer: Nomad Cavalry has the Gear movement effect.",
+        "policy": "Test the pending Faceplate trigger with Panam. Keep Overwatch's printed effect until the source is clarified.",
+        "cardSource": "https://cyberpunktcg.com/cards/overwatch-panam-s-gift",
+        "rulesSource": "https://cyberpunktcg.com/comprehensive-rules"
+      },
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "Zetatech Faceplate still adjusts a Gig after Panam moves it off its spent host",
+          "faqIds": ["5514dcc7-6fee-4f37-8049-922a23664c21"]
+        },
+        {
+          "file": "packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts",
+          "title": "overwatch-panam-s-gift FAQ 1",
+          "faqIds": ["5514dcc7-6fee-4f37-8049-922a23664c21"]
+        }
+      ]
+    },
+    {
       "id": "933f4b48-5e65-48a8-97ba-3a2e255a8b7d",
-      "question": "Do I have to choose a rival Unit with this effect when played?",
+      "question": "When resolving the [Play] effect, do you choose a rival Unit already in the Field area?",
       "answer": "Yes.",
       "sources": [
         {
@@ -3006,18 +3504,13 @@
     },
     {
       "id": "2376d51c-ae2c-4eb6-aed9-d25a05d56e09",
-      "question": "If there are no viable rival Units, do I have to choose the draw effect?",
-      "answer": "No. You can still \"choose\" the other effect, it just fails.",
+      "question": "When resolving Padre's [Call] effect, can you choose \"Spend a rival Unit\" even if there are no rival Units?",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "2376d51c-ae2c-4eb6-aed9-d25a05d56e09",
           "slug": "padre-man-of-the-cross",
           "name": "Padre: Man of the Cross"
-        },
-        {
-          "id": "ab2739ef-ffc9-493d-b523-b6823ba1b618",
-          "slug": "wakako-okada-peace-and-harmony",
-          "name": "Wakako Okada: Peace and Harmony"
         }
       ],
       "tests": [
@@ -3025,17 +3518,12 @@
           "file": "packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts",
           "title": "padre-man-of-the-cross FAQ 1",
           "faqIds": ["2376d51c-ae2c-4eb6-aed9-d25a05d56e09"]
-        },
-        {
-          "file": "packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts",
-          "title": "wakako-okada-peace-and-harmony FAQ 1",
-          "faqIds": ["ab2739ef-ffc9-493d-b523-b6823ba1b618"]
         }
       ]
     },
     {
       "id": "afa9a2eb-1766-49c4-95d5-2c1673aae7dd",
-      "question": "May I use this card's [Spend Icon:] if all Gigs are already the same value?",
+      "question": "Can you activate the [Spend Icon:] effect even if all Gigs are the same value?",
       "answer": "Yes.",
       "sources": [
         {
@@ -3054,7 +3542,7 @@
     },
     {
       "id": "097a8261-ba28-407e-9f81-1cf59c8e995b",
-      "question": "Can I move a Gear from this Legend to an unequipped friendly Unit that's already ready?",
+      "question": "When resolving the [Spend Icon:] effect, can you move a Gear from this Legend to an unequipped friendly Unit in the ready position?",
       "answer": "Yes.",
       "sources": [
         {
@@ -3092,7 +3580,7 @@
     },
     {
       "id": "eb1edc97-4acc-49ca-b9e7-8c07cb28e1d9",
-      "question": "If I already Called a Legend this turn, can I call another Legend with Panam Palmer's effect?",
+      "question": "If you've already called a Legend this turn and then play Panam Palmer, can you call a Legend again for free this turn?",
       "answer": "No.",
       "sources": [
         {
@@ -3110,9 +3598,28 @@
       ]
     },
     {
+      "id": "f8a56ec8-e7a1-401b-af72-95415aa2a792",
+      "question": "When resolving the [Attack] effect, do you count all friendly face-up Legends in the field and the Legends area?",
+      "answer": "Yes.",
+      "sources": [
+        {
+          "id": "f8a56ec8-e7a1-401b-af72-95415aa2a792",
+          "slug": "panam-palmer-strength-through-family",
+          "name": "Panam Palmer: Strength Through Family"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/src/cards/units/panam-palmer-strength-through-family.test.ts",
+          "title": "on Attack discards exactly 1 then draws for friendly face-up Legends in both valid areas",
+          "faqIds": ["f8a56ec8-e7a1-401b-af72-95415aa2a792"]
+        }
+      ]
+    },
+    {
       "id": "070c816a-ea6e-43b6-9408-cf976ef42dac",
-      "question": "Does the Gig I set need to be part of the value-pair in order to draw 1?",
-      "answer": "No. Any friendly value-pair satisfies the conditions.",
+      "question": "When you choose a Gig's value to set, does it have to be part of the value pair you control to draw 1?",
+      "answer": "No.",
       "sources": [
         {
           "id": "070c816a-ea6e-43b6-9408-cf976ef42dac",
@@ -3134,9 +3641,28 @@
       ]
     },
     {
+      "id": "42eac469-1258-4d90-ae2a-59f9459c5bae",
+      "question": "Can you play this Program even if you cannot set a Gig to another's value?",
+      "answer": "Yes.",
+      "sources": [
+        {
+          "id": "42eac469-1258-4d90-ae2a-59f9459c5bae",
+          "slug": "peace-offering",
+          "name": "Peace Offering"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "peace-offering resolves on an empty board without a target",
+          "faqIds": ["42eac469-1258-4d90-ae2a-59f9459c5bae"]
+        }
+      ]
+    },
+    {
       "id": "1f2d750b-a776-4d1c-bc79-a4621ab2cf0d",
-      "question": "What's a value-pair?",
-      "answer": "Two Gigs with the same value within the same Gig area.",
+      "question": "What is a value-pair?",
+      "answer": "A value-pair is 2 dice with the same value in the same Gig area.",
       "sources": [
         {
           "id": "1f2d750b-a776-4d1c-bc79-a4621ab2cf0d",
@@ -3159,7 +3685,7 @@
     },
     {
       "id": "ae31fcd3-d3db-4bbe-b099-2a07cc0ba270",
-      "question": "May I discard 1 Program even if there's no rival Unit to bottom-deck?",
+      "question": "When resolving the [Play] or [Attack] effects, can you choose to discard 1 Program if there are no rival Units in the Field area?",
       "answer": "Yes.",
       "sources": [
         {
@@ -3178,18 +3704,13 @@
     },
     {
       "id": "29b8e233-81e1-4660-9df8-eb9002af9562",
-      "question": "If I choose both effetcs, can I choose what order I resolve them?",
-      "answer": "No, you must resolve the top effect first, then the bottom one.",
+      "question": "When choosing both effects, can you choose the order in which you do them?",
+      "answer": "No.",
       "sources": [
         {
           "id": "29b8e233-81e1-4660-9df8-eb9002af9562",
           "slug": "pyramid-song",
           "name": "Pyramid Song"
-        },
-        {
-          "id": "cabf44d5-8f4c-420e-b149-e408e4fcc699",
-          "slug": "towerfall",
-          "name": "Towerfall"
         }
       ],
       "tests": [
@@ -3197,17 +3718,12 @@
           "file": "packages/engine/src/cards/programs/pyramid-song.test.ts",
           "title": "both path continues after the first target prompt (power-down then bottom-deck)",
           "faqIds": ["29b8e233-81e1-4660-9df8-eb9002af9562"]
-        },
-        {
-          "file": "packages/engine/src/cards/programs/towerfall.test.ts",
-          "title": "applies both modes when the caster has less Street Cred",
-          "faqIds": ["cabf44d5-8f4c-420e-b149-e408e4fcc699"]
         }
       ]
     },
     {
       "id": "e18d31dd-7ee1-4494-8098-a72db45bfa2d",
-      "question": "If my Unit loses a fight but isn't defeated due to this effect, does it still count as losing the fight?",
+      "question": "If Reboot Optics protects your Unit from being defeated in a fight, will it still lose?",
       "answer": "Yes.",
       "sources": [
         {
@@ -3226,7 +3742,7 @@
     },
     {
       "id": "06f40e31-2d2e-46d4-bfab-7670da4c189c",
-      "question": "Does this effect force my Rival to use [GO SOLO] on their turn if they have enough €$ available?",
+      "question": "Does the effect of Riot Shield force my Rival to activate [Go Solo] on their turn if they can?",
       "answer": "No.",
       "sources": [
         {
@@ -3250,12 +3766,17 @@
           "file": "packages/engine/src/cards/gear/riot-shield.test.ts",
           "title": "rejects a rival Go Solo when only the printed base cost is available",
           "faqIds": ["06f40e31-2d2e-46d4-bfab-7670da4c189c"]
+        },
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "Riot Shield does not force the Rival to Go Solo despite enough Eddies",
+          "faqIds": ["06f40e31-2d2e-46d4-bfab-7670da4c189c"]
         }
       ]
     },
     {
       "id": "7b34456c-7332-4134-9650-5864aee59890",
-      "question": "If I have no cards left in my deck when I spend a friendly Rita Wheeler, do I lose the game?",
+      "question": "When resolving the second effect of Rita Wheeler. If there are no cards left in your deck will you have to draw 1 and then lose the game?",
       "answer": "Yes.",
       "sources": [
         {
@@ -3274,7 +3795,7 @@
     },
     {
       "id": "88707f62-0eaf-4383-9304-c28a50c995e3",
-      "question": "Can I activate River Ward’s [QUICK] [Spend Icon:] effect if I have no Gear cards in hand?",
+      "question": "Can you activate the [QUICK][Spend Icon:] effect on River Ward and fail to play a Gear from your hand?",
       "answer": "Yes.",
       "sources": [
         {
@@ -3293,7 +3814,7 @@
     },
     {
       "id": "81489d83-54af-42d9-a5b3-8eb4e5399ae6",
-      "question": "Does the Gear have to be equipped to this Legend?",
+      "question": "When you play a Gear with cost 2 or less from your hand for free. Does it have to be played to this Legend?",
       "answer": "No.",
       "sources": [
         {
@@ -3312,7 +3833,7 @@
     },
     {
       "id": "a6ed37cc-f3f9-42e6-8246-0edf668b0bc5",
-      "question": "Do you have to Trash the top card after searching?",
+      "question": "When resolving River Ward's second effect, do you have to trash 1?",
       "answer": "Yes.",
       "sources": [
         {
@@ -3331,7 +3852,7 @@
     },
     {
       "id": "28a594b5-9188-4f9b-9d3d-8e0100d6ce5e",
-      "question": "Do I keep the card not Trashed on top of my deck?",
+      "question": "When resolving the second effect of River Ward, will you put the card that wasn't trashed back on top of your deck?",
       "answer": "Yes.",
       "sources": [
         {
@@ -3350,7 +3871,7 @@
     },
     {
       "id": "e4837808-b775-4bbb-8e98-6c5c8441324e",
-      "question": "Does Rogue Amendiares' effect trigger if she steals a Gig herself?",
+      "question": "When you steal a gig with Rogue Amendiares, does the second effect trigger?",
       "answer": "Yes.",
       "sources": [
         {
@@ -3361,15 +3882,15 @@
       ],
       "tests": [
         {
-          "file": "packages/engine/src/cards/legends/rogue-amendiares-preem-solo.test.ts",
-          "title": "resolves once per Gig when a friendly Legend simultaneously steals one even and one odd Gig",
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "Rogue Preem Solo triggers on the Gig she steals herself",
           "faqIds": ["e4837808-b775-4bbb-8e98-6c5c8441324e"]
         }
       ]
     },
     {
       "id": "c66b9c47-a74d-4293-89ae-3d04bbb5bf92",
-      "question": "Does Rogue Amendiares' effect work while face-up in the Legend area?",
+      "question": "When Rogue Amendiares is face-up in your Legends area and you steal a gig with a friendly Legend. Will you trigger Rogue Amendiares' second effect?",
       "answer": "Yes.",
       "sources": [
         {
@@ -3392,8 +3913,37 @@
       ]
     },
     {
+      "id": "b0f84fb0-46ee-4b99-ba25-565731cebbc8",
+      "question": "What happens to a Gear equipped to a Legend when the Legend is defeated?",
+      "answer": "When a Legend leaves the field or the legend's area, its equipped Gear follows the Legend to that new area; Gear cannot be equipped in the trash. So, when you remove the Legend from play, the Gear remains in the trash.",
+      "sources": [
+        {
+          "id": "b0f84fb0-46ee-4b99-ba25-565731cebbc8",
+          "slug": "rogue-amendiares-preem-solo",
+          "name": "Rogue Amendiares: Preem Solo"
+        },
+        {
+          "id": "903ccbd0-d2d9-46e0-9ffc-cd5ebddef04a",
+          "slug": "royce-psycho-on-the-edge",
+          "name": "Royce: Psycho on the Edge"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "rogue-amendiares-preem-solo leaves equipped Gear in the trash when defeated",
+          "faqIds": ["b0f84fb0-46ee-4b99-ba25-565731cebbc8"]
+        },
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "royce-psycho-on-the-edge leaves equipped Gear in the trash when defeated",
+          "faqIds": ["903ccbd0-d2d9-46e0-9ffc-cd5ebddef04a"]
+        }
+      ]
+    },
+    {
       "id": "9ce8258b-6b6a-4157-9054-7923068292d5",
-      "question": "If I manage to play Rogue Amendiares on my Rival's turn, can I use her [QUICK] effect that turn?",
+      "question": "If you play Rogue Amendiares on your rival's turn during the React step. Will you be able to activate the [QUICK] 2 €$, [SPEND ICON:] effect this turn?",
       "answer": "No.",
       "sources": [
         {
@@ -3411,8 +3961,70 @@
       ]
     },
     {
+      "id": "587d8011-4472-47ec-a36a-bfaea64d61da",
+      "question": "If a friendly Unit steals a Gig with a value less than its power for the first time this turn, and then you play Rogue Amendiares to the field area. Then, if another friendly Unit steals a Gig with a value lower than its power, will you trigger Rogue Amendiares' first effect?",
+      "answer": "No.",
+      "sources": [
+        {
+          "id": "587d8011-4472-47ec-a36a-bfaea64d61da",
+          "slug": "rogue-amendiares-queen-of-the-afterlife",
+          "name": "Rogue Amendiares: Queen of the Afterlife"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "Rogue cannot ready Eddies for a second qualifying steal (late entry)",
+          "faqIds": ["587d8011-4472-47ec-a36a-bfaea64d61da"]
+        },
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "Saul's attacking bonus counts for Rogue even after the attacker and the Gig change",
+          "faqIds": ["587d8011-4472-47ec-a36a-bfaea64d61da"]
+        }
+      ]
+    },
+    {
+      "id": "30697bfe-be0f-4a0a-8de4-09f71eb30bbe",
+      "question": "The first effect of Rogue Amendiares has already resolved this turn from another friendly Unit stealing a Gig with value less than its power. If another friendly Unit steals a Gig with value less than its power this turn, will the first effect of Rogue Amendiares trigger again?",
+      "answer": "No.",
+      "sources": [
+        {
+          "id": "30697bfe-be0f-4a0a-8de4-09f71eb30bbe",
+          "slug": "rogue-amendiares-queen-of-the-afterlife",
+          "name": "Rogue Amendiares: Queen of the Afterlife"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "Rogue cannot ready Eddies for a second qualifying steal (same copy)",
+          "faqIds": ["30697bfe-be0f-4a0a-8de4-09f71eb30bbe"]
+        }
+      ]
+    },
+    {
+      "id": "8d449d55-52c2-4586-ae43-1f796902a3fa",
+      "question": "During this turn, you've already resolved the first effect of a friendly Rogue Amendiares, Queen of the Afterlife, in play; then you play another Rogue Amendiares. If another friendly Unit steals a Gig with a value less than its power this turn, will it trigger the effect of the Rogue Amendiares you played this turn?",
+      "answer": "No. - The first effect of Rogue Amendiares triggers only on \"The first time another friendly Unit steals a Gig with value less than its power each turn\"; any other time this turn would be the second time, and so forth.",
+      "sources": [
+        {
+          "id": "8d449d55-52c2-4586-ae43-1f796902a3fa",
+          "slug": "rogue-amendiares-queen-of-the-afterlife",
+          "name": "Rogue Amendiares: Queen of the Afterlife"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "Rogue cannot ready Eddies for a second qualifying steal (second copy)",
+          "faqIds": ["8d449d55-52c2-4586-ae43-1f796902a3fa"]
+        }
+      ]
+    },
+    {
       "id": "506cd2e9-d647-404d-a713-14e340241fcc",
-      "question": "Do I have to defeat a rival Unit even if I don't want to?",
+      "question": "When you resolve the [Play] effect, do you have to defeat a rival Unit if there is a valid target?",
       "answer": "Yes.",
       "sources": [
         {
@@ -3431,7 +4043,7 @@
     },
     {
       "id": "3ae8916f-514c-47dd-b078-a5844f21277d",
-      "question": "If a rival Unit’s power is reduced to 2 or 3 by another effect this turn, can Royce defeat it?",
+      "question": "If a rival Unit's base power of 4 has been lowered by -2 through an effect. Can you defeat that rival Unit with Royce's [Play] effect?",
       "answer": "Yes.",
       "sources": [
         {
@@ -3455,8 +4067,8 @@
     },
     {
       "id": "4c90424e-2603-4927-8bbd-067de4332a36",
-      "question": "Can I equip Gear to Royce in the Legends area?",
-      "answer": "Yes, you can equip face-up Legends in the Legends area.",
+      "question": "Can you equip a Gear to your face-up Royce in the Legends area?",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "4c90424e-2603-4927-8bbd-067de4332a36",
@@ -3474,7 +4086,7 @@
     },
     {
       "id": "46c436af-2ee0-4b1a-b7d5-03df43ed5203",
-      "question": "Does the Royce +2 power for each equipped Gear apply while he is still in the Legend area?",
+      "question": "During your turn, will your Royce have +2 power for each of its equipped while in the Legends area?",
       "answer": "Yes.",
       "sources": [
         {
@@ -3492,27 +4104,8 @@
       ]
     },
     {
-      "id": "903ccbd0-d2d9-46e0-9ffc-cd5ebddef04a",
-      "question": "What happens to a Gear on a Legend when the Legend is removed from play?",
-      "answer": "When a Legend leaves the field or Legends area, its attached Gear follows the Legend to that area, then is no longer equipped in the new area. So, the Gear remains in that new area when you remove the Legend from play.",
-      "sources": [
-        {
-          "id": "903ccbd0-d2d9-46e0-9ffc-cd5ebddef04a",
-          "slug": "royce-psycho-on-the-edge",
-          "name": "Royce: Psycho on the Edge"
-        }
-      ],
-      "tests": [
-        {
-          "file": "packages/engine/src/cards/legends/royce-psycho-on-the-edge.test.ts",
-          "title": "is removed from the game rather than trashed after GO SOLO when it leaves the field",
-          "faqIds": ["903ccbd0-d2d9-46e0-9ffc-cd5ebddef04a"]
-        }
-      ]
-    },
-    {
       "id": "76746ab1-b325-427c-a8ca-499dcff97fb3",
-      "question": "If this Unit is chosen by Mox Inciters to attack but there's no spent rival Unit, is this Unit forced to make an attack on the rival's Gig area?",
+      "question": "If your Ruthless Lowlife has been given the effect \"A rival Unit must attack next turn if it can,\" and there are no rival Units. Can your Ruthless Lowlife attack the rival Gig area?",
       "answer": "No.",
       "sources": [
         {
@@ -3531,7 +4124,7 @@
     },
     {
       "id": "18318e94-6979-4623-9cf5-fee73924d728",
-      "question": "Do my Friendly Arasaka Units have +1 power while in the fight or steal step?",
+      "question": "Do your friendly ARASAKA Units have +1 power during the Fight and Steal step when attacking?",
       "answer": "Yes.",
       "sources": [
         {
@@ -3555,7 +4148,7 @@
     },
     {
       "id": "6b38d8b1-470f-402a-aeca-024e1db97b4d",
-      "question": "Do I need to choose a Unit on the field for this Program to effect?",
+      "question": "When you resolve the effect of Safety Override, do you need to choose a friendly Unit currently in the Field area?",
       "answer": "Yes.",
       "sources": [
         {
@@ -3564,19 +4157,43 @@
           "name": "Safety Override"
         }
       ],
+      "conflict": {
+        "reason": "The FAQ requires choosing one Unit when played. Current retail text applies to the next friendly Unit that loses a fight, without choosing one on play.",
+        "policy": "Awaiting source-policy decision; preserve current card text and CR behavior.",
+        "cardSource": "https://cyberpunktcg.com/cards/safety-override",
+        "rulesSource": "https://cyberpunktcg.com/comprehensive-rules"
+      },
       "tests": [
         {
           "file": "packages/engine/src/cards/programs/safety-override.test.ts",
           "title": "is consumed after one friendly loss (single use)",
           "faqIds": ["6b38d8b1-470f-402a-aeca-024e1db97b4d"]
         }
+      ]
+    },
+    {
+      "id": "b9a0ac9f-8d03-47e3-beb8-6f064cee49c0",
+      "question": "When the Safety Override effect on a friendly Unit defeats an opposing Unit, will your friendly Unit still be defeated by losing the fight?",
+      "answer": "Yes.",
+      "sources": [
+        {
+          "id": "b9a0ac9f-8d03-47e3-beb8-6f064cee49c0",
+          "slug": "safety-override",
+          "name": "Safety Override"
+        }
       ],
-      "conflict": {
-        "reason": "The FAQ requires choosing one Unit when played. Current retail text applies to the next friendly Unit that loses a fight, without choosing one on play.",
-        "policy": "Awaiting source-policy decision; preserve current card text and CR behavior.",
-        "cardSource": "https://cyberpunktcg.com/cards/safety-override",
-        "rulesSource": "https://cyberpunktcg.com/comprehensive-rules"
-      }
+      "tests": [
+        {
+          "file": "packages/engine/src/cards/programs/safety-override.test.ts",
+          "title": "can be played as a QUICK reaction and defeats the rival attacker when the defender loses",
+          "faqIds": ["b9a0ac9f-8d03-47e3-beb8-6f064cee49c0"]
+        },
+        {
+          "file": "packages/engine/src/cards/programs/safety-override.test.ts",
+          "title": "defeats the opposing rival Unit when a friendly Unit loses a fight",
+          "faqIds": ["b9a0ac9f-8d03-47e3-beb8-6f064cee49c0"]
+        }
+      ]
     },
     {
       "id": "2507570b-3a3a-4c5e-bb34-451ebf248cc4",
@@ -3598,8 +4215,27 @@
       ]
     },
     {
+      "id": "0ae5584d-2dcc-4dd3-811e-953c63363cf9",
+      "question": "Does \"This Unit can attack rival Units the turn it's played\" effect allow Oda to attack a ready rival Unit?",
+      "answer": "No. You still need to attack a spent rival Unit to make a valid attack.",
+      "sources": [
+        {
+          "id": "0ae5584d-2dcc-4dd3-811e-953c63363cf9",
+          "slug": "sandayu-oda-hanako-s-guardian",
+          "name": "Sandayu Oda: Hanako's Guardian"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "sandayu-oda-hanako-s-guardian grants no attack on a ready Unit",
+          "faqIds": ["0ae5584d-2dcc-4dd3-811e-953c63363cf9"]
+        }
+      ]
+    },
+    {
       "id": "66f0aa50-b90c-4bf0-9a02-ddfbec146375",
-      "question": "At the end of my turn do I have to ready this Unit or Legend even if I don't want to?",
+      "question": "If Sandevistan is equipped to a friendly Unit or Legend that is spent at the end of your turn, will you have to ready that Unit or Legend when the effect from the Sandevistan resolves?",
       "answer": "Yes.",
       "sources": [
         {
@@ -3623,7 +4259,7 @@
     },
     {
       "id": "8b665720-9bdc-47ee-8930-9e8b6f6d41ef",
-      "question": "If I attack the rival Gig area with Sasha but she has 0 power, does she steal a Gig?",
+      "question": "During the steal step of an attack, if Sasha has a power of 0, will Sasha be able to steal a Gig?",
       "answer": "No.",
       "sources": [
         {
@@ -3642,8 +4278,8 @@
     },
     {
       "id": "f548eacd-802d-4101-b47c-36cf1155e1df",
-      "question": "When I declare an attack with Sasha Yakovleva, can I use her [ATTACK] effect before I choose a target?",
-      "answer": "No. You must declare the attack target before revealing the card for her [ATTACK] effect.",
+      "question": "Will you be able to trigger and resolve the [Attack] effect before you declare a valid attack target with Sasha Yakovleva?",
+      "answer": "No.",
       "sources": [
         {
           "id": "f548eacd-802d-4101-b47c-36cf1155e1df",
@@ -3661,7 +4297,7 @@
     },
     {
       "id": "d9ad00b9-ab93-498f-a6fa-bab6d833d949",
-      "question": "If a friendly Unit equipped with Satori fights a Unit of the same power and they defeat each other, do I still draw 1?",
+      "question": "Your Unit, equipped with Satori, loses a fight and is defeated, but the opposing Unit also loses and is defeated. Will the Satori effect still trigger because the opposing Unit also loses?",
       "answer": "No.",
       "sources": [
         {
@@ -3680,7 +4316,7 @@
     },
     {
       "id": "8ba81187-0232-4320-b876-cae87a389ea5",
-      "question": "If my Unit equipped with Satori is attacked by a rival Unit and my Unit wins the fight, do I draw 1?",
+      "question": "If a friendly Unit equipped with Satori wins a fight from an attack by a rival Unit. Will the Satori effect trigger when the equipped friendly Unit wins this fight?",
       "answer": "Yes.",
       "sources": [
         {
@@ -3699,7 +4335,7 @@
     },
     {
       "id": "1f7a2ac5-b236-4b1c-9f4b-6e0b34441174",
-      "question": "Do other Units keep the +2 power while fighting and stealing too?",
+      "question": "Will other friendly Units have +2 power during the attack's fight and steal steps?",
       "answer": "Yes.",
       "sources": [
         {
@@ -3711,14 +4347,24 @@
       "tests": [
         {
           "file": "packages/engine/src/cards/units/saul-bright-stormrider.test.ts",
-          "title": "costs exactly 8 to play and enters with Lag",
+          "title": "buffs another friendly Unit only while it attacks and never buffs Saul himself",
+          "faqIds": ["1f7a2ac5-b236-4b1c-9f4b-6e0b34441174"]
+        },
+        {
+          "file": "packages/engine/src/cards/units/saul-bright-stormrider.test.ts",
+          "title": "gives another friendly attacking Unit +2 power and readies up to 3 Units",
+          "faqIds": ["1f7a2ac5-b236-4b1c-9f4b-6e0b34441174"]
+        },
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "Saul's attacking bonus counts for Rogue even after the attacker and the Gig change",
           "faqIds": ["1f7a2ac5-b236-4b1c-9f4b-6e0b34441174"]
         }
       ]
     },
     {
       "id": "461379b1-06dd-4753-91b2-1fdabc5024e0",
-      "question": "If I have another Unit in my trash, do I have to add it to my hand  even if I don't want to?",
+      "question": "Will you have to add another Unit from your trash when resolving the [Defeated] effect?",
       "answer": "Yes.",
       "sources": [
         {
@@ -3737,7 +4383,7 @@
     },
     {
       "id": "0db0dbe4-a10b-458b-9b5c-9e478b71c615",
-      "question": "Can Screw's effect add a different copy of Screw from my trash to my hand?",
+      "question": "When you resolve the [Defeated] effect, can you add another Screw, Lovelorn Fool from your trash to your hand?",
       "answer": "Yes.",
       "sources": [
         {
@@ -3756,8 +4402,8 @@
     },
     {
       "id": "0d03437c-9149-4ee7-8006-7bb8fd044608",
-      "question": "If neither player has cards in hand when I play Shattered Memories, what happens?",
-      "answer": "Each player may still choose to draw 5, and the total number of discarded cards equals 0.",
+      "question": "Will you be able to play this Program if either player has no cards in their hand?",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "0d03437c-9149-4ee7-8006-7bb8fd044608",
@@ -3775,7 +4421,7 @@
     },
     {
       "id": "9e6de445-d9cb-42cc-8e94-20c941da7cd9",
-      "question": "When I search the top 3 cards of my deck, can I choose not to reveal any cards and bottom-deck them all even if there's a Gear among them?",
+      "question": "When you search the top 3 cards of your deck with the [Attack] effect, can you choose not to reveal any cards, even if there is a valid target, and then bottom-deck them in a random order?",
       "answer": "Yes.",
       "sources": [
         {
@@ -3787,14 +4433,14 @@
       "tests": [
         {
           "file": "packages/engine/src/cards/units/sketchy-ripper.test.ts",
-          "title": "searches the top 3 on attack, reveals a Gear, and adds it to hand",
+          "title": "can choose no Gear and still resolves the attack trigger",
           "faqIds": ["9e6de445-d9cb-42cc-8e94-20c941da7cd9"]
         }
       ]
     },
     {
       "id": "c41cdb0c-25d6-47ec-8c4c-5bb900a14b3e",
-      "question": "If this Unit gains 5+ power while fighting or after I declare an attack or in a fight. Do I draw 1?",
+      "question": "If the [Attack] effect has finished resolving with this Unit at 3 power and then, during the attack, this Unit has 5+ power. Can you draw 1 from the effect?",
       "answer": "No.",
       "sources": [
         {
@@ -3813,7 +4459,7 @@
     },
     {
       "id": "9f5fa425-bb0f-4f5f-908c-d56b67d14862",
-      "question": "Does this effect count friendly face-up Legends in the field area?",
+      "question": "When this friendly Unit is in a fight, does it have +1 power for each friendly face-up Legend in the Legends and Field area?",
       "answer": "Yes.",
       "sources": [
         {
@@ -3832,7 +4478,7 @@
     },
     {
       "id": "2a2b9c9f-1076-493c-aa0f-24a274fbf85a",
-      "question": "If I use this on a friendly Legend in that field area that is now a also a Unit, does the Legend count itself for a +1?",
+      "question": "If you use this on a friendly face-up Legend that was played to the Field area, will that Legend get +1 while fighting rival Units this turn?",
       "answer": "Yes.",
       "sources": [
         {
@@ -3851,7 +4497,7 @@
     },
     {
       "id": "4e9fde1b-cbe0-4025-9a04-c61b13ecde02",
-      "question": "Does this apply to Units stealing Gigs through effects outside of attacking?",
+      "question": "When a rival Unit attempts to steal a Gig through an effect, it steals 1 fewer Gig this turn while under the effect of Take Control.",
       "answer": "Yes.",
       "sources": [
         {
@@ -3870,8 +4516,8 @@
     },
     {
       "id": "b6be2042-7260-4c72-a7e0-0478c9cda9f9",
-      "question": "If I use Take Control on a rival Unit that would normally steal 1 Gig but is equipped with Gorilla Arms, how many Gigs does it actually steal?",
-      "answer": "0 Gigs. Take Control's effect prevents the rival Unit from stealing a Gig, which means Gorilla Arms does not activate.",
+      "question": "When a friendly Unit equipped with a Gorilla Arms at 9 power attempts to steal a Gig from an attack but can only steal 0 Gigs due to a rival's Take Control effect, will the equipped Gorilla Arms trigger off the Unit's attempt to steal the Gig?",
+      "answer": "No.",
       "sources": [
         {
           "id": "b6be2042-7260-4c72-a7e0-0478c9cda9f9",
@@ -3889,7 +4535,7 @@
     },
     {
       "id": "2110a5e9-a27c-42b5-b3e4-ca464f1d2dd0",
-      "question": "Do I have to reveal the friendly face-down Legends I look at?",
+      "question": "Do you have to reveal the friendly face-down Legend you look at when resolving this Unit's [Defeated] effect?",
       "answer": "No.",
       "sources": [
         {
@@ -3913,7 +4559,7 @@
     },
     {
       "id": "2a1bca2f-eaca-4418-baeb-96aab1b4e476",
-      "question": "Do I have to look at my Legends even if I don't want to?",
+      "question": "When resolving this Unit's [Defeated] effect, do you have to look at all your friendly face-down Legends?",
       "answer": "Yes.",
       "sources": [
         {
@@ -3932,7 +4578,7 @@
     },
     {
       "id": "5ecbb33e-871b-40cd-bb66-6997a692e1a6",
-      "question": "When searching the top card of the deck is the card still currently counted as being in the deck?",
+      "question": "When resolving the effect to search the top card of your deck. Is the card you're searching for still counted as part of the deck?",
       "answer": "Yes.",
       "sources": [
         {
@@ -3944,15 +4590,96 @@
       "tests": [
         {
           "file": "packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts",
-          "title": "tetratronic-rippler FAQ 1",
+          "title": "tetratronic-rippler FAQ 5",
           "faqIds": ["5ecbb33e-871b-40cd-bb66-6997a692e1a6"]
         }
       ]
     },
     {
-      "id": "8151aa53-358f-4d39-b3f6-58b165127b8e",
-      "question": "If I trash 1 or more Gears from this effect, do I have to add one to my hand even if I don't want to?",
+      "id": "a241cffa-c134-4ea5-9692-c155375f63c3",
+      "question": "When a friendly Unit equipped with a Tetratronic Rippler is spent when declaring an attack, can you resolve the Tetratronic Rippler's triggered effect before the React step and before the attack ends?",
       "answer": "Yes.",
+      "sources": [
+        {
+          "id": "a241cffa-c134-4ea5-9692-c155375f63c3",
+          "slug": "tetratronic-rippler",
+          "name": "Tetratronic Rippler"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts",
+          "title": "tetratronic-rippler FAQ 1",
+          "faqIds": ["a241cffa-c134-4ea5-9692-c155375f63c3"]
+        }
+      ]
+    },
+    {
+      "id": "07efe66d-4a02-424c-9d9f-a15163f36191",
+      "question": "When you spend a friendly Unit with the [Attack] keyword to declare an attack while equipped with Tetratronic Rippler, both effects trigger at the same time. Can you choose the order in which to resolve the two now-pending effects?",
+      "answer": "Yes.",
+      "sources": [
+        {
+          "id": "07efe66d-4a02-424c-9d9f-a15163f36191",
+          "slug": "tetratronic-rippler",
+          "name": "Tetratronic Rippler"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts",
+          "title": "tetratronic-rippler FAQ 2 (spend first)",
+          "faqIds": ["07efe66d-4a02-424c-9d9f-a15163f36191"]
+        },
+        {
+          "file": "packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts",
+          "title": "tetratronic-rippler FAQ 2 (attack first)",
+          "faqIds": ["07efe66d-4a02-424c-9d9f-a15163f36191"]
+        }
+      ]
+    },
+    {
+      "id": "b577753b-b94c-4429-9fab-a209ef0aac85",
+      "question": "When you choose to activate the [Spend Icon:]  on a friendly Unit or Legend, the equipped Tetratronic Rippler's effect will trigger. Can you resolve the now pending Tetratronic Rippler effect before the activated [spend icon:] effect?",
+      "answer": "No.",
+      "sources": [
+        {
+          "id": "b577753b-b94c-4429-9fab-a209ef0aac85",
+          "slug": "tetratronic-rippler",
+          "name": "Tetratronic Rippler"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts",
+          "title": "tetratronic-rippler FAQ 3",
+          "faqIds": ["b577753b-b94c-4429-9fab-a209ef0aac85"]
+        }
+      ]
+    },
+    {
+      "id": "0e2f7008-09dc-4eda-ae31-750c16f84419",
+      "question": "When paying the cost to play a card or activate an effect, you spend a friendly face-up Legend, triggering the effect of the equipped Tetratronic Rippler. Can you resolve the now-pending Tetratronic Rippler effect before you finish resolving the activated Program?",
+      "answer": "No.",
+      "sources": [
+        {
+          "id": "0e2f7008-09dc-4eda-ae31-750c16f84419",
+          "slug": "tetratronic-rippler",
+          "name": "Tetratronic Rippler"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts",
+          "title": "tetratronic-rippler FAQ 4",
+          "faqIds": ["0e2f7008-09dc-4eda-ae31-750c16f84419"]
+        }
+      ]
+    },
+    {
+      "id": "8151aa53-358f-4d39-b3f6-58b165127b8e",
+      "question": "When resolving this effect, you trash at least one Gear; can you choose not to add a Gear to your hand?",
+      "answer": "No.",
       "sources": [
         {
           "id": "8151aa53-358f-4d39-b3f6-58b165127b8e",
@@ -3970,8 +4697,8 @@
     },
     {
       "id": "4f2133a0-c3cc-4955-9815-6026ed16735d",
-      "question": "If I choose a Gear with cost equal to the value of a friendly Gig, do I have to play it for free, or can I just add it to my hand?",
-      "answer": "You may add it to your hand if you don't want to play it immediately. (But if you play it later, you must pay its cost normally.)",
+      "question": "When you resolve this effect, you trash a Gear with a cost equal to the value of a friendly Gig. When you choose the Gear, do you have to play it for free instead of adding it to your hand?",
+      "answer": "No.",
       "sources": [
         {
           "id": "4f2133a0-c3cc-4955-9815-6026ed16735d",
@@ -3989,8 +4716,8 @@
     },
     {
       "id": "91373c98-159f-48e1-a231-045b5fe34631",
-      "question": "When a Unit or Legend equipped with The Relic is defeated, do I move any equipped Gear on it to the bottom-deck, too?",
-      "answer": "No. The Unit/Legend moves to the trash first, so any Gear (including The Relic) remains in the trash when you bottom-deck the Unit/Legend.",
+      "question": "When you resolve the [Defeated] effect to bottom-deck the equipped Unit or Legend, will the Gear that moved with it to the trash also be bottom-decked?",
+      "answer": "No.",
       "sources": [
         {
           "id": "91373c98-159f-48e1-a231-045b5fe34631",
@@ -4008,7 +4735,7 @@
     },
     {
       "id": "71b6fcd4-2bac-430b-8589-258ab1aae486",
-      "question": "When searching the top 3 cards of my deck, are the cards still considered part of the deck?",
+      "question": "While you are searching the top 3 cards of your deck with this Program's effect, do those cards still count toward your deck count?",
       "answer": "Yes.",
       "sources": [
         {
@@ -4026,8 +4753,27 @@
       ]
     },
     {
+      "id": "1267e60c-913c-4e6a-8f12-b785b77b6cd5",
+      "question": "When resolving this Program's effect, if you have a min Gig, do you have to add 1 card from those searched to your hand?",
+      "answer": "Yes.",
+      "sources": [
+        {
+          "id": "1267e60c-913c-4e6a-8f12-b785b77b6cd5",
+          "slug": "three-mouths-one-desire",
+          "name": "Three Mouths, One Desire"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "Three Mouths requires at least one card even with a min Gig",
+          "faqIds": ["1267e60c-913c-4e6a-8f12-b785b77b6cd5"]
+        }
+      ]
+    },
+    {
       "id": "2a2fadce-85ca-49cd-a9a5-76a77e5cf615",
-      "question": "IfI have the same amount of Street Cred as a Rival, do I get both effects?",
+      "question": "If you have the same Street Cred value as your Rival, can you choose both options for the Program's effect?",
       "answer": "No.",
       "sources": [
         {
@@ -4045,27 +4791,27 @@
       ]
     },
     {
-      "id": "b7e62adb-5a98-482e-8ec7-39fc3d176aa1",
-      "question": "Does Trauma Team Operatives' effect change the cost of the card?",
-      "answer": "No, only the amount you pay.",
+      "id": "cabf44d5-8f4c-420e-b149-e408e4fcc699",
+      "question": "When you have to choose both effects of this Program instead of one, you must resolve the \"Give all rival Units -5 power this turn\" before you resolve the \"Bottom-deck all rival Units with power 0.",
+      "answer": "Yes.",
       "sources": [
         {
-          "id": "b7e62adb-5a98-482e-8ec7-39fc3d176aa1",
-          "slug": "trauma-team-operatives",
-          "name": "Trauma Team Operatives"
+          "id": "cabf44d5-8f4c-420e-b149-e408e4fcc699",
+          "slug": "towerfall",
+          "name": "Towerfall"
         }
       ],
       "tests": [
         {
-          "file": "packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts",
-          "title": "trauma-team-operatives FAQ 1",
-          "faqIds": ["b7e62adb-5a98-482e-8ec7-39fc3d176aa1"]
+          "file": "packages/engine/src/cards/programs/towerfall.test.ts",
+          "title": "applies both modes when the caster has less Street Cred",
+          "faqIds": ["cabf44d5-8f4c-420e-b149-e408e4fcc699"]
         }
       ]
     },
     {
       "id": "cc187a60-e949-4ff2-a8d2-38adf6ff32e9",
-      "question": "Does the Gig I decrease with the effect have to be the min Gig I use for the draw 1 effect condition?",
+      "question": "Does the Gig you chose to decrease when resolving this effect have to be the min Gig required to draw 1?",
       "answer": "No.",
       "sources": [
         {
@@ -4083,8 +4829,27 @@
       ]
     },
     {
+      "id": "d731ae05-e1b3-4811-a67f-6512e9a00146",
+      "question": "Can you play this Program if there are no Gigs to decrease?",
+      "answer": "Yes.",
+      "sources": [
+        {
+          "id": "d731ae05-e1b3-4811-a67f-6512e9a00146",
+          "slug": "trust-no-one",
+          "name": "Trust No One"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "trust-no-one resolves on an empty board without a target",
+          "faqIds": ["d731ae05-e1b3-4811-a67f-6512e9a00146"]
+        }
+      ]
+    },
+    {
       "id": "0c12a0d1-b75a-4269-b1b5-68d5e80acf4b",
-      "question": "If I don't Call a Legend for free when I play this card, can I Call a Legend for free later instead?",
+      "question": "If you do not Call a Legend for free when resolving the [Play] effect. If you use the Call a Legend game action later this turn, can you do it for free?",
       "answer": "No.",
       "sources": [
         {
@@ -4103,7 +4868,7 @@
     },
     {
       "id": "1dcc06cf-2c53-4507-88d8-f5f002e2d656",
-      "question": "If I manage to play Tyger's Whisper on my Rival's turn, can I Call a Legend for free through its [PLAY] effect?",
+      "question": "If you play this Unit on your rival's turn, will you be able to Call a Legend for free when resolving the [Play] effect?",
       "answer": "Yes.",
       "sources": [
         {
@@ -4122,7 +4887,7 @@
     },
     {
       "id": "92d69f9f-e14d-491e-8589-7f79d56b5320",
-      "question": "If I already Called a Legend this turn, can I call another Legend with Tyger's Whisper's [PLAY] effect?",
+      "question": "If you already Called a Legend once this turn, can you Call a Legend for free when resolving the [Play] effect?",
       "answer": "No.",
       "sources": [
         {
@@ -4141,7 +4906,7 @@
     },
     {
       "id": "51314e7a-dea5-4d38-aeeb-52f58dc2a55a",
-      "question": "If I play this when there are no rival Units do I still have to bottom deck a friendly Unit?",
+      "question": "When resolving this Program's effect, if there are no spent rival Units, do you have to bottom-deck a ready friendly Unit?",
       "answer": "Yes.",
       "sources": [
         {
@@ -4160,7 +4925,7 @@
     },
     {
       "id": "fbe43ae0-a606-4391-8183-342a43213365",
-      "question": "If Valentino Guerrera attacks a ready rival Unit with [BLOCKER], can the attacked Unit use its own [BLOCKER] effect?",
+      "question": "If your Valentino Guerra attacks a rival Unit with [BLOCKER] that is in the ready position, can the attacked rival Unit in the ready position activate [BLOCKER] during the React step?",
       "answer": "No.",
       "sources": [
         {
@@ -4179,7 +4944,7 @@
     },
     {
       "id": "c78f53c3-489c-4a0e-8d73-9ab7a8431419",
-      "question": "If I give a friendly Unit [ADRENALINE] on my Rival's turn, can it make an attack?",
+      "question": "If you play this Unit on your rival's turn and give another friendly Unit with cost 5 or less [Adrenaline], can you now attack with that Unit on your rival's turn?",
       "answer": "No.",
       "sources": [
         {
@@ -4198,7 +4963,7 @@
     },
     {
       "id": "22eadcab-b88a-45cd-9e07-ef51084da8cf",
-      "question": "Can I play this Legend to the Field area without using the [GO SOLO] keyword?",
+      "question": "Can you play this Legend to the Field area by paying its cost instead of paying the cost to activate the [Go Solo] keyword?",
       "answer": "Yes.",
       "sources": [
         {
@@ -4217,7 +4982,7 @@
     },
     {
       "id": "80577b2c-f335-442e-9476-b2e38d0d03dd",
-      "question": "If I have a way to play a Gear on my rival's turn, do I still get the  -3 €$ discount?",
+      "question": "If you play a CYBERWARE Gear on your rival's turn, will you still get the -3 €$ effect?",
       "answer": "Yes.",
       "sources": [
         {
@@ -4236,8 +5001,8 @@
     },
     {
       "id": "449ecd14-296c-4431-b445-261265f89c1d",
-      "question": "When I play my first Cyberware each turn, do I have to pay the reduced amount even if I would prefer to pay full price?",
-      "answer": "Yes, the discount is mandatory.",
+      "question": "When playing your first CYBERWARE Gear this turn can you choose not to have the -3 €$ reduction?",
+      "answer": "No.",
       "sources": [
         {
           "id": "449ecd14-296c-4431-b445-261265f89c1d",
@@ -4254,8 +5019,27 @@
       ]
     },
     {
+      "id": "9047f2f5-b97d-47ae-964c-11e58ed5e4b6",
+      "question": "When you play your first CYBERWARE Gear each turn for -3 €$, does it also reduce the cost value of the Gear you play?",
+      "answer": "No.",
+      "sources": [
+        {
+          "id": "9047f2f5-b97d-47ae-964c-11e58ed5e4b6",
+          "slug": "viktor-vektor-drop-your-illusions",
+          "name": "Viktor Vektor: Drop Your Illusions"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/src/cards/units/viktor-vektor-drop-your-illusions.test.ts",
+          "title": "reduces the first Cyberware Gear played each turn by 3 €$, minimum 1",
+          "faqIds": ["9047f2f5-b97d-47ae-964c-11e58ed5e4b6"]
+        }
+      ]
+    },
+    {
       "id": "03d7a874-2d53-4fc9-9f7d-905cebcedcc7",
-      "question": "When I search the top 5 cards of my deck, can I choose not to reveal any cards and bottom-deck them all even if there's a viable Gear among them?",
+      "question": "When you search the top 5 cards of your deck with the [Call] effect, can you choose not to reveal any cards, even if there is a valid target, and instead put them on the bottom of the deck in random order?",
       "answer": "Yes.",
       "sources": [
         {
@@ -4274,8 +5058,8 @@
     },
     {
       "id": "602f90aa-bda8-44dc-97b6-f3e23e59918f",
-      "question": "Can I choose not to use Viktor Vektor's [PLAY] effect?",
-      "answer": "No, the effect is mandatory. If you can do it, you must.",
+      "question": "When you resolve the [Play] effect, can you choose not to play a CYBERWARE Gear costing 2 or less from your trash for free?",
+      "answer": "No.",
       "sources": [
         {
           "id": "602f90aa-bda8-44dc-97b6-f3e23e59918f",
@@ -4293,8 +5077,8 @@
     },
     {
       "id": "9eee394b-2dc7-4750-a5ef-5cb0fc988ee9",
-      "question": "If V steals multiple Gigs in one attack, can V increase each stolen Gig?",
-      "answer": "Yes, as this card specifies 'A Gig' so each Gig that gets stolen may be increased by the effect.",
+      "question": "If your V with 10 or more power steals 2 Gigs through an attack, will the first effect of V trigger for each of the Gigs stolen?",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "9eee394b-2dc7-4750-a5ef-5cb0fc988ee9",
@@ -4312,8 +5096,8 @@
     },
     {
       "id": "1dd664ff-e61f-4b15-8e96-45f0dd31a13a",
-      "question": "When I trash 3, do I need to add a BRAINDANCE Program from the cards I trashed?",
-      "answer": "No. You can add any BRAINDANCE Program from your trash.",
+      "question": "After you Trash 3 with the [Call] effect will you be forced to add 1 BRAINDANCE Program from the trash to your hand if there is a valid target?",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "1dd664ff-e61f-4b15-8e96-45f0dd31a13a",
@@ -4331,8 +5115,8 @@
     },
     {
       "id": "ba7d3b2f-96f6-4570-8e03-b7f514512d9a",
-      "question": "If there are fewer than 3 cards in my deck, can I still call V?",
-      "answer": "Yes. Trash as many cards as possible, instead.",
+      "question": "If you have only 2 cards left in your deck when you resolve the [Call] effect, will you be forced to trash them?",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "ba7d3b2f-96f6-4570-8e03-b7f514512d9a",
@@ -4350,7 +5134,7 @@
     },
     {
       "id": "15ebfd43-82fa-4e07-a8e5-2432562e32ef",
-      "question": "If V’s [CALL] effect trashes multiple BRAINDANCE Programs,  can I choose more than 1?",
+      "question": "Can you add 1 for each BRAINDANCE Program that is trashed with the [Call] effect?",
       "answer": "No.",
       "sources": [
         {
@@ -4368,8 +5152,27 @@
       ]
     },
     {
+      "id": "ab2739ef-ffc9-493d-b523-b6823ba1b618",
+      "question": "When you are resolving the [Call] effect of Wakako Okada, can you choose \"Give a rival Unit -2 power this turn\" even if there are no rival Units?",
+      "answer": "Yes.",
+      "sources": [
+        {
+          "id": "ab2739ef-ffc9-493d-b523-b6823ba1b618",
+          "slug": "wakako-okada-peace-and-harmony",
+          "name": "Wakako Okada: Peace and Harmony"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts",
+          "title": "wakako-okada-peace-and-harmony FAQ 1",
+          "faqIds": ["ab2739ef-ffc9-493d-b523-b6823ba1b618"]
+        }
+      ]
+    },
+    {
       "id": "8bbbcb97-0cb0-41b9-a674-7647d6085163",
-      "question": "Can I use this card's [Spend Icon:] effect on an already min Gig?",
+      "question": "When you resolve the [Spend Icon:] effect on Wakako Okada, can you choose a min Gig?",
       "answer": "Yes.",
       "sources": [
         {
@@ -4380,26 +5183,21 @@
       ],
       "tests": [
         {
-          "file": "packages/engine/src/cards/legends/wakako-okada-peace-and-harmony.test.ts",
-          "title": "may decrease the chosen Gig by zero",
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "Wakako can choose a min Gig and leave its value at one",
           "faqIds": ["8bbbcb97-0cb0-41b9-a674-7647d6085163"]
         }
       ]
     },
     {
       "id": "972b7a64-cc96-4e31-8e7f-5718d319914a",
-      "question": "Does this card's effect change the cost of the card?",
-      "answer": "No, only the amount you pay.",
+      "question": "If you spend 3 €$ to play this Program, will the cost value change from 5 to 3?",
+      "answer": "No.",
       "sources": [
         {
           "id": "972b7a64-cc96-4e31-8e7f-5718d319914a",
           "slug": "we-gotta-live-together",
           "name": "We Gotta Live Together"
-        },
-        {
-          "id": "fc46987c-3869-4d97-b73b-686e1e08120e",
-          "slug": "zetatech-berserk",
-          "name": "Zetatech Berserk"
         }
       ],
       "tests": [
@@ -4407,18 +5205,13 @@
           "file": "packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts",
           "title": "we-gotta-live-together FAQ 1",
           "faqIds": ["972b7a64-cc96-4e31-8e7f-5718d319914a"]
-        },
-        {
-          "file": "packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts",
-          "title": "zetatech-berserk FAQ 1",
-          "faqIds": ["fc46987c-3869-4d97-b73b-686e1e08120e"]
         }
       ]
     },
     {
       "id": "abf24590-be16-41a4-9314-05cf9964a483",
-      "question": "Can I choose to play this card for it's full cost if my Rival has 2 or more Gigs?",
-      "answer": "No, the discount is mandatory.",
+      "question": "Can you choose to spend 5 €$ instead of 3 €$ if your Rival controls at least 2 more gigs than you?",
+      "answer": "No.",
       "sources": [
         {
           "id": "abf24590-be16-41a4-9314-05cf9964a483",
@@ -4436,7 +5229,7 @@
     },
     {
       "id": "6a19fd88-c002-4d46-914c-dfe3b13fd27b",
-      "question": "If my Rival plays a Legend to the field after I play Westbrook Netrunner, can the Legend steal a Gig with value less than their power?",
+      "question": "If your Rival plays a Legend to the Field area after you played a Westbrook Netrunner, can the Rival Legend steal a gig with a lower value than its power?",
       "answer": "No.",
       "sources": [
         {
@@ -4455,8 +5248,8 @@
     },
     {
       "id": "5b17e2c5-e679-4dad-a131-815a6618dd48",
-      "question": "If Westbrook Netrunner is defeated before my next turn, is its effect still active?",
-      "answer": "Yes.",
+      "question": "You played a Westbrook Netrunner, resolved its [Play] effect, and ended your turn. During your rival's next turn, they use an effect to defeat your Westbrook Netrunner. Can the rival Legends now steal a Gig with a value lower than their power during that turn?",
+      "answer": "No.",
       "sources": [
         {
           "id": "5b17e2c5-e679-4dad-a131-815a6618dd48",
@@ -4474,7 +5267,7 @@
     },
     {
       "id": "d0d1a60f-cb84-4dbf-b131-c2ee9f7bae22",
-      "question": "Can I play this card if there are no spent Units on the field?",
+      "question": "Can you pay the cost to play this Program even if no Units are spent in the Field areas?",
       "answer": "Yes.",
       "sources": [
         {
@@ -4493,7 +5286,7 @@
     },
     {
       "id": "192c3c09-2160-4818-840a-ae6b1d9cf27f",
-      "question": "Can I choose a friendly Unit with this effect?",
+      "question": "Can you choose a friendly Unit with the Wild in the Streets effect?",
       "answer": "Yes.",
       "sources": [
         {
@@ -4512,7 +5305,7 @@
     },
     {
       "id": "7ea036d0-1f07-4425-9a47-198eec19fef1",
-      "question": "If I play this Program and there is only a spent friendly Unit in the Field areas. Will I have to choose my Unit?",
+      "question": "If you play this Program and there is only a spent friendly Unit in the Field area. Will you then be forced to choose and defeat your own spent Unit?",
       "answer": "Yes.",
       "sources": [
         {
@@ -4531,7 +5324,7 @@
     },
     {
       "id": "7ec76a28-572e-45e7-81b2-53c8f38b8ce3",
-      "question": "When this card steals a Gig do I have to ready another friendly Unit even if I don't want to?",
+      "question": "When you steal a Gig with a Wraith Marauders, does the effect force you to ready a friendly Unit with power equal to the Gig's value?",
       "answer": "Yes.",
       "sources": [
         {
@@ -4550,7 +5343,7 @@
     },
     {
       "id": "61ad63b3-47d9-48ee-a3f6-4c2842b11c66",
-      "question": "If I've already attacked with an ARASAKA Unit this turn before Yorinobu Arasaka is face-up, then flip Yorinobu, can I trigger Yorinobu's effect that turn by attacking with another ARASAKA Unit?",
+      "question": "You've already attacked with a friendly ARASAKA Unit this turn and then called a friendly Yorinobu Arasaka Legend face-up. Can Yorinobu Arasaka's effect trigger if you attack with another friendly ARASAKA Unit this turn?",
       "answer": "No.",
       "sources": [
         {
@@ -4568,8 +5361,27 @@
       ]
     },
     {
+      "id": "05b95e35-b2a6-4f3d-a7a4-01c4ad87e196",
+      "question": "If you've already attacked with a friendly ARASAKA Unit this turn, will Yorinobu Arasaka's effect trigger a second time if another friendly ARASAKA Unit attacks?",
+      "answer": "No.",
+      "sources": [
+        {
+          "id": "05b95e35-b2a6-4f3d-a7a4-01c4ad87e196",
+          "slug": "yorinobu-arasaka-embracing-destruction",
+          "name": "Yorinobu Arasaka: Embracing Destruction"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/src/cards/legends/yorinobu-arasaka-embracing-destruction.test.ts",
+          "title": "triggers only for the first friendly Arasaka Unit attack each turn",
+          "faqIds": ["05b95e35-b2a6-4f3d-a7a4-01c4ad87e196"]
+        }
+      ]
+    },
+    {
       "id": "16ff9b92-68eb-4215-9e05-eaa8bcd9afa4",
-      "question": "If the Unit played by Yorinobu has [ADRENALINE], can it attack the rival Gig area this turn?",
+      "question": "If the Unit Yorinobu is playing has [ADRENALINE], can it attack the rival Gig area this turn?",
       "answer": "Yes.",
       "sources": [
         {
@@ -4588,7 +5400,7 @@
     },
     {
       "id": "6e649617-ec75-42db-a1b0-a3c2b1ebee6c",
-      "question": "Does Yorinobu count itself for “the first time an ARASAKA Unit is defeated each turn”?",
+      "question": "When Yorinobu Arasaka is defeated, if it's the first time an ARASAKA Unit is defeated this turn, will Yorinobu Arasaka's effect trigger?",
       "answer": "Yes.",
       "sources": [
         {
@@ -4612,7 +5424,7 @@
     },
     {
       "id": "d2074e1b-4efa-4cfb-bc7a-0ca063fcf804",
-      "question": "If a friendly Arasaka Unit was defeated previusly during my turn and then play Yorinobu Arasaka. If another friendly Arasaka Unit is then defeated this turn. Will I draw 1 off Yorinobu's effect?",
+      "question": "If an ARASAKA Unit was defeated this turn and you then play a Yorinobu Arasaka, will Yorinobu Arasaka's effect trigger if another ARASAKA Unit is defeated this turn?",
       "answer": "No.",
       "sources": [
         {
@@ -4630,9 +5442,47 @@
       ]
     },
     {
+      "id": "e9b2a0af-407e-4b34-801e-1bd130e0e099",
+      "question": "Does the [Play] effect of Yorinobu Arasaka, \"It can attack rival Units this turn,\" allow the Unit to declare an attack on a ready rival Unit this turn?",
+      "answer": "No. You still need a spent rival Unit as a valid attack target.",
+      "sources": [
+        {
+          "id": "e9b2a0af-407e-4b34-801e-1bd130e0e099",
+          "slug": "yorinobu-arasaka-steel-dragon",
+          "name": "Yorinobu Arasaka: Steel Dragon"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts",
+          "title": "yorinobu-arasaka-steel-dragon grants no attack on a ready Unit",
+          "faqIds": ["e9b2a0af-407e-4b34-801e-1bd130e0e099"]
+        }
+      ]
+    },
+    {
+      "id": "fc46987c-3869-4d97-b73b-686e1e08120e",
+      "question": "When you play this Gear, the effect only reduces the €$ required to play the card; it does not change its cost value.",
+      "answer": "Yes.",
+      "sources": [
+        {
+          "id": "fc46987c-3869-4d97-b73b-686e1e08120e",
+          "slug": "zetatech-berserk",
+          "name": "Zetatech Berserk"
+        }
+      ],
+      "tests": [
+        {
+          "file": "packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts",
+          "title": "zetatech-berserk FAQ 1",
+          "faqIds": ["fc46987c-3869-4d97-b73b-686e1e08120e"]
+        }
+      ]
+    },
+    {
       "id": "a4b85193-1647-4001-a076-846f54d54481",
-      "question": "When I spend a Unit equipped with Zetatech Faceplate to declare an attack, do I get Zetatech Faceplate's effect before or after I resolve the attack?",
-      "answer": "Before. Adjust the Gig for Zetatech Faceplate's effect before moving on to your Rival's react step.",
+      "question": "When a friendly Unit equipped with a Zetatech Faceplate is spent when declaring an attack, can you resolve the Zetatech Faceplate's triggered effect before the React step and before the attack ends?",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "a4b85193-1647-4001-a076-846f54d54481",
@@ -4650,8 +5500,8 @@
     },
     {
       "id": "9f87591e-514c-44ee-bba4-515fc488fb77",
-      "question": "If I spend a Unit equipped with Zetatech Faceplate to declare an attack, and the Unit or Legend has an [ATTACK] effect, do I get Zetatech Faceplacte's effect before or after the [ATTACK] effect?",
-      "answer": "You can choose the order you resolve these effects.",
+      "question": "When you spend a friendly Unit with the [Attack] keyword to declare an attack while equipped with Zetatech Faceplate, both effects trigger at the same time. Can you choose the order in which to resolve the two now-pending effects?",
+      "answer": "Yes.",
       "sources": [
         {
           "id": "9f87591e-514c-44ee-bba4-515fc488fb77",
@@ -4674,8 +5524,8 @@
     },
     {
       "id": "9b281489-5883-47ca-80a9-fa6707655b12",
-      "question": "If I spend a Unit or Legend equipped with Zetatech Faceplate to activate the Unit/Legend's [Spend Icon:] effect, do I get Zetatech Faceplate's effect before or after the activated effect?",
-      "answer": "After. Resolve the activated [Spend Icon:] effect first.",
+      "question": "When you choose to activate the [Spend Icon:] on a friendly Unit or Legend, the equipped Zetatech Faceplate's effect will trigger. Can you resolve the now pending Zetatech Faceplate effect before the activated [Spend Icon] effect?",
+      "answer": "No.",
       "sources": [
         {
           "id": "9b281489-5883-47ca-80a9-fa6707655b12",
@@ -4693,8 +5543,8 @@
     },
     {
       "id": "62c60c04-72ec-4231-9ea7-f5b8048eb4d8",
-      "question": "If I spend a Legend equipped with Zetatech Faceplate to pay a card's cost, do I get Zetatech Faceplate's effect before or after I play the card?",
-      "answer": "After. Play the card first, then adjust the Gig.",
+      "question": "When paying the cost to play a card or activate an effect, you spend a friendly face-up Legend, triggering the effect of the equipped Zetatech Faceplate. Can you resolve the now-pending Zetatech Faceplate effect before you finish resolving the activated Program?",
+      "answer": "No.",
       "sources": [
         {
           "id": "62c60c04-72ec-4231-9ea7-f5b8048eb4d8",

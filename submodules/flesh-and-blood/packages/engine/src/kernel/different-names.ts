@@ -9,10 +9,21 @@ export function targetRequiresDifferentNames(target: {
   return target.selector === "object" && target.filter?.differentNames === true;
 }
 
+/** Preserve presentation order for a deterministic maximum legal subset. */
+export function distinctPrintedNames(
+  candidates: readonly FabTargetCandidate[],
+): FabTargetCandidate[] {
+  const seen = new Set<string>();
+  return candidates.filter((candidate) => {
+    const key = candidate.printedName ?? printedIdentityKey([candidate.label]);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 export function distinctPrintedNameCount(candidates: readonly FabTargetCandidate[]): number {
-  return new Set(
-    candidates.map((candidate) => candidate.printedName ?? printedIdentityKey([candidate.label])),
-  ).size;
+  return distinctPrintedNames(candidates).length;
 }
 
 export function differentNamesSelectionError(

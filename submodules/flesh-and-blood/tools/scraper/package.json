@@ -10,7 +10,7 @@
   },
   "scripts": {
     "build": "vp pack",
-    "check-types": "tsc -p tsconfig.json --noEmit",
+    "check-types": "bun check --no-script",
     "scrape": "node --experimental-transform-types src/cli.ts",
     "test": "vp test run"
   },

@@ -7,17 +7,10 @@ export default defineConfig({
     },
     exports: false,
   },
-  lint: {
-    options: {
-      typeAware: true,
-      typeCheck: true,
-    },
-  },
-  fmt: {},
   run: {
     tasks: {
       check: {
-        command: "vp check",
+        command: "bun fmt --no-script --check && bun lint --no-script",
         input: [{ auto: true }, "!dist/**", "!*.tsbuildinfo"],
       },
       test: {

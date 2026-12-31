@@ -9,6 +9,59 @@ import { c, CyberpunkTestEngine, P1, P2, scenarioSeed } from "./shared";
  */
 export const bugRegressionScenarios: Scenario[] = [
   {
+    id: "topDeckOrderQa",
+    group: "core",
+    label: "Rules QA · top-deck order",
+    description: "Choose a top-to-bottom order for two Units and attached Gear.",
+    build: () => {
+      const program = {
+        ...c.welcomeToNightCityRetailFloorIt,
+        id: "scenario-top-deck-order-program",
+        slug: "scenario-top-deck-order-program",
+        name: "Order Test",
+        displayName: "Order Test",
+        rulesText: "Top-deck your Units and attached Gear in any order.",
+        abilities: [
+          {
+            kind: "triggered",
+            text: "Top-deck your Units in any order.",
+            trigger: { trigger: "play" },
+            effects: [
+              {
+                effect: "moveCard",
+                target: {
+                  selector: "card",
+                  controller: "friendly",
+                  zones: ["field"],
+                  cardTypes: ["unit"],
+                },
+                destination: "deckTop",
+                order: "playerChoice",
+              },
+            ],
+          },
+        ],
+      } satisfies import("@tcg/cyberpunk-engine").FixtureCardEntry;
+      const engine = CyberpunkTestEngine.createWithFixture(
+        {
+          hand: [program],
+          eddies: 2,
+          field: [
+            {
+              card: c.welcomeToNightCityRetailFieldOperator,
+              attachedGears: [c.welcomeToNightCityRetailMantisBlades],
+            },
+            { card: c.welcomeToNightCityRetailSwordwiseHuscle },
+          ],
+        },
+        {},
+        { autoGainGig: false, seed: scenarioSeed("topDeckOrderQa") },
+      );
+      engine.playCard(program, { as: P1 });
+      return engine;
+    },
+  },
+  {
     id: "regressionDetonateDetachesGear",
     group: "core",
     label: "Regression · Detonate removes equipped Gear",

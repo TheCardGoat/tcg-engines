@@ -52,15 +52,23 @@ export const rightOfRealm: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
               kind: "sequence",
               effects: [
                 {
-                  kind: "sacrifice",
-                  subject: {
-                    kind: "source",
+                  kind: "attempt",
+                  effect: {
+                    kind: "sacrifice",
+                    subject: {
+                      kind: "source",
+                    },
                   },
+                  bindSucceededAs: "sacrificed",
                 },
                 {
-                  kind: "create-delayed-trigger",
-                  trigger: {
-                    kind: "event",
+                  kind: "conditional",
+                  condition: {
+                    kind: "effect-succeeded",
+                    binding: "sacrificed",
+                  },
+                  then: {
+                    kind: "replacement",
                     event: {
                       name: "object-entered-field",
                       subject: {
@@ -72,26 +80,23 @@ export const rightOfRealm: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
                         controller: "controller",
                       },
                     },
-                  },
-                  limit: 1,
-                  effect: {
-                    kind: "continuous",
-                    subjects: {
-                      kind: "event-subject",
-                    },
-                    affectedSet: "locked",
-                    duration: {
-                      kind: "permanent",
-                    },
-                    layer: {
-                      layer: "D",
-                      modifies: "ability",
-                    },
-                    change: {
-                      kind: "remove-abilities",
-                      filter: {
-                        label: "Upkeep",
+                    operation: {
+                      kind: "modify-characteristic",
+                      change: {
+                        kind: "remove-abilities",
+                        filter: {
+                          label: "Upkeep",
+                        },
                       },
+                    },
+                    duration: {
+                      kind: "while-subjects-in-zone",
+                      subjects: {
+                        kind: "bound",
+                        binding: "activated-domain",
+                      },
+                      zone: "effects-stack",
+                      scope: "all",
                     },
                   },
                 },

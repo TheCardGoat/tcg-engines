@@ -24,12 +24,12 @@ export const reprogram: GrandArchiveCard<GrandArchiveAbilityDefinition, "card"> 
       speed: "fast",
       stats: {},
       rulesText:
-        "Up to one target ally gets -1 POWER until end of turn. If that ally is an Automaton, put two debuff counters on it instead. (Allies get -1 power and -1 life for each debuff counter on them.)\n\nFloating Memory",
+        "Up to one target ally gets -1 POWER until end of turn. If that ally is an Automaton, put two debuff counters on it instead. (Allies get -1POWER and -1LIFE for each debuff counter on them.)\n\nFloating Memory",
       abilities: [
         {
           id: "o6eanbrfnr-a1",
           kind: "card-resolution",
-          text: "Up to one target ally gets -1 POWER until end of turn. If that ally is an Automaton, put two debuff counters on it instead. (Allies get -1 power and -1 life for each debuff counter on them.)",
+          text: "Up to one target ally gets -1 POWER until end of turn. If that ally is an Automaton, put two debuff counters on it instead. (Allies get -1POWER and -1LIFE for each debuff counter on them.)",
           targets: [
             {
               id: "target-1",

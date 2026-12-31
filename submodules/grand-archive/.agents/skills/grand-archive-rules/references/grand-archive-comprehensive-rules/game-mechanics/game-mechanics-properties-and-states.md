@@ -4,14 +4,14 @@ official_source:
   url: "https://rules.gatcg.com/game-mechanics/game-mechanics-properties-and-states"
   relation: "current_index"
 ---
-
 # Game Mechanics - Properties and States
 
 #### General Rules:
 
-1. Properties are characteristics of a card or object relating to its individual information or certain mutable or temporary characteristics.
-2. Some cards or effects may reference or depend upon these properties. A state is a mode of a property or a way in which that property can be set.
-3. If a state of a property were to try to be set to the state it already is in, the state will not change.
+1. Properties are mutable traits of a card, object, or player relating to its individual information.
+2. Properties can be permanent or temporary.
+3. Some cards or effects may reference or depend upon these properties. A state is a mode of a property or a way in which that property can be set.
+4. If a state of a property were to try to be set to the state it already is in, the state would not change.
 
 {% hint style="info" %}
 E.g., if an object or card were in the "rested" state, resting that card or object will not cause that card to "become rested" — it will simply be rested, and the game will not observe a change in the card's state.
@@ -56,6 +56,8 @@ For activation properties, the default state is the null version for each of the
 * Prepared (or not Prepared)
 * Preserved (or not Preserved)
 * Ephemeral (or not Ephemeral)
+* Marked (or Unmarked)
+* Compiled (or not Compiled)
 
 {% hint style="info" %}
 Objects will default to being Awake. For all other state pairs among the listed properties, the property will be "off" (or non- / un- ) by default.
@@ -64,3 +66,4 @@ Objects will default to being Awake. For all other state pairs among the listed 
 #### Properties and States of Players
 
 * Agility (having vs. not having Agility)
+* Devoted/Devoted to (Devoted to \<God Name> vs not devoted)

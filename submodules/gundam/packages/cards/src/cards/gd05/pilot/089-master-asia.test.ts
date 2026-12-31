@@ -1,3 +1,4 @@
+import { passTurnThroughPublicMoves } from "../../../test-helpers/legal-gameplay-test-helpers.ts";
 import { describe, expect, it } from "vite-plus/test";
 import {
   GundamTestEngine,
@@ -205,7 +206,7 @@ describe("Master Asia (GD05-089)", () => {
         throw new Error("Expected the optional Pilot-as-Unit deployment");
       }
       expectSuccess(p2.resolveEffect({ optionalAnswers: { [deployChoice.directiveIndex]: true } }));
-      engine.endTurn();
+      passTurnThroughPublicMoves(engine, PLAYER_ONE);
 
       expectSuccess(
         p2.playCommand(returnCommand, {

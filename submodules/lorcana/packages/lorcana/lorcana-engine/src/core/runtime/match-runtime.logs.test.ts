@@ -3,6 +3,7 @@ import type { CardInstanceId, LogMessage, PlayerId } from "#core";
 import type { MatchState, PublishedGameEvent } from "./types";
 import type { ProjectedLogEntry } from "./match-runtime.types";
 import { projectGameLog, appendStartOfTurnReadyMessages } from "./match-runtime.logs";
+import { createLorcanaDomainEvent } from "../../types/domain-events";
 import { createLorcanaGameLogEntry } from "../../types/log-messages";
 
 const state = {} as MatchState;
@@ -54,11 +55,14 @@ describe("projectGameLog", () => {
           inputRedacted: false,
           input: {},
         }),
-        publishedGameEvent(2, {
-          kind: "CUSTOM",
-          customType: "cardsDiscarded",
-          data: { playerId: playerTwoId, amount: 2, cardIds: [cardAId, cardBId] },
-        }),
+        publishedGameEvent(
+          2,
+          createLorcanaDomainEvent("cardsDiscarded", {
+            playerId: playerTwoId,
+            amount: 2,
+            cardIds: [cardAId, cardBId],
+          }),
+        ),
       ],
     });
     expect(result.moveLogs[0]?.public).toContainEqual({
@@ -90,11 +94,14 @@ describe("projectGameLog", () => {
           inputRedacted: false,
           input: {},
         }),
-        publishedGameEvent(3, {
-          kind: "CUSTOM",
-          customType: "cardReadied",
-          data: { cardId: characterId, source: "start-of-turn", zone: "play" },
-        }),
+        publishedGameEvent(
+          3,
+          createLorcanaDomainEvent("cardReadied", {
+            cardId: characterId,
+            source: "start-of-turn",
+            zone: "play",
+          }),
+        ),
       ],
     });
     expect(delayed.startOfTurnReadiedCards).toEqual([characterId]);
@@ -122,11 +129,10 @@ describe("projectGameLog", () => {
           inputRedacted: false,
           input: {},
         }),
-        publishedGameEvent(2, {
-          kind: "CUSTOM",
-          customType: "cardReadied",
-          data: { cardId: characterId, zone: "play" },
-        }),
+        publishedGameEvent(
+          2,
+          createLorcanaDomainEvent("cardReadied", { cardId: characterId, zone: "play" }),
+        ),
       ],
     });
     expect(result.startOfTurnReadiedCards).toBeUndefined();
@@ -164,17 +170,16 @@ describe("projectGameLog", () => {
           inputRedacted: false,
           input: {},
         }),
-        publishedGameEvent(2, {
-          kind: "CUSTOM",
-          customType: "damageDealt",
-          data: {
+        publishedGameEvent(
+          2,
+          createLorcanaDomainEvent("damageDealt", {
             sourceId: threeArrowsId,
             targetId: princeEricId,
             amount: 2,
             newDamage: 2,
             damageType: "effect",
-          },
-        }),
+          }),
+        ),
       ],
     });
 
@@ -230,15 +235,14 @@ describe("projectGameLog", () => {
           inputRedacted: false,
           input: {},
         }),
-        publishedGameEvent(2, {
-          kind: "CUSTOM",
-          customType: "cardLeftDiscard",
-          data: {
+        publishedGameEvent(
+          2,
+          createLorcanaDomainEvent("cardLeftDiscard", {
             cardId: characterId,
             ownerId: playerOneId,
             toZone: "hand",
-          },
-        }),
+          }),
+        ),
       ],
     });
 
@@ -275,15 +279,14 @@ describe("projectGameLog", () => {
           inputRedacted: false,
           input: {},
         }),
-        publishedGameEvent(2, {
-          kind: "CUSTOM",
-          customType: "cardsDrawn",
-          data: {
+        publishedGameEvent(
+          2,
+          createLorcanaDomainEvent("cardsDrawn", {
             playerId: playerOneId,
             amount: 2,
             cardIds: [cardAId, cardBId],
-          },
-        }),
+          }),
+        ),
       ],
     });
 
@@ -335,24 +338,22 @@ describe("projectGameLog", () => {
           inputRedacted: false,
           input: {},
         }),
-        publishedGameEvent(2, {
-          kind: "CUSTOM",
-          customType: "cardsDrawn",
-          data: {
+        publishedGameEvent(
+          2,
+          createLorcanaDomainEvent("cardsDrawn", {
             playerId: playerOneId,
             amount: 1,
             cardIds: [cardAId],
-          },
-        }),
-        publishedGameEvent(3, {
-          kind: "CUSTOM",
-          customType: "cardsDrawn",
-          data: {
+          }),
+        ),
+        publishedGameEvent(
+          3,
+          createLorcanaDomainEvent("cardsDrawn", {
             playerId: playerTwoId,
             amount: 1,
             cardIds: [cardBId],
-          },
-        }),
+          }),
+        ),
       ],
     });
 
@@ -387,22 +388,24 @@ describe("projectGameLog", () => {
           inputRedacted: false,
           input: {},
         }),
-        publishedGameEvent(2, {
-          kind: "CUSTOM",
-          customType: "cardReadied",
-          data: { cardId: hiddenInkId, source: "start-of-turn", zone: "inkwell" },
-        }),
-        publishedGameEvent(3, {
-          kind: "CUSTOM",
-          customType: "cardInked",
-          data: {
+        publishedGameEvent(
+          2,
+          createLorcanaDomainEvent("cardReadied", {
+            cardId: hiddenInkId,
+            source: "start-of-turn",
+            zone: "inkwell",
+          }),
+        ),
+        publishedGameEvent(
+          3,
+          createLorcanaDomainEvent("cardInked", {
             playerId: playerOneId,
             cardId: hiddenInkId,
             from: "deck",
             to: "inkwell",
             private: true,
-          },
-        }),
+          }),
+        ),
       ],
     });
 
@@ -449,11 +452,14 @@ describe("projectGameLog", () => {
           turn: 2,
           phase: "beginning",
         }),
-        publishedGameEvent(3, {
-          kind: "CUSTOM",
-          customType: "cardReadied",
-          data: { cardId: characterId, source: "start-of-turn", zone: "play" },
-        }),
+        publishedGameEvent(
+          3,
+          createLorcanaDomainEvent("cardReadied", {
+            cardId: characterId,
+            source: "start-of-turn",
+            zone: "play",
+          }),
+        ),
       ],
     });
 
@@ -569,21 +575,18 @@ it("projects actual healing for each target publicly and ignores zero removal", 
         inputRedacted: false,
         input: {},
       }),
-      publishedGameEvent(2, {
-        kind: "CUSTOM",
-        customType: "damageRemoved",
-        data: { targetId: cardAId, amount: 1 },
-      }),
-      publishedGameEvent(3, {
-        kind: "CUSTOM",
-        customType: "damageRemoved",
-        data: { targetId: cardBId, amount: 3 },
-      }),
-      publishedGameEvent(4, {
-        kind: "CUSTOM",
-        customType: "damageRemoved",
-        data: { targetId: characterId, amount: 0 },
-      }),
+      publishedGameEvent(
+        2,
+        createLorcanaDomainEvent("damageRemoved", { targetId: cardAId, amount: 1 }),
+      ),
+      publishedGameEvent(
+        3,
+        createLorcanaDomainEvent("damageRemoved", { targetId: cardBId, amount: 3 }),
+      ),
+      publishedGameEvent(
+        4,
+        createLorcanaDomainEvent("damageRemoved", { targetId: characterId, amount: 0 }),
+      ),
     ],
   });
   expect(

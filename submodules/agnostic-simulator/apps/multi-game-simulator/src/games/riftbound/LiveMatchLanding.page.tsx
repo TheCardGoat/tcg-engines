@@ -1,3 +1,4 @@
+import { RiftboundPreparationPage } from "./RiftboundPreparation.page";
 import { useEffect, useState } from "react";
 import { SimulatorRouteStatus } from "@tcg/simulator-ui";
 import { useSimulatorRoute } from "../../simulator/providers";
@@ -8,6 +9,7 @@ export function RiftboundLiveMatchLandingPage() {
   const [redirectError, setRedirectError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (route.session?.phase === "preparation" || route.session?.phase === "starting") return;
     const resolution = route.matchResolution;
     if (!resolution) {
       return;
@@ -20,8 +22,10 @@ export function RiftboundLiveMatchLandingPage() {
     window.location.replace(
       nextRiftboundGameHref(window.location.href, resolution.match.matchId, gameId),
     );
-  }, [route.matchResolution]);
+  }, [route.matchResolution, route.session?.phase]);
 
+  if (route.session?.phase === "preparation")
+    return <RiftboundPreparationPage session={route.session} />;
   const error = route.error ?? redirectError;
   return (
     <SimulatorRouteStatus

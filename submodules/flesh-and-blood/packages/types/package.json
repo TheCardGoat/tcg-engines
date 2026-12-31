@@ -21,8 +21,8 @@
   },
   "scripts": {
     "build": "vp pack src/index.ts src/catalog.ts src/authoring.ts",
-    "check-types": "tsc -p tsconfig.json --noEmit",
-    "test": "tsc -p tsconfig.json --noEmit"
+    "check-types": "bun check --no-script",
+    "test": "bun check --no-script"
   },
   "dependencies": {
     "@tcg/card-model": "link:../../../agnostic-simulator/packages/card-model"

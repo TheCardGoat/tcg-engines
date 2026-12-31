@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  invalidateChangedReviews,
   excludeOpenGapUnitNames,
   mapOpenGapUnits,
   parseRefreshReviewedUnits,
@@ -320,5 +321,65 @@ test("review refresh rejects open-gap, absent, authored-issue, and missing-test 
   assert.match(
     result.errors.join("\n"),
     /belongs to open gap families.*has authored issues.*test source is absent.*absent from authored units/s,
+  );
+});
+
+test("a refresh invalidates changed reviews, keeps others and never grants new review marks", () => {
+  const review = {
+    definitionSha256: digest,
+    i18nSha256: digest,
+    testSha256: digest,
+    reviewedBy: "owner",
+    reviewedAt: "2026-08-12",
+    coveredCanonicalIds: ["one"],
+  };
+  const evidence = {
+    version: 1,
+    generatedAt: "2026-08-12",
+    units: { keep: review, changed: review, expanded: review },
+  };
+  const input = {
+    evidence,
+    report: {
+      unitsAll: [
+        { unit: "keep", cards: ["one"] },
+        { unit: "changed", cards: ["one"] },
+        { unit: "expanded", cards: ["one", "two"] },
+        { unit: "new", cards: ["three"] },
+      ],
+    },
+    readDigests: (name) =>
+      name === "changed" ? { ...review, testSha256: "b".repeat(64) } : review,
+    generatedAt: "2026-12-17",
+  };
+  const result = invalidateChangedReviews(input);
+  assert.deepEqual(result.removed, [
+    { unit: "changed", reasons: ["testSha256"] },
+    { unit: "expanded", reasons: ["coveredCanonicalIds"] },
+  ]);
+  assert.deepEqual(result.evidence.units, { keep: review });
+  assert.equal(result.evidence.units.keep, review);
+  assert.equal(evidence.units.changed, review);
+  const retry = invalidateChangedReviews({
+    ...input,
+    evidence: result.evidence,
+    generatedAt: "2027-01-17",
+  });
+  assert.equal(retry.evidence, result.evidence);
+  assert.deepEqual(retry.removed, []);
+  assert.throws(
+    () => invalidateChangedReviews({ ...input, report: { unitsAll: [] } }),
+    /Missing reviewed card/,
+  );
+});
+
+test("invalidation and review are separate operations", async () => {
+  await assert.rejects(
+    () => run(["--invalidate-stale", "--refresh-reviewed-units", "actions/test"]),
+    /Choose only one mutation/,
+  );
+  await assert.rejects(
+    () => run(["--invalidate-stale", "--reviewed-by", "reviewer"]),
+    /only valid with/,
   );
 });

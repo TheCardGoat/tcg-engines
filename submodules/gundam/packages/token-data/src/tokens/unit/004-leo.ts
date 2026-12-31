@@ -21,7 +21,7 @@ export const tLeo004: UnitCard = {
       },
       rarity: "common",
       finish: "standard",
-      imageUrl: "",
+      imageUrl: "https://cdn.tcg.online/public/gundam/cards/t/T-004.webp",
     },
   ],
   level: 0,

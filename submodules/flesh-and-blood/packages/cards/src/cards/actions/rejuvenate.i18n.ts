@@ -4,7 +4,8 @@ import { rejuvenate } from "./rejuvenate.ts";
 export const rejuvenateI18n = defineFamilyI18n(rejuvenate, {
   en: {
     name: "Rejuvenate",
-    text: "Gain 3{h}\nIf you've fused this turn, you may play Rejuvenate as though it were an instant.",
+    text: ({ lifeGain }) =>
+      `Gain ${lifeGain}{h}\nIf you've fused this turn, you may play Rejuvenate as though it were an instant.`,
     typeText: "Elemental Action",
   },
 });

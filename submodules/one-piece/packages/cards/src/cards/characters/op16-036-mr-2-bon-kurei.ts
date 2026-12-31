@@ -5,7 +5,7 @@ export const op16Mr2BonKurei036: CharacterCard = {
   id: "OP16-036",
   canonicalId: "OP16-036",
   slug: "mr-2-bon-kurei/op16-036",
-  name: "Mr.2.Bon.Kurei",
+  name: "Mr.2.Bon.Kurei(Bentham)",
   printings: [
     {
       id: "OP16-036",

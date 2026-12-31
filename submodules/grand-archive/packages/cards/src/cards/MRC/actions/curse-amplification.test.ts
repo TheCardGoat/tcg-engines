@@ -1,13 +1,10 @@
-import { describe } from "vitest";
+import { curseScenario } from "../../../testing/curse-scenario.ts";
+import { copies, resumeScenario } from "../../../testing/card-scenario.ts";
+import { purification } from "./purification.ts";
+import { maledictumVitae } from "../../SP4/actions/maledictum-vitae.ts";
+import { describe, it, expect } from "vitest";
 import { curseAmplification } from "./curse-amplification.ts";
-
 import { proveChampionActivationDiscount } from "../../../testing/class-bonus-activation-discount.ts";
-/** @covers x9z2k2a5ig-a1 */
-describe("curseAmplification — named champion discount", () => {
-  proveChampionActivationDiscount({ card: curseAmplification, discount: 3, lineageName: "Diana" });
-});
-
-import { expect, it } from "vitest";
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 import { woodlandSquirrels } from "../../DOA/allies/woodland-squirrels.ts";
 import { sparkAlight } from "../../DOA/actions/spark-alight.ts";
@@ -16,7 +13,13 @@ import {
   enableAllTestElements,
   requireSingleFace,
 } from "../../../testing/class-bonus-test-champion.ts";
-import { advanceToMain, passEffectsStack } from "../../../testing/decisions.ts";
+import { advanceToMain, passEffectsStack, answerDecision } from "../../../testing/decisions.ts";
+
+/** @covers x9z2k2a5ig-a1 */
+describe("curseAmplification — named champion discount", () => {
+  proveChampionActivationDiscount({ card: curseAmplification, discount: 3, lineageName: "Diana" });
+});
+
 /** @covers x9z2k2a5ig-a2 */
 describe("Curse Amplification — damage threshold", () => {
   for (const matching of [false, true])
@@ -82,4 +85,34 @@ describe("Curse Amplification — damage threshold", () => {
           expect(p.cards(curseAmplification, { zone: "graveyard" })).toHaveLength(1);
           expect(game.state.decision).toBeNull();
         });
+});
+
+/** @covers x9z2k2a5ig-a3 */
+it("adds an inherited recollection trigger to existing and future Curses on either champion, until they leave", () => {
+  const { game, p, foe, hero, pay, object, enemyCurses } = curseScenario(curseAmplification, {
+    hostile: 1,
+    reserve: 9,
+    zones: { hand: [curseAmplification, maledictumVitae, purification], "main-deck": copies(6) },
+    opponent: { "main-deck": copies(6) },
+  });
+  p.activate(curseAmplification, { reservePayment: pay(6) });
+  passEffectsStack(game);
+  const curse = p.card(maledictumVitae, { zone: "hand" });
+  p.activate(curse, { targets: { "target-champion": [hero.objectId] }, reservePayment: pay(2) });
+  passEffectsStack(game);
+  expect(object(hero).damage).toBe(0);
+  expect(object(foe).damage).toBe(0);
+  const restored = resumeScenario(game);
+  advanceToMain(restored.game, p.id, game.state.turn.number);
+  expect(restored.object(hero).damage).toBe(1);
+  expect(restored.object(foe).damage).toBe(1);
+  restored.p.activate(purification, { reservePayment: restored.pay(1) });
+  passEffectsStack(restored.game);
+  answerDecision(restored.game, "resolve-effect-choice", [curse.objectId]);
+  passEffectsStack(restored.game);
+  expect(restored.object(curse).zone).toBe("graveyard");
+  expect(restored.object(enemyCurses[0]!).hostId).toBe(foe.objectId);
+  advanceToMain(restored.game, p.id, restored.game.state.turn.number);
+  expect(restored.object(hero).damage).toBe(0);
+  expect(restored.object(foe).damage).toBe(2);
 });

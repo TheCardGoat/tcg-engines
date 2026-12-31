@@ -1,3 +1,4 @@
+import { visibleNumbers } from "../../../test-helpers/visible-zone-test-helpers.ts";
 import { describe, expect, it } from "vite-plus/test";
 import {
   GundamTestEngine,
@@ -22,11 +23,11 @@ describe("Saikoro Gundam (EB01-050)", () => {
     const p1 = engine.asPlayer(PLAYER_ONE);
     const p2 = engine.asPlayer(PLAYER_TWO);
     const saikoroId = p1.getCardsInZone("battleArea")[0]!;
-    const milledId = p1.getCardsInZone("deck")[1]!;
     const [firstEnemyId, secondEnemyId] = p2.getCardsInZone("battleArea");
 
     expectSuccess(p1.enterBattle(saikoroId, "direct"));
-    expect(p1.getCardZone(milledId)).toBe(`trash:${PLAYER_ONE}`);
+    expect(visibleNumbers(p1, "trash")).toEqual([milled.cardNumber]);
+    expect(p1.deckCount()).toBe(1);
     expect(p1.getBoardView().pendingChoice).toMatchObject({
       kind: "targetSelection",
       legalTargetIds: [firstEnemyId, secondEnemyId],
@@ -53,12 +54,12 @@ describe("Saikoro Gundam (EB01-050)", () => {
     const p1 = engine.asPlayer(PLAYER_ONE);
     const p2 = engine.asPlayer(PLAYER_TWO);
     const saikoroId = p1.getCardsInZone("battleArea")[0]!;
-    const milledId = p1.getCardsInZone("deck")[1]!;
     const enemyId = p2.getCardsInZone("battleArea")[0]!;
 
     expectSuccess(p1.enterBattle(saikoroId, "direct"));
 
-    expect(p1.getCardZone(milledId)).toBe(`trash:${PLAYER_ONE}`);
+    expect(visibleNumbers(p1, "trash")).toEqual([milled.cardNumber]);
+    expect(p1.deckCount()).toBe(1);
     expect(p1.getBoardView().pendingChoice).toBeUndefined();
     expect(p2.getVisibleCard(enemyId)?.effectiveAp).toBe(4);
   });

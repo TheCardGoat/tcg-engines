@@ -10,8 +10,9 @@ import { dash } from "../heroes/dash.ts";
 import { rhinar } from "../heroes/rhinar.ts";
 import { snatchRed } from "./snatch.ts";
 import { tuffnut } from "../heroes/tuffnut.ts";
-import { heroicPoseYellow } from "./heroic-pose.ts";
-import { flexStrengthRed } from "./flex-strength.ts";
+import { pummelBlue } from "../attack-reactions/pummel.ts";
+import { heroicPoseRed, heroicPoseBlue, heroicPoseYellow } from "./heroic-pose.ts";
+import { flexStrengthRed, flexStrengthYellow, flexStrengthBlue } from "./flex-strength.ts";
 
 /**
  * Flex Strength (SUP149) — Brute Action - Attack, cost 2, 4{p}, 3{d}.
@@ -39,26 +40,46 @@ describe("Flex Strength (SUP149) AAA", () => {
     expectCombat(game).toHaveAttackPower(4);
   });
 
-  it("happy: after a +3 next-attack latch (7{p}), this gets +3{p}", () => {
+  it.each([
+    { pose: heroicPoseRed, card: flexStrengthRed, expected: 10 },
+    { pose: heroicPoseYellow, card: flexStrengthRed, expected: 9 },
+    { pose: heroicPoseBlue, card: flexStrengthRed, expected: 5 },
+    { pose: heroicPoseRed, card: flexStrengthYellow, expected: 9 },
+    { pose: heroicPoseRed, card: flexStrengthBlue, expected: 5 },
+  ])("$card.slug tests the six-power threshold after $pose.slug", ({ card, pose, expected }) => {
+    const game = FabTestEngine.start(
+      { hero: tuffnut, hand: [pose, card], resourcePoints: 3, actionPoints: 1, deck: 6 },
+      { hero: dash, hand: [], deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Tuffnut = game.as(tuffnut);
+    Tuffnut.play(pose);
+    game.untilIdle({ ordering: "listed" });
+    Tuffnut.attackWith(card);
+    expectCombat(game).toHaveAttackPower(expected);
+  });
+
+  it("rechecks current power when an attack reaction reaches six", () => {
     const game = FabTestEngine.start(
       {
-        hero: tuffnut,
-        hand: [heroicPoseYellow, flexStrengthRed],
-        resourcePoints: 3,
+        hero: rhinar,
+        hand: [flexStrengthRed, pummelBlue],
+        resourcePoints: 4,
         actionPoints: 1,
         deck: 6,
       },
       { hero: dash, hand: [], deck: 6 },
       FAB_MANUAL_HARNESS,
     );
-    const Tuffnut = game.as(tuffnut);
-
-    Tuffnut.play(heroicPoseYellow);
-    game.helpers.resolveUntilIdle({ ordering: "listed" });
-
-    Tuffnut.attackWith(flexStrengthRed);
-    game.advanceCombatTo("defend");
-    expectCombat(game).toHaveAttackPower(10);
+    const Rhinar = game.as(rhinar);
+    Rhinar.attackWith(flexStrengthRed);
+    expectCombat(game).toHaveAttackPower(4);
+    game.toReaction("attacker");
+    Rhinar.must.playReaction(pummelBlue, {
+      modeIds: [pummelBlue.canonicalId + ":chooseMode:hitHero"],
+    });
+    game.passBoth();
+    expectCombat(game).toHaveAttackPower(9);
   });
 
   it("timing: defends for its printed 3{d}", () => {

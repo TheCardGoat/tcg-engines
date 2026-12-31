@@ -17,7 +17,7 @@ describe("Frailty token (ARA028)", () => {
     const Bravo = game.as(bravo);
 
     Bravo.endTurn();
-    game.passBoth();
+    expect(game.turn()).toBe(2);
 
     expect(Bravo.zone("arena")).not.toContain(frailty.canonicalId);
   });

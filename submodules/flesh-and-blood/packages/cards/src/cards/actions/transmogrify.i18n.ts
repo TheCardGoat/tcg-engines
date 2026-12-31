@@ -5,7 +5,8 @@ export const transmogrifyI18n = defineFamilyI18n(transmogrify, {
   en: {
     name: "Transmogrify",
     typeText: "Illusionist Action",
-    text: "The next attack action card you play this turn is Illusionist, has 8 base {p}, and gains phantasm.\nGo again",
+    text: (basePower) =>
+      `The next attack action card you play this turn is Illusionist, has ${basePower} base {p}, and gains phantasm.\nGo again`,
   },
 });
 

@@ -1,11 +1,21 @@
+import { syncPrintingImages } from "../src/printing-images.ts";
+import { appendPrintings } from "../src/append-printings.ts";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { basename, join, relative } from "node:path";
+import { basename, join, relative, resolve } from "node:path";
 
-const SCRIPT_DIR = new URL(".", import.meta.url).pathname;
+const SCRIPT_DIR = import.meta.dirname;
 const CARD_ROOT = join(SCRIPT_DIR, "../../../packages/cards/src/cards");
+const TOKEN_ROOT = join(SCRIPT_DIR, "../../../packages/token-data/src/tokens");
 const SCRAPED_DIR = join(SCRIPT_DIR, "../data/scraped");
 const ASSET_ROOT =
-  process.env["GUNDAM_CARD_ASSET_ROOT"] ?? "/Users/esposo/Projects/assets/public/gundam/cards";
+  process.env["GUNDAM_CARD_ASSET_ROOT"] ??
+  resolve(SCRIPT_DIR, "../../../../../../assets/public/gundam/cards");
+const appendOnly = process.argv.includes("--append-printings");
+if (!appendOnly && !existsSync(ASSET_ROOT)) {
+  throw new Error(
+    "Set GUNDAM_CARD_ASSET_ROOT to the checked-out Gundam card directory before replacing asset URLs.",
+  );
+}
 const CARD_NUMBER_FILTER = new Set(
   (process.env["GUNDAM_METADATA_CARD_NUMBERS"] ?? "")
     .split(",")
@@ -280,7 +290,7 @@ function rawPrinting(
     set,
     rarity: parseRawRarity(raw.rarity) ?? fallbackRarity,
     finish: raw.rarity.includes("+") || /_p\d+$/i.test(id) ? "parallel" : "standard",
-    imageUrl: assetPath ? assetUrl(assetPath) : (sourceImageUrl ?? ""),
+    imageUrl: assetPath ? assetUrl(assetPath) : "",
     ...(sourceImageUrl
       ? { sourceImageUrl }
       : assetPath
@@ -426,7 +436,9 @@ function parseCardFile(filePath: string, source: string): ParsedCardFile | null 
   const name = source.match(/\n\s*name:\s*"([^"]+)"/)?.[1];
   const rarity = source.match(/\n\s*rarity:\s*"([^"]+)"/)?.[1];
   if (!cardNumber || !name || !rarity) return null;
-  const setDir = relative(CARD_ROOT, filePath).split("/")[0] ?? "unknown";
+  const setDir = filePath.startsWith(TOKEN_ROOT + "/")
+    ? "t"
+    : (relative(CARD_ROOT, filePath).split("/")[0] ?? "unknown");
   return { cardNumber, name, rarity, setDir, filePath };
 }
 
@@ -487,14 +499,18 @@ for (const raw of rawCards) {
 }
 
 const assetPathsById = loadAssets();
-const cardFiles = walkFiles(
-  CARD_ROOT,
-  (file) =>
-    file.endsWith(".ts") &&
-    !file.endsWith(".test.ts") &&
-    !file.endsWith("/index.ts") &&
-    !file.endsWith("/source-titles.ts"),
-).sort();
+const cardFiles = [CARD_ROOT, TOKEN_ROOT]
+  .flatMap((root) =>
+    walkFiles(
+      root,
+      (file) =>
+        file.endsWith(".ts") &&
+        !file.endsWith(".test.ts") &&
+        !file.endsWith("/index.ts") &&
+        !file.endsWith("/source-titles.ts"),
+    ),
+  )
+  .sort();
 
 // ── Pass 1: parse every card file and compute its printings once. ─────────────
 // Building the cross-card `canonical cardNumber → printing ids` map here lets us
@@ -537,7 +553,9 @@ for (const { parsed, printings, source } of parsedEntries) {
     a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }),
   );
   const metadata = cardMetadata(parsed, printings, siblingPrintingIds);
-  const nextSource = insertMetadata(source, metadata);
+  const nextSource = appendOnly
+    ? syncPrintingImages(appendPrintings(source, metadata), metadata)
+    : insertMetadata(source, metadata);
   if (nextSource !== source) {
     writeFileSync(filePath, nextSource);
     updated++;

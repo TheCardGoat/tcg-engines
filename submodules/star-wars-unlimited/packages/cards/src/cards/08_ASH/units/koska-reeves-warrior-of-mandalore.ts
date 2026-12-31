@@ -41,6 +41,22 @@ export const swuKoskaReevesWarriorOfMandalore = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010079_EN_Koska_Reeves_692e14ba7c.png",
     },
+    {
+      id: "2783688702",
+      artId: "swu-db:2783688702",
+      setCode: "ASH",
+      collectorNumber: "343",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/343.png",
+    },
+    {
+      id: "8967524774",
+      artId: "swu-db:8967524774",
+      setCode: "ASH",
+      collectorNumber: "581",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/581.png",
+    },
   ],
   abilities: [
     ability.constant({

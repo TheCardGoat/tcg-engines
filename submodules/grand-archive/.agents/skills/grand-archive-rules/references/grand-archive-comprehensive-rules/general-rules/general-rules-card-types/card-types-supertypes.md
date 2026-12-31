@@ -4,7 +4,6 @@ official_source:
   url: "https://rules.gatcg.com/general-rules/general-rules-card-types/card-types-supertypes"
   relation: "current_index"
 ---
-
 # Card Types - Supertypes
 
 #### General Rules
@@ -13,7 +12,7 @@ official_source:
 2. Supertypes are dependent on the card type; if the card type is changed, the supertype will also be changed, either to the default of having no supertype or to whatever it is being set to.
 
 {% hint style="info" %}
-&#x20;See [Type Changing](/general-rules/general-rules-card-characteristics.md#changing-characteristics-type-overwriting-and-type-setting)
+&#x20;See [Type Changing](https://rules.gatcg.com/general-rules/general-rules-card-characteristics.md#changing-characteristics-type-overwriting-and-type-setting)
 {% endhint %}
 
 #### Unique
@@ -28,3 +27,13 @@ official_source:
 3. All regalia have a memory cost.
 4. If a regalia card would be put into a graveyard from anywhere, it is instead banished.
 5. If an effect specifies that a regalia would be sent to the hand, main deck, or memory, it returns to its owner’s material deck.
+
+#### Unlockable
+
+1. Unlockable is a supertype for cards that would be registered within an Unlockable deck, such as the [Song Deck](https://rules.gatcg.com/game-mechanics/game-mechanics-game-zones/game-zones-unlockable-decks.md).
+2. Unlockable cards can only be activated if the deck they have been registered in has been unlocked.
+
+{% hint style="info" %} <img src="https://api.gatcg.com/cards/images/7Fk3Hy1oSB.jpg" alt="" data-size="original"> ![](https://api.gatcg.com/cards/images/l6HEaAXJ9Z.jpg)\
+\
+E.g., Casella unlocks the Song Deck. A player would be able to activate Skyward Requiem when [Casella Sings](https://rules.gatcg.com/glossary/keywords-and-abilities.md#casella-sings) and it is copied from the Song Deck.
+{% endhint %}

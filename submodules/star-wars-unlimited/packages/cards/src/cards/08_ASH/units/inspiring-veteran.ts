@@ -39,6 +39,22 @@ export const swuInspiringVeteran = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010205_EN_Inspiring_Veteran_5b9a686d60.png",
     },
+    {
+      id: "5418203399",
+      artId: "swu-db:5418203399",
+      setCode: "ASH",
+      collectorNumber: "707",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/707.png",
+    },
+    {
+      id: "7595740268",
+      artId: "swu-db:7595740268",
+      setCode: "ASH",
+      collectorNumber: "469",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/469.png",
+    },
   ],
   abilities: [
     ability.whenPlayed({

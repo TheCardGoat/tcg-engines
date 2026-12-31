@@ -23,7 +23,7 @@ export const coldWave = definePitchFamily(fabPitchFamilies["cold-wave"], {
         },
         duration: "this-turn",
         appliesTo: {
-          next: {},
+          next: { hasStatus: "another" },
           count: { type: "all" },
           events: ["play", "activate"],
         },

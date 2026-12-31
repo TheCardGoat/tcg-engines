@@ -6,7 +6,11 @@ import {
   executeAbilityEffects,
   resumeCurrentTrigger,
 } from "../ability-executor.ts";
-import { bottomDeckCardsSimultaneously } from "../effects/bottom-deck.ts";
+import {
+  bottomDeckCardsSimultaneously,
+  deckOrderBatches,
+  topDeckCardsSimultaneously,
+} from "../effects/bottom-deck.ts";
 import type { ResolutionContext } from "../effects/target-resolver.ts";
 import { removeFromGameIfLegendMovesToInvalidArea } from "./remove-from-game.ts";
 import { tryDefOf } from "../state/lookups.ts";
@@ -120,8 +124,34 @@ export const resolveCardToMoveMove: MoveDefinition<ResolveCardToMoveInput> = {
       }
       operations.zone.moveCard(cardId as CardInstanceId, "field", playerId);
       operations.card.attachGear(cardId as CardInstanceId, resolvedAttachToId as CardInstanceId);
-    } else if (destination === "deckBottom") {
-      bottomDeckCardsSimultaneously([cardId as CardInstanceId], state, operations);
+    } else if (destination === "deckTop" && choice.payload.order === "playerChoice") {
+      const batches = deckOrderBatches([cardId as CardInstanceId], state);
+      const first = batches[0];
+      if (!first) return;
+      operations.game.setPendingChoice({
+        type: "chooseTarget",
+        chooserId: first.ownerId,
+        effectId: state.G.turnMetadata.currentTrigger?.id ?? "",
+        payload: {
+          type: "effectTarget",
+          targetKind: "card",
+          targetPurpose: "deckOrder",
+          eligibleIds: first.cardIds.map(String),
+          min: first.cardIds.length,
+          max: first.cardIds.length,
+          sourceCardId,
+          sourcePlayerId,
+          abilityIndex,
+          contextTargets: {},
+          boundTargets,
+          deckOrder: { batches, ordered: [], index: 0 },
+        },
+      });
+      return;
+    } else if (destination === "deckBottom" || destination === "deckTop") {
+      if (destination === "deckTop")
+        topDeckCardsSimultaneously([cardId as CardInstanceId], state, operations);
+      else bottomDeckCardsSimultaneously([cardId as CardInstanceId], state, operations);
     } else if (choice.payload.defeat) {
       // Defeat-branded trash move ("You may defeat X" offered through ifYouDo).
       // CR 11.19.2 — the moved card and its attached Gear count as defeated:
@@ -160,6 +190,7 @@ export const resolveCardToMoveMove: MoveDefinition<ResolveCardToMoveInput> = {
           playerId: gear.controllerId,
           snapshot: gearSnapshot,
           hostId: cardId as CardInstanceId,
+          hostSnapshot: snapshot,
         };
         operations.event.emit(gearEvent);
         enqueueEventTriggers(gearEvent, state, operations);

@@ -15,8 +15,11 @@ Use the glossary first, then load only the indexed sections needed for the rule,
 
 ## Source Priority
 
-1. `references/comprehensive-rules.md` - Gundam Card Game Comprehensive Rules Ver. 1.7.0, updated May 22, 2026.
-2. Legacy flat summaries in the parent skill directory are secondary and must not override the 1.7.0 comprehensive rules.
+1. `references/comprehensive-rules.md` - Gundam Card Game Comprehensive Rules Ver. 1.10.0, updated October 16, 2026.
+2. Check the [card notices](indexes/master-index.md) and the [publisher FAQ](https://www.gundam-gcg.com/en/rules/faqs/). A dated correction can supersede the card list. Keep the original snapshot and apply the correction in `tools/gundam-card-parser/src/errata.ts` before generation and audit.
+3. The topic summaries in `references/` at the workspace root are secondary. Use the comprehensive rules for a ruling.
+
+The three files under this skill's `references/errata/` and the card restrictions note are original project summaries of public facts with links. They include no publisher images or reproduced notices. Only these summaries and their source links are inputs to the new errata index. The existing publication review for the rest of the corpus remains open.
 
 ## Output Modes
 

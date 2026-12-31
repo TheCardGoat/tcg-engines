@@ -276,7 +276,7 @@ describe("released Gundam catalog reconciliation", () => {
         : [],
     );
     const report = reconcileGundamReleasedCatalog({
-      asOf: "2026-07-26",
+      asOf: "2026-12-16",
       cards,
       observedSnapshot: {
         sourceUrl: manifest.source,
@@ -312,12 +312,12 @@ describe("released Gundam catalog reconciliation", () => {
     });
 
     expect(report.counts).toEqual({
-      authoredDefinitions: 1122,
-      canonicalCards: 1055,
-      releasedCanonicalCards: 979,
-      runtimePrintingsInEvidenceScope: 1555,
-      observedReleasedPrintings: 1555,
-      matchedPrintings: 1555,
+      authoredDefinitions: 1367,
+      canonicalCards: 1300,
+      releasedCanonicalCards: 1184,
+      runtimePrintingsInEvidenceScope: 1877,
+      observedReleasedPrintings: 1877,
+      matchedPrintings: 1877,
     });
     expect(report.missingFromRuntime).toEqual([]);
     expect(report.extraInRuntime).toEqual([]);
@@ -344,11 +344,11 @@ describe("released Gundam catalog reconciliation", () => {
       report.unscopedNamespaces.find((namespace) => namespace.sourceSetId === "promotion-card")
         ?.state,
     ).toBe("partially_mapped");
-    expect(report.printingReleaseEvidence).toHaveLength(14);
+    expect(report.printingReleaseEvidence).toHaveLength(17);
     expect(report.printingReleaseEvidence.every((evidence) => evidence.state === "released")).toBe(
       true,
     );
-    expect(report.unscopedPrintings).toHaveLength(222);
+    expect(report.unscopedPrintings).toHaveLength(342);
     expect(report.matchesObservedSnapshot).toBe(true);
   });
 });

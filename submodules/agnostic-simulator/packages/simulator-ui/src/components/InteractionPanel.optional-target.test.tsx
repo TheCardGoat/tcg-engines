@@ -6,9 +6,6 @@ import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { InteractionPanel } from "./InteractionPanel";
 
-(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
-  true;
-
 // The F8 repro shape: a die-target effect prompt projected as an optional
 // (min 0, max 1) single-target selection with one gig-die candidate.
 const gigDie: SimulatorEntity = {

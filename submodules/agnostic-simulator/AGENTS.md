@@ -18,8 +18,20 @@ Owns cross-game contracts, adapters, shared UI, agents, and the multi-game app.
   labels, prompts, and behavior in the game adapter or game UI.
 - When a shared contract changes, update affected adapters and verify their
   mappings. Check that the model fits the supported games.
-- Reuse Mantine and `@tcg/simulator-ui`. Follow root `DESIGN.md` for density
-  and shared surface styles; keep the board prominent and touch targets usable.
+- Use the [simulator components skill](.agents/skills/simulator-components/SKILL.md)
+  when building or changing board controls, prompts, or other simulator UI.
+  Look for existing behavior in the shared library and app before adding a game-local copy.
+  Reuse Mantine and `@tcg/simulator-ui` for interaction and accessibility.
+  Follow the [board layout guide](docs/board-layout.md). In the private checkout,
+  also follow the simulator panel guidance in `../../DESIGN.md`.
+- In Riftbound, keep decisions and opponent status in the bottom-right action
+  position. Use the [opening hand picker](apps/multi-game-simulator/src/games/riftbound/RiftboundOpeningHandPicker.tsx)
+  for card choices and the [showdown HUD](apps/multi-game-simulator/src/games/riftbound/RiftboundShowdownHud.tsx)
+  as the visual reference for consent and waiting. Compare the full board in both fixtures
+  at desktop and narrow widths. Both states should have one clear cue.
+- Start card browsing, selection, ordering, and action menus from the component
+  catalog and Alpha Clash interaction patterns. Map game state and commands through
+  adapters; keep instructions in help/QA surfaces, not repeated on the board.
 - Use workspace scripts for focused checks. The optional broad root check is
   `pnpm run ci:agnostic:check`.
 

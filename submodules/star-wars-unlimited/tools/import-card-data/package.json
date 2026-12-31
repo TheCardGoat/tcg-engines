@@ -4,6 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "import": "node src/import-card-data.mjs"
+    "import": "node src/import-card-data.mjs",
+    "test": "node --test src/*.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
   }
 }

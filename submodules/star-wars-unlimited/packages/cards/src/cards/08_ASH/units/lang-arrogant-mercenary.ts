@@ -40,6 +40,22 @@ export const swuLangArrogantMercenary = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010123_EN_Lang_d0a213848c.png",
     },
+    {
+      id: "1248511666",
+      artId: "swu-db:1248511666",
+      setCode: "ASH",
+      collectorNumber: "387",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/387.png",
+    },
+    {
+      id: "7409590492",
+      artId: "swu-db:7409590492",
+      setCode: "ASH",
+      collectorNumber: "625",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/625.png",
+    },
   ],
   abilities: [
     ability.action({

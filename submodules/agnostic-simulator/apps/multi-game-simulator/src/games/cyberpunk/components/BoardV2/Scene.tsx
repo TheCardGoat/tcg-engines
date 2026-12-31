@@ -1,18 +1,17 @@
-import { useSceneCardDrag } from "@tcg/simulator-presentation/three";
+import {
+  SleevedSceneCard,
+  useSceneCardDrag,
+  useSceneTextures,
+  type SceneTextureStatus,
+} from "@tcg/simulator-presentation/three";
 import type { CardInteractionAppearance } from "../GameBoard/Card";
 import type { DragMotion } from "@tcg/simulator-ui";
 import type { CardDragSource } from "../../engine";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { TabletopCanvas } from "@tcg/simulator-presentation/tabletop";
+import { useFrame, useThree } from "@react-three/fiber";
 import {
-  Component,
-  Suspense,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  type ReactNode,
-} from "react";
-import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
-import {
+  type Texture,
   Group,
   Matrix4,
   Raycaster,
@@ -23,16 +22,12 @@ import {
   DataTexture,
   RGBAFormat,
   LinearFilter,
-  LinearMipmapLinearFilter,
   MirroredRepeatWrapping,
-  ExtrudeGeometry,
-  Shape,
-  ShapeGeometry,
 } from "three";
 import { isPerspectiveCamera } from "./cameraType";
 import { boardViewport, type BoardProjection } from "./viewport";
-import { BoardTextureLoader } from "./BoardTextureLoader";
-import { tableSize, HAND_HOVER_LIFT, type WorldCard } from "./layout";
+import { loadBoardTexture } from "./BoardTextureLoader";
+import { tableSize, HAND_HOVER_LIFT, visibleGear, type WorldCard } from "./layout";
 
 // One soft contact shadow is shared by every visible card. The real light still
 // casts its directional shadow; this keeps each card grounded against the table.
@@ -143,8 +138,7 @@ function Camera({ onProjection }: { onProjection: (projection: BoardProjection) 
   }, [camera, size.width, size.height, invalidate, width, height, onProjection]);
   return null;
 }
-function Surface({ surfaceSrc }: { surfaceSrc: string }) {
-  const texture = useLoader(BoardTextureLoader, surfaceSrc);
+function Surface({ texture }: { texture: Texture }) {
   const ratio = Number(texture.image.width) / Number(texture.image.height);
   const height = 4500;
   const scenery = useMemo(() => {
@@ -180,60 +174,20 @@ function Surface({ surfaceSrc }: { surfaceSrc: string }) {
   );
 }
 /** Preserve printed detail as card faces recede and rotate across the table. */
-function useCardTexture(url: string) {
-  const texture = useLoader(BoardTextureLoader, url);
+function useCardTexture(texture: Texture) {
   const gl = useThree((state) => state.gl);
   const invalidate = useThree((state) => state.invalidate);
   useLayoutEffect(() => {
-    texture.colorSpace = SRGBColorSpace;
-    texture.magFilter = LinearFilter;
-    texture.minFilter = LinearMipmapLinearFilter;
-    texture.anisotropy = gl.capabilities.getMaxAnisotropy();
-    texture.needsUpdate = true;
+    const anisotropy = gl.capabilities.getMaxAnisotropy();
+    // Multiple copies share one decoded face. Avoid a new GPU upload per copy.
+    if (texture.anisotropy !== anisotropy) {
+      texture.anisotropy = anisotropy;
+      texture.needsUpdate = true;
+    }
     // Hidden landing meshes load and upload during flight, before their first draw.
     gl.initTexture(texture);
     invalidate();
   }, [texture, gl, invalidate]);
-  return texture;
-}
-
-/** Rounded-rectangle outline centered on the origin, matching the printed card die-cut. */
-function cardOutline(width: number, height: number, radius: number) {
-  const shape = new Shape();
-  const x = -width / 2,
-    y = -height / 2;
-  const r = Math.max(0, Math.min(radius, width / 2, height / 2));
-  shape.moveTo(x + r, y);
-  shape.lineTo(x + width - r, y);
-  shape.absarc(x + width - r, y + r, r, -Math.PI / 2, 0);
-  shape.lineTo(x + width, y + height - r);
-  shape.absarc(x + width - r, y + height - r, r, 0, Math.PI / 2);
-  shape.lineTo(x + r, y + height);
-  shape.absarc(x + r, y + height - r, r, Math.PI / 2, Math.PI);
-  shape.lineTo(x, y + r);
-  shape.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5);
-  return shape;
-}
-/** Card face clipped to the rounded silhouette; ShapeGeometry UVs are raw units, so normalize. */
-function cardFaceGeometry(width: number, height: number, radius: number) {
-  const geometry = new ShapeGeometry(cardOutline(width, height, radius), 6);
-  const uv = geometry.attributes.uv;
-  for (let i = 0; i < uv.count; i++)
-    uv.setXY(i, (uv.getX(i) + width / 2) / width, (uv.getY(i) + height / 2) / height);
-  return geometry;
-}
-/** Physical sleeve with softened vertical corners; the bevel tapers the front and back edges. */
-function cardSleeveGeometry(width: number, height: number, radius: number) {
-  const geometry = new ExtrudeGeometry(cardOutline(width, height, radius), {
-    depth: 2.5,
-    bevelEnabled: true,
-    bevelThickness: 0.6,
-    bevelSize: 0.7,
-    bevelSegments: 2,
-    curveSegments: 4,
-  });
-  geometry.translate(0, 0, -1.25);
-  return geometry;
 }
 
 function CardMesh({
@@ -243,7 +197,7 @@ function CardMesh({
   hovered,
   appearance = "idle",
   reduced,
-  onReady,
+  texture,
   depth = 10,
 }: {
   motion?: DragMotion<CardDragSource> | null;
@@ -253,9 +207,9 @@ function CardMesh({
   hovered: boolean;
   appearance?: CardInteractionAppearance;
   reduced: boolean;
-  onReady: (url: string) => void;
+  texture: Texture;
 }) {
-  const texture = useCardTexture(placed.url);
+  useCardTexture(texture);
   const root = useRef<Group>(null);
   const cardDrag = useSceneCardDrag(
     motion,
@@ -300,9 +254,6 @@ function CardMesh({
   const tiltX = placed.lane === "hand" ? 0 : -0.025;
   const tiltY = placed.lane === "hand" ? 0 : placed.angle * 0.003;
   useEffect(() => {
-    onReady(placed.url);
-  }, [onReady, placed.url]);
-  useEffect(() => {
     invalidate();
   }, [hovered, appearance, reduced, visible, invalidate]);
   useFrame((_, delta) => {
@@ -320,29 +271,6 @@ function CardMesh({
       hovered && (placed.lane === "hand" || placed.lane === "field") ? 46 : depth;
     if (Math.abs(nextY - desiredY) > 0.05) invalidate();
   });
-  // Fit the full source within the physical sleeve; never distort catalog images.
-  const sourceWidth = Number(texture.image.width),
-    sourceHeight = Number(texture.image.height);
-  const ratio = sourceWidth / sourceHeight;
-  const faceWidth = Math.min(width, height * ratio);
-  const faceHeight = Math.min(height, width / ratio);
-  // Shared corner scale for face and sleeve keeps the border width even around the arc.
-  const cornerRadius = faceWidth * 0.07;
-  const faceGeometry = useMemo(
-    () => cardFaceGeometry(faceWidth, faceHeight, cornerRadius),
-    [faceWidth, faceHeight, cornerRadius],
-  );
-  const sleeveGeometry = useMemo(
-    () => cardSleeveGeometry(width + 5, height + 5, cornerRadius + 2.5),
-    [width, height, cornerRadius],
-  );
-  useEffect(
-    () => () => {
-      faceGeometry.dispose();
-      sleeveGeometry.dispose();
-    },
-    [faceGeometry, sleeveGeometry],
-  );
   return (
     <>
       {depth >= 10 && !dragging && (
@@ -371,87 +299,48 @@ function CardMesh({
         position={[x + width / 2 - table.width / 2, table.height / 2 - y - height / 2, depth]}
         rotation={[tiltX, tiltY, angle]}
       >
-        <mesh castShadow receiveShadow geometry={sleeveGeometry}>
-          <meshStandardMaterial
-            color={edgeColor}
-            emissive={edgeColor}
-            emissiveIntensity={edgeIntensity}
-            metalness={0.42}
-            roughness={0.62}
-          />
-        </mesh>
-        <mesh position={[0, 0, 2]} receiveShadow geometry={faceGeometry}>
-          <meshStandardMaterial map={texture} roughness={0.86} metalness={0.03} color="#dedede" />
-        </mesh>
-        {placed.lane === "field" && placed.card.spent && (
-          <mesh position={[0, 0, 2.1]} geometry={faceGeometry}>
-            <meshBasicMaterial
-              color="#05090d"
-              transparent
-              opacity={0.16}
-              depthWrite={false}
-              toneMapped={false}
-            />
-          </mesh>
-        )}
+        <SleevedSceneCard
+          width={width}
+          height={height}
+          texture={texture}
+          border={2.5}
+          edgeColor={edgeColor}
+          glow={edgeIntensity}
+          dimmed={!placed.hidden && placed.lane === "field" && placed.card.spent}
+        />
       </group>
     </>
   );
 }
-/** A failed texture leaves its working DOM card visible. It does not break the match. */
-class TextureBoundary extends Component<
-  { children: ReactNode; onFailure?: () => void },
-  { failed: boolean }
-> {
-  componentDidCatch() {
-    this.props.onFailure?.();
-  }
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? null : this.props.children;
-  }
-}
-export default function Scene({
-  motion,
-  cards,
-  movingIds,
-  cardAppearances,
-  hovered,
-  reduced,
-  onReady,
-  onContextLost,
-  onArtworkError,
-  onProjection,
-  surfaceSrc,
-  fallbackMessage = "3D is unavailable. Open the Match menu to return to V1.",
-}: {
+type SceneProps = {
   motion: DragMotion<CardDragSource> | null;
   cards: WorldCard[];
   movingIds: ReadonlySet<string>;
   cardAppearances: Readonly<Record<string, CardInteractionAppearance>>;
   hovered: string | null;
   reduced: boolean;
-  onReady: (url: string) => void;
+  onAssets: (status: SceneTextureStatus) => void;
   onContextLost: () => void;
-  onArtworkError: () => void;
   onProjection: (projection: BoardProjection) => void;
   surfaceSrc: string;
   fallbackMessage?: string;
-}) {
+};
+
+export default function Scene(props: SceneProps) {
+  const {
+    onContextLost,
+    onProjection,
+    fallbackMessage = "3D is unavailable. Open the Match menu to return to V1.",
+  } = props;
   return (
-    <Canvas
+    <TabletopCanvas
       aria-label="Live Cyberpunk 3D card components"
       shadows
       camera={{ position: [0, 0, 1000], near: 100, far: 4000 }}
-      dpr={[1, 2]}
-      frameloop="demand"
+      // Supersample the small printed faces even on DPR-1 landscape screens.
+      dpr={2}
       gl={{ alpha: true, antialias: true }}
-      onCreated={({ gl }) => {
-        gl.domElement.addEventListener("webglcontextlost", onContextLost, { once: true });
-      }}
+      onUnavailable={onContextLost}
       fallback={<div role="status">{fallbackMessage}</div>}
     >
       <Camera onProjection={onProjection} />
@@ -471,60 +360,88 @@ export default function Scene({
         shadow-normalBias={0.6}
         shadow-radius={7}
       />
-      <TextureBoundary onFailure={onArtworkError}>
-        <Suspense fallback={null}>
-          <Surface surfaceSrc={surfaceSrc} />
-        </Suspense>
-      </TextureBoundary>
-      {cards
-        .filter((p) => p.url)
-        .map((p) => (
-          <TextureBoundary key={`${p.card.cardId}:${p.url}`} onFailure={onArtworkError}>
-            <Suspense fallback={null}>
-              {!p.hidden &&
-                p.lane === "field" &&
-                p.card.attachedGear.map((gear, index) => (
-                  <CardMesh
-                    key={gear.cardId}
-                    visible={!movingIds.has(p.card.cardId) && !movingIds.has(gear.cardId)}
-                    reduced={reduced}
-                    hovered={false}
-                    onReady={onReady}
-                    depth={7 - index * 3}
-                    placed={{
-                      ...p,
-                      card: gear,
-                      url: gear.imageUrl,
-                      rect: [
-                        p.rect[0],
-                        p.rect[1] + p.rect[3] * 0.24 * (index + 1),
-                        p.rect[2],
-                        p.rect[3],
-                      ],
-                    }}
-                  />
-                ))}
+      <BoardObjects {...props} />
+    </TabletopCanvas>
+  );
+}
+
+function BoardObjects({
+  cards,
+  surfaceSrc,
+  motion,
+  movingIds,
+  cardAppearances,
+  hovered,
+  reduced,
+  onAssets,
+}: SceneProps) {
+  const textures = useSceneTextures(
+    [
+      surfaceSrc,
+      ...cards.flatMap((card) =>
+        card.url ? [card.url, ...visibleGear(card).map((gear) => gear.imageUrl)] : [],
+      ),
+    ],
+    { loadTexture: loadBoardTexture, onStatus: onAssets },
+  );
+  const surface = textures.get(surfaceSrc)?.texture;
+  return (
+    <>
+      {surface && <Surface texture={surface} />}
+      {cards.map((p) => {
+        const texture = textures.get(p.url)?.texture;
+        // Transfer visual ownership only when the complete stack can replace the DOM.
+        if (!texture) return null;
+        const attachments = visibleGear(p);
+        const gearMeshes = attachments.flatMap((gear, index) => {
+          const gearTexture = textures.get(gear.imageUrl)?.texture;
+          return gearTexture ? [{ gear, index, texture: gearTexture }] : [];
+        });
+        if (gearMeshes.length !== attachments.length) return null;
+        return (
+          <Fragment key={p.card.cardId}>
+            {gearMeshes.map(({ gear, index, texture }) => (
               <CardMesh
-                motion={motion}
-                visible={!movingIds.has(p.card.cardId)}
-                // Overlapping field rows stack leftmost-on-top so every Unit's
-                // power badge stays readable; hovering pops a Unit to the front.
-                depth={
-                  p.lane === "hand"
-                    ? 14 + p.stackIndex * 4
-                    : p.lane === "field"
-                      ? 26 - Math.min(p.stackIndex, 15)
-                      : 10
-                }
-                placed={p}
-                appearance={p.hidden ? "idle" : (cardAppearances[p.card.cardId] ?? "idle")}
-                hovered={hovered === p.card.cardId}
+                key={gear.cardId}
+                texture={texture}
+                visible={!movingIds.has(p.card.cardId) && !movingIds.has(gear.cardId)}
                 reduced={reduced}
-                onReady={onReady}
+                hovered={false}
+                depth={7 - index * 3}
+                placed={{
+                  ...p,
+                  card: gear,
+                  url: gear.imageUrl,
+                  rect: [
+                    p.rect[0],
+                    p.rect[1] + p.rect[3] * 0.24 * (index + 1),
+                    p.rect[2],
+                    p.rect[3],
+                  ],
+                }}
               />
-            </Suspense>
-          </TextureBoundary>
-        ))}
-    </Canvas>
+            ))}
+            <CardMesh
+              motion={motion}
+              visible={!movingIds.has(p.card.cardId)}
+              // Overlapping field rows stack leftmost-on-top so every Unit's
+              // power badge stays readable; hovering pops a Unit to the front.
+              depth={
+                p.lane === "hand"
+                  ? 14 + p.stackIndex * 4
+                  : p.lane === "field"
+                    ? 26 - Math.min(p.stackIndex, 15)
+                    : 10
+              }
+              placed={p}
+              appearance={p.hidden ? "idle" : (cardAppearances[p.card.cardId] ?? "idle")}
+              hovered={hovered === p.card.cardId}
+              reduced={reduced}
+              texture={texture}
+            />
+          </Fragment>
+        );
+      })}
+    </>
   );
 }

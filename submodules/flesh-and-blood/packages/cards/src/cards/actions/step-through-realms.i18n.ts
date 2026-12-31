@@ -5,7 +5,8 @@ export const stepThroughRealmsI18n = defineFamilyI18n(stepThroughRealms, {
   en: {
     name: "Step through Realms",
     typeText: "Shadow Action",
-    text: 'Your next Shadow attack this turn gets +4{p} and "When this hits, create a Gate to i\'Arathael token."\nGo again',
+    text: ({ powerBonus }) =>
+      `Your next Shadow attack this turn gets +${powerBonus}{p} and "When this hits, create a Gate to i'Arathael token."\nGo again`,
   },
 });
 

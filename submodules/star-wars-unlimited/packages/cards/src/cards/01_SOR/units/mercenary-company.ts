@@ -46,14 +46,6 @@ export const swuMercenaryCompany = {
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_117_Mercenary_Company_a80a97ec0e.png",
     },
     {
-      id: "SHD_121",
-      artId: "946",
-      setCode: "SHD",
-      collectorNumber: "121",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_117_Mercenary_Company_a80a97ec0e.png",
-    },
-    {
       id: "3443386864",
       artId: "946",
       setCode: "SOR",

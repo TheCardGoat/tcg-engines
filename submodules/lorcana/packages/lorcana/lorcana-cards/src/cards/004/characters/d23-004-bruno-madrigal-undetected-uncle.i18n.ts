@@ -17,43 +17,43 @@ export const brunoMadrigalUndetectedUncleD23I18n: Record<Languages, I18nProperti
   },
   de: {
     name: "Bruno Madrigal",
-    version: "Undetected Uncle",
+    version: "Unentdeckter Onkel",
     text: [
       {
-        title: "<Evasive> (Only characters with Evasive can challenge this character.)",
+        title: "<Wendig>",
       },
       {
-        title: "You Just Have to See It",
+        title: "Du musst es nur erkennen",
         description:
-          "{E} — Name a card, then reveal the top card of your deck. If it's the named card, put that card into your hand and gain 3 lore. Otherwise, put it on the top of your deck.",
+          "{E} — Benenne eine Karte, decke danach die oberste Karte deines Decks auf. Falls es die benannte Karte ist, nimm sie auf deine Hand und sammle 3 Legenden. Falls nicht, lege sie zurück auf dein Deck.",
       },
     ],
   },
   fr: {
     name: "Bruno Madrigal",
-    version: "Undetected Uncle",
+    version: "Oncle inaperçu",
     text: [
       {
-        title: "<Evasive> (Only characters with Evasive can challenge this character.)",
+        title: "<Insaisissable>",
       },
       {
-        title: "You Just Have to See It",
+        title: "Il faut que tu voies ça!",
         description:
-          "{E} — Name a card, then reveal the top card of your deck. If it's the named card, put that card into your hand and gain 3 lore. Otherwise, put it on the top of your deck.",
+          "{E} — Nommez une carte puis révélez la carte du dessus de votre pioche. S'il s'agit de la carte nommée, ajoutez-la à votre main et gagnez 3 éclats de Lore. Sinon, remettez-la sur le dessus de votre pioche.",
       },
     ],
   },
   it: {
     name: "Bruno Madrigal",
-    version: "Undetected Uncle",
+    version: "Zio Nascosto",
     text: [
       {
-        title: "<Evasive> (Only characters with Evasive can challenge this character.)",
+        title: "<Sfuggente>",
       },
       {
-        title: "You Just Have to See It",
+        title: "Devi Solo Capirlo",
         description:
-          "{E} — Name a card, then reveal the top card of your deck. If it's the named card, put that card into your hand and gain 3 lore. Otherwise, put it on the top of your deck.",
+          "{E} — Nomina una carta, dopodiché rivela la prima carta del tuo mazzo. Se è la carta nominata, aggiungi quella carta alla tua mano e ottieni 3 leggenda. Altrimenti, mettila in cima al tuo mazzo.",
       },
     ],
   },

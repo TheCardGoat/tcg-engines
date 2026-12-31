@@ -8,13 +8,12 @@
   },
   "type": "module",
   "scripts": {
-    "check-types": "tsc --noEmit",
+    "check-types": "bun check --no-script",
     "start": "bun ./src/cli.ts",
     "test": "bun test __tests__"
   },
   "dependencies": {
     "@tcg/lorcana-cards": "workspace:*",
-    "@tcg/lorcana-types": "workspace:*",
     "mutative": "^1.1.0"
   },
   "devDependencies": {

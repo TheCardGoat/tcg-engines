@@ -82,21 +82,6 @@ export const thanatoticHemosynth: GrandArchiveCard<GrandArchiveAbilityDefinition
               },
             },
           ],
-          variables: [
-            {
-              symbol: "X",
-              kind: "derived",
-              amount: {
-                kind: "property",
-                subject: {
-                  kind: "bound",
-                  binding: "target-aenean-spell",
-                },
-                property: "reserve-cost",
-                basis: "base",
-              },
-            },
-          ],
           restrictions: [
             {
               kind: "static",
@@ -152,8 +137,7 @@ export const thanatoticHemosynth: GrandArchiveCard<GrandArchiveAbilityDefinition
                   amount: {
                     kind: "property",
                     subject: {
-                      kind: "bound",
-                      binding: "target-aenean-spell",
+                      kind: "candidate",
                     },
                     property: "reserve-cost",
                     basis: "base",

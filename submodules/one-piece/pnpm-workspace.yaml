@@ -6,10 +6,9 @@ packages:
 catalog:
   "@typescript/native": "npm:typescript@7.0.2"
   "@typescript/native-preview": "npm:typescript@7.0.2"
-  "@playwright/test": ^1.58.2
   "@types/node": ^24.12.0
+  cheerio: 1.2.0
   immer: ^11.1.8
-  phaser: ^3.90.0
   typescript: "npm:@typescript/typescript6@6.0.2"
   vite: "npm:@voidzero-dev/vite-plus-core@0.2.4"
   vite-plus: 0.2.4

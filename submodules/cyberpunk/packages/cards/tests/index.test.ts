@@ -9,6 +9,7 @@ import {
   getRawCardBySlug,
   pickCanonicalAndMergePrintings,
   rawCards,
+  CYBERPUNK_CATALOG_ONLY_SLUGS,
   RUNTIME_SET_CODES,
   structuredCards,
 } from "../src/index.ts";
@@ -114,7 +115,9 @@ test("every runtime-set generated card is consolidated into the canonical struct
   const catalog = createCardCatalog();
   const problems: string[] = [];
 
-  for (const card of cards.filter((card) => runtimeSetCodes.has(card.set.code))) {
+  for (const card of cards.filter(
+    (card) => runtimeSetCodes.has(card.set.code) && !CYBERPUNK_CATALOG_ONLY_SLUGS.has(card.slug),
+  )) {
     const canonical = mergedBySlug.get(card.slug);
     if (!canonical) {
       problems.push(`${card.set.code}:${card.slug} has no canonical structured card`);

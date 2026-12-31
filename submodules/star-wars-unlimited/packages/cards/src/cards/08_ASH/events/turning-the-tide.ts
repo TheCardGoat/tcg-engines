@@ -36,6 +36,22 @@ export const swuTurningTheTide = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010138_EN_Turning_the_Tide_f2f6ea3cb5.png",
     },
+    {
+      id: "0540955056",
+      artId: "swu-db:0540955056",
+      setCode: "ASH",
+      collectorNumber: "640",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/640.png",
+    },
+    {
+      id: "8142993418",
+      artId: "swu-db:8142993418",
+      setCode: "ASH",
+      collectorNumber: "402",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/402.png",
+    },
   ],
   abilities: [
     ability.action({

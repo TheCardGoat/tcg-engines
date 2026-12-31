@@ -22,7 +22,7 @@ export const fabPitchFamilies: FabPitchFamilyCatalog = {
     },
     variants: {
       blue: {
-        canonicalId: "2vfyA32UrTDEvWN89DzbY",
+        canonicalId: "HCbMWLPPRCr77JGmQqr6z",
         slug: "clambering-corpses-blue",
       },
     },

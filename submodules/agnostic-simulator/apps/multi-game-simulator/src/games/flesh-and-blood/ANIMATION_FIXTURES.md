@@ -1,68 +1,81 @@
-# FAB transfer playback
+# Flesh and Blood animation fixtures
 
-FAB has one gameplay animation primitive: `entityTransfer`. Compare the previous
-and next viewer presentation, then move each physical card whose displayed zone
-changed. Do not translate committed game events into choreography. Rules-stack
-entries are references to a physical source, not additional moving cards.
+Flesh and Blood uses two shared animation steps. `entityTransfer` moves a
+physical card between visible locations. `phaseChange` announces the current
+combat step or the next turn. The board updates life totals, priority and
+other state independently of these steps.
 
-`transfers.ts` owns the browser mapping, with one 440ms duration and a bounded
-45ms stagger. The final displayed board owns the destination, including combat
-chain retention and cards that resolve within one update. Flips, effects, value
-floats, phase holds, and other protocol step types are disabled for FAB. Their
-state and history still update. Draw and general movement use the shared audio
-cues; other sounds remain available for audition in the playground.
+## Card movement
 
-Cards leaving the stack or combat chain in the same update start together. A
-short brightness acknowledgment connects the resolving source and departing
-chain card without adding a separate lift or changing target eligibility styles.
-The destination board reflows for 200ms after the 440ms transfer.
+[The transfer mapper](./transfers.ts) compares the previous and next board
+for the current viewer. Each physical card moves to its displayed destination.
+A rules-stack entry can refer to an existing card. Do not animate another copy.
+Bind a pending attack to its displayed card in the combat workspace.
 
-Hidden-zone counts can conceal simultaneous movement, such as returning pitch
-and drawing in one update. The adapter's `state-transfers.ts` compares physical
-locations before and after the command and supplies viewer-safe location hints.
-These hints contain no event interpretation or timing. Public board identities
-win; anonymous slots may match only their corresponding zones. Never disclose a
-hidden physical identity or pair unrelated public cards by their shared zone.
+The [server adapter](../../../../../packages/flesh-and-blood/flesh-and-blood-server-adapter/src/state-transfers.ts)
+supplies location hints when private-zone counts conceal simultaneous moves,
+such as pitch returns and draws. Use the displayed locations for known cards.
+Match anonymous slots only when their zones and counts are unambiguous. Never
+expose a hidden card identifier.
 
-The shared transfer layer captures source and destination geometry, renders one
-moving card, suppresses duplicate board visuals, and restores the settled board.
-FAB changes public/private faces during the transfer so a card returning to a
-hidden hand is concealed before landing. Reduced motion replaces spatial travel
-with a 140ms source/destination crossfade; synchronization still settles directly.
-Missing geometry must not strand controls or hidden cards.
+When playback starts, the board shows the destination state. The shared layer
+hides duplicate artwork while the card moves. A card returning to a private
+zone must show the correct face for each viewer. A draw uses `card.draw`.
+All other transfers use `card.move`.
 
-## Playground
+## Timing and announcements
 
-Open `/animation-fixtures` and select Flesh and Blood. The protocol inventory
-lists one enabled transfer type and ten disabled types. The card transfer
-checklist links real engine fixtures for draw, pitch, play, arsenal, pitch return,
-chain cleanup, discard, banish, and charge to soul. The sequence rows exercise
-multiple movements. UI motion outside gameplay transfers is inventoried
-separately. “Ready” means a fixture is available, not that browser QA passed.
+[Shared timing values](../../../../../packages/protocol/src/animations/timing.ts)
+are in milliseconds. The [playback compiler](../../../../../packages/simulator-runtime/src/animation/compile-plan.ts)
+applies the player's speed once. At Normal, it multiplies each authored value by
+0.70 and rounds to the nearest millisecond.
 
-For each movement, inspect the source, in-flight card, and final destination at
-desktop and mobile widths. Verify one landing, viewer-safe imagery, preserved
-image aspect ratio, no leftover duplicate, and usable controls after settlement.
-Exercise rapid updates and reduced motion. A local fixture does not prove the
-live gateway path; server projection and live page wiring need separate checks.
+| Motion                           | Shared value | Authored ms | Normal ms |
+| -------------------------------- | ------------ | ----------: | --------: |
+| Card transfer                    | `transfer`   |         560 |       392 |
+| Delay between starts             | `stagger`    |         100 |        70 |
+| Maximum start delay              | `staggerCap` |         500 |       350 |
+| Layout adjustment after movement | `layout`     |         240 |       168 |
+| Reduced-motion crossfade         | `control`    |         157 |       110 |
 
-## Evidence status
+Cards leaving the stack or combat chain in one update start together. For
+other transfers, the mapper uses the card's position in the batch to set a
+bounded start delay. Layout adjustment follows the last transfer.
 
-Snapshot transfer, real-engine transfer, inventory, and playground component
-checks passed together (30 tests, 2026-09-10). The subsequent transfer and projection rerun passed 77 tests, including soul
-presentation and stricter hidden matching. The
-in-app browser renders the updated FAB inventory and its nine transfer links.
-Full desktop/mobile movement validation remains in progress. The app TypeScript
-check currently fails on existing auth, fixture, and other-game type errors;
-its output is not a passing gate.
+The adapter selects one announcement per update. A new turn takes precedence
+over a combat-step change. Otherwise, only the final combat step is shown.
+The browser starts the announcement when the last visible transfer ends,
+including any start delay. If no cards move, it starts immediately.
 
-Charge browser pass (2026-09-10): the Boltyn fixture initially failed because its
-history accessed private event receipts. The fixture driver now collects public
-command receipts directly; 65 focused harness/player-log tests pass. Playing
-Engulfing Light with Charge Bolt of Courage showed both transfers and settled
-with two cards left in hand and the Charged/Added to soul signal. The first
-in-flight capture exposed a duplicate pending attack at the generic stack
-anchor. Binding stack movement to the displayed entity fixed that duplicate in
-the second in-flight capture; all 23 transfer mapper tests pass afterward.
-Other transfer cases, mobile/reduced-motion checks, and the broad gate remain
-outstanding. This is partial browser evidence, not a completed validation matrix.
+At Normal, the turn announcement lasts 1,120 ms and uses `turn.change`.
+The combat-step announcement lasts 2,800 ms and uses `phase.change`.
+The announcement can remain visible after input resumes. It adds no time to
+the input lock.
+
+[The tabletop](./FleshAndBloodTabletop.tsx) passes the saved speed to the
+[shared animation provider](../../../../../packages/simulator-ui/src/animation/provider/createSimulatorAnimationScope.tsx).
+With system reduced motion, only transfers remain in the visual plan. They
+crossfade together without travel or layout adjustment. Setting speed to Off
+settles immediately. Sound remains available when enabled. Synchronization
+also replaces the board directly.
+
+## Inspect the fixtures
+
+Open `/animation-fixtures?game=flesh-and-blood`. The inventory lists two
+enabled step types and nine disabled types. It also lists nine transfer cases
+and separate examples of board feedback. A ready case has a fixture link.
+Its status does not certify browser coverage.
+
+| Fixture under `/flesh-and-blood/simulator/tests/` | What to check                                                                                                                                                                |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dual-target-open`                                | Play Snatch. Check that the combat-step announcement remains visible when priority actions become available. Resolve the hit, draw and close the chain.                      |
+| `phase-turn-announcement-lab`                     | End the turn. Complete any arsenal and pitch choices. Check that the next turn is announced after the last visible move.                                                     |
+| `pitch-stack-four-cards`                          | Choose the return order and confirm. Check the individual returns and draws.                                                                                                 |
+| `defender-zone-exit`                              | Play Into the Muck. Defense changes from two to zero as the cards leave. Confirm that Nimblism reaches banishment once and that controls unlock. Repeat with reduced motion. |
+| `boltyn-sabers-combo`                             | Play Engulfing Light and charge Bolt of Courage. Check for one attack card in the workspace and one arrival at the soul anchor.                                              |
+
+Check desktop and mobile layouts, rapid updates, hidden faces and the final
+card aspect ratio. The [transfer tests](./transfers.test.ts),
+[announcement tests](./testing/fab-nonblocking-announcement.integration.test.tsx)
+and [defender exit browser tests](../../../e2e/specs/fab-defender-zone-exit-animation.spec.ts)
+cover local behavior. Hosted matches require separate gateway and viewer checks.

@@ -38,6 +38,22 @@ export const swuImperialDefector = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010250_EN_Imperial_Defector_6fb40683b6.png",
     },
+    {
+      id: "1842299753",
+      artId: "swu-db:1842299753",
+      setCode: "ASH",
+      collectorNumber: "752",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/752.png",
+    },
+    {
+      id: "7722015674",
+      artId: "swu-db:7722015674",
+      setCode: "ASH",
+      collectorNumber: "514",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/514.png",
+    },
   ],
   abilities: [
     {

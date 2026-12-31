@@ -1,3 +1,4 @@
+import { playFromBanishedForTwoLess } from "../../authoring/banished-patterns.ts";
 import { defineCard } from "../../authoring/card.ts";
 import { fabCardIdentitiesByCanonicalId } from "../../generated/card-identities/actions/dimenxxional-vortex.generated.ts";
 import { bloodDebt } from "../shared/keywords.ts";
@@ -7,25 +8,7 @@ export const dimenxxionalVortex = defineCard(
   {
     keywords: [bloodDebt],
     abilities: {
-      mayPlayFromBanishedZoneIfDoCostsLess: {
-        kind: "static",
-        staticKind: "play",
-        playEffect: {
-          role: "permission",
-          fromZones: ["banished"],
-          optional: true,
-          then: {
-            type: "modify-numeric",
-            property: "cost",
-            op: "subtract",
-            amount: 2,
-            target: {
-              selector: "self",
-            },
-            duration: "while-condition",
-          },
-        },
-      },
+      ...playFromBanishedForTwoLess,
       eachHeroBanishesFromTheirArsenal: {
         kind: "resolution",
         effect: {

@@ -19,7 +19,7 @@ export const ursulaSeaWitchEpicI18n: Record<Languages, I18nProperties> = {
       {
         title: "Zu spät!",
         description:
-          "Jedes Mal, wenn dieser Charakter erkundet, wähle einen gegnerischen Charakter. Er wird zu Beginn seines nächsten Zuges nicht bereit gemacht.",
+          "Jedes Mal, wenn dieser Charakter erkundet, wähle einen gegnerischen Charakter. Jener wird zu Beginn seines nächsten Zuges nicht bereit gemacht.",
       },
     ],
   },

@@ -10,6 +10,7 @@ export const swuVergenceTemple = {
   id: "7204128611",
   rarity: "rare",
   aspects: ["vigilance"],
+  traits: ["lothal"],
   types: ["base"],
   setId: {
     set: "LOF",

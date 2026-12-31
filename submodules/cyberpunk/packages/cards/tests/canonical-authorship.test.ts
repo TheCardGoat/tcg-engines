@@ -72,7 +72,7 @@ describe("canonical card authorship", () => {
       }
     }
 
-    expect(structuredCards).toHaveLength(152);
+    expect(structuredCards).toHaveLength(155);
     expect(problems).toEqual([]);
   });
 });

@@ -2,8 +2,8 @@ export const FAB_FIRST_GAME_TUTORIAL_STORAGE_KEY = "tcg:flesh-and-blood:first-ga
 
 /**
  * Off until the guided-game copy matches the live rules. It currently misleads players.
- * Twin switch: `fabTutorialEnabled` in the platform web app's game matchmaking page.
- * Turn both on together. Matchmaking-only offers the guide and then redirects here.
+ * When enabling this, also add tutorialHref to the platform's Flesh and Blood
+ * matchmaking plugin so the demo card offers the guide.
  */
 export const FAB_FIRST_GAME_TUTORIAL_ENABLED = false;
 const PLAYER_LOCALE_STORAGE_KEY = "matchmaking.player.locale";

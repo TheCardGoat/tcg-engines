@@ -17,46 +17,46 @@ export const simbaPrideProtectorI18n: Record<Languages, I18nProperties> = {
   },
   de: {
     name: "Simba",
-    version: "Pride Protector",
+    version: "Stolzer Beschützer",
     text: [
       {
         title:
-          "<Shift> 3 (You may pay 3 {I} to play this on top of one of your characters named Simba.)",
+          "<Gestaltwandel> 3 (Du kannst 3 {I} zahlen, um diesen Charakter auf einen deiner Simba-Charaktere auszuspielen.)",
       },
       {
-        title: "Understand the Balance",
+        title: "Verstehe das Gleichgewicht",
         description:
-          "At the end of your turn, if this character is exerted, you may ready your other characters.",
+          "Am Ende deines Zuges, wenn dieser Charakter erschöpft ist, darfst du deine anderen Charaktere bereit machen.",
       },
     ],
   },
   fr: {
     name: "Simba",
-    version: "Pride Protector",
+    version: "Protecteur des Lions",
     text: [
       {
         title:
-          "<Shift> 3 (You may pay 3 {I} to play this on top of one of your characters named Simba.)",
+          "<Alter> 3 (Vous pouvez payer 3 {I} pour jouer ce personnage sur l'un de vos personnages Simba.)",
       },
       {
-        title: "Understand the Balance",
+        title: "Comprendre l'équilibre",
         description:
-          "At the end of your turn, if this character is exerted, you may ready your other characters.",
+          "À la fin de votre tour, si ce personnage est épuisé, vous pouvez redresser vos autres personnages.",
       },
     ],
   },
   it: {
     name: "Simba",
-    version: "Pride Protector",
+    version: "Protettore del Branco",
     text: [
       {
         title:
-          "<Shift> 3 (You may pay 3 {I} to play this on top of one of your characters named Simba.)",
+          "<Trasformazione> 3 (Puoi pagare 3 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Simba.)",
       },
       {
-        title: "Understand the Balance",
+        title: "Comprendere l'Equilibrio",
         description:
-          "At the end of your turn, if this character is exerted, you may ready your other characters.",
+          "Alla fine del tuo turno, se questo personaggio è impegnato, puoi preparare i tuoi altri personaggi.",
       },
     ],
   },

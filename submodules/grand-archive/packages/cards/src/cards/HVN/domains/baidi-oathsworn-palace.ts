@@ -50,8 +50,17 @@ export const baidiOathswornPalace: GrandArchiveCard<GrandArchiveAbilityDefinitio
                   zones: ["field"],
                   player: "controller",
                   filter: {
-                    kind: "type",
-                    oneOf: ["ALLY", "CHAMPION"],
+                    kind: "all",
+                    filters: [
+                      {
+                        kind: "type",
+                        oneOf: ["ALLY", "CHAMPION"],
+                      },
+                      {
+                        kind: "class",
+                        oneOf: ["RANGER"],
+                      },
+                    ],
                   },
                 },
               },

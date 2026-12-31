@@ -5,7 +5,7 @@ export const lineCrossersI18n: FleshAndBloodCardI18n = {
   locales: {
     en: {
       name: "Line Crossers",
-      text: "If you have the same {h} as a hero, it also counts as you having more {h} than them, and them having less {h} than you.\nBlade Break",
+      text: "If you have the same {h} as another hero, it also counts as you having more {h} than them, and them having less {h} than you.\nBlade Break",
       typeText: "Reviled Equipment - Arms",
     },
   },

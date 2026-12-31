@@ -88,13 +88,14 @@ export const desperateCavalier: GrandArchiveCard<GrandArchiveAbilityDefinition, 
                 },
                 {
                   kind: "rule-modification",
-                  mode: "allow",
                   action: "activate",
+                  actor: "controller",
+                  fromZone: "banishment",
                   subject: {
                     kind: "bound",
                     binding: "banished-cards",
                   },
-                  fromZone: "banishment",
+                  affectedSet: "locked",
                   duration: {
                     kind: "while-subjects-in-zone",
                     subjects: {
@@ -104,16 +105,28 @@ export const desperateCavalier: GrandArchiveCard<GrandArchiveAbilityDefinition, 
                     zone: "banishment",
                     scope: "per-object",
                   },
+                  mode: "allow",
                 },
                 {
                   kind: "rule-modification",
-                  mode: "add-cost",
                   action: "activate",
+                  actor: "controller",
+                  fromZone: "banishment",
                   subject: {
                     kind: "bound",
                     binding: "banished-cards",
                   },
-                  fromZone: "banishment",
+                  affectedSet: "locked",
+                  duration: {
+                    kind: "while-subjects-in-zone",
+                    subjects: {
+                      kind: "bound",
+                      binding: "banished-cards",
+                    },
+                    zone: "banishment",
+                    scope: "per-object",
+                  },
+                  mode: "add-cost",
                   cost: {
                     kind: "take-damage",
                     subject: {
@@ -122,15 +135,6 @@ export const desperateCavalier: GrandArchiveCard<GrandArchiveAbilityDefinition, 
                     },
                     amount: 2,
                     preventable: false,
-                  },
-                  duration: {
-                    kind: "while-subjects-in-zone",
-                    subjects: {
-                      kind: "bound",
-                      binding: "banished-cards",
-                    },
-                    zone: "banishment",
-                    scope: "per-object",
                   },
                 },
               ],

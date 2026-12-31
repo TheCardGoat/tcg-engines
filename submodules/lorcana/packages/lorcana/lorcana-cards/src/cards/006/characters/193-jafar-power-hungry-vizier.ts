@@ -35,7 +35,7 @@ export const jafarPowerhungryVizier: CharacterCard = {
   },
   text: [
     {
-      title: "YOU WILL BE PAID WHEN THE TIME COMES",
+      title: "YOU'LL GET WHAT'S COMING TO YOU",
       description:
         "During your turn, whenever a card is put into your inkwell, deal 1 damage to chosen character.",
     },
@@ -55,8 +55,8 @@ export const jafarPowerhungryVizier: CharacterCard = {
         type: "deal-damage",
       },
       id: "1w6-1",
-      name: "YOU WILL BE PAID WHEN THE TIME COMES",
-      text: "YOU WILL BE PAID WHEN THE TIME COMES During your turn, whenever a card is put into your inkwell, deal 1 damage to chosen character.",
+      name: "YOU'LL GET WHAT'S COMING TO YOU",
+      text: "YOU'LL GET WHAT'S COMING TO YOU During your turn, whenever a card is put into your inkwell, deal 1 damage to chosen character.",
       condition: {
         type: "your-turn",
       },

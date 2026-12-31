@@ -24,7 +24,7 @@ export function createDragMotion<T>() {
   };
   return {
     getSnapshot: () => session,
-    subscribe(listener: () => void) {
+    subscribe: (listener: () => void) => {
       listeners.add(listener);
       return () => {
         listeners.delete(listener);

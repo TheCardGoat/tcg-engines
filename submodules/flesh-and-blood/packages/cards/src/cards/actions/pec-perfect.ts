@@ -10,12 +10,11 @@ export const pecPerfect = definePitchFamily(fabPitchFamilies["pec-perfect"], {
         kind: "event",
         event: {
           name: "defend",
+          grouping: "individual",
           actor: {
             kind: "any",
           },
-          observes: {
-            kind: "none",
-          },
+          observes: { kind: "source", selector: "defended-attack" },
           target: {
             kind: "any",
           },

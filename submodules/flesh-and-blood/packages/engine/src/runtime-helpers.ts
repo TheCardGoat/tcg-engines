@@ -66,7 +66,7 @@ export function objectControllerSeat(
 
 /** First declared object/player is the printed “they” for later target-controller scans. */
 export function targetControllerFromDeclaredTargets(
-  state: FabMatchState,
+  state: FabRulesSnapshot,
   declared: FabTargetMap | undefined,
 ): string | undefined {
   if (!declared) return undefined;
@@ -87,7 +87,7 @@ export function targetControllerFromDeclaredTargets(
 }
 
 export function seatsForUnrestrictedObjectTarget(
-  state: FabMatchState,
+  state: FabRulesSnapshot,
   controllerId: string,
   player: import("@tcg/flesh-and-blood-types").FabPlayer | undefined,
   zones: readonly string[],
@@ -97,18 +97,6 @@ export function seatsForUnrestrictedObjectTarget(
   if (player) return explicit;
   if (zones.some((zone) => PUBLIC_OBJECT_TARGET_ZONES.has(zone))) return state.playerIds;
   return explicit;
-}
-
-export function filterWantsControlledDagger(filter: unknown): boolean {
-  if (!filter || typeof filter !== "object") return false;
-  const record = filter as {
-    subtypes?: readonly string[];
-    typeBox?: { subtypes?: readonly string[] };
-  };
-  return (
-    record.subtypes?.includes("Dagger") === true ||
-    record.typeBox?.subtypes?.includes("Dagger") === true
-  );
 }
 
 export function isCurrentFabSnapshot(value: unknown): value is FabRulesSnapshot {

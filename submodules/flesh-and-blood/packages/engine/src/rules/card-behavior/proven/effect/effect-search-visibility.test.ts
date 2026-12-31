@@ -98,7 +98,8 @@ describe("effect: search — CR 8.5.19c/d", () => {
       effect: {
         type: "search",
         zones: ["graveyard"],
-        filter: { name: "Nimblism" } as never,
+        filter: { name: "Nimblism" },
+        mayFail: true,
         to: { zone: "hand" },
         count: 1,
         player: "opponent",

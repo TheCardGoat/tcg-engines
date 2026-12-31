@@ -29,6 +29,7 @@ export const neverGonnaLetYouCry: ActionCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_5d9724819f8f4be5a547bc0df59ed556",
+    tcgPlayer: "722380",
   },
   text: [
     {

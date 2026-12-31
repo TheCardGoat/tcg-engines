@@ -14,6 +14,7 @@ export const phoenixBannermanChest = definePitchFamily(
           steps: [
             {
               type: "search",
+              reveal: true,
               zones: ["deck"],
               filter: {
                 name: "Phoenix Flame",

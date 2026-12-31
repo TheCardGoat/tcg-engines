@@ -1,8 +1,30 @@
-import { Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
+import { simulatorLocale } from "./i18n/locale";
+import {
+  Links,
+  Meta,
+  Outlet,
+  Scripts,
+  ScrollRestoration,
+  useLocation,
+  useLoaderData,
+} from "react-router";
 import { useEffect } from "react";
+import type { MetaFunction } from "react-router";
+import {
+  getSimulatorSocialMetadata,
+  simulatorSocialMetaDescriptors,
+} from "@tcg/game-page-contract/simulator-social";
+import {
+  MATCH_INTRO_CRITICAL_CSS,
+  MATCH_INTRO_BOOTSTRAP,
+  MATCH_INTRO_SHELL,
+  resumeMatchIntro,
+} from "@tcg/shared/match-intro";
+import "@tcg/shared/match-intro/styles.css";
 import type { ClientLoaderFunctionArgs, LoaderFunctionArgs } from "react-router";
 import "@mantine/core/styles.css";
 import { MantineProvider } from "@mantine/core";
+import { createColorSchemeStorage } from "./simulator/settings/color-scheme-storage";
 import { isPlayableGameSlug, type PlayableGameSlug } from "@tcg/protocol";
 import { CanonicalUserSettingsSchema, type CanonicalUserSettings } from "@tcg/game-page-contract";
 import type { GatewayTicket } from "@tcg/simulator-runtime/gateway";
@@ -22,12 +44,31 @@ import {
   type SimulatorSettings,
 } from "./simulator/settings/simulator-settings";
 
+import { CompetitionAnnouncements } from "./components/competition/CompetitionAnnouncements";
 import "./app.css";
 import "@tcg/simulator-ui/styles/theme.css";
 // The FAB sideboard is a lazy route with a dense, fixed-height card grid.
 // Keep its layout CSS in the initial document so card and footer geometry is
 // reserved before the route module and remote board art finish loading.
 import "./games/flesh-and-blood/flesh-and-blood.css";
+// Riftbound practice streams its board HTML from a lazy game module. Include
+// its geometry in the first stylesheet so card backs cannot fill the viewport
+// before hydration loads that module's CSS.
+import "./games/riftbound/riftbound.css";
+import "./games/riftbound/riftbound-card-fallback.css";
+import "./games/riftbound/riftbound-arena.css";
+import "./games/riftbound/riftbound-board-layout.css";
+import "./games/riftbound/riftbound-runes.css";
+import "./games/riftbound/riftbound-match-opening.css";
+
+export const meta: MetaFunction = ({ location }) => {
+  const social = getSimulatorSocialMetadata(
+    new URL(location.pathname + location.search, "https://tcg.online"),
+  );
+  return social ? simulatorSocialMetaDescriptors(social) : [];
+};
+
+const colorSchemeManager = createColorSchemeStorage();
 
 export type SimulatorAuthBootstrapStatus =
   | "ready"
@@ -48,19 +89,29 @@ export type SimulatorAuthBootstrapResult = {
 };
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  const { pathname } = useLocation();
-  const cyberpunkMatch = /^\/cyberpunk\/simulator\/matches\/[^/]+\/games\/[^/]+\/?$/.test(pathname);
-  const matchBackground = cyberpunkMatch ? { backgroundColor: "#08090d" } : undefined;
+  useEffect(() => {
+    resumeMatchIntro();
+  }, []);
+  const location = useLocation();
+  const { pathname } = location;
+  const darkMatch =
+    /^\/(?:cyberpunk|alpha-clash)\/simulator\/matches\/[^/]+\/games\/[^/]+\/?$/.test(pathname);
+  const matchBackground = darkMatch ? { backgroundColor: "#08090d" } : undefined;
   return (
-    <html lang="en" style={matchBackground}>
+    <html lang={simulatorLocale(location)} style={matchBackground} suppressHydrationWarning>
       <head>
         <meta charSet="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <Meta />
         <Links />
+        <style dangerouslySetInnerHTML={{ __html: MATCH_INTRO_CRITICAL_CSS }} />
+        <script dangerouslySetInnerHTML={{ __html: MATCH_INTRO_BOOTSTRAP }} />
       </head>
       <body style={matchBackground}>
-        <MantineProvider defaultColorScheme="dark">{children}</MantineProvider>
+        <div dangerouslySetInnerHTML={{ __html: MATCH_INTRO_SHELL }} />
+        <MantineProvider defaultColorScheme="dark" colorSchemeManager={colorSchemeManager}>
+          {children}
+        </MantineProvider>
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -153,9 +204,11 @@ export function headers() {
 }
 
 export default function Root() {
-  const { pathname } = useLocation();
+  const data = useLoaderData<typeof loader>();
+  const { pathname, search } = useLocation();
   const game = pathname.split("/")[1];
   useEffect(() => {
+    if (getSimulatorSocialMetadata(new URL(pathname + search, "https://tcg.online"))) return;
     // Live boards and indexable deck pages own their more specific titles.
     if (
       /\/simulator\/matches\/[^/]+\/games\/[^/]+/.test(pathname) ||
@@ -164,8 +217,15 @@ export default function Root() {
       return;
     const name = game && isGameSlug(game) && game !== "lorcana" ? getGameMeta(game)?.name : null;
     document.title = name ? `${name} | TCG Online` : "TCG Online";
-  }, [game, pathname]);
-  return <Outlet />;
+  }, [game, pathname, search]);
+  return (
+    <>
+      <Outlet />
+      {!data.sessionRoute && data.auth?.user?.id && data.gameSlug && isGameSlug(data.gameSlug) && (
+        <CompetitionAnnouncements gameSlug={data.gameSlug} userId={data.auth.user.id} />
+      )}
+    </>
+  );
 }
 
 interface UserSettingsResponse {

@@ -3,8 +3,11 @@
  * 4.3 action phase, 4.4 end phase, 4.5 ending a game.
  */
 import { describe, expect, it } from "vite-plus/test";
+import { expectFabCard } from "../../../testing/fluent-assert.ts";
 import { FabTestEngine } from "../../../testing/test-engine.ts";
 import { bravo, dash, nimblismBlue, snatchRed } from "../../fixtures.ts";
+import { might } from "../../../../../cards/src/cards/tokens/might.ts";
+import { sigilOfSolaceRed } from "../../../../../cards/src/cards/instants/sigil-of-solace.ts";
 import { yorickWeaverOfTales } from "../../../../../cards/src/cards/heroes/yorick-weaver-of-tales.ts";
 
 const intellectThreeHero = {
@@ -306,6 +309,44 @@ describe("CR 4 — Game Structure", () => {
     expect(First.life()).toBe(11);
     expect(Second.life()).toBe(11);
     expect(game.turn()).toBe(2);
+  });
+
+  it("4.2.1: resolves the next player's Might before opening action priority", () => {
+    const game = FabTestEngine.start(
+      { hero: bravo, hand: [sigilOfSolaceRed], deck: 8 },
+      { hero: dash, arena: [might], hand: [sigilOfSolaceRed], deck: 8 },
+      { autoPassPriority: false, autoPitch: false, pitchStack: "manual" },
+    );
+    const second = game.as(dash);
+    expect(second.zone("arena")).toContain(might.canonicalId);
+    game.as(bravo).endTurn();
+
+    expect(second.zone("arena")).not.toContain(might.canonicalId);
+    expect(game.getState().rulesStack).toHaveLength(0);
+    expect(game.getState().phase).toBe("action");
+    expect(game.getPriorityPlayerId()).toBe(second.id);
+    expect(game.getRuntime().enumerateMoves(second.id)).toContain("begin-play");
+  });
+
+  it("4.4.3d: only the turn player's permanents untap before the next turn", () => {
+    const game = FabTestEngine.start(
+      { hero: bravo, heroState: { tapped: true }, hand: [], deck: 8 },
+      { hero: dash, heroState: { tapped: true }, hand: [], deck: 8 },
+      { autoPassPriority: false, autoPitch: false, pitchStack: "manual" },
+    );
+    const first = game.as(bravo);
+    const second = game.as(dash);
+    expectFabCard(first, bravo).toBeTapped();
+    expectFabCard(second, dash).toBeTapped();
+
+    first.endTurn();
+    expect(game.turn()).toBe(2);
+    expectFabCard(first, bravo).toBeReady();
+    expectFabCard(second, dash).toBeTapped();
+
+    second.endTurn();
+    expect(game.turn()).toBe(3);
+    expectFabCard(second, dash).toBeReady();
   });
 
   it("4.4.3e: resource points are lost at end of turn", () => {

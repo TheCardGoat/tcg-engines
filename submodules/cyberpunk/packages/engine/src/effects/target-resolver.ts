@@ -6,6 +6,7 @@ import type {
   Comparison,
   NumericValue,
   RelativePlayer,
+  StructuredCardDefinition,
 } from "@tcg/cyberpunk-types";
 import { legendsInPlay, unitsAndLegendsInPlay } from "@tcg/cyberpunk-types";
 import type { CardInstanceId, PlayerId } from "../types/branded.ts";
@@ -23,11 +24,48 @@ export interface ResolutionContext {
   readonly abilityIndex: number;
   readonly contextTargets: Record<string, string[]>;
   readonly boundTargets: Record<string, string[]>;
+  /** Last field facts relevant to the resolving DEFEATED effect. */
+  readonly defeatedSourceSnapshot?: DefeatedCardSnapshot;
+  readonly defeatedHostSnapshot?: { id: CardInstanceId; snapshot: DefeatedCardSnapshot };
+}
+
+/** Restore the current DEFEATED effect's historical facts after a choice. */
+function withDefeatedContext(ctx: ResolutionContext): ResolutionContext {
+  if (ctx.defeatedSourceSnapshot) return ctx;
+  const current = ctx.state.G.turnMetadata.currentTrigger;
+  if (
+    !current ||
+    current.kind !== "authored" ||
+    current.sourceCardId !== ctx.sourceCardId ||
+    current.abilityIndex !== ctx.abilityIndex ||
+    current.event.type !== "cardDefeated" ||
+    current.event.cardId !== ctx.sourceCardId
+  )
+    return ctx;
+  const source = ctx.state.G.cardIndex[ctx.sourceCardId];
+  const ability = source
+    ? (defOf(source) as StructuredCardDefinition).abilities[current.abilityIndex]
+    : undefined;
+  if (ability?.trigger?.trigger !== "defeated") return ctx;
+  return {
+    ...ctx,
+    defeatedSourceSnapshot: current.event.snapshot,
+    ...(ability.source?.selector === "host" && current.event.hostId && current.event.hostSnapshot
+      ? { defeatedHostSnapshot: { id: current.event.hostId, snapshot: current.event.hostSnapshot } }
+      : {}),
+  };
+}
+
+function defeatedSnapshotFor(id: string, ctx: ResolutionContext): DefeatedCardSnapshot | undefined {
+  if (id === ctx.sourceCardId) return ctx.defeatedSourceSnapshot;
+  if (id === ctx.defeatedHostSnapshot?.id) return ctx.defeatedHostSnapshot.snapshot;
+  return undefined;
 }
 
 export type TargetOptionValidation = "valid" | "invalid" | "deferred";
 
 export function resolveTarget(target: TargetDSL, ctx: ResolutionContext): string[] {
+  ctx = withDefeatedContext(ctx);
   switch (target.selector) {
     case "self":
       return [ctx.sourceCardId as string];
@@ -188,20 +226,50 @@ function controllerMatches(
   }
 }
 
+type CardPredicateContext = {
+  sourceCardId: CardInstanceId | undefined;
+  sourcePlayerId: PlayerId;
+  defeatedSourceSnapshot?: DefeatedCardSnapshot;
+  defeatedHostSnapshot?: { id: CardInstanceId; snapshot: DefeatedCardSnapshot };
+};
+
 type CardPredicate = (
   card: CardInstance,
   target: CardTargetDSL,
-  ctx: { sourceCardId: CardInstanceId | undefined; sourcePlayerId: PlayerId },
+  ctx: CardPredicateContext,
 ) => boolean;
+
+function predicateSnapshot(
+  card: CardInstance,
+  ctx: CardPredicateContext,
+): DefeatedCardSnapshot | undefined {
+  if (card.instanceId === ctx.sourceCardId) return ctx.defeatedSourceSnapshot;
+  if (card.instanceId === ctx.defeatedHostSnapshot?.id) return ctx.defeatedHostSnapshot.snapshot;
+  return undefined;
+}
+
+function powerForResolution(ctx: ResolutionContext, id: string): number {
+  return defeatedSnapshotFor(id, ctx)?.effectivePower ?? getEffectivePower(ctx.state, id);
+}
 
 /** Every selector field is either checked on one card or evaluated in the selection pass. */
 const CARD_TARGET_CHECKS = {
   selector: () => true,
   controller: (card, target, ctx) =>
-    controllerMatches(card.controllerId, target.controller, ctx.sourcePlayerId),
+    controllerMatches(
+      predicateSnapshot(card, ctx)?.controllerId ?? card.controllerId,
+      target.controller,
+      ctx.sourcePlayerId,
+    ),
   zones: (card, target) => !target.zones || target.zones.includes(card.zone),
-  cardTypes: (card, target) => !target.cardTypes || hasAnyEffectiveCardType(card, target.cardTypes),
-  colors: (card, target) => !target.colors || target.colors.includes(defOf(card).color),
+  cardTypes: (card, target, ctx) =>
+    !target.cardTypes ||
+    (predicateSnapshot(card, ctx)
+      ? target.cardTypes.some((type) => predicateSnapshot(card, ctx)!.cardTypes.includes(type))
+      : hasAnyEffectiveCardType(card, target.cardTypes)),
+  colors: (card, target, ctx) =>
+    !target.colors ||
+    target.colors.includes(predicateSnapshot(card, ctx)?.color ?? defOf(card).color),
   classifications: (card, target) =>
     !target.classifications ||
     defOf(card).classifications.some((classification) =>
@@ -210,8 +278,12 @@ const CARD_TARGET_CHECKS = {
   keywords: (card, target) =>
     !target.keywords?.length ||
     defOf(card).keywords.some((keyword) => target.keywords!.includes(keyword)),
-  state: (card, target) => !target.state || card.meta.spent === (target.state === "spent"),
-  face: (card, target) => !target.face || card.meta.faceDown === (target.face === "faceDown"),
+  state: (card, target, ctx) =>
+    !target.state ||
+    (predicateSnapshot(card, ctx)?.spent ?? card.meta.spent) === (target.state === "spent"),
+  face: (card, target, ctx) =>
+    !target.face ||
+    (predicateSnapshot(card, ctx)?.faceDown ?? card.meta.faceDown) === (target.face === "faceDown"),
   minCost: (card, target) =>
     target.minCost === undefined || (defOf(card).cost ?? 0) >= target.minCost,
   maxCost: (card, target) =>
@@ -223,13 +295,18 @@ const CARD_TARGET_CHECKS = {
   maxPowerOfGigValueOf: "selection",
   excludeSelf: (card, target, ctx) => !target.excludeSelf || card.instanceId !== ctx.sourceCardId,
   excludeOf: "selection",
-  hasAttachedCards: (card, target) =>
+  hasAttachedCards: (card, target, ctx) =>
     target.hasAttachedCards === undefined ||
-    card.meta.attachedGearIds.length > 0 === target.hasAttachedCards,
-  hasLag: (card, target) => target.hasLag === undefined || card.meta.hasLag === target.hasLag,
-  playedThisTurn: (card, target) =>
+    (predicateSnapshot(card, ctx)?.attachedGearIds ?? card.meta.attachedGearIds).length > 0 ===
+      target.hasAttachedCards,
+  hasLag: (card, target, ctx) =>
+    target.hasLag === undefined ||
+    (predicateSnapshot(card, ctx)?.hasLag ?? card.meta.hasLag) === target.hasLag,
+  playedThisTurn: (card, target, ctx) =>
     target.playedThisTurn === undefined ||
-    (card.meta.playedThisTurn ?? card.meta.hasLag) === target.playedThisTurn,
+    (predicateSnapshot(card, ctx)?.playedThisTurn ??
+      card.meta.playedThisTurn ??
+      card.meta.hasLag) === target.playedThisTurn,
   attachedTo: "selection",
   costEqualsGigValueOf: "selection",
   powerEqualsGigValueOf: "selection",
@@ -241,7 +318,7 @@ const CARD_TARGET_CHECKS = {
 export function cardMatchesPerCardPredicates(
   card: CardInstance,
   target: CardTargetDSL,
-  ctx: { sourceCardId: CardInstanceId | undefined; sourcePlayerId: PlayerId },
+  ctx: CardPredicateContext,
 ): boolean {
   for (const key of Object.keys(CARD_TARGET_CHECKS) as (keyof CardTargetDSL)[]) {
     const check = CARD_TARGET_CHECKS[key];
@@ -344,17 +421,23 @@ function getCardCandidates(
 ): CardInstance[] {
   let candidates = Object.values(ctx.state.G.cardIndex).filter(
     (card) =>
-      (playerId === undefined || card.controllerId === playerId) &&
+      // A resolving Program is outside game areas (CR 4.14.2). General
+      // card selectors must not discover it as an ordinary area card.
+      (card.zone !== "resolving" || target.zones?.includes("resolving") === true) &&
+      (playerId === undefined ||
+        (predicateSnapshot(card, ctx)?.controllerId ?? card.controllerId) === playerId) &&
       cardMatchesPerCardPredicates(card, target, ctx),
   );
 
   if (target.maxCostOf) {
     const refIds = resolveTarget(target.maxCostOf, ctx);
-    const refCosts = refIds.map((id) => {
+    const refCosts = refIds.flatMap((id) => {
       const card = ctx.state.G.cardIndex[id];
-      return card ? (defOf(card).cost ?? 0) : 0;
+      return card ? [defOf(card).cost ?? 0] : [];
     });
-    const maxRefCost = refCosts.length > 0 ? Math.max(...refCosts) : Infinity;
+    // A missing reference (e.g. no discarded card) cannot set a cost limit.
+    if (refCosts.length === 0) return [];
+    const maxRefCost = Math.max(...refCosts);
     candidates = candidates.filter((c) => {
       const cost = defOf(c).cost ?? 0;
       return cost <= maxRefCost;
@@ -363,26 +446,24 @@ function getCardCandidates(
 
   if (target.minPower !== undefined) {
     candidates = candidates.filter((c) => {
-      const power = getEffectivePower(ctx.state, c.instanceId as string);
+      const power = powerForResolution(ctx, c.instanceId as string);
       return power >= target.minPower!;
     });
   }
 
   if (target.maxPower !== undefined) {
     candidates = candidates.filter((c) => {
-      const power = getEffectivePower(ctx.state, c.instanceId as string);
+      const power = powerForResolution(ctx, c.instanceId as string);
       return power <= target.maxPower!;
     });
   }
 
   if (target.lowestPower) {
     const lowestPower = Math.min(
-      ...candidates.map((candidate) =>
-        getEffectivePower(ctx.state, candidate.instanceId as string),
-      ),
+      ...candidates.map((candidate) => powerForResolution(ctx, candidate.instanceId as string)),
     );
     candidates = candidates.filter(
-      (candidate) => getEffectivePower(ctx.state, candidate.instanceId as string) === lowestPower,
+      (candidate) => powerForResolution(ctx, candidate.instanceId as string) === lowestPower,
     );
   }
 
@@ -399,7 +480,7 @@ function getCardCandidates(
       .map((d) => d.faceValue);
     const maxGigValue = gigValues.length > 0 ? Math.max(...gigValues) : -Infinity;
     candidates = candidates.filter(
-      (c) => getEffectivePower(ctx.state, c.instanceId as string) <= maxGigValue,
+      (c) => powerForResolution(ctx, c.instanceId as string) <= maxGigValue,
     );
   }
 
@@ -430,11 +511,11 @@ function getCardCandidates(
   if (target.powerLessThanAnyOf) {
     const refIds = resolveTarget(target.powerLessThanAnyOf, ctx);
     const refPowers = refIds
-      .map((id) => getEffectivePower(ctx.state, id))
+      .map((id) => powerForResolution(ctx, id))
       .filter((p): p is number => typeof p === "number");
     const maxRefPower = refPowers.length > 0 ? Math.max(...refPowers) : -Infinity;
     candidates = candidates.filter(
-      (c) => getEffectivePower(ctx.state, c.instanceId as string) < maxRefPower,
+      (c) => powerForResolution(ctx, c.instanceId as string) < maxRefPower,
     );
   }
 
@@ -445,7 +526,7 @@ function getCardCandidates(
       .filter(Boolean)
       .map((d) => d.faceValue);
     candidates = candidates.filter((c) =>
-      gigValues.includes(getEffectivePower(ctx.state, c.instanceId as string)),
+      gigValues.includes(powerForResolution(ctx, c.instanceId as string)),
     );
   }
 
@@ -573,6 +654,7 @@ export function countFriendlyGigPairs(ctx: ResolutionContext): number {
 }
 
 export function evaluateCondition(condition: Condition, ctx: ResolutionContext): boolean {
+  ctx = withDefeatedContext(ctx);
   switch (condition.condition) {
     case "streetCred": {
       const streetCred = computeComparableStreetCred(condition.controller, ctx);
@@ -629,13 +711,14 @@ export function evaluateCondition(condition: Condition, ctx: ResolutionContext):
       if (ids.length === 0) return false;
       const card = ctx.state.G.cardIndex[ids[0]!];
       if (!card) return false;
+      const snapshot = defeatedSnapshotFor(ids[0]!, ctx);
       if (condition.state !== undefined) {
         const isSpent = condition.state === "spent";
-        if (card.meta.spent !== isSpent) return false;
+        if ((snapshot?.spent ?? card.meta.spent) !== isSpent) return false;
       }
       if (condition.face !== undefined) {
         const isFaceDown = condition.face === "faceDown";
-        if (card.meta.faceDown !== isFaceDown) return false;
+        if ((snapshot?.faceDown ?? card.meta.faceDown) !== isFaceDown) return false;
       }
       return true;
     }
@@ -678,14 +761,18 @@ export function evaluateCondition(condition: Condition, ctx: ResolutionContext):
       const ids = resolveTarget(condition.target, ctx);
       if (ids.length === 0) return false;
       const card = ctx.state.G.cardIndex[ids[0]!];
-      return card?.meta.hasLag ?? false;
+      return defeatedSnapshotFor(ids[0]!, ctx)?.hasLag ?? card?.meta.hasLag ?? false;
     }
 
     case "hasStolenGigThisTurn": {
       const ids = resolveTarget(condition.target, ctx);
       if (ids.length === 0) return false;
       const card = ctx.state.G.cardIndex[ids[0]!];
-      return card?.meta.hasStolenGigThisTurn ?? false;
+      return (
+        defeatedSnapshotFor(ids[0]!, ctx)?.hasStolenGigThisTurn ??
+        card?.meta.hasStolenGigThisTurn ??
+        false
+      );
     }
 
     case "hasGigAtMaxValue": {
@@ -731,14 +818,16 @@ export function evaluateCondition(condition: Condition, ctx: ResolutionContext):
     }
 
     case "hasGigCount": {
-      const playerId = resolveRelativePlayer(condition.controller, ctx);
-      const player = ctx.state.G.players[playerId as string];
-      if (!player) return false;
-      const matchingGigs = player.gigArea
-        .map((id) => ctx.state.G.gigDice[id as string])
-        .filter(
-          (die) => die && (condition.minValue === undefined || die.faceValue >= condition.minValue),
-        );
+      const matchingGigs = resolveGigTarget(
+        {
+          selector: "gig",
+          controller: condition.controller,
+          amount: "all",
+          minValue: condition.minValue,
+          maxValue: condition.maxValue,
+        },
+        ctx,
+      );
       return compareValues(matchingGigs.length, condition.comparison, condition.value);
     }
 
@@ -781,6 +870,9 @@ export function evaluateCondition(condition: Condition, ctx: ResolutionContext):
         return false;
       }
       if (attack.kind !== condition.kind) return false;
+      if (condition.kind === "fight" && attack.step !== "fight" && attack.step !== "fightResult")
+        return false;
+      if (condition.kind === "direct" && attack.step !== "steal") return false;
       if (!condition.opponent) return true;
       const opponentId =
         (attack.attackerId as string) === targetId ? attack.defenderId : attack.attackerId;
@@ -811,7 +903,11 @@ export function evaluateCondition(condition: Condition, ctx: ResolutionContext):
       if (!card) return false;
       const stat =
         condition.property === "power"
-          ? getEffectivePower(ctx.state, ids[0]!)
+          ? ids[0] === ctx.sourceCardId && ctx.defeatedSourceSnapshot
+            ? ctx.defeatedSourceSnapshot.effectivePower
+            : ids[0] === ctx.defeatedHostSnapshot?.id
+              ? ctx.defeatedHostSnapshot.snapshot.effectivePower
+              : getEffectivePower(ctx.state, ids[0]!)
           : (defOf(card).cost ?? 0);
       return compareValues(stat, condition.comparison, condition.value);
     }
@@ -820,7 +916,9 @@ export function evaluateCondition(condition: Condition, ctx: ResolutionContext):
       const ids = resolveTarget(condition.target, ctx);
       return ids.some((id) => {
         const card = ctx.state.G.cardIndex[id];
-        return card ? defOf(card).name === condition.name : false;
+        if (!card) return false;
+        const name = defOf(card).name;
+        return name === condition.name || name.split(" & ").includes(condition.name);
       });
     }
 
@@ -910,11 +1008,47 @@ function compareValues(left: number, op: Comparison, right: number): boolean {
   }
 }
 
+/** A count of Gear equipped to a defeated effect's source uses its last equipment.
+ * This is only used for numeric information, never as a live movement target. */
+function resolveCountTarget(target: TargetDSL, ctx: ResolutionContext): string[] {
+  const live = resolveTarget(target, ctx);
+  if (target.selector !== "card" || !target.attachedTo) return live;
+  const parents = resolveTarget(target.attachedTo, ctx);
+  const snapshots = [
+    ...(ctx.defeatedSourceSnapshot
+      ? [{ id: ctx.sourceCardId, snapshot: ctx.defeatedSourceSnapshot }]
+      : []),
+    ...(ctx.defeatedHostSnapshot ? [ctx.defeatedHostSnapshot] : []),
+  ].filter(({ id }) => parents.includes(id));
+  if (snapshots.length === 0) return live;
+  const cards = { ...ctx.state.G.cardIndex };
+  const historicalGear = new Set<string>();
+  for (const { id, snapshot } of snapshots) {
+    const host = cards[id];
+    if (host)
+      cards[id] = {
+        ...host,
+        zone: snapshot.zone,
+        meta: { ...host.meta, attachedGearIds: snapshot.attachedGearIds },
+      };
+    for (const gearId of snapshot.attachedGearIds) {
+      const gear = cards[gearId];
+      if (!gear) continue;
+      historicalGear.add(gearId);
+      cards[gearId] = { ...gear, zone: snapshot.zone, meta: { ...gear.meta, attachedToId: id } };
+    }
+  }
+  const historicalState: MatchState = { ...ctx.state, G: { ...ctx.state.G, cardIndex: cards } };
+  const historical = resolveTarget(target, { ...ctx, state: historicalState });
+  return [...new Set([...live, ...historical.filter((id) => historicalGear.has(id))])];
+}
+
 export function resolveNumericValue(value: NumericValue, ctx: ResolutionContext): number {
+  ctx = withDefeatedContext(ctx);
   if (typeof value === "number") return value;
 
   if (value.type === "perCount") {
-    const ids = resolveTarget(value.target, ctx);
+    const ids = resolveCountTarget(value.target, ctx);
     return ids.length * value.multiplier;
   }
 
@@ -936,11 +1070,15 @@ export function resolveNumericValue(value: NumericValue, ctx: ResolutionContext)
   }
 
   if (value.type === "sourcePower") {
-    return getEffectivePower(ctx.state, ctx.sourceCardId as string) * (value.multiplier ?? 1);
+    return (
+      (ctx.defeatedHostSnapshot?.snapshot.effectivePower ??
+        ctx.defeatedSourceSnapshot?.effectivePower ??
+        getEffectivePower(ctx.state, ctx.sourceCardId as string)) * (value.multiplier ?? 1)
+    );
   }
 
   if (value.type === "basePlusPerCount") {
-    return value.base + resolveTarget(value.target, ctx).length * value.multiplier;
+    return value.base + resolveCountTarget(value.target, ctx).length * value.multiplier;
   }
 
   return assertNever(value);

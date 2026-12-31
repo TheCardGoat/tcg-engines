@@ -23,7 +23,8 @@ export const tamatoaSeekerOfShineEnchantedI18n: Record<Languages, I18nProperties
     version: "Sucher des Glanzes",
     text: [
       {
-        title: "<Stärken> 2 {I}",
+        title:
+          "<Stärken> 2 {I} (Einmal während deines Zuges darfst du 2 {I} bezahlen, um die oberste Karte deines Decks verdeckt unter diesen Charakter zu legen.)",
       },
       {
         title: "<Behütet>",
@@ -40,7 +41,8 @@ export const tamatoaSeekerOfShineEnchantedI18n: Record<Languages, I18nProperties
     version: "Chercheur de bling-bling",
     text: [
       {
-        title: "<Boost> 2 {I}",
+        title:
+          "<Boost> 2 {I} (Une fois durant votre tour, vous pouvez payer 2 {I} pour placer la carte du dessus de votre pioche sous cette carte, face cachée.)",
       },
       {
         title: "<Hors d'atteinte>",
@@ -55,7 +57,20 @@ export const tamatoaSeekerOfShineEnchantedI18n: Record<Languages, I18nProperties
   it: {
     name: "Tamatoa",
     version: "Cercatore di Splendore",
-    text: "<Potenziamento> 2 {I}, <Protetto> Dietro un Luccichio Ogni volta che metti una carta sotto a uno dei tuoi personaggi o luoghi, questo personaggio riceve +1 {L} per questo turno.",
+    text: [
+      {
+        title:
+          "<Potenziamento> 2 {I} (Una volta durante il tuo turno, puoi pagare 2 {I} per mettere la prima carta del tuo mazzo a faccia in giù sotto a questo personaggio.)",
+      },
+      {
+        title: "<Protetto>",
+      },
+      {
+        title: "Dietro un Luccichio",
+        description:
+          "Ogni volta che metti una carta sotto a uno dei tuoi personaggi o luoghi, questo personaggio riceve +1 {L} per questo turno.",
+      },
+    ],
   },
   es: {
     name: "Tamatoa",

@@ -76,7 +76,7 @@ export const bannerKnight: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
                     filters: [
                       {
                         kind: "type",
-                        oneOf: ["ALLY"],
+                        oneOf: ["ALLY", "WEAPON"],
                       },
                       {
                         kind: "not-source",

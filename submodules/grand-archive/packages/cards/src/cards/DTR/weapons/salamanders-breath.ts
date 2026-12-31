@@ -112,6 +112,7 @@ export const salamandersBreath: GrandArchiveCard<GrandArchiveAbilityDefinition, 
                   },
                   change: {
                     kind: "numeric",
+                    amountTiming: "resolution",
                     property: "power",
                     operation: "add",
                     amount: {

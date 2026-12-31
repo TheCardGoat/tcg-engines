@@ -24,7 +24,7 @@ export const oppressivePresence: GrandArchiveCard<GrandArchiveAbilityDefinition,
       speed: "fast",
       stats: {},
       rulesText:
-        "Activate this card only during an opponent's recollection phase.\n\nUntil end of turn, players can't declare attacks with allies unless they pay (X) for each attack declaration, where X is the highest POWER among fire element allies you control.",
+        "Activate this card only during an opponent's recollection phase.\n\nUntil end of turn, players can't declare attacks with allies unless they pay (X) for each attack declaration, where X is the highest power among fire element allies you control.",
       abilities: [
         {
           id: "j9hjjvkyyr-a1",
@@ -61,7 +61,7 @@ export const oppressivePresence: GrandArchiveCard<GrandArchiveAbilityDefinition,
         {
           id: "j9hjjvkyyr-a2",
           kind: "card-resolution",
-          text: "Until end of turn, players can't declare attacks with allies unless they pay (X) for each attack declaration, where X is the highest POWER among fire element allies you control.",
+          text: "Until end of turn, players can't declare attacks with allies unless they pay (X) for each attack declaration, where X is the highest power among fire element allies you control.",
           variables: [
             {
               symbol: "X",

@@ -21,6 +21,8 @@ import {
   type GrandArchivePreparationSelection,
 } from "@tcg/grand-archive-server-adapter/preparation";
 
+import { renderGrandArchiveCatalogFace } from "./GrandArchiveCardFace";
+
 interface Props {
   pool: GrandArchivePreparationPool;
   initialSelection: GrandArchivePreparationSelection;
@@ -223,21 +225,11 @@ export function GrandArchivePreparation(props: Props) {
                       aria-label={`Preview ${card.name}`}
                       style={{ width: "100%" }}
                     >
-                      {card.imageUrl ? (
-                        <img
-                          src={card.imageUrl}
-                          alt={card.name}
-                          loading="lazy"
-                          style={{
-                            width: "100%",
-                            aspectRatio: "2.5 / 3.5",
-                            objectFit: "contain",
-                            display: "block",
-                          }}
-                        />
-                      ) : (
-                        <Text>{card.name}</Text>
-                      )}
+                      {renderGrandArchiveCatalogFace({
+                        ...card,
+                        id: card.canonicalId,
+                        imageLoading: "lazy",
+                      })}
                     </UnstyledButton>
                     <Text size="xs" fw={600} lineClamp={1} title={card.name}>
                       {card.name}
@@ -365,12 +357,10 @@ export function GrandArchivePreparation(props: Props) {
         centered
         size="sm"
       >
-        {selectedPreview?.imageUrl && (
-          <img
-            src={selectedPreview.imageUrl}
-            alt={selectedPreview.name}
-            style={{ width: "100%", maxHeight: "75dvh", objectFit: "contain" }}
-          />
+        {selectedPreview && (
+          <div style={{ maxWidth: "min(100%, 53.57dvh)", margin: "auto" }}>
+            {renderGrandArchiveCatalogFace({ ...selectedPreview, id: selectedPreview.canonicalId })}
+          </div>
         )}
       </Modal>
     </Stack>

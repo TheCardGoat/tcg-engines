@@ -14,23 +14,23 @@ export const rapunzelGiftedWithHealingC1ChallengeI18n: Record<Languages, I18nPro
   },
   de: {
     name: "Rapunzel",
-    version: "Gifted with Healing",
+    version: "Begnadete Heilerin",
     text: [
       {
-        title: "Gleam and Glow",
+        title: "Leuchtend Schön",
         description:
-          "When you play this character, remove up to 3 damage from one of your characters. Draw a card for each 1 damage removed this way.",
+          "Wenn du diesen Charakter ausspielst, entferne bis zu 3 Schaden von einem deiner Charaktere. Ziehe 1 Karte für jeden Schaden, den du auf diese Weise entfernt hast.",
       },
     ],
   },
   fr: {
-    name: "Rapunzel",
-    version: "Gifted with Healing",
+    name: "RAIPONCE",
+    version: "Guérit les blessures",
     text: [
       {
-        title: "Gleam and Glow",
+        title: "RÉPANDS TA MAGIE",
         description:
-          "When you play this character, remove up to 3 damage from one of your characters. Draw a card for each 1 damage removed this way.",
+          "Lorsque vous jouez ce personnage, retirez jusqu'à 3 jetons Dommage de l'un de vos personnages. Piochez une carte par jeton ainsi retiré.",
       },
     ],
   },

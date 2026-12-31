@@ -29,11 +29,15 @@ export const mrManchasServiceWithASmile: CharacterCard = {
   willpower: 4,
   lore: 2,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_f4d1648cd3b24c8a80705f6d3f970800",
+    tcgPlayer: "722363",
+  },
   text: [
     {
-      title: "Always on Time",
+      title: "ALWAYS ON TIME",
       description:
-        "Whenever this character quests, you pay 1 {I} less for the next character you play this turn.",
+        "Whenever this character quests, you pay 1{I} less for the next character you play this turn.",
     },
   ],
   classifications: ["Storyborn", "Ally"],

@@ -55,27 +55,20 @@ export const soundTheAlarm = definePitchFamily(fabPitchFamilies["sound-the-alarm
               then: {
                 type: "optional",
                 effect: {
-                  type: "sequence",
-                  steps: [
-                    {
-                      type: "shuffle",
-                      zone: "deck",
+                  type: "search",
+                  reveal: true,
+                  shuffle: true,
+                  zones: ["deck"],
+                  filter: {
+                    typeBox: {
+                      types: ["Defense Reaction"],
                     },
-                    {
-                      type: "search",
-                      zones: ["deck"],
-                      filter: {
-                        typeBox: {
-                          types: ["Defense Reaction"],
-                        },
-                      },
-                      mayFail: true,
-                      to: {
-                        zone: "deck",
-                        position: "top",
-                      },
-                    },
-                  ],
+                  },
+                  mayFail: true,
+                  to: {
+                    zone: "deck",
+                    position: "top",
+                  },
                 },
               },
             },

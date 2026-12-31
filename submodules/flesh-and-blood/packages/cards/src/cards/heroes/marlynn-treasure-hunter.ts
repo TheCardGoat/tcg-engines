@@ -43,6 +43,7 @@ export const marlynnTreasureHunter = defineCard(
           kind: "event-and-state",
           event: {
             name: "draw",
+            grouping: "individual",
             actor: {
               kind: "player",
               player: "ability-controller",

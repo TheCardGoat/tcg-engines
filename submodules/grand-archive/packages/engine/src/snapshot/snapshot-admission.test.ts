@@ -266,4 +266,112 @@ describe("Grand Archive snapshot admission", () => {
       "persisted-effect-contexts",
     );
   });
+
+  it("rejects invalid banishment provenance before the return instruction runs", () => {
+    const { program, snapshot } = fixture();
+    const playerId = snapshot.turnOrder[0]!;
+    const zones = snapshot.zones[playerId];
+    const [id, ...deck] = zones["main-deck"];
+    if (!id) throw new Error("Missing card");
+    const source = { sourceId: "departed-source", sourceIncarnation: 1 };
+    const banished = (banishedBy: unknown) => ({
+      ...snapshot,
+      objects: {
+        ...snapshot.objects,
+        [id]: { ...snapshot.objects[id], zone: "banishment", banishedBy },
+      },
+      zones: { ...snapshot.zones, [playerId]: { ...zones, "main-deck": deck, banishment: [id] } },
+    });
+    // The effect's source can already have left the field.
+    expect(isGrandArchiveMatchSnapshotV1(banished(source), program)).toBe(true);
+    for (const invalid of [
+      { ...source, sourceId: "" },
+      { ...source, sourceIncarnation: -1 },
+      { ...source, untilSourceLeavesField: { returnTo: "hand" } },
+    ]) {
+      expect(() => restoreGrandArchiveMatchSnapshot(program, banished(invalid))).toThrow(
+        "object-graph",
+      );
+    }
+    const wrongZone = {
+      ...snapshot,
+      objects: { ...snapshot.objects, [id]: { ...snapshot.objects[id], banishedBy: source } },
+    };
+    expect(() => restoreGrandArchiveMatchSnapshot(program, wrongZone)).toThrow("object-graph");
+  });
+
+  it("requires well-formed link and weapon history for later effects", () => {
+    const { program, snapshot } = fixture();
+    const link = { objectId: "departed-link", incarnation: 2 };
+    for (const event of [
+      { type: "object-moved", previousLinks: "departed-link" },
+      { type: "object-moved", previousLinks: [link, link] },
+      { type: "object-moved", previousLinks: [{ ...link, incarnation: 0.5 }] },
+      { type: "object-moved", hostBecameLoaded: true, to: "graveyard" },
+      { type: "combat-started", wieldedSubtypes: "GUN" },
+      { type: "combat-started", wieldedSubtypes: [null] },
+    ]) {
+      expect(() =>
+        restoreGrandArchiveMatchSnapshot(program, {
+          ...snapshot,
+          eventHistory: [...snapshot.eventHistory, event],
+        }),
+      ).toThrow("event-history-graph");
+    }
+  });
+
+  it("rejects invalid duration anchors, including nested expiration conditions", () => {
+    const { program, snapshot } = fixture();
+    for (const durationAnchors of [
+      { sourceIncarnation: -1 },
+      { attacker: { id: "attacker" } },
+      { expires: { attacker: { id: "", incarnation: 1 } } },
+      { whosePlayerIds: ["unknown"] },
+      { whosePlayerIds: snapshot.turnOrder },
+      { startsPlayerIds: [] },
+      { startsPlayerIds: "p1" },
+    ]) {
+      expect(() =>
+        restoreGrandArchiveMatchSnapshot(program, {
+          ...snapshot,
+          continuousEffects: [
+            {
+              id: "continuous-forged",
+              controllerId: snapshot.turnOrder[0],
+              bindings: {},
+              variables: {},
+              durationAnchors,
+            },
+          ],
+        }),
+      ).toThrow("persisted-effect-contexts");
+    }
+  });
+
+  it("binds an additional damage recipient to the suspended damage and its own selection", () => {
+    const { program, snapshot } = fixture();
+    for (const [binding, type] of [
+      ["different", "damage-marked"],
+      ["recipient", "card-drawn"],
+    ]) {
+      expect(() =>
+        restoreGrandArchiveMatchSnapshot(program, {
+          ...snapshot,
+          replacementPreCommit: {
+            status: "resolving",
+            afterResolutionEvents: [],
+            followUp: {
+              kind: "effect",
+              additionalDamageRecipientBinding: binding,
+              effect: { kind: "choose", selection: { id: "recipient" } },
+            },
+            continuation: {
+              startedEventHistoryIndex: 0,
+              queue: [{ event: { type }, depth: 1, appliedReplacementIds: [] }],
+            },
+          },
+        }),
+      ).toThrow("live-control-graph");
+    }
+  });
 });

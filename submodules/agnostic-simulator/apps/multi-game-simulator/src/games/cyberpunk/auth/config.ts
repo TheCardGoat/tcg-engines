@@ -1,4 +1,5 @@
 import { normalizeAuthBaseUrl as normalizeSharedAuthBaseUrl } from "@tcg/simulator-runtime/auth";
+import { browserPlatformOrigin } from "../../../runtime/platformOrigin";
 
 export type AuthBaseEnv = Record<string, string | boolean | undefined>;
 
@@ -25,5 +26,5 @@ export function resolveAuthBaseUrl(env: AuthBaseEnv): string {
 }
 
 export function getAuthBaseUrl(): string {
-  return resolveAuthBaseUrl(import.meta.env as AuthBaseEnv);
+  return browserPlatformOrigin() ?? resolveAuthBaseUrl(import.meta.env as AuthBaseEnv);
 }

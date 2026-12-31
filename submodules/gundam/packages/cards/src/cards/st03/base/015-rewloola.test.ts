@@ -84,7 +84,8 @@ describe("Rewloola (ST03-015)", () => {
       const enemyId = p2.getCardsInZone("battleArea")[0]!;
       const handCountBefore = p1.getHand().length;
 
-      expectSuccess(p1.deployBase(baseId, { targets: [enemyId] }));
+      expectSuccess(p1.deployBase(baseId));
+      expectSuccess(p1.resolveEffect({ targets: [enemyId] }));
 
       expect(p1.getCardZone(baseId)).toBe(`baseSection:${PLAYER_ONE}`);
       expect(p1.getHand()).toHaveLength(handCountBefore);
@@ -132,6 +133,9 @@ describe("Rewloola (ST03-015)", () => {
 
       expectFailure(p1.deployBase(st03Rewloola015, { targets: [tooStrongId] }), "INVALID_TARGET");
       expect(p1.getCardZone(st03Rewloola015)).toBe(`hand:${PLAYER_ONE}`);
+      expectSuccess(p1.deployBase(st03Rewloola015));
+      expect(p1.getHand()).toHaveLength(1);
+      expectFailure(p1.resolveEffect({ targets: [tooStrongId] }), "ILLEGAL_TARGET");
     });
 
     it("rejects a friendly Unit target", () => {
@@ -151,6 +155,9 @@ describe("Rewloola (ST03-015)", () => {
 
       expectFailure(p1.deployBase(st03Rewloola015, { targets: [friendlyId] }), "INVALID_TARGET");
       expect(p1.getCardZone(st03Rewloola015)).toBe(`hand:${PLAYER_ONE}`);
+      expectSuccess(p1.deployBase(st03Rewloola015));
+      expect(p1.getHand()).toHaveLength(1);
+      expectFailure(p1.resolveEffect({ targets: [friendlyId] }), "ILLEGAL_TARGET");
     });
 
     it("still deals damage when there is no Shield to add to hand", () => {
@@ -163,7 +170,8 @@ describe("Rewloola (ST03-015)", () => {
       const p2 = engine.asPlayer(PLAYER_TWO);
       const enemyId = p2.getCardsInZone("battleArea")[0]!;
 
-      expectSuccess(p1.deployBase(st03Rewloola015, { targets: [enemyId] }));
+      expectSuccess(p1.deployBase(st03Rewloola015));
+      expectSuccess(p1.resolveEffect({ targets: [enemyId] }));
 
       expect(p2.getDamage(enemyId)).toBe(1);
       expect(p1.getCardZone(st03Rewloola015)).toBe(`baseSection:${PLAYER_ONE}`);

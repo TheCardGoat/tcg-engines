@@ -14,8 +14,8 @@ export const theQueenRegalMonarchI18n: Record<Languages, I18nProperties> = {
     version: "Monarque absolue",
   },
   it: {
-    name: "The Queen",
-    version: "Regal Monarch",
+    name: "Regina",
+    version: "Regale Monarca",
   },
   es: {
     name: "La reina",

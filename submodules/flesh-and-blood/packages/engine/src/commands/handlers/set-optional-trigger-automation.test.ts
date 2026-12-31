@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
+import { seismicSurge } from "../../../../cards/src/cards/tokens/seismic-surge.ts";
 import { fyendalSSpringTunic } from "../../../../cards/src/cards/equipment/fyendal-s-spring-tunic.ts";
 import { FabTestEngine } from "../../testing/test-engine.ts";
 import { bravo, dash } from "../../rules/fixtures.ts";
@@ -112,64 +113,47 @@ describe("set-optional-trigger-automation during an active prompt", () => {
 });
 
 describe("opponent trigger yield configuration", () => {
-  it("saves Fyendal's Spring Tunic and yields the same legal response window", () => {
+  it("saves Seismic Surge and yields the same action-phase response window", () => {
     const game = FabTestEngine.start(
-      { hero: bravo, hand: [], actionPoints: 1, deck: 10 },
-      { hero: dash, chest: [fyendalSSpringTunic], hand: [], deck: 10 },
+      { hero: dash, hand: [], actionPoints: 1, deck: 10 },
+      { hero: bravo, arena: [seismicSurge], hand: [], deck: 10 },
       { autoPassPriority: false, autoPitch: false, pitchStack: "manual" },
     );
-    const Bravo = game.as(bravo);
-    const Dash = game.as(dash);
-    const tunicId = Dash.card(fyendalSSpringTunic);
-    Bravo.endTurn();
-    for (let step = 0; step < 8; step += 1) {
-      if (
-        game.getState().rulesStack.at(-1)?.source.instanceId === tunicId &&
-        game.getPriorityPlayerId() === Bravo.id
-      )
-        break;
-      const decision = game.getState().decision;
-      if (decision?.kind === "boolean") {
-        game.as(dash).exec({
-          move: "answer-decision",
-          payload: {
-            decisionId: decision.decisionId,
-            stateVersion: decision.stateVersion,
-            answer: { kind: "boolean", value: false },
-          },
-        });
-      } else {
-        const holder = game.getPriorityPlayerId();
-        if (holder) game.pass(holder);
-      }
-    }
-    expect(game.getPriorityPlayerId()).toBe(Bravo.id);
-    const command = listLegalCommands(game.getRuntime(), Bravo.id).find(
-      (candidate) =>
-        candidate.payload.addOpponentTriggerYieldCardId === fyendalSSpringTunic.canonicalId,
+    const holder = game.as(dash);
+    const owner = game.as(bravo);
+    const surgeId = owner.card(seismicSurge);
+    holder.endTurn();
+    // Seismic Surge triggers at the beginning of the action phase,
+    // where responses are legal. CR 4.2.1 excludes Tunic's start phase.
+    expect(game.getState().phase).toBe("action");
+    expect(game.getState().rulesStack.at(-1)?.source.instanceId).toBe(surgeId);
+    if (game.getPriorityPlayerId() === owner.id) owner.pass();
+    expect(game.getPriorityPlayerId()).toBe(holder.id);
+    const command = listLegalCommands(game.getRuntime(), holder.id).find(
+      (candidate) => candidate.payload.addOpponentTriggerYieldCardId === seismicSurge.canonicalId,
     );
-    expect(command).toMatchObject({ sourceInstanceId: tunicId });
+    expect(command).toMatchObject({ sourceInstanceId: surgeId });
 
-    const result = game.as(bravo).exec(command!);
-
+    const result = holder.exec(command!);
     expect(result).toMatchObject({ accepted: true });
-    expect(game.getState().automationPreferences[Bravo.id]?.opponentTriggerYieldCardIds).toContain(
-      fyendalSSpringTunic.canonicalId,
+    expect(game.getState().automationPreferences[holder.id]?.opponentTriggerYieldCardIds).toContain(
+      seismicSurge.canonicalId,
     );
-    expect(game.getPriorityPlayerId()).not.toBe(Bravo.id);
+    expect(game.getPriorityPlayerId()).not.toBe(holder.id);
 
-    game.untilIdle({ optionals: "decline" });
-    expect(game.getPriorityPlayerId()).toBe(Dash.id);
-    game.as(dash).pass();
-    expect(game.getPriorityPlayerId()).toBe(Bravo.id);
-    const remove = listLegalCommands(game.getRuntime(), Bravo.id).find(
+    game.untilIdle();
+    expect(owner.zone("arena")).not.toContain(seismicSurge.canonicalId);
+    expect(game.getPriorityPlayerId()).toBe(owner.id);
+    owner.pass();
+    expect(game.getPriorityPlayerId()).toBe(holder.id);
+    const remove = listLegalCommands(game.getRuntime(), holder.id).find(
       (candidate) =>
-        candidate.payload.removeOpponentTriggerYieldCardId === fyendalSSpringTunic.canonicalId,
+        candidate.payload.removeOpponentTriggerYieldCardId === seismicSurge.canonicalId,
     );
     expect(remove).toBeDefined();
-    expect(game.as(bravo).exec(remove!)).toMatchObject({ accepted: true });
+    expect(holder.exec(remove!)).toMatchObject({ accepted: true });
     expect(
-      game.getState().automationPreferences[Bravo.id]?.opponentTriggerYieldCardIds,
-    ).not.toContain(fyendalSSpringTunic.canonicalId);
+      game.getState().automationPreferences[holder.id]?.opponentTriggerYieldCardIds,
+    ).not.toContain(seismicSurge.canonicalId);
   });
 });

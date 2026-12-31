@@ -31,6 +31,7 @@ export const priyaMangalImmovableFan: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_c368077143674c72b39a8f211a65d561",
+    tcgPlayer: "722357",
   },
   text: [
     {

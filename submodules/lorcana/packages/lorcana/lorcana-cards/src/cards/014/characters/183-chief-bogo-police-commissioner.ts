@@ -29,14 +29,18 @@ export const chiefBogoPoliceCommissioner: CharacterCard = {
   willpower: 6,
   lore: 3,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_60bcbd9c50634610a5b27d8bc9ab030a",
+    tcgPlayer: "722533",
+  },
   text: [
     {
-      title: "I Know These Streets",
+      title: "I KNOW THESE STREETS",
       description:
         "Whenever this character quests, you may move him to a Hyperia City location for free.",
     },
     {
-      title: "Stop Right There",
+      title: "STOP RIGHT THERE",
       description:
         "6 {I} — Chosen opposing character can't challenge until the start of your next turn.",
     },

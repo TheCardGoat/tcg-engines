@@ -195,6 +195,9 @@ export interface FabStage6AbilityAtom extends FabContinuousAtomBase {
 export interface FabStage6CopyAbilitiesAtom extends FabContinuousAtomBase {
   readonly kind: "copy-abilities";
   readonly stage: 6;
+  /** Resolved base abilities. A later change of zone or granted keyword
+   * on the reference must not change the resolved effect. */
+  readonly frozenAbilities?: readonly Pick<FabBaseObjectProperties, "abilities" | "keywords">[];
   readonly source: FabTarget;
 }
 
@@ -207,7 +210,8 @@ interface FabNumericAtomBase extends FabContinuousAtomBase {
 export interface FabStage7BaseNumericAtom extends FabNumericAtomBase {
   readonly kind: "base-numeric";
   readonly stage: 7;
-  readonly operation: "add-property" | "remove-property" | "set";
+  readonly operation: "add-property" | "remove-property" | "set" | "multiply" | "divide";
+  readonly rounding?: "up" | "down";
 }
 
 export interface FabStage8NumericAtom extends FabNumericAtomBase {

@@ -96,125 +96,138 @@ export const potionInfusionAnimate: GrandArchiveCard<GrandArchiveAbilityDefiniti
             },
           ],
           effect: {
-            kind: "reflexive",
-            action: {
-              kind: "rest",
-              subject: {
-                kind: "bound",
-                binding: "target-potion",
+            kind: "sequence",
+            effects: [
+              {
+                kind: "attempt",
+                effect: {
+                  kind: "rest",
+                  subject: {
+                    kind: "bound",
+                    binding: "target-potion",
+                  },
+                },
+                bindSucceededAs: "prior-effect-succeeded",
               },
-            },
-            consequence: {
-              kind: "sequence",
-              effects: [
-                {
-                  kind: "continuous",
-                  subjects: {
-                    kind: "bound",
-                    binding: "target-potion",
-                  },
-                  affectedSet: "locked",
-                  duration: {
-                    kind: "permanent",
-                  },
-                  layer: {
-                    layer: "B",
-                    modifies: "type",
-                  },
-                  change: {
-                    kind: "add-characteristic",
-                    characteristic: {
-                      kind: "type",
-                      value: "ALLY",
-                    },
-                  },
+              {
+                kind: "conditional",
+                condition: {
+                  kind: "effect-succeeded",
+                  binding: "prior-effect-succeeded",
                 },
-                {
-                  kind: "continuous",
-                  subjects: {
-                    kind: "bound",
-                    binding: "target-potion",
-                  },
-                  affectedSet: "locked",
-                  duration: {
-                    kind: "permanent",
-                  },
-                  layer: {
-                    layer: "A",
-                    modifies: "base-stats",
-                  },
-                  change: {
-                    kind: "numeric",
-                    property: "power",
-                    operation: "set",
-                    amount: {
-                      kind: "property",
-                      subject: {
+                then: {
+                  kind: "sequence",
+                  effects: [
+                    {
+                      kind: "continuous",
+                      subjects: {
                         kind: "bound",
                         binding: "target-potion",
                       },
-                      property: "reserve-cost",
-                      basis: "base",
+                      affectedSet: "locked",
+                      duration: {
+                        kind: "permanent",
+                      },
+                      layer: {
+                        layer: "B",
+                        modifies: "type",
+                      },
+                      change: {
+                        kind: "add-characteristic",
+                        characteristic: {
+                          kind: "type",
+                          value: "ALLY",
+                        },
+                      },
                     },
-                  },
-                },
-                {
-                  kind: "continuous",
-                  subjects: {
-                    kind: "bound",
-                    binding: "target-potion",
-                  },
-                  affectedSet: "locked",
-                  duration: {
-                    kind: "permanent",
-                  },
-                  layer: {
-                    layer: "A",
-                    modifies: "base-stats",
-                  },
-                  change: {
-                    kind: "numeric",
-                    property: "life",
-                    operation: "set",
-                    amount: {
-                      kind: "property",
-                      subject: {
+                    {
+                      kind: "continuous",
+                      subjects: {
                         kind: "bound",
                         binding: "target-potion",
                       },
-                      property: "reserve-cost",
-                      basis: "base",
+                      affectedSet: "locked",
+                      duration: {
+                        kind: "permanent",
+                      },
+                      layer: {
+                        layer: "A",
+                        modifies: "base-stats",
+                      },
+                      change: {
+                        kind: "numeric",
+                        property: "power",
+                        operation: "set",
+                        amount: {
+                          kind: "property",
+                          subject: {
+                            kind: "bound",
+                            binding: "target-potion",
+                          },
+                          property: "reserve-cost",
+                          basis: "base",
+                        },
+                      },
                     },
-                  },
+                    {
+                      kind: "continuous",
+                      subjects: {
+                        kind: "bound",
+                        binding: "target-potion",
+                      },
+                      affectedSet: "locked",
+                      duration: {
+                        kind: "permanent",
+                      },
+                      layer: {
+                        layer: "A",
+                        modifies: "base-stats",
+                      },
+                      change: {
+                        kind: "numeric",
+                        property: "life",
+                        operation: "set",
+                        amount: {
+                          kind: "property",
+                          subject: {
+                            kind: "bound",
+                            binding: "target-potion",
+                          },
+                          property: "reserve-cost",
+                          basis: "base",
+                        },
+                      },
+                    },
+                    {
+                      kind: "continuous",
+                      subjects: {
+                        kind: "bound",
+                        binding: "target-potion",
+                      },
+                      affectedSet: "locked",
+                      duration: {
+                        kind: "permanent",
+                      },
+                      layer: {
+                        layer: "D",
+                        modifies: "ability",
+                      },
+                      change: {
+                        kind: "transform-abilities",
+                        from: {
+                          kind: "activated",
+                        },
+                        to: {
+                          kind: "triggered",
+                          event: "object-died",
+                        },
+                        preserveActivationCosts: false,
+                      },
+                    },
+                  ],
                 },
-                {
-                  kind: "continuous",
-                  subjects: {
-                    kind: "bound",
-                    binding: "target-potion",
-                  },
-                  affectedSet: "locked",
-                  duration: {
-                    kind: "permanent",
-                  },
-                  layer: {
-                    layer: "D",
-                    modifies: "ability",
-                  },
-                  change: {
-                    kind: "transform-abilities",
-                    from: {
-                      kind: "activated",
-                    },
-                    to: {
-                      kind: "triggered",
-                      event: "object-died",
-                    },
-                    preserveActivationCosts: false,
-                  },
-                },
-              ],
-            },
+              },
+            ],
           },
         },
       ],

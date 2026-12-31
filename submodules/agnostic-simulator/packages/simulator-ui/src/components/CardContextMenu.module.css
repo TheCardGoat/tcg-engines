@@ -16,7 +16,10 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   width: min(330px, calc(100vw - var(--card-context-safe-inline)));
-  max-width: var(--radix-popover-content-available-width, calc(100vw - var(--card-context-safe-inline)));
+  max-width: var(
+    --radix-popover-content-available-width,
+    calc(100vw - var(--card-context-safe-inline))
+  );
   max-height: min(560px, var(--card-context-available-height));
   isolation: isolate;
   overflow-x: hidden;
@@ -419,8 +422,8 @@
   pointer-events: none;
   transform: translateY(3px);
   transition:
-    opacity 120ms ease-out,
-    transform 120ms ease-out;
+    opacity var(--tcg-motion-control, 120ms) ease-out,
+    transform var(--tcg-motion-control, 120ms) ease-out;
   visibility: hidden;
 }
 
@@ -536,9 +539,9 @@
   text-align: left;
   cursor: pointer;
   transition:
-    background-color 140ms ease-out,
-    border-color 140ms ease-out,
-    transform 140ms ease-out;
+    background-color var(--tcg-motion-control, 140ms) ease-out,
+    border-color var(--tcg-motion-control, 140ms) ease-out,
+    transform var(--tcg-motion-control, 140ms) ease-out;
 }
 
 .action[data-action-availability="enabled"] {
@@ -643,7 +646,7 @@
 
 .actionChevron {
   flex: none;
-  transition: transform 140ms ease-out;
+  transition: transform var(--tcg-motion-control, 140ms) ease-out;
 }
 
 .action[data-action-depth="1"] {

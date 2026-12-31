@@ -1,11 +1,13 @@
 import type { CardEffect, UnitCard } from "@tcg/gundam-types";
-import { expect } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 import {
   GundamTestEngine,
   PLAYER_ONE,
   PLAYER_TWO,
+  activeResources,
   createMockBase,
   createMockCommand,
+  createMockPilot,
   createMockUnit,
   expectFailure,
   expectSuccess,
@@ -231,4 +233,206 @@ export function expectSuppressionAbility(
 
   expect(p2.getCardsInZone("shieldArea")).toHaveLength(0);
   expect(p2.getCardsInZone("trash")).toHaveLength(2);
+}
+
+/** A second friendly Unit with the specified trait grants Blocker only while present. */
+export function testCompanionBlocker(card: UnitCard, trait: string) {
+  const other = () => createMockUnit({ traits: [trait], hp: 1, ap: 0 });
+  function setup(companions: UnitCard[], enemyTrait = false) {
+    const attacker = createMockUnit({ ap: 1, hp: 6, traits: enemyTrait ? [trait] : [] });
+    const engine = GundamTestEngine.create({ play: [attacker] }, { play: [card, ...companions] });
+    const p1 = engine.asPlayer(PLAYER_ONE),
+      p2 = engine.asPlayer(PLAYER_TWO);
+    expectSuccess(p1.enterBattle(attacker, "direct"));
+    return p2;
+  }
+  it("blocks an attack on another Unit only when active", () => {
+    expectBlockerAbility(card, { friendlyCompanions: [other()] });
+  });
+  it("can intercept a direct attack after deployment", () => {
+    const attacker = createMockUnit({ ap: 1, hp: 6 });
+    const game = GundamTestEngine.create(
+      {
+        hand: [card],
+        play: [other()],
+        resourceArea: activeResources(Math.max(card.level, card.cost)),
+        deck: 5,
+      },
+      { play: [attacker], deck: 5 },
+    );
+    const p1 = game.asPlayer(PLAYER_ONE),
+      p2 = game.asPlayer(PLAYER_TWO);
+    expectSuccess(p1.deployUnit(card));
+    expect(p1.getCardZone(card)).toBe(`battleArea:${PLAYER_ONE}`);
+    passTurnThroughPublicMoves(game, PLAYER_ONE);
+    expectSuccess(p2.enterBattle(attacker, "direct"));
+    expectSuccess(p1.declareBlock(card));
+    expect(p1.isExhausted(card)).toBe(true);
+  });
+  it("does not count its own matching trait", () => {
+    const p2 = setup([]);
+    expectFailure(p2.declareBlock(card), "CANNOT_BLOCK_DIRECT");
+    expect(p2.isExhausted(card)).toBe(false);
+  });
+  it("ignores an enemy with the trait", () => {
+    expectFailure(setup([], true).declareBlock(card), "CANNOT_BLOCK_DIRECT");
+  });
+  it("ignores a friendly Unit without the trait", () => {
+    expectFailure(
+      setup([createMockUnit({ traits: ["other"] })]).declareBlock(card),
+      "CANNOT_BLOCK_DIRECT",
+    );
+  });
+  it("loses Blocker when the last eligible companion leaves play", () => {
+    const first = createMockUnit({ ap: 1, hp: 4 }),
+      second = createMockUnit({ ap: 1, hp: 4 }),
+      ally = other();
+    const game = GundamTestEngine.create(
+      { play: [first, second] },
+      { play: [card, { card: ally, exhausted: true }] },
+    );
+    const p1 = game.asPlayer(PLAYER_ONE),
+      p2 = game.asPlayer(PLAYER_TWO);
+    expectSuccess(p1.enterBattle(first, p2.getCardsInZone("battleArea")[1]!));
+    expectSuccess(p2.passBlock());
+    expectSuccess(p2.passBattleAction());
+    expectSuccess(p1.passBattleAction());
+    expect(p2.getCardZone(ally)).toBe(`trash:${PLAYER_TWO}`);
+    expectSuccess(p1.enterBattle(second, "direct"));
+    expectFailure(p2.declareBlock(card), "CANNOT_BLOCK_DIRECT");
+  });
+}
+
+/** Q490–Q492 and Q523. Re-evaluating the keyword must not undo the block. */
+export function expectEstablishedBlock(
+  card: UnitCard,
+  requirement: { enemyCount: 3 } | { companion: string } | { pilot: string },
+) {
+  const pilot = createMockPilot({
+    traits: "pilot" in requirement ? [requirement.pilot] : [],
+    apBonus: 0,
+    hpBonus: 0,
+  });
+  const companion = createMockUnit({
+    traits: "companion" in requirement ? [requirement.companion] : [],
+  });
+  const attacker = createMockUnit({ hp: 8, ap: 1 });
+  const remove = createMockCommand({
+    level: 0,
+    cost: 0,
+    effects: [
+      {
+        type: "command",
+        activation: { timing: ["action"] },
+        directives: [
+          {
+            action: {
+              action: "destroy",
+              target: {
+                owner: "enemyCount" in requirement ? "opponent" : "friendly",
+                cardType: "pilot" in requirement ? "pilot" : "unit",
+                count: 1,
+              },
+            },
+          },
+        ],
+        sourceText: "Destroy a chosen card.",
+      },
+    ],
+  });
+  const engine = GundamTestEngine.create(
+    {
+      hand: [remove, pilot],
+      resourceArea: activeResources(1),
+      deck: 6,
+      play: [card, companion],
+    },
+    { play: [attacker, createMockUnit(), createMockUnit()], deck: 6 },
+  );
+  const p1 = engine.asPlayer(PLAYER_ONE),
+    p2 = engine.asPlayer(PLAYER_TWO);
+  if ("pilot" in requirement) expectSuccess(p1.assignPilot(pilot, card));
+  passTurnThroughPublicMoves(engine, PLAYER_ONE);
+  const lostId =
+    "enemyCount" in requirement
+      ? p2.getCardsInZone("battleArea")[2]!
+      : "pilot" in requirement
+        ? p1.getPilotId(card)!
+        : p1.getCardsInZone("battleArea")[1]!;
+  expectSuccess(p2.enterBattle(attacker, "direct"));
+  expect(p1.getVisibleCard(card)?.keywords).toContain("Blocker");
+  expectSuccess(p1.declareBlock(card));
+  expectSuccess(p1.playCommand(remove));
+  expectSuccess(p1.resolveEffect({ targets: [lostId] }));
+  expect(p1.getCardZone(lostId)).toBe(
+    `trash:${"enemyCount" in requirement ? PLAYER_TWO : PLAYER_ONE}`,
+  );
+  expect(p1.getVisibleCard(card)?.keywords).toEqual([]);
+  expectSuccess(p2.passBattleAction());
+  expectSuccess(p1.passBattleAction());
+  expect(p2.getDamage(attacker)).toBe(card.ap);
+}
+
+/** Check ordinary deployment and printed Link alternatives independently
+ * of the keyword-specific fixtures, which start with a Unit already in play. */
+export function describeKeywordDeployment(
+  card: UnitCard,
+  level: number,
+  cost: number,
+  ap: number,
+  hp: number,
+  links: readonly ({ name: string } | { trait: string })[],
+) {
+  describe("Deployment and Link", () => {
+    function deploy() {
+      const game = GundamTestEngine.create(
+        {
+          hand: [card],
+          resourceArea: activeResources(level),
+          deck: 4,
+        },
+        { shieldArea: [createMockUnit()] },
+      );
+      const p = game.asPlayer(PLAYER_ONE);
+      const id = p.getHand()[0]!;
+      expectSuccess(p.deployUnit(card));
+      expect(p.getCardsInZone("resourceArea").filter((r) => p.isExhausted(r))).toHaveLength(cost);
+      expect(p.getVisibleCard(id)).toMatchObject({ effectiveAp: ap, effectiveHp: hp });
+      expect(p.isExhausted(id)).toBe(false);
+      return p;
+    }
+    it("deploys for its stated cost and cannot attack immediately without a Link", () => {
+      const p = deploy();
+      expectFailure(p.enterBattle(card, "direct"), "CANNOT_ATTACK");
+    });
+    function withPilot(name: string, traits: string[]) {
+      const pilot = createMockPilot({ name, traits, cost: 0, level: 0 });
+      const game = GundamTestEngine.create(
+        {
+          hand: [card, pilot],
+          resourceArea: activeResources(level),
+          deck: 4,
+        },
+        { shieldArea: [createMockUnit()] },
+      );
+      const p = game.asPlayer(PLAYER_ONE);
+      expectSuccess(p.deployUnit(card));
+      expectSuccess(p.assignPilot(pilot, card));
+      return p.enterBattle(card, "direct");
+    }
+    it("an unrelated Pilot is not sufficient", () => {
+      expectFailure(withPilot("Unrelated Pilot", []), "CANNOT_ATTACK");
+    });
+    for (const requirement of links) {
+      if ("trait" in requirement) {
+        it(`can attack immediately after linking by the ${requirement.trait} trait`, () => {
+          expectSuccess(withPilot("Matching trait", [requirement.trait]));
+        });
+      } else {
+        it(`can attack immediately after linking with ${requirement.name}`, () => {
+          expectSuccess(withPilot(requirement.name, []));
+        });
+      }
+    }
+  });
 }

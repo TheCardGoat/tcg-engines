@@ -1,8 +1,35 @@
 export {
+  previewGrandArchiveAttackPayment,
+  previewGrandArchiveDelegatedAttackPayment,
+  type GrandArchiveDelegatedAttackPaymentPreview,
+  previewGrandArchiveAttackDeclaration,
+  type GrandArchiveAttackDeclarationPreview,
+  type GrandArchiveAttackPaymentPreview,
+} from "./commands/attack-payment-preview.ts";
+export {
+  listGrandArchiveMaterializationOrigins,
+  previewGrandArchiveMaterialization,
+  previewGrandArchiveEffectMaterialization,
+  type GrandArchiveEffectMaterializationPreview,
+  type GrandArchiveMaterializationOrigin,
+  type GrandArchiveMaterializationPreview,
+} from "./commands/materialization-preview.ts";
+export {
+  listGrandArchiveCardActivationOrigins,
+  previewGrandArchiveCardActivation,
+  previewGrandArchiveEffectActivation,
+  type GrandArchiveEffectActivationPreview,
+  type GrandArchiveCardActivationOrigin,
+  type GrandArchiveCardActivationPreview,
+} from "./commands/card-activation-preview.ts";
+export {
   decodeGrandArchiveCommand,
   GRAND_ARCHIVE_MOVE_NAMES,
   isGrandArchiveMoveName,
   type GrandArchiveCommand,
+  type GrandArchiveCostSelection,
+  type GrandArchiveCounterCostSelection,
+  type GrandArchiveMemoryCostSelection,
   type GrandArchiveMoveName,
   type GrandArchivePaymentContributionDeclaration,
   type GrandArchiveReservePaymentSource,
@@ -11,7 +38,28 @@ export type { GrandArchivePlayerId } from "./game/identity.ts";
 export type { GrandArchiveMatchProgram } from "./kernel/match-program.ts";
 export type { GrandArchiveMatchState } from "./game/model.ts";
 export {
+  listGrandArchiveReservePaymentSources,
+  type GrandArchiveCostPreviewStep,
+  type GrandArchivePayableCost,
+} from "./procedures/activation/costs.ts";
+export {
+  listGrandArchiveAbilityActivationOrigins,
+  previewGrandArchiveAbilityActivation,
+  type GrandArchiveAbilityActivationOrigin,
+  type GrandArchiveAbilityActivationPreview,
+} from "./commands/ability-activation-preview.ts";
+export {
+  previewGrandArchiveTriggerAnnouncement,
+  type GrandArchiveTriggerAnnouncementPreview,
+  type GrandArchiveTriggerPreviewStep,
+} from "./commands/trigger-announcement-preview.ts";
+export type { GrandArchiveTriggerAnnouncement } from "./procedures/activation/trigger-announcement.ts";
+export {
   describeGrandArchiveStructuredDecision,
+  describeGrandArchiveDeclarationVariables,
+  describeGrandArchiveIndependentDeclarationTargets,
+  type GrandArchiveDeclarationTargetConstraint,
+  type GrandArchiveDeclarationVariableConstraint,
   listGrandArchiveDecisionAnswerCandidates,
   listGrandArchiveLegalCommands,
   listGrandArchiveLegalMoves,
@@ -67,3 +115,10 @@ export {
   type GrandArchiveCombatView,
   type GrandArchiveDamageForecast,
 } from "./projection/combat.ts";
+
+export {
+  previewGrandArchiveStarcalling,
+  listGrandArchiveStarcallingOrigins,
+  type GrandArchiveStarcallingPreview,
+} from "./commands/card-activation-preview.ts";
+export { listGrandArchiveAethercallingOptions } from "./procedures/decisions/glimpse-loads.ts";

@@ -35,6 +35,9 @@ const TOKEN_KEYWORD_ALLOWLIST = {
   Suppression: true,
 } satisfies Record<KeywordEffect, true>;
 const TOKEN_RESTRICTION_ALLOWLIST = {
+  cannotAttack: true,
+  cannotBeAttacked: true,
+  cannotReadyByOwnEffect: true,
   cannotSetActive: true,
   cannotPairPilot: true,
   cannotActivateBlocker: true,

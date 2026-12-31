@@ -35,6 +35,22 @@ export const swuReforge = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010090_EN_Reforge_749ccfad88.png",
     },
+    {
+      id: "5508135938",
+      artId: "swu-db:5508135938",
+      setCode: "ASH",
+      collectorNumber: "354",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/354.png",
+    },
+    {
+      id: "8868230775",
+      artId: "swu-db:8868230775",
+      setCode: "ASH",
+      collectorNumber: "592",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/592.png",
+    },
   ],
   abilities: [
     {

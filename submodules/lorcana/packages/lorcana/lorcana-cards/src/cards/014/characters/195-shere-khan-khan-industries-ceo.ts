@@ -31,6 +31,7 @@ export const shereKhanKhanIndustriesCeo: CharacterCard = {
   inkable: false,
   externalIds: {
     lorcast: "crd_dae10098369548f3bf33437859828c25",
+    tcgPlayer: "722545",
   },
   text: [
     {

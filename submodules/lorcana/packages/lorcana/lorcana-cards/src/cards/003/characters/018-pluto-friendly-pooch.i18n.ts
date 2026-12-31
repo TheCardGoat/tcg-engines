@@ -29,7 +29,7 @@ export const plutoFriendlyPoochI18n: Record<Languages, I18nProperties> = {
       {
         title: "Bon chien",
         description:
-          "{E} — Le prochain personnage que vous jouez durant ce tour vous coûte 1 {I} de moins.",
+          "{E} — Le prochain personnage que vous jouez ce tour-ci vous coûte 1 {I} de moins.",
       },
     ],
   },

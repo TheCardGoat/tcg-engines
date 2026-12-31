@@ -40,6 +40,7 @@ const FALSE_PERFORMED_THIS_TURN = {
   "deal-damage": false,
   "be-dealt-damage": false,
   "banish-from-boost": false,
+  "banish-opposing-card-from-boost": false,
   "evo-banish-from-boost": false,
   "control-toughness": false,
   "control-seismic-surge": false,
@@ -74,6 +75,7 @@ const FALSE_PERFORMED_THIS_TURN = {
   "lose-life": false,
   "attack-or-defend-attack-action": false,
   "weapon-hit": false,
+  "club-hit": false,
   "fragment-attack": false,
   "holo-aura-entered": false,
   "herald-into-soul": false,
@@ -84,6 +86,30 @@ const FALSE_PERFORMED_THIS_TURN = {
 const emptyBindings: FabResolvedBindings = { objects: {}, numbers: {}, strings: {} };
 
 describe("pure staged rules evaluator", () => {
+  it.each([
+    ["on-stack", 6],
+    ["at-resolution", 8],
+  ] as const)("applies a cost-filtered keyword to a %s target in stage %i", (declared, stage) => {
+    const source = baseObject("source");
+    const [effect] = compileActive(
+      "keyword",
+      source.ref,
+      {
+        type: "grant-property",
+        property: { kind: "keyword", keyword: { name: "go-again" } },
+        target: {
+          selector: "object",
+          declared,
+          zones: ["combat-chain"],
+          count: 1,
+          filter: { cost: { op: "lte", value: 1 } },
+        },
+        duration: "this-turn",
+      },
+      1,
+    );
+    expect(effect?.atom.applicationStage).toBe(stage);
+  });
   it("matches exact type-box categories without legacy cross-category coercion", () => {
     const weapon = baseObject("weapon", {}, [], ["Weapon"], ["Sword"], ["Warrior"]);
     const view = evaluateFabRules({ objects: [weapon], atoms: [] });
@@ -1138,6 +1164,7 @@ describe("pure staged rules evaluator", () => {
       lastClosedAttackDidHitByInstanceId: {},
       lastClosedDefendedAttackPowersByInstanceId: {},
       playerCombatChainHits: { p1: 0, p2: 0 },
+      playerCombatChainAttackHits: { p1: 0, p2: 0 },
       playerNonAttackActionPlayed: { p1: 0, p2: 0 },
       playerCreatedOrActivatedGateToIArathaelThisTurn: { p1: false, p2: false },
       playerRunechantsCreatedThisTurn: { p1: 0, p2: 0 },
@@ -1172,6 +1199,7 @@ describe("pure staged rules evaluator", () => {
         chainLinkNumber: 4,
         resolvedAttacks: [],
         didHit: true,
+        linkDidHit: true,
         defending: [defender.ref],
         defendedFromHand: true,
         attackReactionPlayedOrActivated: false,

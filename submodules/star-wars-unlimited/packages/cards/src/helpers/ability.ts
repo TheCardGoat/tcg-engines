@@ -11,6 +11,7 @@ import type {
 
 interface AbilityInput {
   readonly text: string;
+  readonly from?: SwuAbility["from"];
   readonly effects?: readonly SwuEffect[];
   readonly target?: SwuTarget;
   readonly costs?: readonly SwuCost[];
@@ -27,6 +28,7 @@ function makeAbility(
   return {
     kind,
     text: input.text,
+    ...(input.from && { from: input.from }),
     effects: input.effects ?? [],
     ...(input.target ? { target: input.target } : {}),
     ...(input.costs ? { costs: input.costs } : {}),
@@ -39,6 +41,34 @@ function makeAbility(
 }
 
 export const ability = {
+  // Use for equivalent wording only. Reprints can carry earlier labels and reminder text.
+  reprint(source: readonly SwuAbility[], labels: readonly string[]): SwuAbility[] {
+    if (source.length !== labels.length || labels.some((label) => !label.trim())) {
+      throw new Error("Check reprint labels against the current abilities");
+    }
+    return source.map((rule, i) => ({ ...rule, text: labels[i] }));
+  },
+  deployOrPilot(minimum: number): SwuAbility {
+    return {
+      kind: "action",
+      face: "leader",
+      trigger: { event: "epicAction" },
+      text:
+        "With " +
+        minimum +
+        " resources, deploy as a unit or as a pilot on a friendly Vehicle without a Pilot.",
+      mayDeployAsPilot: true,
+      limit: "oncePerGame",
+      conditions: [
+        {
+          type: "resources",
+          controller: "friendly",
+          comparison: { operator: "gte", value: minimum },
+        },
+      ],
+      effects: [{ type: "move", target: { type: "self" }, to: "groundArena" }],
+    };
+  },
   action(input: AbilityInput): SwuAbility {
     return makeAbility("action", input, { trigger: { event: "action" } });
   },

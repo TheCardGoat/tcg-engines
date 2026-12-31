@@ -76,7 +76,7 @@
   "lorcana.outcome.loreLost": "{playerId} perdió {amount} de saber.",
   "lorcana.outcome.inkDropsGained": "{playerId} obtuvo {amount} gota(s) de tinta.",
   "lorcana.outcome.inkDropsRemoved": "{playerId} retiró {amount} gota(s) de tinta.",
-  "lorcana.outcome.triggeredAbilitySkipped": "{abilityName} en {sourceCardId} fue omitida: sin objetivos válidos.",
+  "lorcana.outcome.triggeredAbilitySkipped": "{playerId} no tenía objetivos válidos para la habilidad {abilityName} de {sourceCardId}, por lo que se omitió.",
   "lorcana.outcome.cardExerted": "{cardId} se agotó.",
   "lorcana.outcome.inkwellCardsExerted": "{playerId} agotó {amount} carta(s) del tintero.",
   "lorcana.outcome.cardReadied": "{cardId} se preparó.",
@@ -93,6 +93,6 @@
   "lorcana.private.setup.mulligan.detail": "Cambió {mulliganed}. Robó {drawn}.",
   "lorcana.private.effect.lookAtInkwell.detail": "Vio {cardIds}.",
   "lorcana.private.effect.resolve.scrySelection.detail": "Terminó de ordenar las cartas de {sourceCardId}: {selection}.",
-  "lorcana.outcome.revealedCardToHand": "{revealedCardId} revelada y puesta en la mano de {targetPlayerId}.",
+  "lorcana.outcome.revealedCardToHand": "Por el efecto de {playerId}, {targetPlayerId} reveló la carta {revealedCardId} y la puso en su mano.",
   "lorcana.effect.resolve.optionalSelection.freePlay.named": "Resolvió {abilityName} de {sourceCardId}, jugando {targets} gratis."
 }

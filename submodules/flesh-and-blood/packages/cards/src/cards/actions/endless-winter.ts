@@ -24,6 +24,7 @@ export const endlessWinter = definePitchFamily(fabPitchFamilies["endless-winter"
           kind: "event",
           event: {
             name: "defend",
+            grouping: "individual",
             actor: {
               kind: "player",
               player: "opponent",

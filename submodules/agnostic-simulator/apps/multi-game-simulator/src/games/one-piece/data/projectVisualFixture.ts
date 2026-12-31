@@ -8,7 +8,7 @@ import {
   type ProjectedLogEntry,
   type ProjectedPlayerState,
 } from "@tcg/op-engine";
-import { getCard, hasCard } from "@tcg/op-cards";
+import { getCard, hasCard, onePieceCardImageUrl } from "@tcg/op-cards";
 import {
   STANDARD_CARD_IMAGE_ASPECT_RATIO,
   type BoardToken,
@@ -20,7 +20,7 @@ import {
 import type { OnePieceSeatId, OnePieceStaticBoard } from "./staticBoard.ts";
 import { getDefaultOnePieceVisualFixture, type OnePieceVisualFixture } from "./visualFixtures.ts";
 
-const SEAT_TO_BOARD_ID: Record<MatchSeat, OnePieceSeatId> = {
+export const SEAT_TO_BOARD_ID: Record<MatchSeat, OnePieceSeatId> = {
   north: "opponent",
   south: "player",
 };
@@ -31,11 +31,11 @@ const PHASE_LABELS: Record<string, string> = {
   draw: "Draw Phase",
   don: "DON!! Phase",
   main: "Main Phase",
+  battle: "Battle",
   end: "End Phase",
   finished: "Finished",
 };
 
-const ONE_PIECE_CARD_CDN_BASE = "https://cdn.tcg.online/public/one-piece/cards";
 const MAX_EVENT_LOG_ENTRIES = 80;
 
 interface OnePieceCardDetails {
@@ -70,6 +70,7 @@ export function buildOnePieceBoardFromState(
     description: string;
     logPrefix?: string;
     viewer?: Viewer;
+    localSeats?: boolean;
   },
 ): OnePieceStaticBoard {
   const view = projectStateForSeat(state, fixture.viewer ?? SOUTH);
@@ -97,8 +98,8 @@ export function buildOnePieceBoardFromState(
         stateVersion: state.eventSequence + state.logSequence + 1,
       },
       seats: [
-        seatFor("opponent", players.opponent, view.activeSeat === "north"),
-        seatFor("player", players.player, view.activeSeat === "south"),
+        seatFor("opponent", players.opponent, view.activeSeat === "north", fixture.localSeats),
+        seatFor("player", players.player, view.activeSeat === "south", fixture.localSeats),
       ],
       zones,
     },
@@ -256,8 +257,10 @@ function entityForCard(
             {
               id: "attached-don",
               slot: "top-end",
-              ariaLabel: `${card.attachedDon} attached DON`,
-              content: { kind: "text", text: `+${card.attachedDon * 1000}` },
+              // Attachments persist outside the owner's turn. The engine's
+              // Power stat already includes the current turn's modifiers.
+              ariaLabel: `${card.attachedDon} attached DON!!`,
+              content: { kind: "text", text: `${card.attachedDon} DON!!` },
               tone: "positive",
             },
           ]
@@ -310,23 +313,7 @@ function imageUrlForCard(cardId: string | null): string | undefined {
     return undefined;
   }
 
-  const card = getCard(cardId);
-  const printing = card.printings[0];
-  if (!printing) {
-    return undefined;
-  }
-
-  if ("imageUrl" in printing && typeof printing.imageUrl === "string") {
-    return printing.imageUrl;
-  }
-
-  return onePiecePrintingImageUrl(printing);
-}
-
-function onePiecePrintingImageUrl(printing: { id: string; setCode: string }): string {
-  return `${ONE_PIECE_CARD_CDN_BASE}/${encodeURIComponent(
-    printing.setCode.toUpperCase(),
-  )}/${encodeURIComponent(printing.id)}.webp`;
+  return onePieceCardImageUrl(getCard(cardId), cardId);
 }
 
 function statsFor(
@@ -454,11 +441,12 @@ function seatFor(
   seatId: OnePieceSeatId,
   player: ProjectedPlayerState,
   active: boolean,
+  localSeats = false,
 ): SimulatorTable["seats"][number] {
   return {
     id: seatId,
-    label: seatId === "player" ? "You" : "Opponent",
-    role: seatId === "player" ? "human" : "agent",
+    label: localSeats ? player.playerName : seatId === "player" ? "You" : "Opponent",
+    role: localSeats || seatId === "player" ? "human" : "agent",
     perspective: seatId === "player" ? "bottom" : "top",
     counters: [
       { label: "Life", value: String(player.lifeCount) },

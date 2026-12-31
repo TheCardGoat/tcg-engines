@@ -28,7 +28,7 @@ describe("Teeth and Ambitions", () => {
     expect(testEngine.getBoard("authoritative").cards[opposingTargetId].damage).toBe(2);
   });
 
-  it("does not deal the second damage when the first damage is fully prevented", () => {
+  it("deals the second hit when Resist reduces the first to zero (CR 1.9.5)", () => {
     const testEngine = LorcanaMultiplayerTestEngine.createWithFixture(
       {
         hand: [teethAndAmbitions],
@@ -49,6 +49,6 @@ describe("Teeth and Ambitions", () => {
     ).toBe(true);
 
     expect(testEngine.getBoard("authoritative").cards[preventedTargetId].damage).toBe(0);
-    expect(testEngine.getBoard("authoritative").cards[opposingTargetId].damage).toBe(0);
+    expect(testEngine.getBoard("authoritative").cards[opposingTargetId].damage).toBe(2);
   });
 });

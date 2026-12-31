@@ -9,11 +9,7 @@ import { legendLucynaKushinada } from "@cyberpunk/testing/e2e-fixtures";
 test("Lucyna Kushinada - renders face-down in legend area and can be called", async ({ page }) => {
   const pom = await createPlaywrightCyberpunkSimulatorPom(page, legendLucynaKushinada);
 
-  const lucyna = await pom.getCardInZoneByDefinitionId(
-    "legendArea",
-    CYBERPUNK_P1,
-    promoLucynaKushinada.id,
-  );
+  const lucyna = await pom.getCardInZoneByIndex("legendArea", CYBERPUNK_P1, 0);
 
   expect(lucyna.faceDown).toBe(true);
   await pom.callLegend(lucyna.instanceId, CYBERPUNK_P1);
@@ -23,6 +19,7 @@ test("Lucyna Kushinada - renders face-down in legend area and can be called", as
     lucyna.instanceId,
   );
   expect(lucynaAfter.faceDown).toBe(false);
+  expect(lucynaAfter.definitionId).toBe(promoLucynaKushinada.id);
   expect(lucynaAfter.spent).toBe(false);
   await pom.expectStructuralState();
 });

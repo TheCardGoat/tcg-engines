@@ -12,12 +12,9 @@ import {
 } from "../../rules/snapshots.ts";
 import { mutateInPlace } from "../../copy-on-write.ts";
 import { startFabRulesProcess } from "../../kernel/process-state.ts";
-import {
-  fabActiveAttackIdentity,
-  fabCombatDidHit,
-  fabPrimaryDefenders,
-} from "../../game/combat.ts";
+import { fabActiveAttackIdentity, fabChainLinkDidHit, fabAllDefenders } from "../../game/combat.ts";
 import { buildFabRulesView } from "../../rules/state-rules-view.ts";
+import { defendingSeat } from "../../rules/zones.ts";
 import { exactAttackBinding } from "../../rules/exact-attack.ts";
 
 export type FabCombatCloseResult =
@@ -74,7 +71,7 @@ export function closeFabCombatChain(
         attack,
         attackingPlayerId: link.attackingPlayerId,
         defendingPlayerId: link.defendingPlayerId,
-        didHit: fabCombatDidHit(link),
+        didHit: fabChainLinkDidHit(link),
       },
     },
   ]);
@@ -83,7 +80,7 @@ export function closeFabCombatChain(
       snapshotObject(state, instanceId, playerId, "combatChain"),
     ),
   );
-  const closingDefenders = fabPrimaryDefenders(link).flatMap((instanceId) => {
+  const closingDefenders = fabAllDefenders(link).flatMap((instanceId) => {
     const object = objects.find((candidate) => candidate.instanceId === instanceId);
     return object ? [object] : [];
   });
@@ -116,15 +113,16 @@ export function closeFabCombatChain(
     appendFabEventGroup(
       rulesProcess,
       objects.map((object) => {
-        const origin = link.defendingOrigins[object.instanceId];
-        const destroyed = isDestroyedOnClose(object, attack, origin?.kind === "equipment");
+        // CR 7.7.5 applies to every link on the chain, including prior attacks.
+        const seat = defendingSeat(state, object.instanceId);
+        const destroyed = seat !== undefined && isDestroyedOnClose(object);
         const destination =
-          origin?.kind === "equipment" && !destroyed
-            ? equipmentDestination(origin.zone)
+          seat && !destroyed
+            ? equipmentDestination(seat)
             : isReturningPermanent(object)
               ? { to: "permanent" as const }
               : { to: "graveyard" as const };
-        // Blade Break / temper / mirage: emit a real `destroy` event so
+        // Blade Break / temper: emit a real `destroy` event so
         // "when this is destroyed" triggers fire (New Horizon, etc.).
         // Non-destroyed equipment still returns via move-zone.
         if (destroyed) {
@@ -176,8 +174,7 @@ export function closeFabCombatChain(
     );
   }
   const counterEvents = objects.flatMap((object) => {
-    const origin = link.defendingOrigins[object.instanceId];
-    if (origin?.kind !== "equipment" || isDestroyedOnClose(object, attack, true)) return [];
+    if (!defendingSeat(state, object.instanceId) || isDestroyedOnClose(object)) return [];
     const keywords = object.current.keywords.map((keyword) => keyword.name);
     const defense = object.current.numeric.defense ?? 0;
     const counts: { readonly property: "defense"; readonly value: -1; readonly count: number }[] =
@@ -219,11 +216,6 @@ export function closeFabCombatChain(
     : failure(current, "The combat-close journal failed atomically.", "combat_close_failed");
 }
 
-/**
- * CR 8.3.3 blade-break destroys defending equipment when the chain closes;
- * CR 8.3.10 temper destroys it once the −1 counter would reduce defense to 0;
- * CR 8.3.25 mirage destroys it after defending a non-Illusionist 6+ power attack.
- */
 /** CR 7.7.5: permanents remaining on the chain return to the permanent zone. */
 function isReturningPermanent(object: FabObjectSnapshot): boolean {
   const types = object.current.typeBox.types;
@@ -242,23 +234,12 @@ function isReturningPermanent(object: FabObjectSnapshot): boolean {
   );
 }
 
-function isDestroyedOnClose(
-  object: FabObjectSnapshot,
-  attack: FabObjectSnapshot,
-  fromEquipment: boolean,
-): boolean {
-  const keywords = object.current.keywords.map((keyword) => keyword.name);
-  if (fromEquipment && keywords.includes("blade-break")) return true;
-  if (fromEquipment && keywords.includes("temper") && (object.current.numeric.defense ?? 0) <= 1) {
-    return true;
-  }
-  // CR 8.3.25 Mirage is not equipment-only — hand-played DRs (Flicker Trick)
-  // destroy on close the same way as Mirage equipment.
-  const attackIdentity = [...attack.current.typeBox.types, ...attack.current.typeBox.supertypes];
-  return (
-    keywords.includes("mirage") &&
-    (attack.current.numeric.power ?? 0) >= 6 &&
-    !attackIdentity.includes("Illusionist")
+/** CR 8.3.3 / 8.3.10. Temper counts the counter applied at chain close. */
+function isDestroyedOnClose(object: FabObjectSnapshot): boolean {
+  return object.current.keywords.some(
+    (keyword) =>
+      keyword.name === "blade-break" ||
+      (keyword.name === "temper" && (object.current.numeric.defense ?? 0) <= 1),
   );
 }
 

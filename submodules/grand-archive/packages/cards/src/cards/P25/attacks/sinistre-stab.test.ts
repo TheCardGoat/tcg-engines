@@ -1,3 +1,7 @@
+import { omenScenario } from "../../../testing/omen-scenario.ts";
+import { copies } from "../../../testing/card-scenario.ts";
+import { giantTortoise } from "../../DOA/allies/giant-tortoise.ts";
+import { blitzMage } from "../../DOA/allies/blitz-mage.ts";
 import { describe, expect, it } from "vitest";
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 import { deriveGrandArchiveNumericProperty } from "@tcg/grand-archive-engine/runtime";
@@ -7,7 +11,12 @@ import {
   createClassBonusTestChampion,
   enableAllTestElements,
 } from "../../../testing/class-bonus-test-champion.ts";
-import { declareResolvedAttack, passEffectsStack } from "../../../testing/decisions.ts";
+import {
+  declareResolvedAttack,
+  passEffectsStack,
+  answerDecision,
+  advanceCombatToTrigger,
+} from "../../../testing/decisions.ts";
 
 /** @covers e1xj8mqr2o-a2 */
 describe("Sinistre Stab — inherited life penalty", () => {
@@ -54,3 +63,32 @@ describe("Sinistre Stab — inherited life penalty", () => {
     expect(game.state.objects[foe.objectId]!.damage).toBe(4);
   });
 });
+
+/** @covers e1xj8mqr2o-a1 */
+for (const n of [4, 5, 6])
+  for (const champion of [true, false])
+    for (const accept of [true, false]) {
+      if ((n < 5 || !champion) && accept) continue;
+      it(`places the Curse on the proper champion after a hit, omens=${n}, hit champion=${champion}, accept=${accept}`, () => {
+        const { game, p, q, object, pay, hero, foe } = omenScenario(
+          sinistreStab,
+          copies(n, blitzMage),
+          { reserve: 3, zones: { hand: [sinistreStab] }, opponent: { field: [giantTortoise] } },
+        );
+        const source = p.card(sinistreStab),
+          target = champion ? foe : q.card(giantTortoise);
+        p.activate(source, { attackAttackerId: hero.objectId, reservePayment: pay(3) });
+        passEffectsStack(game);
+        declareResolvedAttack(game, hero.objectId, target.objectId, "resolve Sinistre Stab");
+        if (n >= 5 && champion) {
+          advanceCombatToTrigger(game, "e1xj8mqr2o-a1");
+          passEffectsStack(game);
+          answerDecision(game, "resolve-optional-effect", accept);
+        }
+        game.resolveCombatWithoutRetaliation();
+        const host = n < 5 ? hero : accept ? foe : undefined;
+        expect(game.markedDamage(target.objectId)).toBe(4);
+        expect(object(source).zone).toBe(host ? "inner-lineage" : "graveyard");
+        expect(object(source).hostId).toBe(host?.objectId);
+      });
+    }

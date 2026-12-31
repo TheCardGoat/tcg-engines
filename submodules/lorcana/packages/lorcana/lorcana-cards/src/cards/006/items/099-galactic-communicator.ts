@@ -31,9 +31,9 @@ export const galacticCommunicator: ItemCard = {
   },
   text: [
     {
-      title: "RESOURCE ALLOCATION 1",
+      title: "RESOURCE ALLOCATION",
       description:
-        "{I}, Banish this item — Return chosen character with 2 {S} or less to their player's hand.",
+        "1 {I}, Banish this item — Return chosen character with 2 {S} or less to their player's hand.",
     },
   ],
   abilities: [

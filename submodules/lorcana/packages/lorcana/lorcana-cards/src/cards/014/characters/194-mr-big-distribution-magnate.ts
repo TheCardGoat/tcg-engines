@@ -29,9 +29,13 @@ export const mrBigDistributionMagnate: CharacterCard = {
   willpower: 2,
   lore: 1,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_711d064c433c43f1b7a9dda071692195",
+    tcgPlayer: "722544",
+  },
   text: [
     {
-      title: "Ice Out",
+      title: "ICE OUT",
       description:
         "At the end of your turn, if all cards in your inkwell are exerted, chosen opposing character can't challenge until the start of your next turn.",
     },

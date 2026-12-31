@@ -18,7 +18,7 @@
 
   clip-path: polygon(0 0, 100% 0, 100% 78%, 58% 78%, 50% 100%, 42% 78%, 0 78%);
   padding-bottom: 0.3rem;
-  animation: priority-beacon-self 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: priority-beacon-self var(--tcg-motion-reposition, 320ms) cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .beacon[data-direction="opponent"] {
@@ -26,7 +26,8 @@
 
   clip-path: polygon(0 22%, 42% 22%, 50% 0, 58% 22%, 100% 22%, 100% 100%, 0 100%);
   padding-top: 0.3rem;
-  animation: priority-beacon-opponent 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: priority-beacon-opponent var(--tcg-motion-reposition, 320ms)
+    cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .beacon[data-state="resolving"] {
@@ -41,7 +42,8 @@
   inset: 0;
   background: linear-gradient(110deg, transparent 18%, rgb(255 255 255 / 24%) 48%, transparent 72%);
   translate: -120% 0;
-  animation: priority-beacon-sweep 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: priority-beacon-sweep var(--tcg-motion-reposition, 320ms)
+    cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .beacon[data-state="resolving"] .sweep {

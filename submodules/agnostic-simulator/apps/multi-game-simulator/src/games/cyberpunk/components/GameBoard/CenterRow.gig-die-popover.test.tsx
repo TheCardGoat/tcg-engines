@@ -52,6 +52,9 @@ test("closes a pinned gig die popover when the die's face changes under it", asy
     });
 
     // Click pins the read-only info popover for a die with no active selection.
+    expect(die().tagName).toBe("BUTTON");
+    expect(die().getAttribute("aria-disabled")).not.toBe("true");
+    expect(die().hasAttribute("disabled")).toBe(false);
     fireEvent.click(die());
     await waitFor(() => {
       expect(die().getAttribute("data-popover-open")).toBe("true");

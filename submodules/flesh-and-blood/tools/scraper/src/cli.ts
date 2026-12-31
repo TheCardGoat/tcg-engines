@@ -16,8 +16,12 @@ async function main(): Promise<void> {
     : path.resolve(workspaceRoot, configuredOutput);
 
   const githubToken = process.env.GITHUB_TOKEN;
+  const sourceVersion = option("version");
+  if (process.argv.includes("--version") && !sourceVersion)
+    throw new Error("--version requires a commit SHA");
   const snapshot = await scrapeFabCube({
     sourceRef: option("ref") ?? FAB_CUBE_DEFAULT_REF,
+    ...(sourceVersion ? { sourceVersion } : {}),
     ...(githubToken ? { githubToken } : {}),
   });
   console.log(await writeRawSnapshot(snapshot, outputRoot));

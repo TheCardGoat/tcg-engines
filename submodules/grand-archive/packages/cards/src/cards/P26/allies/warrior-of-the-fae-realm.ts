@@ -80,7 +80,7 @@ export const warriorOfTheFaeRealm: GrandArchiveCard<GrandArchiveAbilityDefinitio
                         filters: [
                           {
                             kind: "type",
-                            oneOf: ["ACTION"],
+                            oneOf: ["ATTACK"],
                           },
                           {
                             kind: "subtype",
@@ -99,26 +99,24 @@ export const warriorOfTheFaeRealm: GrandArchiveCard<GrandArchiveAbilityDefinitio
                   to: "memory",
                 },
                 {
-                  kind: "create-delayed-trigger",
-                  trigger: {
-                    kind: "event",
-                    event: {
-                      name: "turn-begins",
+                  kind: "rule-modification",
+                  mode: "allow",
+                  action: "activate",
+                  subject: {
+                    kind: "bound",
+                    binding: "banished-sword-attack",
+                  },
+                  fromZone: "banishment",
+                  condition: {
+                    kind: "controls-subject",
+                    player: "controller",
+                    subject: {
+                      kind: "source",
                     },
                   },
-                  limit: 1,
-                  effect: {
-                    kind: "rule-modification",
-                    mode: "allow",
-                    action: "activate",
-                    subject: {
-                      kind: "bound",
-                      binding: "banished-sword-attack",
-                    },
-                    fromZone: "banishment",
-                    duration: {
-                      kind: "while-source-on-field",
-                    },
+                  duration: {
+                    kind: "while-source-on-field",
+                    starts: "next-turn",
                   },
                 },
               ],

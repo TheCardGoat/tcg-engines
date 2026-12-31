@@ -19,7 +19,7 @@ export const threeOfAKind = definePitchFamily(fabPitchFamilies["three-of-a-kind"
             type: "rule-modification",
             mode: "require",
             action: "play",
-            subject: {
+            filter: {
               playedFromZones: ["arsenal"],
             },
             duration: "this-turn",

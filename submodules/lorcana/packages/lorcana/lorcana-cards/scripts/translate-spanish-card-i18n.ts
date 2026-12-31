@@ -2,6 +2,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { readTranslationModule } from "./utils/card-translation";
 
 const PACKAGE_ROOT = path.resolve(import.meta.dir, "..");
 const INVENTORY_PATH = path.join(PACKAGE_ROOT, "data/spanish-translation-inventory.csv");
@@ -71,7 +72,14 @@ function inventoryPaths(): string[] {
   const header = rows[0];
   const index = header.indexOf("i18n_file_to_update");
   if (index < 0) throw new Error("Inventory has no i18n_file_to_update column");
-  return [...new Set(rows.slice(1).map((row) => row[index]).filter(Boolean))];
+  return [
+    ...new Set(
+      rows
+        .slice(1)
+        .map((row) => row[index])
+        .filter(Boolean),
+    ),
+  ];
 }
 
 function findObjectEnd(content: string, start: number): number {
@@ -97,15 +105,6 @@ function findObjectEnd(content: string, start: number): number {
   throw new Error("Unterminated i18n object");
 }
 
-function extractObject(content: string): { start: number; end: number; value: JsonRecord } {
-  const assignmentMatch = content.match(/=\s*\{/);
-  if (!assignmentMatch || assignmentMatch.index == null) throw new Error("Could not locate i18n object");
-  const start = assignmentMatch.index + assignmentMatch[0].length - 1;
-  const end = findObjectEnd(content, start);
-  const value = new Function(`return (${content.slice(start, end)})`)() as JsonRecord;
-  return { start, end, value };
-}
-
 function protectTokens(value: string): { protectedValue: string; tokens: string[] } {
   const tokens: string[] = [];
   const protect = (token: string): string => {
@@ -113,14 +112,26 @@ function protectTokens(value: string): { protectedValue: string; tokens: string[
     tokens.push(token);
     return marker;
   };
-  const protectedValue = value
-    .replace(/\{[^}]+\}/g, protect)
-    .replace(KEYWORD_PATTERN, protect);
+  const protectedValue = value.replace(/\{[^}]+\}/g, protect).replace(KEYWORD_PATTERN, protect);
   return { protectedValue, tokens };
 }
 
 function restoreTokens(value: string, tokens: string[]): string {
   return value.replace(/ZZZCARDGOATTOKEN(\d+)ZZZ/g, (_, index) => tokens[Number(index)] ?? "");
+}
+
+export function readTranslationResponse(payload: unknown): string {
+  if (!Array.isArray(payload) || !Array.isArray(payload[0])) {
+    throw new Error("Missing translation segments");
+  }
+  return payload[0]
+    .map((segment: unknown) => {
+      if (!Array.isArray(segment) || typeof segment[0] !== "string") {
+        throw new Error("Malformed translation segment");
+      }
+      return segment[0];
+    })
+    .join("");
 }
 
 async function translateText(value: string, cache: Map<string, string>): Promise<string> {
@@ -139,11 +150,10 @@ async function translateText(value: string, cache: Map<string, string>): Promise
     if (response.ok) break;
     if (attempt < 4) await Bun.sleep(250 * 2 ** attempt);
   }
-  if (!response?.ok) throw new Error(`Translation request failed: ${response?.status ?? "unknown"}`);
-  const payload = (await response.json()) as unknown[][];
-  const translated = (payload[0] ?? [])
-    .map((segment) => (typeof segment?.[0] === "string" ? segment[0] : ""))
-    .join("");
+  if (!response?.ok)
+    throw new Error(`Translation request failed: ${response?.status ?? "unknown"}`);
+  const payload: unknown = await response.json();
+  const translated = readTranslationResponse(payload);
   if (!translated) throw new Error(`Translation returned empty text for ${JSON.stringify(value)}`);
   const result = restoreTokens(translated, tokens);
   cache.set(value, result);
@@ -208,7 +218,8 @@ function repairMistranslatedShiftTitles(content: string): string {
 }
 
 function capitalizeInitial(value: unknown, reference: unknown): unknown {
-  if (typeof value !== "string" || typeof reference !== "string" || !value || !reference) return value;
+  if (typeof value !== "string" || typeof reference !== "string" || !value || !reference)
+    return value;
   if (!/^\p{Lu}/u.test(reference) || !/^\p{Ll}/u.test(value)) return value;
   return value[0].toLocaleUpperCase("es-ES") + value.slice(1);
 }
@@ -236,12 +247,15 @@ async function main(): Promise<void> {
       const content = fs.readFileSync(filePath, "utf8");
       let object: { start: number; end: number; value: JsonRecord };
       try {
-        object = extractObject(content);
+        object = readTranslationModule(content);
       } catch (error) {
-        throw new Error(`${relativePath}: ${error instanceof Error ? error.message : String(error)}`);
+        throw new Error(
+          `${relativePath}: ${error instanceof Error ? error.message : String(error)}`,
+        );
       }
       const english = object.value.en;
-      if (!english || typeof english !== "object") throw new Error(`Missing English locale in ${relativePath}`);
+      if (!english || typeof english !== "object")
+        throw new Error(`Missing English locale in ${relativePath}`);
       const existingSpanish = object.value.es;
       if (existingSpanish && JSON.stringify(existingSpanish) !== JSON.stringify(english)) {
         const repairedContent = repairKeywords ? repairMistranslatedShiftTitles(content) : content;
@@ -253,7 +267,7 @@ async function main(): Promise<void> {
       }
       const translatedSpanish = normalizeSpanish(
         english as JsonRecord,
-        await translateValue(english, cache) as JsonRecord,
+        (await translateValue(english, cache)) as JsonRecord,
       );
       fs.writeFileSync(
         filePath,
@@ -275,9 +289,17 @@ async function audit(): Promise<void> {
   const header = rows[0];
   const pathIndex = header.indexOf("i18n_file_to_update");
   const statusIndex = header.indexOf("spanish_status");
-  const paths = [...new Set(rows.slice(1).map((row) => row[pathIndex]).filter(Boolean))];
+  const paths = [
+    ...new Set(
+      rows
+        .slice(1)
+        .map((row) => row[pathIndex])
+        .filter(Boolean),
+    ),
+  ];
   const allFiles: string[] = [];
-  for await (const file of new Bun.Glob("src/cards/**/*.i18n.ts").scan({ cwd: PACKAGE_ROOT })) allFiles.push(file);
+  for await (const file of new Bun.Glob("src/cards/**/*.i18n.ts").scan({ cwd: PACKAGE_ROOT }))
+    allFiles.push(file);
   let missingEs = 0;
   let tokenMismatch = 0;
   let identicalLocales = 0;
@@ -298,7 +320,9 @@ async function audit(): Promise<void> {
   };
   for (const relativePath of paths) {
     try {
-      const value = extractObject(fs.readFileSync(path.join(PACKAGE_ROOT, relativePath), "utf8")).value;
+      const value = readTranslationModule(
+        fs.readFileSync(path.join(PACKAGE_ROOT, relativePath), "utf8"),
+      ).value;
       if (!value.es) missingEs++;
       else {
         if (JSON.stringify(tokens(value.en)) !== JSON.stringify(tokens(value.es))) tokenMismatch++;
@@ -308,19 +332,38 @@ async function audit(): Promise<void> {
       parseErrors++;
     }
   }
-  const translatedStatuses = rows.slice(1).filter((row) => row[statusIndex] === "translated").length;
-  console.log(JSON.stringify({
-    inventoryRows: rows.length - 1,
-    inventoryUniquePaths: paths.length,
-    i18nFiles: allFiles.length,
-    missingEs,
-    tokenMismatch,
-    identicalLocales,
-    parseErrors,
-    translatedStatuses,
-    filesOutsideInventory: allFiles.filter((file) => !paths.includes(file)).length,
-  }, null, 2));
+  const translatedStatuses = rows
+    .slice(1)
+    .filter((row) => row[statusIndex] === "translated").length;
+  console.log(
+    JSON.stringify(
+      {
+        inventoryRows: rows.length - 1,
+        inventoryUniquePaths: paths.length,
+        i18nFiles: allFiles.length,
+        missingEs,
+        tokenMismatch,
+        identicalLocales,
+        parseErrors,
+        translatedStatuses,
+        filesOutsideInventory: allFiles.filter((file) => !paths.includes(file)).length,
+      },
+      null,
+      2,
+    ),
+  );
+  if (
+    missingEs ||
+    tokenMismatch ||
+    parseErrors ||
+    allFiles.length !== paths.length ||
+    translatedStatuses !== paths.length - identicalLocales
+  ) {
+    throw new Error("Spanish translation inventory does not match the card files");
+  }
 }
 
-if (Bun.argv.includes("--audit")) await audit();
-else await main();
+if (import.meta.main) {
+  if (Bun.argv.includes("--audit")) await audit();
+  else await main();
+}

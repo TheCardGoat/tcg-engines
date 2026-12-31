@@ -3,10 +3,12 @@ official_source:
   publisher: "Legend Story Studios"
   url: "https://rules.fabtcg.com/en/trp/04-tournament-materials/"
   relation: "exact_document"
-  retrieved_at: "2026-09-26"
+  retrieved_at: "2026-12-20"
 ---
 
 # 4 Tournament Materials
+
+Project notes include a summary of the December 2026 review. Use the linked publisher document for exact wording.
 
 ## 4.1 Player Materials
 
@@ -38,7 +40,7 @@ These cards must not be sleeved in a way that they could be confused with actual
 
 ## 4.2 Cards
 
-A card is a physical object that represents itself in the game of Flesh and Blood. Players may use any official card in a tournament. A card is an official Flesh and Blood card if it is genuine, published by LSS, and is one of the following:
+A card is a physical object that represents itself in the game of Flesh and Blood. A card is an official Flesh and Blood card if it is genuine, published by LSS, and is one of the following:
 - A single-faced card with:
   - the official Flesh and Blood back-face,
   - an alternative version back-face of the same card (e.g. Hummingbird, Call of Adventure [FAB094]),
@@ -52,9 +54,11 @@ A card is a physical object that represents itself in the game of Flesh and Bloo
 
 Official cards are game pieces distributed through retail products and promotional programs. Artist proofs, informational inserts, and oversized cards are not official cards.
 
+Use genuine official cards for the registered pool, created cards, references and placeholders. Any official printing can represent the card. Tokens and macros may use substitutes that satisfy 4.5.
+
 Cards may only be included in a Player's registered card-pool if they are legal in the format being played. Players are responsible for ensuring their cards are legal for the tournament. If they are unsure, they should ask the Head Judge. Card legality is defined and managed through the Card Legality Policy.
 
-The properties of a card are defined by the latest printing of the card, subject to any errata published by LSS.
+See 5.10 for the source of the current text for cards and macros.
 
 **Tokens**
 
@@ -98,7 +102,7 @@ A damaged card is a card that has received physical treatment that ruins its aes
 
 An altered card is a card that has been intentionally physically altered, especially for artistic purposes. Alterations include, but are not limited to, painting, signing, foiling, collages, printed inner-sleeves, and anything that intentionally alters the visuals of the card.
 
-A Player may use an otherwise-legal altered card provided that any modifications do not cause the card to be unrecognizable, contain offensive material, or give strategic assistance. An altered card must originally be the official Flesh and Blood card that the alter will represent in the game. Any alterations should allow tournament officials to validate the original card's authenticity, and must not cover or obscure the name, color bar, or numeric properties (cost, defense, life, pitch, power etc.) of the card. For collage-like alterations (e.g. shadowboxing), only arena-cards may be altered this way. The Head Judge decides what is an acceptable alter for the tournament.
+A Player may use an otherwise-legal altered card provided that any modifications do not cause the card to be unrecognizable, contain offensive material, or give strategic assistance. An altered card must originally be the official Flesh and Blood card that the alter will represent in the game. Any alterations should allow tournament officials to validate the original card's authenticity, and must not cover or obscure the name, color bar, double-sided symbol, or numeric properties (cost, defense, life, pitch, power etc.) of the card. For collage-like alterations (e.g. shadowboxing), only arena-cards may be altered this way. The Head Judge decides what is an acceptable alter for the tournament.
 
 At competitive and professional REL, a Player must receive approval from the Head Judge before using an altered card for the tournament. The primary subject(s) of the artwork must not be altered beyond recognition, including drastic changes to the silhouette, color scheme, and focus of the primary subject(s) in the artwork.
 

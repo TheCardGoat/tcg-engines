@@ -7,19 +7,19 @@ export const captainHookForcefulDuelistI18n: Record<Languages, I18nProperties> =
     text: "Challenger +2",
   },
   de: {
-    name: "Captain Hook",
-    version: "Forceful Duelist",
-    text: "<Challenger> +2 (While challenging, this character gets +2 {S}.)",
+    name: "Käpt'n Hook",
+    version: "Mächtiger Duellant",
+    text: "<Herausfordern> +2 (Während dieser Charakter herausfordert, erhält er +2 {S}.)",
   },
   fr: {
-    name: "Captain Hook",
-    version: "Forceful Duelist",
-    text: "<Challenger> +2 (While challenging, this character gets +2 {S}.)",
+    name: "Capitaine Crochet",
+    version: "Duelliste aguerri",
+    text: "<Offensif> +2",
   },
   it: {
-    name: "Captain Hook",
-    version: "Forceful Duelist",
-    text: "<Challenger> +2 (While challenging, this character gets +2 {S}.)",
+    name: "Capitan Uncino",
+    version: "Duellante Aggressivo",
+    text: "<Sfidante> +2",
   },
   es: {
     name: "Capitán Garfio",

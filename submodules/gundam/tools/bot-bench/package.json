@@ -17,7 +17,7 @@
     "ui-bench:docker": "bash scripts/ui-bench-docker.sh",
     "sample-coverage": "node --expose-gc --max-old-space-size=8192 --experimental-transform-types --no-warnings scripts/sample-coverage.ts",
     "test": "vp test --passWithNoTests",
-    "check": "vp check"
+    "check": "bun fmt --no-script --check && bun lint --no-script"
   },
   "dependencies": {
     "@tcg/gundam-cards": "workspace:*",

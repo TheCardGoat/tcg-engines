@@ -66,27 +66,6 @@ export const solarProvidence: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
           id: "gnj9hi5ult-a2",
           kind: "card-resolution",
           text: "[Kongming Bonus] You may change the direction of your Shifting Currents to a different direction of your choice. When you change it from facing South to North this way, deal 3 damage to target champion.",
-          targets: [
-            {
-              id: "target-champion",
-              kind: "target",
-              declared: "announcement",
-              chooser: "controller",
-              count: {
-                kind: "exactly",
-                amount: 1,
-              },
-              unique: true,
-              candidates: {
-                kind: "object",
-                zones: ["field"],
-                filter: {
-                  kind: "type",
-                  oneOf: ["CHAMPION"],
-                },
-              },
-            },
-          ],
           restrictions: [
             {
               kind: "static",
@@ -125,15 +104,39 @@ export const solarProvidence: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
                     minimum: 1,
                   },
                   then: {
-                    kind: "deal-damage",
-                    source: {
-                      kind: "source",
+                    kind: "create-reflexive-trigger",
+                    targets: [
+                      {
+                        id: "target-champion",
+                        kind: "target",
+                        declared: "announcement",
+                        chooser: "controller",
+                        count: {
+                          kind: "exactly",
+                          amount: 1,
+                        },
+                        unique: true,
+                        candidates: {
+                          kind: "object",
+                          zones: ["field"],
+                          filter: {
+                            kind: "type",
+                            oneOf: ["CHAMPION"],
+                          },
+                        },
+                      },
+                    ],
+                    effect: {
+                      kind: "deal-damage",
+                      source: {
+                        kind: "source",
+                      },
+                      recipient: {
+                        kind: "bound",
+                        binding: "target-champion",
+                      },
+                      amount: 3,
                     },
-                    recipient: {
-                      kind: "bound",
-                      binding: "target-champion",
-                    },
-                    amount: 3,
                   },
                 },
               ],

@@ -23,6 +23,7 @@ import { appendFabFutureSubjectEvents } from "../../rules/process.ts";
 import {
   suspendForOptionalReplacements,
   suspendForReplacementConsequenceTarget,
+  suspendReplacementCostTarget,
   suspendForReplacementFirstPlayer,
   suspendForReplacementOrdering,
 } from "./replacement-prompts.ts";
@@ -111,6 +112,33 @@ function commitTransactionWork(
       ? { mayApplyReplacement: replacementDecisions.mayApplyReplacement }
       : {}),
   });
+  // CR 8.5.43. The awakened ability lives on the new face. Only the
+  // objects actually awakened in this batch can supply those new triggers.
+  const awakened = committed.batch?.events.filter((event) => event.name === "awaken");
+  if (awakened?.length) {
+    for (const source of snapshotFunctionalTriggerSources(committed.state)) {
+      if (
+        !awakened.some(
+          (event) =>
+            event.data.object.instanceId === source.source.instanceId &&
+            event.data.object.ref.incarnation === source.source.ref.incarnation,
+        )
+      )
+        continue;
+      if (source.trigger.kind === "state") continue;
+      const event = source.trigger.event;
+      const patterns = "patterns" in event ? event.patterns : [event];
+      if (!patterns.some((pattern) => pattern.name === "awaken")) continue;
+      if (
+        !triggerSources.some(
+          (prior) =>
+            prior.source.instanceId === source.source.instanceId &&
+            prior.abilityId === source.abilityId,
+        )
+      )
+        triggerSources.push(source);
+    }
+  }
   return {
     state: committed.state,
     batch: committed.batch,
@@ -539,6 +567,37 @@ export function executeTransactionWorkGroup(
         (candidate) => !candidate.optional || selectedOptionalIds.includes(candidate.replacementId),
       )
     : candidates;
+  // A mandatory prevention can require a choice of card without
+  // offering the player a choice to decline the effect.
+  const mandatoryCost = selectedCandidates.find(
+    (candidate) =>
+      candidate.persistedApplicationPolicy?.kind === "mandatory" &&
+      candidate.persistedApplicationPolicy.cost &&
+      !candidate.persistedCostTarget,
+  );
+  if (mandatoryCost) {
+    const suspensionState = work.rollbackState ?? state;
+    const pending = suspensionState.rulesProcess;
+    if (!pending) throw new Error("Missing replacement payment process.");
+    pending.replacementCandidates = [...candidates];
+    transitionFabRulesProcessStage(pending, "replacement-ordering");
+    suspendReplacementCostTarget(
+      suspensionState,
+      {
+        kind: "replacement-cost-target",
+        processId: pending.processId,
+        playerId: mandatoryCost.controllerId,
+        replacementId: mandatoryCost.replacementId,
+        ...(work.eventGroupId ? { eventGroupId: work.eventGroupId } : {}),
+        ...(work.eventGroupId &&
+        process.sequencePrefixContinuation?.eventGroupId === work.eventGroupId
+          ? { sequencePrefix: process.sequencePrefixContinuation }
+          : {}),
+      },
+      mandatoryCost,
+    );
+    return { kind: "replacement-ordering", state: suspensionState };
+  }
   const consequenceCandidate = selectedCandidates.find(
     (candidate) =>
       candidate.effect.type === "replacement" &&

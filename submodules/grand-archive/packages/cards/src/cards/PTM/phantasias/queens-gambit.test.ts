@@ -1,3 +1,7 @@
+import { cardScenario, copies } from "../../../testing/card-scenario.ts";
+import { giantTortoise } from "../../DOA/allies/giant-tortoise.ts";
+import { goldenKnight } from "../allies/golden-knight.ts";
+import { goldenRook } from "../allies/golden-rook.ts";
 import { describe, expect, it } from "vitest";
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 import { queensGambit } from "./queens-gambit.ts";
@@ -11,7 +15,7 @@ import {
   createClassBonusTestChampion,
   enableAllTestElements,
 } from "../../../testing/class-bonus-test-champion.ts";
-import { passEffectsStack } from "../../../testing/decisions.ts";
+import { passEffectsStack, advanceToMain } from "../../../testing/decisions.ts";
 
 /** @covers NGAy4rNwUo-a1 @covers NGAy4rNwUo-a2 */
 describe("Queen's Gambit — sacrificed Chessman", () => {
@@ -70,3 +74,24 @@ describe("Queen's Gambit — sacrificed Chessman", () => {
     });
   }
 });
+
+/** @covers NGAy4rNwUo-a3 */
+for (const alice of [true, false])
+  it(`grants a temporary enter bonus to new friendly Chessmen only, Alice=${alice}`, () => {
+    const { game, p, q, pay, stat } = cardScenario(queensGambit, {
+      name: alice ? "Alice" : "Other",
+      reserve: 7,
+      zones: { field: [queensGambit, goldenRook], hand: [goldenKnight, giantTortoise] },
+      opponent: { "main-deck": copies(2) },
+    });
+    const knight = p.card(goldenKnight);
+    p.activate(knight, { reservePayment: pay(3) });
+    passEffectsStack(game);
+    expect(stat(knight, "power")).toBe(alice ? 3 : 2);
+    p.activate(giantTortoise, { reservePayment: pay(4) });
+    passEffectsStack(game);
+    expect(stat(p.card(giantTortoise), "power")).toBe(1);
+    expect(stat(p.card(goldenRook), "power")).toBe(1);
+    advanceToMain(game, q.id);
+    expect(stat(knight, "power")).toBe(2);
+  });

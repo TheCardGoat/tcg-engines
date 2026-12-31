@@ -1,3 +1,4 @@
+import { grandArchiveEntityWithPrintedDetails } from "./GrandArchiveCardFace";
 import { GrandArchiveAttackGuide } from "./GrandArchiveAttackGuide";
 import {
   GrandArchiveCardActions,
@@ -27,7 +28,6 @@ import { GrandArchivePlayerTable } from "./GrandArchivePlayerTable";
 import { GrandArchiveEffectsStack } from "./GrandArchiveEffectsStack";
 import { GrandArchiveCombatWorkspace } from "./GrandArchiveCombatWorkspace";
 import { useGrandArchiveInteractionWorkspace } from "./GrandArchiveInteractionLayer";
-import { grandArchiveEntityWithPrintedDetails } from "./GrandArchiveCardPreview";
 
 interface GrandArchiveHandsProps {
   onSubmitProtocolInteraction?: (submission: InteractionSubmission) => boolean;

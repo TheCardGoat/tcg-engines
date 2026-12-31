@@ -66,17 +66,8 @@ export const xukongShiftedFates: GrandArchiveCard<GrandArchiveAbilityDefinition,
                 relationship: "controlled-by",
                 player: "opponent",
                 filter: {
-                  kind: "all",
-                  filters: [
-                    {
-                      kind: "type",
-                      oneOf: ["ALLY", "CHAMPION"],
-                    },
-                    {
-                      kind: "object-state",
-                      state: "preserved",
-                    },
-                  ],
+                  kind: "type",
+                  oneOf: ["ALLY", "CHAMPION"],
                 },
               },
             },
@@ -155,8 +146,15 @@ export const xukongShiftedFates: GrandArchiveCard<GrandArchiveAbilityDefinition,
                   operands: [
                     6,
                     {
-                      kind: "variable",
-                      symbol: "X",
+                      kind: "count",
+                      collection: {
+                        zones: ["material-deck"],
+                        player: "controller",
+                        filter: {
+                          kind: "object-state",
+                          state: "preserved",
+                        },
+                      },
                     },
                   ],
                 },

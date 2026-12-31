@@ -1,28 +1,26 @@
 import { goAgain } from "../shared/keywords.ts";
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/villainous-pose.generated.ts";
 
 export const villainousPose = definePitchFamily(fabPitchFamilies["villainous-pose"], {
+  parameters: pitchMap({ red: 4, yellow: 3, blue: 2 }),
   keywords: [goAgain],
 
-  abilities: () => ({
+  abilities: (bonus) => ({
     empowerNextAttack: {
       kind: "resolution",
       effect: {
         type: "modify-numeric",
         property: "power",
         op: "add",
-        amount: 4,
+        amount: bonus,
         target: {
           selector: "this-attack",
         },
         duration: "this-turn",
         appliesTo: {
-          next: {
-            typeBox: {
-              subtypes: ["Attack"],
-            },
-          },
+          next: {},
+          events: ["attack"],
         },
       },
       label: {

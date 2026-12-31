@@ -17,14 +17,17 @@ export type {
 /** A readonly tuple with at least one value. */
 export type GrandArchiveNonEmptyArray<Value> = readonly [Value, ...Value[]];
 
-/** Unique and Regalia are supertypes, not card types (Supertypes, rules 1–2). */
-export type GrandArchiveSupertype = Extract<GrandArchiveCardType, "UNIQUE" | "REGALIA">;
+/** Unique, Regalia and Unlockable are supertypes (Supertypes, rules 1–3). */
+export type GrandArchiveSupertype = Extract<
+  GrandArchiveCardType,
+  "UNIQUE" | "REGALIA" | "UNLOCKABLE"
+>;
 
 /**
  * Token is an object classification rather than a card type. The remaining
  * values are the rules-facing types that can be printed on a typeline.
  */
-export type GrandArchiveRulesType = Exclude<GrandArchiveCardType, "UNIQUE" | "REGALIA" | "TOKEN">;
+export type GrandArchiveRulesType = Exclude<GrandArchiveCardType, GrandArchiveSupertype | "TOKEN">;
 
 /** Rules types permitted for a physical card rather than an aid card. */
 export type GrandArchivePlayableCardType = Exclude<GrandArchiveRulesType, "MASTERY" | "STATUS">;
@@ -46,7 +49,7 @@ export type GrandArchiveFaceId = `${string}:face:${"default" | "flip"}`;
 export type GrandArchivePrintedCost =
   | { readonly kind: "none" }
   | {
-      readonly kind: "memory" | "reserve";
+      readonly kind: "memory" | "reserve" | "aria";
       readonly amount: number | { readonly kind: "variable"; readonly symbol: "X" };
     };
 

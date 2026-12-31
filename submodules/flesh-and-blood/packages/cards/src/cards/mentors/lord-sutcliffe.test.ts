@@ -5,6 +5,7 @@ import {
   expectFabPlayer,
   seedResourcePoints,
 } from "@tcg/flesh-and-blood-engine/testing";
+import { becomeTheArknightBlue } from "../actions/become-the-arknight.ts";
 import { viserai } from "../heroes/viserai.ts";
 import { dash } from "../heroes/dash.ts";
 import { seedsOfAgonyRed, seedsOfAgonyYellow } from "../actions/seeds-of-agony.ts";
@@ -30,7 +31,14 @@ describe("Lord Sutcliffe (CHN002) AAA", () => {
         hero: viserai,
         arsenal: [lordSutcliffe],
         hand: [seedsOfAgonyRed, seedsOfAgonyYellow, snagBlue, nimblismBlue],
-        deck: 6,
+        deck: [
+          becomeTheArknightBlue,
+          nimblismBlue,
+          nimblismBlue,
+          nimblismBlue,
+          nimblismBlue,
+          nimblismBlue,
+        ],
       },
       { hero: dash, hand: [], life: 20, deck: 6 },
     );
@@ -51,10 +59,13 @@ describe("Lord Sutcliffe (CHN002) AAA", () => {
 
     // Second non-attack action: counters reach 3+ and Sutcliffe is banished.
     Vise.play(seedsOfAgonyYellow);
-    game.helpers.untilIdle();
+    game.helpers.untilIdle({ entityTargets: "maximum" });
     expectFabPlayer(Vise).toHaveLife(18);
     expectFabPlayer(Dash).toHaveLife(18);
     expect(Vise.cardsIn("banished", lordSutcliffe)).toHaveLength(1);
+    expectFabCard(Vise, becomeTheArknightBlue).toBeIn("arsenal").toBeFaceUp();
+    expect(Vise.zone("deck")).not.toContain(becomeTheArknightBlue.canonicalId);
+    expect(game.committedEvents().filter((e) => e.name === "shuffle-zone")).toHaveLength(1);
   });
 
   it("boundary: declining the flip keeps Sutcliffe silent on a non-attack action", () => {

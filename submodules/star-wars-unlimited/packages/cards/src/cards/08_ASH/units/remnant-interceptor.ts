@@ -39,6 +39,22 @@ export const swuRemnantInterceptor = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010095_EN_Remnant_Interceptor_ef1db59239.png",
     },
+    {
+      id: "1638806641",
+      artId: "swu-db:1638806641",
+      setCode: "ASH",
+      collectorNumber: "359",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/359.png",
+    },
+    {
+      id: "8930590261",
+      artId: "swu-db:8930590261",
+      setCode: "ASH",
+      collectorNumber: "597",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/597.png",
+    },
   ],
   abilities: [
     {

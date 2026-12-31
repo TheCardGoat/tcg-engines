@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { danteStrangeAndEndearingI18n } from "./048-dante-strange-and-endearing.i18n";
+
 import { evasive } from "../../../helpers/abilities/evasive";
 
 export const danteStrangeAndEndearing: CharacterCard = {
@@ -30,12 +31,16 @@ export const danteStrangeAndEndearing: CharacterCard = {
   willpower: 1,
   lore: 1,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_c31f228ee9744d84a6a95c1527b42871",
+    tcgPlayer: "722398",
+  },
   text: [
     {
       title: "Evasive",
     },
     {
-      title: "Digging in the Trash",
+      title: "DIGGING IN THE TRASH",
       description: "While you have 10 or more cards in your discard, this character gets +1 {L}.",
     },
   ],

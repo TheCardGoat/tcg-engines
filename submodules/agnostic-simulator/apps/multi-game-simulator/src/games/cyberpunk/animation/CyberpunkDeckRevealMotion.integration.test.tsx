@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { advanceTimers } from "../../../testing/advance-timers";
+import { cleanup, render, screen } from "@testing-library/react";
 import type { AnimationPlanV2 } from "@tcg/protocol";
 import type { SimulatorDeckReveal } from "@tcg/simulator-contract";
-import { compileAnimationPlan } from "@tcg/simulator-runtime/animation";
+import { cardMotionMs, compileAnimationPlan } from "@tcg/simulator-runtime/animation";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { usePendingDeckRevealForSide } from "../components/GameBoard/deckReveal";
@@ -213,10 +214,10 @@ describe("CyberpunkDeckRevealMotion", () => {
     // flying back to the deck before the cue clears.
     view.rerender(<CyberpunkDeckRevealMotion plan={null} phase={null} speed="normal" />);
     expect(screen.getByTestId("reveal-card")).toBeTruthy();
-    act(() => vi.advanceTimersByTime(2_500));
+    advanceTimers(2_500);
     expect(screen.queryByTestId("reveal-card")).toBeNull();
     // The finished cue never replays from the still-pending projection.
-    act(() => vi.advanceTimersByTime(2_000));
+    advanceTimers(2_000);
     expect(screen.queryByTestId("reveal-card")).toBeNull();
   });
 
@@ -230,6 +231,14 @@ describe("CyberpunkDeckRevealMotion", () => {
       <CyberpunkDeckRevealMotion plan={null} phase={null} speed="normal" />,
     );
     const normalDelays = cueStyles().map((style) => Number.parseFloat(style.flyInDelay));
+    const first = screen.getAllByTestId("reveal-card")[0]!.parentElement!;
+    expect(first.style.getPropertyValue("--fly-ms")).toBe(
+      `${cardMotionMs("transfer", "normal")}ms`,
+    );
+    expect(normalDelays).toEqual([0, cardMotionMs("feedback", "normal")]);
+    expect(Number.parseFloat(cueStyles()[0]!.returnDelay)).toBe(
+      2 * cardMotionMs("feedback", "normal") + cardMotionMs("transfer", "normal"),
+    );
     normalView.unmount();
 
     render(<CyberpunkDeckRevealMotion plan={null} phase={null} speed="fast" />);
@@ -283,7 +292,7 @@ describe("CyberpunkDeckRevealMotion", () => {
     const view = render(<CyberpunkDeckRevealMotion plan={null} phase={null} speed="normal" />);
     expect(screen.getByTestId("reveal-card").getAttribute("data-image-url")).toBe("/card-art.png");
 
-    act(() => vi.advanceTimersByTime(1_700));
+    advanceTimers(1_700);
     expect(screen.queryByTestId("reveal-card")).toBeNull();
     view.rerender(<CyberpunkDeckRevealMotion plan={compiledPlan} phase="running" speed="normal" />);
     expect(screen.queryByTestId("reveal-card")).toBeNull();
@@ -295,7 +304,7 @@ describe("CyberpunkDeckRevealMotion", () => {
       side === "opponent" ? reveal : undefined,
     );
     const view = render(<CyberpunkDeckRevealMotion plan={null} phase={null} speed="normal" />);
-    act(() => vi.advanceTimersByTime(1_700));
+    advanceTimers(1_700);
     const laterPlan = compileAnimationPlan({
       id: "later-reveal",
       version: 2,
@@ -388,7 +397,7 @@ describe("CyberpunkDeckRevealMotion", () => {
     view.rerender(<CyberpunkDeckRevealMotion plan={null} phase={null} speed="normal" />);
     // The cue still runs to its own end so the return-to-deck leg stays visible.
     expect(screen.getByTestId("reveal-card")).toBeTruthy();
-    act(() => vi.advanceTimersByTime(2_500));
+    advanceTimers(2_500);
     expect(screen.queryByTestId("reveal-card")).toBeNull();
   });
 
@@ -427,12 +436,12 @@ describe("CyberpunkDeckRevealMotion", () => {
     const opponentOffset = opponentCue?.style.getPropertyValue("--slot-x") ?? "";
     expect(Number.parseFloat(opponentOffset)).toBeGreaterThan(0);
 
-    act(() => vi.advanceTimersByTime(1_700));
+    advanceTimers(1_700);
     expect(document.querySelector('[data-deck-reveal-side="player"]')).toBeNull();
     expect(opponentCue?.isConnected).toBe(true);
     expect(opponentCue?.style.getPropertyValue("--slot-x")).toBe(opponentOffset);
 
-    act(() => vi.advanceTimersByTime(800));
+    advanceTimers(800);
     expect(opponentCue?.isConnected).toBe(false);
   });
 
@@ -451,7 +460,7 @@ describe("CyberpunkDeckRevealMotion", () => {
     const view = render(<CyberpunkDeckRevealMotion plan={null} phase={null} speed="normal" />);
     const playerCue = document.querySelector<HTMLElement>('[data-deck-reveal-side="player"]');
     expect(playerCue?.style.getPropertyValue("--slot-x")).toBe("0px");
-    act(() => vi.advanceTimersByTime(300));
+    advanceTimers(300);
 
     vi.mocked(usePendingDeckRevealForSide).mockImplementation((side) =>
       side === "player" ? playerReveal : reveal,
@@ -464,7 +473,7 @@ describe("CyberpunkDeckRevealMotion", () => {
     expect(opponentOffset).toBeGreaterThan(93);
     expect(opponentOffset).toBeLessThan(148);
 
-    act(() => vi.advanceTimersByTime(600));
+    advanceTimers(600);
     expect(opponentCue?.isConnected).toBe(true);
     expect(opponentCue?.style.getPropertyValue("--slot-x")).toBe(`${opponentOffset}px`);
   });
@@ -517,9 +526,9 @@ describe("CyberpunkDeckRevealMotion", () => {
     expect(new Set(styles.map((style) => style.returnDelay)).size).toBe(1);
     expect(Number.parseFloat(styles[0]!.returnDelay)).toBeGreaterThan(delays[2]!);
 
-    act(() => vi.advanceTimersByTime(2_000));
+    advanceTimers(2_000);
     expect(document.querySelectorAll('[data-deck-reveal-side="opponent"]')).toHaveLength(3);
-    act(() => vi.advanceTimersByTime(1_000));
+    advanceTimers(1_000);
     expect(document.querySelector('[data-deck-reveal-side="opponent"]')).toBeNull();
   });
 });

@@ -80,7 +80,7 @@ export const trainedBirdroid: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
           trigger: {
             kind: "event",
             event: {
-              name: "card-activated",
+              name: "ability-activated",
               actor: "controller",
               subject: {
                 kind: "event-object",
@@ -92,11 +92,24 @@ export const trainedBirdroid: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
                       oneOf: ["ITEM"],
                     },
                     {
-                      kind: "not-source",
-                    },
-                    {
                       kind: "subtype",
                       oneOf: ["POWERCELL"],
+                    },
+                  ],
+                },
+              },
+              recipient: {
+                kind: "event-object",
+                controller: "controller",
+                filter: {
+                  kind: "all",
+                  filters: [
+                    {
+                      kind: "type",
+                      oneOf: ["ALLY"],
+                    },
+                    {
+                      kind: "not-source",
                     },
                   ],
                 },

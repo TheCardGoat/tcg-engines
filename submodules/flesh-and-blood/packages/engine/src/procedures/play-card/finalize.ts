@@ -300,8 +300,11 @@ export function finalizePlay(
         },
       },
     ]);
-    // Spectra destroys the targeted permanent on attack declaration.
-    if (procedure.attackTarget.kind === "spectra" && "instanceId" in target) {
+    // CR 7.2.2c. Destroy each Spectra target independently. The combat
+    // reducer retains the attack if any declared target remains legal.
+    const declarations = [procedure.attackTarget, ...(procedure.additionalAttackTargets ?? [])];
+    for (const [index, declared] of [target, ...additionalTargets].entries()) {
+      if (declarations[index]?.kind !== "spectra" || !("instanceId" in declared)) continue;
       appendFabEventGroup(process, [
         {
           name: "destroy",
@@ -309,12 +312,12 @@ export function finalizePlay(
           cause: { kind: "player-command", actorId: procedure.actorId, command: "begin-play" },
           controllerId: procedure.actorId,
           source: procedure.object,
-          affected: [target],
+          affected: [declared],
           bindings: {},
           data: {
-            object: target,
-            destinationRef: nextFabDestinationRef(preview, target, resetOffset),
-            from: target.zone,
+            object: declared,
+            destinationRef: nextFabDestinationRef(preview, declared, resetOffset),
+            from: declared.zone,
             to: "graveyard",
             reason: "destroy",
           },
@@ -454,6 +457,7 @@ export function finalizePlay(
         from: procedure.from,
         role,
         playTiming: procedure.playTiming,
+        ...(procedure.playLimits ? { playLimits: procedure.playLimits } : {}),
         modes: procedure.declaredModes,
         targets: procedure.declaredTargets,
         attackTarget: procedure.attackTarget,

@@ -4,6 +4,7 @@ import {
   decodeDeckLegalityReportFromJson,
   encodeDeckLegalityReportToJson,
 } from "@tcg/game-page-contract";
+import { gd06Gfred063, st11Daughseat008 } from "@tcg/gundam-cards";
 import type { Card, ResourceCard, UnitCard } from "@tcg/gundam-types";
 import {
   GUNDAM_EN_US_CONSTRUCTED_FORMAT_ID,
@@ -65,6 +66,41 @@ function expectRoundtrip(report: ReturnType<typeof gundamDeckValidationToLegalit
 }
 
 describe("gundamDeckValidationToLegalityReport", () => {
+  it("reports both physical identities when a GD06 Unit conflicts with ST11", () => {
+    const catalog: Record<string, Card> = {
+      [st11Daughseat008.cardNumber]: st11Daughseat008,
+      [gd06Gfred063.cardNumber]: gd06Gfred063,
+      [RESOURCE.cardNumber]: RESOURCE,
+    };
+    const list: DeckList = {
+      name: "Two different effectless Units",
+      cards: [
+        { cardNumber: st11Daughseat008.cardNumber, count: 2 },
+        { cardNumber: gd06Gfred063.cardNumber, count: 2 },
+      ],
+      resource: { cardNumber: RESOURCE.cardNumber, count: 10 },
+    };
+    const validation = validateDeckList(list, {
+      catalog,
+      mainDeckSize: 4,
+      formatLegality: { ...FORMAT_LEGALITY, asOf: "2026-10-30" },
+    });
+    const report = gundamDeckValidationToLegalityReport(validation, { formatId: "standard" });
+    expect(report.valid).toBe(false);
+    expect(report.policy?.version).toBe("2026-10-30");
+    expect(report.violations).toEqual([
+      expect.objectContaining({
+        code: "format-composition",
+        restrictionId: "vanilla-lv2-cost1-2ap-2hp",
+        cardIdentities: [{ canonicalId: "ST11-008" }, { canonicalId: "GD06-063" }],
+        zones: ["main"],
+        actual: 2,
+        allowed: 1,
+      }),
+    ]);
+    expectRoundtrip(report);
+  });
+
   it("maps and roundtrips an official standard-format violation", () => {
     const anksha = unit("GD01-020");
     const catalog: Record<string, Card> = {

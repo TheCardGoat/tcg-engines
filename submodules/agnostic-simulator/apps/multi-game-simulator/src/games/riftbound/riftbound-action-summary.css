@@ -1,0 +1,72 @@
+.riftbound-action-summary {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.riftbound-summary-group {
+  display: grid;
+  gap: 6px;
+}
+.riftbound-summary-group h4 {
+  margin: 0;
+  color: #abc0cb;
+  font-size: 11px;
+  font-weight: 600;
+}
+.riftbound-decision-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.riftbound-decision-thumbnail {
+  width: 42px;
+  height: 59px;
+  flex: 0 0 42px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #152731;
+  display: grid;
+  place-items: center;
+}
+.riftbound-decision-thumbnail > * {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  min-height: 0 !important;
+}
+.riftbound-decision-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.riftbound-decision-card-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.riftbound-decision-card-copy small {
+  color: #abc0cb;
+  font-size: 11px;
+}
+.riftbound-summary-location {
+  display: grid;
+  gap: 3px;
+  font-size: 12px;
+  padding-top: 8px;
+  border-top: 1px solid #ffffff20;
+}
+.riftbound-summary-location span {
+  color: #abc0cb;
+  font-size: 11px;
+}
+.riftbound-damage-order .riftbound-decision-card {
+  flex: 1;
+}
+.riftbound-damage-order .riftbound-decision-thumbnail {
+  width: 32px;
+  height: 45px;
+  flex-basis: 32px;
+}

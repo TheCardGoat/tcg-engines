@@ -18,7 +18,7 @@ export interface FabPracticeMatchFixtureInput {
   readonly automation?: FabTestFixture["automation"];
 }
 
-/** Build a {@link FabTestFixture} seating two format-legal catalog decks. */
+/** Build a {@link FabTestFixture} seating two catalog decks for local practice. */
 export function buildFabPracticeTestFixture(
   cardLibrary: FabDeckCardLibrary,
   input: FabPracticeMatchFixtureInput = {},

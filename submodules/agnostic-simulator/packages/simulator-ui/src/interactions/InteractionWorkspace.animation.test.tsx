@@ -16,7 +16,6 @@ import {
   useInteractionBoard,
 } from "./InteractionWorkspace";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root | undefined;
 let container: HTMLDivElement;
 afterEach(() => {

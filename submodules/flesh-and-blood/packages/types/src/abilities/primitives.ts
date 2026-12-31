@@ -44,6 +44,7 @@ export type FabTurnHistoryEvent =
   | "deal-damage"
   | "be-dealt-damage"
   | "banish-from-boost"
+  | "banish-opposing-card-from-boost"
   | "evo-banish-from-boost"
   | "control-toughness"
   | "control-seismic-surge"
@@ -78,6 +79,7 @@ export type FabTurnHistoryEvent =
   | "lose-life"
   | "attack-or-defend-attack-action"
   | "weapon-hit"
+  | "club-hit"
   | "fragment-attack"
   | "holo-aura-entered"
   | "herald-into-soul"
@@ -89,8 +91,10 @@ export type FabTurnHistoryEvent =
  * object. Keeping this separate from the engine's committed-event names lets
  * card definitions say "next card you play" without also consuming the grant
  * on an activation, attack declaration, or defense declaration.
+ * "action" observes action cards and activated actions, including attacks
+ * and actions played as though they were instants (CR 8.1.1).
  */
-export type FabFutureApplicabilityEvent = "play" | "attack" | "activate" | "defend";
+export type FabFutureApplicabilityEvent = "play" | "action" | "attack" | "activate" | "defend";
 
 /** FabPlayer extension: "winner" is the winner of a wager/clash (8.5). */
 export type FabPlayer =

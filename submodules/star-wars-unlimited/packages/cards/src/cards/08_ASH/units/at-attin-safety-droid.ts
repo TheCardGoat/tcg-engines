@@ -40,6 +40,22 @@ export const swuAtAttinSafetyDroid = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010070_EN_At_Attin_Safety_Droid_f68e70e57e.png",
     },
+    {
+      id: "4424134291",
+      artId: "swu-db:4424134291",
+      setCode: "ASH",
+      collectorNumber: "572",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/572.png",
+    },
+    {
+      id: "4762635559",
+      artId: "swu-db:4762635559",
+      setCode: "ASH",
+      collectorNumber: "334",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/334.png",
+    },
   ],
   abilities: [
     ability.action({

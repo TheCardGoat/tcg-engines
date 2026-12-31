@@ -18,7 +18,7 @@ export const frostLock = definePitchFamily(fabPitchFamilies["frost-lock"], {
         },
         duration: "this-turn",
         appliesTo: {
-          next: {},
+          next: { hasStatus: "another" },
           count: { type: "all" },
           events: ["play", "activate"],
         },

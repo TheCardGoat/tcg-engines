@@ -30,7 +30,7 @@ export const hadesLookingForADealIconicI18n: Record<Languages, I18nProperties> =
       {
         title: "On s'la serre?",
         description:
-          "Lorsque vous jouez ce personnage, vous pouvez choisir un personnage adverse. Si vous le faites, piochez 2 cartes sauf si son propriétaire place cette carte sous sa pioche.",
+          "Lorsque vous jouez ce personnage, vous pouvez choisir un personnage adverse. Si vous le faites, piochez 2 cartes sauf si son propriétaire place la carte ainsi choisie sous sa pioche.",
       },
     ],
   },

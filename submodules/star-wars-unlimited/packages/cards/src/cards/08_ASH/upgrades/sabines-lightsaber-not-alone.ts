@@ -39,6 +39,22 @@ export const swuSabinesLightsaberNotAlone = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010114_EN_Sabine_s_Lightsaber_e147bae5a3.png",
     },
+    {
+      id: "3365022086",
+      artId: "swu-db:3365022086",
+      setCode: "ASH",
+      collectorNumber: "616",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/616.png",
+    },
+    {
+      id: "6885595732",
+      artId: "swu-db:6885595732",
+      setCode: "ASH",
+      collectorNumber: "378",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/378.png",
+    },
   ],
   abilities: [
     {

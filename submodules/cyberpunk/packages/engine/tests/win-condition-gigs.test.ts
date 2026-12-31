@@ -8,9 +8,9 @@ import { ALL_DICE } from "../src/testing/test-engine.ts";
 
 // ── Helpers ──────────────────────────────────────────────────────────
 
-/** First N dice from the standard set, pre-placed in gig area. */
+/** Gain the d20 last, as required by CR 8.6.5.1.1. */
 function gigsInArea(count: number): GigFixtureEntry[] {
-  return ALL_DICE.slice(0, count);
+  return ALL_DICE.toReversed().slice(0, count);
 }
 
 /** Pass a full turn for the active player (play → attack → endTurn). */
@@ -97,8 +97,10 @@ describe("Win Conditions", () => {
         { seed: "no-win-5" },
       );
 
-      // Active passes turn → opponent takes 5th die (4 + 1 = 5) → no win
+      // Only a d12 and d20 remain, so the d12 must be taken.
       passTurn(engine);
+      expect(engine.getGigCount(P2)).toBe(5);
+      expect(engine.getFixerDice(P2).map((die) => die.dieType)).toEqual(["d20"]);
 
       expect(engine.isGameOver()).toBe(false);
       expect(engine.getWinnerId()).toBeNull();

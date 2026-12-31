@@ -31,6 +31,7 @@ export const madamMimNosyNeighbor: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_ef21e2b7ae6349d4afa590b90a7041c6",
+    tcgPlayer: "722496",
   },
   text: [
     {

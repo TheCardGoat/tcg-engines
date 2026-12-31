@@ -105,6 +105,7 @@ export const chillToTheBone: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
                     then: 4,
                     else: 2,
                   },
+                  amountTiming: "resolution",
                 },
               },
               {
@@ -149,6 +150,7 @@ export const chillToTheBone: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
                     then: 4,
                     else: 2,
                   },
+                  amountTiming: "resolution",
                 },
               },
             ],

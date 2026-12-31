@@ -36,6 +36,22 @@ export const swuNotiMobilePod = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010261_EN_Noti_Mobile_Pod_e92261406f.png",
     },
+    {
+      id: "6095531318",
+      artId: "swu-db:6095531318",
+      setCode: "ASH",
+      collectorNumber: "763",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/763.png",
+    },
+    {
+      id: "9849753895",
+      artId: "swu-db:9849753895",
+      setCode: "ASH",
+      collectorNumber: "525",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/525.png",
+    },
   ],
 } satisfies SwuUnitCard;
 

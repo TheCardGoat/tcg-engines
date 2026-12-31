@@ -33,6 +33,7 @@ export const painInTheBackside = definePitchFamily(fabPitchFamilies["pain-in-the
           steps: [
             {
               type: "deal-damage",
+              sourceHitsIfDealt: true,
               damageType: "generic",
               amount: 1,
               target: {
@@ -51,22 +52,6 @@ export const painInTheBackside = definePitchFamily(fabPitchFamilies["pain-in-the
                 count: 1,
               },
               outputBinding: "it",
-            },
-            {
-              type: "conditional",
-              condition: {
-                type: "binding-numeric",
-                binding: "damage-dealt-this-way",
-                comparison: { op: "gt", value: 0 },
-              },
-              then: {
-                type: "set-status",
-                status: "hit",
-                target: {
-                  selector: "binding",
-                  binding: "it",
-                },
-              },
             },
           ],
         },

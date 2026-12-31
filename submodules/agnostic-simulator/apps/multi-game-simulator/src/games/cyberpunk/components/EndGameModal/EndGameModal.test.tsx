@@ -9,7 +9,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
-import { MemoryRouter, useLocation } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import { EndGameModal } from "./EndGameModal";
@@ -740,25 +740,34 @@ describe("EndGameModal", () => {
     expect(screen.getByText("1300 → 1318 (+18)")).toBeTruthy();
   });
 
-  test.each(["player", "opponent"])("shows supporter identities from the %s perspective", async (humanSide) => {
-    mocks.engine.humanSide = humanSide;
-    mocks.engine.postGameSurface = "default";
-    mocks.engine.postGameContext = { gameId: "cyberpunk-game-saved", format: "best_of_1" };
-    const payload = savedAnalyticsPayload();
-    payload.players = [savedAnalyticsPlayer(1, "player-1"), savedAnalyticsPlayer(2, "player-2")];
-    stubFetchWithPostGameRecord({
-      gameId: "cyberpunk-game-saved",
-      analytics: { status: "saved", payload },
-    });
-    render(<EndGameModal playerIdentities={{
-      player: { id: "player-1", displayName: "Premium Runner", subscriptionTier: "tier3" },
-      opponent: { id: "player-2", displayName: "Free Rival", subscriptionTier: "free" },
-    }} />);
-    const premium = await screen.findByLabelText("Premium Runner, Champion");
-    expect(premium.closest("article")?.getAttribute("data-position")).toBe(humanSide === "player" ? "left" : "right");
-    expect(screen.getByLabelText("Free Rival")).toBeTruthy();
-    mocks.engine.humanSide = "player";
-  });
+  test.each(["player", "opponent"])(
+    "shows supporter identities from the %s perspective",
+    async (humanSide) => {
+      mocks.engine.humanSide = humanSide;
+      mocks.engine.postGameSurface = "default";
+      mocks.engine.postGameContext = { gameId: "cyberpunk-game-saved", format: "best_of_1" };
+      const payload = savedAnalyticsPayload();
+      payload.players = [savedAnalyticsPlayer(1, "player-1"), savedAnalyticsPlayer(2, "player-2")];
+      stubFetchWithPostGameRecord({
+        gameId: "cyberpunk-game-saved",
+        analytics: { status: "saved", payload },
+      });
+      render(
+        <EndGameModal
+          playerIdentities={{
+            player: { id: "player-1", displayName: "Premium Runner", subscriptionTier: "tier3" },
+            opponent: { id: "player-2", displayName: "Free Rival", subscriptionTier: "free" },
+          }}
+        />,
+      );
+      const premium = await screen.findByLabelText("Premium Runner, Champion");
+      expect(premium.closest("article")?.getAttribute("data-position")).toBe(
+        humanSide === "player" ? "left" : "right",
+      );
+      expect(screen.getByLabelText("Free Rival")).toBeTruthy();
+      mocks.engine.humanSide = "player";
+    },
+  );
 
   test("shows placement without exposing starting or settlement MMR", async () => {
     mocks.engine.postGameSurface = "default";

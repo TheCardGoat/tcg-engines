@@ -47,15 +47,15 @@ export const deepSeaBeastbonder: GrandArchiveCard<GrandArchiveAbilityDefinition,
                   zones: ["field"],
                   player: "controller",
                   filter: {
-                    kind: "any",
+                    kind: "all",
                     filters: [
                       {
-                        kind: "subtype",
-                        oneOf: ["ANIMAL"],
+                        kind: "type",
+                        oneOf: ["ALLY"],
                       },
                       {
                         kind: "subtype",
-                        oneOf: ["BEAST"],
+                        oneOf: ["ANIMAL", "BEAST"],
                       },
                     ],
                   },

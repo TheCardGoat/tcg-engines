@@ -17,13 +17,13 @@ export const pegasusSearchingHighAndLowPD1PromoI18n: Record<Languages, I18nPrope
     text: "<Insaisissable>",
   },
   it: {
-    name: "Pegasus",
-    version: "Searching High and Low",
-    text: "<Evasive> (Only characters with Evasive can challenge this character.)",
+    name: "Pegaso",
+    version: "Che Cerca in Cielo e in Terra",
+    text: "<Sfuggente>",
   },
   es: {
-    name: "Pegasus",
-    version: "Searching High and Low",
-    text: "Evasive",
+    name: "Pegaso",
+    version: "Buscando alto y bajo",
+    text: "Evasivo",
   },
 };

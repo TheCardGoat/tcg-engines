@@ -1,7 +1,16 @@
 import { index, route, type RouteConfig } from "@react-router/dev/routes";
 
 export default [
+  route("hubworld-aidalon/simulator/art/:assetId", "routes/hubworld-aidalon-art.ts"),
+  route("hubworld-aidalon/simulator/practice?", "routes/hubworld-aidalon-practice.tsx"),
+  route("riftbound/simulator/card-art", "routes/riftbound-card-art.ts"),
+  route("lorcana/simulator/tests/regressions", "routes/lorcana-regressions.tsx"),
+  route("lorcana/simulator/fixtures/:fixtureId?", "routes/lorcana-fixtures.tsx"),
+  route("lorcana/simulator/sandbox/simulator/ai-match", "routes/lorcana-bot-setup-alias.ts"),
+  route("lorcana/simulator/sandbox/simulator/ai-match/viewer", "routes/lorcana-bot-viewer.tsx"),
+  route("lorcana/simulator/benchmark", "routes/lorcana-benchmark.tsx"),
   index("routes/index.tsx"),
+  route("riftbound/simulator/tests/sideboard-preview", "routes/riftbound-sideboard-preview.tsx"),
   route("cyberpunk/simulator/creator", "routes/cyberpunk-creator.tsx"),
   route("flesh-and-blood/simulator/tests/analytics-preview", "routes/fab-analytics-preview.tsx"),
   route("cyberpunk/simulator/tests/sidebar-preview", "routes/cyberpunk-sidebar-preview.tsx"),
@@ -42,6 +51,7 @@ export default [
   ),
   route("flesh-and-blood/simulator/analytics-methodology", "routes/fab-analytics-methodology.tsx"),
   route(":gameSlug/simulator", "routes/simulator-game-index.tsx"),
+  route(":gameSlug/simulator/demo", "routes/simulator-demo.tsx"),
   route(":gameSlug/simulator/play/practice", "routes/simulator-practice-vs-ai.tsx"),
   route("flesh-and-blood/simulator/tests/hero-banners", "routes/fab-hero-banners.tsx"),
   route("flesh-and-blood/simulator/tests/hosted-controls", "routes/fab-hosted-controls.tsx"),
@@ -62,6 +72,20 @@ export default [
   route(":gameSlug/simulator/practice/:matchId", "routes/simulator-practice-match.tsx"),
   route(":gameSlug/simulator/bot-vs-bot", "routes/simulator-bot-vs-bot.tsx"),
   route(":gameSlug/simulator/bot-bench-ui", "routes/simulator-bot-bench-ui.tsx"),
+  route("lorcana/simulator/sandbox/simulator/vs-ai/quick", "routes/lorcana-practice-quick.tsx"),
+  route(
+    "lorcana/simulator/sandbox/simulator/vs-ai/quick/play",
+    "routes/lorcana-practice-quick-play.tsx",
+  ),
+  route("lorcana/simulator/sandbox/simulator/vs-ai/:launch?", "routes/lorcana-practice-alias.ts"),
+  route(
+    "lorcana/simulator/sandbox/simulator/vs-ai/quick/play/:gameId",
+    "routes/lorcana-practice-resume.tsx",
+  ),
+  route("lorcana/simulator/match/:gameId", "routes/lorcana-game-alias.ts"),
+  route("lorcana/simulator/spectate/:gameId", "routes/lorcana-game-alias.ts", {
+    id: "lorcana-spectate",
+  }),
   route(":gameSlug/simulator/match/:matchId", "routes/simulator-legacy-gundam-match.tsx"),
   route("*", "routes/not-found.tsx"),
 ] satisfies RouteConfig;

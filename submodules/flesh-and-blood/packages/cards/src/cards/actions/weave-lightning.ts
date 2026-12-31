@@ -1,12 +1,13 @@
 import { nextAttackActionLatch } from "@tcg/flesh-and-blood-types";
 import { goAgain } from "../shared/keywords.ts";
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/weave-lightning.generated.ts";
 
 export const weaveLightning = definePitchFamily(fabPitchFamilies["weave-lightning"], {
+  parameters: pitchMap({ red: 3, yellow: 2, blue: 1 }),
   keywords: [goAgain],
 
-  abilities: () => ({
+  abilities: (bonus) => ({
     empowerNextLightningOrElementalAttack: {
       kind: "resolution",
       effect: {
@@ -16,7 +17,7 @@ export const weaveLightning = definePitchFamily(fabPitchFamilies["weave-lightnin
             type: "modify-numeric",
             property: "power",
             op: "add",
-            amount: 3,
+            amount: bonus,
             target: {
               selector: "this-attack",
             },

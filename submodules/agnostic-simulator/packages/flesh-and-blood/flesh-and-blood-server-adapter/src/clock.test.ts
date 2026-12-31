@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { FabMatchRuntime } from "@tcg/flesh-and-blood-engine/runtime";
+import { FabTestEngine, FAB_MANUAL_HARNESS } from "@tcg/flesh-and-blood-engine/testing";
+import { azalea } from "../../../../../flesh-and-blood/packages/cards/src/cards/heroes/azalea.ts";
+import { dash } from "../../../../../flesh-and-blood/packages/cards/src/cards/heroes/dash.ts";
 import { advanceFabClock, createFabClock, fabRemainingMs } from "./clock.ts";
 import { FleshAndBloodServerEngine } from "./server-engine.ts";
 
@@ -37,22 +39,29 @@ describe("hosted FAB clock", () => {
   });
   it("evaluates timeout drop after grace and never offers skip", () => {
     const now = 1_000;
+    const game = FabTestEngine.start(
+      { hero: azalea, hand: [], deck: [] },
+      { hero: dash, hand: [], deck: [] },
+      FAB_MANUAL_HARNESS,
+    );
+    const attacker = game.as(azalea).id;
+    const defender = game.as(dash).id;
     const clock = createFabClock(
       {
         mode: "dynamic",
         initialReserveMs: 180_000,
         extras: { graceMs: 15_000 },
       },
-      ["attacker", "defender"],
-      "attacker",
+      [attacker, defender],
+      attacker,
       now,
     )!;
-    clock.clockState.attacker.reserveMsRemaining = 0;
-    const engine = new FleshAndBloodServerEngine({} as FabMatchRuntime, clock);
+    clock.clockState[attacker]!.reserveMsRemaining = 0;
+    const engine = new FleshAndBloodServerEngine(game.getRuntime(), clock);
     expect(
       engine.evaluateOpponentTimeout({
-        requesterPlayerId: "defender",
-        opponentPlayerId: "attacker",
+        requesterPlayerId: defender,
+        opponentPlayerId: attacker,
         nowMs: now + 14_999,
       }),
     ).toMatchObject({
@@ -61,8 +70,8 @@ describe("hosted FAB clock", () => {
     });
     expect(
       engine.evaluateOpponentTimeout({
-        requesterPlayerId: "defender",
-        opponentPlayerId: "attacker",
+        requesterPlayerId: defender,
+        opponentPlayerId: attacker,
         nowMs: now + 15_000,
       }).drop.allowed,
     ).toBe(true);

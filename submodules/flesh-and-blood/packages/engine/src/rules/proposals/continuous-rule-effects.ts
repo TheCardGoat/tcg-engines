@@ -45,13 +45,18 @@ import {
   unsupported,
   liveReanchorBindings,
 } from "./shared.ts";
-import { isPreventionSourceBanish } from "../../kernel/replacements/admission.ts";
+import {
+  isHandOrArsenalBanishCost,
+  isPreventionSourceBanish,
+  requiresSoulBanish,
+} from "../../kernel/replacements/admission.ts";
 import { isFabPitchColor } from "./effects/choose-color.ts";
 import type { FabContinuousInitialSubject } from "../continuous/ir.ts";
 import {
   canonicalizeFutureApplicability,
   rewriteAppliesToNextFilter,
 } from "../continuous/reconciler.ts";
+import { buildFabRulesView, resolveFabEventBindings } from "../state-rules-view.ts";
 import { createIsRestricted } from "../create-restrictions.ts";
 
 import { weaponOccupantForDefinition, type FabWeaponOccupant } from "../weapons/weapon-area.ts";
@@ -298,6 +303,8 @@ export function proposeContinuousRuleEffect(
     const copySource = effect.copySource
       ? objectTargets(state, layer, effect.copySource, targetPath, effectTargets, effectPath)
       : null;
+    // CR 1.8.6. A resolving effect may have no remaining legal subject.
+    if (effect.copySource && copySource?.length === 0) return { supported: true, events: [] };
     if (effect.copySource && (!copySource || copySource.length !== 1)) {
       return unsupported(effect, "create-token copy source is unresolved or not unique");
     }
@@ -468,32 +475,34 @@ export function proposeContinuousRuleEffect(
     const delayedTriggerId = `${processId}:${layer.layerId}:${targetPath}:delayed`;
     const duration = effect.policy.duration;
     const expiresAt =
-      duration === "until-opponent-next-clash-resolves"
-        ? ({
-            kind: "player-next-clash" as const,
-            playerId:
-              state.playerIds.find((playerId) => playerId !== layer.controllerId) ??
-              layer.controllerId,
-            turnNumber: state.turnNumber,
-          } as const)
-        : duration === "until-end-of-action-phase"
-          ? ({ kind: "phase" as const, turnNumber: state.turnNumber, phase: "action" } as const)
-          : (() => {
-              const resolved = resolveContinuousExpiry(state, layer.source, duration);
-              if (!resolved) return null;
-              switch (resolved.kind) {
-                case "turn":
-                case "combat-chain":
-                case "player-turn-start":
-                case "player-turn-end":
-                case "player-action-phase-window":
-                case "player-end-phase-window":
-                case "source":
-                  return resolved;
-                case "permanent":
-                  return null;
-              }
-            })();
+      duration === "rest-of-game"
+        ? ({ kind: "game" } as const)
+        : duration === "until-opponent-next-clash-resolves"
+          ? ({
+              kind: "player-next-clash" as const,
+              playerId:
+                state.playerIds.find((playerId) => playerId !== layer.controllerId) ??
+                layer.controllerId,
+              turnNumber: state.turnNumber,
+            } as const)
+          : duration === "until-end-of-action-phase"
+            ? ({ kind: "phase" as const, turnNumber: state.turnNumber, phase: "action" } as const)
+            : (() => {
+                const resolved = resolveContinuousExpiry(state, layer.source, duration);
+                if (!resolved) return null;
+                switch (resolved.kind) {
+                  case "turn":
+                  case "combat-chain":
+                  case "player-turn-start":
+                  case "player-turn-end":
+                  case "player-action-phase-window":
+                  case "player-end-phase-window":
+                  case "source":
+                    return resolved;
+                  case "permanent":
+                    return null;
+                }
+              })();
     const policy = expiresAt
       ? ({
           kind: "windowed",
@@ -552,7 +561,19 @@ export function proposeContinuousRuleEffect(
       return unsupported(effect, "replacement shape is not yet canonical");
     }
     const replacementId = `${processId}:${layer.layerId}:${targetPath}:replacement`;
-    const applicationPolicy = persistedReplacementApplicationPolicy(effect);
+    // A reference to this resolution's result must be captured before the
+    // layer leaves (EVR123). Counts and event amounts remain live.
+    let registeredEffect = effect;
+    if (
+      effect.modification.type === "modify-numeric" &&
+      typeof effect.modification.amount === "object" &&
+      effect.modification.amount.type === "reference"
+    ) {
+      const amount = resolveLayerAmount(state, layer, effect.modification.amount);
+      if (amount === null) return unsupported(effect, "unresolved replacement amount binding");
+      registeredEffect = { ...effect, modification: { ...effect.modification, amount } };
+    }
+    const applicationPolicy = persistedReplacementApplicationPolicy(registeredEffect);
     if (!applicationPolicy)
       return unsupported(effect, "replacement application policy is not yet canonical");
     // A generated this-turn replacement can watch a bound object ("if it would
@@ -585,10 +606,10 @@ export function proposeContinuousRuleEffect(
             replacementId,
             controllerId: layer.controllerId,
             source,
-            effect,
+            effect: registeredEffect,
             applicationPolicy,
             consumptionPolicy:
-              (effect.replaces.name === "create" && effect.replaces.occurrences === "every") ||
+              ("occurrences" in effect.replaces && effect.replaces.occurrences === "every") ||
               effect.duration === "this-combat-chain"
                 ? { kind: "never" }
                 : applicationPolicy.kind === "may-apply"
@@ -640,7 +661,11 @@ export function proposeContinuousRuleEffect(
       effect.optionalCost.counter.kind === "named" &&
       effect.optionalCost.counter.name === "steam";
     const optionalCostSupported =
-      optionalDiscardInstant || optionalBanishSelf || optionalBanishSoul || optionalRemoveSteam;
+      optionalDiscardInstant ||
+      optionalBanishSelf ||
+      optionalBanishSoul ||
+      optionalRemoveSteam ||
+      isHandOrArsenalBanishCost(effect.optionalCost);
     const additionalDraw =
       effect.additionalModification?.type === "draw" && effect.additionalModification.count === 1;
     // CR 6.4.1a / 6.4.10h: destroy-self additional modification (Enchanting
@@ -685,6 +710,7 @@ export function proposeContinuousRuleEffect(
         !additionalDraw &&
         !additionalDestroySelf &&
         !additionalCreateToken &&
+        !requiresSoulBanish(effect) &&
         !isPreventionSourceBanish(effect.additionalModification)) ||
       (effect.times !== undefined &&
         (typeof effect.times !== "number" ||
@@ -777,14 +803,9 @@ export function proposeContinuousRuleEffect(
     const applicationPolicy = persistedReplacementApplicationPolicy(effect);
     if (!applicationPolicy)
       return unsupported(effect, "prevention cost/application policy is not yet canonical");
-    // Optional-cost preventions are multi-fire for their duration window
-    // ("if you would be dealt damage this turn, you may…").
-    // Banish-self is also multi-fire in the register path; the source leaving
-    // the arena ends eligibility via preventionApplies.
-    // Steam-remove, soul-banish, and discard Instant are multi-fire while the
-    // source remains eligible for its duration.
-    const consumeOnUse =
-      !optionalDiscardInstant && !optionalBanishSelf && !optionalBanishSoul && !optionalRemoveSteam;
+    // "The next time" expires on the opportunity, including an optional
+    // payment. An unbounded "if ... you may" stays active for its duration.
+    const consumeOnUse = !effect.optionalCost || effect.times !== undefined;
     // Lock a resolved numeric budget onto the persisted prevention.
     const registeredEffect =
       registeredAmount !== effect.amount
@@ -1122,21 +1143,39 @@ export function proposeContinuousRuleEffect(
         const active = state.combat?.activeLink?.activeAttack;
         const live = active ? state.objects[active.sourceObjectId] : undefined;
         if (active && live) {
-          initialSubjects = lockCurrentWithUnboundedFuture
-            ? [{ instanceId: live.instanceId, incarnation: live.incarnation }]
-            : [
-                active.kind === "proxy"
-                  ? {
-                      instanceId: live.instanceId,
-                      incarnation: live.incarnation,
-                      attack: { kind: "proxy" as const, proxyId: active.proxyId },
-                    }
-                  : {
-                      instanceId: live.instanceId,
-                      incarnation: live.incarnation,
-                      attack: { kind: "card" as const },
-                    },
-              ];
+          if (lockCurrentWithUnboundedFuture) {
+            // Apply the same restriction now and on every later attack.
+            // A weapon buff played during a nonweapon attack must not
+            // also grant power to the current attack action card.
+            const view = buildFabRulesView(state);
+            const ref = { instanceId: live.instanceId, incarnation: live.incarnation };
+            const current = view.object(ref);
+            if (
+              current &&
+              (current.controllerId === layer.controllerId ||
+                futureApplicability.observesOpponent) &&
+              view.matchesFilter(current, futureApplicability.filter, {
+                controllerId: layer.controllerId,
+                source: layer.source.ref,
+                bindings: resolveFabEventBindings(layer.bindings),
+              })
+            )
+              initialSubjects = [ref];
+          } else {
+            initialSubjects = [
+              active.kind === "proxy"
+                ? {
+                    instanceId: live.instanceId,
+                    incarnation: live.incarnation,
+                    attack: { kind: "proxy" as const, proxyId: active.proxyId },
+                  }
+                : {
+                    instanceId: live.instanceId,
+                    incarnation: live.incarnation,
+                    attack: { kind: "card" as const },
+                  },
+            ];
+          }
         }
       } else if (selector === "controller") {
         const heroId = state.containers.zonesByPlayerId[layer.controllerId]?.heroZone[0];
@@ -1216,6 +1255,16 @@ export function proposeContinuousRuleEffect(
           // Unresolved object targets keep empty subjects (prior behavior) so
           // future-object / next-attack continuous effects still propose cleanly.
           if (objects) {
+            // A requirement to defend with a chosen object cannot turn into
+            // an open equipment requirement when the selection was empty.
+            if (
+              selector === "binding" &&
+              effect.type === "rule-modification" &&
+              effect.action === "defend" &&
+              effect.mode === "require" &&
+              objects.length === 0
+            )
+              return { supported: true, events: [] };
             // CR 1.8.5e: an up-to target answered with the empty set did not
             // generate an effect. Empty initial subjects are otherwise a
             // deliberate representation for dynamic/future applicability, so
@@ -1321,26 +1370,30 @@ export function proposeContinuousRuleEffect(
         effectTargets,
         effectPath,
       );
-      if (!sourceObjects || sourceObjects.length !== 1) {
-        return unsupported(effect, "copy source is unresolved or not unique");
-      }
+      if (!sourceObjects) return unsupported(effect, "copy source is unresolved");
+      if (effect.abilitiesOnly && sourceObjects.length === 0)
+        return { supported: true, events: [] };
+      if (!effect.abilitiesOnly && sourceObjects.length !== 1)
+        return unsupported(effect, "copy source is not unique");
       const copySource = sourceObjects[0]!;
-      eventBindings = { "copy-source": copySource };
+      eventBindings = { "copy-source": sourceObjects.length === 1 ? copySource : sourceObjects };
       atoms = compiled.atoms.map((atom) => {
-        if (atom.kind === "copy" || atom.kind === "copy-abilities") {
-          if (atom.kind === "copy") {
-            return {
-              ...atom,
-              source: { selector: "binding" as const, binding: "copy-source" },
-              frozenSource: copySource.copyable,
-              sourceProvenance: copySource.ref,
-            };
-          }
+        if (atom.kind === "copy")
           return {
             ...atom,
             source: { selector: "binding" as const, binding: "copy-source" },
+            frozenSource: copySource.copyable,
+            sourceProvenance: copySource.ref,
           };
-        }
+        if (atom.kind === "copy-abilities")
+          return {
+            ...atom,
+            source: { selector: "binding" as const, binding: "copy-source" },
+            frozenAbilities: sourceObjects.map(({ copyable }) => ({
+              abilities: copyable.abilities,
+              keywords: copyable.keywords,
+            })),
+          };
         return atom;
       });
       if (

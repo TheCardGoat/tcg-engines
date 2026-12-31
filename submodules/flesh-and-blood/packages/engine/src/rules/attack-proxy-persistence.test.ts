@@ -10,7 +10,7 @@ import { bravo, dash } from "./fixtures.ts";
 import { markOfTheHuntsman } from "../../../cards/src/cards/weapons/mark-of-the-huntsman.ts";
 import { fabActiveAttackIdentity } from "../game/combat.ts";
 import { fabPlayerId } from "../game/identity.ts";
-import { activationLimitKey } from "../procedures/activate-ability/helpers.ts";
+import { abilityLimitKey } from "./ability-limits.ts";
 import { reduceCombatEvent } from "./reducers/combat.ts";
 import { snapshotObject } from "./snapshots.ts";
 import { exactAttackBinding } from "./exact-attack.ts";
@@ -50,9 +50,9 @@ describe("persisted attack proxies", () => {
       incarnation: state.objects[weaponId]!.incarnation,
       attack: { kind: "proxy", proxyId },
     });
-    expect(
-      activationLimitKey(state, game.as(bravo).id, weaponId, "per-attack", "attack"),
-    ).toContain(`attack-${proxyId}`);
+    expect(abilityLimitKey(state, game.as(bravo).id, weaponId, "per-attack", "attack")).toContain(
+      `attack-${proxyId}`,
+    );
     expect(state.attackProxies[proxyId!]).toMatchObject({
       id: proxyId,
       sourceId: weaponId,

@@ -1,29 +1,34 @@
+import { CARD_MOTION } from "@tcg/protocol/animations/timing";
+
+// Sequence in authoring milliseconds. The simulator applies playback speed once
+// to the complete plan, including holds, parallel steps and contact sounds.
 export const ANIMATION_DURATIONS_MS = {
-  cardMove: 800,
-  /** Quick travel from hand into play; reveal holds are timed separately. */
-  handPlay: 360,
+  cardMove: CARD_MOTION.transfer,
+  /** Public trash retrieval holds the card at the reveal spot before landing. */
+  trashRetrieval: 2_000,
+  handPlay: CARD_MOTION.entrance,
   /** Hold the played Program at the resolving spot before showing its effect. */
   programRevealHoldMs: 1_000,
-  cardExit: 800,
-  cardEnter: 800,
-  cardAttach: 800,
-  cardLand: 280,
-  cardReveal: 800,
-  legendReveal: 460,
+  cardExit: CARD_MOTION.transfer,
+  cardEnter: CARD_MOTION.transfer,
+  cardAttach: CARD_MOTION.transfer,
+  cardLand: CARD_MOTION.settle,
+  cardReveal: CARD_MOTION.feedback,
+  legendReveal: CARD_MOTION.flip,
   effectTarget: 1240,
   effectTargetImpactDelayMs: 620,
-  resourceFloat: 800,
-  combatDeclare: 800,
+  resourceFloat: CARD_MOTION.feedback,
+  combatDeclare: CARD_MOTION.feedback,
   /** Keep both participants and the fight result visible before defeated cards exit. */
   combatResolve: 1_600,
-  gigMove: 800,
-  phaseChange: 1500,
-  entityStateChange: 550,
-  randomization: 720,
-  actionEmphasis: 800,
-  gameResult: 1200,
-  /** Show each revealed card before the next one moves. */
-  drawStaggerMs: 800,
+  gigMove: CARD_MOTION.transfer,
+  phaseChange: CARD_MOTION.feedback,
+  entityStateChange: CARD_MOTION.tap,
+  randomization: CARD_MOTION.feedback,
+  actionEmphasis: CARD_MOTION.feedback,
+  gameResult: CARD_MOTION.result,
+  drawStaggerMs: CARD_MOTION.stagger,
+  drawStaggerCapMs: CARD_MOTION.staggerCap,
 } as const;
 
 export type AnimationDurationKey = keyof typeof ANIMATION_DURATIONS_MS;

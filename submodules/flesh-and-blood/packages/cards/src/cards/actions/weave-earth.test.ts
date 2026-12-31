@@ -12,7 +12,7 @@ import { lightningPressRed } from "../instants/lightning-press.ts";
 import { brutalAssaultBlue, briar } from "../shared/test-recipients.ts";
 import { entwineLightningRed } from "./entwine-lightning.ts";
 import { autumnSTouchBlue } from "./autumn-s-touch.ts";
-import { weaveEarthRed } from "./weave-earth.ts";
+import { weaveEarthRed, weaveEarthYellow, weaveEarthBlue } from "./weave-earth.ts";
 
 /**
  * Weave Earth, Red (ELE122) — Earth Action, cost 0, 2{d}, go again.
@@ -26,11 +26,15 @@ import { weaveEarthRed } from "./weave-earth.ts";
  */
 
 describe("Weave Earth family AAA", () => {
-  it("happy: the next Earth attack action gets +3{p}", () => {
+  it.each([
+    { card: weaveEarthRed, expected: 8 },
+    { card: weaveEarthYellow, expected: 7 },
+    { card: weaveEarthBlue, expected: 6 },
+  ])("$card.slug increases the next Earth attack action", ({ card, expected }) => {
     const game = FabTestEngine.start(
       {
         hero: briar,
-        hand: [weaveEarthRed, autumnSTouchBlue],
+        hand: [card, autumnSTouchBlue],
         resourcePoints: 3,
         actionPoints: 1,
         deck: 6,
@@ -40,14 +44,12 @@ describe("Weave Earth family AAA", () => {
     );
     const Briar = game.as(briar);
 
-    Briar.play(weaveEarthRed);
+    Briar.play(card);
     game.helpers.resolveUntilIdle();
     Briar.attackWith(autumnSTouchBlue);
     game.advanceCombatTo("defend");
-
-    // Autumn's Touch printed 5 + 3 = 8.
-    expectCombat(game).toHaveAttackPower(8);
-    expectFabCard(Briar, weaveEarthRed).toBeIn("graveyard");
+    expectCombat(game).toHaveAttackPower(expected);
+    expectFabCard(Briar, card).toBeIn("graveyard");
   });
 
   it("boundary: a Generic attack does not get +3{p}", () => {

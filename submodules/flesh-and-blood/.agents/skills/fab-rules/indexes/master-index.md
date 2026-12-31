@@ -23,6 +23,14 @@ all release notes. Then consult the current Comprehensive Rules through this
 index; use [`references/release-notes.md`](../references/release-notes.md) only
 for the relevant set-specific ruling that survives those higher authorities.
 
+## Current changes
+
+Read [current changes](../references/comprehensive-changes.md) before the
+July 2026 archive. Use the live section linked there for affected rules.
+See 4.1 for setup, 6.4.2b for replacement limits, 7.5.2 for public defense,
+8.3.44–49 for the new ability keywords, 8.5.46 for wagers and 8.5.59–60
+for Cut and Traverse.
+
 ## 1 Game Concepts — `01-game-concepts.md`
 
 - 1.0 General (restriction > requirement > allowance; effects supersede rules)

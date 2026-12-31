@@ -1163,6 +1163,83 @@ describe("event-native FAB rules stack resolution", () => {
     );
   });
 
+  it.each([
+    { modifier: "free", max: 0, chosen: 0, remaining: 5, printed: 1 },
+    { modifier: { reduce: 2 }, max: 3, chosen: 3, remaining: 0, printed: 7 },
+    { modifier: { increase: 1 }, max: 1, chosen: 1, remaining: 1, printed: 3 },
+  ] as const)(
+    "CR 5.1.3a quotes, restores and settles XX+1 with $modifier",
+    ({ modifier, max, chosen, remaining, printed }) => {
+      const { state } = setup({
+        kind: "effect",
+        effect: {
+          type: "play-card",
+          fromZones: ["hand"],
+          source: {
+            selector: "object",
+            declared: "at-resolution",
+            player: "controller",
+            zones: ["hand"],
+            count: 1,
+          },
+          costModification: modifier,
+          duration: "this-turn",
+          asType: "instant",
+        },
+      });
+      state.players.p1!.resourcePoints = 5;
+      state.cardDefinitions.action = registerFabCardDefinition({
+        canonicalId: "action",
+        name: "Variable action",
+        types: ["Action"],
+        cost: 1,
+        costXMultiplier: 2,
+      });
+      registerTestObject(state, "action1", "action", "p1");
+      state.containers.zonesByPlayerId.p1!.hand.push("action1");
+      const initial = new FabMatchRuntime(state);
+      for (const id of ["p1", "p2"])
+        expect(dispatchTestCommand(initial, "pass", id, {}).accepted).toBe(true);
+      const select = initial.getState().decision;
+      if (select) {
+        expect(
+          dispatchTestCommand(initial, "answer-decision", "p1", {
+            decisionId: select.decisionId,
+            stateVersion: select.stateVersion,
+            answer: { kind: "entity-target", instanceIds: ["action1"] },
+          }).accepted,
+        ).toBe(true);
+      }
+      expect(initial.getState().continuousEffectInstances).toHaveLength(1);
+      expect(
+        dispatchTestCommand(initial, "begin-play", "p1", { instanceId: "action1" }).accepted,
+      ).toBe(true);
+      const runtime = new FabMatchRuntime(structuredClone(initial.getState()));
+      const decision = runtime.getState().decision!;
+      expect(decision).toMatchObject({ kind: "numeric", min: 0, max });
+      const answer = (value: number) =>
+        dispatchTestCommand(runtime, "answer-decision", "p1", {
+          decisionId: decision.decisionId,
+          stateVersion: decision.stateVersion,
+          answer: { kind: "numeric", value },
+        });
+      expect(answer(max + 1).accepted).toBe(false);
+      expect(runtime.getState().players.p1!.resourcePoints).toBe(5);
+      expect(answer(chosen).accepted).toBe(true);
+      expect(runtime.getState().players.p1!.resourcePoints).toBe(remaining);
+      expect(snapshotObject(runtime.getState(), "action1", "p1", "stack").base.numeric.cost).toBe(
+        printed,
+      );
+      expect(runtime.getState().continuousEffectInstances).toHaveLength(0);
+      for (const id of ["p1", "p2"])
+        expect(dispatchTestCommand(runtime, "pass", id, {}).accepted).toBe(true);
+      expect(runtime.getState().containers.zonesByPlayerId.p1!.graveyard).toContain("action1");
+      expect(
+        snapshotObject(runtime.getState(), "action1", "p1", "graveyard").base.numeric.cost,
+      ).toBe(1);
+    },
+  );
+
   it("persists a play permission for the exact selected object", () => {
     const { state } = setup({
       kind: "effect",
@@ -1475,6 +1552,7 @@ describe("event-native FAB rules stack resolution", () => {
       kind: "effect",
       effect: {
         type: "search",
+        shuffle: true,
         zones: ["deck"],
         filter: {
           typeBox: {
@@ -1498,7 +1576,7 @@ describe("event-native FAB rules stack resolution", () => {
     expect(dispatchTestCommand(initial, "pass", "p2", {}).accepted).toBe(true);
     expect(initial.getState().decision).toMatchObject({
       kind: "entity-target",
-      min: 1,
+      min: 0, // A filtered private search may fail (CR 8.5.19a).
       max: 1,
       continuation: { kind: "effect-resolution", layerId: "layer-1", effectPath: [0] },
     });

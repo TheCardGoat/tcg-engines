@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { ernestoDeLaCruzIdolOfMillionsI18n } from "./118-ernesto-de-la-cruz-idol-of-millions.i18n";
+
 import { singer } from "../../../helpers/abilities/singer";
 
 export const ernestoDeLaCruzIdolOfMillions: CharacterCard = {
@@ -30,12 +31,16 @@ export const ernestoDeLaCruzIdolOfMillions: CharacterCard = {
   willpower: 3,
   lore: 1,
   inkable: false,
+  externalIds: {
+    lorcast: "crd_cfb1cf721e9645d1abaa34b84e97c8b2",
+    tcgPlayer: "722468",
+  },
   text: [
     {
       title: "Singer 5",
     },
     {
-      title: "Top the Charts",
+      title: "TOP THE CHARTS",
       description:
         "While an opponent has a song card in their discard, this character gets +1 {L}.",
     },

@@ -1,3 +1,5 @@
+// Import zone.js only in the browser so it cannot replace Promise in the shared Node server.
+import { ZoneContextManager } from "@opentelemetry/context-zone";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "@mantine/core/styles.css";
@@ -8,7 +10,7 @@ import App from "./App";
 import "./app.css";
 import "@tcg/simulator-ui/styles/theme.css";
 
-initBrowserObservability();
+initBrowserObservability(new ZoneContextManager());
 
 const appRoot = document.querySelector<HTMLDivElement>("#app");
 

@@ -1,0 +1,1373 @@
+/* Keep the card canvas and its controls on the same flat plane. */
+.hwa {
+  --rail-ink: #20192d;
+  --rail-cream: #fff0cb;
+  --rail-blue: #203466;
+  --rail-gold: #ffba37;
+  --rail-rim: #49304e;
+  --rail-serif: Georgia, "Crimson Text", serif;
+  --gold: var(--rail-gold);
+}
+.hwa[data-live] {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding: 0;
+  background:
+    linear-gradient(#130e262b, #130e266b),
+    #29355f var(--skyrail-station) center / cover no-repeat;
+}
+.hwa[data-live] .hwa-top {
+  position: absolute;
+  z-index: 8;
+  top: 1.2%;
+  right: 1%;
+  width: auto;
+  padding: 0;
+}
+.hwa[data-live] .hwa-brand {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.hwa[data-live] .hwa-tools button {
+  color: #fff2ca;
+  background: #252242e6;
+  border: 1px solid #e6bb6c;
+  box-shadow: 0 2px 0 #21162e;
+  border-radius: 6px 2px;
+  padding: 6px;
+}
+.hwa[data-live] .hwa-tools button span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.hwa[data-live] .hwa-arena {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  container-type: size;
+}
+.hwa-fit-frame,
+.hwa-board-stack {
+  display: contents;
+}
+.hwa-arena .hwa-board-box {
+  position: absolute;
+  inset: min(15vw, 20vh, 170px) 0 22%;
+  container-type: size;
+  display: grid;
+  grid-template-columns: 100%;
+  place-items: center;
+}
+.hwa-board-box .hwa-board,
+.hwa-board-box .hwa-mat {
+  height: auto;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+.hwa-board-hits button.hwa-slot {
+  border: 2px solid #51405285;
+  border-radius: 7% / 10%;
+  background: #ffedc522;
+  box-shadow:
+    inset 1px 2px 0 #e0b98880,
+    inset -1px -2px 0 #fff0d6aa;
+}
+.hwa-board-hits button.hwa-slot[data-seat="1"] {
+  border-color: #b7adce94;
+  background: #142a572e;
+  box-shadow:
+    inset 1px 2px 0 #18244caa,
+    inset -1px -2px 0 #7f80ab;
+}
+.hwa-slot[data-filled="false"]::before {
+  content: "◇";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 500 clamp(10px, 1.3vw, 20px)/1 serif;
+  color: #755e7766;
+}
+.hwa-slot[data-seat="1"][data-filled="false"]::before {
+  color: #cfb8d880;
+}
+.hwa-board-hits .hwa-slot[data-filled="true"] {
+  border-color: var(--rail-rim);
+  background: transparent;
+  box-shadow: 0 3px 0 #281c33;
+}
+.hwa-slot .hwa-slot-label {
+  left: 3%;
+  right: 3%;
+  bottom: 1px;
+  padding: 1px 2px;
+  color: #241a2c;
+  background: var(--rail-cream);
+  border: 1px solid #67506d;
+  border-radius: 3px 7px;
+  font: bold clamp(9px, 1vw, 17px)/1.08 var(--rail-serif);
+}
+.hwa-board-hits .hwa-slot[data-target] {
+  border: 2px dashed #ffbf3c;
+  background: #ffbd3c21;
+}
+.hwa-board-hits .hwa-slot[data-over] {
+  outline: 3px solid #ffbd31;
+  border: 2px solid #fff1b7;
+}
+.hwa-slot[data-target]::before {
+  visibility: hidden;
+}
+.hwa-board-hits .hwa-slot[data-encounter] {
+  outline: 2px dashed #ffbf39;
+  outline-offset: -2px;
+}
+.hwa-railcar {
+  position: absolute;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 3;
+  transform: translateY(-13%);
+  filter: drop-shadow(2px 4px 1px #22172b94);
+  transition:
+    left var(--tcg-motion-transfer, 320ms) ease,
+    top var(--tcg-motion-transfer, 450ms) cubic-bezier(0.22, 0.72, 0.24, 1);
+}
+.hwa-delve-route {
+  z-index: 1;
+  stroke: #ffd16b;
+  filter: drop-shadow(0 1px 1px #724418);
+}
+.hwa-delve-route .hwa-route-ahead {
+  stroke-dasharray: 6 4;
+}
+.hwa-delve-route .hwa-route-done {
+  stroke: #ffd974;
+}
+.hwa-delve-route circle {
+  fill: #293453;
+  stroke: #ffe4a0;
+}
+.hwa-delve-route [data-current] {
+  fill: #67411a;
+  stroke: #ffb31e;
+}
+.hwa-board-hits .hwa-slot-inspect {
+  z-index: 3;
+}
+.hwa-arena .hwa-hand {
+  position: absolute;
+  bottom: 0;
+  left: 19%;
+  width: 62%;
+  height: 27%;
+  margin: 0;
+  padding: 0;
+  z-index: 2;
+}
+.hwa[data-live] .hwa-screen {
+  background: #151326cf;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hwa-railcar {
+    transition: none;
+  }
+}
+@media (max-width: 700px) {
+  .hwa[data-live] {
+    background-size: 198% 100%;
+    background-position: left center;
+  }
+  .hwa[data-live]:has(.hwa-mat[data-visible-seat="1"]) {
+    background-position: right center;
+  }
+
+  .hwa-board-stack .hwa-grid-tabs {
+    z-index: 4;
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 0;
+    width: 100%;
+    justify-content: center;
+    gap: 4px;
+  }
+  .hwa-grid-tabs button {
+    color: #fff1cf;
+    background: #282443;
+    border: 1px solid #bc9d76;
+    border-radius: 5px;
+    padding: 4px 11px;
+  }
+  .hwa-grid-tabs button[aria-pressed="true"] {
+    background: #ffdf9a;
+    color: #2b2034;
+  }
+  .hwa-slot .hwa-slot-label {
+    font-size: clamp(11px, 3vw, 16px);
+  }
+  .hwa-arena .hwa-hand {
+    bottom: 7%;
+    height: 18%;
+    width: 98%;
+    left: 1%;
+  }
+}
+@media (min-width: 701px) and (max-height: 540px) and (orientation: landscape) {
+  .hwa[data-live] .hwa-board-stack {
+    display: contents;
+  }
+  .hwa-arena .hwa-hand {
+    height: 26%;
+  }
+}
+.hwa-board-hits .hwa-slot[data-filled="false"]::before {
+  font-size: clamp(14px, 1.7vw, 22px);
+}
+.hwa-mat canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+@media (min-width: 701px) and (min-height: 541px) {
+  .hwa-arena .hwa-hand {
+    bottom: -1%;
+    height: 39%;
+    left: 16%;
+    width: 68%;
+  }
+}
+@media (max-width: 700px) {
+  .hwa-arena .hwa-hand {
+    bottom: 7.8%;
+    height: 18%;
+  }
+  .hwa-grid-tabs {
+    background: #211c34b3;
+  }
+}
+@media (min-width: 701px) and (max-height: 540px) and (orientation: landscape) {
+  .hwa-arena .hwa-hand {
+    bottom: -1%;
+    height: 30%;
+  }
+}
+.hwa-board-hits .hwa-slot[data-filled="true"]::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  bottom: 0;
+  left: 50%;
+  transform: translate(-50%, 50%) rotate(45deg);
+  border: 1px solid #553544;
+  background: #ffce71;
+  box-shadow: inset 0 0 0 1px #ffedb9;
+}
+
+/* The shared fan owns overlap, rotation and the raised card. */
+.hwa-arena .hwa-hand-cards {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 0 1.4vh;
+  overflow: visible;
+}
+.hwa-hand-cards .hwa-card-tile {
+  width: 100%;
+}
+.hwa-hand-cards .hwa-card-tile > span {
+  display: none;
+}
+.hwa-hand-cards .hwa-card-tile .sim-card-face {
+  border: 0;
+  border-radius: 5%;
+  box-shadow: 1px 3px 4px #21172eaa;
+}
+.hwa-hand-cards .hwa-hand-hit {
+  display: block;
+  line-height: 0;
+}
+.hwa-hand-cards .hwa-card-tile:hover .hwa-hand-hit,
+.hwa-hand-cards .hwa-hand-hit:focus-visible {
+  transform: none;
+}
+.hwa-hand-cards .hwa-hand-hit[data-playable] .sim-card-face {
+  outline: 2px solid #ffc34d;
+  box-shadow: 0 0 9px #f7a832;
+}
+.hwa-hand-cards .hwa-hand-hit[aria-pressed="true"] .sim-card-face {
+  outline: 3px double #fff4bf;
+}
+
+/* Leave room inside the scrollport for the shared fan's hover and focus lift. */
+.hwa-arena .hwa-hand:has(.card-fan-desktop) {
+  padding-bottom: 4px;
+}
+.hwa-arena .hwa-hand-cards:has(.card-fan-desktop) {
+  padding: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  justify-content: safe center;
+}
+.hwa-hand-cards .card-fan-desktop {
+  flex-shrink: 0;
+  width: 100%;
+}
+.hwa-hand-cards .card-fan-mobile-item {
+  /* A newly revealed touch hand can inherit the initial desktop fan coordinates. */
+  transition: none;
+}
+.hwa-hand-cards .card-fan-mobile {
+  width: 100%;
+  padding-top: 32px;
+  justify-content: safe center;
+}
+
+/* Each platform has three illustrated pieces in the shared district atlas. */
+.hwa-board-hits button.hwa-district,
+.hwa-board-hits button.hwa-district:enabled:hover,
+.hwa-board-hits button.hwa-district[data-window-source]:not([data-target]) {
+  display: block;
+  pointer-events: none;
+  container-type: size;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.hwa-district .hwa-landmark {
+  --column: 0%;
+  --row: 0%;
+  pointer-events: auto;
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: min(100cqw, 133.333cqh);
+  aspect-ratio: 4/3;
+  container-type: inline-size;
+  background: var(--skyrail-districts) var(--column) var(--row) / 300% 200% no-repeat;
+  filter: drop-shadow(0 2px 1px #2c1e39a6);
+  transition:
+    transform var(--tcg-motion-control, 140ms) ease,
+    filter var(--tcg-motion-control, 140ms) ease;
+}
+.hwa-district[data-district="network"] .hwa-landmark {
+  --column: 100%;
+}
+.hwa-district[data-seat="1"] .hwa-landmark {
+  --row: 100%;
+}
+.hwa-landmark-nameplate {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  bottom: 8%;
+  height: 16%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4%;
+  color: #fff1cf;
+  font:
+    bold 12.5cqw/1 Georgia,
+    serif;
+  text-shadow: 0 1px #151325;
+}
+.hwa-district[data-seat="1"] .hwa-landmark-nameplate {
+  bottom: 4.5%;
+}
+.hwa-landmark-name {
+  text-transform: capitalize;
+}
+.hwa-landmark-count {
+  color: #ffce72;
+  font:
+    bold 10cqw/1 "Barlow",
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  border-left: 1px solid #bd945c;
+  padding-left: 4%;
+}
+.hwa-station-signal {
+  position: absolute;
+  right: 6%;
+  bottom: 27%;
+  padding: 2% 5%;
+  transform: rotate(-4deg);
+  background: #ffd26e;
+  color: #2b2034;
+  border: 1px solid #59333b;
+  border-radius: 1px;
+  box-shadow: 1px 2px 0 #453345;
+  font:
+    bold max(9px, 9cqw)/1 system-ui,
+    sans-serif;
+}
+.hwa-district[data-command] .hwa-landmark,
+.hwa-district[data-delve] .hwa-landmark {
+  filter: drop-shadow(0 0 2px #ffc44d) drop-shadow(0 2px 1px #58391f);
+}
+.hwa-district[data-window-source] .hwa-landmark {
+  filter: drop-shadow(0 0 3px #98eed7);
+}
+.hwa-district:focus-visible .hwa-landmark,
+.hwa-district:enabled:hover .hwa-landmark {
+  transform: translateY(-3%);
+  filter: brightness(1.12) drop-shadow(0 2px 2px #362b42);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hwa-district .hwa-landmark {
+    transition: none;
+  }
+}
+
+@media (min-width: 701px) and (max-height: 540px) and (orientation: landscape) {
+  /* Keep the decision beside the hand so every district remains reachable. */
+  .hwa-arena .hwa-hand {
+    left: 18%;
+    width: 43%;
+  }
+  .hwa-district .hwa-landmark-nameplate {
+    font-size: max(13px, 12.5cqw);
+  }
+  .hwa-landmark-count {
+    font-size: max(11px, 10cqw);
+  }
+}
+
+@media (min-width: 701px) {
+  /* The shared fan lifts a focused card 16px, clearing this resting overhang. */
+  .hwa-arena .hwa-hand:has(.card-fan-desktop) {
+    bottom: -16px;
+  }
+}
+
+.hwa-action-label,
+.hwa-slot .hwa-target-plus {
+  background: #302139;
+  color: #fff1bd;
+  border: 1px solid #ffc968;
+  border-radius: 4px;
+  padding: 3px 6px;
+  font:
+    700 clamp(10px, 1vw, 14px)/1.1 system-ui,
+    sans-serif;
+  pointer-events: none;
+}
+.hwa-action-label {
+  position: absolute;
+  z-index: 1;
+  top: 16%;
+  left: 2%;
+  max-width: 96%;
+}
+.hwa-slot .hwa-action-label {
+  top: 3%;
+}
+.hwa-slot:has(.hwa-cache) .hwa-action-label {
+  top: 24%;
+}
+.hwa-seeker .hwa-action-label {
+  left: 4%;
+  top: 64%;
+  max-width: 90%;
+}
+.hwa-board-hits .hwa-slot[data-target] {
+  background: #ffd26554;
+  border: 2px dashed #41293b;
+  box-shadow: inset 0 0 0 2px #ffe2a2;
+}
+.hwa-board-hits .hwa-slot[data-over],
+.hwa-board-hits .hwa-slot[data-target]:focus-visible {
+  border: 3px solid #382239;
+  outline: 3px solid #ffd379;
+  outline-offset: 1px;
+}
+
+.hwa-playmat {
+  position: absolute;
+  z-index: -1;
+  border: 1px solid #d6bbff99;
+  border-radius: 3%;
+  background: linear-gradient(125deg, #341954db, #211638d9 65%, #462557dc);
+  box-shadow:
+    inset 0 0 24px #150b29aa,
+    0 5px 12px #170e29aa;
+}
+.hwa-board-hits {
+  isolation: isolate;
+  container-type: inline-size;
+}
+.hwa-slot[data-lane="archives"] {
+  --lane: #78dce8;
+}
+.hwa-slot[data-lane="council"] {
+  --lane: #ffcc6c;
+}
+.hwa-slot[data-lane="network"] {
+  --lane: #90d990;
+}
+.hwa-board-hits
+  button.hwa-slot[data-lane]:not(
+    [data-target],
+    [data-over],
+    [data-playable],
+    [data-selected],
+    [data-window-source]
+  ) {
+  border: 1px solid var(--lane);
+  box-shadow: inset 0 0 12px #dad3ff14;
+  background: #d5bcff12;
+}
+.hwa-slot[data-filled="false"]::before {
+  content: none;
+}
+.hwa-slot[data-lane]::after {
+  content: "";
+  position: absolute;
+  top: 102%;
+  left: 47%;
+  border: min(0.32em, 0.55cqw) solid transparent;
+  border-top-color: var(--lane);
+  pointer-events: none;
+}
+.hwa-slot[data-over]::after {
+  display: none;
+}
+.hwa-board-hits button.hwa-mat-zone,
+.hwa-mat-tokens {
+  position: absolute;
+  display: grid;
+  place-content: center;
+  color: #fff7e5;
+  background: #dccfff14;
+  border: 1px solid #e5d6ffab;
+  border-radius: 6px;
+  text-transform: uppercase;
+  font: 700 clamp(10px, 1.2cqw, 17px)/1.1 system-ui;
+}
+.hwa-mat-zone strong {
+  font-size: 1.8em;
+}
+.hwa-mat-zone img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.hwa-mat-zone > span {
+  position: absolute;
+  top: 104%;
+  width: 100%;
+  left: 0;
+}
+.hwa-mat-tokens {
+  border-style: dashed;
+  gap: 0.3em;
+}
+.hwa-mat-tokens > span {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.hwa-mat-tokens .hwa-symbol,
+.hwa-cache .hwa-symbol {
+  display: inline-block;
+  width: 1.3em;
+  height: 1.3em;
+}
+
+.hwa-district .hwa-landmark {
+  width: 100%;
+  height: 100%;
+  background: #d5bcff17;
+  border: 1px solid #e0ceff99;
+  border-radius: 6px;
+}
+.hwa-district .hwa-landmark-nameplate {
+  inset: 0;
+  height: 100%;
+  flex-direction: column-reverse;
+  font:
+    700 clamp(10px, 17cqw, 17px)/1 "Barlow",
+    system-ui;
+}
+.hwa-district .hwa-landmark-count {
+  border: 0;
+  padding: 0;
+  font-size: max(16px, 27cqw);
+}
+.hwa-district .hwa-station-signal {
+  bottom: 100%;
+  right: 10%;
+  transform: none;
+}
+
+.hwa-mat-tokens {
+  font-size: clamp(13px, 1.6cqw, 21px);
+}
+.hwa-slot[data-row="Back"]::after {
+  display: none;
+}
+
+.hwa-board-box .hwa-board-hits .hwa-slot {
+  min-width: 0;
+  min-height: 0;
+}
+.hwa-board-hits .hwa-slot[data-filled="true"] {
+  background: transparent;
+}
+.hwa-board-hits .hwa-slot .hwa-slot-label {
+  inset: auto 0 0;
+  padding: 2px 1px;
+  border: none;
+  background: #151126f2;
+  color: #fff6df;
+  font: 650 clamp(10px, 1.1cqw, 15px)/1.1 system-ui;
+}
+.hwa-mat-zone[data-zone] > span {
+  position: static;
+  margin-top: 4px;
+}
+.hwa-district:not([data-district="council"]) .hwa-station-signal {
+  inset: auto auto 5% 50%;
+  translate: -50% 0;
+  font-size: max(10px, 15cqw);
+}
+
+@media (max-width: 700px) {
+  .hwa-slot + .hwa-slot-inspect {
+    opacity: 1;
+    pointer-events: auto;
+    min-width: 24px;
+    min-height: 24px;
+  }
+}
+
+/* On wide screens the two player tickets leave room for the current decision between them. */
+@media (min-width: 701px) and (min-aspect-ratio: 7/5) {
+  .hwa[data-live] {
+    --status-width: clamp(160px, 29vh, 250px);
+  }
+  .hwa-arena .hwa-board-box {
+    inset: 10% 0 24% var(--status-width);
+  }
+  .hwa[data-live] .hwa-top {
+    inset: 21% auto auto 0;
+    width: var(--status-width);
+    display: flex;
+    justify-content: center;
+  }
+  .hwa-arena .hwa-hand:has(.card-fan-desktop) {
+    height: 32%;
+  }
+  .hwa[data-live] .hwa-tools {
+    margin-inline: auto;
+  }
+}
+
+/* The space reserved for a raised hand card can extend over Council. */
+.hwa-arena .hwa-hand:has(.card-fan-desktop) {
+  pointer-events: none;
+}
+/* A lifted Council card must clear the decision row and player tickets. */
+.hwa-arena .hwa-hand:has(.card-fan-item:is(:hover, :focus-within)) {
+  z-index: 7;
+}
+.hwa-hand .card-fan-item {
+  pointer-events: auto;
+}
+
+.hwa-arena .hwa-opponent-fan {
+  position: absolute;
+  z-index: 4;
+  inset: 0 auto auto 50%;
+  translate: -50% 0;
+  width: min(30vw, 42vh);
+  height: 9vh;
+}
+.hwa-opponent-cards {
+  position: absolute;
+  inset: 0;
+  transform: rotate(180deg);
+  pointer-events: none;
+}
+.hwa-opponent-fan > button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: #fff;
+  text-shadow: 0 1px 3px #151222;
+  cursor: pointer;
+}
+.hwa-opponent-back {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 7;
+  background: repeating-linear-gradient(45deg, #26345a 0 4px, #384779 4px 5px);
+  border: 2px solid #c4cbed;
+  border-radius: 6%;
+  box-shadow:
+    inset 0 0 0 3px #26345a,
+    inset 0 0 0 4px #98a9db,
+    0 2px 5px #100c21;
+}
+.hwa-opponent-back::before {
+  content: "";
+  position: absolute;
+  width: 42%;
+  aspect-ratio: 1;
+  left: 29%;
+  top: 35%;
+  background: #25233b;
+  border: 3px double #c4cbed;
+  rotate: 45deg;
+}
+.hwa-opponent-fan:has(> button:is(:hover, :focus-visible, [data-delve], [data-window-source]))
+  .hwa-opponent-back {
+  border-color: var(--rail-gold);
+}
+.hwa-opponent-fan .hwa-station-signal {
+  left: 50%;
+  right: auto;
+  bottom: 0;
+  translate: -50% 0;
+  transform: none;
+  font-size: 13px;
+}
+@media (min-width: 701px) and (aspect-ratio < 7/5) {
+  .hwa-arena .hwa-opponent-fan {
+    height: min(10vw, 12vh);
+    width: 24vw;
+  }
+}
+@media (max-width: 700px) {
+  .hwa-arena .hwa-opponent-fan {
+    height: 34px;
+    width: min(34vw, 155px);
+  }
+}
+
+/* Reserve a row for the current choice, directly above the resting hand. */
+.hwa[data-live] .hwa-arena:has(.hwa-move-bar) {
+  display: grid;
+  grid-template-columns: 100%;
+  grid-template-rows: minmax(0, 1fr) auto min(21vh, 17vw);
+}
+.hwa-arena:has(.hwa-move-bar) .hwa-board-box {
+  position: relative;
+  inset: auto;
+  grid-area: 1 / 1;
+  margin-top: min(15vw, 20vh, 170px);
+  height: auto;
+  width: auto;
+}
+.hwa-move-bar {
+  position: relative;
+  grid-area: 2 / 1;
+  z-index: 5;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  max-width: 68%;
+  gap: 4px;
+  margin: 4px 0;
+  padding: 4px 5px 4px 13px;
+  background: #241b33;
+  color: #fff3d8;
+  border: 1px solid #dcaf68;
+  border-radius: 10px;
+  box-shadow: 0 3px 9px #110c23aa;
+}
+.hwa-move-bar h2,
+.hwa-move-info summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  font: 700 clamp(13px, 1.15vw, 17px)/1.2 system-ui;
+}
+.hwa-move-bar h2 svg {
+  flex-shrink: 0;
+  color: #ffd474;
+}
+.hwa[data-live] .hwa-ticket-punch {
+  position: absolute;
+  z-index: 3;
+  bottom: 0;
+  right: 0;
+  width: min(19vw, 33vh);
+  height: auto;
+  aspect-ratio: 1.5;
+  container-type: inline-size;
+  border: 0;
+  padding: 0;
+  border-radius: 8px;
+  background:
+    var(--skyrail-punch, none) center / contain no-repeat,
+    linear-gradient(#ffe8b7, #f8d99a) 48% 65% / 50% 20% no-repeat;
+  filter: drop-shadow(1px 4px 2px #1c142977);
+}
+.hwa-ticket-punch span {
+  position: absolute;
+  left: 19%;
+  right: 21%;
+  top: 49%;
+  display: grid;
+  place-items: center;
+  height: 24%;
+  padding: 0 3%;
+  border-radius: 2px;
+  color: #261c30;
+  font: 900 14cqw/1 var(--rail-serif);
+  text-align: center;
+}
+.hwa[data-live] .hwa-ticket-punch:disabled {
+  filter: saturate(0.16) brightness(0.61) drop-shadow(1px 3px 2px #1c142977);
+  cursor: default;
+}
+.hwa[data-live] .hwa-ticket-punch:enabled:hover,
+.hwa[data-live] .hwa-ticket-punch:focus-visible {
+  filter: brightness(1.09) drop-shadow(0 0 5px #ffd879);
+}
+.hwa-ticket-punch:enabled:active {
+  transform: translateY(3px) scale(0.98);
+}
+.hwa-move-info summary {
+  list-style: none;
+  width: 32px;
+  height: 32px;
+  color: #eedabe;
+  cursor: pointer;
+}
+.hwa-move-info summary::-webkit-details-marker {
+  display: none;
+}
+.hwa-move-info > div {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  translate: -50% 0;
+  width: min(330px, 90vw);
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #dcaf68;
+  background: #241b33;
+  font-size: 14px;
+  line-height: 1.4;
+  box-shadow: 0 5px 18px #100b22aa;
+}
+.hwa-move-info p {
+  margin: 5px 0 0;
+}
+.hwa-move-bar .hwa-phase-actions {
+  justify-content: center;
+}
+@media (min-width: 701px) and (min-aspect-ratio: 7/5) {
+  .hwa-arena:has(.hwa-move-bar) .hwa-board-box {
+    margin: 10vh 0 0 var(--status-width);
+  }
+  .hwa[data-live] .hwa-arena:has(.hwa-move-bar) {
+    grid-template-rows: minmax(0, 1fr) auto 24vh;
+  }
+  .hwa-move-bar {
+    max-width: 55%;
+  }
+}
+@media (max-width: 700px) {
+  .hwa[data-live] .hwa-arena:has(.hwa-move-bar) {
+    grid-template-rows: minmax(0, 1fr) auto 26vh;
+  }
+  .hwa-arena:has(.hwa-move-bar) .hwa-board-box {
+    margin-top: calc(var(--tickets-baseline) + 32px);
+  }
+  .hwa[data-live] .hwa-ticket-punch {
+    width: min(28vw, 15vh);
+  }
+  .hwa-arena:has(.hwa-move-bar) .hwa-hand {
+    bottom: 9%;
+    height: 17%;
+  }
+  .hwa-move-bar {
+    max-width: 98%;
+  }
+}
+
+@media (min-width: 701px) and (min-height: 541px) {
+  .hwa[data-live] .hwa-ticket-punch {
+    width: min(18vw, 35vh);
+    right: -1vw;
+    bottom: -0.5vh;
+    rotate: 7deg;
+  }
+}
+
+/* Brass keys identify legal actions. Keep the verb readable before the artwork loads. */
+.hwa-arena .hwa-action-label,
+.hwa-arena .hwa-station-signal {
+  border: 0;
+  border-radius: 9px;
+  padding: 6px 9px;
+  color: #291631;
+  background:
+    var(--rail-key) center / 100% 100% no-repeat,
+    linear-gradient(#fff3c7, #ffcb57) center / 96% 80% no-repeat;
+  font: 800 clamp(11px, 1vw, 16px)/1.08 var(--rail-serif);
+  text-shadow: none;
+  filter: drop-shadow(0 2px 2px #160922cc);
+}
+.hwa-arena .hwa-mat-zone .hwa-action-label {
+  top: auto;
+  bottom: 2%;
+  text-transform: none;
+}
+.hwa-arena .hwa-hand-hit[data-playable]:not([aria-pressed="true"]) .sim-card-face,
+.hwa-arena .hwa-board-hits button[data-playable]:not([data-target], [data-selected]),
+.hwa-arena .hwa-seeker[data-legal] .hwa-portrait,
+.hwa-arena .hwa-district[data-command] .hwa-landmark {
+  outline: 3px solid #ffda72;
+  outline-offset: -2px;
+  box-shadow:
+    0 0 0 2px #5e3218,
+    0 0 14px #ffb42e;
+}
+.hwa-arena .hwa-hud .hwa-token[data-legal],
+.hwa-arena .hwa-slot .hwa-target-plus {
+  background: #ffda78;
+  color: #281c32;
+  box-shadow:
+    0 0 0 1px #ffe5a9,
+    0 0 9px #ffc444;
+}
+.hwa-arena[data-choosing]
+  .hwa-hand-hit:not([data-playable], :hover, :focus-visible, [aria-pressed="true"])
+  .sim-card-face {
+  filter: saturate(0.5) brightness(0.74);
+}
+.hwa-move-bar:not(:has(.hwa-phase-actions > *, .hwa-set-aside)) {
+  isolation: isolate;
+  background: #21132c;
+  border-radius: 18px;
+  padding-inline: 21px 12px;
+}
+.hwa-move-bar:not(:has(.hwa-phase-actions > *, .hwa-set-aside))::before {
+  content: "";
+  position: absolute;
+  inset: -30% -14%;
+  z-index: -1;
+  background: var(--rail-sign) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.hwa[data-live] .hwa-ticket-punch[data-required] {
+  filter: drop-shadow(0 0 3px #fff8ae) drop-shadow(0 0 11px #ffb112);
+}
+.hwa-ticket-punch[data-required] span {
+  background: #ffdf76;
+  box-shadow:
+    0 0 0 2px #ffefae,
+    0 0 16px #ffb934;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hwa-ticket-punch[data-required] span {
+    animation: hwa-pass-glow 1.6s ease-in-out var(--tcg-motion-repeat, infinite) alternate;
+  }
+  @keyframes hwa-pass-glow {
+    to {
+      filter: brightness(1.22);
+      box-shadow:
+        0 0 0 3px #fffacd,
+        0 0 24px #ffbf37;
+    }
+  }
+}
+
+.hwa-action-label .hwa-symbol {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.12em;
+}
+.hwa-arena .hwa-hand-hit .hwa-action-label:has(.hwa-symbol) {
+  padding-inline: 6px;
+  max-width: 75%;
+}
+.hwa-move-bar button[data-choice="retreat"] {
+  background: #392b41;
+  color: #ffe9c5;
+  border: 1px solid #b69472;
+}
+
+/* Let the raised keys participate in their parent button's hit area. */
+.hwa-arena button .hwa-action-label,
+.hwa-arena button .hwa-station-signal {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.hwa-arena .hwa-slot .hwa-target-plus {
+  display: inline-grid;
+  place-items: center;
+  width: auto;
+  height: auto;
+  padding: 6px 9px;
+  font: bold clamp(11px, 1vw, 16px)/1.2 var(--rail-serif);
+  border-radius: 6px;
+  transform: none;
+}
+.hwa-arena .hwa-hand-hit .hwa-action-label {
+  left: 0;
+  width: 66%;
+  max-width: 100%;
+  top: auto;
+  bottom: calc(100% - 3px);
+  padding: 6px 4px;
+}
+.hwa-arena .hwa-priority-picker {
+  position: absolute;
+  z-index: 8;
+  right: 1%;
+  bottom: min(12vw, 21vh);
+}
+.hwa-arena .hwa-auto {
+  background: var(--rail-key) center / 100% 100% no-repeat;
+  color: #2c1730;
+  font: bold clamp(11px, 1vw, 16px)/1.1 var(--rail-serif);
+  border: 0;
+  padding: 9px 14px;
+  cursor: pointer;
+}
+.hwa-arena .hwa-auto[aria-expanded="true"] {
+  filter: drop-shadow(0 0 6px gold);
+  color: #841a0f;
+}
+.hwa-arena .hwa-auto:hover {
+  filter: brightness(1.15);
+}
+.hwa-arena .hwa-phase-actions button:disabled {
+  filter: grayscale(1);
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+@media (max-width: 700px) {
+  .hwa-arena .hwa-priority-picker {
+    bottom: 15vw;
+  }
+  .hwa-arena .hwa-auto {
+    max-width: 28vw;
+    padding: 7px;
+  }
+}
+
+@media (min-width: 701px) and (min-height: 541px) {
+  .hwa-arena .hwa-hand {
+    right: 20vw;
+  }
+}
+
+.hwa-priority-list {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  width: min(310px, 92vw);
+  padding: 10px;
+  display: grid;
+  gap: 6px;
+  color: #ffeac2;
+  background: #241930;
+  border: 2px solid #c4934b;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px #100a1eba;
+  font: 14px/1.3 system-ui;
+}
+.hwa-priority-list button {
+  display: grid;
+  text-align: left;
+  gap: 2px;
+  cursor: pointer;
+  background: #432d47;
+  color: #fff3da;
+  border: 1px solid #dcaf68;
+  border-radius: 6px;
+  padding: 8px;
+  font: inherit;
+}
+.hwa-priority-list button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  background: #ffda88;
+  color: #241930;
+}
+.hwa-peek {
+  position: fixed;
+  pointer-events: none;
+  z-index: 65;
+  height: auto;
+  filter: drop-shadow(0 5px 10px #130b23aa);
+  animation: hwa-read-card var(--tcg-motion-control, 0.14s) 0.32s backwards;
+}
+@keyframes hwa-read-card {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hwa-peek {
+    animation: none;
+  }
+}
+
+.hwa-response-options {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+}
+.hwa-response-options > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Anchor desktop cards to the reserved hand row, even in a two- or three-card hand. */
+@media (min-width: 701px) {
+  .hwa[data-live] .hwa-arena:has(.hwa-move-bar) .hwa-hand {
+    grid-area: 3 / 1;
+    top: 0;
+    height: auto;
+  }
+}
+
+.hwa .hwa-command,
+.hwa-volume button {
+  cursor: pointer;
+  border: 1px solid #ffd278;
+  border-radius: 6px;
+  background: linear-gradient(#ffe4a3, #da9c49);
+  color: #27172e;
+  padding: 5px 9px;
+  font: 700 14px/1.2 system-ui;
+  box-shadow: inset 0 0 0 2px #643c2855;
+}
+.hwa .hwa-command:hover {
+  filter: brightness(1.16);
+}
+.hwa-command svg {
+  color: #382340 !important;
+}
+.hwa-volume {
+  background: #291b34;
+  color: #ffdc91;
+  box-shadow: 0 3px 9px #10081f99;
+  border: 1px solid #e1af60;
+  border-radius: 7px;
+  font: bold 14px/1.2 system-ui;
+  padding: 6px 10px;
+}
+.hwa-volume {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  display: grid;
+  gap: 6px;
+}
+.hwa-volume input {
+  display: block;
+}
+.hwa-coordinate {
+  display: block;
+  pointer-events: none;
+  text-transform: capitalize;
+  text-align: center;
+  font: 600 clamp(9px, 1vw, 14px)/1.3 system-ui;
+  color: #fff2db9c;
+  text-shadow: 0 1px 3px #120821;
+}
+.hwa-final img {
+  width: min(170px, 32vw);
+  margin: auto;
+  display: block;
+}
+.hwa-screen .hwa-dialog.hwa-final {
+  background: radial-gradient(ellipse at top, #5b3241, #21172c);
+  border: 3px double #ffcf76;
+  box-shadow: 0 0 55px #f4a02a42;
+  color: #fff0cf;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hwa-priority {
+    animation: hwa-signal var(--tcg-motion-reposition, 0.3s) ease-out;
+  }
+  @keyframes hwa-signal {
+    from {
+      filter: brightness(1.65);
+    }
+  }
+}
+
+.hwa-loading,
+.hwa-reason {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #21172c;
+  color: #ffe2a6;
+  box-shadow: 0 4px 18px #160b24ab;
+  border: 1px solid #ecbc6d;
+  padding: 9px 16px;
+  border-radius: 9px;
+  pointer-events: none;
+  z-index: 89;
+  text-align: center;
+}
+.hwa-loading {
+  top: 42%;
+}
+.hwa-reason {
+  bottom: 22%;
+  font: bold 14px/1.35 system-ui;
+}
+.hwa-move-bar .hwa-stop {
+  width: 11.5em;
+  white-space: nowrap;
+  position: relative;
+  overflow: hidden;
+}
+.hwa-move-bar .hwa-stop::after {
+  content: "";
+  position: absolute;
+  bottom: 1px;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: #942630;
+  transform-origin: left;
+}
+.hwa-arena[data-motion="on"] .hwa-move-bar .hwa-stop:not([data-held])::after {
+  animation: hwa-countdown 2400ms linear forwards;
+}
+.hwa-move-bar .hwa-stop[data-held]::after {
+  animation: none;
+  background: #226258;
+}
+@keyframes hwa-countdown {
+  to {
+    transform: scaleX(0);
+  }
+}
+.hwa-arena .hwa-slot .hwa-target-plus {
+  max-width: 97%;
+  padding: 4px;
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.hwa-target-plus small {
+  display: block;
+  font: 600 clamp(9px, 0.8vw, 12px)/1.15 system-ui;
+}
+.hwa-response-options small {
+  color: #ffde98;
+  font-size: 12px;
+}
+.hwa-flight.hwa-delta {
+  padding: 2px 5px;
+  font-size: 12px;
+}
+.hwa-flight.hwa-capture img {
+  width: min(17vw, 23vh);
+}
+.hwa-arena[data-motion="off"] .hwa-railcar {
+  transition: none;
+}
+
+.hwa-report {
+  position: absolute;
+  top: max(55px, 7%);
+  right: 1%;
+  max-width: min(32%, 390px);
+  pointer-events: none;
+  z-index: 7;
+  background: #291b34;
+  color: #ffdc91;
+  border: 1px solid #e1af60;
+  border-radius: 7px;
+  font: bold 14px/1.2 system-ui;
+  padding: 6px 10px;
+}
+.hwa-flight {
+  position: fixed;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 90;
+}
+.hwa-flight img {
+  display: block;
+  border-radius: 6px;
+}
+
+.hwa-arena[data-finishing] :is(.hwa-hand, .hwa-move-bar, .hwa-ticket-punch) {
+  pointer-events: none;
+}
+.hwa-arena[data-finishing][data-motion="on"] :is(.hwa-hand, .hwa-move-bar, .hwa-ticket-punch) {
+  animation: hwa-settle 0.7s 0.95s ease-in both;
+}
+@keyframes hwa-settle {
+  to {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="on"] .hwa-summary > [data-outcome] {
+    animation: hwa-arrive var(--tcg-motion-reposition, 0.28s) ease-out both;
+  }
+}
+@keyframes hwa-arrive {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+@media (min-width: 701px) and (min-aspect-ratio: 7/5) {
+  .hwa-report {
+    top: 6px;
+    max-width: 36%;
+    font-size: clamp(11px, 1vw, 15px);
+    line-height: 1.18;
+    padding: 5px 9px;
+  }
+}
+
+.hwa-move-bar:has(.hwa-stop) [data-choice="continue"] {
+  min-width: 11em;
+}
+@media (min-width: 701px) {
+  .hwa-move-bar:has(.hwa-stop) h2 {
+    min-width: 10.5em;
+  }
+}

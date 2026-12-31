@@ -35,23 +35,14 @@ export const oddsOnFavorite = definePitchFamily(fabPitchFamilies["odds-on-favori
               effect: {
                 type: "wager",
                 prize: {
-                  type: "sequence",
-                  steps: [
-                    {
-                      type: "search",
-                      zones: ["deck"],
-                      filter: {},
-                      mayFail: true,
-                      to: {
-                        zone: "deck",
-                        position: "top",
-                      },
-                    },
-                    {
-                      type: "shuffle",
-                      zone: "deck",
-                    },
-                  ],
+                  type: "search",
+                  shuffle: true,
+                  zones: ["deck"],
+                  filter: {},
+                  to: {
+                    zone: "deck",
+                    position: "top",
+                  },
                 },
               },
             },

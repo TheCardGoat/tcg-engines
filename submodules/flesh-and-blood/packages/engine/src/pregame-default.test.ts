@@ -2,11 +2,16 @@ import { describe, expect, it } from "vitest";
 import { toFabCardDefinition, type FabCardDefinitionInput } from "./cards.ts";
 import {
   createDefaultFabPregameSelection,
+  fabEquipmentSlotsForDefinition,
+  fabEquipmentSlotForDefinition,
+  resolveFabEquipmentSelection,
   reconcileFabPregameSelection,
   validateFabPregameSelection,
   type FabPregameCardPool,
   type FabPregameFormat,
 } from "./pregame.ts";
+import { arcbaneGrasp } from "../../cards/src/cards/instants/arcbane-grasp.ts";
+import { teklovossenEsteemedMagnate } from "../../cards/src/cards/heroes/teklovossen-esteemed-magnate.ts";
 import { sinkBelow } from "../../cards/src/cards/defense-reactions/sink-below.ts";
 import { fateForeseen } from "../../cards/src/cards/defense-reactions/fate-foreseen.ts";
 import { woundingBlow } from "../../cards/src/cards/actions/wounding-blow.ts";
@@ -75,6 +80,26 @@ function pool(
 
 // Owns the public pregame selection/validation DTO, not equipment gameplay.
 describe("automatic FAB loadout contract with authored cards", () => {
+  it("keeps an Instant with the Arms subtype out of the arena (CR 1.3.2c–d)", () => {
+    const evo = toFabCardDefinition(arcbaneGrasp.cards.blue);
+    const hero = toFabCardDefinition(teklovossenEsteemedMagnate);
+    const pool: FabPregameCardPool = {
+      heroId: hero.canonicalId,
+      format: "shapeshifter",
+      cardDefinitions: { [evo.canonicalId]: evo, [hero.canonicalId]: hero },
+      entries: [{ canonicalId: evo.canonicalId, quantity: 2, source: "main" }],
+    };
+    expect(createDefaultFabPregameSelection(pool)).toEqual({
+      equipment: {},
+      deck: [{ canonicalId: evo.canonicalId, quantity: 2 }],
+    });
+    expect(fabEquipmentSlotForDefinition(evo)).toBeNull();
+    expect(fabEquipmentSlotsForDefinition(evo)).toEqual([]);
+    expect(resolveFabEquipmentSelection(pool, { arms: evo.canonicalId })).toMatchObject({
+      status: "rejected",
+      issues: expect.arrayContaining([expect.objectContaining({ code: "wrong-equipment-slot" })]),
+    });
+  });
   it("includes all registered deck cards and fills body slots without seating an off-hand beside a 2H weapon", () => {
     const registered = pool([hammer, shield]);
     const selection = createDefaultFabPregameSelection(registered);

@@ -57,6 +57,14 @@ export const swuAdmiralAckbarBrilliantStrategist = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//0132361en_Admiral_Ackbar_HYP_Foil_e3bb14b57b.png",
     },
+    {
+      id: "5922340440",
+      artId: "swu-db:5922340440",
+      setCode: "SOR",
+      collectorNumber: "361",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/361.png",
+    },
   ],
   abilities: [
     {

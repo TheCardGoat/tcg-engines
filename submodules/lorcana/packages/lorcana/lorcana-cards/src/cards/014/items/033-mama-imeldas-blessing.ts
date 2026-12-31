@@ -25,6 +25,17 @@ export const mamImeldasBlessing: ItemCard = {
   rarity: "common",
   cost: 1,
   inkable: false,
+  externalIds: {
+    lorcast: "crd_1306e22e8e9e4a1fbb11a8a1ce6935c8",
+    tcgPlayer: "722383",
+  },
+  text: [
+    {
+      title: "FAMILIAL DUTY",
+      description:
+        "{E}, 1 {I} — Chosen character gets -1 {S} and can't {E} to sing songs until the start of your next turn.",
+    },
+  ],
   abilities: [
     {
       id: "wya-1",
@@ -53,16 +64,6 @@ export const mamImeldasBlessing: ItemCard = {
         ],
       },
       text: "FAMILIAL DUTY {E}, 1 {I} — Chosen character gets -1 {S} and can't {E} to sing songs until the start of your next turn.",
-    },
-  ],
-  externalIds: {
-    lorcast: "crd_1306e22e8e9e4a1fbb11a8a1ce6935c8",
-  },
-  text: [
-    {
-      title: "FAMILIAL DUTY",
-      description:
-        "{E}, 1 {I} — Chosen character gets -1 {S} and can't {E} to sing songs until the start of your next turn.",
     },
   ],
   i18n: mamImeldasBlessingI18n,

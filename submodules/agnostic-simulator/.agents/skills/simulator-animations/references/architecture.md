@@ -99,16 +99,11 @@ Do not infer semantic animation plans from arbitrary state diffs.
 
 ## Timing Defaults
 
-- entity transfer, emphasis, and entity state change: 560 ms
-- effect, combat, and value feedback: 520 ms
-- phase or turn: 780 ms
-- randomization: 720 ms
-- game result: 1,200 ms
-- final layout reflow: 240 ms
-- watchdog margin: compiled end plus reflow plus 2,000 ms
-
-Scale starts and durations by `fast = 0.5`, `normal = 1`, and `slow = 1.5`.
-Treat `off` and reduced motion as immediate settlement.
+Use [protocol timing](../../../../packages/protocol/src/animations/timing.ts) for
+plan authoring and the [shared compiler](../../../../packages/simulator-runtime/src/animation/compile-plan.ts)
+for playback. See the [timing table](../../../../docs/simulator-motion-audit.md)
+for effective durations. Never apply the speed multiplier to a compiled step.
+Keep input deadlines independent of visual callbacks and clip loading.
 
 ## Focused Validation
 

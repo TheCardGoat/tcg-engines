@@ -16,6 +16,8 @@ export const fabPitchFamilies: FabPitchFamilyCatalog = {
         types: ["Instant"],
         subtypes: [],
       },
+      cost: 0,
+      costXMultiplier: 1,
     },
     variants: {
       blue: {

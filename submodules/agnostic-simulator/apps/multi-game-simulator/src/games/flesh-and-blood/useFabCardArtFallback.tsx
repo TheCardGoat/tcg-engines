@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useId, useMemo, useState } from "react";
 
-import { CardImage } from "@tcg/simulator-ui";
+import type { SimulatorEntity } from "@tcg/simulator-contract";
+import { FabCardFace } from "./FabCardPreview";
 
 /**
  * Ordered image ladder for FAB card art. Printing-keyed CDN URLs can 404 until
@@ -30,45 +31,62 @@ export function useFabCardArtFallback({
     [defaultSrc, fallbackSrcs, src],
   );
   const candidateKey = candidates.join("\u0000");
-  const [candidateIndex, setCandidateIndex] = useState(0);
-
-  useEffect(() => {
-    setCandidateIndex(0);
-  }, [candidateKey]);
-
-  const candidate = candidates[candidateIndex];
-  if (!candidate) return { src: undefined };
+  const [failure, setFailure] = useState({ candidateKey, count: 0 });
+  const index = failure.candidateKey === candidateKey ? failure.count : 0;
+  const candidate = candidates[index];
   return {
     src: candidate,
-    onImageError: () => setCandidateIndex((current) => current + 1),
+    onImageError: candidate ? () => setFailure({ candidateKey, count: index + 1 }) : undefined,
   };
 }
 
-/** CardImage with the complete FAB artwork ladder applied. */
+/** A public source may only have a disclosed name and thumbnail in the action projection. */
 export function FabCardArtLadderImage({
+  entity,
+  title,
   src,
   defaultSrc,
   fallbackSrcs,
   variant,
   className,
-  fallback = null,
+  loading,
 }: {
+  readonly entity?: SimulatorEntity;
+  readonly title: string;
   readonly src?: string;
   readonly defaultSrc?: string;
   readonly fallbackSrcs?: readonly (string | undefined)[];
   readonly variant: "no-text" | "printed-fallback";
   readonly className?: string;
-  readonly fallback?: ReactNode;
+  readonly loading?: "eager" | "lazy";
 }) {
+  const id = useId();
   const ladder = useFabCardArtFallback({ src, defaultSrc, fallbackSrcs });
-  if (!ladder.src) return <>{fallback}</>;
+  const source: SimulatorEntity = entity ?? {
+    id,
+    title,
+    ownerId: "",
+    subtitle: "",
+    kind: "card",
+    face: "public",
+    states: [],
+    stats: [],
+    traits: [],
+  };
   return (
-    <CardImage
-      className={className}
-      src={ladder.src}
-      alt=""
-      data-art-variant={variant}
-      onImageError={ladder.onImageError}
-    />
+    <div className={className} data-fab-thumbnail="" data-art-variant={variant}>
+      <FabCardFace
+        embedded
+        density="mini"
+        imageLoading={loading}
+        fill
+        fullImageFit="cover"
+        entity={{
+          ...source,
+          imageUrl: ladder.src,
+        }}
+        onImageError={ladder.onImageError}
+      />
+    </div>
   );
 }

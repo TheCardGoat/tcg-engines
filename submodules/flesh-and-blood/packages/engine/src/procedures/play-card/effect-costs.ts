@@ -245,8 +245,9 @@ export function isRequiredBanishGraveyardPlayCost(
     cost.class === "effect" &&
     cost.type === "banish" &&
     cost.from === "graveyard" &&
-    typeof cost.count === "number" &&
-    cost.count >= 1
+    (typeof cost.count === "number"
+      ? cost.count >= 1
+      : cost.random !== true && typeof cost.count === "object" && cost.count.type === "x")
   );
 }
 
@@ -362,25 +363,6 @@ export function removeCountersPlayCostMin(cost: FabCost): number {
   return 1;
 }
 
-function valueUsesBoundX(value: unknown): boolean {
-  if (value === null || typeof value !== "object") return false;
-  if (Array.isArray(value)) return value.some(valueUsesBoundX);
-  const record = value as Record<string, unknown>;
-  if (record.type === "x") return true;
-  return Object.values(record).some(valueUsesBoundX);
-}
-
-/**
- * Printed cost X: catalog `cost` is numeric-only, so X-cost cards omit it and
- * resolution amounts/filters bind `{ type: "x" }` to the chosen payment.
- */
-export function usesPrintedXResourceCost(object: FabObjectSnapshot): boolean {
-  // Use printed/base cost. Continuous reductions can materialize current.cost
-  // as 0 on an X-cost card and must not hide the X declaration.
-  if (typeof object.base.numeric.cost === "number") return false;
-  return object.current.abilities.some(valueUsesBoundX);
-}
-
 /** First-class play costs the procedure can declare and pay without a per-card shim. */
 export function isPayablePlayCost(cost: FabCost, optional: boolean): boolean {
   return (
@@ -443,6 +425,9 @@ export function optionalPlayCostIsPayable(
     );
   }
   if (isVariableTapPlayCost(cost)) return true;
+  if (cost.class === "effect" && cost.type === "destroy" && cost.eachHeroIfAble) {
+    return (cost.count ?? 1) === 1;
+  }
   if (
     isVariableDestroyPlayCost(cost) ||
     isStarDestroyPlayCost(cost) ||
@@ -504,8 +489,9 @@ export function optionalPlayCostIsPayable(
   }
   if (isRequiredBanishGraveyardPlayCost(cost, optional)) {
     return (
+      // Variable nonrandom banishes allow X=0. Declaration caps X to the pool.
       zonePlayCostCandidates(state, actorId, playedInstanceId, "graveyard", playCostFilter(cost))
-        .length >= (banishPlayCostCount(cost) ?? 1)
+        .length >= (banishPlayCostCount(cost) ?? 0)
     );
   }
   if (isSoulBanishPlayCost(cost)) {
@@ -690,11 +676,28 @@ export function usurpRunechantCandidates(
   return candidates;
 }
 
+/** The active player chooses first. A hero with no eligible permanent skips
+ * the cost, and another player cannot choose a permanent on that hero's behalf. */
+export function eachHeroDestroyPools(
+  state: FabRulesSnapshot,
+  actorId: string,
+  cost: FabCost,
+): readonly { actorId: string; candidates: readonly FabObjectSnapshot[] }[] | null {
+  if (cost.class !== "effect" || cost.type !== "destroy" || !cost.eachHeroIfAble) return null;
+  const order = [actorId, ...state.playerIds.filter((id) => id !== actorId)];
+  return order.flatMap((id) => {
+    const candidates = variableDestroyCostCandidates(state, id, cost.filter);
+    return candidates.length ? [{ actorId: id, candidates }] : [];
+  });
+}
+
 export function destroyPlayCostCandidates(
   state: FabRulesSnapshot,
   actorId: string,
   spec: FabPlayCostSpec,
 ): readonly FabObjectSnapshot[] {
+  const pools = eachHeroDestroyPools(state, actorId, spec.cost);
+  if (pools) return pools.flatMap((entry) => entry.candidates);
   if (spec.abilityId === USURP_COST_ID) return usurpRunechantCandidates(state, actorId);
   return variableDestroyCostCandidates(state, actorId, playCostFilter(spec.cost));
 }
@@ -872,18 +875,24 @@ export function declaredOptionalBanishHandPlayCost(
   return specs.length === 1 ? specs[0]! : null;
 }
 
-export function declaredRequiredBanishHandPlayCost(
+/** Mandatory chosen banishes use the same zone and bounds throughout play. */
+export function declaredChosenBanishPlayCost(
   object: FabObjectSnapshot,
   bindings: FabEventBindings,
-): FabPlayCostSpec | null {
-  const specs = playCostSpecs(object).filter((spec) => {
-    if (!isRequiredBanishHandPlayCost(spec.cost, spec.optional)) return false;
-    if (spec.optional || spec.role === "alternative-cost") {
-      return isPlayCostDeclared(bindings, spec.abilityId) === true;
+): { from: "hand" | "graveyard"; count: number | "x"; cost: FabCost } | null {
+  for (const spec of playCostSpecs(object)) {
+    if (spec.role === "alternative-cost" && isPlayCostDeclared(bindings, spec.abilityId) !== true)
+      continue;
+    const cost = spec.cost;
+    if (isRequiredBanishHandPlayCost(cost, spec.optional)) {
+      const bounds = handBanishPlayCostBounds(cost, spec.optional);
+      if (bounds && bounds.min === bounds.max) return { from: "hand", count: bounds.min, cost };
     }
-    return true;
-  });
-  return specs.length === 1 ? specs[0]! : null;
+    if (isRequiredBanishGraveyardPlayCost(cost, spec.optional) && cost.random !== true) {
+      return { from: "graveyard", count: banishPlayCostCount(cost) ?? "x", cost };
+    }
+  }
+  return null;
 }
 
 export function declaredAnyNumberBanishHandPlayCost(

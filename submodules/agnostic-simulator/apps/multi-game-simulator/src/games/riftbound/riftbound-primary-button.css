@@ -1,0 +1,64 @@
+.riftbound-primary-button {
+  position: relative;
+  width: 100%;
+  height: 48px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border: 1px solid #efd18b;
+  border-radius: 26px 8px;
+  background: linear-gradient(180deg, #263d3f, #0c202a 55%, #122c32);
+  box-shadow:
+    inset 0 0 0 3px #172c31,
+    inset 0 0 0 4px #c7a86488,
+    0 0 12px #e2c48922;
+  color: #f7de9b;
+  font:
+    600 20px Georgia,
+    serif;
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    border-color var(--tcg-motion-control, 160ms),
+    box-shadow var(--tcg-motion-control, 160ms),
+    color var(--tcg-motion-control, 160ms);
+}
+.riftbound-primary-button::before,
+.riftbound-primary-button::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  rotate: 45deg;
+  border: 1px solid currentColor;
+  background: #10282d;
+  top: calc(50% - 4px);
+}
+.riftbound-primary-button::before {
+  left: -4px;
+}
+.riftbound-primary-button::after {
+  right: -4px;
+}
+.riftbound-primary-button:hover:not(:disabled, [aria-disabled="true"]) {
+  box-shadow:
+    inset 0 0 0 3px #172c31,
+    inset 0 0 0 4px #edcc8ab0,
+    0 0 16px #e2c48944;
+}
+.riftbound-primary-button:is(:disabled, [aria-disabled="true"]) {
+  color: #b3c1c9;
+  border-color: #70818d;
+  background: linear-gradient(180deg, #21303a, #13232c 60%);
+  box-shadow:
+    inset 0 0 0 3px #172c31,
+    inset 0 0 0 4px #3b4c58;
+  cursor: default;
+}
+
+.riftbound-primary-button:focus-visible {
+  outline: 2px solid #9ce7da;
+  outline-offset: 4px;
+}

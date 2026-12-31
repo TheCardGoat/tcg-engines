@@ -75,14 +75,13 @@ export const fractalOfIntrusion: GrandArchiveCard<GrandArchiveAbilityDefinition,
                     kind: "look-at",
                     player: "controller",
                     selection: {
-                      id: "inspected-cards",
+                      id: "looked-at-memory",
                       kind: "choice",
                       declared: "resolution",
                       chooser: "controller",
                       count: {
                         kind: "all",
                       },
-                      unique: true,
                       candidates: {
                         kind: "card",
                         zones: ["memory"],
@@ -94,8 +93,7 @@ export const fractalOfIntrusion: GrandArchiveCard<GrandArchiveAbilityDefinition,
                     },
                   },
                   {
-                    kind: "discard",
-                    player: "controller",
+                    kind: "choose",
                     selection: {
                       id: "discarded-card",
                       kind: "choice",
@@ -107,9 +105,18 @@ export const fractalOfIntrusion: GrandArchiveCard<GrandArchiveAbilityDefinition,
                       },
                       candidates: {
                         kind: "card",
-                        zones: ["hand"],
+                        zones: ["memory"],
                         relationship: "zone-of",
-                        player: "controller",
+                        player: {
+                          binding: "target-opponent",
+                        },
+                      },
+                    },
+                    effect: {
+                      kind: "discard-object",
+                      subject: {
+                        kind: "bound",
+                        binding: "discarded-card",
                       },
                     },
                   },

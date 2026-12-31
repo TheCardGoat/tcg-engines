@@ -32,8 +32,14 @@ describe("viewer-visible physical lineage ordering", () => {
         .cards(woodlandSquirrels, { zone: "hand" })
         .map((card) => ({ kind: "card", cardId: card.objectId })),
     });
-    player.pass();
-    opponent.pass();
+    // Alice reacts to playing an advanced card before the Curse resolves.
+    expect(game.state.stack).toHaveLength(2);
+    // The Curse then triggers recovery on entering the opposing lineage.
+    for (const remaining of [1, 1, 0]) {
+      player.pass();
+      opponent.pass();
+      expect(game.state.stack).toHaveLength(remaining);
+    }
     for (const viewer of [player, opponent]) {
       const cards = viewer
         .view()

@@ -18,7 +18,7 @@ export const strengthOfARagingFireP3ChallengeI18n: Record<Languages, I18nPropert
       },
       {
         title:
-          "Choisissez un personnage et infligez-lui autant de dommages que de personnages que vous avez en jeu.",
+          "Choisissez un personnage et infligez-lui autant de dommages que vous avez de personnages en jeu.",
       },
     ],
   },

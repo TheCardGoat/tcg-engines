@@ -143,9 +143,12 @@ export const usurpTheWinds: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
                     minimum: 1,
                   },
                   then: {
-                    kind: "draw",
-                    player: "controller",
-                    amount: 1,
+                    kind: "create-reflexive-trigger",
+                    effect: {
+                      kind: "draw",
+                      player: "controller",
+                      amount: 1,
+                    },
                   },
                 },
               ],

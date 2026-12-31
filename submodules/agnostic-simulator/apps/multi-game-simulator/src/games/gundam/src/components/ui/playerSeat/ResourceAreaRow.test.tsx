@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
+import { GundamSimulatorEntityVisual } from "../../../animation/gundamAnimationVisual.tsx";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import {
   CardContextMenuController,
-  DefaultSimulatorEntityVisual,
   SimulatorEntityVisualProvider,
   TargetingProvider,
 } from "@tcg/simulator-ui";
@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import type { GameCardData, PlayerInfo } from "../types.ts";
 import { toSimulatorEntity } from "../card/to-simulator-entity.ts";
+import { PlayerSeatPlate } from "./PlayerSeatPlate.tsx";
 import { ResourceAreaRow } from "./ResourceAreaRow.tsx";
 
 const player: PlayerInfo = {
@@ -44,6 +45,63 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("ResourceAreaRow target selection", () => {
+  it("preserves the seat when switching between compact and full layouts", () => {
+    const error = vi.spyOn(console, "error");
+    const plate = (compact: boolean) => (
+      <PlayerSeatPlate
+        side="bottom"
+        isViewer
+        player={player}
+        playerId="player_one"
+        compactLayout={compact}
+      />
+    );
+    try {
+      const { container, rerender } = render(plate(true));
+      const selector = '[data-sim-player-target-id="player_one"]';
+      expect(container.querySelector(selector)).not.toBeNull();
+      rerender(plate(false));
+      expect(container.querySelector(selector)).not.toBeNull();
+      rerender(plate(true));
+      expect(container.querySelector(selector)).not.toBeNull();
+      expect(error).not.toHaveBeenCalled();
+    } finally {
+      error.mockRestore();
+    }
+  });
+  it.each([844, 1440])(
+    "keeps the pile counts and visible card backs in sync at width %i",
+    (width) => {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
+      const row = (count: number) => (
+        <SimulatorEntityVisualProvider renderer={GundamSimulatorEntityVisual}>
+          <ResourceAreaRow
+            side="bottom"
+            player={{ ...player, deck: count, resourceDeck: count }}
+            resourceArea={[]}
+            discard={[]}
+            availableResources={0}
+            utilityColumn={null}
+          />
+        </SimulatorEntityVisualProvider>
+      );
+      const { container, rerender } = render(row(5));
+      for (const count of [5, 2, 1, 0]) {
+        rerender(row(count));
+        const deck = container.querySelector("[data-sim-zone-id='deck:player_one']")!;
+        const resources = container.querySelector("[data-sim-zone-id='resourceDeck:player_one']")!;
+        expect(deck.querySelector('[role="note"]')?.textContent).toBe(String(count));
+        expect(deck.querySelectorAll('[role="img"]')).toHaveLength(
+          Math.min(count, width === 844 ? 2 : 1),
+        );
+        expect(resources.querySelectorAll('[role="img"]')).toHaveLength(Math.min(count, 3));
+        expect(resources.querySelector("[data-resource-deck-animation-source]") !== null).toBe(
+          count > 0,
+        );
+      }
+    },
+  );
+
   it.each([844, 1440])(
     "opens the trash gallery when its card image is clicked at width %i",
     async (width) => {
@@ -59,7 +117,7 @@ describe("ResourceAreaRow target selection", () => {
         zoneId: "trash:player_one",
       };
       const { container } = render(
-        <SimulatorEntityVisualProvider renderer={DefaultSimulatorEntityVisual}>
+        <SimulatorEntityVisualProvider renderer={GundamSimulatorEntityVisual}>
           <CardContextMenuController
             entities={[toSimulatorEntity(trashCard)]}
             actionsForEntity={() => []}
@@ -104,7 +162,7 @@ describe("ResourceAreaRow target selection", () => {
         zoneId: "resourceArea:player_one",
       };
       const { container } = render(
-        <SimulatorEntityVisualProvider renderer={DefaultSimulatorEntityVisual}>
+        <SimulatorEntityVisualProvider renderer={GundamSimulatorEntityVisual}>
           <CardContextMenuController
             entities={[toSimulatorEntity(resourceCard)]}
             actionsForEntity={() => []}
@@ -136,7 +194,7 @@ describe("ResourceAreaRow target selection", () => {
   it.each([390, 1440])("closes and reopens the resource sheet at width %i", (width) => {
     Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
     const { container } = render(
-      <SimulatorEntityVisualProvider renderer={DefaultSimulatorEntityVisual}>
+      <SimulatorEntityVisualProvider renderer={GundamSimulatorEntityVisual}>
         <ResourceAreaRow
           side="bottom"
           player={player}
@@ -162,7 +220,7 @@ describe("ResourceAreaRow target selection", () => {
     const trashCard: GameCardData = { id: "trash-card", name: "Trash Card" };
     const resourceCard: GameCardData = { id: "resource-card", name: "Resource Card" };
     const { container } = render(
-      <SimulatorEntityVisualProvider renderer={DefaultSimulatorEntityVisual}>
+      <SimulatorEntityVisualProvider renderer={GundamSimulatorEntityVisual}>
         <ResourceAreaRow
           side="bottom"
           player={{ ...player, discard: 1 }}
@@ -198,7 +256,7 @@ describe("ResourceAreaRow target selection", () => {
 
   it("mirrors the combat core around the resource area", () => {
     const renderRow = (side: "top" | "bottom") => (
-      <SimulatorEntityVisualProvider renderer={DefaultSimulatorEntityVisual}>
+      <SimulatorEntityVisualProvider renderer={GundamSimulatorEntityVisual}>
         <ResourceAreaRow
           side={side}
           player={player}
@@ -241,7 +299,7 @@ describe("ResourceAreaRow target selection", () => {
   it("dispatches a highlighted Resource and reflects its selected state", () => {
     const onResourceCardClick = vi.fn();
     const { rerender } = render(
-      <SimulatorEntityVisualProvider renderer={DefaultSimulatorEntityVisual}>
+      <SimulatorEntityVisualProvider renderer={GundamSimulatorEntityVisual}>
         <TargetingProvider active candidateIds={[restedResource.id!]} role="effectTarget">
           <ResourceAreaRow
             side="bottom"
@@ -264,7 +322,7 @@ describe("ResourceAreaRow target selection", () => {
     expect(onResourceCardClick).toHaveBeenCalledWith(restedResource.id);
 
     rerender(
-      <SimulatorEntityVisualProvider renderer={DefaultSimulatorEntityVisual}>
+      <SimulatorEntityVisualProvider renderer={GundamSimulatorEntityVisual}>
         <TargetingProvider active candidateIds={[restedResource.id!]} role="effectTarget">
           <ResourceAreaRow
             side="bottom"
@@ -298,7 +356,7 @@ describe("ResourceAreaRow target selection", () => {
     const second: GameCardData = { id: "second", name: "Resource", exerted: false };
 
     render(
-      <SimulatorEntityVisualProvider renderer={DefaultSimulatorEntityVisual}>
+      <SimulatorEntityVisualProvider renderer={GundamSimulatorEntityVisual}>
         <ResourceAreaRow
           side="bottom"
           player={player}
@@ -322,7 +380,7 @@ describe("ResourceAreaRow target selection", () => {
       cardType: "resource" as const,
     }));
     const { container } = render(
-      <SimulatorEntityVisualProvider renderer={DefaultSimulatorEntityVisual}>
+      <SimulatorEntityVisualProvider renderer={GundamSimulatorEntityVisual}>
         <ResourceAreaRow
           side="bottom"
           player={player}
@@ -349,7 +407,7 @@ describe("ResourceAreaRow target selection", () => {
       cardNumber: "GD05-130",
     };
     const { container, rerender } = render(
-      <SimulatorEntityVisualProvider renderer={DefaultSimulatorEntityVisual}>
+      <SimulatorEntityVisualProvider renderer={GundamSimulatorEntityVisual}>
         <ResourceAreaRow
           side="bottom"
           player={player}
@@ -364,7 +422,7 @@ describe("ResourceAreaRow target selection", () => {
     expect(container.querySelector("[data-sim-zone-id='removalArea:player_one']")).toBeNull();
 
     rerender(
-      <SimulatorEntityVisualProvider renderer={DefaultSimulatorEntityVisual}>
+      <SimulatorEntityVisualProvider renderer={GundamSimulatorEntityVisual}>
         <ResourceAreaRow
           side="bottom"
           player={player}

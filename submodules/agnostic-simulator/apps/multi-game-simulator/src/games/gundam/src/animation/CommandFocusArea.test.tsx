@@ -99,7 +99,7 @@ describe("CommandFocusArea", () => {
 
     fireEvent.pointerEnter(handle, { pointerType: "mouse" });
     expect(getByTestId("card-hover-preview").getAttribute("data-card-id")).toBe("command-1");
-    expect(getByTestId("card-preview-fallback").textContent).toContain(
+    expect(getByTestId("card-hover-preview").textContent).toContain(
       "[Main] Choose 1 Unit. It recovers 2 HP.",
     );
 

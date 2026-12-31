@@ -1,7 +1,7 @@
+import { buildFabRulesViewWithLki } from "../../state-rules-view.ts";
 import { banishedObjectForRules } from "../../banish-observation.ts";
 import {
   reloadEffect,
-  type FabCondition,
   type FabEffect,
   type FabModalAbility,
   type FabResolutionAbility,
@@ -45,6 +45,7 @@ export type ZoneMoveEventName =
   | "draw"
   | "reveal"
   | "look"
+  | "cut"
   | "opt"
   | "random-token-request"
   | "roll-request"
@@ -690,9 +691,27 @@ export function seedEnterArenaKeywordState(
     if (effect.replaces?.name !== "enter-arena") continue;
     const mod = effect.modification;
     if (!mod || mod.type !== "add-counter") continue;
+    if (
+      ability.condition &&
+      !buildFabRulesViewWithLki(state, [snapshot]).evaluateCondition(ability.condition, {
+        controllerId,
+        source: snapshot.ref,
+        subject: snapshot.ref,
+        bindings: { objects: {}, numbers: {}, strings: {} },
+      })
+    )
+      continue;
     const counterName = mod.counter?.kind === "named" ? mod.counter.name : null;
     if (!counterName || existing(counterName)) continue;
-    const count = typeof mod.count === "number" ? mod.count : 1;
+    const count =
+      typeof mod.count === "number"
+        ? mod.count
+        : buildFabRulesViewWithLki(state, [snapshot]).evaluateAmount(mod.count, {
+            controllerId,
+            source: snapshot.ref,
+            bindings: { objects: {}, numbers: {}, strings: {} },
+          }).value;
+    if (typeof count !== "number" || !Number.isFinite(count) || count <= 0) continue;
     additions.push({ kind: "named", name: counterName, count });
   }
 
@@ -709,30 +728,6 @@ export function isResolvingResolutionAbility(
   ability: FleshAndBloodAbility,
 ): ability is FabResolutionAbility | FabModalAbility {
   return ability.kind === "resolution" || ability.kind === "modal";
-}
-
-export function resolutionEffects(
-  ability: FabResolutionAbility | FabModalAbility,
-  selectedModeIds: readonly string[],
-): FabEffect[] {
-  const wrapCondition = (condition: FabCondition | undefined, effect: FabEffect): FabEffect =>
-    condition ? { type: "conditional", condition, then: effect } : effect;
-  const effects: FabEffect[] = [];
-
-  if (ability.effect) {
-    effects.push(wrapCondition(ability.condition, ability.effect));
-  }
-  if ("modal" in ability) {
-    // Repeatable modes (CR 1.7.5 allowRepeat) apply once per declared pick,
-    // not once per unique mode id — Blood on Her Hands "choose each mode twice".
-    for (const modeId of selectedModeIds) {
-      const mode = ability.modes.find((candidate) => candidate.id === modeId);
-      if (!mode) continue;
-      effects.push(wrapCondition(ability.condition, wrapCondition(mode.condition, mode.effect)));
-    }
-  }
-
-  return effects;
 }
 
 /** CR 8.5.23: optional "you may put a hand card into empty arsenal face-down". */

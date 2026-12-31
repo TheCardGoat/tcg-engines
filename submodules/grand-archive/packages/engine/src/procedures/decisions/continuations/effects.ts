@@ -52,7 +52,10 @@ export const resolveGrandArchiveOptionalEffectDecision: GrandArchiveDecisionReso
             kind: "effect" as const,
             effect: selected,
             ...(command.answer &&
-            (selected.kind === "play-card" ||
+            ((selected.kind === "choose" &&
+              selected.selection.chooser === "controller" &&
+              playerId === resolution.controllerId) ||
+              selected.kind === "play-card" ||
               selected.kind === "activate-card" ||
               selected.kind === "materialize-card")
               ? { mayDeclinePlay: true as const }
@@ -276,29 +279,34 @@ export const resolveGrandArchiveEffectChoiceDecision: GrandArchiveDecisionResolv
   }
   const original = state;
   try {
-    let selected = declareGrandArchiveResolutionChoice(
-      pending.selection,
-      command.answer,
-      {
-        program: match.getProgram(),
-        state,
-        controllerId: pending.controllerId ?? resolution.controllerId,
-        ...(resolution.sourceId
-          ? {
-              sourceId: resolution.sourceId,
-              abilityBearerId: resolution.sourceId,
-              sourceIdentityId: resolution.sourceId,
-              ...(resolution.sourceIncarnation !== undefined
-                ? { sourceIncarnation: resolution.sourceIncarnation }
+    let selected =
+      pending.simultaneous && state.players[playerId]?.lost
+        ? []
+        : declareGrandArchiveResolutionChoice(
+            pending.selection,
+            command.answer,
+            {
+              program: match.getProgram(),
+              state,
+              controllerId: pending.controllerId ?? resolution.controllerId,
+              ...(resolution.sourceId
+                ? {
+                    sourceId: resolution.sourceId,
+                    abilityBearerId: resolution.sourceId,
+                    sourceIdentityId: resolution.sourceId,
+                    ...(resolution.sourceIncarnation !== undefined
+                      ? { sourceIncarnation: resolution.sourceIncarnation }
+                      : {}),
+                  }
                 : {}),
-            }
-          : {}),
-        ...(resolution.sourceLkiEventId ? { sourceLkiEventId: resolution.sourceLkiEventId } : {}),
-        bindings: resolution.bindings,
-        variables: resolution.variables,
-      },
-      pending.mayFailToFind ? { mayFailToFind: true } : {},
-    );
+              ...(resolution.sourceLkiEventId
+                ? { sourceLkiEventId: resolution.sourceLkiEventId }
+                : {}),
+              bindings: resolution.bindings,
+              variables: resolution.variables,
+            },
+            pending.mayFailToFind ? { mayFailToFind: true } : {},
+          );
     if (pending.simultaneous) {
       if (!Array.isArray(selected)) {
         throw new GrandArchiveUnsupportedRuleError(
@@ -598,7 +606,7 @@ export const resolveGrandArchiveEffectPaymentDecision: GrandArchiveDecisionResol
     return match.failure("illegal-command", "Effect payment is no longer pending");
   }
   const declined = command.answer === false;
-  if (declined && !pending.mayDecline) {
+  if (declined && !pending.mayDecline && !state.players[playerId]?.lost) {
     return match.failure("illegal-command", "This effect payment cannot be declined");
   }
   if (declined && pending.remainingPlayerIds?.length) {
@@ -724,14 +732,12 @@ export const grandArchiveEffectDecisionResolvers = {
   "remode-stack-item": resolveGrandArchiveRemodeDecision,
   "resolve-effect-payment": resolveGrandArchiveEffectPaymentDecision,
 } satisfies {
-  readonly [
-    Kind in
-      | "resolve-optional-effect"
-      | "resolve-level-up"
-      | "resolve-direction-choice"
-      | "resolve-effect-choice"
-      | "retarget-stack-item"
-      | "remode-stack-item"
-      | "resolve-effect-payment"
-  ]: GrandArchiveDecisionResolver<Kind>;
+  readonly [Kind in
+    | "resolve-optional-effect"
+    | "resolve-level-up"
+    | "resolve-direction-choice"
+    | "resolve-effect-choice"
+    | "retarget-stack-item"
+    | "remode-stack-item"
+    | "resolve-effect-payment"]: GrandArchiveDecisionResolver<Kind>;
 };

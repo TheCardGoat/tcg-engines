@@ -11,11 +11,29 @@ export const cantHoldItBackAnymoreI18n: Record<Languages, I18nProperties> = {
   },
   fr: {
     name: "Je ne mentirai plus jamais",
-    text: "Choisissez un personnage adverse et épuisez-le. Déplacez tous les dommages de tous les autres personnages sur le personnage ainsi choisi.",
+    text: [
+      {
+        title:
+          "(Vous pouvez {E} un personnage coûtant 4 ou plus pour chanter cette chanson gratuitement.)",
+      },
+      {
+        title:
+          "Choisissez un personnage adverse et épuisez-le. Déplacez tous les dommages de tous les autres personnages sur le personnage ainsi choisi.",
+      },
+    ],
   },
   it: {
     name: "Che Il Cuore Mi Guidi un Po'",
-    text: "Impegna un personaggio avversario a tua scelta. Sposta tutti i segnalini danno da tutti gli altri personaggi a quel personaggio.",
+    text: [
+      {
+        title:
+          "(Un personaggio con costo 4 o superiore può {E} per cantare questa canzone gratis.)",
+      },
+      {
+        title:
+          "Impegna un personaggio avversario a tua scelta. Sposta tutti i segnalini danno da tutti gli altri personaggi a quel personaggio.",
+      },
+    ],
   },
   es: {
     name: "No puedo contenerlo más",

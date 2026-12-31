@@ -1,6 +1,6 @@
 # Abilities & Effects - By Topic Index
 
-**Comprehensive Rules Version 2.0.1** - Effective February 5, 2026
+**[Comprehensive Rules 2.3.0](https://files.disneylorcana.com/CRUpdate_EN_Oct-2026.pdf) index** - Effective October 16, 2026
 
 ## Overview
 
@@ -242,7 +242,7 @@ The bag is where triggered abilities wait to resolve.
 - Active player resolves their abilities first
 - Players take turns in clockwise order
 - New triggers from resolving go into bag for next check
-- Game state check after each effect
+- Game state check after the complete action or ability
 
 ### Bag Priority
 

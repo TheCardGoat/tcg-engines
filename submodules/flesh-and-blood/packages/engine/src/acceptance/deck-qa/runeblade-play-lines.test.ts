@@ -247,7 +247,9 @@ describe("Runeblade play lines", { timeout: 20_000 }, () => {
       withLightning.helpers.resolveUntilIdle({ ordering: "listed" });
       Briar.must.activate(starFall);
       withLightning.advanceCombatTo("defend");
-      expectCombat(withLightning).toHaveAttackPower(2).toHaveKeyword("go-again");
+      // Star Fall gets +1 and go again from playing Lightning. Quick Succession
+      // gives the weapon attack a further +1 while it has go again.
+      expectCombat(withLightning).toHaveAttackPower(3).toHaveKeyword("go-again");
 
       const without = FabTestEngine.start(
         {
@@ -1915,7 +1917,7 @@ describe("Runeblade play lines", { timeout: 20_000 }, () => {
       expectFabCard(Viserai, unboundByShadowRed).toBeBanished();
 
       Viserai.endTurn();
-      activated.passBoth();
+      Viserai.chooseListedOrder();
       expectWait(activated).toHaveDecision("boolean");
       Viserai.decline();
       activated.helpers.resolveUntilIdle();

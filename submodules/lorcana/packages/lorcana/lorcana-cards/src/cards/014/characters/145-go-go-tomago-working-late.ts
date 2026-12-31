@@ -30,6 +30,10 @@ export const goGoTomagoWorkingLate: CharacterCard = {
   lore: 1,
   inkable: true,
   vanilla: true,
+  externalIds: {
+    lorcast: "crd_60be37822233455c80ee3fc1b8f73e21",
+    tcgPlayer: "722495",
+  },
   classifications: ["Storyborn", "Super", "Hero", "Inventor"],
   i18n: goGoTomagoWorkingLateI18n,
 };

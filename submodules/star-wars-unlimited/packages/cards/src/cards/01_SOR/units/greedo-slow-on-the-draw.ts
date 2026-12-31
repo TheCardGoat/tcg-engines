@@ -64,6 +64,14 @@ export const swuGreedoSlowOnTheDraw = {
       rarity: "uncommon",
       imageUrl: "https://cdn.starwarsunlimited.com//0132466en_Greedo_HYP_Foil_e2806a9628.png",
     },
+    {
+      id: "9105486404",
+      artId: "swu-db:9105486404",
+      setCode: "SOR",
+      collectorNumber: "466",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/466.png",
+    },
   ],
   abilities: [
     {

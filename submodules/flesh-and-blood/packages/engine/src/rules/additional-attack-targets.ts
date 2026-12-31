@@ -1,12 +1,7 @@
-/**
- * Multi-target attack architecture (CR 7.3.2f / Bolfar-style grants).
- *
- * Continuous rule-modification with action "attack-target" + target
- * "additional-hero" (and appliesTo.next filter) widens the next matching
- * attack so the controller may declare one extra opposing hero as a target.
- * Primary combat defense still applies to the primary target; each additional
- * hero is dealt the attack's full power as combat damage on resolution.
- */
+/** CR 7.3.2f and 7.5.2c. A paid additional target can include an object.
+ * A continuous additional-hero grant (Bolfar) only admits another hero. */
+import type { FabAttackTargetCandidate } from "./legality/types.ts";
+import type { FabEvaluatedObject } from "./rules-view.ts";
 import type { FabAttackTarget } from "../state.ts";
 import type { FabObjectRef } from "./continuous/ir.ts";
 import type { FabRulesView } from "./rules-view.ts";
@@ -83,25 +78,42 @@ export function resolveHeroAttackTarget(
   return { kind: "hero", playerId: player.playerId };
 }
 
-/**
- * Validate and resolve an optional additional hero target for a play/activation.
- * Returns null when the grant is inactive or the id is not a distinct opposing hero.
- */
-export function resolveAdditionalHeroAttackTarget(
+/** Bind the target choice and any optional payment in one authoritative quote.
+ * Use the same attack restrictions for both targets, including mandatory targets. */
+export function quoteAdditionalAttackTarget(
   state: FabRulesSnapshot,
   actorId: string,
-  attackInstanceId: string,
-  primary: FabAttackTarget | null,
-  additionalTargetId: string | null | undefined,
-  view: FabRulesView = buildFabRulesView(state),
-): FabAttackTarget | null {
-  if (!additionalTargetId) return null;
-  if (!attackAllowsAdditionalHero(state, actorId, attackInstanceId, view)) return null;
-  if (additionalTargetId === actorId) return null;
-  if (primary?.kind === "hero" && primary.playerId === additionalTargetId) return null;
-  // Only hero seats for additional-hero mode (not allies/spectra).
-  const additionalTarget = state.players[additionalTargetId];
-  if (!additionalTarget) return null;
-  if (!state.playerIds.some((playerId) => playerId === additionalTargetId)) return null;
-  return { kind: "hero", playerId: additionalTarget.playerId };
+  attack: FabEvaluatedObject,
+  primary: FabAttackTargetCandidate | undefined,
+  candidates: readonly FabAttackTargetCandidate[],
+  requestedId: string | null | undefined,
+  view: FabRulesView,
+) {
+  const extra = candidates.find(
+    (c) => c.targetId === requestedId && c.targetId !== primary?.targetId,
+  );
+  const granted =
+    extra?.kind === "hero" &&
+    attackAllowsAdditionalHero(state, actorId, attack.ref.instanceId, view);
+  for (const ability of attack.current.abilities) {
+    if (ability.kind !== "static") continue;
+    const cost = ability.playEffect;
+    if (
+      cost?.role !== "additional-cost" ||
+      !cost.optional ||
+      cost.then?.type !== "rule-modification" ||
+      cost.then.mode !== "allow" ||
+      cost.then.action !== "attack-target" ||
+      cost.then.target !== "additional-target" ||
+      cost.cost?.class !== "asset" ||
+      cost.cost.type !== "resources" ||
+      typeof cost.cost.amount !== "number"
+    )
+      continue;
+    return {
+      target: extra?.target,
+      cost: { abilityId: ability.id, resources: cost.cost.amount, selected: !!extra && !granted },
+    };
+  }
+  return { target: granted ? extra.target : undefined, cost: undefined };
 }

@@ -71,7 +71,7 @@ export const catoMeadowsChanneler: GrandArchiveCard<GrandArchiveAbilityDefinitio
           },
           limit: {
             count: 1,
-            per: "source-instance",
+            per: "turn",
           },
           targets: [
             {

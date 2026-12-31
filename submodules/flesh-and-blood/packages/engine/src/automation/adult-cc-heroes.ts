@@ -1,7 +1,7 @@
 /**
  * Adult Classic Constructed–legal hero printings from the shipped card library.
  */
-import { getFleshAndBloodCard } from "@tcg/flesh-and-blood-cards/catalog";
+import { getFleshAndBloodCard } from "@tcg/flesh-and-blood-cards/catalog-lookup";
 import { getFabCardCategory, isFleshAndBloodFormatPlayable } from "@tcg/flesh-and-blood-types";
 import type { FabHeroClass } from "./deck-catalog-model.ts";
 import type { FabDeckCardLibrary } from "./resolve-text-deck.ts";

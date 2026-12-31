@@ -16,21 +16,16 @@
 import { describe, expect, it } from "vitest";
 import { FabTestEngine } from "../../../../testing/test-engine.ts";
 import { bravo, cintariSellsword, dash, nimblismBlue, snatchRed } from "../../../fixtures.ts";
-import { equipmentTrainer } from "../../../test-trainers.ts";
+import { bastionOfDuty } from "../../../../../../cards/src/cards/equipment/bastion-of-duty.ts";
 
 describe("keyword: protect", () => {
-  it("AAA — Arrange: protect equipment and an ally in arena; Act: attack the ally and defend with protect equipment; Assert: protect equipment may defend an attacked ally", () => {
-    const protectEq = equipmentTrainer({
-      slug: "protect-legs",
-      keywords: [{ name: "protect" }],
-      defense: 2,
-    });
+  it("Protect cannot defend an attacked ally (CR 8.3.31)", () => {
     const game = FabTestEngine.start(
       { hero: bravo, hand: [snatchRed], deck: 4 },
       {
         hero: dash,
         life: 20,
-        legs: [protectEq],
+        weapon2: [bastionOfDuty],
         arena: [cintariSellsword],
         deck: 4,
       },
@@ -39,7 +34,7 @@ describe("keyword: protect", () => {
     );
     const Dash = game.as(dash);
     const allyId = Dash.findCardInZone("arena", cintariSellsword);
-    const eqId = Dash.findCardInZone("legs", protectEq);
+    const eqId = Dash.findCardInZone("weapon2", bastionOfDuty);
 
     // Target the ally (not the hero).
     game.as(bravo).play(snatchRed, { target: allyId });
@@ -47,12 +42,13 @@ describe("keyword: protect", () => {
     game.passBoth();
     expect(game.combat()?.step).toBe("defend");
 
-    // Protect exception: may declare protect equipment even though ally is attack-target.
-    Dash.exec({ move: "defend", payload: { instanceIds: [eqId] } });
+    const refusal = game
+      .as(dash)
+      .expectFailure({ move: "defend", payload: { instanceIds: [eqId] } });
+    expect(refusal.errorCode).toBe("ally_target_no_defend");
     game.helpers.resolveRestOfCombat();
-
-    // Snatch power 4 − protect defense 2 = 2 damage to the ally (health 2) → destroyed.
-    expect(Dash.zone("arena")).not.toContain(cintariSellsword.canonicalId);
+    expect(game.as(dash).zone("arena")).not.toContain(cintariSellsword.canonicalId);
+    expect(game.committedEvents().filter((e) => e.name === "protect")).toHaveLength(0);
   });
 
   it("AAA — boundary: without protect, a normal hand card cannot defend an attacked ally", () => {

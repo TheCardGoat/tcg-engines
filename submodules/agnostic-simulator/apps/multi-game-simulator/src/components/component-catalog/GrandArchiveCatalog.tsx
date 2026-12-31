@@ -1,3 +1,4 @@
+import { GrandArchiveEntityVisual } from "../../games/grand-archive/App";
 import { useState } from "react";
 import { GRAND_ARCHIVE_VISUAL_FIXTURES } from "../../games/grand-archive/fixtures";
 import { GrandArchiveRoleCard } from "../../games/grand-archive/GrandArchiveRoleCard";
@@ -22,6 +23,7 @@ export default function GrandArchiveCatalog({ category }: { category: string }) 
         </select>
       </label>
       <Workbench
+        visualRenderer={GrandArchiveEntityVisual}
         key={fixtureId}
         category={category}
         game="grand-archive"

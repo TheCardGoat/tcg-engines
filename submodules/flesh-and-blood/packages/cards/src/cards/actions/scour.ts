@@ -13,6 +13,8 @@ export const scour = definePitchFamily(fabPitchFamilies["scour"], {
             target: {
               selector: "object",
               declared: "on-stack",
+              playerTarget: { selector: "any-hero" },
+              playerTargetBinding: "scour-hero",
               zones: ["permanent"],
               filter: {
                 or: [
@@ -63,7 +65,8 @@ export const scour = definePitchFamily(fabPitchFamilies["scour"], {
               },
             },
             target: {
-              selector: "attack-target",
+              selector: "hero",
+              who: { binding: "scour-hero" },
             },
           },
         ],

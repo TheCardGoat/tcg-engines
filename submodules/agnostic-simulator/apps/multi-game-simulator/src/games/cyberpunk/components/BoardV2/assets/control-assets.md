@@ -4,15 +4,15 @@ Generated with the built-in image generation tool on 2026-09-29. Transparent PNG
 
 ## Files and prompt specification
 
-| File | Prompt specification |
-| --- | --- |
-| `action-normal-v2.png` | One blank, straight-on cyberpunk action button. Worn charcoal steel, thin exposed bevel, four corner screws, scratched smoked-black inset, restrained cyan indicator at the left. Transparent background, no text or symbols. Match the approved reference control study. |
-| `action-hover-v2.png` | Edit the normal button. Preserve its canvas, alpha, silhouette, bolts and scratches. Increase the cyan indicator and its local halo slightly; add restrained cyan highlights on the inner bevel. No new elements. |
-| `action-disabled-v2.png` | Edit the normal button with identical registration and materials. Turn the indicator off to neutral grey, remove cyan spill, and mildly mute the metal. Keep the frame visible, no labels. |
-| `action-confirm-v2.png` | Edit the normal button with identical registration. Change only its cyan indicator and light spill to muted coral red. No text or symbols. |
-| `clock-console-v2.png` | One compact horizontal clock console, 2.5:1, orthographic. Worn dark charcoal steel, fine exposed metal chamfer, screws, recessed smoked-black glass. Wide blank top display and two equal blank bottom displays. No text, numbers, symbols, LEDs or glow. Transparent background, low-profile frame, soft contact shadow. |
-| `pile-recess-v2.png` | One empty portrait card well, 0.716 width/height, orthographic. Weathered charcoal gunmetal, thin steel chamfered rim, tiny corner screws, deep scratched black recess. No text, cards, symbols or glow. Transparent background, soft contact shadow. |
-| `phase-track-v2.svg` | Native vector rail: charcoal glass, worn steel bevel, screws, subtle grain and three live text segments. No baked labels. |
+| File                     | Prompt specification                                                                                                                                                                                                                                                                                                       |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `action-normal-v2.png`   | One blank, straight-on cyberpunk action button. Worn charcoal steel, thin exposed bevel, four corner screws, scratched smoked-black inset, restrained cyan indicator at the left. Transparent background, no text or symbols. Match the approved reference control study.                                                  |
+| `action-hover-v2.png`    | Edit the normal button. Preserve its canvas, alpha, silhouette, bolts and scratches. Increase the cyan indicator and its local halo slightly; add restrained cyan highlights on the inner bevel. No new elements.                                                                                                          |
+| `action-disabled-v2.png` | Edit the normal button with identical registration and materials. Turn the indicator off to neutral grey, remove cyan spill, and mildly mute the metal. Keep the frame visible, no labels.                                                                                                                                 |
+| `action-confirm-v2.png`  | Edit the normal button with identical registration. Change only its cyan indicator and light spill to muted coral red. No text or symbols.                                                                                                                                                                                 |
+| `clock-console-v2.png`   | One compact horizontal clock console, 2.5:1, orthographic. Worn dark charcoal steel, fine exposed metal chamfer, screws, recessed smoked-black glass. Wide blank top display and two equal blank bottom displays. No text, numbers, symbols, LEDs or glow. Transparent background, low-profile frame, soft contact shadow. |
+| `pile-recess-v2.png`     | One empty portrait card well, 0.716 width/height, orthographic. Weathered charcoal gunmetal, thin steel chamfered rim, tiny corner screws, deep scratched black recess. No text, cards, symbols or glow. Transparent background, soft contact shadow.                                                                      |
+| `phase-track-v2.svg`     | Native vector rail: charcoal glass, worn steel bevel, screws, subtle grain and three live text segments. No baked labels.                                                                                                                                                                                                  |
 
 Source generations: `exec-c391af3f-52df-4896-ab96-e55f4b9ebee9` (normal), `exec-e949cafe-228a-427e-a1eb-f20e17dc1173` (hover), `exec-d75db7f5-6351-42c6-a6a8-c3847fa5fde6` (disabled), `exec-068d4a3a-a139-4b19-86ce-0371e6248e9c` (confirm), `exec-7b4815f2-5265-49b8-8830-9e7f0a43540d` (clock), `exec-9c75ef35-0351-4e66-aa3f-d4c7836f458d` (pile).
 
@@ -42,11 +42,11 @@ the bundled 1774×887 default with ~4× the pixel count — encoded with
 `cwebp -q 88 -m 6`. All are edge-to-edge material studies (no baked border or
 vignette), so the scene's mirrored 5×5 tiling consumes them unchanged.
 
-| Preset id | CDN file | Artwork |
-| --- | --- | --- |
-| `plates` | `surface-plates.webp` | Weathered charcoal gunmetal deck plates: recessed seams, corner screws, scratches, faint rust and teal patina. |
-| `tech-mat` | `surface-techmat.webp` | Hex-embossed dark polymer mat with faint cyan circuit traces. |
-| `street` | `surface-street.webp` | Rain-slick night-city asphalt with subtle magenta/cyan puddle reflections. |
+| Preset id  | CDN file               | Artwork                                                                                                        |
+| ---------- | ---------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `plates`   | `surface-plates.webp`  | Weathered charcoal gunmetal deck plates: recessed seams, corner screws, scratches, faint rust and teal patina. |
+| `tech-mat` | `surface-techmat.webp` | Hex-embossed dark polymer mat with faint cyan circuit traces.                                                  |
+| `street`   | `surface-street.webp`  | Rain-slick night-city asphalt with subtle magenta/cyan puddle reflections.                                     |
 
 `boardSurface.ts` owns the preset table, the `tcg:cyberpunk:board-surface:v1`
 localStorage key and the preload gate: the picker warms the CDN texture with an

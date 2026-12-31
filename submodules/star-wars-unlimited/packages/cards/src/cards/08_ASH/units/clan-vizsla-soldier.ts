@@ -38,6 +38,22 @@ export const swuClanVizslaSoldier = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010165_EN_Clan_Vizsla_Soldier_5b8ee6345c.png",
     },
+    {
+      id: "2028675116",
+      artId: "swu-db:2028675116",
+      setCode: "ASH",
+      collectorNumber: "667",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/667.png",
+    },
+    {
+      id: "3719664384",
+      artId: "swu-db:3719664384",
+      setCode: "ASH",
+      collectorNumber: "429",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/429.png",
+    },
   ],
   abilities: [
     {

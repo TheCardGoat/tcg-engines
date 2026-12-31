@@ -31,6 +31,7 @@ export const nickWildeProvidingBackup: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_0777949fd088446fb7fea975ea0657cd",
+    tcgPlayer: "722375",
   },
   text: [
     {

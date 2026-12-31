@@ -105,3 +105,99 @@ describe("Staves X Ultra — banished end-phase counter and linked objects", () 
         });
       }
 });
+
+import { deriveGrandArchiveNumericProperty } from "@tcg/grand-archive-engine/runtime";
+import { ionizerXUltra } from "./ionizer-x-ultra.ts";
+import { lineageTestChampion } from "../../../testing/champion-lineage.ts";
+import { breakApart } from "../../P26/actions/break-apart.ts";
+import { restoreImbuedEntry } from "../../../testing/imbued-entry.ts";
+/** @covers 33mWk4HYLF-a2 */
+describe("Staves X Ultra — attachment controller's Lorraine Bonus", () => {
+  for (const matching of [false, true])
+    for (const opposingMatching of [false, true])
+      for (const opposingHost of [false, true])
+        for (const count of [0, 2])
+          it(`Lorraine=${matching}, opposing Lorraine=${opposingMatching}, opposing host=${opposingHost}, static=${count}`, () => {
+            const ownChampion = enableAllTestElements(
+              lineageTestChampion(matching ? "Lorraine" : "Other", 0),
+            );
+            const opposingChampion = enableAllTestElements(
+              lineageTestChampion(opposingMatching ? "Lorraine" : "Other", 0),
+            );
+            const player = (champion: typeof ownChampion) => ({
+              champion,
+              zones: {
+                field: [trainingSword],
+                hand: [
+                  stavesXUltra,
+                  ionizerXUltra,
+                  breakApart,
+                  ...Array.from({ length: 16 }, () => woodlandSquirrels),
+                ],
+                "main-deck": Array.from({ length: 5 }, () => woodlandSquirrels),
+              },
+            });
+            const game = GrandArchiveTestEngine.startFixture({
+              playerOne: player(ownChampion),
+              playerTwo: player(opposingChampion),
+            });
+            const p = game.player("player-one"),
+              q = game.player("player-two"),
+              host = (opposingHost ? q : p).card(trainingSword),
+              other = (opposingHost ? p : q).card(trainingSword);
+            const pay = (owner: typeof p, n: number) =>
+              owner
+                .cards(woodlandSquirrels, { zone: "hand" })
+                .slice(0, n)
+                .map((ref) => ({ kind: "card" as const, cardId: ref.objectId }));
+            if (count) {
+              p.activate(ionizerXUltra, {
+                reservePayment: pay(p, 1),
+                targets: { "intrinsic-link-target": [host.objectId] },
+              });
+              passEffectsStack(game);
+            }
+            p.activate(stavesXUltra, {
+              reservePayment: pay(p, 8),
+              targets: { "intrinsic-link-target": [host.objectId] },
+            });
+            passEffectsStack(game);
+            const source = p.card(stavesXUltra, { zone: "field" });
+            const currentPower = (g: typeof game, id = host.objectId) =>
+              deriveGrandArchiveNumericProperty(g.state.objects[id]!, "power", {
+                program: g.program,
+                state: g.state,
+                controllerId: p.id,
+                bindings: {},
+              });
+            expect(currentPower(game)).toBe(1 + (matching ? count : 0));
+            expect(currentPower(game, other.objectId)).toBe(1);
+            expect(game.state.objects[source.objectId]?.counters.static ?? 0).toBe(0);
+            const copy = restoreImbuedEntry(game);
+            expect(currentPower(copy)).toBe(1 + (matching ? count : 0));
+            // The caster opposes the weapon controller, even when the attachment belongs to that caster.
+            const caster = opposingHost ? p : q;
+            if (!opposingHost) advanceToMain(game, q.id);
+            const before = structuredClone(game.state);
+            const cast = () =>
+              caster.activate(breakApart, {
+                reservePayment: pay(caster, 5),
+                targets: { "target-1": [host.objectId] },
+              });
+            if (matching) {
+              expect(cast).toThrow();
+              expect(game.state).toEqual(before);
+              // Spellshroud is on the host, not this attachment.
+              caster.activate(breakApart, {
+                reservePayment: pay(caster, 3),
+                targets: { "target-1": [source.objectId] },
+              });
+              passEffectsStack(game);
+              expect(currentPower(game)).toBe(1);
+            } else {
+              cast();
+              passEffectsStack(game);
+              expect(game.state.objects[host.objectId]?.zone).not.toBe("field");
+            }
+          });
+});

@@ -70,8 +70,11 @@ export const dawnOfAshes: GrandArchiveCard<GrandArchiveAbilityDefinition, "card"
                     binding: "reveal-selection",
                   },
                   filter: {
-                    kind: "element",
-                    oneOf: ["NORM"],
+                    kind: "not",
+                    filter: {
+                      kind: "element",
+                      oneOf: ["NORM"],
+                    },
                   },
                 },
                 then: {

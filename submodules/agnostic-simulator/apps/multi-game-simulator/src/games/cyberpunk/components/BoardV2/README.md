@@ -1,9 +1,10 @@
 # Cyberpunk V2 POC
 
-Open an existing Cyberpunk simulator or match route with `?ui=v2` (or `&ui=v2`).
-V1 remains the default. Its board and styles are unchanged. **Return to V1** removes
-only the UI query parameter and keeps the engine provider mounted. V2 loads lazily
-and has its own error boundary.
+V2 is the default on Cyberpunk simulator and match routes. Switching versions saves the
+choice in local storage for later games in the same browser. An explicit `ui=v1`
+or `ui=v2` URL overrides that saved choice for the current game. **Return to V1**
+saves V1 and keeps the engine provider mounted. V2 loads lazily and has its own
+error boundary. If storage is blocked, switching still works for the current game.
 
 ## Rendering and ownership
 
@@ -27,23 +28,23 @@ and has its own error boundary.
 
 ## V1 to V2 map
 
-| V1 surface                                          | V2 surface / input owner                                                           | Evidence                                                          |
-| --------------------------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Hand and field cards                                | Scene cards + existing `Card` controls                                             | Landscape browser render                                          |
-| Legend cards                                        | Upright DOM cards + existing `Card` controls                                       | Landscape browser render; Jackie menu check                       |
-| Hidden identities, facedown Legends                 | Flat hand/Legend backs, projected field backs, and hidden Card metadata            | Browser render                                                    |
-| Spent Units and attached Gear                       | Rotated mesh + physical Gear behind Unit; original Gear inspection/selection       | Populated combat fixture                                          |
-| Play, costs, targets                                | Existing card menu + payment/choice providers                                      | Real Mox play/target browser check and integration test           |
-| Unit and rival attacks                              | Existing card actions, rival identity drop target, combat arrows                   | Jackie rival attack: 8 → 14 power, rival priority                 |
+| V1 surface                                          | V2 surface / input owner                                                     | Evidence                                                          |
+| --------------------------------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Hand and field cards                                | Scene cards + existing `Card` controls                                       | Landscape browser render                                          |
+| Legend cards                                        | Upright DOM cards + existing `Card` controls                                 | Landscape browser render; Jackie menu check                       |
+| Hidden identities, facedown Legends                 | Flat hand/Legend backs, projected field backs, and hidden Card metadata      | Browser render                                                    |
+| Spent Units and attached Gear                       | Rotated mesh + physical Gear behind Unit; original Gear inspection/selection | Populated combat fixture                                          |
+| Play, costs, targets                                | Existing card menu + payment/choice providers                                | Real Mox play/target browser check and integration test           |
+| Unit and rival attacks                              | Existing card actions, rival identity drop target, combat arrows             | Jackie rival attack: 8 → 14 power, rival priority                 |
 | Gigs / Fixer choices                                | Existing `CenterRow` / `FixerZone` actions, authored active and reserve dice | Populated landscape render                                        |
-| Eddies and Sell                                     | Resource HUD drop target + existing resource cards in overlay                      | Resource overlay opens and shows 13/13                            |
-| Deck and reveals                                    | Flat stack + existing `DeckZone` reveal controls                               | Populated render; reveal flow not separately exercised            |
-| Trash                                               | Flat top card + card viewer                                                    | Browser opened Hanako in Trash                                    |
-| Pass / priority / clock                             | Existing `PassTurnControl` and `ClockDisplay`                                      | Attack priority and waiting state verified                        |
-| Choice, payment, setup prompts                      | Existing interaction panel and modals                                              | Target prompt verified; full setup/manual-payment suite not rerun |
-| Logs, chat, settings, undo, correction, match tools | Existing match panel, collapsed initially; explicit phone button                   | Same shared shell; phone button verified                          |
-| Disconnect, completion                              | Existing disconnect overlay and shared end-game modal                              | Wired; not exercised in a hosted match                            |
-| Return to V1                                        | Route option only, no engine remount                                               | Integration test retains played Mox and `ai=off`                  |
+| Eddies and Sell                                     | Resource HUD drop target + existing resource cards in overlay                | Resource overlay opens and shows 13/13                            |
+| Deck and reveals                                    | Flat stack + existing `DeckZone` reveal controls                             | Populated render; reveal flow not separately exercised            |
+| Trash                                               | Flat top card + card viewer                                                  | Browser opened Hanako in Trash                                    |
+| Pass / priority / clock                             | Existing `PassTurnControl` and `ClockDisplay`                                | Attack priority and waiting state verified                        |
+| Choice, payment, setup prompts                      | Existing interaction panel and modals                                        | Target prompt verified; full setup/manual-payment suite not rerun |
+| Logs, chat, settings, undo, correction, match tools | Existing match panel, collapsed initially; explicit phone button             | Same shared shell; phone button verified                          |
+| Disconnect, completion                              | Existing disconnect overlay and shared end-game modal                        | Wired; not exercised in a hosted match                            |
+| Return to V1                                        | Route option only, no engine remount                                         | Integration test retains played Mox and `ai=off`                  |
 
 ## Validation
 
@@ -71,7 +72,7 @@ Docker daemon was unavailable. This remains an opt-in POC, not a production roll
 ## Asset provenance
 
 Industrial surface, rails, housings, and die SVGs were reused from the user-owned
-prototype at `/Users/wazar/projects/good-looking-board`, commit `cdafb29`,
+prototype `good-looking-board`, commit `cdafb29`,
 `public/themes/cp-industrial-v1`. See that prototype's `sources.json` and `README.md`
 for its generation and source record. Public card art and fonts still use the
 existing catalog/CDN URLs. The supplied target image is a design reference; it is

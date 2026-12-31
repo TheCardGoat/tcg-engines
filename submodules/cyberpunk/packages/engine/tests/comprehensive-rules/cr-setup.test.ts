@@ -234,7 +234,7 @@ describe("CR real-card: setup, start phase, deckbuilding", () => {
 
   it("builds a legal 3-Legend 40-card deck within RAM and rejects extra copies", () => {
     cover(
-      "3.9.2",
+      "3.9.4",
       "3.10.2",
       "3.13",
       "3.13.1",
@@ -329,16 +329,16 @@ describe("CR real-card: setup, start phase, deckbuilding", () => {
       "5.5.2",
       "5.5.3",
       "5.5.8",
-      "11.5",
-      "11.5.1",
-      "11.13",
-      "11.13.1",
-      "11.13.1.1",
-      "11.13.2",
-      "11.14",
-      "11.14.1",
-      "11.14.2",
-      "11.14.3",
+      "11.8",
+      "11.8.1",
+      "11.17",
+      "11.17.1",
+      "11.17.1.1",
+      "11.17.2",
+      "11.18",
+      "11.18.1",
+      "11.18.2",
+      "11.18.3",
     );
     const engine = CyberpunkTestEngine.createWithFixture(
       {

@@ -6,7 +6,7 @@ import { GRAND_ARCHIVE_VISUAL_FIXTURES } from "./fixtures";
 import { useGrandArchiveCardPreview } from "./GrandArchiveCardPreview";
 import { GrandArchiveBoardControls } from "./GrandArchiveBoardControls";
 import { GrandArchiveInteractionLayer } from "./GrandArchiveInteractionLayer";
-import { GrandArchiveBoard, grandArchiveBoardProjection } from "./GrandArchiveBoard";
+import { grandArchiveBoardProjection } from "./GrandArchiveBoard";
 import { grandArchivePhysicalCards } from "./grand-archive-physical-cards";
 import type { GrandArchiveFeedbackSnapshot } from "./grand-archive-feedback";
 import { useGrandArchiveFeedback } from "./useGrandArchiveFeedback";

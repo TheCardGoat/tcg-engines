@@ -36,8 +36,8 @@ export const bunchOfBalloons: ItemCard = {
         "When you play this item, choose a location of yours. While this item is in play, that location gains Evasive. (Only characters with Evasive can challenge it.)",
     },
     {
-      title: "OUT OF SIGHT 3",
-      description: "{I} — Return this item to your hand.",
+      title: "OUT OF SIGHT",
+      description: "3 {I} — Return this item to your hand.",
     },
   ],
   abilities: [

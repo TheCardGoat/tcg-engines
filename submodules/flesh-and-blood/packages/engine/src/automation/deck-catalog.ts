@@ -1,5 +1,5 @@
 /**
- * Unified deck catalog for format-legal tournament text lists.
+ * Tournament lists from their original events and practice coverage decks.
  *
  * Every entry is a Classic Constructed or Silver Age list
  * (`deck-text-fixtures.ts`). Shared metadata (format, hero class, event,
@@ -26,7 +26,7 @@ export type {
 } from "./deck-catalog-model.ts";
 export { fabDeckTags } from "./deck-catalog-model.ts";
 
-/** Every registered format-legal tournament text list. */
+/** Includes historical decks. Validate against the current format before registration. */
 export const FAB_DECK_CATALOG: readonly FabDeckCatalogEntry[] = FAB_DECK_TEXT_FIXTURES;
 
 export function isFabTournamentDeck(entry: FabDeckCatalogEntry): entry is FabTournamentDeckEntry {

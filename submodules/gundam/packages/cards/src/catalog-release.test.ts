@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
+import { TOKEN_PRINTINGS } from "@tcg/gundam-token-data";
 import type { Card } from "@tcg/gundam-types";
 import * as cardExports from "./cards/index.ts";
 import {
@@ -25,12 +26,16 @@ const exportedCards = Object.values(cardExports).filter(isCard);
 
 const EXPLICITLY_UNRESOLVED_CARD_SET_CODES = [
   "EVX-01",
+  "EVX07",
+  "EVX11",
   "EXB",
   "EXBP",
   "EXR",
   "EXRP",
   "PB01",
   "PB02",
+  "PB03",
+  "PB04",
   "PC01A",
   "PC02A",
   "R",
@@ -40,12 +45,16 @@ const EXPLICITLY_UNRESOLVED_CARD_SET_CODES = [
 const EXPLICITLY_UNRESOLVED_PRINTING_SET_CODES = [
   "EVX-01",
   "EVX05",
+  "EVX07",
+  "EVX11",
   "EXB",
   "EXBP",
   "EXR",
   "EXRP",
   "PB01",
   "PB02",
+  "PB03",
+  "PB04",
   "PC01A",
   "PC02A",
   "R",
@@ -54,6 +63,24 @@ const EXPLICITLY_UNRESOLVED_PRINTING_SET_CODES = [
 ] as const;
 
 describe("Gundam EN-US catalog releases", () => {
+  it("keeps every shared Unit token consistent with the exported card and its corrected traits", () => {
+    const tokens = Object.values(TOKEN_PRINTINGS);
+    expect(tokens.length).toBeGreaterThan(0);
+    for (const token of tokens) {
+      if (!token) throw new Error("Missing token definition");
+      const card = exportedCards.find((candidate) => candidate.cardNumber === token.cardNumber);
+      expect(card, token.cardNumber).toMatchObject({
+        type: "unit",
+        name: token.name,
+        traits: token.traits,
+        ap: token.ap,
+        hp: token.hp,
+        keywordEffects: token.keywordEffects,
+        effect: token.effect,
+      });
+    }
+  });
+
   it("stores the audited official product schedule with region and source URL", () => {
     expect(
       Object.fromEntries(
@@ -81,6 +108,11 @@ describe("Gundam EN-US catalog releases", () => {
       ST10: "2026-06-26",
       GD05: "2026-07-24",
       SC01: "2026-07-24",
+      ST11: "2026-09-25",
+      ST12: "2026-09-25",
+      ST13: "2026-09-25",
+      ST14: "2026-09-25",
+      GD06: "2026-10-30",
     });
     expect(
       Object.values(GUNDAM_EN_US_PRODUCT_RELEASES).every(
@@ -168,6 +200,13 @@ describe("Gundam EN-US catalog releases", () => {
         productType: "booster_pack",
         editorialEligible: true,
       },
+      {
+        cycleId: "gundam-en-us-gd06",
+        gameSlug: GUNDAM_EDITORIAL_GAME_SLUG,
+        anchorProductCode: "GD06",
+        productType: "booster_pack",
+        editorialEligible: true,
+      },
     ]);
   });
 
@@ -184,6 +223,7 @@ describe("Gundam EN-US catalog releases", () => {
       ["GD04", ["GD04"]],
       ["EB01", ["EB01", "ST10"]],
       ["GD05", ["GD05", "SC01"]],
+      ["GD06", ["GD06"]],
     ]);
 
     for (const cycle of GUNDAM_EN_US_EDITORIAL_RELEASE_CYCLES) {
@@ -263,7 +303,7 @@ describe("Gundam EN-US catalog releases", () => {
     );
 
     expect(unresolved).toEqual(EXPLICITLY_UNRESOLVED_CARD_SET_CODES);
-    expect(setCodes).toHaveLength(29);
+    expect(setCodes).toHaveLength(38);
   });
 
   it("accounts for every exported printing set code and snapshots unresolved namespaces", () => {
@@ -277,7 +317,7 @@ describe("Gundam EN-US catalog releases", () => {
     );
 
     expect(unresolved).toEqual(EXPLICITLY_UNRESOLVED_PRINTING_SET_CODES);
-    expect(setCodes).toHaveLength(31);
+    expect(setCodes).toHaveLength(40);
   });
 
   it("keeps a canonical card playable when an earlier printing is released", () => {

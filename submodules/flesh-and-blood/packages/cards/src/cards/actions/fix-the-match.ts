@@ -24,23 +24,14 @@ export const fixTheMatch = definePitchFamily(fabPitchFamilies["fix-the-match"], 
       resolution: {
         kind: "effect",
         effect: {
-          type: "sequence",
-          steps: [
-            {
-              type: "search",
-              zones: ["deck"],
-              filter: {},
-              mayFail: true,
-              to: {
-                zone: "deck",
-                position: "top",
-              },
-            },
-            {
-              type: "shuffle",
-              zone: "deck",
-            },
-          ],
+          type: "search",
+          shuffle: true,
+          zones: ["deck"],
+          filter: {},
+          to: {
+            zone: "deck",
+            position: "top",
+          },
         },
       },
       label: {
@@ -54,12 +45,11 @@ export const fixTheMatch = definePitchFamily(fabPitchFamilies["fix-the-match"], 
         kind: "event",
         event: {
           name: "defend",
+          grouping: "individual",
           actor: {
             kind: "any",
           },
-          observes: {
-            kind: "none",
-          },
+          observes: { kind: "source", selector: "defended-attack" },
           target: {
             kind: "any",
           },

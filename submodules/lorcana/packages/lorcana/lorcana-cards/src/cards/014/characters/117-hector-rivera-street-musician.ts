@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { hctorRiveraStreetMusicianI18n } from "./117-hector-rivera-street-musician.i18n";
+
 import { singer } from "../../../helpers/abilities/singer";
 
 export const hctorRiveraStreetMusician: CharacterCard = {
@@ -30,12 +31,16 @@ export const hctorRiveraStreetMusician: CharacterCard = {
   willpower: 1,
   lore: 1,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_bbcaea8f137843f088aef681b113a953",
+    tcgPlayer: "722467",
+  },
   text: [
     {
       title: "Singer 2",
     },
     {
-      title: "Strike a Chord",
+      title: "STRIKE A CHORD",
       description:
         "When you play this character, you may put the top card of your deck into your discard.",
     },

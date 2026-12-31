@@ -1,6 +1,7 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
-import { support } from "../../../helpers/abilities";
 import { judyHoppsDayCampInstructorI18n } from "./154-judy-hopps-day-camp-instructor.i18n";
+
+import { support } from "../../../helpers/abilities";
 
 export const judyHoppsDayCampInstructor: CharacterCard = {
   id: "dyQ",
@@ -32,6 +33,7 @@ export const judyHoppsDayCampInstructor: CharacterCard = {
   inkable: false,
   externalIds: {
     lorcast: "crd_c88e409716e8466b8850451676e23c0c",
+    tcgPlayer: "722504",
   },
   text: [
     {

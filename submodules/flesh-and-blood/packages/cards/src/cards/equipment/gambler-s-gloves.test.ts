@@ -6,7 +6,7 @@ import {
 } from "@tcg/flesh-and-blood-engine/testing";
 import { dash } from "../heroes/dash.ts";
 import { bravo } from "../heroes/bravo.ts";
-import { highRollerBlue } from "../actions/high-roller.ts";
+import { scabskinLeathers } from "./scabskin-leathers.ts";
 import { readyToRollBlue } from "../actions/ready-to-roll.ts";
 import { kayo } from "../heroes/kayo.ts";
 import { barkboneStrapping } from "./barkbone-strapping.ts";
@@ -60,7 +60,8 @@ describe("Gambler's Gloves (CRU179) AAA", () => {
       {
         hero: kayo,
         arms: [gamblerSGloves],
-        hand: [readyToRollBlue, highRollerBlue],
+        legs: [scabskinLeathers],
+        hand: [readyToRollBlue],
         actionPoints: 1,
         deck: 6,
       },
@@ -71,14 +72,15 @@ describe("Gambler's Gloves (CRU179) AAA", () => {
 
     Kayo.play(readyToRollBlue);
     game.untilIdle();
-    Kayo.play(highRollerBlue);
+    Kayo.must.activate(scabskinLeathers);
     game.helpers.resolveUntilIdle({
       optionalOptions: "all",
       entityTargets: "minimum",
       ordering: "listed",
     });
 
-    // The seeded first pool is discarded in full; these are the next two RNG
+    // Errata Bulletin #5 replaces the complete roll, including the extra die.
+    // The seeded first pool is discarded in full. These are the next two RNG
     // faces. Skipping only one original face yields a different result.
     expect(game.lastDieFaces()).toEqual([1, 4]);
     expectFabCard(Kayo, gamblerSGloves).toBeIn("graveyard");

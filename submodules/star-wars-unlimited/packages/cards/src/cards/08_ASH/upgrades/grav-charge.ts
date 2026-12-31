@@ -38,6 +38,22 @@ export const swuGravCharge = {
       rarity: "uncommon",
       imageUrl: "https://cdn.starwarsunlimited.com//08010085_EN_Grav_Charge_1628feb0c8.png",
     },
+    {
+      id: "4557311261",
+      artId: "swu-db:4557311261",
+      setCode: "ASH",
+      collectorNumber: "587",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/587.png",
+    },
+    {
+      id: "8376581719",
+      artId: "swu-db:8376581719",
+      setCode: "ASH",
+      collectorNumber: "349",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/349.png",
+    },
   ],
   abilities: [
     ability.triggered(

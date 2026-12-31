@@ -43,51 +43,49 @@ export const gd03Eternal131: BaseCard = {
   effects: [
     {
       type: "triggered",
-      activation: {
-        timing: ["burst"],
-      },
-      directives: [
-        {
-          action: {
-            action: "deploySelf",
-          },
-        },
-      ],
+      activation: { timing: ["burst"] },
+      directives: [{ action: { action: "deploySelf" } }],
       sourceText: "【Burst】Deploy this card.",
     },
     {
       type: "triggered",
-      activation: {
-        timing: ["deploy"],
-      },
+      activation: { timing: ["deploy"] },
       directives: [
         {
           action: {
-            action: "addShieldToHand",
-            count: 1,
-          },
-        },
-        {
-          condition: {
-            type: "unitCount",
-            owner: "friendly",
-            comparison: "gte",
-            count: 2,
-            hasTrait: "triple ship alliance",
-          },
-          thenDirectives: [
-            {
-              action: {
-                action: "returnToHand",
-                target: {
-                  owner: "opponent",
-                  cardType: "unit",
-                  count: 1,
-                  attributeFilters: [{ attribute: "level", comparison: "lte", value: 4 }],
+            action: "resolveThenQueue",
+            first: { action: "addShieldToHand", count: 1 },
+            followUp: {
+              type: "triggered",
+              activation: { timing: [] },
+              directives: [
+                {
+                  condition: {
+                    type: "unitCount",
+                    owner: "friendly",
+                    comparison: "gte",
+                    count: 2,
+                    hasTrait: "triple ship alliance",
+                  },
+                  thenDirectives: [
+                    {
+                      action: {
+                        action: "returnToHand",
+                        target: {
+                          owner: "opponent",
+                          cardType: "unit",
+                          count: 1,
+                          attributeFilters: [{ attribute: "level", comparison: "lte", value: 4 }],
+                        },
+                      },
+                    },
+                  ],
                 },
-              },
+              ],
+              sourceText:
+                "if you have 2 or more (Triple Ship Alliance) Units in play, choose 1 enemy Unit that is Lv.4 or lower. Return it to its owner's hand.",
             },
-          ],
+          },
         },
       ],
       sourceText:

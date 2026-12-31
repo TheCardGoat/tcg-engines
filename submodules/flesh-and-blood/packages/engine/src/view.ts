@@ -38,7 +38,7 @@ export type { FabViewerHeroSignal } from "./viewer-hero-signals.ts";
  *
  * - Deck: hidden from everyone including owner (CR 3.0.3a / 3.7.4)
  * - Hand, Arsenal: private to owner
- * - Pitch, Graveyard, Banished, Combat chain, Stack, Equipment: public
+ * - Arena, banished and graveyard: public by default. Face-down cards stay private.
  */
 export const FAB_FACE_DOWN = "face-down";
 
@@ -59,7 +59,7 @@ export interface FabViewerState {
   rulesStack: readonly FabViewerRulesStackLayer[];
   /** Public, semantic effects that are currently armed or applying. */
   effects: readonly FabViewerEffect[];
-  /** Public CR 3.0.14 topology; private top-cards redact child identities. */
+  /** Public CR 3.0.14 topology; private top-cards are omitted. */
   subcardsByHostId: Readonly<Record<string, readonly string[]>>;
   /** Stable active face identities for cards whose identity this viewer may inspect. */
   activeFaceIdsByInstanceId: Readonly<Record<string, readonly string[]>>;
@@ -268,7 +268,9 @@ export function projectFabViewerResources(
       }
     }
   }
-  for (const subcardIds of Object.values(projectHostedCards(presentationState, viewer))) {
+  for (const subcardIds of Object.values(
+    projectHostedCards(presentationState, visibleInstanceIds),
+  )) {
     for (const instanceId of subcardIds) {
       if (instanceId !== FAB_FACE_DOWN) visibleInstanceIds.add(instanceId);
     }
@@ -342,13 +344,24 @@ export function projectFabViewerState(state: FabRulesSnapshot, viewer: FabViewer
     };
   }
 
-  const publicObjectState = projectPublicObjectState(presentationState, projectedPlayers);
+  // Every auxiliary map must use the same zone projection. A private instance
+  // ID in a key can identify a hidden card even if every value is redacted.
+  const visibleIds = new Set(
+    Object.values(projectedPlayers).flatMap((player) =>
+      Object.values(player.zones).flatMap((ids) => ids.filter((id) => id !== FAB_FACE_DOWN)),
+    ),
+  );
+  const publicObjectState = projectPublicObjectState(presentationState, visibleIds);
   const currentNumericByInstanceId = projectViewerNumericState(
     presentationState,
     projectedPlayers,
+    visibleIds,
     rulesView,
   );
-  const attackActivationsByInstanceId = projectWeaponAttackActivations(presentationState);
+  const attackActivationsByInstanceId = projectWeaponAttackActivations(
+    presentationState,
+    visibleIds,
+  );
   return {
     playerIds: presentationState.playerIds,
     players: projectedPlayers,
@@ -360,9 +373,9 @@ export function projectFabViewerState(state: FabRulesSnapshot, viewer: FabViewer
     combat: projectCombat(presentationState, rulesView),
     rulesStack: presentationState.rulesStack.map(projectRulesStackLayer),
     effects: projectFabViewerEffects(presentationState, viewer),
-    subcardsByHostId: projectHostedCards(presentationState, viewer),
-    activeFaceIdsByInstanceId: projectActiveFaces(presentationState, projectedPlayers),
-    faceDownInstanceIds: projectFaceDownInstances(presentationState, projectedPlayers),
+    subcardsByHostId: projectHostedCards(presentationState, visibleIds),
+    activeFaceIdsByInstanceId: projectActiveFaces(presentationState, visibleIds),
+    faceDownInstanceIds: projectFaceDownInstances(presentationState, visibleIds),
     tappedInstanceIds: publicObjectState.tappedInstanceIds,
     countersByInstanceId: publicObjectState.countersByInstanceId,
     currentNumericByInstanceId,
@@ -414,12 +427,14 @@ export function projectFabViewerState(state: FabRulesSnapshot, viewer: FabViewer
 
 function projectWeaponAttackActivations(
   state: FabRulesSnapshot,
+  visibleIds: ReadonlySet<string>,
 ): Record<string, FabViewerAttackActivations> {
   const projected: Record<string, FabViewerAttackActivations> = {};
   for (const playerId of state.playerIds) {
     const zones = state.containers.zonesByPlayerId[playerId];
     if (!zones) continue;
     for (const instanceId of [...zones.weapon1, ...zones.weapon2]) {
+      if (!visibleIds.has(instanceId)) continue;
       const object = state.objects[instanceId];
       const definition = object ? state.cardDefinitions[object.canonicalId] : undefined;
       if (!object || !definition) continue;
@@ -490,6 +505,7 @@ function fabPaymentPresentationState(state: FabRulesSnapshot): FabRulesSnapshot 
 function projectViewerNumericState(
   state: FabRulesSnapshot,
   players: Readonly<Record<string, FabViewerPlayerState>>,
+  visibleIds: ReadonlySet<string>,
   rulesView: FabRulesView,
 ): Readonly<Record<string, Readonly<Partial<Record<FabNumericProperty, number>>>>> {
   const visibleHandOwnerByInstanceId = new Map<string, string>();
@@ -499,11 +515,6 @@ function projectViewerNumericState(
         visibleHandOwnerByInstanceId.set(instanceId, player.playerId);
     }
   }
-  const visibleIds = new Set(
-    Object.values(players).flatMap((player) =>
-      Object.values(player.zones).flatMap((ids) => ids.filter((id) => id !== FAB_FACE_DOWN)),
-    ),
-  );
   const values: Record<string, Readonly<Partial<Record<FabNumericProperty, number>>>> = {};
   for (const instanceId of visibleIds) {
     const object = state.objects[instanceId];
@@ -541,16 +552,11 @@ function projectViewerNumericState(
  */
 function projectPublicObjectState(
   state: FabRulesSnapshot,
-  players: Readonly<Record<string, FabViewerPlayerState>>,
+  visibleIds: ReadonlySet<string>,
 ): {
   readonly tappedInstanceIds: readonly string[];
   readonly countersByInstanceId: Readonly<Record<string, readonly FabCounterRecord[]>>;
 } {
-  const visibleIds = new Set(
-    Object.values(players).flatMap((player) =>
-      Object.values(player.zones).flatMap((ids) => ids.filter((id) => id !== FAB_FACE_DOWN)),
-    ),
-  );
   const tappedInstanceIds: string[] = [];
   const countersByInstanceId: Record<string, readonly FabCounterRecord[]> = {};
   for (const instanceId of visibleIds) {
@@ -573,13 +579,8 @@ function projectPublicObjectState(
 
 function projectFaceDownInstances(
   state: FabRulesSnapshot,
-  players: Readonly<Record<string, FabViewerPlayerState>>,
+  visibleIds: ReadonlySet<string>,
 ): readonly string[] {
-  const visibleIds = new Set(
-    Object.values(players).flatMap((player) =>
-      Object.values(player.zones).flatMap((ids) => ids.filter((id) => id !== FAB_FACE_DOWN)),
-    ),
-  );
   return [...visibleIds].filter((instanceId) =>
     state.objects[instanceId]?.markers.some((marker) => marker.kind === "face-down"),
   );
@@ -587,13 +588,8 @@ function projectFaceDownInstances(
 
 function projectActiveFaces(
   state: FabRulesSnapshot,
-  players: Readonly<Record<string, FabViewerPlayerState>>,
+  visibleIds: ReadonlySet<string>,
 ): Readonly<Record<string, readonly string[]>> {
-  const visibleIds = new Set(
-    Object.values(players).flatMap((player) =>
-      Object.values(player.zones).flatMap((ids) => ids.filter((id) => id !== FAB_FACE_DOWN)),
-    ),
-  );
   const result: Record<string, readonly string[]> = {};
   for (const instanceId of visibleIds) {
     const activeFace = state.objects[instanceId]?.activeFace;
@@ -604,7 +600,7 @@ function projectActiveFaces(
 
 function projectHostedCards(
   state: FabRulesSnapshot,
-  viewer: FabViewer,
+  visibleIds: ReadonlySet<string>,
 ): Readonly<Record<string, readonly string[]>> {
   const projected: Record<string, readonly string[]> = {};
   for (const [hostId, subcardIds] of Object.entries(state.containers.subcardsByHostId)) {
@@ -612,11 +608,9 @@ function projectHostedCards(
       projected[hostId] = [...subcardIds];
       continue;
     }
-    const host = state.objects[hostId];
-    const canSee =
-      host?.visibility === "public" ||
-      (viewer.role === "player" && host?.ownerId === viewer.actorId);
-    projected[hostId] = canSee ? [...subcardIds] : faceDownList(subcardIds.length);
+    // CR 3.0.14d. Sub-cards follow the top card's visibility. A private
+    // top card must not leak its identity as a map key to another seat.
+    if (visibleIds.has(hostId)) projected[hostId] = [...subcardIds];
   }
   return projected;
 }
@@ -753,20 +747,24 @@ function projectZones(
   zones: FabRulesSnapshot["containers"]["zonesByPlayerId"][string],
   isSelf: boolean,
 ): FabZones {
+  // CR 3.0.4c and 8.3.36. Do not send an instance ID or resource for a
+  // face-down card just because the default for its zone is public.
+  const redactFaceDown = (ids: readonly string[]) =>
+    ids.map((id) =>
+      !isSelf && state.objects[id]?.markers.some((marker) => marker.kind === "face-down")
+        ? FAB_FACE_DOWN
+        : id,
+    );
   return {
     deck: faceDownList(zones.deck.length),
     hand: isSelf ? zones.hand.slice() : faceDownList(zones.hand.length),
     arsenal: isSelf ? zones.arsenal.slice() : faceDownList(zones.arsenal.length),
     pitch: zones.pitch.slice(),
-    graveyard: zones.graveyard.slice(),
+    graveyard: redactFaceDown(zones.graveyard),
     // CR 3.0.8: a face-down card in a public zone is private information.
     // Its owner can identify it, while every other viewer receives only a
     // positional placeholder (the same privacy boundary as hand/arsenal).
-    banished: zones.banished.map((instanceId) =>
-      isSelf || !state.objects[instanceId]?.markers.some((marker) => marker.kind === "face-down")
-        ? instanceId
-        : FAB_FACE_DOWN,
-    ),
+    banished: redactFaceDown(zones.banished),
     // CR 8.5.29: soul is a public zone (charged cards are visible to all).
     soul: zones.soul.slice(),
     // CR 4.1.6: inventory is private to its owner (Taylor / Librarian).
@@ -774,13 +772,13 @@ function projectZones(
     under: zones.under.slice(),
     combatChain: zones.combatChain.slice(),
     stack: zones.stack.slice(),
-    arena: zones.arena.slice(),
-    head: zones.head.slice(),
-    chest: zones.chest.slice(),
-    arms: zones.arms.slice(),
-    legs: zones.legs.slice(),
-    weapon1: zones.weapon1.slice(),
-    weapon2: zones.weapon2.slice(),
+    arena: redactFaceDown(zones.arena),
+    head: redactFaceDown(zones.head),
+    chest: redactFaceDown(zones.chest),
+    arms: redactFaceDown(zones.arms),
+    legs: redactFaceDown(zones.legs),
+    weapon1: redactFaceDown(zones.weapon1),
+    weapon2: redactFaceDown(zones.weapon2),
     heroZone: zones.heroZone.slice(),
   };
 }

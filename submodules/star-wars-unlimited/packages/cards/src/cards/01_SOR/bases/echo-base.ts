@@ -8,6 +8,7 @@ export const swuEchoBase = {
   id: "2055904747",
   rarity: "common",
   aspects: ["command"],
+  traits: ["hoth"],
   types: ["base"],
   setId: {
     set: "SOR",

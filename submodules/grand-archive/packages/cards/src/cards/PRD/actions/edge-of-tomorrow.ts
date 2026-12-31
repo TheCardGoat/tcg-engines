@@ -45,49 +45,68 @@ export const edgeOfTomorrow: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
                 bindResultAs: "scavenged-domain",
               },
               {
-                kind: "track-characteristic",
-                subject: {
-                  kind: "bound",
-                  binding: "scavenged-domain",
-                },
-                characteristic: "card-name",
-                trackAs: "scavenged-domain-name",
-              },
-              {
-                kind: "create-delayed-trigger",
-                trigger: {
-                  kind: "event",
-                  event: {
-                    name: "object-entered-field",
-                    subject: {
-                      kind: "event-object",
-                      controller: "controller",
-                      filter: {
-                        kind: "all",
-                        filters: [
-                          {
-                            kind: "type",
-                            oneOf: ["DOMAIN"],
-                          },
-                          {
-                            kind: "matches-tracked-characteristic",
-                            key: "scavenged-domain-name",
-                            characteristic: "card-name",
-                          },
-                        ],
-                      },
+                kind: "conditional",
+                condition: {
+                  kind: "compare",
+                  comparison: {
+                    left: {
+                      kind: "binding-count",
+                      binding: "scavenged-domain",
                     },
+                    operator: "gt",
+                    right: 0,
                   },
                 },
-                limit: 1,
-                expires: {
-                  kind: "this-turn",
-                },
-                effect: {
-                  kind: "draw",
-                  player: "controller",
-                  amount: 1,
-                  to: "memory",
+                then: {
+                  kind: "sequence",
+                  effects: [
+                    {
+                      kind: "track-characteristic",
+                      subject: {
+                        kind: "bound",
+                        binding: "scavenged-domain",
+                      },
+                      characteristic: "card-name",
+                      trackAs: "scavenged-domain-name",
+                    },
+                    {
+                      kind: "create-delayed-trigger",
+                      trigger: {
+                        kind: "event",
+                        event: {
+                          name: "object-entered-field",
+                          subject: {
+                            kind: "event-object",
+                            controller: "controller",
+                            filter: {
+                              kind: "all",
+                              filters: [
+                                {
+                                  kind: "type",
+                                  oneOf: ["DOMAIN"],
+                                },
+                                {
+                                  kind: "matches-tracked-characteristic",
+                                  key: "scavenged-domain-name",
+                                  characteristic: "card-name",
+                                },
+                              ],
+                            },
+                          },
+                        },
+                      },
+                      limit: 1,
+                      expires: {
+                        kind: "this-turn",
+                      },
+                      effect: {
+                        kind: "draw",
+                        player: "controller",
+                        amount: 1,
+                        to: "memory",
+                      },
+                    },
+                  ],
                 },
               },
             ],

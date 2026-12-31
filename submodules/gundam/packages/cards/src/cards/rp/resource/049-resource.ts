@@ -1,0 +1,43 @@
+import type { ResourceCard } from "@tcg/gundam-types";
+
+export const rpResource049: ResourceCard = {
+  cardNumber: "RP-049",
+  name: "Resource",
+  type: "resource",
+  traits: [],
+  id: "RP-049",
+  canonicalId: "RP-049",
+  externalIds: { bandai: "gundam:rp-049" },
+  slug: "resource-rp-049",
+  displayName: "Resource",
+  rulesText: "(Rest a Resource when paying a cost.)",
+  set: { code: "EVX07", name: "Other Product Card", packageId: "616701" },
+  printNumber: "RP-049",
+  printings: [
+    {
+      id: "RP-049",
+      artId: "RP-049",
+      setCode: "EVX07",
+      collectorNumber: "RP-049",
+      cardNumber: "RP-049",
+      set: { code: "EVX07", name: "Other Product Card", packageId: "616701" },
+      rarity: "promo",
+      finish: "standard",
+      imageUrl: "",
+      sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/RP-049.webp?261016",
+      productName: "Storage Box ＆ Resource Card Set [EVX07]",
+    },
+  ],
+  selectedPrintingId: "RP-049",
+  imageUrl: "",
+  sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/RP-049.webp?261016",
+  legality: "legal",
+  sourceTitle: "Mobile Fighter G Gundam",
+  level: 0,
+  cost: 0,
+  effect: "(Rest a Resource when paying a cost.)",
+  effects: [],
+  keywordEffects: [],
+  rarity: "promo",
+};
+export const evx07Resource049 = rpResource049;

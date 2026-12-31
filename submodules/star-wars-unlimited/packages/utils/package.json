@@ -29,7 +29,7 @@
   "scripts": {
     "build": "vp pack",
     "dev": "vp pack --watch",
-    "check-types": "tsc -p tsconfig.json --noEmit",
+    "check-types": "bun check --no-script",
     "prepublishOnly": "vp run build"
   },
   "devDependencies": {

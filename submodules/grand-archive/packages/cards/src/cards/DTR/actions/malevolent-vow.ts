@@ -21,6 +21,7 @@ export const malevolentVow: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
         subtypes: ["CLERIC", "CURSE", "SPELL"],
       },
       elements: ["UMBRA"],
+      speed: "slow",
       stats: {},
       rulesText:
         "Discard up to three cards. Recover 3+X, where X is three times amount of cards discarded this way. Put Malevolent Vow on the bottom of your champion's lineage.\n\nInherited Effect — This object gets -2LIFE. (Champions have this ability as long as this card is part of its lineage.) ",

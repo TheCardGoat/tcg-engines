@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, mkdtemp, mkdir, rename, readdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -8,7 +8,7 @@ import type {
 } from "@tcg/flesh-and-blood-types/catalog";
 import { hydrateFleshAndBloodCatalogSourceParts } from "../../../packages/types/src/catalog-defaults.ts";
 
-import { FAB_CUBE_DEFAULT_REF, scrapeFabCube, writeRawSnapshot } from "../../scraper/src/index.ts";
+import { FAB_CUBE_DEFAULT_REF } from "../../scraper/src/index.ts";
 import {
   assertNoCatalogRemovals,
   catalogFromSnapshot,
@@ -17,11 +17,17 @@ import {
   fleshAndBloodAssetPrintingsFromManifest,
   generateFleshAndBloodCatalogFiles,
 } from "./index.ts";
+import { fetchVaultMetadata } from "./card-vault.ts";
+import { auditReleaseCalendar } from "./release-calendar.ts";
+import { refreshSnapshot } from "./refresh-snapshot.ts";
 import { generateLocalizedCatalogFiles } from "./localized-generation.ts";
 
 function option(name: string): string | undefined {
   const index = process.argv.indexOf(`--${name}`);
-  return index >= 0 ? process.argv[index + 1] : undefined;
+  if (index < 0) return undefined;
+  const value = process.argv[index + 1];
+  if (!value || value.startsWith("--")) throw new Error(`--${name} requires a value`);
+  return value;
 }
 
 async function main(): Promise<void> {
@@ -58,32 +64,65 @@ async function main(): Promise<void> {
     }
   }
   const sourceRef = option("ref") ?? FAB_CUBE_DEFAULT_REF;
-  const snapshot = await scrapeFabCube({
+  const version = option("version");
+  const offline = process.argv.includes("--offline");
+  const preview = process.argv.includes("--preview");
+  const { snapshot, snapshotPath } = await refreshSnapshot({
+    workspaceRoot,
+    language: "english",
+    offline,
+    ...(version ? { sourceVersion: version } : {}),
     sourceRef,
     ...(process.env.GITHUB_TOKEN ? { githubToken: process.env.GITHUB_TOKEN } : {}),
   });
   const next = catalogFromSnapshot(snapshot, assetPrintings);
+  const calendar = process.argv.includes("--check-calendar")
+    ? await auditReleaseCalendar(next.sets, fetchVaultMetadata)
+    : undefined;
   const nextImageSources = fabCubeImageSourcesFromSnapshot(snapshot);
   const report = diffFleshAndBloodCatalogs(
     previous,
     next,
     previousImageSources ? { previous: previousImageSources, next: nextImageSources } : undefined,
   );
-  if (!process.argv.includes("--allow-removals")) assertNoCatalogRemovals(report);
+  if (!preview && !process.argv.includes("--allow-removals")) assertNoCatalogRemovals(report);
 
-  const snapshotPath = await writeRawSnapshot(snapshot, path.join(workspaceRoot, ".cache/raw"));
-  await generateFleshAndBloodCatalogFiles({
-    snapshotPath,
-    assetManifestPath,
-    outputDirectory,
-  });
-  const localized = await generateLocalizedCatalogFiles({
-    workspaceRoot,
-    assetManifestPath,
-    sourceRef: snapshot.sourceRef,
-    sourceVersion: snapshot.sourceVersion,
-    ...(process.env.GITHUB_TOKEN ? { githubToken: process.env.GITHUB_TOKEN } : {}),
-  });
+  // Generate every locale in isolation so a failed fetch, hash or join never
+  // leaves the authored workspace with mixed source revisions.
+  const cache = path.join(workspaceRoot, ".cache/catalog");
+  await mkdir(cache, { recursive: true });
+  const staging = await mkdtemp(path.join(cache, "refresh-"));
+  const destination = preview ? staging : outputDirectory;
+  const localized = await (async () => {
+    try {
+      await generateFleshAndBloodCatalogFiles({
+        snapshotPath,
+        assetManifestPath,
+        outputDirectory: staging,
+      });
+      const languages = await generateLocalizedCatalogFiles({
+        workspaceRoot,
+        assetManifestPath,
+        outputDirectory: staging,
+        offline,
+        sourceRef: snapshot.sourceRef,
+        sourceVersion: snapshot.sourceVersion,
+        ...(process.env.GITHUB_TOKEN ? { githubToken: process.env.GITHUB_TOKEN } : {}),
+      });
+      if (!preview) {
+        for (const file of await readdir(staging)) {
+          await rename(path.join(staging, file), path.join(outputDirectory, file));
+        }
+      }
+      return languages.map((row) => ({
+        ...row,
+        translationsPath: path.join(destination, path.basename(row.translationsPath)),
+        printingsPath: path.join(destination, path.basename(row.printingsPath)),
+      }));
+    } finally {
+      if (!preview) await rm(staging, { recursive: true, force: true });
+    }
+  })();
   console.log(
     JSON.stringify(
       {
@@ -91,6 +130,10 @@ async function main(): Promise<void> {
         sourceVersion: snapshot.sourceVersion,
         snapshotPath,
         localized,
+        preview,
+        calendar,
+        outputDirectory: destination,
+        previousImageSourcesAvailable: previousImageSources !== undefined,
         report,
       },
       null,

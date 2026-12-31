@@ -9,8 +9,8 @@ export const ursulaSeaWitchQueenI18n: Record<Languages, I18nProperties> = {
         title: "Shift 5",
       },
       {
-        title: "NOW",
-        description: "I AM THE RULER! Whenever this character quests, exert chosen character.",
+        title: "NOW I AM THE RULER!",
+        description: "Whenever this character quests, exert chosen character.",
       },
       {
         title: "YOU'LL LISTEN TO ME!",
@@ -33,7 +33,7 @@ export const ursulaSeaWitchQueenI18n: Record<Languages, I18nProperties> = {
       },
       {
         title: "Hört mir zu!",
-        description: "Andere Charaktere können nicht erschöpft werden um Lieder zu singen.",
+        description: "Andere Charaktere können nicht erschöpft werden, um Lieder zu singen.",
       },
     ],
   },

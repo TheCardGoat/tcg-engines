@@ -60,8 +60,17 @@ export const tsunamiOfNanyue: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
                   zones: ["field"],
                   player: "each-opponent",
                   filter: {
-                    kind: "object-state",
-                    state: "rested",
+                    kind: "all",
+                    filters: [
+                      {
+                        kind: "type",
+                        oneOf: ["ALLY"],
+                      },
+                      {
+                        kind: "object-state",
+                        state: "rested",
+                      },
+                    ],
                   },
                 },
               },
@@ -77,8 +86,17 @@ export const tsunamiOfNanyue: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
                 collection: {
                   zones: ["field"],
                   filter: {
-                    kind: "object-state",
-                    state: "rested",
+                    kind: "all",
+                    filters: [
+                      {
+                        kind: "type",
+                        oneOf: ["ALLY"],
+                      },
+                      {
+                        kind: "object-state",
+                        state: "rested",
+                      },
+                    ],
                   },
                 },
               },

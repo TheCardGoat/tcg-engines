@@ -31,6 +31,7 @@ export const honeyLemonTestingTheLimits: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_a3e52e47f3d942a6a0189244f2611c18",
+    tcgPlayer: "722443",
   },
   text: [
     {

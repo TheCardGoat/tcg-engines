@@ -39,6 +39,22 @@ export const swuGreenLeaderCrynydsSacrifice = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010153_EN_Green_Leader_c713b7d2c8.png",
     },
+    {
+      id: "4791307364",
+      artId: "swu-db:4791307364",
+      setCode: "ASH",
+      collectorNumber: "417",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/417.png",
+    },
+    {
+      id: "7105003646",
+      artId: "swu-db:7105003646",
+      setCode: "ASH",
+      collectorNumber: "655",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/655.png",
+    },
   ],
   abilities: [
     {

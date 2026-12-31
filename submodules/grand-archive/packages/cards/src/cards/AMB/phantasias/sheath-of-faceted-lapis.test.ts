@@ -103,3 +103,8 @@ describe("Sheath of Faceted Lapis — Class Bonus [Level 2+] linked power", () =
     });
   }
 });
+
+import { proveLinkedRestrictionOwner } from "../../../testing/linked-restriction-owner.ts";
+describe("Linked bonus restriction ownership", () => {
+  proveLinkedRestrictionOwner(sheathOfFacetedLapis, "weapon", "power", 2);
+});

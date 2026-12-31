@@ -17,7 +17,6 @@ describe("Agility token (HVY240)", () => {
 
     Bravo.endTurn();
     Dash.endTurn();
-    game.passBoth();
     expect(Bravo.zone("arena")).not.toContain(agility.canonicalId);
 
     Bravo.play(snatchRed);

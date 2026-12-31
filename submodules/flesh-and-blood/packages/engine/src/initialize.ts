@@ -2,6 +2,7 @@ import {
   DEFAULT_HERO_INTELLECT,
   fabCreatedObjectCanonicalId,
   registerFabCardDefinition,
+  startsEquippedFaceDown,
   type FabCardDefinitionInput,
   type FabRegisteredCardDefinition,
 } from "./cards.ts";
@@ -148,6 +149,7 @@ export function createFabMatchInitialState(input: InitializeFabMatchInput): FabM
     );
   }
   const heroCanonicalIdsByInstance: Record<string, string> = {};
+  const startsCloaked = new Set<string>();
   const publicCardIdentities = normalizeFabPublicCardIdentities(input.publicCardIdentities);
   let rngState: FabPrngState = seedFromString(input.seed);
   const cardDefinitions: Record<string, FabRegisteredCardDefinition> = Object.fromEntries(
@@ -184,16 +186,21 @@ export function createFabMatchInitialState(input: InitializeFabMatchInput): FabM
     zones.deck = shuffled.array;
     zones.inventory = [...(input.inventoryInstanceIds?.[playerId] ?? [])];
     const selectedArena = input.startingArena?.[playerId];
+    const heroDef = heroCanonicalId ? cardDefinitions[heroCanonicalId] : undefined;
     if (selectedArena) {
       for (const zone of ["head", "chest", "arms", "legs", "weapon1", "weapon2"] as const) {
         zones[zone] = [...(selectedArena[zone] ?? [])];
+        for (const id of zones[zone]) {
+          const key = input.cardsMaps.canonicalIdsByInstance[id];
+          const card = key ? cardDefinitions[key] : undefined;
+          if (card && startsEquippedFaceDown(card, heroDef)) startsCloaked.add(id);
+        }
       }
     }
 
     if (heroInstanceId) zones.heroZone = [heroInstanceId];
     containers.zonesByPlayerId[playerId] = zones;
     containers.arsenalZonesByPlayerId[playerId] = [{ id: `arsenal:${playerId}:0`, cardId: null }];
-    const heroDef = heroCanonicalId ? cardDefinitions[heroCanonicalId] : undefined;
     const life = input.startingLife ?? heroDef?.base.numeric.life ?? DEFAULT_FAB_STARTING_LIFE;
     const intellect =
       input.intellect?.[playerId] ?? heroDef?.base.numeric.intellect ?? DEFAULT_HERO_INTELLECT;
@@ -402,7 +409,7 @@ export function createFabMatchInitialState(input: InitializeFabMatchInput): FabM
         : { kind: "single" },
       cardPropertyState: { kind: "whole-card" },
       counters: [],
-      markers: startsInArsenal ? [{ kind: "face-down" }] : [],
+      markers: startsInArsenal || startsCloaked.has(instanceId) ? [{ kind: "face-down" }] : [],
       history: { moves: [] },
     };
   }

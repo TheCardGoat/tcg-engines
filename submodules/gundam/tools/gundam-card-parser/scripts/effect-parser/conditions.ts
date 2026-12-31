@@ -7,6 +7,47 @@ import { parseCardType, parseKeywordEffectName } from "./helpers.ts";
  */
 export function parseCondition(text: string): EffectCondition | undefined {
   const t = text.trim().toLowerCase();
+  if (
+    t ===
+    "a friendly unit paired with a pilot has destroyed an enemy unit with battle damage this turn"
+  ) {
+    return { type: "pairedUnitDestroyedEnemyInBattleThisTurn" };
+  }
+
+  const traitBase = t.match(/^a friendly \(([^)]+)\) base (?:is )?in play$/);
+  if (traitBase)
+    return {
+      type: "cardInZone",
+      owner: "friendly",
+      zone: "baseSection",
+      cardType: "base",
+      hasTrait: traitBase[1],
+      comparison: "gte",
+      count: 1,
+    };
+  const enemyLevel = t.match(/^an enemy unit that is lv\.?\s*(\d+) or (higher|lower) is in play$/);
+  if (enemyLevel)
+    return {
+      type: "cardInZone",
+      owner: "opponent",
+      zone: "battleArea",
+      cardType: "unit",
+      comparison: "gte",
+      count: 1,
+      attributeFilters: [
+        {
+          attribute: "level",
+          comparison: enemyLevel[2] === "higher" ? "gte" : "lte",
+          value: Number(enemyLevel[1]),
+        },
+      ],
+    };
+  const unitsPaid = t
+    .normalize("NFKC")
+    .match(/^you have paid a total of (\d+) or more for your units['’] effects this turn$/);
+  if (unitsPaid) return { type: "unitEffectResourcesPaidThisTurn", minimum: Number(unitsPaid[1]) };
+  if (/^you have drawn with an effect during this turn$/.test(t))
+    return { type: "drewByEffectThisTurn" };
 
   if (/^this Unit is rested$/i.test(text.trim())) return { type: "selfIsRested" };
 
@@ -44,6 +85,20 @@ export function parseCondition(text: string): EffectCondition | undefined {
       state: "rested",
     };
 
+  const otherFriendlyTraitCount = text.match(
+    /^(\d+) or more other friendly \(([^)]+)\) Units are in play$/i,
+  );
+  if (otherFriendlyTraitCount) {
+    return {
+      type: "unitCount",
+      owner: "friendly",
+      comparison: "gte",
+      count: Number.parseInt(otherFriendlyTraitCount[1], 10),
+      hasTrait: otherFriendlyTraitCount[2].toLowerCase(),
+      excludeSelf: true,
+    };
+  }
+
   const otherRestedUnitsInPlayM = text.match(
     /(\d+) or more other rested (?:friendly )?Units? (?:are )?in play/i,
   );
@@ -56,6 +111,26 @@ export function parseCondition(text: string): EffectCondition | undefined {
       state: "rested",
       excludeSelf: true,
     };
+
+  const unitPairedWithPilotLevel = t.match(
+    /^you have a \(([^)]+)\) unit paired with a pilot that is lv\.?(\d+) or (lower|higher) in play$/,
+  );
+  if (unitPairedWithPilotLevel) {
+    return {
+      type: "unitCount",
+      owner: "friendly",
+      count: 1,
+      comparison: "gte",
+      hasTrait: unitPairedWithPilotLevel[1],
+      attributeFilters: [
+        {
+          attribute: "pairedPilotLevel",
+          comparison: unitPairedWithPilotLevel[3] === "lower" ? "lte" : "gte",
+          value: Number(unitPairedWithPilotLevel[2]),
+        },
+      ],
+    };
+  }
 
   // ── Compound: "A and B" ──────────────────────────────────────────────────
   // Checked FIRST so that compound conditions like "this Unit has 5+ AP and it is
@@ -144,9 +219,21 @@ export function parseCondition(text: string): EffectCondition | undefined {
   if (selfTraitM) return { type: "selfHasTrait", trait: selfTraitM[1].toLowerCase() };
 
   // Paired Pilot wording: "this is a/an (CB) Unit"
+  const pairedTraits = text.match(/^this is an? ((?:\([^)]+\)\/)+\([^)]+\)) Unit$/i);
+  if (pairedTraits) {
+    return {
+      type: "or",
+      conditions: Array.from(pairedTraits[1].matchAll(/\(([^)]+)\)/g), (match) => ({
+        type: "selfHasTrait" as const,
+        trait: match[1].toLowerCase(),
+      })),
+    };
+  }
   const pairedHostTraitM = text.match(/this is an? \(([^)]+)\) Unit/i);
   if (pairedHostTraitM) return { type: "selfHasTrait", trait: pairedHostTraitM[1].toLowerCase() };
 
+  if (/^no enemy Units have attacked this turn$/i.test(t))
+    return { type: "noEnemyUnitsAttackedThisTurn" };
   // isTurn: "if it is your turn" / "during your turn"
   if (t.match(/\bit is your turn\b/) || t.match(/\bduring your turn\b/))
     return { type: "isTurn", whose: "friendly" };
@@ -533,6 +620,23 @@ export function parseCondition(text: string): EffectCondition | undefined {
       count: 1,
       state: "rested",
     };
+
+  if (/^you have any Shields in play$/i.test(text)) {
+    return { type: "shieldCount", owner: "friendly", comparison: "gte", count: 1 };
+  }
+
+  const lowShields = text.match(/^there is a player with (\d+) or less Shields?$/i);
+  if (lowShields) {
+    const count = Number.parseInt(lowShields[1], 10);
+    // Q442–445: either player qualifies. A Base is not a Shield.
+    return {
+      type: "or",
+      conditions: [
+        { type: "shieldCount", owner: "friendly", comparison: "lte", count },
+        { type: "shieldCount", owner: "opponent", comparison: "lte", count },
+      ],
+    };
+  }
 
   const enemyShieldM = text.match(/there are (\d+) or less enemy Shields?/i);
   if (enemyShieldM)

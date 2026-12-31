@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { gazellePopDivaI18n } from "./004-gazelle-pop-diva.i18n";
+
 import { singer } from "../../../helpers/abilities/singer";
 
 export const gazellePopDiva: CharacterCard = {
@@ -30,6 +31,10 @@ export const gazellePopDiva: CharacterCard = {
   willpower: 3,
   lore: 1,
   inkable: false,
+  externalIds: {
+    lorcast: "crd_916a27d454994d7ca59769b67a7866ee",
+    tcgPlayer: "722354",
+  },
   text: "Singer 4",
   classifications: ["Dreamborn", "Ally"],
   abilities: [singer(4)],

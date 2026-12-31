@@ -4,7 +4,8 @@ export const tHyGogg013: UnitCard = {
   cardNumber: "T-013",
   name: "Hy-Gogg",
   type: "unit",
-  traits: ["zeon"],
+  // Bandai erratum for T-013. https://www.gundam-gcg.com/en/news/01_204.html
+  traits: ["cyclops team"],
   canonicalId: "T-013",
   slug: "hy-gogg/t-013",
   printings: [

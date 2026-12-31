@@ -17,9 +17,9 @@ export const belleUntrainedMysticI18n: Record<Languages, I18nProperties> = {
     version: "Ungeübte Mystikerin",
     text: [
       {
-        title: "Hier. Tue's nicht",
+        title: "Hier. Tu's nicht",
         description:
-          "Wenn du diesen Charakter ausspielst, verschiebe 1 Schadensmarker von einem Charakter deiner Wahl zu einem gegnerischen Charakter deiner Wahl.",
+          "Wenn du diesen Charakter ausspielst, verschiebe bis zu 1 Schadensmarker von einem Charakter deiner Wahl zu einem gegnerischen Charakter deiner Wahl.",
       },
     ],
   },
@@ -30,7 +30,7 @@ export const belleUntrainedMysticI18n: Record<Languages, I18nProperties> = {
       {
         title: "Allons, restez tranquille",
         description:
-          "Lorsque vous jouez ce personnage, choisissez un personnage et déplacez jusqu'à 1 de ses jetons Dommage sur un personnage adverse de votre choix.",
+          "Lorsque vous jouez ce personnage, choisissez un personnage et déplacez jusqu'à 1 de ses dommages sur un personnage adverse de votre choix.",
       },
     ],
   },

@@ -1,3 +1,4 @@
+import { declareResolvedAttack, passEffectsStack } from "../../../testing/decisions.ts";
 import { describe, expect, it } from "vitest";
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 import type { GrandArchiveAbilityDefinition, GrandArchiveCard } from "@tcg/grand-archive-types";
@@ -105,18 +106,13 @@ describe("Overwhelming Swing — restricted unpreventable combat damage", () => 
           .slice(0, 6)
           .map((card) => ({ kind: "card", cardId: card.objectId })),
       });
-      expect(game.resolveStackUntilChoice()).toBe("decision");
-      player.executeLegal(
-        (candidate) =>
-          candidate.command.move === "answer-decision" &&
-          typeof candidate.command.answer === "object" &&
-          candidate.command.answer !== null &&
-          "attackerId" in candidate.command.answer &&
-          candidate.command.answer.attackerId === attacker.objectId &&
-          !("delegatePlayerId" in candidate.command.answer) &&
-          "targetIds" in candidate.command.answer &&
-          Array.isArray(candidate.command.answer.targetIds) &&
-          candidate.command.answer.targetIds.includes(target.objectId),
+      passEffectsStack(game);
+      expect(game.state.decision?.kind).toBe("declare-resolved-attack");
+      expect(game.legalCommands(player.id)).toHaveLength(1);
+      declareResolvedAttack(
+        game,
+        attacker.objectId,
+        target.objectId,
         "declare Overwhelming Swing against the preventing champion",
       );
       game.resolveCombatWithoutRetaliation();

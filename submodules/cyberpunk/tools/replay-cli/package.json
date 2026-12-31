@@ -8,7 +8,7 @@
   },
   "type": "module",
   "scripts": {
-    "check-types": "tsc --noEmit",
+    "check-types": "bun check --no-script",
     "start": "bun ./src/cli.ts",
     "test": "vp test run"
   },

@@ -30,8 +30,6 @@ const actions: readonly CardInteractionAction[] = [
   { id: "disabled", sourceEntityIds: [card.id], label: "Disabled", disabledReason: "No priority" },
 ];
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;
 

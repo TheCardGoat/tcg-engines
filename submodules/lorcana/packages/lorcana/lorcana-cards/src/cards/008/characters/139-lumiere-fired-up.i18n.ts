@@ -12,7 +12,7 @@ export const lumiereFiredUpI18n: Record<Languages, I18nProperties> = {
         title: "Evasive, Ward",
       },
       {
-        title: "SACREBLEU!:",
+        title: "SACREBLEU!",
         description:
           "Whenever one of your items is banished, this character gets +1 {L} this turn.",
       },
@@ -83,7 +83,7 @@ export const lumiereFiredUpI18n: Record<Languages, I18nProperties> = {
         title: "Evasivo, pupilo",
       },
       {
-        title: "¡SACRBLEU!:",
+        title: "¡SACREBLEU!",
         description:
           "Cada vez que uno de tus objetos es desterrado, este personaje obtiene +1 {L} este turno.",
       },

@@ -30,14 +30,14 @@ describe("Gameplay guide specification coverage", () => {
         ],
       },
       {
-        gigArea: [{ dieType: "d20", faceValue: 20 }],
+        gigArea: [{ dieType: "d10", faceValue: 10 }],
       },
     );
 
     expect(engine.getGigCount(P1)).toBe(2);
     expect(engine.getStreetCred(P1)).toBe(13);
     expect(engine.getGigCount(P2)).toBe(1);
-    expect(engine.getStreetCred(P2)).toBe(20);
+    expect(engine.getStreetCred(P2)).toBe(10);
   });
 
   it("ends for deck-out before opening a start-phase gain-a-gig choice", () => {

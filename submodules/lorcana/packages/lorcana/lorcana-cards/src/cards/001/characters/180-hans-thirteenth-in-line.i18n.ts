@@ -6,9 +6,8 @@ export const hansThirteenthInLineI18n: Record<Languages, I18nProperties> = {
     version: "Thirteenth in Line",
     text: [
       {
-        title: "STAGE",
-        description:
-          "A LITTLE ACCIDENT Whenever this character quests, you may deal 1 damage to chosen character.",
+        title: "STAGE A LITTLE ACCIDENT",
+        description: "Whenever this character quests, you may deal 1 damage to chosen character.",
       },
     ],
   },

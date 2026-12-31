@@ -35,6 +35,22 @@ export const swuANewOrder = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010264_EN_A_New_Order_c37f1e97fa.png",
     },
+    {
+      id: "4450782565",
+      artId: "swu-db:4450782565",
+      setCode: "ASH",
+      collectorNumber: "766",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/766.png",
+    },
+    {
+      id: "7830388358",
+      artId: "swu-db:7830388358",
+      setCode: "ASH",
+      collectorNumber: "528",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/528.png",
+    },
   ],
   abilities: [
     ability.action({

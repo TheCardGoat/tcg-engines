@@ -48,6 +48,20 @@ describe("Hailfinch — attack declaration tax", () => {
     const attackers = opponent.cards(woodlandSquirrels, { zone: "field" });
     const payments = opponent.cards(woodlandSquirrels, { zone: "hand" });
     const before = game.state;
+    const attacks = game
+      .legalCommands(opponent.id)
+      .flatMap(({ command }) =>
+        command.move === "declare-attack" &&
+        command.attackerId === attackers[0]!.objectId &&
+        command.targetIds.includes(finch.objectId)
+          ? [command]
+          : [],
+      );
+    expect(attacks).toHaveLength(3);
+    for (const attack of attacks) {
+      expect(attack.reservePayment).toHaveLength(2);
+      expect(attack.delegatePlayerId).toBeUndefined();
+    }
     expect(() => opponent.declareAttack(attackers[0]!, finch)).toThrow();
     expect(game.state).toEqual(before);
     opponent.declareAttack(attackers[0]!, finch, {
@@ -56,7 +70,7 @@ describe("Hailfinch — attack declaration tax", () => {
         .map((ref) => ({ kind: "card" as const, cardId: ref.objectId })),
     });
     game.resolveCombatWithoutRetaliation();
-    expect(game.state.objects[finch.objectId]!.damage).toBe(1);
+    expect(game.markedDamage(finch.objectId)).toBe(1);
     expect(opponent.zone("memory")).toHaveLength(2);
 
     const wait = game.waitState();
@@ -64,7 +78,7 @@ describe("Hailfinch — attack declaration tax", () => {
       game.player(wait.playerId).pass();
     opponent.declareAttack(attackers[1]!, game.player("player-one").card(champion));
     game.resolveCombatWithoutRetaliation();
-    expect(game.state.objects[game.player("player-one").card(champion).objectId]!.damage).toBe(1);
+    expect(game.markedDamage(game.player("player-one").card(champion).objectId)).toBe(1);
   });
 });
 

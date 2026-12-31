@@ -1,12 +1,14 @@
+import { cardListForSeries } from "../src/scrapers/official.ts";
+import { reviewOfficialPrinting } from "../src/errata.ts";
+import { appendPrintings } from "../src/append-printings.ts";
 import { renderAlternateNames } from "../src/alternate-names.ts";
-// One-off import: generate card definitions for catalog ids that are missing
-// from the checked-in catalog but present in an optcgapi.com snapshot.
+// Generate missing definitions from a Bandai snapshot or the legacy optcgapi format.
 //
-//   node --experimental-strip-types scripts/import-missing-cards.ts [--write]
+//   node scripts/import-missing-cards.ts [--append-printings] [--write]
 //
 // Without --write the script only prints the import plan. Snapshot layout and
 // caveats: ../snapshots/2026-09-18/README.md.
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { OPCard, OPCardType, OPRarity } from "@tcg/op-types";
@@ -17,7 +19,8 @@ import type { RawOPCard } from "../src/types/scraper.ts";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const CARDS_DIR = join(__dirname, "../../../packages/cards/src/cards");
-const SNAPSHOT_DIR = join(__dirname, "../snapshots/2026-09-18");
+const SNAPSHOT_DIR = process.env.OP_API_SNAPSHOT_DIR ?? join(__dirname, "../snapshots/2026-09-18");
+const official = existsSync(join(SNAPSHOT_DIR, "series.json"));
 const WRITE = process.argv.includes("--write");
 
 const TYPE_DIRS: Record<Exclude<OPCardType, "don">, string> = {
@@ -31,9 +34,26 @@ const TYPE_DIRS: Record<Exclude<OPCardType, "don">, string> = {
 // product for. Entries for an id are only taken from primary products so
 // bundled reprints in other products cannot create phantom printings.
 const PRODUCT_PREFIXES: Record<string, string[]> = {};
-const REPORT_FILES = new Set(["missing-vs-catalog.json", "import-report.json"]);
-for (const name of readdirSync(SNAPSHOT_DIR)) {
-  if (!name.endsWith(".json") || REPORT_FILES.has(name)) continue;
+const REPORT_FILES = new Set([
+  "missing-vs-catalog.json",
+  "import-report.json",
+  "series.json",
+  "regulations.json",
+]);
+const files = readdirSync(SNAPSHOT_DIR)
+  .filter((name) => name.endsWith(".json") && !REPORT_FILES.has(name))
+  .sort();
+if (files.length === 0) throw new Error("Empty snapshot");
+if (files.some((file) => /^\d+\.json$/.test(file))) {
+  if (!official) throw new Error("Incomplete Bandai snapshot, missing series.json");
+  const series: { id: string }[] = JSON.parse(
+    readFileSync(join(SNAPSHOT_DIR, "series.json"), "utf8"),
+  );
+  if (series.length !== files.length || !series.every(({ id }) => files.includes(`${id}.json`))) {
+    throw new Error("Series manifest does not match the snapshot");
+  }
+}
+for (const name of files) {
   const product = name.replace(/\.json$/, "");
   PRODUCT_PREFIXES[product] = [product.replace(/-/g, "")];
 }
@@ -142,15 +162,23 @@ function idPrefix(id: string): string {
   return id.split("-")[0]!;
 }
 
-function localIds(): Set<string> {
-  const ids = new Set<string>();
+function readLocalDefinitions() {
+  const sources = new Map<string, string>();
+  const owners = new Map<string, string>();
   for (const typeDir of [...Object.values(TYPE_DIRS), "don"]) {
     const dir = join(CARDS_DIR, typeDir);
     for (const entry of readdirSync(dir)) {
       if (!entry.endsWith(".ts") || entry === "index.ts") continue;
-      const text = readFileSync(join(dir, entry), "utf8");
+      if (entry.endsWith(".i18n.ts")) continue;
+      const path = join(dir, entry);
+      const text = readFileSync(path, "utf8");
+      const canonical = /^\s*canonicalId:\s*"([^"]+)"/m.exec(text)?.[1];
+      if (!canonical || sources.has(canonical)) throw new Error("Invalid canonical id: " + path);
+      sources.set(canonical, path);
       for (const match of text.matchAll(/^\s*id:\s*"([^"]+)"/gm)) {
-        ids.add(match[1]!);
+        const owner = owners.get(match[1]!);
+        if (owner && owner !== canonical) throw new Error("Conflicting owners for " + match[1]);
+        owners.set(match[1]!, canonical);
       }
     }
   }
@@ -158,10 +186,10 @@ function localIds(): Set<string> {
     join(CARDS_DIR, "../legacy-printing-id-aliases.generated.ts"),
     "utf8",
   );
-  for (const match of legacy.matchAll(/"([^"]+)":\s*"/g)) {
-    ids.add(match[1]!);
+  for (const match of legacy.matchAll(/"([^"]+)":\s*"([^"]+)"/g)) {
+    if (!owners.has(match[1]!)) owners.set(match[1]!, match[2]!);
   }
-  return ids;
+  return { owners, sources };
 }
 
 interface SnapshotEntry {
@@ -171,11 +199,14 @@ interface SnapshotEntry {
 
 function loadSnapshot(): Map<string, SnapshotEntry[]> {
   const byId = new Map<string, SnapshotEntry[]>();
-  for (const name of readdirSync(SNAPSHOT_DIR)) {
-    if (!name.endsWith(".json") || REPORT_FILES.has(name)) continue;
+  for (const name of files) {
     const product = name.replace(/\.json$/, "");
-    const raws = JSON.parse(readFileSync(join(SNAPSHOT_DIR, name), "utf8")) as RawOPCard[];
-    for (const raw of raws) {
+    const raws: RawOPCard[] = JSON.parse(readFileSync(join(SNAPSHOT_DIR, name), "utf8"));
+    if (!Array.isArray(raws) || !raws.length) throw new Error(`Invalid snapshot ${name}`);
+    for (const captured of raws) {
+      // Validate existing numbers as well as additions, before deduplicating alternate art.
+      const raw = official ? reviewOfficialPrinting(captured) : captured;
+      if (!/^[A-Z]+\d*-\d+$/.test(raw.card_set_id)) throw new Error(`Invalid card id in ${name}`);
       const existing = byId.get(raw.card_set_id) ?? [];
       const duplicate = existing.some(
         (candidate) =>
@@ -189,6 +220,11 @@ function loadSnapshot(): Map<string, SnapshotEntry[]> {
 }
 
 function pickEntries(id: string, entries: SnapshotEntry[]): SnapshotEntry[] {
+  if (official) {
+    return [...entries].sort((a, b) =>
+      (a.raw.card_image_id ?? "").localeCompare(b.raw.card_image_id ?? "", "en", { numeric: true }),
+    );
+  }
   const prefix = idPrefix(id);
   const primary = entries.filter((entry) => PRODUCT_PREFIXES[entry.product]?.includes(prefix));
   const pool = primary.length > 0 ? primary : entries;
@@ -245,7 +281,8 @@ function renderPrintings(
   const lines = ["  printings: ["];
   entries.forEach((entry, index) => {
     const suffix = index === 0 ? "" : `_p${index}`;
-    const printingId = `${id}${suffix}`;
+    const printingId = official ? entry.raw.card_image_id : `${id}${suffix}`;
+    if (!printingId) throw new Error(`Missing printing id for ${id}`);
     const artId = entry.raw.card_image_id ?? printingId;
     const rarity = RARITY_MAP[entry.raw.rarity.trim().toUpperCase()] ?? "P";
     const label = entry.raw.card_name === clean ? undefined : entry.raw.card_name;
@@ -288,8 +325,31 @@ function numericFields(card: OPCard): Array<[string, number | undefined]> {
 }
 
 function main(): void {
-  const known = localIds();
+  const { owners: known, sources } = readLocalDefinitions();
+  const append = process.argv.includes("--append-printings");
+  if (append && !official) throw new Error("--append-printings requires a Bandai series manifest");
   const upstream = loadSnapshot();
+  const rulePath = join(SNAPSHOT_DIR, "regulations.json");
+  const ruleTarget = join(CARDS_DIR, "../regulations.generated.json");
+  const rules = official ? readFileSync(rulePath, "utf8") : null;
+  if (rules !== null) {
+    // A missing series or discontinued product must never legalize its
+    // retained definitions by silently dropping them from the rotation list.
+    for (const id of sources.keys()) {
+      if (/^[A-Z]+\d*-\d{3}$/.test(id) && !id.startsWith("DON-") && !upstream.has(id))
+        throw new Error(`No Bandai block data for ${id}`);
+    }
+    const data: unknown = JSON.parse(rules);
+    if (
+      !data ||
+      typeof data !== "object" ||
+      !("cardCount" in data) ||
+      data.cardCount !== upstream.size
+    )
+      throw new Error("Regulation snapshot does not match the card numbers");
+  }
+  const rulesChanged =
+    rules !== null && (!existsSync(ruleTarget) || readFileSync(ruleTarget, "utf8") !== rules);
   const missing = [...upstream.keys()]
     .filter((id) => !known.has(id) && !known.has(id.toLowerCase()))
     .sort();
@@ -303,11 +363,52 @@ function main(): void {
     errors: [],
   };
   const indexAppends = new Map<string, string[]>();
+  const pending = new Map<string, string>();
+
+  const updates = new Map<string, string>();
+  if (append) {
+    for (const [id, rows] of upstream) {
+      const file = sources.get(id);
+      const additions = pickEntries(id, rows).filter(({ raw, product }) => {
+        const printing = raw.card_image_id;
+        if (
+          !printing ||
+          !(printing === id || printing.startsWith(id + "_")) ||
+          raw.card_image !==
+            new URL("/images/cardlist/card/" + printing + ".png", cardListForSeries(product))
+              .href ||
+          !RARITY_MAP[raw.rarity]
+        )
+          throw new Error("Check Bandai printing " + printing);
+        const owner = known.get(printing);
+        if (owner && owner !== id)
+          throw new Error(printing + " belongs to " + id + ", found on " + owner);
+        return !owner;
+      });
+      if (!file || !additions.length) continue;
+      const entries = renderPrintings(
+        id,
+        idPrefix(id),
+        id.split("-")[1]!,
+        additions,
+        additions[0]!.raw.card_name,
+      );
+      updates.set(
+        file,
+        appendPrintings(
+          readFileSync(file, "utf8"),
+          id,
+          entries.split("\n").slice(1, -1).join("\n"),
+        ),
+      );
+      report.printingsAdded += additions.length;
+    }
+  }
 
   for (const id of missing) {
     const entries = pickEntries(id, upstream.get(id)!);
     const base = entries[0]!;
-    const clean = cleanName(base.raw.card_name);
+    const clean = official ? base.raw.card_name : cleanName(base.raw.card_name);
     if (!clean) {
       report.errors.push(
         `${id}: cleaned name is empty (raw ${JSON.stringify(base.raw.card_name)})`,
@@ -318,9 +419,9 @@ function main(): void {
     let card: OPCard;
     try {
       card = normalize({
-        ...sanitizeRaw(base.raw),
+        ...(official ? base.raw : sanitizeRaw(base.raw)),
         card_name: clean,
-        ...OVERRIDES[id],
+        ...(!official && OVERRIDES[id]),
       });
     } catch (error) {
       report.errors.push(`${id}: ${(error as Error).message}`);
@@ -337,7 +438,8 @@ function main(): void {
     const collectorNumber = id.split("-").at(-1) ?? id;
     const slug = `${slugify(clean)}/${idLower}`;
     const exportName = setCode.toLowerCase() + camelWords(clean) + collectorNumber;
-    const typeDir = TYPE_DIRS[card.cardType as Exclude<OPCardType, "don">];
+    if (card.cardType === "don") throw new Error(`Unexpected DON!! product ${id}`);
+    const typeDir = TYPE_DIRS[card.cardType];
     const fileName = `${idLower}-${slugify(clean)}`;
 
     const printedText = joinPrintedAbilityText({
@@ -407,15 +509,23 @@ function main(): void {
     const exportLine = `export { ${exportName} } from "./${fileName}.ts";`;
     indexAppends.set(typeDir, [...(indexAppends.get(typeDir) ?? []), exportLine]);
 
-    if (WRITE) {
-      writeFileSync(join(CARDS_DIR, typeDir, `${fileName}.ts`), lines.join("\n"));
-      writeFileSync(join(CARDS_DIR, typeDir, `${fileName}.i18n.ts`), i18nLines.join("\n"));
-    } else {
+    pending.set(join(CARDS_DIR, typeDir, `${fileName}.ts`), lines.join("\n"));
+    pending.set(join(CARDS_DIR, typeDir, `${fileName}.i18n.ts`), i18nLines.join("\n"));
+    if (!WRITE) {
       console.log(`plan: ${typeDir}/${fileName}.ts (${id} ${clean})`);
     }
   }
 
-  if (WRITE) {
+  if (
+    WRITE &&
+    report.errors.length === 0 &&
+    (pending.size > 0 || updates.size > 0 || rulesChanged)
+  ) {
+    for (const file of pending.keys()) {
+      if (existsSync(file)) throw new Error(`Refusing to overwrite ${file}`);
+    }
+    for (const [file, contents] of updates) writeFileSync(file, contents);
+    for (const [file, contents] of pending) writeFileSync(file, contents, { flag: "wx" });
     for (const [typeDir, exportLines] of indexAppends) {
       const indexPath = join(CARDS_DIR, typeDir, "index.ts");
       const existing = readFileSync(indexPath, "utf8");
@@ -425,9 +535,12 @@ function main(): void {
         : `${existing}\n${sorted.join("\n")}\n`;
       writeFileSync(indexPath, next);
     }
+    if (rulesChanged) writeFileSync(ruleTarget, rules);
     writeFileSync(join(SNAPSHOT_DIR, "import-report.json"), JSON.stringify(report, null, 2));
   }
 
+  if (official) console.log(`regulations: ${rulesChanged ? "update" : "unchanged"}`);
+  console.log(`existing definitions with new printings: ${updates.size}`);
   console.log(`imported: ${report.imported}`);
   console.log(`per category: ${JSON.stringify(report.perCategory)}`);
   console.log(`per product prefix: ${JSON.stringify(report.perProduct)}`);
@@ -436,6 +549,7 @@ function main(): void {
   if (report.unparsedEffects.length > 0) console.log(report.unparsedEffects.join(" "));
   console.log(`errors: ${report.errors.length}`);
   for (const error of report.errors) console.log(`  - ${error}`);
+  if (report.errors.length) process.exitCode = 1;
 }
 
 main();

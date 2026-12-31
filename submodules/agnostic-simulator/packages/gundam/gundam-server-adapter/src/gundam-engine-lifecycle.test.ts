@@ -456,7 +456,12 @@ describe("gundamRestoreEngine", () => {
     expect(state.ctx.zones.private.zoneCards["hand:p1"]).toEqual(drawn);
   });
 
-  it("restores the setup EX Resource definition after a snapshot round trip", async () => {
+  // The printing supplies the art. The saved token supplies the gameplay fields.
+  const tokens = [
+    { cardNumber: "T-001", imageUrl: "https://cdn.tcg.online/public/gundam/cards/t/T-001.webp" },
+    { cardNumber: "T-999", imageUrl: "" },
+  ];
+  it.each(tokens)("restores the EX Resource and $cardNumber", async ({ cardNumber, imageUrl }) => {
     const cardsMaps = sectionedCardsMaps(["p1", "p2"], "ST03-005");
     const created = await gundamCreateServerEngine({
       gameSlug: "gundam",
@@ -517,7 +522,7 @@ describe("gundamRestoreEngine", () => {
         ap: 2,
         hp: 3,
         deployState: "active",
-        printedCardNumber: "T-001",
+        printedCardNumber: cardNumber,
         keywordEffects: [{ keyword: "Blocker" }],
       },
     };
@@ -544,10 +549,10 @@ describe("gundamRestoreEngine", () => {
     ).toMatchObject({
       type: "unit",
       name: "Test Unit",
-      cardNumber: "T-001",
+      cardNumber,
       ap: 2,
       hp: 3,
-      printings: [{ imageUrl: "" }],
+      printings: [{ cardNumber, imageUrl }],
       effect: "-",
       keywordEffects: [{ keyword: "Blocker" }],
     });

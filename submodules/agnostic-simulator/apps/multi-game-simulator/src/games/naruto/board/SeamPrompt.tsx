@@ -3,7 +3,6 @@
  * end-turn button / choice cancel chip. aria-live announces prompt changes.
  */
 
-import { cardImageUrl } from "../projection/labels.ts";
 import animations from "./animations.module.css";
 import classes from "./board.module.css";
 import { NarutoCardImage } from "./NarutoCardImage.tsx";
@@ -61,12 +60,7 @@ export function SeamPrompt({ kit, sticky = false }: SeamPromptProps) {
               className={classes.chainLink}
               title={`${link.name} (link ${link.link})`}
             >
-              <NarutoCardImage
-                src={cardImageUrl(link.cardId)}
-                alt=""
-                draggable={false}
-                fallbackLabel={link.name}
-              />
+              <NarutoCardImage cardId={link.cardId} title={link.name} />
               <span className={classes.chainNumber}>{link.link}</span>
               {link.name}
             </span>

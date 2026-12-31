@@ -6,9 +6,9 @@ export const belleStrangeButSpecialI18n: Record<Languages, I18nProperties> = {
     version: "Strange but Special",
     text: [
       {
-        title: "READ",
+        title: "READ A BOOK",
         description:
-          "A BOOK During your turn, you may put an additional card from your hand into your inkwell facedown.",
+          "During your turn, you may put an additional card from your hand into your inkwell facedown.",
       },
       {
         title: "MY FAVORITE PART!",

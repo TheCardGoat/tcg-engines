@@ -5,7 +5,7 @@ export const op14eb04KouzukiSukiyaki014: CharacterCard = {
   id: "EB04-014",
   canonicalId: "EB04-014",
   slug: "kouzuki-sukiyaki",
-  name: "Kouzuki Sukiyaki",
+  name: "Kozuki Sukiyaki",
   printings: [
     {
       id: "EB04-014",

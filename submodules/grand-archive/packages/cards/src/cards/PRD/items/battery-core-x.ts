@@ -109,6 +109,7 @@ export const batteryCoreX: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
               },
               change: {
                 kind: "numeric",
+                amountTiming: "resolution",
                 property: "power",
                 operation: "add",
                 amount: {

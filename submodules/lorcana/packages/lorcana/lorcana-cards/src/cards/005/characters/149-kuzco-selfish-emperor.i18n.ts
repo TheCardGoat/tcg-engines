@@ -11,9 +11,9 @@ export const kuzcoSelfishEmperorI18n: Record<Languages, I18nProperties> = {
           "When you play this character, you may put chosen item or location into its player's inkwell facedown and exerted.",
       },
       {
-        title: "BY INVITE ONLY 4",
+        title: "BY INVITE ONLY",
         description:
-          "{I} — Your other characters gain Resist +1 until the start of your next turn.",
+          "4 {I} — Your other characters gain Resist +1 until the start of your next turn.",
       },
     ],
   },

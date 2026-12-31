@@ -45,8 +45,9 @@ export const belleBeastCertainAsTheSunIconic: CharacterCard = {
       description: "Whenever this character quests, ready all cards in your inkwell.",
     },
     {
-      title: "APPRECIATIVE AUDIENCE 6",
-      description: "{I} — Ready your other characters. They can't quest for the rest of this turn.",
+      title: "APPRECIATIVE AUDIENCE",
+      description:
+        "6 {I} — Ready your other characters. They can't quest for the rest of this turn.",
     },
   ],
   classifications: ["Storyborn", "Team", "Hero", "Prince", "Princess"],

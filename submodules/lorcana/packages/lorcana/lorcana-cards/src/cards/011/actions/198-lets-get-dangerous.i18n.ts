@@ -17,11 +17,29 @@ export const letsGetDangerousI18n: Record<Languages, I18nProperties> = {
   },
   fr: {
     name: "Cette chanson craint un mask",
-    text: "Chaque joueur mélange sa pioche, puis révèle la carte du dessus de sa pioche. Chaque joueur qui révèle une carte Personnage peut jouer ce personnage gratuitement. Sinon, placez les cartes révélées sous la pioche de leur propriétaire.",
+    text: [
+      {
+        title:
+          "(Vous pouvez {E} un personnage coûtant 4 ou plus pour chanter cette chanson gratuitement.)",
+      },
+      {
+        title:
+          "Chaque joueur mélange sa pioche, puis révèle la carte du dessus de sa pioche. Chaque joueur qui révèle une carte Personnage peut jouer ce personnage gratuitement. Sinon, placez les cartes révélées sous la pioche de leur propriétaire.",
+      },
+    ],
   },
   it: {
     name: "Dagli Addosso, Duck",
-    text: "Ogni giocatore mescola il suo mazzo e poi rivela la prima carta. Ogni giocatore che ha rivelato una carta personaggio può giocare quel personaggio gratis. Altrimenti, metti le carte rivelate in fondo al mazzo dei loro giocatori.",
+    text: [
+      {
+        title:
+          "(Un personaggio con costo 4 o superiore può {E} per cantare questa canzone gratis.)",
+      },
+      {
+        title:
+          "Ogni giocatore mescola il suo mazzo e poi rivela la prima carta. Ogni giocatore che ha rivelato una carta personaggio può giocare quel personaggio gratis. Altrimenti, metti le carte rivelate in fondo al mazzo dei loro giocatori.",
+      },
+    ],
   },
   es: {
     name: "Pongámonos peligrosos",

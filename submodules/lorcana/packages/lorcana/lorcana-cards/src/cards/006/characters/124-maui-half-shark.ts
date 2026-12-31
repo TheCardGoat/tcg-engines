@@ -40,7 +40,7 @@ export const mauiHalfshark: CharacterCard = {
       title: "Evasive",
     },
     {
-      title: "CHEEEEOHOOOO!",
+      title: "CHEEEEHOOOO!",
       description:
         "Whenever this character challenges another character, you may return an action card from your discard to your hand.",
     },
@@ -63,8 +63,8 @@ export const mauiHalfshark: CharacterCard = {
         type: "optional",
       },
       id: "rcf-2",
-      name: "CHEEEEOHOOOO!",
-      text: "CHEEEEOHOOOO! Whenever this character challenges another character, you may return an action card from your discard to your hand.",
+      name: "CHEEEEHOOOO!",
+      text: "CHEEEEHOOOO! Whenever this character challenges another character, you may return an action card from your discard to your hand.",
       trigger: {
         event: "challenge",
         on: "SELF",

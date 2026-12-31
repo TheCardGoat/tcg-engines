@@ -82,7 +82,8 @@ export interface TrashFromHandCost {
 
 export interface TrashLifeCost {
   cost: "trashLife";
-  amount: number;
+  /** All remaining cards. At least one must be available to pay. */
+  amount: number | "all";
   position?: "top" | "bottom" | "choice";
 }
 
@@ -152,7 +153,8 @@ export interface AddCharacterToLifeCost {
 
 export interface AddLifeToHandCost {
   cost: "addLifeToHand";
-  amount: number;
+  /** All remaining cards. At least one must be available to pay. */
+  amount: number | "all";
   position?: "top" | "bottom" | "choice";
 }
 

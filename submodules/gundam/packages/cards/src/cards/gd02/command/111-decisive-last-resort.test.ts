@@ -107,7 +107,7 @@ describe("Decisive Last Resort (GD02-111)", () => {
     expectFailure(p1.playCommand(gd02DecisiveLastResort111), "NO_LEGAL_TARGETS");
   });
 
-  it("cannot exile six cards when there is no enemy Unit to destroy", () => {
+  it("10-1-8-1-2 exiles six cards even when no enemy Unit remains for the follow-up", () => {
     const trashCards = purpleTrash(6);
     const engine = GundamTestEngine.create({
       hand: [gd02DecisiveLastResort111],
@@ -117,12 +117,11 @@ describe("Decisive Last Resort (GD02-111)", () => {
     const p1 = engine.asPlayer(PLAYER_ONE);
     const trashIds = p1.getCardsInZone("trash");
 
-    expectFailure(p1.playCommand(gd02DecisiveLastResort111), "PRECONDITION_FAILED");
-
-    expect(p1.getCardZone(gd02DecisiveLastResort111)).toBe(`hand:${PLAYER_ONE}`);
-    for (const trashId of trashIds) {
-      expect(p1.getCardZone(trashId)).toBe(`trash:${PLAYER_ONE}`);
-    }
+    expectSuccess(p1.playCommand(gd02DecisiveLastResort111));
+    expectSuccess(p1.resolveEffect({ targets: trashIds }));
+    expect(p1.getCardsInZone("removalArea")).toEqual(trashIds);
+    expect(p1.getCardZone(gd02DecisiveLastResort111)).toBe(`trash:${PLAYER_ONE}`);
+    expect(p1.getBoardView().pendingChoice).toBeUndefined();
   });
 
   it("cannot be played during a legally reached Action step", () => {

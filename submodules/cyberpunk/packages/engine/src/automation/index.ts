@@ -13,10 +13,11 @@ export type {
   TurnResult,
 } from "./types.ts";
 
-export { AIPlayer, type AIPlayerOptions } from "./ai-player.ts";
+export { AIPlayer, type AIPlayerOptions, type AIPlayerDecision } from "./ai-player.ts";
 export { buildDecisionContext } from "./decision-context.ts";
 export {
   createExpertOracleStrategy,
+  choombattlerTunedOracleStrategy,
   expertOracleStrategy,
   type ExpertOracleOptions,
 } from "./search/expert-oracle.ts";
@@ -66,6 +67,34 @@ export {
 } from "./strategies/index.ts";
 
 export { withDeckProfile, boundDeckProfile, isTacticalAIStrategy } from "./bind-profile.ts";
+
+// The observation and action encoding a learned policy is trained on, shared
+// with the OpenSpiel bridge so inference and training cannot drift apart.
+export {
+  OBSERVATION_LAYOUT,
+  OBSERVATION_SHAPE,
+  OBSERVATION_SIZE,
+  LEGACY_OBSERVATION_PREFIX_SIZE,
+  isOrdinaryActionObservation,
+  encodeObservation,
+  encodeObservationString,
+} from "./learned/observation.ts";
+export { ACTION_SPACE_SIZE, type ActionEncodingVersion } from "./learned/action-space.ts";
+export {
+  fnv1a,
+  canonicalSlot,
+  assignSlots,
+  cardIdent,
+  gigIdent,
+  canonicalAction,
+  describeAction,
+  type SlotAssignment,
+} from "./learned/canonical-action.ts";
+export {
+  policyExponentials,
+  policyTemperature,
+  validateOrdinaryActionTemperature,
+} from "./learned/policy-temperature.ts";
 export type { TacticalAIStrategy } from "./bind-profile.ts";
 
 export type {

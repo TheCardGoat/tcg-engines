@@ -7,11 +7,7 @@ import { createPlaywrightCyberpunkSimulatorPom } from "@e2e/poms/CyberpunkPlaywr
 
 test("Rebecca - Having a Moment (PRM01) - base Legend call", async ({ page }) => {
   const pom = await createPlaywrightCyberpunkSimulatorPom(page, legendRebeccaHavingAMomentPrm01);
-  const rebecca = await pom.getCardInZoneByDefinitionId(
-    "legendArea",
-    CYBERPUNK_P1,
-    prm01RebeccaHavingAMoment.id,
-  );
+  const rebecca = await pom.getCardInZoneByIndex("legendArea", CYBERPUNK_P1, 0);
 
   expect(rebecca.faceDown).toBe(true);
   await pom.callLegend(rebecca.instanceId, CYBERPUNK_P1);
@@ -22,6 +18,7 @@ test("Rebecca - Having a Moment (PRM01) - base Legend call", async ({ page }) =>
     rebecca.instanceId,
   );
   expect(calledRebecca.faceDown).toBe(false);
+  expect(calledRebecca.definitionId).toBe(prm01RebeccaHavingAMoment.id);
   await pom.expectEddies(CYBERPUNK_P1, 1);
   await pom.expectPendingChoiceType(CYBERPUNK_P1, null);
   await pom.expectStructuralState();

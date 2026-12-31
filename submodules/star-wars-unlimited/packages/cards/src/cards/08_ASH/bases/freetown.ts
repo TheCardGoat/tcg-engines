@@ -8,6 +8,7 @@ export const swuFreetown = {
   id: "8082875787",
   rarity: "common",
   aspects: ["cunning"],
+  traits: ["tatooine"],
   types: ["base"],
   setId: {
     set: "ASH",
@@ -32,6 +33,14 @@ export const swuFreetown = {
       collectorNumber: "26",
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010026_EN_Freetown_Base_51e5e9bbbd.png",
+    },
+    {
+      id: "7664744334",
+      artId: "swu-db:7664744334",
+      setCode: "ASH",
+      collectorNumber: "290",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/290.png",
     },
   ],
 } satisfies SwuBaseCard;

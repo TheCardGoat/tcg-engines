@@ -9,6 +9,7 @@ export const swuStrangledCliffs = {
   id: "8710346686",
   rarity: "common",
   aspects: ["aggression"],
+  traits: ["dathomir"],
   types: ["base"],
   setId: {
     set: "LOF",

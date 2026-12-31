@@ -25,6 +25,21 @@ export const ancestralGuitar: ItemCard = {
   rarity: "common",
   cost: 2,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_2486b7e81831490bb896dcc168a5f31b",
+    tcgPlayer: "722381",
+  },
+  text: [
+    {
+      title: "MUSICAL LEGACY",
+      description: "When you play this item, draw a card.",
+    },
+    {
+      title: "FROM THE HEART",
+      description:
+        "{E}, 1 {I} — Chosen character gains Singer and counts as having +2 cost to sing songs this turn.",
+    },
+  ],
   abilities: [
     {
       id: "6Lu-1",
@@ -65,17 +80,6 @@ export const ancestralGuitar: ItemCard = {
         ],
       },
       text: "From the Heart {E}, 1 {I} — Chosen character gains Singer and counts as having +2 cost to sing songs this turn.",
-    },
-  ],
-  text: [
-    {
-      title: "Musical Legacy",
-      description: "When you play this item, draw a card.",
-    },
-    {
-      title: "From the Heart",
-      description:
-        "{E}, 1 {I} — Chosen character gains Singer and counts as having +2 cost to sing songs this turn.",
     },
   ],
   i18n: ancestralGuitarI18n,

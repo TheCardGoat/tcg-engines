@@ -1,4 +1,4 @@
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   FAB_MANUAL_HARNESS,
   FabTestEngine,
@@ -34,10 +34,18 @@ describe("Favorable Winds AAA", () => {
     const Marlynn = game.as(marlynn);
 
     Marlynn.play(favorableWindsYellow);
+    const order = game.advanceToDecision(Marlynn, "ordering");
+    expect(order.entries).toHaveLength(2);
+    game.answerDecision(Marlynn.id, {
+      kind: "ordering",
+      orderedIds: order.entries.map((entry) => entry.id),
+    });
     game.untilIdle({ optionals: "decline" });
 
     expectFabCard(Marlynn, favorableWindsYellow).toBeIn("graveyard");
-    expectFabCard(Marlynn, goldfinHarpoonYellow).toBeIn("graveyard");
+    expect(Marlynn.zone("hand")).not.toContain(goldfinHarpoonYellow.canonicalId);
+    expect(Marlynn.zone("graveyard")).not.toContain(goldfinHarpoonYellow.canonicalId);
+    expect(Marlynn.zone("banished")).not.toContain(goldfinHarpoonYellow.canonicalId);
     expectFabPlayer(Marlynn).toHaveHandCount(2).toHaveAP(1);
   });
 

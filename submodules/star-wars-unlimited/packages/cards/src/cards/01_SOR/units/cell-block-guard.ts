@@ -44,14 +44,6 @@ export const swuCellBlockGuard = {
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_229_Cell_Block_Guard_a62b77b8b4.png",
     },
     {
-      id: "SHD_238",
-      artId: "15",
-      setCode: "SHD",
-      collectorNumber: "238",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_229_Cell_Block_Guard_a62b77b8b4.png",
-    },
-    {
       id: "4639747991",
       artId: "15",
       setCode: "SOR",
@@ -67,6 +59,14 @@ export const swuCellBlockGuard = {
       rarity: "common",
       imageUrl:
         "https://cdn.starwarsunlimited.com//0132490en_Cell_Block_Guard_HYP_Foil_1971c7a8d2.png",
+    },
+    {
+      id: "8927079848",
+      artId: "swu-db:8927079848",
+      setCode: "SOR",
+      collectorNumber: "490",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/490.png",
     },
   ],
   abilities: [

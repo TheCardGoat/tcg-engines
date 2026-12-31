@@ -1,3 +1,4 @@
+import { previewIndex } from "./preview-index.mjs";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
@@ -19,6 +20,7 @@ const actualCommunitySnapshotHash = createHash("sha256")
 const simulatorCommunitySource = communitySnapshot?.sources?.narutoCardGameSimulator;
 const exBurstCommunitySource = communitySnapshot?.sources?.exBurst;
 const runtimeCards = (await import(new URL("../src/cards.ts", import.meta.url))).CARDS;
+const lookup = await readFile(new URL("../preview-index.json", import.meta.url), "utf8");
 const reviewedSource = manifest.provenance?.find(
   (entry) => entry.status === "primary-source-reviewed",
 );
@@ -49,6 +51,28 @@ function fail(message) {
 
 function payloadHash(value) {
   return createHash("sha256").update(JSON.stringify(value)).digest("hex");
+}
+
+function coversSecondaryPrintings() {
+  const sources = new Set(exBurstCommunitySource.cards.map((row) => row.number));
+  const result = communitySnapshot.reconciliation;
+  const shared = new Set(
+    simulatorCommunitySource.cards.map((row) => row.number).filter((number) => sources.has(number)),
+  );
+  if (result.exactNumberMatches !== shared.size) return false;
+  const numbers = [
+    ...shared,
+    ...result.variantMatches
+      .map((row) => row.exBurstNumber)
+      .filter((number) => !shared.has(number)),
+    ...result.inferredIdentityMatches.map((row) => row.exBurstNumber),
+    ...result.exBurstOnly,
+  ];
+  return (
+    numbers.length === sources.size &&
+    new Set(numbers).size === numbers.length &&
+    numbers.every((number) => sources.has(number))
+  );
 }
 
 function runtimeSourceDifferences() {
@@ -171,19 +195,45 @@ if (manifest.schemaVersion !== 3) {
 ) {
   fail("runtime card ids and order do not match the primary community snapshot");
 } else if (
+  new Set(exBurstCommunitySource.cards.map((card) => card.number)).size !==
+    exBurstCommunitySource.cards.length ||
+  exBurstCommunitySource.cards.length !== exBurstCommunitySource.reportedCardCount ||
+  new Set(simulatorCommunitySource.cards.map((card) => card.id)).size !==
+    simulatorCommunitySource.cards.length
+) {
+  fail("each source must preserve unique printing identities");
+} else if (
+  JSON.stringify(communitySnapshot.reconciliation.variantMatches) !==
+  JSON.stringify(
+    simulatorCommunitySource.cards
+      .filter(
+        (card) =>
+          card.id !== card.number &&
+          card.number &&
+          simulatorCommunitySource.cards.some(
+            (primary) => primary.id === card.number && primary.number === card.number,
+          ) &&
+          exBurstCommunitySource.cards.some((secondary) => secondary.number === card.number),
+      )
+      .map((card) => {
+        const match = exBurstCommunitySource.cards.find(
+          (other) => other.number === card.id.toUpperCase() && other.indexNumber === card.number,
+        );
+        return { simulatorId: card.id, exBurstNumber: match?.number ?? card.number };
+      }),
+  )
+) {
+  fail("variant identities must match a shared catalog number in both sources");
+} else if (
   communitySnapshot.reconciliation.exactNumberMatches +
+    communitySnapshot.reconciliation.variantMatches.length +
     communitySnapshot.reconciliation.inferredIdentityMatches.length +
     communitySnapshot.reconciliation.simulatorOnly.length !==
   simulatorCommunitySource.cards.length
 ) {
   fail("reconciliation does not account for every Naruto Card Game Simulator card");
-} else if (
-  communitySnapshot.reconciliation.exactNumberMatches +
-    communitySnapshot.reconciliation.inferredIdentityMatches.length +
-    communitySnapshot.reconciliation.exBurstOnly.length !==
-  exBurstCommunitySource.cards.length
-) {
-  fail("reconciliation does not account for every ExBurst card");
+} else if (!coversSecondaryPrintings()) {
+  fail("reconciliation does not account for every ExBurst printing exactly once");
 } else if (
   JSON.stringify(runtimeSourceDifferences()) !==
   JSON.stringify(manifest.communitySnapshot.reviewedOverrides ?? [])
@@ -199,6 +249,8 @@ if (manifest.schemaVersion !== 3) {
   fail(`expected ${manifest.output.cardCount} cards but found ${actualIds.length}`);
 } else if (JSON.stringify(manifest.output.cardIds) !== JSON.stringify(actualIds)) {
   fail("output.cardIds does not match src/cards.ts in order");
+} else if (lookup !== JSON.stringify(previewIndex(runtimeCards), null, 2) + "\n") {
+  fail("preview-index.json does not match the reviewed cards");
 } else if (manifest.output.sha256 !== actualHash) {
   fail("output.sha256 does not match src/cards.ts");
 } else {

@@ -82,7 +82,7 @@ export interface FabPlayerAssert {
   toHaveResourceCount(count: number): FabPlayerAssert;
   toHaveAP(ap: number): FabPlayerAssert;
   toBeActive(): FabPlayerAssert;
-  /** Count of `token:<slug>` objects in this player's arena. */
+  /** Arena total for this player. Includes both authored fixtures and created tokens. */
   toHaveTokenCount(slug: string, count: number): FabPlayerAssert;
   /** CR 9.3 Marked. */
   toBeMarked(): FabPlayerAssert;

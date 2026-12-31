@@ -55,10 +55,28 @@ export const claimedFromBeyond: GrandArchiveCard<GrandArchiveAbilityDefinition, 
             },
           ],
           effect: {
-            kind: "banish-object",
-            subject: {
-              kind: "bound",
-              binding: "target-1",
+            kind: "conditional",
+            condition: {
+              kind: "shares-characteristic",
+              left: {
+                kind: "bound",
+                binding: "target-1",
+              },
+              right: {
+                kind: "each",
+                collection: {
+                  zones: ["banishment"],
+                  player: "controller",
+                },
+              },
+              characteristic: "type",
+            },
+            then: {
+              kind: "banish-object",
+              subject: {
+                kind: "bound",
+                binding: "target-1",
+              },
             },
           },
         },

@@ -93,7 +93,6 @@ export const gd05ShiningFinger120: CommandCard = {
           // optionality on the directive (rather than as a 0..1 target
           // count) prevents an empty Shining Gundam pool from becoming a
           // required zero-target selection in the client.
-          dependsOnPrevious: true,
           optional: true,
           action: {
             action: "grantKeyword",

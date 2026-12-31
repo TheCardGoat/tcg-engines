@@ -11,11 +11,11 @@ export const brunosReturnI18n: Record<Languages, I18nProperties> = {
   },
   fr: {
     name: "Retour de Bruno",
-    text: "Reprenez en main une carte Personnage de votre défausse. Puis choisissez un personnage et retirez-lui jusqu'à 2 jetons Dommage.",
+    text: "Renvoyez dans votre main une carte Personnage de votre défausse. Vous pouvez choisir l'un de vos personnages et lui retirer jusqu'à 2 dommages.",
   },
   it: {
     name: "Il Ritorno di Bruno",
-    text: "Riprendi in mano una carta personaggio dai tuoi scarti. Poi rimuovi fino a 2 danni da un personaggio a tua scelta.",
+    text: "Riprendi in mano una carta personaggio dai tuoi scarti. Puoi rimuovere fino a 2 danni da un personaggio a tua scelta.",
   },
   es: {
     name: "El regreso de Bruno",

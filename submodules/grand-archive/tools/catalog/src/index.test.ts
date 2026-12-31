@@ -59,7 +59,15 @@ describe("Grand Archive Index catalog normalization", () => {
     }
   });
 
-  it("preserves Index identities and maps fast speed without making rules executable", () => {
+  const speeds = [
+    ["edition-uuid", true, "fast"],
+    ["edition-uuid", null, null],
+    ["vmyiuir380", null, "fast"],
+    ["vmyiuir380", false, "slow"],
+    ["jvxht1sgi2", null, "slow"],
+    ["46rvf6lr2d", null, "slow"],
+  ] as const;
+  it.each(speeds)("maps speed for edition %s, input %s", (editionId, indexSpeed, printedSpeed) => {
     const catalog = normalizeGrandArchiveSnapshot({
       schemaVersion: 1,
       source: "gatcg-index-api",
@@ -84,7 +92,7 @@ describe("Grand Archive Index catalog normalization", () => {
             power: null,
             life: null,
             durability: null,
-            speed: true,
+            speed: indexSpeed,
             effect: "Draw a card.",
             effect_raw: "Draw a card.",
             effect_html: "Draw a card.",
@@ -93,7 +101,7 @@ describe("Grand Archive Index catalog normalization", () => {
             referenced_by: [],
             editions: [
               {
-                uuid: "edition-uuid",
+                uuid: editionId,
                 slug: "fixture-amb",
                 collector_number: "001",
                 rarity: 1,
@@ -140,11 +148,9 @@ describe("Grand Archive Index catalog normalization", () => {
     });
     expect(catalog.cards[0]).toMatchObject({
       canonicalId: "card-uuid",
-      speed: "fast",
+      speed: printedSpeed,
       externalIds: { gatcgIndex: "card-uuid" },
-      printings: [
-        { id: "edition-uuid", imageUrl: "https://api.gatcg.com/cards/images/fixture.jpg" },
-      ],
+      printings: [{ id: editionId, imageUrl: "https://api.gatcg.com/cards/images/fixture.jpg" }],
     });
     expect(catalog.cards[0]?.effectRaw).toBe("Draw a card.");
     expect(catalog.cards[0]?.relatedFaces).toEqual([

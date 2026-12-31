@@ -4,7 +4,6 @@ official_source:
   url: "https://rules.gatcg.com/game-mechanics/game-mechanics-miscellaneous-topics/naming"
   relation: "current_index"
 ---
-
 # Naming
 
 #### General Rules:
@@ -22,5 +21,5 @@ E.g., A Tome of Sacred Lightning that has banished a Tome of Knowledge after act
 ![](https://ga-index-public.s3.us-west-2.amazonaws.com/cards/tome-of-sacred-lightning-doa1e.jpg)![](https://ga-index-public.s3.us-west-2.amazonaws.com/cards/tome-of-knowledge-doa-alter.jpg)
 {% endhint %}
 
-6. Some cards ask a player to name a card or to choose a card name. When instructed to do so, the player must reference the desired card [by name explicitly](/general-rules/general-rules-parts-of-a-card/parts-of-a-card-name.md) (or through a detailed description for mutual understanding). The card instructing to choose a name will consider the specified cards for its effects.&#x20;
+6. Some cards ask a player to name a card or to choose a card name. When instructed to do so, the player must reference the desired card [by name explicitly](https://rules.gatcg.com/general-rules/general-rules-parts-of-a-card/parts-of-a-card-name.md) (or through a detailed description for mutual understanding). The card instructing to choose a name will consider the specified cards for its effects.&#x20;
    1. Tokens are not considered cards and can't be named.

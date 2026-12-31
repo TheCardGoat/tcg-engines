@@ -40,6 +40,22 @@ export const swuImperialArmoredCommando = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010048_EN_Imperial_Armored_Commando_ced37a24eb.png",
     },
+    {
+      id: "7240074513",
+      artId: "swu-db:7240074513",
+      setCode: "ASH",
+      collectorNumber: "550",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/550.png",
+    },
+    {
+      id: "8907091608",
+      artId: "swu-db:8907091608",
+      setCode: "ASH",
+      collectorNumber: "312",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/312.png",
+    },
   ],
   abilities: [
     {

@@ -144,27 +144,15 @@ export const jinzhuoBandsOfVirtue: GrandArchiveCard<GrandArchiveAbilityDefinitio
                   },
                 },
                 else: {
-                  kind: "sequence",
-                  effects: [
-                    {
-                      kind: "move",
-                      subject: {
-                        kind: "source",
-                      },
-                      from: "banishment",
-                      destination: {
-                        zone: "field",
-                      },
-                    },
-                    {
-                      kind: "set-object-state",
-                      subject: {
-                        kind: "source",
-                      },
-                      state: "rested",
-                      value: true,
-                    },
-                  ],
+                  kind: "move",
+                  subject: {
+                    kind: "source",
+                  },
+                  from: "banishment",
+                  destination: {
+                    zone: "field",
+                    entersWithStates: ["rested"],
+                  },
                 },
               },
             ],

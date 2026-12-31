@@ -97,11 +97,14 @@ export const unitMamanBrigitteBehavior: CyberpunkFixtureBehavior = {
     await pom.expectTrashSize(CYBERPUNK_P1, 2);
     expectEqual("Maman rival deck size", await pom.getDeckSize(CYBERPUNK_P2), deckBefore + 1);
 
-    const p2Deck = await getZoneDefinitionIds(pom, "deck", CYBERPUNK_P2);
-    expectEqual(
-      "Maman bottom-decked card",
-      p2Deck[p2Deck.length - 1],
+    // The browser exposes the deck count only. The companion jsdom case
+    // verifies the exact bottom card through the engine.
+    const survivors = await getZoneDefinitionIds(pom, "field", CYBERPUNK_P2);
+    expectExcludes(
+      "Rival field after bottom-deck",
+      survivors,
       welcomeToNightCityRetailMoxInciters.id,
     );
+    await pom.expectTrashSize(CYBERPUNK_P2, 0);
   },
 };

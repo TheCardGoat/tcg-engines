@@ -1,3 +1,4 @@
+import { declareResolvedAttack, passEffectsStack } from "../../../testing/decisions.ts";
 import { describe, expect, it } from "vitest";
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 
@@ -26,20 +27,15 @@ describe("Reckless Slash", () => {
     }));
 
     player.activate(recklessSlash, { attackAttackerId: attacker.objectId, reservePayment });
-    expect(game.resolveStackUntilChoice()).toBe("decision");
+    passEffectsStack(game);
+    expect(game.state.decision?.kind).toBe("declare-resolved-attack");
+    expect(game.legalCommands(player.id)).toHaveLength(1);
     const attack = player.card(recklessSlash, { zone: "intent" });
 
-    player.executeLegal(
-      (candidate) =>
-        candidate.command.move === "answer-decision" &&
-        typeof candidate.command.answer === "object" &&
-        candidate.command.answer !== null &&
-        "attackerId" in candidate.command.answer &&
-        candidate.command.answer.attackerId === attacker.objectId &&
-        !("delegatePlayerId" in candidate.command.answer) &&
-        "targetIds" in candidate.command.answer &&
-        Array.isArray(candidate.command.answer.targetIds) &&
-        candidate.command.answer.targetIds.includes(target.objectId),
+    declareResolvedAttack(
+      game,
+      attacker.objectId,
+      target.objectId,
       "declare Reckless Slash against the opposing champion",
     );
 

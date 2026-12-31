@@ -5,7 +5,8 @@ export const volatileFluxorI18n = defineFamilyI18n(volatileFluxor, {
   en: {
     name: "Volatile Fluxor",
     typeText: "Lightning Action - Attack",
-    text: "If you've played an instant card this chain link, this gets +3{p}.\nWhen this hits, create a Lightning Flow token.\nGo again",
+    text: (bonus) =>
+      `If you've played an instant card this chain link, this gets +${bonus}{p}.\nWhen this hits, create a Lightning Flow token.\nGo again`,
   },
 });
 

@@ -3,14 +3,14 @@ import type { ProposedEvent } from "../../events.ts";
 import { reduceFabEventJournal } from "../../../kernel/event-journal.ts";
 import type { FabRulesSnapshot } from "../../../kernel/transaction-kernel.ts";
 import type { FabEffectProposalResult, ProposalContext } from "../shared.ts";
-import { baseEvent, heroTargets, layerWithEventBindings, unsupported } from "../shared.ts";
+import { baseEvent, forEachSubjects, layerWithEventBindings, unsupported } from "../shared.ts";
 import { proposeEffect } from "../propose-effect.ts";
 
 /** Layer binding key for the current for-each hero subject. */
 export const FOR_EACH_SUBJECT_BINDING = "iteration-subject";
 
 /**
- * Iterate a deterministic hero set and run the inner effect once per hero.
+ * Run the inner effect once per hero or each matching object.
  *
  * Ability `controllerId` is preserved ("you create a Silver" — Genis).
  * Each iteration binds `iteration-subject` to the current hero so relative
@@ -23,20 +23,30 @@ export function proposeForEach(
   ctx: ProposalContext,
   effect: FabEffect & { type: "for-each" },
 ): FabEffectProposalResult {
-  const playerIds = heroTargets(ctx.state, ctx.layer, effect.target, ctx.targetPath);
-  if (!playerIds) return unsupported(effect, "for-each target is not a deterministic hero set");
-  if (playerIds.length === 0) return { supported: true, events: [] };
+  const order = ctx.effectPartitions[ctx.effectPath.join(".")]?.order;
+  const subjects = forEachSubjects(ctx.state, ctx.layer, effect.target, ctx.targetPath, order);
+  if (
+    effect.target.selector === "object" &&
+    effect.target.chooser &&
+    subjects &&
+    subjects.length > 1 &&
+    !order
+  )
+    return unsupported(effect, "the controller must order all subjects");
+  if (!subjects) return unsupported(effect, "for-each requires a deterministic subject set");
+  if (subjects.length === 0) return { supported: true, events: [] };
 
   const inner = effect.effect;
   // Fast path: random token choice under each hero (existing Plague Hive family).
   if (
+    subjects.every((subject): subject is string => typeof subject === "string") &&
     inner.type === "choose-and-create-token" &&
     inner.random === true &&
     inner.options.length > 0
   ) {
     return {
       supported: true,
-      events: playerIds.map((playerId, index) => ({
+      events: subjects.map((playerId, index) => ({
         ...baseEvent(ctx.layer, ctx.processId),
         name: "random-token-request" as const,
         affected: [],
@@ -53,12 +63,12 @@ export function proposeForEach(
   const eventGroups: (readonly ProposedEvent[])[] = [];
   let resolvingLayer = ctx.layer;
   let workingState: FabRulesSnapshot = ctx.state;
-  for (const [index, playerId] of playerIds.entries()) {
+  for (const [index, subject] of subjects.entries()) {
     const subjectLayer = {
       ...resolvingLayer,
       bindings: {
         ...resolvingLayer.bindings,
-        [FOR_EACH_SUBJECT_BINDING]: playerId,
+        [FOR_EACH_SUBJECT_BINDING]: subject,
       },
     };
     const result = proposeEffect(

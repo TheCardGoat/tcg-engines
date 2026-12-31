@@ -38,8 +38,34 @@ describe("High Octane (ARC006) AAA", () => {
     Teklo.attackWith(throttleRed, { boost: true });
     game.closeCombat({ optionals: "decline" });
 
-    // pin: this-turn boost AP grant does not fire; leftover is go-again only
-    expectFabPlayer(Teklo).toHaveAP(1);
+    // A non-Mechanologist reveal still counts as a boost (CR 8.3.9a).
+    expectFabCard(Teklo, grindingGearsBlue).toBeIn("hand");
+    expectFabCard(Teklo, nimblismBlue).toBeIn("banished");
+    expectFabPlayer(Teklo).toHaveAP(2);
+  });
+
+  it("triggers on two boosts, separately from go again", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: teklovossen,
+        hand: [highOctaneRed, throttleRed, throttleRed],
+        deckTop: [nimblismBlue, grindingGearsBlue, nimblismBlue],
+        resourcePoints: 5,
+        actionPoints: 1,
+      },
+      { hero: dash, hand: [], deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Teklo = game.as(teklovossen);
+    Teklo.play(highOctaneRed);
+    game.untilIdle();
+    Teklo.attackWith(throttleRed, { boost: true });
+    game.closeCombat({ optionals: "decline" });
+    // Successful boost gives go again, High Octane gives a separate point.
+    expectFabPlayer(Teklo).toHaveAP(2);
+    Teklo.attackWith(throttleRed, { boost: true });
+    game.closeCombat({ optionals: "decline" });
+    expectFabPlayer(Teklo).toHaveAP(2);
   });
 
   it("boundary: without boosting this turn leftover AP is only the go-again refund", () => {
@@ -83,6 +109,7 @@ describe("High Octane (ARC006) AAA", () => {
     game.untilIdle();
 
     expectFabCard(Teklo, highOctaneRed).toBeIn("graveyard");
+    expectFabCard(Teklo, nimblismBlue).toBeIn("hand");
     expectFabPlayer(Teklo).toHaveAP(1);
   });
 });

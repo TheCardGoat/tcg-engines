@@ -1,3 +1,4 @@
+import { cardArtworkRequest } from "@tcg/simulator-ui";
 import { useSyncExternalStore } from "react";
 import defaultSurfaceUrl from "./assets/surface-weathered-v2.webp";
 
@@ -94,7 +95,7 @@ export function useBoardSurfaceId(): BoardSurfaceId {
  * Warm the browser cache before the picker commits a selection so a failed CDN
  * load cannot blank the 3D surface. The request must be anonymous CORS to match
  * the WebGL texture fetch — a non-CORS cache entry is exactly what
- * BoardTextureLoader has to recover from.
+ * the board texture loader has to recover from.
  */
 export function preloadBoardSurface(surface: BoardSurface): Promise<void> {
   const src = surface.src;
@@ -104,6 +105,6 @@ export function preloadBoardSurface(surface: BoardSurface): Promise<void> {
     image.crossOrigin = "anonymous";
     image.onload = () => resolve();
     image.onerror = () => reject(new Error(`Board surface failed to load: ${src}`));
-    image.src = src;
+    image.src = cardArtworkRequest(src).src;
   });
 }

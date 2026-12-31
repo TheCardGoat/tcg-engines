@@ -1,3 +1,4 @@
+import { grandArchivePreShuffleEvents } from "../../procedures/game-flow/pregame.ts";
 import type { GrandArchiveCommandFor } from "../command-router.ts";
 import type { GrandArchiveCommandTransition } from "../../kernel/command-results.ts";
 import type { GrandArchiveProposedEvent } from "../../kernel/events.ts";
@@ -11,9 +12,22 @@ export function handleGrandArchiveCompletePregameActions(
   playerId: GrandArchivePlayerId,
   _command: GrandArchiveCommandFor<"complete-pregame-actions">,
 ): GrandArchiveCommandTransition {
+  return advanceGrandArchivePregameActions(context, playerId);
+}
+
+export function advanceGrandArchivePregameActions(
+  context: GrandArchiveCommandHandlerContext,
+  playerId: GrandArchivePlayerId,
+): GrandArchiveCommandTransition {
   const program = context.getProgram();
   const state = context.getState();
   const pregame = state.pregame;
+  if (
+    state.status === "pregame" &&
+    pregame?.stage === "pre-shuffle" &&
+    state.turnOrder[pregame.currentPlayerIndex] === playerId
+  )
+    return context.commit(grandArchivePreShuffleEvents(state, playerId));
   if (
     state.status !== "pregame" ||
     !pregame ||
@@ -22,19 +36,25 @@ export function handleGrandArchiveCompletePregameActions(
   ) {
     return context.failure("illegal-command", "Player does not have the pre-game action turn");
   }
-  const unbestowedFirstBoon = state.zones[playerId].pantheon.some((objectId) => {
-    const object = state.objects[objectId];
-    return (
-      object?.facing === "face-down" &&
-      grandArchiveObjectHasActiveKeyword(program, state, object, "first-boon")
-    );
-  });
+  const lost = state.players[playerId]?.lost;
+  const unbestowedFirstBoon =
+    !lost &&
+    state.zones[playerId].pantheon.some((objectId) => {
+      const object = state.objects[objectId];
+      return (
+        object?.facing === "face-down" &&
+        grandArchiveObjectHasActiveKeyword(program, state, object, "first-boon")
+      );
+    });
   if (unbestowedFirstBoon) {
     return context.failure(
       "illegal-command",
       "Every First Boon must be bestowed before proceeding",
     );
   }
+  const cause = lost
+    ? ({ kind: "rule", rule: "skip-lost-pregame-player" } as const)
+    : ({ kind: "command", move: "complete-pregame-actions" } as const);
   const nextIndex = pregame.currentPlayerIndex + 1;
   if (nextIndex < state.turnOrder.length) {
     const nextPlayerId = state.turnOrder[nextIndex];
@@ -47,7 +67,7 @@ export function handleGrandArchiveCompletePregameActions(
         playerId: nextPlayerId,
         playerIndex: nextIndex,
         actorId: playerId,
-        cause: { kind: "command", move: "complete-pregame-actions" },
+        cause,
       },
     ]);
   }
@@ -55,11 +75,12 @@ export function handleGrandArchiveCompletePregameActions(
     {
       type: "pregame-starting-cards-entered",
       actorId: playerId,
-      cause: { kind: "command", move: "complete-pregame-actions" },
+      cause,
     },
   ];
   let barrierOffset = 0;
   for (const setupPlayerId of state.turnOrder) {
+    if (state.players[setupPlayerId]?.lost) continue;
     const championId = pregame.startingChampionIds[setupPlayerId];
     const champion = championId ? state.objects[championId] : undefined;
     if (!champion || champion.zone !== "material-deck") {
@@ -99,6 +120,7 @@ export function handleGrandArchiveCompletePregameActions(
         cascadeCounts: {},
         counters: {},
         damage: 0,
+        temporaryDamage: 0,
         incarnation: 1,
         objectVersion: 1,
       };

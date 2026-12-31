@@ -2,12 +2,12 @@ import type { FabMatchState } from "../../state.ts";
 import type { FabCommittedEventBatch } from "../../rules/events.ts";
 import type { FabEventTransactionOptions } from "../process-runner/types.ts";
 import type { FabTriggerSource } from "../../rules/trigger-matcher.ts";
+import { proposeFutureObjectEvents } from "../../rules/continuous/reconciler.ts";
+import { reduceFabEventJournal } from "../event-journal.ts";
+import type { FabRulesSnapshot } from "../transaction-kernel.ts";
 import { collectEventTriggers } from "../../rules/trigger-matcher.ts";
 import { applyTriggerCollection } from "../trigger-collection.ts";
-import {
-  contractCompletedByEvents,
-  proposeCompleteContractEvent,
-} from "../../rules/contract-progress.ts";
+import { proposeContractCompletions } from "../../rules/contract-progress.ts";
 import { expiredDelayedTriggerIdsAfterBatch } from "../../rules/delayed-trigger-lifecycle.ts";
 import type { FabPendingTrigger } from "../../rules/process.ts";
 import { FAB_OBSERVABLE_EVENT_NAMES } from "@tcg/flesh-and-blood-types";
@@ -15,6 +15,36 @@ import { commitAdministrativeEvent } from "./administrative.ts";
 
 const observableTriggerEvents = new Set<string>(FAB_OBSERVABLE_EVENT_NAMES);
 const MAX_TRIGGER_OCCURRENCE_RECORDS = 128;
+
+// CR 1.8.10 and 7.2.3. A "next attack" bonus applies when the attack
+// comes under control. A weapon proxy can first be identified in this batch.
+// Evaluate its triggers with those observations, but leave the real commits,
+// replacements, and newly granted triggers to continuous reconciliation.
+function attackTriggerSnapshot(
+  state: FabRulesSnapshot,
+  batch: FabCommittedEventBatch,
+): FabRulesSnapshot {
+  if (
+    !batch.events.some((event) => event.name === "attack") ||
+    !state.continuousEffectInstances.some((instance) => instance.futureApplicability?.remaining)
+  )
+    return state;
+  let snapshot = state;
+  for (let i = 0; i < 1_000; i++) {
+    const events = proposeFutureObjectEvents(snapshot, batch.processId);
+    if (!events.length) return snapshot;
+    const preview = reduceFabEventJournal(snapshot, [
+      {
+        eventGroupId: `${batch.batchId}:attack-observation-${i}`,
+        required: true,
+        events,
+      },
+    ]);
+    if (!preview.committed) throw new Error("FAB attack observation preview failed.");
+    snapshot = preview.state;
+  }
+  throw new Error("FAB attack observation preview did not converge.");
+}
 
 export function collectAndPersistEventTriggers(
   state: FabMatchState,
@@ -25,20 +55,29 @@ export function collectAndPersistEventTriggers(
   const process = state.rulesProcess;
   if (!process) throw new Error("FAB trigger collection requires a persisted process.");
   persistTriggerOccurrenceFacts(state, batch);
-  const collected = collectEventTriggers(state, batch, triggerSources, options.triggerContext);
+  // The primary batch can close a chain or move the source. It still uses
+  // the exact sources observed before that boundary (CR 6.6.3a).
+  const collected = collectEventTriggers(
+    attackTriggerSnapshot(state, batch),
+    batch,
+    triggerSources,
+    options.triggerContext,
+  );
   applyTriggerCollection(state, collected);
   enqueueWagerPrizeLayers(state, batch);
   enqueueDeferredClashPrizeLayers(state, batch);
 
-  for (const playerId of state.playerIds) {
-    const task = state.players[playerId]?.activeContract;
-    if (!task) continue;
-    if (!contractCompletedByEvents(state, batch.events, playerId, task)) continue;
-    const proposed = proposeCompleteContractEvent(state, process.processId, playerId);
-    if (!proposed) continue;
+  for (const proposed of proposeContractCompletions(state, batch.events, process.processId)) {
     const contractBatch = commitAdministrativeEvent(state, proposed, options);
     if (contractBatch) {
-      collectAndPersistEventTriggers(state, contractBatch, triggerSources, options);
+      // Each contract completion is a separate observation of the original
+      // batch. A prior sibling may have consumed a one-shot delayed trigger.
+      const remainingSources = triggerSources.filter(
+        (source) =>
+          source.origin !== "delayed" ||
+          state.delayedTriggers.some((entry) => entry.delayedTriggerId === source.abilityId),
+      );
+      collectAndPersistEventTriggers(state, contractBatch, remainingSources, options);
     }
   }
 

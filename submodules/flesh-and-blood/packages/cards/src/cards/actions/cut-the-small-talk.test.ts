@@ -7,8 +7,11 @@ import {
   FabTestEngine,
 } from "@tcg/flesh-and-blood-engine/testing";
 import { dash } from "../heroes/dash.ts";
+import { blessingOfFocusRed } from "./blessing-of-focus.ts";
+import { genesisYellow } from "../instants/genesis.ts";
 import { bravo } from "../heroes/bravo.ts";
-import { nimblismBlue } from "./nimblism.ts";
+import { comeToFightRed, comeToFightYellow } from "./come-to-fight.ts";
+import { nimblismBlue, nimblismRed } from "./nimblism.ts";
 import { might } from "../tokens/might.ts";
 import { cutTheSmallTalkYellow } from "./cut-the-small-talk.ts";
 
@@ -82,5 +85,65 @@ describe("Cut the Small Talk (SUP174) AAA", () => {
 
     expectFabPlayer(Dash).toHaveLife(17);
     expectFabCard(Dash, might).toBeIn("arena");
+  });
+
+  it.each([
+    { boost: comeToFightYellow, power: 12, tower: false },
+    { boost: comeToFightRed, power: 13, tower: true },
+  ])(
+    "tower only destroys all opposing auras at 13 power ($power dealt)",
+    ({ boost, power, tower }) => {
+      const game = FabTestEngine.start(
+        {
+          hero: bravo,
+          hand: [nimblismRed, nimblismRed, boost, cutTheSmallTalkYellow],
+          resourcePoints: 1,
+          actionPoints: 1,
+          deck: 6,
+        },
+        { hero: dash, arena: [might, might], life: 20, deck: 6 },
+        FAB_MANUAL_HARNESS,
+      );
+      const Bravo = game.as(bravo);
+      const Dash = game.as(dash);
+      // Resolve the two copies of Nimblism by instance, then Come to Fight.
+      for (const action of [...Bravo.cardsIn("hand", nimblismRed), boost]) {
+        Bravo.must.play(action);
+        game.untilIdle();
+      }
+      Bravo.playAttack(cutTheSmallTalkYellow);
+      // 3 base, +6 from Nimblism, +2 or +3 from Come to Fight and +1 for exceeding base.
+      expectCombat(game).toHaveAttackPower(power);
+      game.closeCombat();
+      expectFabPlayer(Dash).toHaveLife(20 - power);
+      expectFabPlayer(Dash).toHaveTokenCount("might", tower ? 0 : 2);
+    },
+  );
+
+  it("applies Tower on a hit at exactly 13 power", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: bravo,
+        hand: [nimblismRed, nimblismRed, nimblismRed, cutTheSmallTalkYellow],
+        actionPoints: 1,
+        deck: 6,
+      },
+      { hero: dash, hand: [], arena: [genesisYellow, blessingOfFocusRed], life: 20, deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Bravo = game.as(bravo);
+    const Dash = game.as(dash);
+
+    for (let i = 0; i < 3; i++) {
+      Bravo.play(nimblismRed);
+      game.passBoth();
+    }
+    Bravo.playAttack(cutTheSmallTalkYellow);
+    expectCombat(game).toHaveAttackPower(13);
+    game.closeCombat();
+
+    expectFabPlayer(Dash).toHaveLife(7);
+    expectFabCard(Dash, genesisYellow).toBeIn("graveyard");
+    expectFabCard(Dash, blessingOfFocusRed).toBeIn("graveyard");
   });
 });

@@ -16,6 +16,8 @@ export interface CardDragSource {
   /** Position within the zone. */
   index: number;
   /** Visual data needed to render the drag overlay. */
+  face?: "public" | "hidden";
+  backImageUrl?: string;
   imageUrl?: string;
   name?: string;
   /** Engine card-instance id, when the source card is engine-aware. */

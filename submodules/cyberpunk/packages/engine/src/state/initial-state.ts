@@ -57,6 +57,7 @@ export function createEmptyPlayerState(playerId: PlayerId, isFirst: boolean): Pl
       hand: [],
       deck: [],
       trash: [],
+      resolving: [],
       gigArea: [],
       eddieArea: [],
       removedFromGame: [],
@@ -328,18 +329,23 @@ export function applyOpeningHand(
     // Already dealt. A second call must not take more cards or rewrite faces.
     if (player.zones.hand.length > 0) continue;
 
+    // Draw in order, then update the deck once. Shifting the draft for each
+    // card rewrites every remaining index and records patches for all of them.
+    const deck = player.zones.deck;
     const drawn: CardInstanceId[] = [];
     for (let c = 0; c < OPENING_HAND_SIZE; c++) {
-      const nextId = player.zones.deck[0];
+      const nextId = deck[c];
       if (!nextId) break;
       const card = state.G.cardIndex[nextId as string];
       if (!card || isOpeningHandPlaceholderIdentity(card.definitionId)) break;
-      player.zones.deck.shift();
       card.zone = "hand";
       card.meta.faceDown = false;
       drawn.push(nextId);
     }
-    if (drawn.length > 0) player.zones.hand = drawn;
+    if (drawn.length > 0) {
+      player.zones.deck = deck.slice(drawn.length);
+      player.zones.hand = drawn;
+    }
   }
   return { blankEddieCounts };
 }

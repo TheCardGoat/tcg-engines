@@ -6,24 +6,18 @@ export const aWholeNewWorldI18n: Record<Languages, I18nProperties> = {
     text: "Each player discards their hand and draws 7 cards.",
   },
   de: {
-    name: "A Whole New World",
-    text: [
-      {
-        title: "(A character with cost 5 or more can {E} to sing this song for free.)",
-      },
-      {
-        title: "Each player discards their hand and draws 7 cards.",
-      },
-    ],
+    name: "Ein Traum Wird Wahr",
+    text: "Alle Mitspielenden werfen die Karten aus ihrer Hand ab und ziehen je 7 Karten.",
   },
   fr: {
-    name: "A Whole New World",
+    name: "CE RÊVE BLEU",
     text: [
       {
-        title: "(A character with cost 5 or more can {E} to sing this song for free.)",
+        title:
+          "(Vous pouvez {E} un personnage coûtant 5 ou plus pour chanter cette chanson gratuitement.)",
       },
       {
-        title: "Each player discards their hand and draws 7 cards.",
+        title: "Chaque joueur défausse sa main et pioche 7 cartes.",
       },
     ],
   },

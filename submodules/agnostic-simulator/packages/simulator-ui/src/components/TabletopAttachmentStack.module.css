@@ -7,7 +7,7 @@
   top: 0;
   left: 0;
   aspect-ratio: 5 / 7;
-  transition: transform 180ms ease;
+  transition: transform var(--tcg-motion-panel, 180ms) ease;
 }
 .card > button {
   border: 0;

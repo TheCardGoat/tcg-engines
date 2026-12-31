@@ -77,6 +77,10 @@ export const punishingCartridge: GrandArchiveCard<GrandArchiveAbilityDefinition,
                         state: "loaded",
                       },
                     },
+                    {
+                      kind: "subtype",
+                      oneOf: ["GUN"],
+                    },
                   ],
                 },
               },
@@ -145,6 +149,7 @@ export const punishingCartridge: GrandArchiveCard<GrandArchiveAbilityDefinition,
               },
               {
                 kind: "select-modes",
+                declared: "resolution",
                 choose: {
                   kind: "exactly",
                   amount: {
@@ -170,7 +175,7 @@ export const punishingCartridge: GrandArchiveCard<GrandArchiveAbilityDefinition,
                         candidates: {
                           kind: "object",
                           zones: ["field"],
-                          relationship: "zone-of",
+                          relationship: "controlled-by",
                           player: "each-player",
                           filter: {
                             kind: "all",

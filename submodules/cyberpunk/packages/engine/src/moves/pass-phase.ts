@@ -1,6 +1,11 @@
 import type { Effect } from "@tcg/cyberpunk-types";
 import type { MoveDefinition, MoveInput } from "../types/commands.ts";
-import { executeAbilityEffects, processEventTriggers } from "../ability-executor.ts";
+import {
+  continueTriggerResolution,
+  enqueueEventTriggers,
+  executeAbilityEffects,
+  processEventTriggers,
+} from "../ability-executor.ts";
 import { resolveTarget, type ResolutionContext } from "../effects/target-resolver.ts";
 import type { CardInstanceId, PlayerId as PlayerIdType } from "../types/branded.ts";
 import type { MatchState } from "../types/match-state.ts";
@@ -8,9 +13,8 @@ import type { Operations } from "../operations/index.ts";
 import { enterStartPhase } from "./keep-hand.ts";
 import { beginGainGigStep, readySpentCards } from "./gain-gig.ts";
 import { defOf } from "../state/lookups.ts";
-import { getCardsMarkedForEndTurnDefeat } from "../active-effects/index.ts";
 import { getMustAttackCardIds } from "./attack-requirements.ts";
-import { resolveEndOfTurnDefeats } from "./resolve-attack.ts";
+import type { TurnEndedEvent } from "../types/game-events.ts";
 import { bothFixerAreasEmpty } from "./overtime.ts";
 
 export interface PassPhaseInput extends MoveInput {
@@ -96,11 +100,11 @@ export function endTurn(state: MatchState, playerId: PlayerIdType, operations: O
     turnNumber: currentTurn,
   };
   operations.event.emit(turnEndedEvent);
-  // Fire any end-of-turn triggers keyed on the `turnEnded` event (e.g.
-  // modded-kusanagi's return-to-hand, panam-palmer's mass-ready) BEFORE
-  // delayed-effects-bag cleanup so immediate end-of-turn triggers resolve
-  // first. Every emitted event must have its triggers processed.
-  processEventTriggers(turnEndedEvent, state, operations);
+  // CR 8.16.1, 10.12–13. Conditional defeats and printed end-of-turn
+  // effects enter pending together. The turn player orders theirs first.
+  enqueueEventTriggers(turnEndedEvent, state, operations);
+  enqueueEndOfTurnDefeats(state, operations, turnEndedEvent);
+  continueTriggerResolution(state, operations);
   if (pendingResolutionBlocksEndTurn(state)) {
     state.G.turnMetadata.suspendedEndTurn = { playerId, turnNumber: currentTurn };
     return;
@@ -156,8 +160,6 @@ function finishEndTurn(
     }
     operations.game.removeBagEntry(entry.id);
   }
-
-  defeatCardsMarkedForEndTurn(state, operations);
 
   // Defeated-card triggers ({Defeated} abilities, defeat-observing Legends)
   // queue a prompt that must resolve BEFORE the turn flips — resetTurnFlags
@@ -250,25 +252,33 @@ function finishEndTurn(
   beginGainGigStep(state, opponentId, operations);
 }
 
-function defeatCardsMarkedForEndTurn(state: MatchState, operations: Operations): void {
-  const marked = getCardsMarkedForEndTurnDefeat(state).filter((cardId) => {
-    const card = state.G.cardIndex[cardId as string];
-    return card?.zone === "field";
-  });
-  // Consume the delayed process before it can suspend for a replacement
-  // choice. Resuming the end turn re-enters finishEndTurn, and the same
-  // process must not apply twice (CR 10.29.1).
-  const markedIds = new Set(marked.map((cardId) => cardId as string));
+function enqueueEndOfTurnDefeats(
+  state: MatchState,
+  operations: Operations,
+  event: TurnEndedEvent,
+): void {
   for (const effect of state.G.activeEffects) {
-    if (
-      effect.kind === "defeatAtEndOfTurnIfAttacked" &&
-      effect.triggered &&
-      markedIds.has(effect.targetCardId as string)
-    ) {
-      operations.game.removeActiveEffect(effect.id);
-    }
+    if (effect.kind !== "defeatAtEndOfTurnIfAttacked" || !effect.triggered) continue;
+    operations.game.removeActiveEffect(effect.id);
+    if (state.G.cardIndex[effect.targetCardId]?.zone !== "field") continue;
+    const source = state.G.cardIndex[effect.sourceCardId];
+    if (!source) continue;
+    const order = state.G.turnMetadata.nextTriggerId++;
+    state.G.turnMetadata.triggerQueue.push({
+      kind: "delayed",
+      id: `trigger-${order}`,
+      sourceCardId: effect.sourceCardId,
+      sourcePlayerId: source.controllerId,
+      activeEffectId: effect.id,
+      sourceAbilityIndex: effect.abilityIndex,
+      abilityText: "Defeat that Unit at the end of this turn.",
+      event,
+      contextTargets: {},
+      boundTargets: {},
+      resolution: { kind: "endOfTurnDefeat", targetCardId: effect.targetCardId },
+      order,
+    });
   }
-  resolveEndOfTurnDefeats(state, operations, marked);
 }
 
 function maybeEndForTurnStart(

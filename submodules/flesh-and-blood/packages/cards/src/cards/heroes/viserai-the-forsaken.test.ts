@@ -233,7 +233,6 @@ describe("Viserai, the Forsaken (IAR106) AAA", () => {
     game.untilIdle();
     expectFabToken(game, "gate-to-i-arathael").toHaveCount(1).toBeIn("arena");
     Viserai.endTurn();
-    game.passBoth();
     expectWait(game).toHaveDecision("boolean");
     const lifeBeforeTraverse = Viserai.life();
     Viserai.accept();

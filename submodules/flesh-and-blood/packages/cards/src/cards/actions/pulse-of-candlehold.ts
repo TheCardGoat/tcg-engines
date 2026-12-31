@@ -14,7 +14,7 @@ export const pulseOfCandlehold = definePitchFamily(fabPitchFamilies["pulse-of-ca
             type: "move-card",
             target: {
               selector: "object",
-              declared: "at-resolution",
+              declared: "on-stack",
               player: "controller",
               zones: ["graveyard"],
               filter: {

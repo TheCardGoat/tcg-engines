@@ -30,7 +30,7 @@ export const mamaOdieMysticalMavenI18n: Record<Languages, I18nProperties> = {
       {
         title: "Ça va être fabuleux",
         description:
-          "Chaque fois que vous jouez une chanson, vous pouvez placer la première carte de votre pioche dans votre réserve d'encre, face cachée et épuisée.",
+          "Chaque fois que vous jouez une chanson, vous pouvez placer la carte du dessus de votre pioche dans votre réserve d'encre, face cachée et épuisée.",
       },
     ],
   },

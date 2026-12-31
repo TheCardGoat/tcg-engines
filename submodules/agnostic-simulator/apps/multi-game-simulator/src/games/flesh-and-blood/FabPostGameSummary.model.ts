@@ -481,9 +481,10 @@ function mockLifeByTurn(
   viewerLife: number,
   opponentLife: number,
 ): FabLifeByTurn {
-  const pointCount = Math.max(3, Math.min(8, turnNumber + 1));
+  // One sample per turn, including the start, up to the chart's eight-point limit.
+  const pointCount = Math.max(1, Math.min(8, turnNumber + 1));
   const turns = Array.from({ length: pointCount }, (_, index) =>
-    Math.round((index / (pointCount - 1)) * turnNumber),
+    Math.round((index / Math.max(1, pointCount - 1)) * turnNumber),
   );
   const curve = (endingLife: number, bias: number) =>
     turns.map((_, index) => {

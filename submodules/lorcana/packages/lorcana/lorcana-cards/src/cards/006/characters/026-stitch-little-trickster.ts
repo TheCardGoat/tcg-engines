@@ -35,8 +35,8 @@ export const stitchLittleTrickster: CharacterCard = {
   },
   text: [
     {
-      title: "NEED A HAND? 1",
-      description: "{I} — This character gets +1 {S} this turn.",
+      title: "NEED A HAND?",
+      description: "1 {I} — This character gets +1 {S} this turn.",
     },
   ],
   classifications: ["Storyborn", "Hero", "Alien"],

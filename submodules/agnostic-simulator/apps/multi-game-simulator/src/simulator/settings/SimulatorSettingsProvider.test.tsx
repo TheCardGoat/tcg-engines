@@ -17,6 +17,41 @@ describe("SimulatorSettingsProvider", () => {
     vi.restoreAllMocks();
   });
 
+  test.each([false, true])(
+    "keeps settings usable when browser policy denies storage (initial=%s)",
+    (withInitial) => {
+      const descriptor = Object.getOwnPropertyDescriptor(window, "localStorage");
+      if (!descriptor) throw new Error("Expected browser storage descriptor");
+      Object.defineProperty(window, "localStorage", {
+        configurable: true,
+        get() {
+          throw new DOMException("Storage denied", "SecurityError");
+        },
+      });
+      try {
+        renderSettingsProbe(
+          authContext({ isAuthenticated: false, userId: null }),
+          withInitial
+            ? {
+                soundVolume: 50,
+                soundPack: "original",
+                cardInteractionMode: "detailed",
+                animationSpeed: "normal",
+              }
+            : undefined,
+        );
+        fireEvent.click(screen.getByRole("button", { name: "set volume" }));
+        fireEvent.click(screen.getByRole("button", { name: "use quick actions" }));
+        expect(screen.getByTestId("volume").textContent).toBe("80");
+        expect(screen.getByTestId("card-mode").textContent).toBe("quick");
+      } finally {
+        Object.defineProperty(window, "localStorage", descriptor);
+      }
+      fireEvent.click(screen.getByRole("button", { name: "use signal pack" }));
+      expect(window.localStorage.getItem(SIMULATOR_SOUND_PACK_STORAGE_KEY)).toBe("signal");
+    },
+  );
+
   test("flushes the final edit on page exit without waiting for the debounce", async () => {
     const fetchMock = vi.fn(() => Promise.resolve(new Response("{}", { status: 200 })));
     vi.stubGlobal("fetch", fetchMock);
@@ -95,6 +130,18 @@ describe("SimulatorSettingsProvider", () => {
     );
   });
 
+  test("keeps a local Kenney selection when the server supplies gameplay defaults", () => {
+    window.localStorage.setItem(SIMULATOR_SOUND_PACK_STORAGE_KEY, "kenney-casino");
+    renderSettingsProbe(authContext({ isAuthenticated: false, userId: null }), {
+      soundVolume: 35,
+      soundPack: "original",
+      cardInteractionMode: "quick",
+      animationSpeed: "slow",
+    });
+    expect(screen.getByTestId("sound-pack").textContent).toBe("kenney-casino");
+    expect(screen.getByTestId("volume").textContent).toBe("35");
+  });
+
   test("uses server-provided settings without a client hydration fetch", async () => {
     const fetchMock = vi.fn(() => Promise.resolve(new Response("{}", { status: 200 })));
     vi.stubGlobal("fetch", fetchMock);
@@ -161,7 +208,7 @@ describe("SimulatorSettingsProvider", () => {
   });
 
   test("persists the chosen sound pack locally and keeps it out of the server payload", async () => {
-    const fetchMock = vi.fn((_: RequestInfo | URL, init?: RequestInit) =>
+    const fetchMock = vi.fn<typeof fetch>(() =>
       Promise.resolve(new Response("{}", { status: 200 })),
     );
     vi.stubGlobal("fetch", fetchMock);
@@ -176,9 +223,9 @@ describe("SimulatorSettingsProvider", () => {
     });
 
     expect(window.localStorage.getItem(SIMULATOR_SOUND_PACK_STORAGE_KEY)).toBe("signal");
-    const putBody = JSON.parse(
-      fetchMock.mock.calls.find(([, init]) => init?.method === "PUT")?.[1]?.body as string,
-    ) as { playerSettings: Record<string, unknown> };
+    const body = fetchMock.mock.calls.find(([, init]) => init?.method === "PUT")?.[1]?.body;
+    if (typeof body !== "string") throw new Error("Expected a JSON settings payload");
+    const putBody = JSON.parse(body);
     expect(putBody.playerSettings).not.toHaveProperty("soundPack");
   });
 

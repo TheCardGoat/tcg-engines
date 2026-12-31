@@ -1,4 +1,7 @@
+export { isStateVersion, stateVersionFromSnapshot } from "./snapshot-version.js";
 export { UNDO_CHECKPOINT_LIMIT, capUndoCheckpoints } from "./undo-checkpoints.js";
+export { GameRuntimeError } from "./runtime-error.js";
+export { createReserveClocks, advanceReserveClocks, remainingReserveMs } from "./reserve-clock.js";
 
 export type {
   TimeControlChessConfig,
@@ -34,6 +37,7 @@ export type {
   PublicGameEndPlayerSummary,
   PublicGameEndSummary,
   ServerEngineCreateInput,
+  ServerEngineParticipant,
   ServerEngineRestoreContext,
   ServerGameEngine,
   SkipClockResetOptions,

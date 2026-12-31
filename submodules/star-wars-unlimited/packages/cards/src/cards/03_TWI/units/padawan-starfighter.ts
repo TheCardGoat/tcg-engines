@@ -45,14 +45,6 @@ export const swuPadawanStarfighter = {
       imageUrl: "https://cdn.starwarsunlimited.com//0301058_EN_Padawan_Starfighter_b52f316cc9.png",
     },
     {
-      id: "LOF_060",
-      artId: "14491",
-      setCode: "LOF",
-      collectorNumber: "60",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com//0301058_EN_Padawan_Starfighter_b52f316cc9.png",
-    },
-    {
       id: "7968116546",
       artId: "14491",
       setCode: "TWI",

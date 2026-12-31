@@ -20,7 +20,7 @@ export const moneyWhereYaMouthIs = definePitchFamily(fabPitchFamilies["money-whe
           amount: powerBonus,
           target: { selector: "this-attack" },
           duration: "this-turn",
-          appliesTo: { next: { typeBox: { subtypes: ["Attack"] } } },
+          appliesTo: { next: {}, events: ["attack"] },
         },
         {
           type: "grant-property",
@@ -51,7 +51,7 @@ export const moneyWhereYaMouthIs = definePitchFamily(fabPitchFamilies["money-whe
           },
           target: { selector: "this-attack" },
           duration: "this-turn",
-          appliesTo: { next: { typeBox: { subtypes: ["Attack"] } } },
+          appliesTo: { next: {}, events: ["attack"] },
         },
       ],
     },

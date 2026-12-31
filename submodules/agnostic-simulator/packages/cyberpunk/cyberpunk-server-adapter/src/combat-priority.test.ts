@@ -9,6 +9,7 @@ import {
   welcomeToNightCityRetailMantisBlades as blades,
   welcomeToNightCityRetailRiverWardDetectiveOnTheHunt as river,
   welcomeToNightCityRetailSafetyOverride as safetyOverride,
+  welcomeToNightCityRetailSwordwiseHuscle as huscle,
 } from "@tcg/cyberpunk-cards";
 import { buildInteractionSubmissionForActionId } from "@tcg/protocol";
 import { CyberpunkServerEngine } from "./cyberpunk-server-engine";
@@ -120,7 +121,35 @@ describe("hosted combat priority", () => {
     expect(restored.getInteractionView(P1).status).not.toBe("choice");
   });
 
-  it("restores a suspended fight-result effect before applying combat defeats", async () => {
+  it("restores a fight result before applying combat defeats", async () => {
+    const fixture = CyberpunkTestEngine.createWithFixture(
+      { field: [{ card: huscle, hasLag: false, spent: false }] },
+      { field: [{ card: operator, spent: true }] },
+    );
+    const attackerId = fixture.findCardId(huscle, "field", P1);
+    const defenderId = fixture.findCardId(operator, "field", P2);
+    fixture.attackUnit(huscle, operator, { as: P1 });
+    fixture.resolveAttack({ as: P1 });
+    fixture.resolveAttack({ as: P2, pass: true });
+    fixture.resolveAttack({ as: P1 });
+    const server = new CyberpunkServerEngine(new LocalEngine(fixture.getState()));
+    const fight = server.getRawState().G.attackState;
+    expect(fight?.step).toBe("fightResult");
+    const restored = await cyberpunkRestoreEngine(
+      cyberpunkSerializeEngine(server, { cardInstances: {}, owners: {} }),
+      { gameSlug: "cyberpunk", seed: "fight-result", player1Id: P1, player2Id: P2 },
+    );
+    if (!(restored instanceof CyberpunkServerEngine)) throw new Error("Wrong engine");
+    expect(restored.getRawState().G.attackState).toEqual(fight);
+    expect(restored.getRawState().G.players[P1]!.zones.field).toContain(attackerId);
+    expect(restored.getRawState().G.players[P2]!.zones.field).toContain(defenderId);
+    expect(restored.dispatch("resolveAttack", P1, {}, context).success).toBe(true);
+    expect(restored.getRawState().G.attackState).toBeNull();
+    expect(restored.getRawState().G.players[P1]!.zones.field).toContain(attackerId);
+    expect(restored.getRawState().G.players[P2]!.zones.trash).toContain(defenderId);
+  });
+
+  it("restores River's pending search after combat defeats", async () => {
     const fixture = CyberpunkTestEngine.createWithFixture(
       { field: [{ card: zealots, hasLag: false, spent: false }], legendArea: [] },
       {
@@ -134,8 +163,11 @@ describe("hosted combat priority", () => {
     fixture.attackUnit(zealots, operator, { as: P1 });
     fixture.resolveFullFight({ as: P1 });
     const server = new CyberpunkServerEngine(new LocalEngine(fixture.getState()));
-    expect(server.getRawState().G.attackState?.step).toBe("fightResult");
-    expect(server.getRawState().G.players[P1]!.zones.field).toContain(attackerId);
+    // CR 11.4.2.3 and 11.4.3: defeat losers before resolving pending fight effects.
+    expect(server.getRawState().G.attackState).toBeNull();
+    expect(server.getRawState().G.players[P1]!.zones.trash).toContain(attackerId);
+    const pending = server.getRawState().G.turnMetadata.pendingChoice;
+    expect(pending?.type).toBe("scry");
     const snapshot = cyberpunkSerializeEngine(server, { cardInstances: {}, owners: {} });
     const restored = await cyberpunkRestoreEngine(snapshot, {
       gameSlug: "cyberpunk",
@@ -145,7 +177,8 @@ describe("hosted combat priority", () => {
     });
     if (!(restored instanceof CyberpunkServerEngine)) throw new Error("Wrong engine");
     const choice = restored.getRawState().G.turnMetadata.pendingChoice;
-    if (choice?.type !== "scry") throw new Error("Expected River's search before combat defeats");
+    if (choice?.type !== "scry") throw new Error("Expected River's pending search");
+    expect(choice).toEqual(pending);
     const result = restored.dispatch(
       "resolveScry",
       P2,
@@ -157,6 +190,9 @@ describe("hosted combat priority", () => {
     expect(result.success).toBe(true);
     expect(restored.getRawState().G.attackState).toBeNull();
     expect(restored.getRawState().G.players[P1]!.zones.trash).toContain(attackerId);
+    expect(restored.getRawState().G.players[P2]!.zones.trash).toContain(
+      choice.payload.revealedCardIds[0],
+    );
   });
 
   it("arms while waiting without a public setting log or opponent state", () => {
@@ -218,13 +254,24 @@ describe("hosted combat priority", () => {
         { ...snapshot, state: legacyState, metadata: undefined },
         restoreContext,
       ),
-    ).rejects.toThrow("Unsupported Cyberpunk combat snapshot version");
+    ).rejects.toMatchObject({
+      code: "game_state_incompatible",
+      cause: expect.objectContaining({ message: "Unsupported Cyberpunk combat snapshot version" }),
+    });
     await expect(
       cyberpunkRestoreEngine({ ...snapshot, metadata: { combatStateVersion: 2 } }, restoreContext),
-    ).rejects.toThrow("Unsupported Cyberpunk combat snapshot version");
+    ).rejects.toMatchObject({
+      code: "game_state_incompatible",
+      cause: expect.objectContaining({ message: "Unsupported Cyberpunk combat snapshot version" }),
+    });
     await expect(
       cyberpunkRestoreEngine({ ...snapshot, state: legacyState }, restoreContext),
-    ).rejects.toThrow("Invalid combat priority");
+    ).rejects.toMatchObject({
+      code: "game_state_incompatible",
+      cause: expect.objectContaining({
+        message: expect.stringContaining("Invalid combat priority"),
+      }),
+    });
   });
 
   it("automatically finishes the same attack with hold disabled", () => {

@@ -52,6 +52,14 @@ export const swuCommand = {
       rarity: "legendary",
       imageUrl: "https://cdn.starwarsunlimited.com//0132371en_Command_HYP_Foil_57390bbaf9.png",
     },
+    {
+      id: "3995065278",
+      artId: "swu-db:3995065278",
+      setCode: "SOR",
+      collectorNumber: "371",
+      rarity: "legendary",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/371.png",
+    },
   ],
   abilities: [
     {

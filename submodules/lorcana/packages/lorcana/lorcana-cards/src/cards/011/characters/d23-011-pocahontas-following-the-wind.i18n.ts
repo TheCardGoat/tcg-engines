@@ -14,34 +14,34 @@ export const pocahontasFollowingTheWindD23I18n: Record<Languages, I18nProperties
   },
   de: {
     name: "Pocahontas",
-    version: "Following the Wind",
+    version: "Folgt dem Wind",
     text: [
       {
-        title: "What Is My Path?",
+        title: "Welcher ist denn mein Weg?",
         description:
-          "Whenever this character quests, gain lore equal to another chosen exerted character's {L}.",
+          "Jedes Mal, wenn dieser Charakter erkundet, wähle einen anderen erschöpften Charakter und sammle so viele Legenden, wie sein {L}-Wert beträgt.",
       },
     ],
   },
   fr: {
     name: "Pocahontas",
-    version: "Following the Wind",
+    version: "Suit le vent",
     text: [
       {
-        title: "What Is My Path?",
+        title: "Quel est le droit chemin?",
         description:
-          "Whenever this character quests, gain lore equal to another chosen exerted character's {L}.",
+          "Chaque fois que ce personnage est envoyé à l'aventure, choisissez un autre personnage épuisé et gagnez autant d'éclats de Lore que son {L}.",
       },
     ],
   },
   it: {
     name: "Pocahontas",
-    version: "Following the Wind",
+    version: "Che Segue il Vento",
     text: [
       {
-        title: "What Is My Path?",
+        title: "Qual è la mia Via?",
         description:
-          "Whenever this character quests, gain lore equal to another chosen exerted character's {L}.",
+          "Ogni volta che questo personaggio va all'avventura, ottieni leggenda pari al {L} di un altro personaggio impegnato a tua scelta.",
       },
     ],
   },

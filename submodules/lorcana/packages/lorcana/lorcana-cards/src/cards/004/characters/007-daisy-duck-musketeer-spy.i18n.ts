@@ -28,8 +28,7 @@ export const daisyDuckMusketeerSpyI18n: Record<Languages, I18nProperties> = {
     text: [
       {
         title: "Infiltration",
-        description:
-          "Lorsque vous jouez ce personnage, chaque adversaire choisit une carte de sa main et la défausse.",
+        description: "Lorsque vous jouez ce personnage, chaque adversaire défausse une carte.",
       },
     ],
   },

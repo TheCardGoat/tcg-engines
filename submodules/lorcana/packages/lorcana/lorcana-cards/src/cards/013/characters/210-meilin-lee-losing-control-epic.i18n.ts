@@ -47,12 +47,12 @@ export const meilinLeeLosingControlEpicI18n: Record<Languages, I18nProperties> =
   },
   es: {
     name: "Meilin Lee",
-    version: "Losing Control",
+    version: "Perdiendo el control",
     text: [
       {
-        title: "RED PANDA POWER",
+        title: "PODER DEL PANDA ROJO",
         description:
-          "When you play this character, look at the top 4 cards of your deck. You may reveal a Red Panda character card or a song card and put it into your hand. Put the rest on the bottom of your deck in any order.",
+          "Cuando juegues con este personaje, mira las 4 cartas superiores de tu mazo. Puedes revelar una carta de personaje de Red Panda o una carta de canción y ponerla en tu mano. Coloque el resto en el fondo de su plataforma en cualquier orden.",
       },
     ],
   },

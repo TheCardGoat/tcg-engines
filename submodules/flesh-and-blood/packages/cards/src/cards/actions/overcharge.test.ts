@@ -10,7 +10,7 @@ import { dash } from "../heroes/dash.ts";
 import { blinkBlue } from "../instants/blink.ts";
 import { cosmicFlareRed } from "../instants/cosmic-flare.ts";
 import { brutalAssaultBlue, briar } from "../shared/test-recipients.ts";
-import { overchargeRed } from "./overcharge.ts";
+import { overchargeRed, overchargeYellow, overchargeBlue } from "./overcharge.ts";
 
 /**
  * Overcharge, Red (PEN243) — Lightning Action - Attack, cost 1, 1{p}, 3{d},
@@ -44,11 +44,15 @@ describe("Overcharge (PEN243) AAA", () => {
     expectFabCard(Briar, overchargeRed).toBeIn("combatChain");
   });
 
-  it("happy: an instant in this chain-link's reaction step grants +3{p}", () => {
+  it.each([
+    { card: overchargeRed, expected: 4 },
+    { card: overchargeYellow, expected: 3 },
+    { card: overchargeBlue, expected: 2 },
+  ])("$card.slug gets its bonus from an instant on its chain link", ({ card, expected }) => {
     const game = FabTestEngine.start(
       {
         hero: briar,
-        hand: [overchargeRed, cosmicFlareRed],
+        hand: [card, cosmicFlareRed],
         resourcePoints: 1,
         actionPoints: 1,
         deck: 6,
@@ -58,12 +62,12 @@ describe("Overcharge (PEN243) AAA", () => {
     );
     const Briar = game.as(briar);
 
-    Briar.playAttack(overchargeRed);
+    Briar.playAttack(card);
     game.advanceCombatTo("reaction");
     Briar.play(cosmicFlareRed);
     game.passBoth();
 
-    expectCombat(game).toHaveAttackPower(4);
+    expectCombat(game).toHaveAttackPower(expected);
     expectFabCard(Briar, cosmicFlareRed).toBeIn("graveyard");
   });
 

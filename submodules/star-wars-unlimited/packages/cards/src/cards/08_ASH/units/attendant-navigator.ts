@@ -39,6 +39,22 @@ export const swuAttendantNavigator = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010238_EN_Attendant_Navigator_6d4aedfae3.png",
     },
+    {
+      id: "1691703258",
+      artId: "swu-db:1691703258",
+      setCode: "ASH",
+      collectorNumber: "502",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/502.png",
+    },
+    {
+      id: "9180717264",
+      artId: "swu-db:9180717264",
+      setCode: "ASH",
+      collectorNumber: "740",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/740.png",
+    },
   ],
   abilities: [
     ability.whenPlayed({

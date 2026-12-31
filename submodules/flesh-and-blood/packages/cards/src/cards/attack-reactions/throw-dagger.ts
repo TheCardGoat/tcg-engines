@@ -10,6 +10,7 @@ export const throwDagger = definePitchFamily(fabPitchFamilies["throw-dagger"], {
         steps: [
           {
             type: "deal-damage",
+            sourceHitsIfDealt: true,
             damageType: "generic",
             amount: 1,
             target: {
@@ -18,8 +19,10 @@ export const throwDagger = definePitchFamily(fabPitchFamilies["throw-dagger"], {
             source: {
               selector: "object",
               declared: "on-stack",
-              zones: ["combat-chain"],
+              player: "controller",
+              zones: ["weapon"],
               filter: {
+                hasStatus: "not-on-active-chain-link",
                 typeBox: {
                   subtypes: ["Dagger"],
                 },
@@ -34,24 +37,7 @@ export const throwDagger = definePitchFamily(fabPitchFamilies["throw-dagger"], {
               binding: "damage-dealt-this-way",
               comparison: { op: "gt", value: 0 },
             },
-            then: {
-              type: "sequence",
-              steps: [
-                {
-                  type: "set-status",
-                  status: "hit",
-                  target: {
-                    selector: "binding",
-                    binding: "it",
-                  },
-                },
-                {
-                  type: "draw",
-                  count: 1,
-                  player: "controller",
-                },
-              ],
-            },
+            then: { type: "draw", count: 1, player: "controller" },
           },
           {
             type: "destroy",

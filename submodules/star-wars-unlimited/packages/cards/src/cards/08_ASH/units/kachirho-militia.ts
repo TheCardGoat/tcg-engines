@@ -39,6 +39,22 @@ export const swuKachirhoMilitia = {
       rarity: "uncommon",
       imageUrl: "https://cdn.starwarsunlimited.com//08010160_EN_Kachirho_Militia_331f68e552.png",
     },
+    {
+      id: "0710238821",
+      artId: "swu-db:0710238821",
+      setCode: "ASH",
+      collectorNumber: "424",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/424.png",
+    },
+    {
+      id: "4297156056",
+      artId: "swu-db:4297156056",
+      setCode: "ASH",
+      collectorNumber: "662",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/662.png",
+    },
   ],
   abilities: [
     {

@@ -97,7 +97,7 @@ reconciles catalog entries.
 | EB02-057     | Mad Treasure                                    | verified | Top/bottom Life cost, opposing cost filter, and face-up Life placement                                                                                                                                   |
 | EB02-061     | Monkey.D.Luffy                                  | verified | Conditional Rush, active-DON!!-only cost, restand, top-Life removal, and once limit                                                                                                                     |
 | EB03-002     | Ain                                             | vanilla  | Parameterized vanilla invariant batch                                                                                                                                                                    |
-| EB03-003     | Uta (SP)                                        | verified | Uta Leader draw-2 and printed no-base-effect power-6000 hand play                                                                                                                                        |
+| EB03-003 | Uta | verified | Uta Leader draw-2 and printed no-base-effect power-6000 hand play |
 | EB03-004 | Carina | verified | Opponent-turn power and Blocker; real Shuraiya base-power copy removes the bonus |
 | EB03-005     | Sugar                                           | verified | Compound Donquixote Pirates power boundary and rested effect play                                                                                                                                        |
 | EB03-006 | Nami | verified | Active Leader power payment below zero draws; rested Leader cannot pay; turn expiry |
@@ -149,7 +149,7 @@ reconciles catalog entries.
 | EB03-057     | Yamato                                          | verified | Inclusive Land of Wano Leader DON!! transfer and opposing top-Life trash on K.O.                                                                                                                         |
 | EB03-058 | Lilith | verified | Main and Life Trigger gates; wrong-Leader Trigger leaves card unplayed |
 | EB03-059 | S-Snake | verified | Paid play and Life condition; wrong Leader and one-Life negatives retain eligible hand card |
-| EB03-061     | Uta (Manga)                                     | verified | Once-per-turn DON!! activation, mixed opposing rest target even with no own rested DON!!, and paid FILM restand                                                                                                                        |
+| EB03-061 | Uta | verified | Once-per-turn DON!! activation, mixed opposing rest target even with no own rested DON!!, and paid FILM restand |
 | EB03-062     | Trafalgar Law                                   | verified | Rush, hand/self-trash costs, top-deck Life add, and filtered Law hand play                                                                                                                               |
 | EB04-002 | Jewelry Bonney | verified | onPlay |
 | EB04-003 | Smoker & Tashigi | verified | Rush; opponent-turn base power 7000 applies only to Navy Leaders; non-Navy damage negative |
@@ -158,20 +158,20 @@ reconciles catalog entries.
 | EB04-006 | Moda | verified | onPlay |
 | EB04-007 | Roronoa Zoro | verified | Leader +2000 through opponent turn; 8000 threshold grants Rush: Character, forbids Leader attacks, shared once-per-turn limit |
 | EB04-011 | Scaled Neptunian | verified | Choice effect and Rush Character; active Character remains an illegal attack target |
-| EB04-012     | Kikunojo - EB04-012                             | verified | Played-this-turn gate, included Land of Wano Leader restand, and once-per-turn limit                                                                                                                     |
+| EB04-012 | Kikunojo | verified | Played-this-turn gate, included Land of Wano Leader restand, and once-per-turn limit |
 | EB04-013 | Carrot | verified | Skip Character selection still readies Leader; wrong-Leader negative |
-| EB04-014     | Kouzuki Sukiyaki                                | verified | Blocker and once-per-turn rested-DON!! transfer to an included Land of Wano Leader                                                                                                                       |
-| EB04-015 | Jinbe - EB04-015 | verified | Printed rest payment excludes Jinbe itself; existing actual rest and subsequent result |
+| EB04-014 | Kozuki Sukiyaki | verified | Blocker and once-per-turn rested-DON!! transfer to an included Land of Wano Leader |
+| EB04-015 | Jinbe | verified | Printed rest payment excludes Jinbe itself; existing actual rest and subsequent result |
 | EB04-016 | Bird Neptunian | verified | Ready prohibition stops Urouge End Turn effect and expires on later turn |
 | EB04-017 | Mystoms | verified | Cost discount applies only after the third Minks Character actually enters play |
 | EB04-018 | Megalo | verified | Real Moria-played rested Megalo cannot pay rest-this cost; normal activation retained |
 | EB04-021     | Igaram                                          | verified | Vivi-gated draw/discard and once-per-turn discard-to-rested-DON!! transfer                                                                                                                               |
-| EB04-022     | Issho - EB04-022                                | verified | Post-cost hand threshold, opponent-owned ordered hand bottom, and paid attack power target                                                                                                               |
-| EB04-023     | Chaka & Pell - EB04-023                         | verified | Active-Leader power cost, draw 2, rested-cost rejection, and Double Attack                                                                                                                               |
+| EB04-022 | Issho | verified | Post-cost hand threshold, opponent-owned ordered hand bottom, and paid attack power target |
+| EB04-023 | Chaka & Pell | verified | Active-Leader power cost, draw 2, rested-cost rejection, and Double Attack |
 | EB04-024     | Terracotta                                      | verified | Self-rest and hand-trash costs, included Alabasta target, and Unblockable                                                                                                                                |
 | EB04-025 | Nefeltari Vivi | verified | On Play Alabasta hand play and opposing hand-bottom result; printed +1000 Counter prevents battle damage |
 | EB04-026     | Bluegrass                                       | verified | Opposing cost-1 bottom-deck boundary and attack draw-before-trash ordering                                                                                                                               |
-| EB04-027     | Boa Hancock - EB04-027                          | verified | On Play draw 2 then trash and filtered Life Trigger hand play                                                                                                                                            |
+| EB04-027 | Boa Hancock | verified | On Play draw 2 then trash and filtered Life Trigger hand play |
 | EB04-030     | Kaido                                           | verified | DON!! −2 paid before Leader trait gates both Rush and opposing rest; battle replacement retained |
 | EB04-031     | King                                            | verified | No-other-King gate, active/rested DON!! adds, once per turn, and battle K.O. replacement                                                                                                                 |
 | EB04-032     | Queen                                           | verified | Included-type hand cost and draw; post-cost Leader gate and rested DON!! add                                                                                                                             |
@@ -181,7 +181,7 @@ reconciles catalog entries.
 | EB04-036     | Foxy                                            | verified | DON!! return paid before Foxy Pirates gate covers draw, hand trash, and rest; separate DON!! ability retained |
 | EB04-037     | Porche                                          | verified | Leader-gated included-trait search, reveal-to-hand, and ordered deck-bottom remainder                                                                                                                    |
 | EB04-038 | Rosinante & Law | verified | Both printed alternate names work with real named consumers; unrelated card excluded; actual Blocker; equal/higher-DON draw and addition |
-| EB04-039     | Eustass"Captain"Kid - EB04-039                  | verified | Active DON!! add and optional self-trash to play an included Kid Pirates Character                                                                                                                       |
+| EB04-039 | Eustass"Captain"Kid | verified | Active DON!! add and optional self-trash to play an included Kid Pirates Character |
 | EB04-042 | Alpha | verified | onPlay |
 | EB04-043 | Kaku | verified | onPlay, replacement |
 | EB04-044 | Koby | verified | Included Navy Leader permits Former Navy replacement; shared turn limit and non-Navy negative; printed On KO draw |
@@ -198,6 +198,54 @@ reconciles catalog entries.
 | EB04-057 | Vegapunk | verified | permanent |
 | EB04-058 | Borsalino | verified | Life On Play threshold and actual Blocker interception |
 | EB04-061 | Monkey.D.Luffy | verified | Actual nine/ten-DON payment by Life threshold; discard grants Leader power and actual Blocker; both expire; decline retained |
+| EB05-001 | Jewelry Bonney | verified | [onPlay, activateMain](../packages/engine/src/cards/EB05/characters/001.test.ts) — draws before playing two Characters of at most 2000 power for a Supernovas Leader |
+| EB05-002 | Doll | verified | [onPlay](../packages/engine/src/cards/EB05/characters/002.test.ts) — takes two Navy cards of cost 2 or more, orders the others, then discards from the new hand |
+| EB05-003 | Pasia | vanilla | Parameterized vanilla invariant batch |
+| EB05-004 | Baby 5 | verified | [onPlay, onKo](../packages/engine/src/cards/EB05/characters/004.test.ts) — reveals two selected Events without losing them, then draws two |
+| EB05-005 | Belo Betty | verified | [onPlay, activateMain](../packages/engine/src/cards/EB05/characters/005.test.ts) — boosts up to three Revolutionary Army Characters that have a Trigger and can trash herself to weaken an opponent |
+| EB05-006 | Miss Buckingham Stussy | verified | [activateMain](../packages/engine/src/cards/EB05/characters/006.test.ts) — takes top Life before choosing to give an allied Character +3000 once per turn |
+| EB05-007 | Monet | verified | [onPlay, endOfYourTurn](../packages/engine/src/cards/EB05/characters/007.test.ts) — counts Events and Punk Hazard cards together and reveals only the three selected cards |
+| EB05-011 | Otohime | verified | [onPlay](../packages/engine/src/cards/EB05/characters/011.test.ts) — turns Shirahoshi's top Life face-down before resting a cost 5 Character |
+| EB05-012 | Camie | verified | [onPlay](../packages/engine/src/cards/EB05/characters/012.test.ts) — rests one cost 6 opposing Character and excludes a cost 7 Character |
+| EB05-013 | Shirley | verified | [onOpponentAttack](../packages/engine/src/cards/EB05/characters/013.test.ts) — declining saves the DON!! and the use for another attack |
+| EB05-014 | Shirahoshi | verified | [onPlay, activateMain](../packages/engine/src/cards/EB05/characters/014.test.ts) — rests to give Rush to a newly played Neptunian of 6000 power |
+| EB05-015 | Tashigi | vanilla | Parameterized vanilla invariant batch |
+| EB05-016 | Nico Robin | verified | [onPlay, Life Trigger](../packages/engine/src/cards/EB05/characters/016.test.ts) — on the controller's turn plays only a Wisdom Character of cost 5 or less |
+| EB05-017 | Mermaid Cafe Dancers | verified | [onOpponentAttack](../packages/engine/src/cards/EB05/characters/017.test.ts) — declining preserves both the DON!! and the Dancers |
+| EB05-018 | Rebecca | verified | [onPlay](../packages/engine/src/cards/EB05/characters/018.test.ts) — only an opposing rested Character of at most cost 6 misses the next refresh |
+| EB05-021 | Alvida | verified | [onPlay, whenAttacking](../packages/engine/src/cards/EB05/characters/021.test.ts) — FAQ — draws two, plays Crocodile & Mihawk, then prevents even their On Play from playing another Character |
+| EB05-022 | Octopako | verified | [onKo](../packages/engine/src/cards/EB05/characters/022.test.ts) — battle K.O. draws the next two cards for Octopako's owner |
+| EB05-023 | Osome | verified | [onPlay](../packages/engine/src/cards/EB05/characters/023.test.ts) — trashes exactly two selected Events before drawing three |
+| EB05-024 | Little Sadi | verified | [permanent](../packages/engine/src/cards/EB05/characters/024.test.ts) — an Impel Down Leader grants +2 cost on the field and allows Little Sadi to block |
+| EB05-025 | Domino | verified | [onPlay, Life Trigger](../packages/engine/src/cards/EB05/characters/025.test.ts) — reveals one Impel Down card from the top three and puts the others at the bottom in order |
+| EB05-026 | Hina | vanilla | Parameterized vanilla invariant batch |
+| EB05-027 | Hibari | verified | [onPlay](../packages/engine/src/cards/EB05/characters/027.test.ts) — draws three and trashes two before placing a cost 2 Character at the bottom of its owner's deck |
+| EB05-028 | Boa Hancock | verified | [onPlay](../packages/engine/src/cards/EB05/characters/028.test.ts) — FAQ — at nine cards the opponent selects the four cards to trash |
+| EB05-031 | Vinsmoke Reiju | verified | [onPlay, activateMain](../packages/engine/src/cards/EB05/characters/031.test.ts) — returns one DON!! to trash the top ten cards with a Vinsmoke Family Leader |
+| EB05-032 | Ulti | vanilla | Parameterized vanilla invariant batch |
+| EB05-033 | Nico Robin | verified | [onPlay](../packages/engine/src/cards/EB05/characters/033.test.ts) — at six fewer DON!! a Straw Hat Leader draws three, trashes two and adds four rested DON!! |
+| EB05-034 | Sugar | verified | [onPlay](../packages/engine/src/cards/EB05/characters/034.test.ts) — with seven DON!! left after payment, reduces an opposing Character by 4000 for the turn |
+| EB05-035 | Speed | verified | [onPlay](../packages/engine/src/cards/EB05/characters/035.test.ts) — returns DON!!, takes two SMILE cards from five and plays eligible cards from the entire hand |
+| EB05-036 | Tsuru | verified | [onPlay](../packages/engine/src/cards/EB05/characters/036.test.ts) — a Navy Leader draws first and can add one rested DON!! |
+| EB05-037 | Black Maria | verified | [onPlay](../packages/engine/src/cards/EB05/characters/037.test.ts) — searches only the top three for an Animal Kingdom Pirates card and orders the rest at the bottom |
+| EB05-038 | Russian | verified | [onPlay](../packages/engine/src/cards/EB05/characters/038.test.ts) — targets one allied Senor Pink and boosts it by 3000 for this turn |
+| EB05-041 | Koala | vanilla | Parameterized vanilla invariant batch |
+| EB05-042 | Shinobu | verified | [onPlay](../packages/engine/src/cards/EB05/characters/042.test.ts) — draws two first and allows the player to discard a new card and an old card |
+| EB05-043 | Perona | verified | [onKo](../packages/engine/src/cards/EB05/characters/043.test.ts) — after a battle K.O. Perona can K.O. an opposing Character of cost 6 but not 7 |
+| EB05-044 | Ms. Father's Day | verified | [onPlay](../packages/engine/src/cards/EB05/characters/044.test.ts) — a Baroque Works Leader weakens the opposing Leader if an opposing Character's current cost is zero |
+| EB05-045 | Ms. Monday | verified | [onPlay, onKo](../packages/engine/src/cards/EB05/characters/045.test.ts) — FAQ — can K.O. herself and reveal a Former Baroque Works card while trashing the other two |
+| EB05-046 | Yamato | verified | [onOpponentAttack, permanent](../packages/engine/src/cards/EB05/characters/046.test.ts) — with an opposing 8000 base power Character Yamato blocks at 8000 |
+| EB05-047 | Ripley | verified | [onPlay, permanent](../packages/engine/src/cards/EB05/characters/047.test.ts) — pays four DON!!, gains twelve cost on the field and can play the card just discarded |
+| EB05-050 | Atlas | verified | [onPlay, Life Trigger](../packages/engine/src/cards/EB05/characters/050.test.ts) — reveals a Wisdom card from the top four and orders the others under the fifth card |
+| EB05-051 | Ahiru | verified | [onPlay, Life Trigger](../packages/engine/src/cards/EB05/characters/051.test.ts) — counts both players' Life cards when resting an opposing Character |
+| EB05-052 | Gloriosa | verified | [Life Trigger, replacement](../packages/engine/src/cards/EB05/characters/052.test.ts) — FAQ — can trash Gloriosa at zero Life before defeat is checked |
+| EB05-053 | Charlotte Praline | verified | [whenAttacking, Life Trigger](../packages/engine/src/cards/EB05/characters/053.test.ts) — against nine cards Praline places one hand card on top of Life only once across two attacks |
+| EB05-054 | Charlotte Brulee | verified | [Life Trigger](../packages/engine/src/cards/EB05/characters/054.test.ts) — Life Trigger plays up to two Big Mom Pirates Characters with exactly 4000 power |
+| EB05-055 | Nami | verified | [onPlay, Life Trigger](../packages/engine/src/cards/EB05/characters/055.test.ts) — with a Wisdom Leader, adds the top deck card on top of Life on the controller's turn |
+| EB05-056 | Nico Olvia | verified | [onPlay, Life Trigger](../packages/engine/src/cards/EB05/characters/056.test.ts) — can discard an executable Trigger without separate Trigger metadata and draw two with Leader Nico Robin |
+| EB05-057 | Nojiko | verified | [activateMain, Life Trigger](../packages/engine/src/cards/EB05/characters/057.test.ts) — FAQ — one rested DON!! can go to a multi-attribute Character with Special once per turn |
+| EB05-058 | Bell-mère | vanilla | Parameterized vanilla invariant batch |
+| EB05-061 | Nami | verified | [onPlay, replacement](../packages/engine/src/cards/EB05/characters/061.test.ts) — plays only a red Character of cost 2 or less from hand |
 | OP01-004     | Usopp                                           | verified | DON!!-attached opponent Event trigger and once-per-turn draw limit                                                                                                                                       |
 | OP01-005     | Uta                                             | verified | Filtered red non-Uta trash recovery with cost and category boundaries                                                                                                                                    |
 | OP01-006     | Otama                                           | verified | Opponent Character power reduction and end-of-turn cleanup                                                                                                                                               |
@@ -377,7 +425,7 @@ reconciles catalog entries.
 | OP02-109     | Jaguar.D.Saul                                   | vanilla  | Parameterized vanilla invariant batch                                                                                                                                                                    |
 | OP02-110     | Hina                                            | verified | Blocker, On Block owner, cost-6 filter, attack lock, and zero target                                                                                                                                     |
 | OP02-111     | Fullbody                                        | verified | Jango field gate, battle-only +3000 power, and cleanup                                                                                                                                                   |
-| OP02-112     | Bell-mere                                       | verified | Rest cost, optional targets, cost/power modifiers, decline, and cleanup                                                                                                                                  |
+| OP02-112 | Bell-mère | verified | Rest cost, optional targets, cost/power modifiers, decline, and cleanup |
 | OP02-113     | Helmeppo                                        | verified | Any-field cost-0 battle bonus, reduction, cleanup, and physical Trigger                                                                                                                                  |
 | OP02-114     | Borsalino                                       | verified | Opponent-turn power/effect-K.O. protection, Blocker, and battle K.O.                                                                                                                                     |
 | OP02-115     | Monkey.D.Garp                                   | verified | DON!! x2 gate, opposing cost-0 filter, up-to choice, and failed gate                                                                                                                                     |
@@ -421,7 +469,7 @@ reconciles catalog entries.
 | OP03-048     | Nojiko                                          | verified | Nami Leader gate; opponent cost filter; owner-hand return; zero choice                                                                                                                                   |
 | OP03-049     | Patty                                           | verified | Exact 20-card deck boundary; either-field cost-3 return; above-boundary exclusion                                                                                                                        |
 | OP03-050     | Boodle                                          | verified | Public Blocker retarget; battle K.O.; optional exact-one mill accept and decline                                                                                                                         |
-| OP03-051     | Bell-mere                                       | verified | Life Trigger precedence; DON!! gate; optional exact-seven damage mill and exact-three K.O. mill                                                                                                          |
+| OP03-051 | Bell-mère | verified | Life Trigger precedence; DON!! gate; optional exact-seven damage mill and exact-three K.O. mill |
 | OP03-052     | Merry                                           | vanilla  | Parameterized vanilla invariant batch                                                                                                                                                                    |
 | OP03-053     | Yosaku & Johnny                                 | verified | DON!! gate and exact 20-card deck boundary for live +2000 power                                                                                                                                          |
 | OP03-059     | Kaku                                            | verified | Optional DON!! -1 attack cost; battle-scoped Banish; Life Trigger suppression; decline                                                                                                                   |
@@ -569,7 +617,7 @@ reconciles catalog entries.
 | OP05-003     | Inazuma                                         | verified | Another 7000-power Character condition dynamically grants same-turn Rush                                                                                                                                 |
 | OP05-004     | Emporio.Ivankov                                 | verified | Effective-power activation gate; included-trait hand play; name exclusion; once per turn                                                                                                                 |
 | OP05-005     | Karasu                                          | verified | On Play and When Attacking timing with printed target/result boundaries                                                                                                                                  |
-| OP05-006     | Koala - OP05-006                                | verified | On Play choice ownership, filtering, and visible result                                                                                                                                                  |
+| OP05-006 | Koala | verified | On Play choice ownership, filtering, and visible result |
 | OP05-007     | Sabo                                            | verified | Optional two-target K.O. with aggregate 4000-power enforcement                                                                                                                                           |
 | OP05-008     | Chaka                                           | verified | DON!! gate; rested-DON!! count; recipient ownership; once-per-turn rejection                                                                                                                             |
 | OP05-009     | Toh-Toh                                         | verified | Draws only while the controller's Leader has effective power 0 or less                                                                                                                                   |
@@ -624,7 +672,7 @@ reconciles catalog entries.
 | OP05-072     | Hone-Kichi                                      | verified | Eight-field-DON!! gate and up-to-two opposing power targets                                                                                                                                              |
 | OP05-073     | Miss Doublefinger(Zala)                         | verified | Optional hand-trash rested-DON!! On Play and physical Life Trigger play                                                                                                                                  |
 | OP05-074     | Eustass"Captain"Kid                             | verified | Public Blocker and once-per-turn active DON!! replacement                                                                                                                                                |
-| OP05-075     | Mr.1 (Daz.Bonez)                                | verified | Optional opponent-attack DON!! payment and included Baroque Works play                                                                                                                                   |
+| OP05-075 | Mr.1(Daz.Bonez) | verified | Optional opponent-attack DON!! payment and included Baroque Works play |
 | OP05-079     | Viola                                           | verified | Opponent-owned three-card trash choice and submitted deck-bottom order                                                                                                                                   |
 | OP05-080     | Elizabello II                                   | verified | Exact twenty-card trash payment, shuffle, battle power, and Double Attack                                                                                                                                |
 | OP05-081     | One-Legged Toy Soldier                          | verified | Optional self-trash cost and opposing cost reduction target                                                                                                                                              |
@@ -959,7 +1007,7 @@ reconciles catalog entries.
 | OP09-031 | Donquixote Doflamingo | verified | Blocker and conditional end-turn self-reactivation |
 | OP09-032 | Donquixote Rosinante | verified | Blocker and once-per-turn opponent-attack self-reactivation before Block Step |
 | OP09-033 | Nico Robin | verified | Rested-count threshold, either-trait effect-K.O. protection, battle exclusion, and expiry |
-| OP09-034 | Perona - OP09-034 | verified | Name-or-inclusive-trait search, ordered remainder, and hand-trash continuation |
+| OP09-034 | Perona | verified | Name-or-inclusive-trait search, ordered remainder, and hand-trash continuation |
 | OP09-035 | Portgas.D.Ace | verified | Rested-Character threshold, opposing cost filter, selected rest, and below-threshold boundary |
 | OP09-036 | Monkey.D.Luffy | verified | Rested-Character threshold and executable Character-or-active-DON!! rest branches |
 | OP09-037 | Lim | verified | Included ODYSSEY search/exclusion/order and three-rested-Character end-turn reactivation |
@@ -1395,7 +1443,7 @@ reconciles catalog entries.
 | OP13-114 | S-Snake | verified | Optional face-up top-Life cost for On Play and When Attacking, selected opposing power reduction and expiry, decline path, and physical Life Trigger hand-trash/play |
 | OP13-118 | Monkey.D.Luffy | verified | Multicolor-only up-to-4 active DON!! recovery, cost-5-or-more play restriction and expiry, monocolor negative per official Q&A Q1067, and Double Attack |
 | OP13-119 | Portgas.D.Ace | verified | Life-threshold Rush; 0–1 DON!! grant, optional own cost-3 return, opponent-owned filtered up-to-one play choice, no-return boundary, and opponent decline per official Q&A Q1068–Q1070 |
-| OP13-120 | Sabo (SP) | verified | Public Blocker; once-per-turn optional own Character +2 cost through the opponent's next turn, optional rested DON!! grant to Leader, ownership, duration, and choose-zero boundaries |
+| OP13-120 | Sabo | verified | Public Blocker; once-per-turn optional own Character +2 cost through the opponent's next turn, optional rested DON!! grant to Leader, ownership, duration, and choose-zero boundaries |
 | OP14-002 | Urouge | verified | At-current-power threshold draws before an optional K.O.; base-power target filtering, decline, and below-5000 full-block negative per official Q&A Q1097 |
 | OP14-003 | Capone"Gang"Bege | verified | Opponent Character effect protection at the 5000 base-power boundary and legal removal by a 7000-base-power Character effect per official Q&A Q1098 |
 | OP14-004 | Cavendish | verified | Dynamic Rush exactly at 5000 current power and rejected play-turn attack below the threshold |
@@ -1403,28 +1451,28 @@ reconciles catalog entries.
 | OP14-006 | Shachi & Penguin | verified | At-5000 When Attacking selected opposing −2000 power and turn expiry, choose-zero branch, ownership, and below-threshold negative |
 | OP14-007     | Jewelry Bonney                                  | vanilla  | Parameterized vanilla invariant batch                                                                                                                                                                    |
 | OP14-008     | Scratchmen Apoo                                 | vanilla  | Parameterized vanilla invariant batch                                                                                                                                                                    |
-| OP14-009 | Trafalgar Law - OP14-009 | verified | Errata-corrected Heart Pirates/Supernovas traits (excluded from Warlords search); Rush, optional selected two-card hand cost, own Leader/Character base-power swap for one battle, expiry, ownership per Q1099, decline, and once-per-turn |
+| OP14-009 | Trafalgar Law | verified | Errata-corrected Heart Pirates/Supernovas traits (excluded from Warlords search); Rush, optional selected two-card hand cost, own Leader/Character base-power swap for one battle, expiry, ownership per Q1099, decline, and once-per-turn |
 | OP14-010 | Basil Hawkins | verified | Battle On K.O. top-5 play search with included Supernovas trait, name/power/category filtering, selected physical identity, and ordered remainder |
 | OP14-011 | Bartolomeo | verified | Dynamic Blocker and public redirection at DON!! x2, with one-DON!! negative boundary |
 | OP14-012 | Bepo | verified | At-5000 When Attacking 0–2 rested DON!! choice, one own Leader/Character recipient, physical attachment, ownership, and below-threshold negative |
 | OP14-013 | Monkey.D.Luffy | verified | Correct rules identity; top-5 included Supernovas search excluding Monkey.D.Luffy with physical identity/order, plus optional When Attacking −1000 and expiry |
-| OP14-014 | Eustass"Captain"Kid - OP14-014 | verified | Included Supernovas Leader gate, filtered optional red power-2000 hand play, negative/decline branches, and public Blocker |
-| OP14-015 | Roronoa Zoro - OP14-015 | verified | Rush play-turn attack, optional selected opposing −1000 When Attacking modifier, and turn expiry |
+| OP14-014 | Eustass"Captain"Kid | verified | Included Supernovas Leader gate, filtered optional red power-2000 hand play, negative/decline branches, and public Blocker |
+| OP14-015 | Roronoa Zoro | verified | Rush play-turn attack, optional selected opposing −1000 When Attacking modifier, and turn expiry |
 | OP14-016 | X.Drake | verified | Opponent-turn optional once-per-turn included-Supernovas removal replacement with Leader −2000; own-turn negative; DON!! x1 attack reduction and no-DON!! boundary |
 | OP14-021 | Issho | verified | Self-only own-turn rest provenance, optional physical top-Life addition, rested opposing Character freeze through next Refresh, decline, and other-card-rest negative per official Q1103 |
 | OP14-022 | Usopp | verified | End-of-turn up-to-2 DON!! activation with included FILM/Straw Hat Crew Leader gates, both trait branches, zero choice, and negative Leader boundary |
-| OP14-023 | Kikunojo - OP14-023 | verified | End-of-turn self activation after attacking, preserving the selected physical Character identity |
+| OP14-023 | Kikunojo | verified | End-of-turn self activation after attacking, preserving the selected physical Character identity |
 | OP14-024 | Kin'emon | verified | On Play up-to-3 DON!! activation, current-turn Character play restriction and expiry; battle On K.O. optional mixed-field opposing rest with owner/candidate proof |
 | OP14-025 | Kuro | verified | Kuro Leader gate, optional selected cost-6-or-less included East Blue Character hand play, cost/trait filtering, and negative Leader boundary |
 | OP14-026 | Kouzuki Oden | verified | Rested-only +2000 power during the opponent's turn, with active-state and controller-turn negatives |
 | OP14-027 | Shanks | verified | Self-only own-turn rest trigger, optional base-power-7000 opposing rest boundary, rested-only opponent-turn all-Character −1000 aura, ownership, and cleanup |
 | OP14-028 | Johnny | verified | Self-only own-turn rest trigger, optional rested cost-2-or-less opposing K.O. filtering, ownership, selected identity, visible trash result, and decline |
 | OP14-029 | Tashigi | verified | Opponent-turn self-removal replacement with optional selected own-card rest and decline; Activate: Main optional two-card rest cost, +2000 duration through opponent next End Phase, cleanup, and once-per-turn |
-| OP14-030     | Chaka & Pell - OP14-030                         | vanilla  | Parameterized vanilla invariant batch                                                                                                                                                                    |
+| OP14-030 | Chaka & Pell | vanilla | Parameterized vanilla invariant batch |
 | OP14-031 | Nami | verified | Printed Counter +1000 through battle; Blocker; On Play optional two-target cost-8 rest filtering and physical identities; independent delayed end-of-turn up-to-5 DON!! activation |
 | OP14-032 | Humandrill | verified | Self-only own-turn rest trigger, optional cost-4-or-less opposing Character filtering, ownership, selected rest result, and other-card-rest negative |
-| OP14-033 | Perona - OP14-033 | verified | On Play optional two-target cost-5 cannot-rest selection through opponent next End Phase and expiry; On K.O. optional own-card rest cost, filtered green cost-5 hand play, ownership, and decline |
-| OP14-034 | Monkey.D.Luffy - OP14-34 | verified | Own-turn all-green included Straw Hat base-cost-4 +1000 aura with negatives/cleanup; once-per-turn opponent-effect K.O. replacement for another matching Character, own-Character rest, decline, trait/source negatives, and battle exclusion |
+| OP14-033 | Perona | verified | On Play optional two-target cost-5 cannot-rest selection through opponent next End Phase and expiry; On K.O. optional own-card rest cost, filtered green cost-5 hand play, ownership, and decline |
+| OP14-034 | Monkey.D.Luffy | verified | Own-turn all-green included Straw Hat base-cost-4 +1000 aura with negatives/cleanup; once-per-turn opponent-effect K.O. replacement for another matching Character, own-Character rest, decline, trait/source negatives, and battle exclusion |
 | OP14-035 | Yosaku | verified | Self-only own-turn rest trigger, optional rested cost-4 opposing freeze target, ownership/filtering, other-card-rest negative, and next-Refresh persistence |
 | OP14-042 | Arlong | verified | Included Fish-Man Leader gate; top-4 optional cost-2-or-more search, candidate filtering, selected physical identity, ordered bottom remainder, and negative Leader boundary |
 | OP14-043 | Aladine | verified | On Play optional included Fish-Man/Merfolk cost-3 hand play with both trait branches and cost/trait filtering; battle On K.O. exact draw |
@@ -1449,7 +1497,7 @@ reconciles catalog entries.
 | OP14-066     | Diamante                                        | vanilla  | Parameterized vanilla invariant batch                                                                                                                                                                    |
 | OP14-067 | Dellinger | verified | On K.O. optional rested DON!! addition then private top-5 included Donquixote Pirates search, candidate filtering, selected identity, and ordered bottom remainder |
 | OP14-068 | Trebol | verified | Opponent-turn included Donquixote Pirates Leader-gated own-DON-return trigger, optional rested DON!! replacement, once-per-turn, and own-turn negative |
-| OP14-069 | Donquixote Doflamingo - OP14-069 | verified | Optional DON!!−3 cost; Leader-gated cost-8 K.O. branch with negative gate; up-to-3 cost-7 cannot-rest branch through opponent next End Phase and expiry; decline |
+| OP14-069 | Donquixote Doflamingo | verified | Optional DON!!−3 cost; Leader-gated cost-8 K.O. branch with negative gate; up-to-3 cost-7 cannot-rest branch through opponent next End Phase and expiry; decline |
 | OP14-070     | Buffalo                                         | verified | Blocker; opposing Character-effect rest provenance; optional physical DON!! return; dependent self activation; decline and battle-rest negative                                                         |
 | OP14-071     | Pica                                            | verified | Included Donquixote Pirates Leader gate at End Phase; optional active DON!! addition; decline and nonmatching-Leader negative                                                                            |
 | OP14-072     | Baby 5                                          | verified | On Play optional active DON!! addition; On K.O. optional DON!!−1 followed by exact top-deck card to top Life; decline                                                                                    |
@@ -1462,7 +1510,7 @@ reconciles catalog entries.
 | OP14-084     | Ms. All Sunday                                  | verified | Included Baroque Works Leader gate; joint distinct cost-4-or-less and exact-cost-1 trash selection before active placement; nonmatching-Leader negative                                                         |
 | OP14-085     | Miss.Goldenweek(Marianne)                       | verified | On K.O. mandatory draw 2 followed by controller-owned exact two-card hand-trash choice and selected physical identities                                                                                 |
 | OP14-086     | Miss Doublefinger(Zala)                         | verified | Seven-trash threshold; self +1000 power; all own exact/included Baroque Works +2 cost; ownership and six-trash negatives                                                                                |
-| OP14-087     | Miss.Valentine(Mikita) (Dash Pack)              | verified | Included Leader gate; private top-4 included Baroque Works search; self-name exclusion; selected reveal, no-selection, trash remainder, and negative gate                                               |
+| OP14-087 | Miss.Valentine(Mikita) | verified | Included Leader gate; private top-4 included Baroque Works search; self-name exclusion; selected reveal, no-selection, trash remainder, and negative gate |
 | OP14-088     | Miss.MerryChristmas(Drophy)                     | verified | Included Baroque Works Leader-gated On K.O. draw then optional opposing cost-1 Stage K.O.; nonmatching-Leader negative                                                                                  |
 | OP14-089     | Ryuma                                           | verified | On K.O. draw 2 then selected exact hand trash 2; Life Trigger included cost-4 trash filtering, rested play, and invalid candidates                                                                      |
 | OP14-090     | Mr.1(Daz.Bonez)                                 | verified | On Play opposing current-cost-0 rest; same-turn Character attack from cost-0 or cost-8-plus field conditions; no-condition rejection                                                                    |
@@ -1487,8 +1535,8 @@ reconciles catalog entries.
 | OP14-113     | Marguerite                                      | verified | Included alternative-trait top-5 search, reveal, ordered bottom remainder, mandatory post-search trash, and included Kuja Leader-gated physical self-play Trigger                                      |
 | OP14-114     | Ran                                             | verified | Included Kuja Leader/Character rested-DON!! targeting, zero-or-one count, once-per-turn rejection, and included-Leader physical self-play Trigger                                                       |
 | OP14-115     | Rindo                                           | verified | Opponent-turn On K.O. optional deck-to-Life before self-damage, zero branch, and included Kuja Leader-gated physical self-play Trigger                                                                  |
-| OP14-119     | Dracule Mihawk (Manga)                          | verified | Your-turn self-rest provenance, opposing cost-9 rest restriction and expiry; optional hand cost, own battle target, +2000 duration, decline, and once-per-turn attack reaction                         |
-| OP14-120     | Crocodile - OP14-120                            | verified | Opposing cost-9 attack restriction and expiry; opponent-owned cost-0/8+ draw gate; optional physical hand cost, self-only On K.O. replay, and decline                                                   |
+| OP14-119 | Dracule Mihawk | verified | Your-turn self-rest provenance, opposing cost-9 rest restriction and expiry; optional hand cost, own battle target, +2000 duration, decline, and once-per-turn attack reaction |
+| OP14-120 | Crocodile | verified | Opposing cost-9 attack restriction and expiry; opponent-owned cost-0/8+ draw gate; optional physical hand cost, self-only On K.O. replay, and decline |
 | OP15-003 | Alvida | verified | Printed behavior is unstructured |
 | OP15-004 | Sea Cat | verified |Leader-power-0 gate via temporary printed-power override; up-to-1 opposing -3000 this turn; over-0-power negative|
 | OP15-005 | Cabaji | verified | Printed behavior is unstructured |
@@ -1596,7 +1644,7 @@ reconciles catalog entries.
 | OP16-013 | McGuy | verified | On K.O. up-to-1 K.O. of 8000 base power or less; empty selection declines |
 | OP16-014 | Marco | verified | Removal replacement K.O.s itself instead of an opposing-effect removal; allow and decline boundaries |
 | OP16-015 | Monkey.D.Luffy | verified | Printed behavior is unstructured |
-| OP16-016 | Ramba | vanilla | Printed +1000 Counter prevents battle damage; otherwise vanilla |
+| OP16-016 | Ramba | vanilla | Parameterized vanilla invariant batch |
 | OP16-017 | LittleOars Jr. | verified | Conditional -4000 power without a cost-8+ Whitebeard Pirates Character; satisfied and unsatisfied boundaries |
 | OP16-018 | Rockstar | verified | Printed behavior is unstructured |
 | OP16-023 | Arlong | vanilla | Parameterized vanilla invariant batch |
@@ -1612,8 +1660,8 @@ reconciles catalog entries.
 | OP16-033 | Morley | verified | Battle K.O. replacement rests 2 own cards instead; decline allows the K.O. |
 | OP16-034 | Monkey.D.Luffy | verified | DON!! x1 your-turn +1000 per differently-named Character incl. turn boundary; On Play search reveal/order chain |
 | OP16-035 | Roronoa Zoro | verified | Single ordered On Play: optional mixed rest, then optional hand discard before rested DON assignment; zero rest still permits later action |
-| OP16-036 | Mr.2.Bon.Kurei | verified | On Play rests cost-4-or-less target (cost filter); When Attacking sets base power to opposing Leader's |
-| OP16-037 | Mr.3 | verified | On Play gated by Impel Down Leader rests a cost-5-or-less Character; missing-trait boundary |
+| OP16-036 | Mr.2.Bon.Kurei(Bentham) | verified | On Play rests cost-4-or-less target (cost filter); When Attacking sets base power to opposing Leader's |
+| OP16-037 | Mr.3(Galdino) | verified | On Play gated by Impel Down Leader rests a cost-5-or-less Character; missing-trait boundary |
 | OP16-042 | Prisoner of Impel Down | verified | Printed behavior is unstructured |
 | OP16-043 | Usopp | verified | On K.O. returns an opposing cost-5-or-less Character to hand; cost filter boundary |
 | OP16-044 | Emporio.Ivankov | verified | Blocker intercepts the attack and is K.O.'d while the Leader takes no damage |
@@ -1627,8 +1675,8 @@ reconciles catalog entries.
 | OP16-052 | Monkey.D.Luffy | verified | Activate Main once per turn gives a rested DON!! to Leader or Character; second activation rejected |
 | OP16-053 | Roronoa Zoro | verified | When Attacking hand-6-or-less gate draws 1; seven-card boundary |
 | OP16-054 | Mr.1(Daz.Bonez) | verified | DON!! x1 your-turn hand-5-or-more +3000 power with hand-size boundary; On Play draws 1 |
-| OP16-055 | Mr.2.Bon.Kurei | verified | On Play draws 1; DON!! x1 When Attacking sets base power to opposing Leader's with no-DON boundary |
-| OP16-056 | Mr.3 | verified | Activate Main self-trash draws 2 and stops a Character attacking through the next end phase; decline boundary |
+| OP16-055 | Mr.2.Bon.Kurei(Bentham) | verified | On Play draws 1; DON!! x1 When Attacking sets base power to opposing Leader's with no-DON boundary |
+| OP16-056 | Mr.3(Galdino) | verified | Activate Main self-trash draws 2 and stops a Character attacking through the next end phase; decline boundary |
 | OP16-061 | Older Brother Marine | vanilla | Parameterized vanilla invariant batch |
 | OP16-062 | Younger Brother Marine | vanilla | Parameterized vanilla invariant batch |
 | OP16-063 | Kuzan | verified | On Play adds two rested DON; optional DON return for once-per-turn Blocker prohibition; payable decline leaves DON and Blocker unchanged |
@@ -1772,6 +1820,98 @@ reconciles catalog entries.
 | OP17-114 | Sweet 3 Generals | verified | Paid draw, Life addition or zero Life, two-target minus3000 and expiry; payable decline; opponent-turn Trigger skips On Play |
 | OP17-118 | Rocks.D.Xebec | verified | On Play draw and Rocks play; both-seat saved aggregate and different-name rejection with atomic retry; zero selection |
 | OP17-119 | Loki | verified | Printed behavior is unstructured |
+| OP18-002 | Igaram | verified | [onPlay](../packages/engine/src/cards/OP18/characters/002.test.ts) — pays with an Alabasta Event or Character and draws two cards |
+| OP18-003 | Sea Cat | vanilla | Parameterized vanilla invariant batch |
+| OP18-004 | Karoo | verified | [permanent](../packages/engine/src/cards/OP18/characters/004.test.ts) — the first DON!! enables Rush but Life still offers its Trigger at 5000 |
+| OP18-005 | Kung Fu Jugon | verified | [permanent](../packages/engine/src/cards/OP18/characters/005.test.ts) — counts only its controller's Kung Fu Jugon cards during that player's turn |
+| OP18-006 | Koza | verified | [permanent](../packages/engine/src/cards/OP18/characters/006.test.ts) — playing Vivi later grants the same bonus to a Koza that could not yet attack |
+| OP18-007 | Smoker | verified | [permanent](../packages/engine/src/cards/OP18/characters/007.test.ts) — a Navy Leader gives Smoker 6000 power and banishes a Life Trigger |
+| OP18-008 | Chaka | verified | [onPlay, permanent](../packages/engine/src/cards/OP18/characters/008.test.ts) — an Alabasta Leader grants Rush and paying a 5000-power Character grants the draw and Banish |
+| OP18-009 | Super Spot-Billed Duck Troops | verified | [activateMain](../packages/engine/src/cards/OP18/characters/009.test.ts) — attacks on play, then trades itself for Karoo at nine field DON!! |
+| OP18-010 | Tony Tony.Chopper | verified | [onKo](../packages/engine/src/cards/OP18/characters/010.test.ts) — battle K.O. recovers only a Character with 4000 power or less |
+| OP18-011 | Nefeltari Vivi | verified | [permanent](../packages/engine/src/cards/OP18/characters/011.test.ts) — the power bonus updates as Characters enter and requires both types |
+| OP18-012 | Pincers | verified | [whenAttacking](../packages/engine/src/cards/OP18/characters/012.test.ts) — attacking can only boost a friendly Character with both types until turn end |
+| OP18-013 | Pell | verified | [onPlay, permanent](../packages/engine/src/cards/OP18/characters/013.test.ts) — pays a Character of up to 5000 power, draws two and trashes by base power before attacking |
+| OP18-014 | Portgas.D.Ace | verified | [whenAttacking](../packages/engine/src/cards/OP18/characters/014.test.ts) — attacking grants Rush to one Alabasta Character played this turn |
+| OP18-015 | Eyelashes | verified | [onOpponentAttack](../packages/engine/src/cards/OP18/characters/015.test.ts) — can trash itself to weaken an opposing Character that did not attack |
+| OP18-016 | Monkey.D.Luffy | verified | [onKo](../packages/engine/src/cards/OP18/characters/016.test.ts) — Banish trashes the damaged Life card without a Trigger |
+| OP18-017 | Roronoa Zoro | verified | [whenAttacking, replacement](../packages/engine/src/cards/OP18/characters/017.test.ts) — attacking grants Rush to one Alabasta Character played this turn |
+| OP18-023 | Gaimon | verified | [onPlay](../packages/engine/src/cards/OP18/characters/023.test.ts) — Banish applies only to the selected East Blue card and expires this turn |
+| OP18-024 | Kokoro | verified | [endOfYourTurn](../packages/engine/src/cards/OP18/characters/024.test.ts) — trashing Kokoro at turn end sets a rested Leader active |
+| OP18-025 | Gonbe | verified | [endOfYourTurn](../packages/engine/src/cards/OP18/characters/025.test.ts) — a rested Gonbe sets the Leader active at the end of the turn |
+| OP18-026 | Sanji | verified | [replacement](../packages/engine/src/cards/OP18/characters/026.test.ts) — Sanji can trash himself instead of returning another Straw Hat to hand |
+| OP18-027 | Zoro & Sogeking | verified | [onPlay, permanent](../packages/engine/src/cards/OP18/characters/027.test.ts) — an active Luffy Leader with three given DON!! has 7000 base power only on the opposing turn |
+| OP18-028 | Chimney | verified | [activateMain](../packages/engine/src/cards/OP18/characters/028.test.ts) — rests one chosen Gonbe and Chimney to let Luffy attack again |
+| OP18-029 | Tony Tony.Chopper | verified | [whenAttacking](../packages/engine/src/cards/OP18/characters/029.test.ts) — Rush gives the Leader three rested DON!! and enables one more attack before missing Refresh |
+| OP18-030 | Nami | verified | [permanent](../packages/engine/src/cards/OP18/characters/030.test.ts) — only rested Nami loses power on the opponent's turn and can then lose to a 5000-power Leader |
+| OP18-031 | Nico Robin | verified | [endOfYourTurn, replacement](../packages/engine/src/cards/OP18/characters/031.test.ts) — an active Robin can save herself, then cannot pay again while rested |
+| OP18-032 | Buggy | verified | [onPlay, onKo](../packages/engine/src/cards/OP18/characters/032.test.ts) — On Play freezes a rested 8000-power Character but excludes active and stronger cards |
+| OP18-033 | Banban | verified | [endOfYourTurn](../packages/engine/src/cards/OP18/characters/033.test.ts) — Banban can trash itself at turn end to set a Character active |
+| OP18-034 | Franky | verified | [onPlay](../packages/engine/src/cards/OP18/characters/034.test.ts) — can play a cost-five Straw Hat Stage, then rest an opposing Character before its On Play |
+| OP18-035 | Michael & Hoichael | vanilla | Parameterized vanilla invariant batch |
+| OP18-036 | Monkey.D.Luffy | verified | [endOfYourTurn](../packages/engine/src/cards/OP18/characters/036.test.ts) — trashing Luffy at turn end draws once and sets the Leader active |
+| OP18-037 | Yokozuna | verified | [onKo](../packages/engine/src/cards/OP18/characters/037.test.ts) — blocking and losing the battle exposes opposing Leader, Character, Stage and DON!! in one choice |
+| OP18-042 | Hack | verified | [onKo, activateMain](../packages/engine/src/cards/OP18/characters/042.test.ts) — can give one rested DON!! to a Dressrosa Leader or Character only once per turn |
+| OP18-043 | Accelegator | vanilla | Parameterized vanilla invariant batch |
+| OP18-044 | Mr.Beans & Miss.Katherina | verified | [onPlay, permanent](../packages/engine/src/cards/OP18/characters/044.test.ts) — draws before choosing the discard, then gains an extra 1000 power with DON!! |
+| OP18-045 | Mr.Prince | verified | [permanent](../packages/engine/src/cards/OP18/characters/045.test.ts) — each full group of five Events in trash grants 1000 power |
+| OP18-046 | Mr.0 & Ms. All Sunday | verified | [onPlay, onOpponentAttack](../packages/engine/src/cards/OP18/characters/046.test.ts) — draws two before giving each Leader and Character an independent zero to two rested DON!! |
+| OP18-047 | Mr.1(Daz.Bonez) | verified | [onPlay](../packages/engine/src/cards/OP18/characters/047.test.ts) — a Leader outside Cross Guild and Baroque Works can still be blocked |
+| OP18-048 | Mr.1 & Miss Doublefinger | verified | [onPlay](../packages/engine/src/cards/OP18/characters/048.test.ts) — On Play includes Former Baroque Works and a cost-five Character, then Rush allows immediate attack |
+| OP18-049 | Mr.2.Bon.Kurei(Bentham) | verified | [onPlay](../packages/engine/src/cards/OP18/characters/049.test.ts) — searches five, reveals a Former Baroque Works card and orders the rest before giving DON!! |
+| OP18-050 | Mr.3 & Miss.Goldenweek | verified | [onPlay](../packages/engine/src/cards/OP18/characters/050.test.ts) — a Baroque Works Leader stops a cost-seven attacker for its next turn and still gets a Blocker |
+| OP18-051 | Mr.4 & Miss.MerryChristmas | verified | [onPlay, permanent](../packages/engine/src/cards/OP18/characters/051.test.ts) — pays five DON!! and lets the owner order a cost-six and cost-five Character at deck bottom |
+| OP18-052 | Mr.5 & Miss.Valentine | verified | [onPlay, permanent](../packages/engine/src/cards/OP18/characters/052.test.ts) — plays up to cost three including Former Baroque Works and gets another 1000 power with DON!! |
+| OP18-053 | Mr.7 & Miss.Father'sDay | verified | [onPlay, permanent](../packages/engine/src/cards/OP18/characters/053.test.ts) — one DON!! grants an extra 1000 power that remains through the opponent's turn |
+| OP18-054 | Mr.8 & Ms. Monday | verified | [permanent, replacement](../packages/engine/src/cards/OP18/characters/054.test.ts) — one hand card saves a Former Baroque Works Character once even with more payments available |
+| OP18-055 | Mr.9 & Ms. Wednesday | verified | [onPlay, permanent](../packages/engine/src/cards/OP18/characters/055.test.ts) — returns only an opposing cost-two or cheaper Character and gains extra power with DON!! |
+| OP18-056 | Mr.13 & Ms.Friday | verified | [onPlay, permanent](../packages/engine/src/cards/OP18/characters/056.test.ts) — can put a different copy on the bottom, return its DON!! rested and let the opponent choose the discard |
+| OP18-061 | Iceburg | verified | [onPlay](../packages/engine/src/cards/OP18/characters/061.test.ts) — takes a Stage and Water Seven from the top five, then orders the other three below the untouched card |
+| OP18-062 | Oimo & Kashii | vanilla | Parameterized vanilla invariant batch |
+| OP18-063 | Kiwi & Mozu | verified | [onPlay](../packages/engine/src/cards/OP18/characters/063.test.ts) — pays with a cost-five Stage before adding one rested DON!! |
+| OP18-064 | Saint Killingham | verified | [onPlay, onKo](../packages/engine/src/cards/OP18/characters/064.test.ts) — pays one DON!! to stop one 7000 and one 5000 base power attacker for the next turn |
+| OP18-065 | Saint Gunko | verified | [onPlay](../packages/engine/src/cards/OP18/characters/065.test.ts) — plays a Celestial Dragons Character with at most 6000 power from trash |
+| OP18-066 | Zambai | verified | [activateMain](../packages/engine/src/cards/OP18/characters/066.test.ts) — pays with a cost-five Stage to attack immediately with Rush |
+| OP18-067 | Charlotte Smoothie | verified | [onPlay](../packages/engine/src/cards/OP18/characters/067.test.ts) — selects just a Big Mom Pirates card as payment, then draws two |
+| OP18-068 | Senor Pink | verified | [onPlay, replacement](../packages/engine/src/cards/OP18/characters/068.test.ts) — pays one DON!! to prevent a cost-seven Character from resting until the end of the next opposing turn |
+| OP18-069 | Sodomu & Gomora | verified | [replacement](../packages/engine/src/cards/OP18/characters/069.test.ts) — returns a DON!! and rests the source to save a different Franky Family Character from battle |
+| OP18-070 | Tom | verified | [onPlay](../packages/engine/src/cards/OP18/characters/070.test.ts) — returns DON!! and discards a Stage before recovering it and one other Stage |
+| OP18-071 | Trebol | verified | [permanent, replacement](../packages/engine/src/cards/OP18/characters/071.test.ts) — protects Trebol from an opposing return and cannot pay again for another removal this turn |
+| OP18-072 | The Franky Family | verified | [activateMain](../packages/engine/src/cards/OP18/characters/072.test.ts) — pays with a Stage to reduce opposing power only on its play turn and only once |
+| OP18-073 | T-Bone | vanilla | Parameterized vanilla invariant batch |
+| OP18-080 | Van Augur | verified | [whenCardTrashedFromHandByEffect, onKo](../packages/engine/src/cards/OP18/characters/080.test.ts) — draws only on the first Marshall.D.Teach Leader discard each turn |
+| OP18-081 | Oars | verified | [Life Trigger, permanent](../packages/engine/src/cards/OP18/characters/081.test.ts) — Gecko Moria as a Character enables Double Attack |
+| OP18-082 | Catarina Devon | verified | [whenAttacking, onKo](../packages/engine/src/cards/OP18/characters/082.test.ts) — copies the opposing Leader's current power as base without losing the attached DON!! bonus |
+| OP18-083 | Saint Killingham | verified | [onPlay, onKo](../packages/engine/src/cards/OP18/characters/083.test.ts) — plays only Sleeptids from trash on the controller's turn |
+| OP18-084 | Saint Gunko | verified | [onPlay, activateMain](../packages/engine/src/cards/OP18/characters/084.test.ts) — reveals a Holy Knights card, trashes the others, then spends four DON!! to play a cost-six Character |
+| OP18-085 | Cerberus | verified | [activateMain](../packages/engine/src/cards/OP18/characters/085.test.ts) — returns Cerberus and its attached DON!! to give a newly played Saint Shamrock Rush |
+| OP18-086 | Goldberg | verified | [onKo, permanent](../packages/engine/src/cards/OP18/characters/086.test.ts) — plays for three and becomes cost fifteen on the field |
+| OP18-087 | Stansen | verified | [permanent](../packages/engine/src/cards/OP18/characters/087.test.ts) — uses current cost for every friendly Character, including itself, and ignores opposing costs |
+| OP18-088 | Saint Sommers | verified | [onPlay, onKo](../packages/engine/src/cards/OP18/characters/088.test.ts) — six rested DON!! qualify and base cost four matches even when current cost is sixteen |
+| OP18-089 | Dorry | verified | [onPlay, permanent](../packages/engine/src/cards/OP18/characters/089.test.ts) — becomes cost sixteen and lets the opponent choose their own discard after payment |
+| OP18-090 | Brook | vanilla | Parameterized vanilla invariant batch |
+| OP18-091 | Brogy | verified | [whenAttacking, permanent](../packages/engine/src/cards/OP18/characters/091.test.ts) — the cost-sixteen attacker discards before recovering a cost-two Character |
+| OP18-092 | Roronoa Zoro | verified | [permanent](../packages/engine/src/cards/OP18/characters/092.test.ts) — an opposing high-cost Character boosts power while ten cards in trash grant Rush |
+| OP18-093 | Sleeptids | verified | [Blocker](../packages/engine/src/cards/OP18/characters/093.test.ts) — the standard deck copy exception applies to Sleeptids alone |
+| OP18-098 | Onigumo | verified | [Unblockable](../packages/engine/src/cards/OP18/characters/098.test.ts) — bypasses an active Blocker that can still block the following attack |
+| OP18-099 | Kaku | verified | [onPlay, Life Trigger](../packages/engine/src/cards/OP18/characters/099.test.ts) — the Life Trigger draws before choosing a cost-eight or cheaper Character from either side |
+| OP18-100 | Kalifa | verified | [onPlay, Life Trigger](../packages/engine/src/cards/OP18/characters/100.test.ts) — draws before choosing a CP card and can put the card just drawn face-up at the bottom of Life |
+| OP18-101 | Kumadori | verified | [onKo, Life Trigger](../packages/engine/src/cards/OP18/characters/101.test.ts) — On K.O. adds one CP card from hand face-up to the top of Life |
+| OP18-102 | Jerry | vanilla | Parameterized vanilla invariant batch |
+| OP18-103 | Jabra | verified | [onKo, Life Trigger](../packages/engine/src/cards/OP18/characters/103.test.ts) — On K.O. adds the top deck card to Life before trashing the opponent's top Life |
+| OP18-104 | Strawberry | verified | [Banish](../packages/engine/src/cards/OP18/characters/104.test.ts) — Banish trashes the damaged Life card and prevents its Trigger from opening |
+| OP18-105 | Spandam | verified | [Life Trigger](../packages/engine/src/cards/OP18/characters/105.test.ts) — activates only the revealed CP card's Trigger, returns it to hand, and trashes Spandam |
+| OP18-106 | Doberman | verified | [DoubleAttack](../packages/engine/src/cards/OP18/characters/106.test.ts) — Double Attack deals two damage and processes the first Life Trigger before the second card |
+| OP18-107 | Nero | verified | [Life Trigger](../packages/engine/src/cards/OP18/characters/107.test.ts) — blocks a Leader attack and is K.O.'d in place of Life damage |
+| OP18-108 | Funkfreed | verified | [onPlay, activateMain](../packages/engine/src/cards/OP18/characters/108.test.ts) — discards a card with CP in its type to draw two |
+| OP18-109 | Fukurou | verified | [Life Trigger](../packages/engine/src/cards/OP18/characters/109.test.ts) — blocks a Leader attack and is K.O.'d in place of Life damage |
+| OP18-110 | Blueno | verified | [onPlay, Life Trigger](../packages/engine/src/cards/OP18/characters/110.test.ts) — searches only the top four for a non-Blueno CP card and orders the rest at the bottom |
+| OP18-111 | Momonga | verified | [Rush](../packages/engine/src/cards/OP18/characters/111.test.ts) — Rush permits a Leader attack on the turn Momonga enters play |
+| OP18-112 | Yamakaji | verified | [Blocker](../packages/engine/src/cards/OP18/characters/112.test.ts) — blocks a Leader attack and cannot block again while rested |
+| OP18-113 | Rob Lucci | verified | [onPlay, onKo, Life Trigger](../packages/engine/src/cards/OP18/characters/113.test.ts) — trashes the top opposing Life card on play and again on K.O. without activating Triggers |
+| OP18-114 | Wanze | verified | [onPlay, Life Trigger](../packages/engine/src/cards/OP18/characters/114.test.ts) — privately orders all Life cards, keeping their face states and changing the next damage card |
+| OP18-118 | Monkey.D.Luffy | verified | [onPlay, endOfYourTurn](../packages/engine/src/cards/OP18/characters/118.test.ts) — readies three DON!! and prevents one opponent from resting until the next opposing End Phase |
+| OP18-119 | Saint Shamrock | verified | [onKo, activateMain](../packages/engine/src/cards/OP18/characters/119.test.ts) — plays a Holy Knights Character from trash once on the play turn |
 | P-001 | Monkey.D.Luffy | verified | Paid Rush play, attached-DON threshold and actual same-turn attack |
 | P-003 | Eustass"Captain"Kid | verified | Actual Double Attack damage, attached-DON threshold and wrong-recipient negative |
 | P-004 | Crocodile | verified | Actual Blocker interception, DON threshold and decline |
@@ -1781,23 +1921,23 @@ reconciles catalog entries.
 | P-008 | Yamato | verified | Optional self-rest cost, cost-2 rest boundary, no eligible target and decline |
 | P-009 | Trafalgar Law | verified | Mandatory opponent top-Life-to-hand at six-card hand; five-card and empty-Life negatives |
 | P-010 | Kaido | verified | Own End Turn active-DON ramp, no On Play ramp and empty DON deck |
-| P-012 | Jellyfish Pirates | vanilla | No printed effect; catalog metadata and vanilla invariants |
+| P-012 | Jellyfish Pirates | vanilla | Parameterized vanilla invariant batch |
 | P-013 | Gordon | verified | Self-bottom payment and attachment return, opponent power reduction, expiry and decline |
-| P-014        | Koby (Jolly Roger Foil)                         | verified | Controller-owned Blocker redirection and battle result; physical self-play Life Trigger and decline-to-hand branch                                                                                    |
-| P-015 | Sunny-Kun | vanilla | No printed effect; catalog metadata and vanilla invariants |
-| P-016 | Shanks | vanilla | No printed effect; catalog metadata and vanilla invariants |
+| P-014 | Koby | verified | Controller-owned Blocker redirection and battle result; physical self-play Life Trigger and decline-to-hand branch |
+| P-015 | Sunny-Kun | vanilla | Parameterized vanilla invariant batch |
+| P-016 | Shanks | vanilla | Parameterized vanilla invariant batch |
 | P-017 | Trafalgar Law | verified | On Play opponent-only power reduction, expiry and zero selection |
 | P-018 | Bartolomeo | verified | Actual Blocker interception, battle K.O. and decline |
 | P-019 | Bepo | verified | DON-gated attack trigger, opponent power-3000 K.O. boundary and zero selection |
 | P-020 | Helmeppo | verified | Own Leader/Character On Play power choice, expiry and zero selection |
-| P-021 | Benn.Beckman | vanilla | No printed effect; catalog metadata and vanilla invariants |
-| P-022 | Monkey.D.Luffy | vanilla | No printed effect; catalog metadata and vanilla invariants |
-| P-023 | Yasopp | vanilla | No printed effect; catalog metadata and vanilla invariants |
+| P-021 | Benn.Beckman | vanilla | Parameterized vanilla invariant batch |
+| P-022 | Monkey.D.Luffy | vanilla | Parameterized vanilla invariant batch |
+| P-023 | Yasopp | vanilla | Parameterized vanilla invariant batch |
 | P-025 | Smoker | verified | DON-gated non-Special Character battle protection; Special, dual-attribute, Leader and effect-K.O. negatives |
 | P-026 | Morgan | verified | Attack-triggered opposing Character cost reduction, zero choice and turn expiry |
 | P-027 | General Franky | verified | Opponent-turn base-power aura and expiry; explicit synthetic named-consumer proof of Franky alias |
 | P-028 | Portgas.D.Ace | verified | Actual Double Attack damage; paid play does not gain Rush |
-| P-029 | Bartolomeo (P-029) (Jolly Roger Foil) | verified | Current printed exact FILM type; paid self rest, excluded Bartolomeo, real target readiness and decline |
+| P-029 | Bartolomeo | verified | Current printed exact FILM type; paid self rest, excluded Bartolomeo, real target readiness and decline |
 | P-030 | Jinbe | verified | On K.O. either-owner cost-three bottom-deck choice, physical destination and zero selection |
 | P-031 | Uta | verified | On Play rested DON ramp, zero choice and empty DON-deck boundary |
 | P-032 | Sengoku | verified | Attached-DON own-turn opposing field cost aura and expiry |
@@ -1809,10 +1949,10 @@ reconciles catalog entries.
 | P-038 | Trafalgar Law | verified | Optional active-Leader rest payment; opposing cost-one K.O.; cost-two and rested-Leader exclusions; decline |
 | P-039 | Bellamy | verified | Actual Banish and DON/Life power thresholds |
 | P-040 | Kaido | verified | Opponent field-DON nine/ten boundary for battle and effect K.O.; non-K.O. removal stays legal |
-| P-041 | Monkey.D.Luffy | vanilla | No printed effect; catalog metadata and vanilla invariants |
+| P-041 | Monkey.D.Luffy | vanilla | Parameterized vanilla invariant batch |
 | P-042 | Roronoa Zoro | verified | Life Trigger opposing cost-four K.O. boundary and zero selection |
 | P-043 | Monkey.D.Luffy | verified | On Play either-owner cost-three return-to-hand choice and zero selection |
-| P-044        | Sabo - P-044 (Pirate Foil)                      | verified | Dynamic DON!! x1 and four-card hand conjunction, visible attached-DON!! power, and five-card negative boundary                                                                                         |
+| P-044 | Sabo | verified | Dynamic DON!! x1 and four-card hand conjunction, visible attached-DON!! power, and five-card negative boundary |
 | P-045 | Roronoa Zoro | verified | Actual Banish suppresses damaged Life Trigger; later ordinary attack adds Life to hand |
 | P-046 | Yamato | verified | Optional entire-hand bottom ordering, private saved prompt, equal redraw, empty hand and short deck |
 | P-048 | Arlong | verified | DON and Life thresholds, opponent-owned hand-bottom choice and empty-hand continuation |
@@ -1820,37 +1960,37 @@ reconciles catalog entries.
 | P-050 | Sanji | verified | Actual Blocker, own-turn hand-size power threshold, hand change and turn expiry |
 | P-051 | Shanks | verified | Optional zero-to-all hand trash, actual-count battle power and expiry |
 | P-052 | Dracule Mihawk | verified | DON-gated Slash Leader/Character battle protection; wrong attribute and effect K.O. |
-| P-053        | Nami (P-053) (Full Art)                         | verified | Post-play three-card hand gate, opponent-owned current-cost-3 filtering, selected physical return-to-hand, and four-card negative                                                                      |
+| P-053 | Nami | verified | Post-play three-card hand gate, opponent-owned current-cost-3 filtering, selected physical return-to-hand, and four-card negative |
 | P-054 | Monkey.D.Garp | verified | DON-gated Strike Leader/Character battle protection; wrong attribute and effect K.O. |
-| P-055 | Monkey.D.Luffy (P-055) (Jolly Roger Foil) | verified | Opponent-owned return choice; exact two-hand payment also works with empty opposing field; insufficient hand and decline |
+| P-055 | Monkey.D.Luffy | verified | Opponent-owned return choice; exact two-hand payment also works with empty opposing field; insufficient hand and decline |
 | P-056 | Roronoa Zoro | verified | Optional rest-two-DON cost, either-owner cost-5 bounce, decline and zero selection |
-| P-061 | Monkey.D.Luffy | vanilla | No printed effect; catalog metadata and vanilla invariants |
+| P-061 | Monkey.D.Luffy | vanilla | Parameterized vanilla invariant batch |
 | P-062 | Hody & Hyouzou | verified | Optional opposing cost-four rest followed by mandatory self power and Life movement; OPT and empty Life |
-| P-063        | Jinbe - P-063 (Pirate Foil)                     | verified | Opponent-owned current-cost-1 rest filtering, selected physical result, own/higher-cost exclusions, and zero-target branch                                                                              |
-| P-064 | Kouzuki Momonosuke | vanilla | Parameterized catalog invariant and public paid-play batch |
+| P-063 | Jinbe | verified | Opponent-owned current-cost-1 rest filtering, selected physical result, own/higher-cost exclusions, and zero-target branch |
+| P-064 | Kouzuki Momonosuke | vanilla | Parameterized vanilla invariant batch |
 | P-065 | Tony Tony.Chopper | verified | Current opposing cost-zero condition; power retained through opponent turn and expires at next own start |
 | P-066 | Boa Hancock | verified | Dynamic own-turn exact-Kuja aura; hand five/six boundary, another Kuja, unrelated Character and turn expiry |
 | P-067 | Eustass"Captain"Kid | verified | Active/rested restriction, no DON requirement, other named Kid and exact Captain John FAQ union; illegal Leader/ordinary target rejected |
-| P-068 | Sanji - P-068 (Pirate Foil) | verified | Whole looked group ordered physically at top or bottom; decline and printed gate |
-| P-069        | Koala (Pirate Foil)                             | verified | Zero-or-one rested DON!! count, own Leader/Character recipient filtering, physical attachment, once-per-turn rejection, and zero branch                                                               |
-| P-070        | Carrot - P-070 (Pirate Foil)                    | verified | Public Blocker candidate, attack redirection, battle result, and Leader Life protection                                                                                                                 |
+| P-068 | Sanji | verified | Whole looked group ordered physically at top or bottom; decline and printed gate |
+| P-069 | Koala | verified | Zero-or-one rested DON!! count, own Leader/Character recipient filtering, physical attachment, once-per-turn rejection, and zero branch |
+| P-070 | Carrot | verified | Public Blocker candidate, attack redirection, battle result, and Leader Life protection |
 | P-071 | Marco | verified | Optional physical-source return after battle/effect K.O., attachment return and duplicate-copy exclusion |
 | P-072 | Ryuma | verified | On Play and On K.O. opposing cost-four rest; zero selection |
-| P-073 | Sabo - P-073 (Pirate Foil) | verified | Top or bottom physical Life payment; a paid Trigger card does not activate its Trigger; subsequent draw/DON result |
-| P-074 | Portgas.D.Ace - P-074 (Pirate Foil) | verified | Whole looked group ordered physically at top or bottom; printed attack effect and decline |
-| P-075 | Monkey.D.Luffy - P-075 (Pirate Foil) | verified | Printed DON gift and cost-eight attack draw/discard; zero gift; non-card reprint prose removed |
+| P-073 | Sabo | verified | Top or bottom physical Life payment; a paid Trigger card does not activate its Trigger; subsequent draw/DON result |
+| P-074 | Portgas.D.Ace | verified | Whole looked group ordered physically at top or bottom; printed attack effect and decline |
+| P-075 | Monkey.D.Luffy | verified | Printed DON gift and cost-eight attack draw/discard; zero gift; non-card reprint prose removed |
 | P-077 | Ulti | verified | Own grouped DON-return minimum two, optional ramp then purple Stage activation, OPT and opponent-turn reaction |
-| P-078 | Adio (Pirate Foil) | verified | Permanent +1000 power with two rested included-ODYSSEY Characters; live refresh recalculation and below-boundary exclusion |
-| P-079 | Lim (Pirate Foil) | verified | Public Blocker redirection; end-turn two-rested included-ODYSSEY threshold; self reactivation and below-boundary exclusion |
-| P-080 | Monkey.D.Luffy | vanilla | Parameterized catalog invariant and public paid-play batch |
-| P-081 | Dracule Mihawk - P-081 (Pirate Foil) | verified | Optional physical self-return; post-cost three-blue-included-Cross-Guild condition; filtered up-to-one cost-5 hand play; decline and below-boundary paths |
-| P-082 | Crocodile - P-082 (Pirate Foil) | verified | Real Alvida On KO play during opposing turn does not activate own-turn bottom-deck effect; Leader gates |
-| P-083 | Shanks - P-083 (Pirate Foil) | verified | Character hand payment; skip debuff still draws; payable no-DON negative; power expires at turn end |
+| P-078 | Adio | verified | Permanent +1000 power with two rested included-ODYSSEY Characters; live refresh recalculation and below-boundary exclusion |
+| P-079 | Lim | verified | Public Blocker redirection; end-turn two-rested included-ODYSSEY threshold; self reactivation and below-boundary exclusion |
+| P-080 | Monkey.D.Luffy | vanilla | Parameterized vanilla invariant batch |
+| P-081 | Dracule Mihawk | verified | Optional physical self-return; post-cost three-blue-included-Cross-Guild condition; filtered up-to-one cost-5 hand play; decline and below-boundary paths |
+| P-082 | Crocodile | verified | Real Alvida On KO play during opposing turn does not activate own-turn bottom-deck effect; Leader gates |
+| P-083 | Shanks | verified | Character hand payment; skip debuff still draws; payable no-DON negative; power expires at turn end |
 | P-084 | Buggy | verified | Printed Four Emperors/Cross Guild and Slash repaired; real Buggy Leader effect play and Ipponmatsu buff; own attack prohibition; both-player cost-three/four ban and Leader gate |
-| P-085 | Jewelry Bonney - P-085 (Pirate Foil) | verified | Equal-Life boundary; selected physical Character goes face-up to top or bottom Life; Leader and category limits |
-| P-087 | Nico Robin | vanilla | Parameterized catalog invariant and public paid-play batch |
-| P-088 | Trafalgar Law - P-088 (Pirate Foil) | verified | Actual Life Trigger play at exactly five remaining total Life; six and wrong-Leader negatives; reprint prose removed |
-| P-089 | Tony Tony.Chopper | vanilla | No printed effect; catalog metadata and vanilla invariants |
+| P-085 | Jewelry Bonney | verified | Equal-Life boundary; selected physical Character goes face-up to top or bottom Life; Leader and category limits |
+| P-087 | Nico Robin | vanilla | Parameterized vanilla invariant batch |
+| P-088 | Trafalgar Law | verified | Actual Life Trigger play at exactly five remaining total Life; six and wrong-Leader negatives; reprint prose removed |
+| P-089 | Tony Tony.Chopper | vanilla | Parameterized vanilla invariant batch |
 | P-090 | Charlotte Smoothie | verified | Opponent-turn battle/effect K.O., DON-return cost, Big Mom hand play scaled by opposing total DON, decline and own-turn negative |
 | P-091 | Shirahoshi | verified | On Play either exact type hand play at cost ceiling; optional self-rest grants actual Character-only immediate attack |
 | P-092 | Koby | verified | Opponent-turn self power reduction; Navy Leader base-power change, additive DON and printed duration |
@@ -1871,7 +2011,7 @@ reconciles catalog entries.
 | P-107 | Gol.D.Roger | verified | Own or opposing ten-DON condition; nine-DON negative; actual Leader attack; power persists through opposing turn and expires |
 | P-108 | Monkey.D.Luffy | verified | Public Blocker interception; On K.O. zero/one/two rested-DON activation and Blocker decline |
 | P-109 | Portgas.D.Ace | verified | Private top-three order at top or bottom before rested-DON giving; actual Blocker battle |
-| P-110 | Monkey.D.Luffy | vanilla | No printed effect; catalog metadata and vanilla invariants |
+| P-110 | Monkey.D.Luffy | vanilla | Parameterized vanilla invariant batch |
 | P-111 | Nico Robin | verified | Paid opposing effect K.O./removal replacement, saved prompt, shared OPT and turn reset; decline and battle negative |
 | P-112 | Nami | verified | Named Nami Leader gate, independent optional DON gift and cost-two hand play |
 | P-113 | Jewelry Bonney | verified | Opponent-turn two-DON power and actual Blocker; Life Trigger cost-three K.O. and zero choice |
@@ -1879,7 +2019,7 @@ reconciles catalog entries.
 | P-115 | Boa Hancock | verified | Optional rested-DON Leader/Character gift; Life Trigger yellow printed-Trigger hand play at power threshold |
 | P-116 | Nico Robin | verified | Own K.O. enters trash before seven-card condition; ordered draw and discard at boundary |
 | P-118 | Lilith | verified | Egghead Leader gate; Egghead-only and non-Egghead Trigger branches; cost/category exclusions and wrong Leader |
-| P-119 | Portgas.D.Ace | vanilla | No printed effect; catalog metadata and vanilla invariants |
+| P-119 | Portgas.D.Ace | vanilla | Parameterized vanilla invariant batch |
 | P-121 | Brook | verified | Public play mills three; battle K.O. opponent-owned two-card discard including partial hand |
 | P-135 | Monkey.D.Luffy | verified | On Play cost-five rest and actual Blocker interception; independent declines |
 | P-136 | Usopp | verified | Optional self-rest; Straw Hat Leader or unrelated Character receives rested DON; wrong Leader excluded |
@@ -1895,147 +2035,152 @@ reconciles catalog entries.
 | P-147 | Miss.Valentine(Mikita) | verified | Either-owner cost-eight and live cost-zero power gates; K.O. recovers itself with wrong-trait exclusion |
 | P-148 | Mr.3(Galdino) | verified | Cost-zero/eight gate, rested-DON Leader or Character recipient and payable OPT retry; real Blocker |
 | P-149 | Mr.5(Gem) | verified | Cost-zero/eight draw-two then discard; Character-only Rush and rejected Leader attack; negative condition |
+| P-152 | Edward.Newgate | verified | [onPlay](../packages/engine/src/cards/P/characters/152.test.ts) — On Play raises every friendly combatant before the K.O. checks current power |
+| P-153 | Portgas.D.Ace | verified | [onPlay](../packages/engine/src/cards/P/characters/153.test.ts) — Ace lowers only two chosen opposing Characters by 3000 until the end of the turn |
+| P-154 | Monkey.D.Luffy | verified | [onPlay](../packages/engine/src/cards/P/characters/154.test.ts) — pays three more DON!! to play an 8000-power Ace from hand and resolves Ace's On Play |
 | P-155 | Trafalgar Law | verified | Attack Trigger-card hand cost, opponent power reduction and expiry; physical Life Trigger play at opponent-Life threshold |
 | P-157 | Monkey.D.Luffy | verified | Optional physical hand-trash payment; active cost-limited Elbaph trash play; wrong-trait/high-cost exclusions and decline |
 | P-159 | Monkey.D.Luffy | verified | Real Leader DON attachment and K.O.; cost-independent power-six-thousand Straw Hat hand play, wrong-trait/high-power exclusions |
+| P-160 | Nefeltari Vivi | verified | [onPlay, trigger](../packages/engine/src/cards/P/characters/160.test.ts) — checks the top five for Wisdom, reveals up to one, orders the rest, then discards even after declining. Plays from damage at two remaining Life and fails at three. |
+| P-162 | Mr.Prince | verified | [onPlay](../packages/engine/src/cards/P/characters/162.test.ts) — reveals one Alabasta card from the top five, orders the rest, then discards from the new hand |
 | PRB02-001 | Koby | verified | Included-Navy opponent-turn power and expiry; optional base-power-3000 K.O.; ordered six-card draw gate after both selection branches; seven-card exclusion |
-| PRB02-002 | Trafalgar Law - PRB02-002 | verified | Optional attack power reduction and expiry; self-only opponent-effect removal replacement; owner choice; once-per-turn, decline, and battle K.O. boundaries |
+| PRB02-002 | Trafalgar Law | verified | Optional attack power reduction and expiry; self-only opponent-effect removal replacement; owner choice; once-per-turn, decline, and battle K.O. boundaries |
 | PRB02-003 | Lucky.Roux | verified | Character-only 6000-power hand-trash cost; ordered draw two; decline; public Blocker redirection and battle result |
-| PRB02-004 | Jewelry Bonney -PRB02-004 | verified | Opponent-attack zero-or-one DON!! reactivation; once-per-turn enforcement; later Blocker redirection and battle result |
-| PRB02-005 | Monkey.D.Luffy - PRB02-005 | verified | Multicolored-Leader and seven-DON!! gates; no immediate rest; opponent-owned exact rest at their next Main Phase; both negative boundaries |
-| PRB02-006    | Roronoa Zoro - PRB02-006 (SP)                   | verified | Opponent-Character-effect rest replacement, alternate Character rest, opponent-turn gate, and Blocker                                                                                                  |
-| PRB02-007    | Jinbe - PRB02-007                               | verified | Included Seven Warlords top-five search and ordering plus cost-1 bottom-deck When Attacking                                                                                                             |
+| PRB02-004 | Jewelry Bonney | verified | Opponent-attack zero-or-one DON!! reactivation; once-per-turn enforcement; later Blocker redirection and battle result |
+| PRB02-005 | Monkey.D.Luffy | verified | Multicolored-Leader and seven-DON!! gates; no immediate rest; opponent-owned exact rest at their next Main Phase; both negative boundaries |
+| PRB02-006 | Roronoa Zoro | verified | Opponent-Character-effect rest replacement, alternate Character rest, opponent-turn gate, and Blocker |
+| PRB02-007 | Jinbe | verified | Included Seven Warlords top-five search and ordering plus cost-1 bottom-deck When Attacking |
 | PRB02-008    | Marco                                           | verified | Public Blocker choice plus K.O. draw-two reaction                                                                                                                                                        |
-| PRB02-009    | Mr.3(Galdino) - PRB02-009                       | verified | Opponent-effect rested reaction, optional self-trash, draw two, and Blocker                                                                                                                             |
-| PRB02-010    | Charlotte Pudding - PRB02-010                   | verified | DON!! −2 paid before both Leader and opponent-DON gates cover draw and filtered Character play |
+| PRB02-009 | Mr.3(Galdino) | verified | Opponent-effect rested reaction, optional self-trash, draw two, and Blocker |
+| PRB02-010 | Charlotte Pudding | verified | DON!! −2 paid before both Leader and opponent-DON gates cover draw and filtered Character play |
 | PRB02-011    | Donquixote Doflamingo                           | verified | Multicolored-Leader On Play rested DON!! addition and public Blocker choice                                                                                                                             |
 | PRB02-012    | Nami                                            | verified | Physical Life Trigger play and included Straw Hat Crew top-five search excluding Nami                                                                                                                  |
 | PRB02-013    | Gecko Moria                                     | verified | Included Thriller Bark Pirates Leader gate, low-cost trash play rested, and DON!! addition                                                                                                             |
-| PRB02-014    | Sabo - PRB02-014                                | verified | Fifteen-card trash in-hand cost reduction and public Blocker choice                                                                                                                                      |
+| PRB02-014 | Sabo | verified | Fifteen-card trash in-hand cost reduction and public Blocker choice |
 | PRB02-015    | Shiryu                                          | verified | Included Blackbeard Pirates Leader gate, conditional cost and Blocker, and base-cost K.O. reaction                                                                                                      |
 | PRB02-016    | Otama                                           | verified | Optional self-rest and top-or-bottom Life-to-hand costs before the power modifier                                                                                                                        |
 | PRB02-017    | Boa Hancock                                     | verified | Optional Trigger-card hand cost, Leader-or-Character action choice, Luffy exclusion, duration, and Trigger K.O.                                                                                          |
-| PRB02-018    | Portgas.D.Ace - PRB02-018                       | verified | Face-up Life gate; cost-2 Sabo, Ace, or Luffy play from hand or trash                                                                                                                                    |
+| PRB02-018 | Portgas.D.Ace | verified | Face-up Life gate; cost-2 Sabo, Ace, or Luffy play from hand or trash |
 | ST01-002 | Usopp | verified | Same physical Life Trigger play; DON!! ×2 gate; power-5000-or-more Blocker restriction; lower-power allowance and below-DON!! boundary |
 | ST01-003     | Karoo                                           | vanilla  | Parameterized vanilla invariant batch                                                                                                                                                                    |
 | ST01-004 | Sanji | verified | Dynamic DON!! ×2 Rush on the play turn and one-DON!! negative boundary |
 | ST01-005 | Jinbe | verified | DON!! ×1 attack gate; optional own Leader-or-other-Character target; source exclusion; turn power and expiry |
-| ST01-006     | Tony Tony.Chopper (ST01-006) (Jolly Roger Foil) | verified | Public Blocker choice and attack redirection                                                                                                                                                             |
-| ST01-007     | Nami (TR)                                       | verified | Activate Main printed action and eligibility boundaries through public commands                                                                                                                         |
+| ST01-006 | Tony Tony.Chopper | verified | Public Blocker choice and attack redirection |
+| ST01-007 | Nami | verified | Activate Main printed action and eligibility boundaries through public commands |
 | ST01-008     | Nico Robin                                      | vanilla  | Parameterized vanilla invariant batch                                                                                                                                                                    |
 | ST01-009     | Nefeltari Vivi                                  | vanilla  | Parameterized vanilla invariant batch                                                                                                                                                                    |
 | ST01-010     | Franky                                          | vanilla  | Parameterized vanilla invariant batch                                                                                                                                                                    |
-| ST01-011     | Brook - ST01-011 (Pirate Foil)                  | verified | On Play printed action and eligibility boundaries through public commands                                                                                                                               |
-| ST01-012     | Monkey.D.Luffy (Wanted Poster)                  | verified | When Attacking printed action and synchronized printing behavior                                                                                                                                        |
+| ST01-011 | Brook | verified | On Play printed action and eligibility boundaries through public commands |
+| ST01-012 | Monkey.D.Luffy | verified | When Attacking printed action and synchronized printing behavior |
 | ST01-013 | Roronoa Zoro | verified | Dynamic DON!! ×1 printed power modifier stacking with the attached DON!! card's own power |
-| ST02-002 | Vito | vanilla | Catalog stat, printing and identity invariants; no printed ability |
+| ST02-002 | Vito | vanilla | Parameterized vanilla invariant batch |
 | ST02-003 | Urouge | verified | DON attachment and three-Character threshold for permanent power |
-| ST02-004     | Capone"Gang"Bege (ST02-004) (Jolly Roger Foil)  | verified | Public Blocker choice and attack redirection                                                                                                                                                             |
+| ST02-004 | Capone"Gang"Bege | verified | Public Blocker choice and attack redirection |
 | ST02-005 | Killer | verified | On Play rested-Character cost limit; legal zero-target choice |
-| ST02-006 | Koby | vanilla | Catalog stat, printing and identity invariants; no printed ability |
-| ST02-007     | Jewelry Bonney (SP)                             | verified | Activate Main included trait filtering and printed action boundaries                                                                                                                                    |
+| ST02-006 | Koby | vanilla | Parameterized vanilla invariant batch |
+| ST02-007 | Jewelry Bonney | verified | Activate Main included trait filtering and printed action boundaries |
 | ST02-008 | Scratchmen Apoo | verified | DON-gated attacking rest effect and opposing DON selection |
 | ST02-009 | Trafalgar Law | verified | On Play Supernovas or Heart Pirates cost-five ready target; legal zero choice |
 | ST02-010 | Basil Hawkins | verified | DON-gated Character battle reactivation once per turn; canceled battles excluded |
-| ST02-011 | Heat | vanilla | Catalog stat, printing and identity invariants; no printed ability |
-| ST02-012 | Bepo | vanilla | Catalog stat, printing and identity invariants; no printed ability |
+| ST02-011 | Heat | vanilla | Parameterized vanilla invariant batch |
+| ST02-012 | Bepo | vanilla | Parameterized vanilla invariant batch |
 | ST02-013 | Eustass"Captain"Kid | verified | Blocker and DON-gated end-of-own-turn reactivation |
 | ST02-014 | X.Drake | verified | Rested, own-turn Supernovas or Navy power; overlapping types count once |
-| ST03-002 | Edward Weevil | vanilla | Catalog stat, printing and identity invariants; no printed ability |
+| ST03-002 | Edward Weevil | vanilla | Parameterized vanilla invariant batch |
 | ST03-003 | Crocodile | verified | Blocker; DON-gated On Block either-owner bottom-deck; attacker removal ends battle |
-| ST03-004     | Gecko Moria (SP)                                | verified | Alternative included traits, cost ceiling, own-name exclusion, and canonical identity                                                                                                                   |
-| ST03-005     | Dracule Mihawk (ST03-005) (Full Art)            | verified | When Attacking printed action and eligibility boundaries through public commands                                                                                                                        |
-| ST03-006 | Jinbe | vanilla | Catalog stat, printing and identity invariants; no printed ability |
+| ST03-004 | Gecko Moria | verified | Alternative included traits, cost ceiling, own-name exclusion, and canonical identity |
+| ST03-005 | Dracule Mihawk | verified | When Attacking printed action and eligibility boundaries through public commands |
+| ST03-006 | Jinbe | vanilla | Parameterized vanilla invariant batch |
 | ST03-007 | Sentomaru | verified | DON gate, optional two-DON payment, filtered Pacifista play and shuffle even on no match |
-| ST03-008     | Trafalgar Law (ST03-008) (Jolly Roger Foil)     | verified | Public Blocker choice and attack redirection                                                                                                                                                             |
-| ST03-009     | Donquixote Doflamingo (Wanted Poster)           | verified | Any-player cost-7 Character return, including self-target                                                                                                                                                |
+| ST03-008 | Trafalgar Law | verified | Public Blocker choice and attack redirection |
+| ST03-009 | Donquixote Doflamingo | verified | Any-player cost-7 Character return, including self-target |
 | ST03-010 | Bartholomew Kuma | verified | Private top-three whole-group top/bottom order; Trigger play and short-deck On Play |
-| ST03-011 | Buggy | vanilla | Catalog stat, printing and identity invariants; no printed ability |
-| ST03-012 | Pacifista | vanilla | Catalog stat, printing and identity invariants; no printed ability |
-| ST03-013     | Boa Hancock (ST03-013) (Jolly Roger Foil)       | verified | Life Trigger canonical self-play and resulting field placement                                                                                                                                           |
+| ST03-011 | Buggy | vanilla | Parameterized vanilla invariant batch |
+| ST03-012 | Pacifista | vanilla | Parameterized vanilla invariant batch |
+| ST03-013 | Boa Hancock | verified | Life Trigger canonical self-play and resulting field placement |
 | ST03-014 | Marshall.D.Teach | verified | Either-owner cost-three return and legal zero-target choice |
 | ST04-002 | Ulti | verified | Optional On Play DON return for cost-four-or-less Page One hand play; decline |
-| ST04-003     | Kaido (Wanted Poster)                           | verified | Decline-or-pay DON!! cost before K.O. and Rush                                                                                                                                                           |
+| ST04-003 | Kaido | verified | Decline-or-pay DON!! cost before K.O. and Rush |
 | ST04-004 | King | verified | Optional DON-return On Play K.O. and cost boundary |
-| ST04-005     | Queen (SP)                                      | verified | Optional physical DON!! −1 On Play path and synchronized variant behavior                                                                                                                               |
+| ST04-005 | Queen | verified | Optional physical DON!! −1 On Play path and synchronized variant behavior |
 | ST04-006 | Sasaki | verified | Optional On Play DON return to draw one; decline |
-| ST04-007 | Sheepshead | vanilla | Catalog stat, printing and identity invariants; no printed ability |
+| ST04-007 | Sheepshead | vanilla | Parameterized vanilla invariant batch |
 | ST04-008 | Jack | verified | Optional hand-trash On Play DON addition; decline and empty-hand boundary |
-| ST04-009 | Ginrummy | vanilla | Catalog stat, printing and identity invariants; no printed ability |
+| ST04-009 | Ginrummy | vanilla | Parameterized vanilla invariant batch |
 | ST04-010 | Who's.Who | verified | Optional DON-return On Play K.O.; Trigger self-play |
 | ST04-011 | Black Maria | verified | Blocker interception and battle K.O. |
-| ST04-012 | Page One | vanilla | Catalog stat, printing and identity invariants; no printed ability |
-| ST04-013 | X.Drake | vanilla | Catalog stat, printing and identity invariants; no printed ability |
+| ST04-012 | Page One | vanilla | Parameterized vanilla invariant batch |
+| ST04-013 | X.Drake | vanilla | Parameterized vanilla invariant batch |
 | ST05-002 | Ain | verified | On Play rested DON addition with resource limits |
 | ST05-003 | Ann | verified | Blocker intercepts the Leader attack |
 | ST05-004 | Uta | verified | Blocker; DON-return On Block rest and activation boundaries |
 | ST05-005 | Carina | verified | FILM discard and self-rest costs; DON comparison and declined payment |
 | ST05-006 | Gild Tesoro | verified | Attacking DON-return draw and decline |
-| ST05-007 | Gordon | vanilla | Catalog stat, printing and identity invariants; no printed ability |
+| ST05-007 | Gordon | vanilla | Parameterized vanilla invariant batch |
 | ST05-008 | Shiki | verified | Eight-DON battle-K.O. protection; lower-count and effect-K.O. negatives |
 | ST05-009 | Scarlet | verified | Life Trigger plays the physical card active; decline adds it to hand |
 | ST05-010 | Zephyr | verified | Completed Strike-Character battles grant cumulative turn power; canceled battle negative and paid activation |
 | ST05-011 | Douglas Bullet | verified | Optional DON return, opposing rest choices and Double Attack; decline |
-| ST05-012 | Baccarat | vanilla | Catalog stat, printing and identity invariants; no printed ability |
-| ST05-013 | Bins | vanilla | Catalog stat, printing and identity invariants; no printed ability |
+| ST05-012 | Baccarat | vanilla | Parameterized vanilla invariant batch |
+| ST05-013 | Bins | vanilla | Parameterized vanilla invariant batch |
 | ST05-014 | Buena Festa | verified | Printed search filters, hand addition and remainder order |
-| ST05-015 | Dr. Indigo | vanilla | Catalog stat, printing and identity invariants; no printed ability |
+| ST05-015 | Dr. Indigo | vanilla | Parameterized vanilla invariant batch |
 | ST06-002 | Koby | verified | Optional hand-trash On Play cost-zero K.O.; decline and empty-hand boundary |
-| ST06-003 | Jango | vanilla | Catalog stat, printing and identity invariants; no printed ability |
+| ST06-003 | Jango | vanilla | Parameterized vanilla invariant batch |
 | ST06-004 | Smoker | verified | Own/opposing effect-K.O. immunity; DON and either-field cost-zero Double Attack gates; battle-K.O. negative and dynamic loss before damage |
 | ST06-005 | Sengoku | verified | When Attacking opposing cost minus four; zero-target choice and turn expiry |
-| ST06-006     | Tashigi (SP)                                    | verified | Counter 2000 metadata and Activate Main −2 cost modifier                                                                                                                                                 |
+| ST06-006 | Tashigi | verified | Counter 2000 metadata and Activate Main −2 cost modifier |
 | ST06-007 | Tsuru | verified | Public Blocker interception and decline |
-| ST06-008     | Hina (Reprint)                                  | verified | Clean canonical On Play behavior without importer disclaimer text                                                                                                                                        |
-| ST06-009 | Fullbody | vanilla | Catalog stat, printing and identity invariants; no printed ability |
-| ST06-010     | Helmeppo (Full Art)                             | verified | On Play printed action and eligibility boundaries through public commands                                                                                                                               |
-| ST06-011 | Momonga | vanilla | Catalog stat, printing and identity invariants; no printed ability |
+| ST06-008 | Hina | verified | Clean canonical On Play behavior without importer disclaimer text |
+| ST06-009 | Fullbody | vanilla | Parameterized vanilla invariant batch |
+| ST06-010 | Helmeppo | verified | On Play printed action and eligibility boundaries through public commands |
+| ST06-011 | Momonga | vanilla | Parameterized vanilla invariant batch |
 | ST06-012 | Monkey.D.Garp | verified | Hand-trash and self-rest costs for cost-four-or-less K.O.; decline and incomplete-cost boundary |
-| ST06-013 | T-Bone | vanilla | Catalog stat, printing and identity invariants; no printed ability |
-| ST07-002 | Charlotte Anana | vanilla | Catalog stat, printing and identity invariants; no printed ability |
+| ST06-013 | T-Bone | vanilla | Parameterized vanilla invariant batch |
+| ST07-002 | Charlotte Anana | vanilla | Parameterized vanilla invariant batch |
 | ST07-003 | Charlotte Katakuri | verified | Private Life look or skip before independent Rush condition; fewer-Life and equal-Life boundaries |
 | ST07-004 | Charlotte Snack | verified | DON-gated Life payment for battle power and Banish; actual Trigger suppression, decline and no-DON boundary |
 | ST07-005 | Charlotte Daifuku | verified | DON-gated top-Life-to-hand payment then deck-to-Life addition; decline and no-DON boundary |
-| ST07-006 | Charlotte Flampe | vanilla | Catalog stat, printing and identity invariants; no printed ability |
-| ST07-007     | Charlotte Brulee (Jolly Roger Foil)             | verified | Life Trigger canonical self-play and resulting field placement                                                                                                                                           |
+| ST07-006 | Charlotte Flampe | vanilla | Parameterized vanilla invariant batch |
+| ST07-007 | Charlotte Brulee | verified | Life Trigger canonical self-play and resulting field placement |
 | ST07-008 | Charlotte Pudding | verified | Private own/opposing Life top-or-bottom movement and skipped look |
 | ST07-009 | Charlotte Mont-d'or | verified | Self-rest and Life payment for cost-three-or-less K.O.; decline; hand-trash Trigger self-play |
 | ST07-010 | Charlotte Linlin | verified | Opponent chooses Life trash or controller Life addition; zero-Life trash remains selectable |
 | ST07-011 | Zeus | verified | Optional self-rest grants turn Banish to named Leader or Character; decline and Trigger self-play |
-| ST07-012 | Baron Tamago | vanilla | Catalog stat, printing and identity invariants; no printed ability |
+| ST07-012 | Baron Tamago | vanilla | Parameterized vanilla invariant batch |
 | ST07-013 | Prometheus | verified | Optional self-rest grants turn Double Attack to named Leader or Character; decline and Trigger self-play |
-| ST07-014 | Pekoms | vanilla | Catalog stat, printing and identity invariants; no printed ability |
+| ST07-014 | Pekoms | vanilla | Parameterized vanilla invariant batch |
 | ST08-002 | Uta | verified | Leader battle immunity, Character-battle and effect-KO negatives; optional self-rest for temporary cost reduction and decline |
-| ST08-003 | Gaimon | vanilla | Catalog stat, printing and identity invariants; no printed ability |
+| ST08-003 | Gaimon | vanilla | Parameterized vanilla invariant batch |
 | ST08-004 | Koby | verified | Optional self-rest for opposing cost-two-or-less K.O.; friendly exclusion and declined payment |
 | ST08-005 | Shanks | verified | Optional hand-trash payment before all cost-one Characters on both fields are K.O.d; higher-cost survival and decline |
 | ST08-006 | Shirahoshi | verified | On Play temporary cost reduction or zero targets; Blocker intercepts a Leader attack |
 | ST08-007 | Nefeltari Vivi | verified | Blocker intercepts a Leader attack; Life Trigger plays the same physical card active without DON payment |
 | ST08-008 | Higuma | verified | On Play cost reduction, turn-end expiry and zero-target choice |
 | ST08-009 | Makino | verified | On Play draw with a cost-zero Character on either field; no draw when all costs exceed zero |
-| ST08-010 | Monkey.D.Garp | vanilla | Catalog stat, printing and identity invariants; no printed ability |
-| ST08-011 | Monkey.D.Luffy | vanilla | Catalog stat, printing and identity invariants; no printed ability |
-| ST08-012 | Laboon | vanilla | Catalog stat, printing and identity invariants; no printed ability |
+| ST08-010 | Monkey.D.Garp | vanilla | Parameterized vanilla invariant batch |
+| ST08-011 | Monkey.D.Luffy | vanilla | Parameterized vanilla invariant batch |
+| ST08-012 | Laboon | vanilla | Parameterized vanilla invariant batch |
 | ST08-013 | Mr.2.Bon.Kurei(Bentham) | verified | DON-gated end-of-battle K.O. of the exact opposing battle object, then self only on success; decline, defending survival, immunity, replacement and stale-object boundaries |
 | ST09-002 | Uzuki Tempura | verified | Life Trigger rests an opposing cost-two-or-less Character then returns self to hand; zero targets still return self |
-| ST09-003 | Ulti | vanilla | Catalog stat, printing and identity invariants; no printed ability |
+| ST09-003 | Ulti | vanilla | Parameterized vanilla invariant batch |
 | ST09-004 | Kaido | verified | DON-gated battle protection at two or fewer Life; no-DON and three-Life negatives; effect K.O. remains possible |
 | ST09-005 | Kouzuki Oden | verified | DON-gated Double Attack damage; On K.O. hand-trash payment adds deck top to Life; declined payment |
-| ST09-006 | Kouzuki Momonosuke | vanilla | Catalog stat, printing and identity invariants; no printed ability |
+| ST09-006 | Kouzuki Momonosuke | vanilla | Parameterized vanilla invariant batch |
 | ST09-007 | Shinobu | verified | Blocker with optional bottom-Life payment for battle power; paid survival, expiry and declined-payment K.O. |
 | ST09-008 | Shimotsuki Ushimaru | verified | DON-gated attack Life payment and yellow Wano cost-four-or-less hand play; independent color, trait, cost and card-type exclusions; decline and no-DON boundary |
 | ST09-009 | Fugetsu Omusubi | verified | Life Trigger K.O.s an opposing cost-one-or-less Character then returns self to hand; zero targets still return self |
 | ST09-010 | Portgas.D.Ace | verified | Top-or-bottom Life K.O. replacement for battle and either-owner effects; snapshot retry, private Life choice, decline, zero Life, once-per-turn use and reset |
-| ST09-011 | Monkey.D.Luffy | vanilla | Catalog stat, printing and identity invariants; no printed ability |
+| ST09-011 | Monkey.D.Luffy | vanilla | Parameterized vanilla invariant batch |
 | ST09-012 | Yamato | verified | Attack Life payment grants power through the opposing turn until own Refresh; declined payment |
-| ST09-013 | Yamato | vanilla | Catalog stat, printing and identity invariants; no printed ability |
+| ST09-013 | Yamato | vanilla | Parameterized vanilla invariant batch |
 | ST10-004 | Sanji | verified | On Play Rush at opposing Character power 5000; immediate attack remains after that Character leaves; lower power and Leader-only exclusions |
-| ST10-005     | Jinbe - ST10-005 (Pirate Foil)                  | verified | DON!! x1 When Attacking opposing power reduction and correct base-power result                                                                                                                           |
+| ST10-005 | Jinbe | verified | DON!! x1 When Attacking opposing power reduction and correct base-power result |
 | ST10-006 | Monkey.D.Luffy | verified | Immediate Rush; opposing Blocker KO ends battle; alternate eligible KO target; power threshold; once per turn; zero target and friendly Blocker exclusion |
 | ST10-007 | Killer | verified | Own DON return permits rested cost-three KO; zero choice; opponent-caused return qualifies; repeat limit; opponent-turn and opponent-owned DON exclusions |
-| ST10-008     | Shachi & Penguin (Pirate Foil)                  | verified | On Play printed action and negative eligibility boundaries                                                                                                                                               |
+| ST10-008 | Shachi & Penguin | verified | On Play printed action and negative eligibility boundaries |
 | ST10-009 | Jean Bart | verified | Optional extra DON rest on play adds active DON; declined payment preserves the extra DON |
-| ST10-010     | Trafalgar Law (TR)                              | verified | Optional physical DON!! −1, action-scoped seven-card hand gate, controller choice, and official text                                                                                                    |
+| ST10-010 | Trafalgar Law | verified | Optional physical DON!! −1, action-scoped seven-card hand gate, controller choice, and official text |
 | ST10-011 | Heat | verified | Own-turn DON return grants power through opponent turn; next-own-turn expiry; once per turn; opponent-caused return qualifies; wrong-turn and wrong-owner exclusions |
 | ST10-012 | Bepo | verified | On Play and When Attacking add rested DON while behind; zero choice and equal-total DON exclusion |
 | ST10-013 | Eustass"Captain"Kid | verified | On Play and When Attacking optionally return DON for Leader power through opponent turn; next-own-turn expiry; separate declined payments |
@@ -2043,104 +2188,100 @@ reconciles catalog entries.
 | ST11-002 | Uta | verified | Blocker redirect; end-turn Event-only discard; own FILM reactivation including self; non-FILM exclusion and declined or unavailable payment |
 | ST12-002 | Kuina | verified | Optional self-rest payment; opposing cost filter; declined cost; Life Trigger plays this physical card |
 | ST12-003 | Dracule Mihawk | verified | Muggy Kingdom or Slash hand-play alternatives; cost-four and same-name exclusions; rested play; decline; total-Character gate counts Mihawk itself |
-| ST12-004 | Humandrill | vanilla | Printed vanilla; shared catalog invariant verifies no structured behavior |
-| ST12-005     | Perona (Pirate Foil)                            | vanilla  | Parameterized vanilla invariant batch                                                                                                                                                                    |
+| ST12-004 | Humandrill | vanilla | Parameterized vanilla invariant batch |
+| ST12-005 | Perona | vanilla | Parameterized vanilla invariant batch |
 | ST12-006 | Yosaku & Johnny | verified | Both attack choices with target filters; DON gate; optional KO target may be declined |
 | ST12-007 | Rika | verified | Two-DON payment before opposing Life condition; Slash and cost filters; declined payment |
 | ST12-008 | Roronoa Zoro | verified | Attack rest choice through opposing cost six; cost-seven exclusion; DON gate; zero-target choice |
-| ST12-009 | Elephant True Bluefin | vanilla | Printed vanilla; shared catalog invariant verifies no structured behavior |
+| ST12-009 | Elephant True Bluefin | vanilla | Parameterized vanilla invariant batch |
 | ST12-010 | Emporio.Ivankov | verified | Only revealed cost-two Characters play; remainder top or bottom; declined play; six-card draw gate; once-per-turn draw after real reactivation |
 | ST12-011 | Sanji | verified | DON and hand gates; attack power persists after hand growth; next-turn expiry; repeated attacks stack +4000 |
-| ST12-012     | Charlotte Pudding (SP)                          | verified | Activate Main self-return cost and printed follow-up action through public commands                                                                                                                      |
+| ST12-012 | Charlotte Pudding | verified | Activate Main self-return cost and printed follow-up action through public commands |
 | ST12-013 | Zeff | verified | Three-card ordering; only the revealed exact-cost-two Character plays rested; wrong-card exclusions; declined play |
-| ST12-014     | Duval (Jolly Roger Foil)                        | verified | On Play private top-three placement and public Blocker behavior                                                                                                                                          |
-| ST12-015 | Patty & Carne | vanilla | Printed vanilla; shared catalog invariant verifies no structured behavior |
-| ST13-004     | Edward.Newgate - ST13-004 (Pirate Foil)         | verified | Adds deck top to Life, privately moves one Life card to deck top, reorders the remainder, and preserves face state                                                                                       |
+| ST12-014 | Duval | verified | On Play private top-three placement and public Blocker behavior |
+| ST12-015 | Patty & Carne | vanilla | Parameterized vanilla invariant batch |
+| ST13-004 | Edward.Newgate | verified | Adds deck top to Life, privately moves one Life card to deck top, reorders the remainder, and preserves face state |
 | ST13-005 | Emporio.Ivankov | verified | Blocker; optional top-or-bottom Life trash; exact-cost-five hand reveal; same physical card enters face-down Life; wrong cost and Event exclusions; declined cost and zero reveal |
 | ST13-006 | Curly.Dadan | verified | Three distinct named cost-two groups play active together; duplicate-name submission rejected; zero play; Blocker redirect and decline |
-| ST13-007     | Sabo - ST13-007 (Pirate Foil)                   | verified | Self-trash activation, exact-name cost-5 Life play, Leader power duration, and expiry                                                                                                                    |
+| ST13-007 | Sabo | verified | Self-trash activation, exact-name cost-5 Life play, Leader power duration, and expiry |
 | ST13-008 | Sabo | verified | Optional Life trash pays before opposing cost-five KO; cost-six exclusion; declined cost and empty-Life shortage |
 | ST13-009 | Shanks | verified | Any face-up Life can pay face-down cost; invalid face-down selection rejected; saved choice resumes; payment precedes opposing seven-card hand gate; declined cost and shortage |
-| ST13-010     | Portgas.D.Ace - ST13-010 (Pirate Foil)          | verified | Self-trash activation, canonical Ace identity play from Life, Leader power duration, and expiry                                                                                                         |
-| ST13-011     | Portgas.D.Ace (SP)                              | verified | Canonical Portgas.D.Ace alternate identity, conditional Rush, and immediate public attack legality                                                                                                      |
+| ST13-010 | Portgas.D.Ace | verified | Self-trash activation, canonical Ace identity play from Life, Leader power duration, and expiry |
+| ST13-011 | Portgas.D.Ace | verified | Canonical Portgas.D.Ace alternate identity, conditional Rush, and immediate public attack legality |
 | ST13-012 | Makino | verified | Optional top-or-bottom Life-to-hand payment; private Life ordering preserves face-up and face-down states; declined payment preserves hand and order |
-
 | ST13-013 | Monkey.D.Garp | verified | All three exact names searched within cost five; wrong name and higher cost excluded; ordered bottom remainder; zero selection |
-
-| ST13-014     | Monkey.D.Luffy - ST13-014 (Pirate Foil)         | verified | Physical top-Life reveal/play, source trash, Leader boost duration, and expiry                                                                                                                           |
+| ST13-014 | Monkey.D.Luffy | verified | Physical top-Life reveal/play, source trash, Leader boost duration, and expiry |
 | ST13-015 | Monkey.D.Luffy | verified | Unconditional power before Life-gated draw and Life trash; zero-Life boundary; once per turn; power persists through opponent turn and expires next own turn |
 | ST13-016 | Yamato | verified | Chosen Life card moves face-down to deck top; remaining Life order and face states preserved; immediate Rush; empty-Life path |
 | ST14-002 | Usopp | verified | Own modified cost-eight eligibility, DON gate, cost-four KO filter and decline |
-| ST14-003     | Sanji (SP)                                      | verified | On Play cost-gated opposing Character K.O. and exclusion boundary                                                                                                                                        |
+| ST14-003 | Sanji | verified | On Play cost-gated opposing Character K.O. and exclusion boundary |
 | ST14-004 | Jinbe | verified | Black Straw Hat filter, opponent-turn duration, expiry, decline and once-per-turn rejection |
-| ST14-005 | Tony Tony.Chopper | vanilla | vanilla; catalog invariants, no bespoke behavior test |
+| ST14-005 | Tony Tony.Chopper | vanilla | Parameterized vanilla invariant batch |
 | ST14-006 | Nami | verified | Both hand/count conditions, current modified cost and Blocker |
-| ST14-007     | Nico Robin - ST14-007 (Pirate Foil)             | verified | On Play and When Attacking cost reductions through public commands                                                                                                                                       |
+| ST14-007 | Nico Robin | verified | On Play and When Attacking cost reductions through public commands |
 | ST14-008 | Haredas | verified | Self-rest payment, cost increase before threshold check, draw/trash, decline and expiry |
 | ST14-009 | Franky | verified | Self-counting cost threshold, selected effect-KO immunity, power, expiry and battle vulnerability |
-
-| ST14-010     | Brook - ST14-010 (Pirate Foil)                  | vanilla  | Parameterized vanilla invariant batch                                                                                                                                                                    |
+| ST14-010 | Brook | vanilla | Parameterized vanilla invariant batch |
 | ST14-011 | Heracles | verified | Self-rest payment, both filters, decline and cost-duration expiry |
 | ST14-012 | Monkey.D.Luffy | verified | Modified self-cost ten permits immediate attack; lower cost prevents it |
-| ST14-013     | Roronoa Zoro - ST14-013 (Pirate Foil)           | vanilla  | Parameterized vanilla invariant batch                                                                                                                                                                    |
+| ST14-013 | Roronoa Zoro | vanilla | Parameterized vanilla invariant batch |
 | ST15-001 | Atmos | verified | Named-Leader gate blocks own-effect Life additions and costs; restriction expires |
-| ST15-002     | Edward.Newgate (SP)                             | verified | Rested-DON!! attachment, self-rest activation, and power-filtered K.O.                                                                                                                                   |
+| ST15-002 | Edward.Newgate | verified | Rested-DON!! attachment, self-rest activation, and power-filtered K.O. |
 | ST15-003 | Kingdew | verified | Effect-KO reaction, opponent-turn gate, decline, expiry and Blocker battle-KO negative |
 | ST15-004 | Thatch | verified | Trait gate, temporary debuff, mandatory Life addition after zero targets and zero-Life case |
-
 | ST15-005 | Portgas.D.Ace | verified | replacement |
 | ST16-001 | Uta | verified | FILM payment, both DON recipients, once-per-turn limit, decline and Blocker |
 | ST16-002 | Gordon | verified | Two Music discards boost one recipient, zero discard, decline, expiry and Blocker |
-| ST16-003 | Charlotte Katakuri (Pirate Foil) | verified | Included-FILM Leader and exact six-own-rested-card gates; opponent-card exclusion; permanent power visibility |
-| ST16-004     | Shanks (SP)                                     | verified | On Play rested-only K.O. eligibility and exclusion boundaries                                                                                                                                           |
-| ST16-005 | Monkey.D.Luffy - ST16-005 (Pirate Foil) | verified | Rested named-Uta condition; own-field ownership; active-Uta and opponent-Uta exclusions; permanent power visibility |
+| ST16-003 | Charlotte Katakuri | verified | Included-FILM Leader and exact six-own-rested-card gates; opponent-card exclusion; permanent power visibility |
+| ST16-004 | Shanks | verified | On Play rested-only K.O. eligibility and exclusion boundaries |
+| ST16-005 | Monkey.D.Luffy | verified | Rested named-Uta condition; own-field ownership; active-Uta and opponent-Uta exclusions; permanent power visibility |
 | ST17-001 | Crocodile | verified | Revealed qualifying card is drawn; hand card returns top; failed reveal stays top |
-| ST17-002     | Trafalgar Law - ST17-002 (Reprint)              | verified | Optional own-Character return cost, action-scoped included Warlords Leader gate, and either-player cost-4 return                                                                                         |
-| ST17-003     | Buggy - ST17-003 (Pirate Foil)                  | verified | Private top-three choice and ordered deck placement through public commands                                                                                                                              |
+| ST17-002 | Trafalgar Law | verified | Optional own-Character return cost, action-scoped included Warlords Leader gate, and either-player cost-4 return |
+| ST17-003 | Buggy | verified | Private top-three choice and ordered deck placement through public commands |
 | ST17-004 | Boa Hancock | verified | Top/bottom ordering before filtered DON grant, zero grant and Blocker |
-| ST17-005     | Marshall.D.Teach - ST17-005 (Pirate Foil)       | verified | Ordered hand-card-to-top-deck cost, rested-DON!! recipient, and once-per-turn enforcement                                                                                                                |
-| ST18-001     | Uso-Hachi (SP)                                  | verified | Eight-DON!! positive and seven-DON!! negative boundaries with target cost exclusion                                                                                                                      |
-| ST18-002     | O-Nami - ST18-002                               | verified | On Play printed action and eligibility boundaries through public engine commands                                                                                                                        |
-| ST18-003     | San-Gorou (Pirate Foil)                         | verified | When Attacking printed action and eligibility boundaries through public engine commands                                                                                                                 |
-| ST18-004     | Zoro-Juurou (ST18-004)                          | verified | On Play included Straw Hat Crew trait matching and printed action boundary                                                                                                                               |
-| ST18-005     | Luffy-Tarou (SP)                                | verified | Optional physical DON!! −1 payment, included trait matching, and printed On Play action                                                                                                                  |
+| ST17-005 | Marshall.D.Teach | verified | Ordered hand-card-to-top-deck cost, rested-DON!! recipient, and once-per-turn enforcement |
+| ST18-001 | Uso-Hachi | verified | Eight-DON!! positive and seven-DON!! negative boundaries with target cost exclusion |
+| ST18-002 | O-Nami | verified | On Play printed action and eligibility boundaries through public engine commands |
+| ST18-003 | San-Gorou | verified | When Attacking printed action and eligibility boundaries through public engine commands |
+| ST18-004 | Zoro-Juurou | verified | On Play included Straw Hat Crew trait matching and printed action boundary |
+| ST18-005 | Luffy-Tarou | verified | Optional physical DON!! −1 payment, included trait matching, and printed On Play action |
 | ST19-001 | Smoker | verified | black AND exact Navy discard candidates exclude wrong color and black non-Navy; zero/one/two cost<=4 targets, actual attack rejection through opposing next turn, expiry, optional decline |
-| ST19-002     | Sengoku - ST19-002 (Pirate Foil)                | verified | Two black included-Navy hand-trash cost and included-Navy Leader-gated draw                                                                                                                              |
+| ST19-002 | Sengoku | verified | Two black included-Navy hand-trash cost and included-Navy Leader-gated draw |
 | ST19-003 | Tashigi | verified | Smoker OnPlay cost−4, zero-cost trash without OnKO draw, wrong-Leader ActivateMain via real IceAge cost reduction, once per turn, played-turn restriction, zero selection and cost expiry |
 | ST19-004 | Hina | verified | trash physical card placed deck bottom, rested DON to Leader or Character once, optional decline and empty trash; own/opponent turn and zero/one attached DON cost boundaries |
 | ST19-005 | Monkey.D.Garp | verified | trash-bottom payment, cost−1 expiry and OPT, optional decline and empty trash; actual Blocker intercept and decline |
 | ST20-001 | Charlotte Katakuri | verified | only top Life turns face-up and is public, lower Life remains hidden, rested DON to Leader/Character once, already-face-up top cannot use facedown bottom, emptyLife and optional decline; Blocker intercept/decline |
 | ST20-002 | Charlotte Cracker | verified | own and opponent effect KO replacements, top Life exact card, spent/reset on same physical Character, zeroLife and decline, battle exclusion; physical LifeTrigger play after discard and decline |
-| ST20-003 | Charlotte Brulee (Pirate Foil) | verified | Controller-owned Life Trigger; either-owner or skip choice; private physical top-Life placement; same Trigger card returned to hand |
+| ST20-003 | Charlotte Brulee | verified | Controller-owned Life Trigger; either-owner or skip choice; private physical top-Life placement; same Trigger card returned to hand |
 | ST20-004 | Charlotte Pudding | verified | topLife payment readies exact BigMomPirates cost<=3, cost/trait negatives and decline; ST13Luffy replacement bottoms faceup payment but body does not ready; separate Trigger opposing cost<=3 rest |
 | ST20-005 | Charlotte Linlin | verified | opponent owns branch and exact two-hand-card selection after JSON snapshot resume; topLife branch including zeroLife no-op, paid discard and optional decline |
 | ST21-002 | Usopp | verified | opponent-turn DON1/DON2 battle outcomes and power, own-turn absence of defensive bonus |
-| ST21-003 | Sanji - ST21-003 (Pirate Foil) | verified | Optional own included-Straw-Hat power-6000 target; selected-attacker-only Blocker prohibition; decline leaves attack blockable |
+| ST21-003 | Sanji | verified | Optional own included-Straw-Hat power-6000 target; selected-attacker-only Blocker prohibition; decline leaves attack blockable |
 | ST21-004 | Jewelry Bonney | verified | battle KO at one/two attached DON draws only at two; effect KO also draws; attached DON returns to cost area without losing trigger snapshot |
-| ST21-005 | Jinbe | vanilla | Catalog stat, printing and identity invariants; no printed ability |
-| ST21-006 | Stussy | vanilla | Catalog stat, printing and identity invariants; no printed ability |
+| ST21-005 | Jinbe | vanilla | Parameterized vanilla invariant batch |
+| ST21-006 | Stussy | vanilla | Parameterized vanilla invariant batch |
 | ST21-007 | Sentomaru | verified | actual Blocker intercept prevents Leader damage, named Blocker decline allows damage |
-| ST21-008 | Tony Tony.Chopper | vanilla | Catalog stat, printing and identity invariants; no printed ability |
+| ST21-008 | Tony Tony.Chopper | vanilla | Parameterized vanilla invariant batch |
 | ST21-009 | Nami | verified | two rested DON to Straw Hat Leader/Character, nonmatching Character excluded, zero-grant decline, once-per-turn retry rejection |
 | ST21-010 | Nico Robin | verified | attacking with DON2 selects opposing power4000 but excludes5000, target decline retains opponent Character, DON1 does not activate KO |
 | ST21-011 | Franky | verified | opponent-turn aura follows base power despite Sanji's lasting +2000 (current5000 becomes6000), excludes low-power non-Straw Hat Mihawk, excludes base6000 Chopper even after -5000, DON1 negative, turn boundaries remove aura and restore lasting modifier independently |
 | ST21-012 | Brook | verified | attacking Brook grants one/two rested DON to self to change battle damage, can grant Leader instead, zero-grant decline leaves attack too weak |
-| ST21-013 | Vegapunk | vanilla | Catalog stat, printing and identity invariants; no printed ability |
+| ST21-013 | Vegapunk | vanilla | Parameterized vanilla invariant batch |
 | ST21-014 | Monkey.D.Luffy | verified | actual paid play attacks immediately with Rush; one rested DON granted to Leader/self, zero-grant decline retains pool and still deals damage |
 | ST21-015 | Roronoa Zoro | verified | actual paid play cannot attack with DON1 then can with DON2; battle KO without attached DON offers red Character power<=6000 excluding another Zoro, blue Character, over6000 red Character and Event; named play decline retains eligible hand card |
 | ST22-002 | Izo | verified | exact includes-Whitebeard search/exclude allIzo, optional0/1 and bottom order; opponentattack optional selftrash draw then chosen handbottom; decline and ownattacknegative; actual Whitebeard Pirates Allies positive search |
 | ST22-003 | Edward.Newgate | verified | match draws2 including revealed top; nonmatch preserves top; DoubleAttack actual2Life; matching lastdeckcard terminal defeat |
-| ST22-004 | Elmy | vanilla | Catalog stat, printing and identity invariants; no printed ability |
+| ST22-004 | Elmy | vanilla | Parameterized vanilla invariant batch |
 | ST22-005 | Kouzuki Oden | verified | 3DON+anotherCharacter return, selfexclusion,1/2DONnegative, nootherCharacternegative, optionaldecline, real opponent-protectedKuzan canpay ownreturn, JSON compoundcostresume; opposing bottomdeck andKO replacements, exact2discard with snapshot, decline/insufficienthand, own-effect andbattle negatives; once-per-turn failure with sufficient remaining DON and Character |
 | ST22-006 | Jozu | verified | matching top draws2 before chosen discard; nonmatch no draw/trash and top unchanged |
 | ST22-007 | Squard | verified | matching reveal gives restedDON to Leader/Character without draw; zero grant and zero pool; mismatch and OPT; mismatch retains an available rested DON |
-| ST22-008 | Decalvan Brothers | vanilla | Catalog stat, printing and identity invariants; no printed ability |
+| ST22-008 | Decalvan Brothers | vanilla | Parameterized vanilla invariant batch |
 | ST22-009 | Vista | verified | actual Blockerinterception/KO and explicitBlockerdecline |
-| ST22-010 | Portgas.D.Ace | vanilla | Catalog stat, printing and identity invariants; no printed ability |
+| ST22-010 | Portgas.D.Ace | vanilla | Parameterized vanilla invariant batch |
 | ST22-011 | Whitey Bay | verified | reveal2 matching cards publicly remainsinhand, wrongpaymentfilters, Leaderpower+2000expiry, decline, wrongLeader canpay butcannotbuff; real opposingturn AlvidaOnKO play doesnotofferreveal withavailablepayment |
 | ST22-012 | Marco | verified | opposingeffectKO replacement discard, OPT spent/reset samephysicalcard, decline, ownKO/battle/nonKOremoval negatives; attackmatch/mismatch topstays andpowerexpiry throughopponentturn |
-| ST22-013 | LittleOars Jr. | vanilla | Catalog stat, printing and identity invariants; no printed ability |
-| ST22-014 | A.O. | vanilla | Catalog stat, printing and identity invariants; no printed ability |
+| ST22-013 | LittleOars Jr. | vanilla | Parameterized vanilla invariant batch |
+| ST22-014 | A.O. | vanilla | Parameterized vanilla invariant batch |
 | ST23-001 | Uta | verified | actual paid discounted play when an attached-DON boost gives own Character10000currentpower; field cost remains6; strong Leader alone does not discount; actual Blocker intercept and named decline |
 | ST23-002 | Shanks | verified | corrected missing parser output manually with opposing basePower>=8000 hand-only -3 and Red-Haired Pirates OR Uta Leader OnPlay+2000. Both Leader alternatives, wrongLeader, full and discounted payment, opponent8000base lowered to3000 still discounts, own8000base does not, field cost9 and duration through opponentturn then expires |
 | ST23-003 | Benn.Beckman | verified | discard payment, exact Red-Haired Pirates Leader requirement, basepower<=4000 target filter and no Leader targeting. WrongLeader can pay but gets noKO; named optional discard decline. Real Franky aura raises Jinbe4000base to5000current while MolePistol lowers Chopper6000base to1000current; KO includes Jinbe and excludes Chopper |
@@ -2175,11 +2316,11 @@ reconciles catalog entries.
 | ST29-003 | Kaku | verified | Live Life comparison grants power on either turn; separate cost-three K.O. Trigger |
 | ST29-004 | Sanji | verified | Straw Hat Character and Event search with physical order and saved choice; discard-paid physical Life Trigger play and On Play dispatch; decline |
 | ST29-005 | Jinbe | verified | Physical Life Trigger play requires exact Luffy Leader; wrong Leader excluded |
-| ST29-006 | Stussy | vanilla | Parameterized vanilla catalog invariant |
+| ST29-006 | Stussy | vanilla | Parameterized vanilla invariant batch |
 | ST29-007 | Tony Tony.Chopper | verified | K.O. top-or-bottom Life payment then optional hand-to-top-Life; separate named-Luffy power Trigger |
 | ST29-008 | Nami | verified | Opponent K.O. replacement turns exact top Life face-up; saved choice, source and teammate, no-Life and already-face-up boundaries, repeat payment, battle and own-effect exclusions; separate Trigger play |
 | ST29-009 | Nico Robin | verified | Actual Blocker and exact-Luffy physical Life Trigger play with decline and wrong Leader boundary |
-| ST29-010 | Franky | vanilla | Parameterized vanilla catalog invariant |
+| ST29-010 | Franky | vanilla | Parameterized vanilla invariant batch |
 | ST29-011 | Brook | verified | Actual Blocker interception and decline |
 | ST29-012 | Monkey.D.Luffy | verified | Named Luffy Leader or Character receives optional rested DON; turn limit with DON available and physical Trigger play; printed zero power retained |
 | ST29-013 | Rob Lucci | verified | Life Trigger K.O. uses total Life of both players as cost ceiling |
@@ -2187,7 +2328,7 @@ reconciles catalog entries.
 | ST30-002 | Inazuma | verified | Exact-power Character search with physical selection, ordered remainder and zero choice |
 | ST30-003 | Edward.Newgate | verified | Own-turn base6000 aura includes self and boosted recipients but excludes current-only6000; real battle and expiry |
 | ST30-004 | Emporio.Ivankov | verified | Reveal two exact6000 Characters without movement, draw three then discard two including revealed cards; decline and insufficient payment |
-| ST30-005 | Jozu | vanilla | Parameterized vanilla catalog invariant |
+| ST30-005 | Jozu | vanilla | Parameterized vanilla invariant batch |
 | ST30-006 | Jinbe | verified | Exact6000 Character discard draws two; wrong power and decline |
 | ST30-007 | Portgas.D.Ace | verified | Rest-DON payment grants immediate Rush; attack power reduction and expiry; separate payment and target declines |
 | ST30-008 | Marco | verified | Actual Blocker K.O., exact-power discard and same physical rested replay; revival decline |
@@ -2195,7 +2336,7 @@ reconciles catalog entries.
 | ST30-010 | Crocodile | verified | Only rested opposing targets freeze through next Refresh; actual Blocker and freeze decline |
 | ST30-011 | Buggy | verified | Active-source rest replaces opposing K.O. and bottom-deck removal; rested-source, own-effect and battle exclusions; Blocker and decline |
 | ST30-012 | Monkey.D.Luffy | verified | Paid immediate Rush and attack rest of opposing Blocker before blocking; decline prevents immediate attack |
-| ST30-013 | Mr.2.Bon.Kurei(Bentham) | vanilla | Parameterized vanilla catalog invariant |
+| ST30-013 | Mr.2.Bon.Kurei(Bentham) | vanilla | Parameterized vanilla invariant batch |
 | ST30-014 | Mr.3(Galdino) | verified | Self-rest then distinct base6000 recipients with per-recipient DON choices: one/zero, one/one, two/one and two/two; saved allocation, active-DON exclusion, zero targets and decline |
 | ST31-001 | Sanji | verified | Draw before cost-five Straw Hat play; excludes every Sanji; optional play and DON x2 Rush attack boundary |
 | ST31-002 | Jinbe | verified | Draw then cost-one Straw Hat Character or Stage play; wrong trait and cost excluded; Blocker intercept and optional play |
@@ -2203,7 +2344,6 @@ reconciles catalog entries.
 | ST31-004 | Monkey.D.Luffy | verified | On Play per-Straw-Hat debuff via amountFromMatchingCards (trait mutation killed); Rush threshold; self-count always >=1 |
 | ST32-001 | Kin'emon | verified | Alternative Slash-Leader or active-DON rest cost; draw two then chosen discard; unavailable and declined payments |
 | ST32-002 | Kouzuki Oden | verified | onPlay |
-
 | ST32-003 | Dracule Mihawk | verified | Slash Leader gates cost-five Perona-or-Slash play; own-turn rest by attack or cost draws/discards; opponent-turn exclusion |
 | ST32-004 | Silvers Rayleigh | verified | Optional opposing cost-two rest up to two; Slash Leader grants Rush Character only; Leader attacks excluded |
 | ST32-005 | Roronoa Zoro | verified | Unconditional Rush Character with first-turn and Leader-target restrictions; Slash Leader gates optional cost-two rest |
@@ -2227,15 +2367,37 @@ reconciles catalog entries.
 | ST36-003 | Scratchmen Apoo | verified | Life Trigger draw independent of Supernovas Leader gate; base-7000 preserves additive battle power and expires at turn end |
 | ST36-004 | Bartolomeo | verified | Exact Supernovas Character/Event hand cost before draw two; wrong trait, unavailable and declined payment |
 | ST36-005 | Eustass"Captain"Kid | verified | Top-or-bottom Life orientation costs and saved physical selection; named Kid redirect base-power boundary; separate Main and reaction turn limits |
+| ST37-002 | Usopp | verified | [onKo](../packages/engine/src/cards/ST37/characters/002.test.ts) — Usopp blocks, then his K.O. can defeat an opposing Character at 2000 power |
+| ST37-003 | Sanji | verified | [onPlay](../packages/engine/src/cards/ST37/characters/003.test.ts) — an Alabasta Leader enables the K.O. using base power despite a current bonus |
+| ST37-004 | Tony Tony.Chopper | vanilla | Parameterized vanilla invariant batch |
+| ST37-005 | Nami | verified | [activateMain](../packages/engine/src/cards/ST37/characters/005.test.ts) — trashing Nami with an Alabasta Leader reduces only the selected Character for the turn |
+| ST37-006 | Portgas.D.Ace | verified | [onPlay](../packages/engine/src/cards/ST37/characters/006.test.ts) — Ace reduces one opposing Character by 3000 for the turn then blocks it on the next turn |
+| ST37-007 | Monkey.D.Luffy | verified | [activateMain](../packages/engine/src/cards/ST37/characters/007.test.ts) — Rush attacks past a negated Blocker and the same Blocker works again next turn |
+| ST37-008 | Roronoa Zoro | verified | [permanent](../packages/engine/src/cards/ST37/characters/008.test.ts) — one DON!! gives the printed bonus through the opposing turn and two do not double it |
+| ST37-009 | Igaram | verified | [replacement](../packages/engine/src/cards/ST37/characters/009.test.ts) — Igaram can replace his own return to hand by going to the bottom of the deck |
+| ST37-010 | Koza | verified | [onPlay, onKo](../packages/engine/src/cards/ST37/characters/010.test.ts) — On Play draws before the controller chooses which card to trash |
+| ST37-011 | Smoker | vanilla | Parameterized vanilla invariant batch |
+| ST37-012 | Chaka & Pell | verified | [onOpponentAttack](../packages/engine/src/cards/ST37/characters/012.test.ts) — Rush attacks on the play turn, then one discard redirects only the first attack |
+| ST37-013 | Nefeltari Vivi & Karoo | verified | [onKo, activateMain](../packages/engine/src/cards/ST37/characters/013.test.ts) — a battle K.O. allows a cost-five Character from hand but excludes a cost-six Character and an Event |
+| ST37-014 | Eyelashes | verified | [permanent](../packages/engine/src/cards/ST37/characters/014.test.ts) — Eyelashes can block as the only Character on the field |
+| ST38-002 | Ms. Wednesday | vanilla | Parameterized vanilla invariant batch |
+| ST38-003 | Ms. All Sunday | verified | [onPlay, onKo](../packages/engine/src/cards/ST38/characters/003.test.ts) — the opponent chooses which hand card to trash On Play |
+| ST38-004 | Miss.Goldenweek(Marianne) | verified | [onPlay, onKo](../packages/engine/src/cards/ST38/characters/004.test.ts) — returns a friendly cost-two Character On Play and an opposing one On K.O. |
+| ST38-005 | Miss Doublefinger(Zala) | verified | [onPlay, onKo](../packages/engine/src/cards/ST38/characters/005.test.ts) — orders the top three together, then draws and discards on play |
+| ST38-006 | Miss.Valentine(Mikita) | verified | [onKo](../packages/engine/src/cards/ST38/characters/006.test.ts) — a Baroque Works Leader draws two after a battle K.O. |
+| ST38-007 | Miss.MerryChristmas(Drophy) | verified | [onKo](../packages/engine/src/cards/ST38/characters/007.test.ts) — blocks a Leader attack and draws at four hand cards on K.O. |
+| ST38-008 | Mr.0(Crocodile) | verified | [onPlay, onKo](../packages/engine/src/cards/ST38/characters/008.test.ts) — plays cost-five Former Baroque Works from trash, then K.O.s a cost-five foe when Crocodile is K.O.'d |
+| ST38-009 | Mr.1(Daz.Bonez) | verified | [permanent](../packages/engine/src/cards/ST38/characters/009.test.ts) — attacks on the turn played at exactly ten cards in trash |
+| ST38-010 | Mr.2.Bon.Kurei(Bentham) | verified | [onKo](../packages/engine/src/cards/ST38/characters/010.test.ts) — a K.O. plays a cost-five Baroque Works Character from hand and excludes Events and expensive allies |
+| ST38-011 | Mr.3(Galdino) | verified | [onPlay, onKo](../packages/engine/src/cards/ST38/characters/011.test.ts) — draws before the hand discard, so the newly drawn card is eligible |
+| ST38-012 | Mr.4(Babe) | verified | [activateMain](../packages/engine/src/cards/ST38/characters/012.test.ts) — orders two Baroque Works cards under the deck and keeps the power increase through the opposing turn |
+| ST38-013 | Mr.5(Gem) | verified | [onPlay, onKo](../packages/engine/src/cards/ST38/characters/013.test.ts) — two base-cost-four or larger foes enable a K.O. through current cost five |
+| ST38-014 | Mr.9 | vanilla | Parameterized vanilla invariant batch |
 
 ## Progress
 
-- Canonical characters: 2215.
-- Verified rows: 1930.
-- Structured pending rows: 0.
-- Printed but unstructured rows: 0.
-- Canonical vanilla rows: 285.
-
-Counts reflect current row labels, not a new semantic audit. See the October 7,
-2026 audit checkpoint in `card-behavior-inventory.md` for confirmed corrections
-and remaining limits.
+- Canonical characters: 2386.
+- Verified: 2084.
+- Structured pending: 0.
+- Printed but unstructured: 0.
+- Canonical vanilla awaiting the parameterized invariant: 302.

@@ -4,8 +4,8 @@ import { isenhowlWeathervane } from "./isenhowl-weathervane.ts";
 export const isenhowlWeathervaneI18n = defineFamilyI18n(isenhowlWeathervane, {
   en: {
     name: "Isenhowl Weathervane",
-    text: (_parameter, color) =>
-      `The next time you Ice fuse this turn, create ${color === "red" ? 2 : color === "yellow" ? 3 : 4} Frostbite tokens under target hero's control.\nGo again`,
+    text: (amount) =>
+      `The next time you Ice fuse this turn, create ${amount} Frostbite tokens under target hero's control.\nGo again`,
     typeText: "Ice Action",
   },
 });

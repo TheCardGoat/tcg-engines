@@ -5,6 +5,20 @@ It joins card FAQs from the separately loaded `/faqs/cyberpunk?scope=card` feed
 by the card's official external ID. Detail-record `rulings` remain the source
 for any printing-specific rulings or errata.
 
+## Refresh all records
+
+Run `pnpm run scrape` from this directory. The full refresh requires the
+complete FAQ feed and validates the incoming pages. It preserves prior IDs
+and historical previews. The CLI writes and formats a temporary file before
+it replaces the tracked snapshot. Repeat the command and compare bytes.
+
+For new printing IDs, review the exact treatment, artist, edition and public
+availability before updating `artwork-manifest.ts` and `card-metadata.ts` in
+`packages/cards/src`. The manifest identifies a printing. Check the assets
+repository separately for the actual file. Verify missing faces by printing
+ID and include the source URLs in the review list. Use the
+[authoring command](../parser/README.md) for new behavior candidates.
+
 ## Review and localize rulings before a PR
 
 1. Run `vp run scrape:faqs` from this directory to refresh the separate FAQ

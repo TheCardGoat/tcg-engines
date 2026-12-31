@@ -35,7 +35,7 @@ export const mrIncredibleTakingOutTheTrashD23: CharacterCard = {
   },
   text: [
     {
-      title: "Ka-Pow!",
+      title: "KA-POW!",
       description:
         "When you play this character, you may deal 2 damage to chosen opposing Robot or Villain character.",
     },

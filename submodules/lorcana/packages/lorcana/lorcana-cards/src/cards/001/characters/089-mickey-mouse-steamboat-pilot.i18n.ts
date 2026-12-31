@@ -10,12 +10,12 @@ export const mickeyMouseSteamboatPilotI18n: Record<Languages, I18nProperties> = 
     version: "Dampfschiff-Kapitän",
   },
   fr: {
-    name: "MICKEY MOUSE",
+    name: "Mickey Mouse",
     version: "Pilote de bateau à vapeur",
   },
   it: {
-    name: "Mickey Mouse",
-    version: "Steamboat Pilot",
+    name: "Topolino",
+    version: "Pilota del Battello a Vapore",
   },
   es: {
     name: "Ratoncito Mickey",

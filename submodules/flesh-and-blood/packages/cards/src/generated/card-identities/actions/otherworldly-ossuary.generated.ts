@@ -21,7 +21,7 @@ export const fabPitchFamilies: FabPitchFamilyCatalog = {
     },
     variants: {
       blue: {
-        canonicalId: "yZVKqsVG5nMJ5jkmz466z",
+        canonicalId: "qj8gCTQCrJgFc9HkbcJ8r",
         slug: "otherworldly-ossuary-blue",
       },
     },

@@ -5,7 +5,7 @@ export const voxNecropolisI18n: FleshAndBloodCardI18n = {
   locales: {
     en: {
       name: "Vox Necropolis",
-      text: 'During your action phase, zombies you\'ve played from a graveyard or banished zone enter the arena tapped and get "When this enteres the arena, attack with it."\nZombies you control get "Action - {r}, {t}: Attack"',
+      text: 'During your action phase, zombies you\'ve played from a graveyard or banished zone enter the arena tapped and get "When this enters the arena, attack with it."\nZombies you control get "Action - {r}, {t}: Attack"',
       typeText: "Shadow Necromancer Weapon - Staff (2H)",
     },
   },

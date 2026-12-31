@@ -1,4 +1,4 @@
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   FAB_MANUAL_HARNESS,
   FabTestEngine,
@@ -10,39 +10,60 @@ import { vynnset } from "../heroes/vynnset.ts";
 
 import { electrynMindmeldYellow } from "./electryn-mindmeld.ts";
 
-/**
- * Electryn Mindmeld Yellow (OMN054) — Lightning Runeblade Attack.
- *
- * Printed: Quickstrike - If this has go again, it gets +1{p} and "When
- * this attacks a hero, deal 1 arcane damage to them."
- * The first time this deals damage to a hero, create a Runechant token.
- */
+import { sigilOfSolaceRed } from "../instants/sigil-of-solace.ts";
+import { nimblismBlue } from "./nimblism.ts";
+import { zapRed } from "./zap.ts";
 
-describe("Dashing Flashfoot (OMN054) AAA", () => {
-  it("happy+pin: printed damage green; first-damage Runechant trigger inert", () => {
+describe("Electryn Mindmeld (OMN054)", () => {
+  it.each([true, false])(
+    "first hero damage can return an instant after earlier damage by another card (accept=$0)",
+    (accept) => {
+      const game = FabTestEngine.start(
+        {
+          hero: vynnset,
+          hand: [zapRed, electrynMindmeldYellow],
+          graveyard: [nimblismBlue, sigilOfSolaceRed],
+          resourcePoints: 1,
+          actionPoints: 2,
+          deck: 6,
+        },
+        { hero: dash, hand: [], life: 20, deck: 6 },
+        FAB_MANUAL_HARNESS,
+      );
+      const Vynnset = game.as(vynnset);
+      const Dash = game.as(dash);
+      Vynnset.play(zapRed, { target: Dash.id });
+      game.untilIdle();
+      Vynnset.playAttack(electrynMindmeldYellow);
+      game.closeCombat({
+        optionals: accept ? "accept" : "decline",
+        entityTargets: "minimum",
+        ordering: "listed",
+      });
+      expectFabPlayer(Dash).toHaveLife(14);
+      expectFabCard(Vynnset, nimblismBlue).toBeIn("graveyard");
+      if (accept) expect(Vynnset.zone("deck")[0]).toBe(sigilOfSolaceRed.canonicalId);
+      else expectFabCard(Vynnset, sigilOfSolaceRed).toBeIn("graveyard");
+    },
+  );
+
+  it("does not return an action card when no instant is available", () => {
     const game = FabTestEngine.start(
       {
         hero: vynnset,
         hand: [electrynMindmeldYellow],
+        graveyard: [nimblismBlue],
         resourcePoints: 1,
         actionPoints: 1,
         deck: 6,
       },
-      { hero: dash, hand: [], deck: 6 },
+      { hero: dash, hand: [], life: 20, deck: 6 },
       FAB_MANUAL_HARNESS,
     );
     const Vynnset = game.as(vynnset);
-    const Dash = game.as(dash);
-
     Vynnset.playAttack(electrynMindmeldYellow);
-    Dash.defendWith();
-    game.helpers.resolveUntilIdle();
-
-    // Base leg: printed 3 damage lands; the first-damage Runechant
-    // trigger is PINNED inert (0 tokens — same family as the delayed
-    // first-damage latches).
-    expectFabPlayer(Dash).toHaveLife(17); // 20 - 3
-    expectFabPlayer(Vynnset).toHaveTokenCount("runechant", 0);
-    expectFabCard(Vynnset, electrynMindmeldYellow).toBeIn("graveyard");
+    game.closeCombat({ optionals: "accept", entityTargets: "minimum" });
+    expectFabPlayer(game.as(dash)).toHaveLife(17);
+    expectFabCard(Vynnset, nimblismBlue).toBeIn("graveyard");
   });
 });

@@ -20,7 +20,8 @@ export const zipperBigHelperEnchantedI18n: Record<Languages, I18nProperties> = {
     version: "Großer Helfer",
     text: [
       {
-        title: "<Gestaltwandel> 2 {I}",
+        title:
+          "<Gestaltwandel> 2 {I} (Du kannst 2 {I} zahlen, um diesen Charakter auf einen deiner Summi-Charaktere auszuspielen.)",
       },
       {
         title: "Summende Begeisterung",
@@ -34,7 +35,8 @@ export const zipperBigHelperEnchantedI18n: Record<Languages, I18nProperties> = {
     version: "Assistant majuscule",
     text: [
       {
-        title: "<Alter> 2 {I}",
+        title:
+          "<Alter> 2 {I} (Vous pouvez payer 2 {I} pour jouer ce personnage sur l'un de vos personnages nommé Ruzor.)",
       },
       {
         title: "Enthousiasme bourdonnant",
@@ -48,7 +50,8 @@ export const zipperBigHelperEnchantedI18n: Record<Languages, I18nProperties> = {
     version: "Grosso Aiutante",
     text: [
       {
-        title: "<Trasformazione> 2 {I}",
+        title:
+          "<Trasformazione> 2 {I} (Puoi pagare 2 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Zipper.)",
       },
       {
         title: "Ronzio d'Entusiasmo",

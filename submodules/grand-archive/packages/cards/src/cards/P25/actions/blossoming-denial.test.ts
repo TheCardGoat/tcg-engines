@@ -1,3 +1,5 @@
+import { cardScenario, copies } from "../../../testing/card-scenario.ts";
+import { nascentBlast } from "../../P24/actions/nascent-blast.ts";
 import { describe, expect, it } from "vitest";
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 import { blossomingDenial } from "./blossoming-denial.ts";
@@ -8,6 +10,7 @@ import {
   enableAllTestElements,
 } from "../../../testing/class-bonus-test-champion.ts";
 import { answerDecision, passEffectsStack } from "../../../testing/decisions.ts";
+
 /** @covers 1nnpbddblx-a2 */
 describe("Blossoming Denial — optional target and payment", () => {
   for (const mode of ["no-target", "pay", "decline"] as const)
@@ -78,3 +81,31 @@ describe("Blossoming Denial — optional target and payment", () => {
       expect(p.cards(blossomingDenial, { zone: "graveyard" })).toHaveLength(1);
     });
 });
+
+/** @covers 1nnpbddblx-a1 */
+/** @covers 1nnpbddblx-a3 */
+for (const level of [4, 5])
+  for (const matching of [true, false])
+    for (const n of [4, 5, 6])
+      it(`prices opposing memory on announcement and counts new opposing phantasias on resolution, level=${level}, matching=${matching}, memory=${n}`, () => {
+        const { game, p, q, object, pay, activateFor } = cardScenario(blossomingDenial, {
+          level,
+          matching,
+          definitions: [flowerbud],
+          reserve: 10,
+          zones: { field: [flowerbud], hand: [blossomingDenial, nascentBlast, nascentBlast] },
+          opponent: { memory: copies(n) },
+        });
+        const hero = p.zone("field")[0]!;
+        for (const blast of p.cards(nascentBlast)) {
+          p.activate(blast, { reservePayment: pay(3), targets: { "target-1": [hero.objectId] } });
+          passEffectsStack(game);
+        }
+        expect(object(hero).damage).toBe(6);
+        activateFor(blossomingDenial, matching && n >= 5 ? 0 : 3, {
+          targets: { "target-stack-item": [] },
+        });
+        passEffectsStack(game);
+        expect(q.cards(flowerbud, { zone: "field" })).toHaveLength(2);
+        expect(object(hero).damage).toBe(level >= 5 ? 3 : 6);
+      });

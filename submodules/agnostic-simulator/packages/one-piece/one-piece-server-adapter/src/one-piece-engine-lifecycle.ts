@@ -1,3 +1,4 @@
+import { stateVersionFromSnapshot } from "@tcg/shared/game-engine";
 import { getCard, hasCard } from "@tcg/op-cards";
 import { createMatch } from "@tcg/op-engine";
 import type { MatchConfig, MatchSeat, MatchState } from "@tcg/op-engine";
@@ -153,18 +154,20 @@ export function onePieceSerializeEngine(
   cardsMaps: CardsMaps,
 ): EngineSnapshot {
   const onePiece = unwrap(engine);
+  const undo = onePiece.getUndoState();
   return {
     gameSlug: "one-piece",
+    snapshotSchemaVersion: 1,
     state: {
       ...onePiece.state,
-      ctx: { stateID: onePiece.state.idCounter },
+      ctx: { stateID: onePiece.getStateID() },
     },
     historyLength: 0,
     cardsMaps,
     metadata: {
-      undoCheckpoints: onePiece.getUndoState().checkpoints,
-      turnStartCheckpoint: onePiece.getUndoState().turnStart,
-      turnStartStateID: onePiece.getUndoState().turnStartStateID,
+      undoCheckpoints: undo.checkpoints,
+      turnStartCheckpoint: undo.turnStart,
+      turnStartStateID: undo.turnStartStateID,
     },
   };
 }
@@ -173,7 +176,14 @@ export async function onePieceRestoreEngine(
   snapshot: EngineSnapshot,
   _context: ServerEngineRestoreContext,
 ): Promise<ServerGameEngine> {
-  const state = snapshot.state as MatchState;
+  const { ctx: _ctx, ...state } = snapshot.state as MatchState & { ctx?: unknown };
+  // Pre-versioned opening snapshots were stored at Redis revision zero even
+  // though their ctx held the allocator. Preserve later committed revisions.
+  const legacyOpening =
+    snapshot.snapshotSchemaVersion === undefined &&
+    state.eventHistory.length === 1 &&
+    state.eventHistory[0]?.type === "matchCreated";
+  const version = legacyOpening ? 0 : stateVersionFromSnapshot(snapshot);
   const playerIdToSeat: Record<string, MatchSeat> = {};
   for (const seat of SEAT_ORDER) {
     const player = state.players[seat];
@@ -187,12 +197,15 @@ export async function onePieceRestoreEngine(
       playerIdToSeat[player.playerName] = seat;
     }
   }
-  return new OnePieceServerEngine(state, playerIdToSeat, readOnePieceUndoState(snapshot.metadata));
+  return new OnePieceServerEngine(
+    state,
+    playerIdToSeat,
+    readOnePieceUndoState(snapshot.metadata),
+    version,
+  );
 }
 
-export function onePieceExtractCardsMapsFromSnapshot(snapshot: EngineSnapshot): CardsMaps {
-  return snapshot.cardsMaps ?? { cardInstances: {}, owners: {} };
-}
+export { onePieceExtractCardsMapsFromSnapshot } from "./snapshot";
 
 function unwrap(engine: ServerGameEngine): OnePieceServerEngine {
   if (engine instanceof OnePieceServerEngine) return engine;

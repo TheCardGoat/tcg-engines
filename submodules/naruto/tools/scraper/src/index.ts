@@ -4,7 +4,6 @@ import path from "node:path";
 
 import { load } from "cheerio";
 import JSON5 from "json5";
-import type { Browser, BrowserContext, Page } from "playwright";
 
 import type {
   CardDefinition,
@@ -37,12 +36,15 @@ export interface SimulatorCommunitySource {
 }
 
 export interface ExBurstCatalogEntry {
+  /** Printing key from the canonical detail link. Some list labels omit the suffix. */
   readonly number: string;
+  readonly indexNumber?: string;
   readonly name: string;
   readonly imageUrl: string;
 }
 
 export interface ExBurstCardRecord extends ExBurstCatalogEntry {
+  readonly indexName?: string;
   readonly detailUrl: string;
   readonly rarity: string | null;
   readonly fields: Readonly<Record<string, readonly string[]>>;
@@ -70,7 +72,9 @@ export interface InferredIdentityMatch {
 }
 
 export interface CardSourceReconciliation {
+  /** Count shared catalog numbers once. Track each secondary variant separately. */
   readonly exactNumberMatches: number;
+  readonly variantMatches: readonly { simulatorId: string; exBurstNumber: string }[];
   readonly inferredIdentityMatches: readonly InferredIdentityMatch[];
   readonly simulatorOnly: readonly string[];
   readonly exBurstOnly: readonly string[];
@@ -92,7 +96,6 @@ export interface NarutoCommunityCardSnapshot {
 export interface ScrapeOptions {
   readonly fetchImpl?: typeof fetch;
   readonly now?: () => Date;
-  readonly launchBrowser?: () => Promise<Browser>;
 }
 
 function isRecord(value: unknown): value is JsonRecord {
@@ -268,7 +271,8 @@ export async function scrapeNarutoCardGameSimulator(
   const pageHtml = await checkedText(
     await fetchImpl(NARUTO_CARD_GAME_SIMULATOR_COLLECTION_URL, {
       headers: { accept: "text/html,application/xhtml+xml" },
-      redirect: "follow",
+      redirect: "error",
+      signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS),
     }),
     "Naruto Card Game Simulator collection request",
   );
@@ -278,7 +282,10 @@ export async function scrapeNarutoCardGameSimulator(
 
   const candidates: Array<{ url: string; cards: CardDefinition[] }> = [];
   for (const url of chunkUrls) {
-    const source = await checkedText(await fetchImpl(url), `Next.js chunk request ${url}`);
+    const source = await checkedText(
+      await fetchImpl(url, { redirect: "error", signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS) }),
+      `Next.js chunk request ${url}`,
+    );
     try {
       candidates.push({ url, cards: extractSimulatorCardsFromBundle(source) });
     } catch (error) {
@@ -302,9 +309,78 @@ export async function scrapeNarutoCardGameSimulator(
   };
 }
 
+// The two promotion links share an index label, even though their detail
+// pages have distinct numbers, images and names. Other aliases need review.
+const reviewedPromos = new Map([
+  ["CP-001-CON", { indexNumber: "CP-001", suffix: "CON", name: "Chakra Card" }],
+  [
+    "CP-001-YANKEES",
+    { indexNumber: "CP-001", suffix: "YANKEES", name: "Chakra Card -New York Yankees Ver.-" },
+  ],
+]);
+
+function matchesDetail(entry: ExBurstCatalogEntry, detail: ExBurstCardRecord): boolean {
+  if (entry.number !== detail.number) return false;
+  const promo = reviewedPromos.get(entry.number);
+  if (promo)
+    return (
+      (entry.name === detail.name ||
+        entry.name === "Chakra Card -Gen Con 2026 Ver.- (" + promo.suffix + ")") &&
+      detail.name === promo.name &&
+      detail.fields.Type?.[0] === "CHAKRA"
+    );
+  // The Premium Card Collection index omits the character in parentheses.
+  const kind = entry.number.match(/^PCC\d+-([CS])-\d+$/)?.[1];
+  if (!kind) return entry.name === detail.name;
+  const type = kind === "C" ? "Chakra" : "Summon";
+  return (
+    detail.fields.Type?.[0] === type.toUpperCase() &&
+    detail.name.startsWith(type + " Card") &&
+    (entry.name === detail.name ||
+      (entry.name === type + " Card" &&
+        detail.name.startsWith(entry.name + " (") &&
+        /\([^()]+\)$/.test(detail.name)))
+  );
+}
+
 export function extractExBurstCatalogEntries(html: string): ExBurstCatalogEntry[] {
   const $ = load(html);
   const entries = new Map<string, ExBurstCatalogEntry>();
+  const groups = $(".card-index__group");
+  if (groups.length) {
+    groups.each((_, group) => {
+      const count = normalizedFieldText($(group).find("summary").first().text()).match(
+        /^(\d+) cards?$/i,
+      )?.[1];
+      const links = $(group).find(".card-index__cards a");
+      if (!count || Number(count) !== links.length)
+        throw new Error("Incomplete ExBurst catalog group.");
+      links.each((_, link) => {
+        const element = $(link).clone();
+        const indexNumber = element.find("span").text().trim();
+        const href = element.attr("href") ?? "";
+        const number = href.match(
+          /^\/naruto\/cards\/([A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*-\d+(?:-[A-Z0-9]+)?)$/,
+        )?.[1];
+        if (
+          !number ||
+          (number !== indexNumber && reviewedPromos.get(number)?.indexNumber !== indexNumber)
+        )
+          throw new Error("Review ExBurst card link " + indexNumber);
+        element.find("span").remove();
+        const name = normalizedFieldText(element.text());
+        if (!name || entries.has(number))
+          throw new Error("Missing name or duplicate ExBurst printing " + number);
+        entries.set(number, {
+          number,
+          name,
+          imageUrl: "",
+          ...(number === indexNumber ? {} : { indexNumber }),
+        });
+      });
+    });
+    return [...entries.values()].sort((a, b) => a.number.localeCompare(b.number));
+  }
   $('img.card-image[src*="/nrtb/cards/hd/"]').each((_, image) => {
     const rawUrl = $(image).attr("src");
     if (!rawUrl) return;
@@ -327,6 +403,63 @@ function normalizedFieldText(value: string): string {
 
 export function extractExBurstCardDetail(html: string, detailUrl: string): ExBurstCardRecord {
   const $ = load(html);
+  if ($(".card-detail__cardno").length) {
+    const number = normalizedFieldText($(".card-detail__cardno").first().text());
+    const name = normalizedFieldText($("main h1").first().text());
+    if (!name || number !== detailUrl.split("/").pop())
+      throw new Error("ExBurst list/detail mismatch at " + detailUrl);
+    const fields: Record<string, string[]> = {};
+    $(".card-detail__rule").each((_, rule) => {
+      const label = normalizedFieldText($(rule).find(".card-detail__rule-title").text());
+      const effect = $(rule).find(".effect-text").clone();
+      effect.find("br").replaceWith("\n");
+      effect.find(".effect-text__pill").each((_, pill) => {
+        $(pill).replaceWith("[" + $(pill).text() + "]");
+      });
+      const parts = effect.text().split("\n").map(normalizedFieldText).filter(Boolean);
+      if (!label || !parts.length) throw new Error("Malformed ExBurst rule for " + number);
+      fields[label] = [...(fields[label] ?? []), ...parts];
+    });
+    $(".card-detail__stat").each((_, stat) => {
+      const label = normalizedFieldText($(stat).find(".card-detail__stat-label").text());
+      if (label === "Standard") return; // A community legality badge is not authoritative.
+      const content = $(stat).find(".card-detail__stat-value");
+      const value = normalizedFieldText(
+        label === "Rarity" ? content.find(".printed-rarity-badge__label").text() : content.text(),
+      );
+      if (!label || !value) throw new Error("Incomplete ExBurst metadata for " + number);
+      fields[label === "Power" ? "POW" : label] = [value];
+    });
+    const set = normalizedFieldText($(".card-detail__p4-set").first().text());
+    if (set) fields["Set / Source"] = [set];
+    const rawImage = $(".card-detail__img img").first().attr("src");
+    const image = rawImage ? new URL(rawImage, detailUrl) : null;
+    if (
+      !image ||
+      image.origin !== "https://cdn.exburst.dev" ||
+      image.pathname !== "/nrtb/cards/hd/" + number + ".webp"
+    )
+      throw new Error("Review ExBurst image reference " + number);
+    // The revised demo lists have no rules box on these two Characters.
+    // A missing box on any other non-sample printing is still an incomplete page.
+    const reviewedVanilla =
+      ((number === "N-011" && name === "Ino Yamanaka") ||
+        (number === "N-019" && name === "Jugo")) &&
+      fields.Type?.[0] === "CHARACTER" &&
+      fields.POW?.[0] === "7" &&
+      fields.HP?.[0] === "7" &&
+      fields.DMG?.length === 1;
+    if (!number.startsWith("SAMPLE-") && (!fields.Type || (!fields.Effect && !reviewedVanilla)))
+      throw new Error("Missing type or effect for " + number);
+    return {
+      number,
+      name,
+      imageUrl: image.origin + image.pathname,
+      detailUrl,
+      rarity: fields.Rarity?.[0] ?? null,
+      fields,
+    };
+  }
   const title = $(".card-title").first().clone();
   title.find("button").remove();
   const name = normalizedFieldText(title.text());
@@ -361,102 +494,46 @@ export function extractExBurstCardDetail(html: string, detailUrl: string): ExBur
   };
 }
 
-async function defaultLaunchBrowser(): Promise<Browser> {
-  const { chromium } = await import("playwright");
-  return chromium.launch({ headless: true });
-}
-
-async function collectExBurstCatalog(
-  page: Page,
-): Promise<{ entries: ExBurstCatalogEntry[]; count: number }> {
-  await page.goto(EXBURST_CARD_LIST_URL, { waitUntil: "domcontentloaded" });
-  const scroller = page.locator(".virtua-list");
-  const resultCount = page.locator(".filter-result-count");
-  await scroller.waitFor({ state: "visible" });
-  await resultCount.waitFor({ state: "visible" });
-  const countMatch = (await resultCount.innerText()).match(/^(\d+) results$/);
-  if (!countMatch?.[1]) throw new Error("ExBurst did not expose an exact result count.");
-  const reportedCount = Number(countMatch[1]);
-  const entries = new Map<string, ExBurstCatalogEntry>();
-
-  for (let step = 0; step < 200 && entries.size < reportedCount; step += 1) {
-    for (const entry of extractExBurstCatalogEntries(await scroller.innerHTML())) {
-      entries.set(entry.number, entry);
-    }
-    const state = await scroller.evaluate((element) => {
-      const next = Math.min(
-        element.scrollTop + Math.max(element.clientHeight * 0.8, 200),
-        element.scrollHeight,
-      );
-      const atEnd = next >= element.scrollHeight - element.clientHeight;
-      element.scrollTop = next;
-      element.dispatchEvent(new Event("scroll", { bubbles: true }));
-      return { atEnd, next };
-    });
-    if (state.atEnd && entries.size >= reportedCount) break;
-    await page.waitForTimeout(75);
-  }
-
-  if (entries.size !== reportedCount) {
-    throw new Error(
-      `ExBurst catalog traversal was incomplete: received ${entries.size} of ${reportedCount}.`,
-    );
-  }
-  return {
-    entries: [...entries.values()].sort((left, right) => left.number.localeCompare(right.number)),
-    count: reportedCount,
-  };
-}
-
-async function prepareContext(browser: Browser): Promise<BrowserContext> {
-  const context = await browser.newContext({
-    userAgent:
-      "TheCardGoat-Naruto-Catalog/0.1 (+https://github.com/TheCardGoat/the-card-goat-online)",
-  });
-  await context.route(
-    /google|googlesyndication|googletagmanager|nitropay|cloudflareinsights/i,
-    (route) => route.abort(),
-  );
-  await context.route(/\.(?:woff2?|png|jpe?g|gif|webp)(?:\?.*)?$/i, (route) => route.abort());
-  return context;
-}
-
 export async function scrapeExBurst(options: ScrapeOptions = {}): Promise<ExBurstCommunitySource> {
   const fetchedAt = (options.now?.() ?? new Date()).toISOString();
-  const browser = await (options.launchBrowser ?? defaultLaunchBrowser)();
-  try {
-    const context = await prepareContext(browser);
-    const page = await context.newPage();
-    page.setDefaultTimeout(DEFAULT_TIMEOUT_MS);
-    const catalog = await collectExBurstCatalog(page);
-    const cards: ExBurstCardRecord[] = [];
-
-    for (const entry of catalog.entries) {
-      const detailUrl = `${EXBURST_CARD_DETAIL_BASE_URL}/${encodeURIComponent(entry.number)}`;
-      await page.goto(detailUrl, { waitUntil: "domcontentloaded" });
-      await page.locator(".card-title-meta-value").first().waitFor({ state: "visible" });
-      const detail = extractExBurstCardDetail(await page.locator("main").innerHTML(), detailUrl);
-      if (detail.number !== entry.number) {
-        throw new Error(
-          `ExBurst list/detail mismatch: expected ${entry.number}, received ${detail.number}.`,
-        );
-      }
-      cards.push({ ...detail, imageUrl: entry.imageUrl || detail.imageUrl });
-      await page.waitForTimeout(DETAIL_PAUSE_MS);
-    }
-
-    await context.close();
-    return {
-      source: "exburst",
-      sourceUrl: EXBURST_CARD_LIST_URL,
-      fetchedAt,
-      sha256: sha256(cards),
-      reportedCardCount: catalog.count,
-      cards,
-    };
-  } finally {
-    await browser.close();
+  const fetchImpl = options.fetchImpl ?? fetch;
+  async function getHtml(url: string) {
+    const response = await fetchImpl(url, {
+      redirect: "error",
+      signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS),
+      headers: {
+        accept: "text/html",
+        "user-agent":
+          "TheCardGoat-Naruto-Catalog/0.1 (+https://github.com/TheCardGoat/tcg-engines)",
+      },
+    });
+    return checkedText(response, url);
   }
+  const html = await getHtml(EXBURST_CARD_LIST_URL);
+  if (!load(html)(".card-index__group").length) throw new Error("Missing ExBurst full card index.");
+  const catalog = extractExBurstCatalogEntries(html);
+  if (!catalog.length) throw new Error("Empty ExBurst catalog.");
+  const cards: ExBurstCardRecord[] = [];
+  for (const entry of catalog) {
+    const detailUrl = EXBURST_CARD_DETAIL_BASE_URL + "/" + entry.number;
+    const detail = extractExBurstCardDetail(await getHtml(detailUrl), detailUrl);
+    if (!matchesDetail(entry, detail))
+      throw new Error("ExBurst list/detail mismatch for " + entry.number);
+    cards.push({
+      ...detail,
+      ...(entry.indexNumber ? { indexNumber: entry.indexNumber } : {}),
+      ...(detail.name !== entry.name ? { indexName: entry.name } : {}),
+    });
+    if (!options.fetchImpl) await new Promise((resolve) => setTimeout(resolve, DETAIL_PAUSE_MS));
+  }
+  return {
+    source: "exburst",
+    sourceUrl: EXBURST_CARD_LIST_URL,
+    fetchedAt,
+    sha256: sha256(cards),
+    reportedCardCount: catalog.length,
+    cards,
+  };
 }
 
 function numericField(card: ExBurstCardRecord, key: string): number | null {
@@ -565,15 +642,29 @@ export function reconcileSources(
     (card) => card.number.length > 0 && exBurstByNumber.has(card.number),
   );
   const exactNumbers = new Set(exactCards.map((card) => card.number));
+  function printing(card: CardDefinition) {
+    const variant = exBurstByNumber.get(card.id.toUpperCase());
+    return variant?.indexNumber === card.number ? variant : exBurstByNumber.get(card.number)!;
+  }
+  const variantMatches = exactCards
+    .filter(
+      (card) =>
+        card.id !== card.number &&
+        exactCards.some((other) => other.id === card.number && other.number === card.number),
+    )
+    .map((card) => ({ simulatorId: card.id, exBurstNumber: printing(card).number }));
+  if (exactCards.length !== exactNumbers.size + variantMatches.length)
+    throw new Error("Ambiguous shared printing number");
   const unmatchedSimulator = simulator.cards.filter((card) => !exactNumbers.has(card.number));
-  const unmatchedExBurst = exBurst.cards.filter((card) => !exactNumbers.has(card.number));
+  const matchedPrintings = new Set(exactCards.map((card) => printing(card).number));
+  const unmatchedExBurst = exBurst.cards.filter((card) => !matchedPrintings.has(card.number));
   const inferredIdentityMatches = inferIdentityMatches(unmatchedSimulator, unmatchedExBurst);
   const inferredBySimulatorId = new Map(
     inferredIdentityMatches.map((match) => [match.simulatorId, match]),
   );
   const inferredNumbers = new Set(inferredIdentityMatches.map((match) => match.exBurstNumber));
   const conflicts = [
-    ...exactCards.map((card) => conflictForMatch(card, exBurstByNumber.get(card.number)!)),
+    ...exactCards.map((card) => conflictForMatch(card, printing(card))),
     ...inferredIdentityMatches.map((match) =>
       conflictForMatch(
         simulator.cards.find((card) => card.id === match.simulatorId)!,
@@ -583,7 +674,8 @@ export function reconcileSources(
   ].filter((conflict): conflict is CardSourceConflict => conflict !== null);
 
   return {
-    exactNumberMatches: exactCards.length,
+    exactNumberMatches: exactNumbers.size,
+    variantMatches,
     inferredIdentityMatches,
     simulatorOnly: unmatchedSimulator
       .filter((card) => !inferredBySimulatorId.has(card.id))
@@ -614,6 +706,81 @@ export async function scrapeCommunityCardSources(
       "Printed text remains display evidence and must not generate executable engine behavior.",
       "Images are referenced by URL for source identification only and are not downloaded or shipped.",
     ],
+  };
+}
+
+// Review a source renumbering only against that version's other catalog.
+// These do not replace the game IDs or the numbers on supplied Preview art.
+const reviewedNumbers = new Map([
+  ["N-010", { from: "N-010", to: "N-018", name: "Karin" }],
+  ["K-039", { from: "K-039", to: "N-009", name: "Kakashi Hatake" }],
+  ["N-naruto-ex", { from: "", to: "N-003", name: "Naruto Uzumaki" }],
+]);
+
+export function reconcileRefresh(
+  next: NarutoCommunityCardSnapshot,
+  previous: NarutoCommunityCardSnapshot,
+) {
+  const { narutoCardGameSimulator: main, exBurst: secondary } = next.sources;
+  const old = previous.sources;
+  if (
+    next.status !== "provisional-community-cross-check" ||
+    next.schemaVersion !== 1 ||
+    main.sourceUrl !== NARUTO_CARD_GAME_SIMULATOR_COLLECTION_URL ||
+    secondary.sourceUrl !== EXBURST_CARD_LIST_URL ||
+    !/^https:\/\/narutocardgamesimulator\.com\/_next\/static\/chunks\/[a-zA-Z0-9._-]+\.js$/.test(
+      main.payloadUrl,
+    ) ||
+    !main.cards.length ||
+    !secondary.cards.length ||
+    secondary.cards.length !== secondary.reportedCardCount ||
+    main.sha256 !== sha256(main.cards) ||
+    secondary.sha256 !== sha256(secondary.cards)
+  ) {
+    throw new Error("Unverified Naruto community snapshot");
+  }
+  const mainIds = new Map(main.cards.map((card) => [card.id, card]));
+  const secondaryIds = new Set(secondary.cards.map((card) => card.number));
+  if (mainIds.size !== main.cards.length || secondaryIds.size !== secondary.cards.length)
+    throw new Error("Duplicate source ID");
+  for (const oldCard of old.narutoCardGameSimulator.cards) {
+    const row = mainIds.get(oldCard.id);
+    if (!row || row.cardType !== oldCard.cardType)
+      throw new Error("Review lost or changed identity " + oldCard.id);
+    if (row.number !== oldCard.number) {
+      const review = reviewedNumbers.get(row.id);
+      if (
+        !review ||
+        oldCard.number !== review.from ||
+        row.number !== review.to ||
+        row.nameEn !== review.name ||
+        oldCard.nameEn !== review.name ||
+        !secondary.cards.some(
+          (c) =>
+            c.number === review.to &&
+            c.name === review.name &&
+            normalizedType(c.fields.Type?.[0]) === row.cardType,
+        )
+      )
+        throw new Error("Review lost or changed identity " + oldCard.id);
+    }
+  }
+  for (const oldCard of old.exBurst.cards)
+    if (!secondaryIds.has(oldCard.number))
+      throw new Error("Review missing ExBurst number " + oldCard.number);
+  const reconciliation = reconcileSources(main, secondary);
+  if (JSON.stringify(reconciliation) !== JSON.stringify(next.reconciliation))
+    throw new Error("Stale Naruto reconciliation");
+  const sameMain = main.sha256 === old.narutoCardGameSimulator.sha256;
+  const sameSecondary = secondary.sha256 === old.exBurst.sha256;
+  // A new chunk URL can be caused by an unrelated site deployment.
+  return {
+    ...next,
+    fetchedAt: sameMain && sameSecondary ? previous.fetchedAt : next.fetchedAt,
+    sources: {
+      narutoCardGameSimulator: sameMain ? old.narutoCardGameSimulator : main,
+      exBurst: sameSecondary ? old.exBurst : secondary,
+    },
   };
 }
 

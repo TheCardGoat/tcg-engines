@@ -57,13 +57,6 @@ export const slimeEruption: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
                         kind: "all",
                         filters: [
                           {
-                            kind: "not",
-                            filter: {
-                              kind: "element",
-                              oneOf: ["FIRE"],
-                            },
-                          },
-                          {
                             kind: "type",
                             oneOf: ["ALLY"],
                           },
@@ -73,6 +66,18 @@ export const slimeEruption: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
                           },
                         ],
                       },
+                    },
+                    aggregateConstraint: {
+                      operation: "count",
+                      filter: {
+                        kind: "not",
+                        filter: {
+                          kind: "element",
+                          oneOf: ["FIRE"],
+                        },
+                      },
+                      operator: "lte",
+                      value: 2,
                     },
                   },
                 },

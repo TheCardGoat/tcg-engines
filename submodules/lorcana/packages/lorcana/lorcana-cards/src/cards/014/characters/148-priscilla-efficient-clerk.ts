@@ -29,13 +29,17 @@ export const priscillaEfficientClerk: CharacterCard = {
   willpower: 4,
   lore: 2,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_7f648b0956ea47bb9d048ffdc2353925",
+    tcgPlayer: "722498",
+  },
   text: [
     {
-      title: "Not-So-Secret Crush",
+      title: "NOT-SO-SECRET CRUSH",
       description: "This character enters play exerted.",
     },
     {
-      title: "Filing System",
+      title: "FILING SYSTEM",
       description:
         "Whenever this character quests, you may look at the top 2 cards of your deck. Put one into your hand and the other into your inkwell facedown and exerted.",
     },

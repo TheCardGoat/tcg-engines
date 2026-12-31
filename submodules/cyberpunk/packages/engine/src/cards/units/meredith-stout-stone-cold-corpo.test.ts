@@ -475,16 +475,9 @@ describe("Meredith Stout - Stone Cold Corpo", () => {
       "Selected D6 for Industrial Assembly.",
       "Adjusted D6 gig die from 2 to 6.",
       "Industrial Assembly did not draw: the required target does not exist.",
+      "Auto-resolved Meredith Stout: Stone Cold Corpo: When a Rival adjusts or swaps 1 or more friendly Gigs, you may add a card from your trash to your hand.",
+      "Meredith Stout: Stone Cold Corpo's move card effect had no valid targets.",
     ]);
-    expect(engine.getEvents("actionLog").map((event) => event.messageKey)).not.toContain(
-      "trigger.noValidTargets",
-    );
-    expect(
-      engine
-        .getEvents("actionLog")
-        .map((event) => formatActionLog(event, enMessages))
-        .join("\n"),
-    ).not.toContain("Meredith");
   });
 
   it("does not trigger when Jackie Welles decreases a friendly Gig after Jacked-In Voodoo Boy", () => {

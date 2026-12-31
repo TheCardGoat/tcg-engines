@@ -14,23 +14,23 @@ export const cinderellaKnightInTrainingP1PromoI18n: Record<Languages, I18nProper
   },
   de: {
     name: "Cinderella",
-    version: "Knight in Training",
+    version: "Ritterin in Ausbildung",
     text: [
       {
-        title: "Have Courage",
+        title: "Nur Mut!",
         description:
-          "When you play this character, you may draw a card, then choose and discard a card.",
+          "Wenn du diesen Charakter ausspielst, darfst du 1 Karte ziehen. Wähle danach 1 Karte aus deiner Hand und wirf sie ab.",
       },
     ],
   },
   fr: {
-    name: "Cinderella",
-    version: "Knight in Training",
+    name: "Cendrillon",
+    version: "Chevalier à l'entraînement",
     text: [
       {
-        title: "Have Courage",
+        title: "Bravoure",
         description:
-          "When you play this character, you may draw a card, then choose and discard a card.",
+          "Lorsque vous jouez ce personnage, vous pouvez piocher une carte puis en défausser une.",
       },
     ],
   },

@@ -14,7 +14,7 @@
  * that invoke the directive without a pending answer.
  */
 
-import type { Card, TargetFilter } from "@tcg/gundam-types";
+import type { Card, TargetFilter, EffectAction } from "@tcg/gundam-types";
 import type { PlayerId } from "../../../types/branded.ts";
 import type { EffectExecutionContext } from "../executor.ts";
 import type { DeckLookAnswer } from "../../types.ts";
@@ -22,6 +22,7 @@ import { payCost as payEffectCost } from "../../moves/core/play-card-shared.ts";
 import {
   buildTargetResolutionContext,
   computeEffectiveCostInTrash,
+  computeEffectiveLevelInTrash,
   getAvailableResources,
 } from "../../rules/derived-state.ts";
 import { evaluateTargetFilter } from "../../../runtime/target-dsl.ts";
@@ -29,16 +30,20 @@ import { emitGundamLog } from "../../logging.ts";
 import { enqueueBattleAreaExcessManagement } from "../../rules/battle-area-excess.ts";
 import { enqueueObserverTriggers, enqueueOwnCardTriggers } from "../pending-effects.ts";
 import { takeTopCards } from "../../../runtime/zone-order.ts";
+import { handlePairPilotAction } from "./modifiers.ts";
 
 export function handleLookAtTopDeckAction(
-  count: number,
-  returnMode: "topAndBottom" | "chooseTop" | "topOrTrash",
-  remainingDestination: "bottom" | "trash" | undefined,
-  randomizeRemainingToBottom: boolean,
-  tutorFilter: TargetFilter | undefined,
-  tutorDestination: "hand" | "battleArea" | "deckTop" | undefined,
+  action: Extract<EffectAction, { action: "lookAtTopDeck" }>,
   ctx: EffectExecutionContext,
 ): void {
+  const {
+    count,
+    return: returnMode,
+    remainingDestination,
+    randomizeRemainingToBottom,
+    tutorFilter,
+    tutorDestination,
+  } = action;
   const playerId = ctx.sourcePlayerId;
   const deckCards = ctx.framework.zones.getCards({ zone: "deck", playerId });
   if (deckCards.length === 0) return;
@@ -85,10 +90,15 @@ export function handleLookAtTopDeckAction(
 
   if (tutored) {
     const destination = tutorDestination ?? "hand";
-    ctx.framework.zones.moveCard(tutored, {
-      zone: destination === "deckTop" ? "deck" : destination,
-      playerId,
-    });
+    if (destination === "pair") {
+      if (!ctx.sourceCardId) return;
+      handlePairPilotAction(tutored, ctx.sourceCardId, ctx);
+    } else {
+      ctx.framework.zones.moveCard(tutored, {
+        zone: destination === "deckTop" ? "deck" : destination,
+        playerId,
+      });
+    }
     if (destination === "battleArea") {
       ctx.G.turnMetadata.deployedThisTurn.push(tutored);
       ctx.G.exhausted[tutored] = false;
@@ -104,16 +114,18 @@ export function handleLookAtTopDeckAction(
       enqueueOwnCardTriggers(ctx.G, event, tutored, playerId, ctx.framework);
       enqueueObserverTriggers(ctx.G, event, ctx.framework, tutored);
     }
-    // Printed tutor effects reveal the selected card before it enters a
-    // hidden hand. The looked-at group remains private, but this identity is
-    // public so both players can verify that the chosen card matched.
+    // "Reveal" makes the chosen card public. A private look which sends
+    // one card to the hand instead of the deck has no such instruction.
     emitGundamLog(ctx.framework, {
       type: "gundam.effect.cardTutored",
       values: { playerId, cardId: tutored },
-      visibility: { mode: "PUBLIC" },
+      visibility:
+        action.revealTutor === false
+          ? { mode: "PRIVATE", visibleTo: [playerId as PlayerId] }
+          : { mode: "PUBLIC" },
       category: "action",
     });
-    if (destination === "battleArea") {
+    if (destination === "battleArea" || destination === "pair") {
       emitGundamLog(ctx.framework, {
         type: "gundam.effect.movedToZone",
         values: { cardId: tutored, from: "deck", to: "battleArea" },
@@ -136,7 +148,7 @@ export function handleLookAtTopDeckAction(
     return;
   }
 
-  if (returnMode === "topOrTrash") {
+  if (returnMode === "topOrTrash" || returnMode === "trash") {
     for (const id of remaining) {
       ctx.framework.zones.moveCard(id, { zone: "trash", playerId });
     }
@@ -275,7 +287,10 @@ export function handleDeployFromTrashAction(
     if (!filteredSet.has(cardId)) return false;
     const def = ctx.framework.cards.getDefinition(cardId) as Card | undefined;
     if (!def || def.type !== "unit") return false;
-    return !(levelAtMost !== undefined && typeof def.level === "number" && def.level > levelAtMost);
+    return !(
+      levelAtMost !== undefined &&
+      computeEffectiveLevelInTrash(cardId, playerId, ctx.G, ctx.framework) > levelAtMost
+    );
   });
   const orderedCandidates =
     ctx.chosenTargets !== undefined

@@ -158,6 +158,26 @@ describe("validateDeckForFormat", () => {
       });
     });
 
+    it("prevents a banned card from entering the deck through another printing", () => {
+      const lookup = buildLookup({
+        banned: card("banned"),
+        alternate: card("alternate", { canonicalId: "ci_banned" }),
+        unrelated: card("unrelated", { fullName: "Test Card banned" }),
+      });
+      const result = validateDeckForFormat(
+        [
+          { cardId: "alternate", quantity: 1 },
+          { cardId: "unrelated", quantity: 1 },
+        ],
+        lookup,
+        coreFormat({ bannedCardIds: ["banned"] }),
+      );
+      expect(result.rules.find((rule) => rule.kind === "BANNED_CARD")).toMatchObject({
+        passed: false,
+        details: { cards: [{ publicId: "alternate", quantity: 1 }] },
+      });
+    });
+
     it("reports banned cards with card ids", () => {
       const lookup = buildLookup({
         hiram: card("hiram", { fullName: "Hiram Flaversham - Toymaker" }),
@@ -645,13 +665,34 @@ describe("validateDeckForFormat", () => {
       expect(LORCANA_FORMATS.infinity.allowedSets).toContain("013");
     });
 
-    it("core-constructed uses the Set 13 rotation window", () => {
+    it("accepts Hyperia City in both current formats and keeps historical formats fixed", () => {
+      const lookup = buildLookup({
+        hyperia: card("hyperia", { sets: ["014"], rotationStates: ["CoreConstructed"] }),
+      });
+      for (const format of [
+        LORCANA_FORMATS.infinity,
+        LORCANA_FORMATS["core-constructed"],
+        LORCANA_FORMATS["attack-of-the-vine"],
+      ]) {
+        const validation = validateDeckForFormat(
+          [{ cardId: "hyperia", quantity: 1 }],
+          lookup,
+          format,
+        );
+        expect(validation.rules.find((rule) => rule.kind === "CARD_SET")?.passed).toBe(
+          format.id !== "attack-of-the-vine",
+        );
+      }
+    });
+
+    it("core-constructed includes Set 14 in the current rotation window", () => {
       expect(LORCANA_FORMATS["core-constructed"].allowedSets).toEqual([
         "FAB",
         "WIW",
         "WSP",
         "WUN",
         "013",
+        "014",
       ]);
       expect(LORCANA_FORMATS["core-constructed"].allowedSets).not.toContain("ROJ");
       expect(LORCANA_FORMATS["core-constructed"].allowedSets).toContain("WUN");

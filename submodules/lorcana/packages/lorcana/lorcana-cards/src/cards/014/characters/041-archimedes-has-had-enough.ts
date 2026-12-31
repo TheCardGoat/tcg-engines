@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { archimedesHasHadEnoughI18n } from "./041-archimedes-has-had-enough.i18n";
+
 import { evasive } from "../../../helpers/abilities/evasive";
 
 export const archimedesHasHadEnough: CharacterCard = {
@@ -30,6 +31,10 @@ export const archimedesHasHadEnough: CharacterCard = {
   willpower: 4,
   lore: 2,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_84d7e08e372e440a96a8f6ed21376183",
+    tcgPlayer: "722391",
+  },
   text: "Evasive",
   classifications: ["Storyborn", "Ally"],
   abilities: [evasive],

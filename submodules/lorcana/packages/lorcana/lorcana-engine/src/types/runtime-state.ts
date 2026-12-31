@@ -19,6 +19,7 @@ import type {
 import type { CardInstanceId, MatchState, PlayerId } from "#core";
 import type { CardPlayedPayload, DynamicAmountEventSnapshot } from "./domain-events";
 import type { ResolutionSelectionContext } from "./resolution-selection";
+import type { PlayCardCost } from "./runtime-move-params";
 import type { SlottedTargetInput } from "../targeting/slotted-targets";
 
 // Re-export MatchState for convenience
@@ -485,7 +486,31 @@ export interface PendingActionEffectContinuation {
   };
 }
 
+export type EffectPlayPayment = {
+  playerId: PlayerId;
+  sourceZone: string;
+  args: PlayCardCost & { cardId: CardInstanceId; inkDrops?: number };
+  label: string;
+  stage?: "execute";
+  enterPlayExerted?: boolean;
+};
+
+export type EffectPlayPaymentPlan = {
+  payment: EffectPlayPayment;
+  remaining: import("../runtime-moves/moves/core/play-card").EffectPaymentSelection[];
+};
+
 export interface PendingActionResolutionInput {
+  /** Preserve a granted discard play's source marker across suspended parent frames. */
+  effectType?: "play-card";
+  sourceZone?: "discard";
+  /** Server-created exact payments for a suspended granted play, never accepted from move input. */
+  playCardPayments?: EffectPlayPayment[];
+  playCardPaymentPlan?: EffectPlayPaymentPlan;
+  playCardPaymentOriginalSelection?: Pick<
+    PendingActionResolutionInput,
+    "targets" | "currentTargets" | "contextTargets"
+  >;
   targets?: CardInstanceId | PlayerId | readonly (CardInstanceId | PlayerId)[];
   /**
    * Structured selections for multi-slot effects. Populated at the move input
@@ -516,7 +541,16 @@ export interface PendingActionResolutionInput {
   chooserPlayerId?: PlayerId;
 }
 
+export type ParentPlayContinuation = {
+  cardPlayed: CardPlayedPayload;
+  resolutionInput: PendingActionResolutionInput;
+  continuation?: PendingActionEffectContinuation;
+  abilityIndex?: number;
+  bagUsage?: Pick<BagEffectEntry, "id" | "abilityKey" | "trigger">;
+};
+
 export interface PendingActionEffect {
+  parentPlayContinuations?: ParentPlayContinuation[];
   /** Retains the exact limited-use trigger through suspended choices. */
   bagUsage?: Pick<BagEffectEntry, "id" | "abilityKey" | "trigger">;
   id: string;

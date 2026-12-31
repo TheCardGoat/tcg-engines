@@ -27,7 +27,7 @@ export const shiftingTides = definePitchFamily(fabPitchFamilies["shifting-tides"
           type: "sequence",
           steps: [
             {
-              type: "move-card",
+              type: "pitch-card",
               target: {
                 selector: "object",
                 declared: "at-resolution",
@@ -35,9 +35,6 @@ export const shiftingTides = definePitchFamily(fabPitchFamilies["shifting-tides"
                 zones: ["deck"],
                 position: "top",
                 count: 1,
-              },
-              to: {
-                zone: "pitch",
               },
               outputBinding: "it",
             },

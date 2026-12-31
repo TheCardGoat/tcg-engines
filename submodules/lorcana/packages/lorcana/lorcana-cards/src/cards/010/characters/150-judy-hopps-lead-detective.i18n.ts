@@ -35,12 +35,13 @@ export const judyHoppsLeadDetectiveI18n: Record<Languages, I18nProperties> = {
     version: "Détective en charge",
     text: [
       {
-        title: "<Alter> 4 {I}",
+        title:
+          "<Alter> 4 {I} (Vous pouvez payer 4 {I} pour jouer ce personnage sur l'un de vos personnages nommé Judy Hopps.)",
       },
       {
         title: "Pensée latérale",
         description:
-          "Durant votre tour, vos personnages Détective gagnent <Agilité> et <Résistance> +2.",
+          "Durant votre tour, vos personnages Détective gagnent <Agilité> et <Résistance> +2. (Ils peuvent défier comme s'ils avaient Insaisissable. Les dommages qui leur sont infligés sont réduits de 2.)",
       },
     ],
   },
@@ -49,12 +50,13 @@ export const judyHoppsLeadDetectiveI18n: Record<Languages, I18nProperties> = {
     version: "Capo Detective",
     text: [
       {
-        title: "<Trasformazione> 4 {I}",
+        title:
+          "<Trasformazione> 4 {I} (Puoi pagare 4 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Judy Hopps.)",
       },
       {
         title: "Pensiero Laterale",
         description:
-          "Durante il tuo turno, i tuoi personaggi Detective ottengono <Vigile> e <Resistere> +2.",
+          "Durante il tuo turno, i tuoi personaggi Detective ottengono <Vigile> e <Resistere> +2. (Possono sfidare come se avessero Sfuggente. Il danno che gli viene inflitto è ridotto di 2.)",
       },
     ],
   },

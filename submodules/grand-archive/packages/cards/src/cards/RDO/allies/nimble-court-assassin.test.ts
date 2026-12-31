@@ -17,3 +17,7 @@ describe("Nimble Court Assassin — printed keywords", () => {
     ],
   });
 });
+
+import { proveEntryAgility } from "../../../testing/entry-agility.ts";
+/** @covers i2vPUpbPEl-a2 */
+describe("Nimble Court Assassin — entry agility", () => proveEntryAgility(nimbleCourtAssassin, 5));

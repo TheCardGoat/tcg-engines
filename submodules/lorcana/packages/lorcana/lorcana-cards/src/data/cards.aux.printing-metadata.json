@@ -1602,6 +1602,365 @@
     "setRotationState": "CoreConstructed",
     "sortNumber": -3395
   },
+  "set14-205-epic": {
+    "id": "set14-205-epic",
+    "gameCardId": "VOK",
+    "set": "set14",
+    "cardNumber": 205,
+    "rarity": "epic",
+    "specialRarity": "epic",
+    "author": "Otto Paredes",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3386
+  },
+  "set14-206-epic": {
+    "id": "set14-206-epic",
+    "gameCardId": "wMx",
+    "set": "set14",
+    "cardNumber": 206,
+    "rarity": "epic",
+    "specialRarity": "epic",
+    "author": "Noukah",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3385
+  },
+  "set14-208-epic": {
+    "id": "set14-208-epic",
+    "gameCardId": "Yj6",
+    "set": "set14",
+    "cardNumber": 208,
+    "rarity": "epic",
+    "specialRarity": "epic",
+    "author": "Angel Moonlight",
+    "flavorText": "“Good boy, Dante!” \n—Miguel",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3383
+  },
+  "set14-209-epic": {
+    "id": "set14-209-epic",
+    "gameCardId": "LTM",
+    "set": "set14",
+    "cardNumber": 209,
+    "rarity": "epic",
+    "specialRarity": "epic",
+    "author": "Victor Yano Covarrubias",
+    "flavorText": "\"Tink finds the most unusual things. It makes traveling together an adventure!\" \n—Cordelia, an Illumineer",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3382
+  },
+  "set14-210-epic": {
+    "id": "set14-210-epic",
+    "gameCardId": "1NP",
+    "set": "set14",
+    "cardNumber": 210,
+    "rarity": "epic",
+    "specialRarity": "epic",
+    "author": "Greg Shrader",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3381
+  },
+  "set14-211-epic": {
+    "id": "set14-211-epic",
+    "gameCardId": "zY8",
+    "set": "set14",
+    "cardNumber": 211,
+    "rarity": "epic",
+    "specialRarity": "epic",
+    "author": "Lauren Barger",
+    "flavorText": "\"If I go 6#% faster with <one> ink drop, what happens when I have <two>?\"",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3380
+  },
+  "set14-212-epic": {
+    "id": "set14-212-epic",
+    "gameCardId": "7qN",
+    "set": "set14",
+    "cardNumber": 212,
+    "rarity": "epic",
+    "specialRarity": "epic",
+    "author": "Maria Dresden",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3379
+  },
+  "set14-213-epic": {
+    "id": "set14-213-epic",
+    "gameCardId": "dGm",
+    "set": "set14",
+    "cardNumber": 213,
+    "rarity": "epic",
+    "specialRarity": "epic",
+    "author": "Cam Kendell",
+    "flavorText": "\"My analysis concludes that ink drops can improve operational outcomes by 80#%.\"",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3378
+  },
+  "set14-214-epic": {
+    "id": "set14-214-epic",
+    "gameCardId": "NAO",
+    "set": "set14",
+    "cardNumber": 214,
+    "rarity": "epic",
+    "specialRarity": "epic",
+    "author": "Francesca Risoldi",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3377
+  },
+  "set14-215-epic": {
+    "id": "set14-215-epic",
+    "gameCardId": "K0n",
+    "set": "set14",
+    "cardNumber": 215,
+    "rarity": "epic",
+    "specialRarity": "epic",
+    "author": "Livio Cacciatore",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3376
+  },
+  "set14-217-epic": {
+    "id": "set14-217-epic",
+    "gameCardId": "k9K",
+    "set": "set14",
+    "cardNumber": 217,
+    "rarity": "epic",
+    "specialRarity": "epic",
+    "author": "Amanda Duarte",
+    "flavorText": "Life in Hyperia City had never been better.",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3374
+  },
+  "set14-218-epic": {
+    "id": "set14-218-epic",
+    "gameCardId": "ac5",
+    "set": "set14",
+    "cardNumber": 218,
+    "rarity": "epic",
+    "specialRarity": "epic",
+    "author": "French Carlomagno",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3373
+  },
+  "set14-219-epic": {
+    "id": "set14-219-epic",
+    "gameCardId": "ZUQ",
+    "set": "set14",
+    "cardNumber": 219,
+    "rarity": "epic",
+    "specialRarity": "epic",
+    "author": "Mario Oscar Gabriele",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3372
+  },
+  "set14-220-epic": {
+    "id": "set14-220-epic",
+    "gameCardId": "Cyg",
+    "set": "set14",
+    "cardNumber": 220,
+    "rarity": "epic",
+    "specialRarity": "epic",
+    "author": "Javi Salas",
+    "flavorText": "\"There's a little something for everyone here.\"",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3371
+  },
+  "set14-221-epic": {
+    "id": "set14-221-epic",
+    "gameCardId": "RXH",
+    "set": "set14",
+    "cardNumber": 221,
+    "rarity": "epic",
+    "specialRarity": "epic",
+    "author": "Federico Maria Cugliari",
+    "flavorText": "The size of a house slipper with the heart of a tiger.",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3370
+  },
+  "set14-222-epic": {
+    "id": "set14-222-epic",
+    "gameCardId": "FoM",
+    "set": "set14",
+    "cardNumber": 222,
+    "rarity": "epic",
+    "specialRarity": "epic",
+    "author": "Mario Oscar Gabriele",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3369
+  },
+  "set14-223-enchanted": {
+    "id": "set14-223-enchanted",
+    "gameCardId": "XuL",
+    "set": "set14",
+    "cardNumber": 223,
+    "rarity": "enchanted",
+    "specialRarity": "enchanted",
+    "author": "Aristeidis Zentelis",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3368
+  },
+  "set14-224-enchanted": {
+    "id": "set14-224-enchanted",
+    "gameCardId": "2Lf",
+    "set": "set14",
+    "cardNumber": 224,
+    "rarity": "enchanted",
+    "specialRarity": "enchanted",
+    "author": "Omar Lozano",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3367
+  },
+  "set14-226-enchanted": {
+    "id": "set14-226-enchanted",
+    "gameCardId": "d56",
+    "set": "set14",
+    "cardNumber": 226,
+    "rarity": "enchanted",
+    "specialRarity": "enchanted",
+    "author": "Javi Salas",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3365
+  },
+  "set14-227-enchanted": {
+    "id": "set14-227-enchanted",
+    "gameCardId": "gQc",
+    "set": "set14",
+    "cardNumber": 227,
+    "rarity": "enchanted",
+    "specialRarity": "enchanted",
+    "author": "Gaku Kumatori",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3364
+  },
+  "set14-229-enchanted": {
+    "id": "set14-229-enchanted",
+    "gameCardId": "eUp",
+    "set": "set14",
+    "cardNumber": 229,
+    "rarity": "enchanted",
+    "specialRarity": "enchanted",
+    "author": "Kendall Hale",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3362
+  },
+  "set14-230-enchanted": {
+    "id": "set14-230-enchanted",
+    "gameCardId": "GmM",
+    "set": "set14",
+    "cardNumber": 230,
+    "rarity": "enchanted",
+    "specialRarity": "enchanted",
+    "author": "Brianna Garcia",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3361
+  },
+  "set14-231-enchanted": {
+    "id": "set14-231-enchanted",
+    "gameCardId": "fNE",
+    "set": "set14",
+    "cardNumber": 231,
+    "rarity": "enchanted",
+    "specialRarity": "enchanted",
+    "author": "Wouter Bruneel",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3360
+  },
+  "set14-232-enchanted": {
+    "id": "set14-232-enchanted",
+    "gameCardId": "Ago",
+    "set": "set14",
+    "cardNumber": 232,
+    "rarity": "enchanted",
+    "specialRarity": "enchanted",
+    "author": "Bill Robinson",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3359
+  },
+  "set14-233-enchanted": {
+    "id": "set14-233-enchanted",
+    "gameCardId": "YbT",
+    "set": "set14",
+    "cardNumber": 233,
+    "rarity": "enchanted",
+    "specialRarity": "enchanted",
+    "author": "Alice Pisoni",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3358
+  },
+  "set14-234-enchanted": {
+    "id": "set14-234-enchanted",
+    "gameCardId": "n8a",
+    "set": "set14",
+    "cardNumber": 234,
+    "rarity": "enchanted",
+    "specialRarity": "enchanted",
+    "author": "LadyShalirin / Eri Welli",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3357
+  },
+  "set14-235-enchanted": {
+    "id": "set14-235-enchanted",
+    "gameCardId": "vmv",
+    "set": "set14",
+    "cardNumber": 235,
+    "rarity": "enchanted",
+    "specialRarity": "enchanted",
+    "author": "Saulo Nate",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3356
+  },
+  "set14-236-enchanted": {
+    "id": "set14-236-enchanted",
+    "gameCardId": "XxK",
+    "set": "set14",
+    "cardNumber": 236,
+    "rarity": "enchanted",
+    "specialRarity": "enchanted",
+    "author": "Malia Ewart",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3355
+  },
+  "set14-237-enchanted": {
+    "id": "set14-237-enchanted",
+    "gameCardId": "m0T",
+    "set": "set14",
+    "cardNumber": 237,
+    "rarity": "enchanted",
+    "specialRarity": "enchanted",
+    "author": "Randy Bishop",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3354
+  },
+  "set14-238-enchanted": {
+    "id": "set14-238-enchanted",
+    "gameCardId": "raC",
+    "set": "set14",
+    "cardNumber": 238,
+    "rarity": "enchanted",
+    "specialRarity": "enchanted",
+    "author": "Brian Weisz",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3353
+  },
+  "set14-239-enchanted": {
+    "id": "set14-239-enchanted",
+    "gameCardId": "816",
+    "set": "set14",
+    "cardNumber": 239,
+    "rarity": "enchanted",
+    "specialRarity": "enchanted",
+    "author": "Pernille Orum",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3352
+  },
+  "set14-240-enchanted": {
+    "id": "set14-240-enchanted",
+    "gameCardId": "Dmd",
+    "set": "set14",
+    "cardNumber": 240,
+    "rarity": "enchanted",
+    "specialRarity": "enchanted",
+    "author": "Lisanne Koeteeuw",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3351
+  },
   "set14-241-iconic": {
     "id": "set14-241-iconic",
     "gameCardId": "EDT",
@@ -1624,6 +1983,105 @@
     "setRotationState": "CoreConstructed",
     "sortNumber": -3349
   },
+  "set14-p4-001-promo": {
+    "id": "set14-p4-001-promo",
+    "gameCardId": "xq8",
+    "set": "set14",
+    "cardNumber": 1,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "P4",
+    "author": "Federico Maria Cugliari",
+    "flavorText": "\"Move it, buster! I've got places to be!\"",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3346
+  },
+  "set14-pd1-009-promo": {
+    "id": "set14-pd1-009-promo",
+    "gameCardId": "Ewi",
+    "set": "set14",
+    "cardNumber": 9,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "PD1",
+    "author": "Gianluca Barone",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3345
+  },
+  "set14-pd1-010-promo": {
+    "id": "set14-pd1-010-promo",
+    "gameCardId": "Nid",
+    "set": "set14",
+    "cardNumber": 10,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "PD1",
+    "author": "Kiersten Hale",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3344
+  },
+  "set14-pd1-012-promo": {
+    "id": "set14-pd1-012-promo",
+    "gameCardId": "1Pt",
+    "set": "set14",
+    "cardNumber": 12,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "PD1",
+    "author": "Koni",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3342
+  },
+  "set14-pd1-013-promo": {
+    "id": "set14-pd1-013-promo",
+    "gameCardId": "cDW",
+    "set": "set14",
+    "cardNumber": 13,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "PD1",
+    "author": "Jared Mathews / Amber Kommavongsa",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3341
+  },
+  "set14-pd1-014-promo": {
+    "id": "set14-pd1-014-promo",
+    "gameCardId": "WfD",
+    "set": "set14",
+    "cardNumber": 14,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "PD1",
+    "author": "Brian Weisz",
+    "flavorText": "\"This'll show that mean ol' butler.\"",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3340
+  },
+  "set14-dis-005-promo": {
+    "id": "set14-dis-005-promo",
+    "gameCardId": "hJO",
+    "set": "set14",
+    "cardNumber": 5,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "DIS",
+    "author": "Cam Kendell",
+    "flavorText": "\"My analysis concludes that ink drops can improve operational outcomes by 80#%.\"",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3338
+  },
+  "set14-rph-004-promo": {
+    "id": "set14-rph-004-promo",
+    "gameCardId": "fgr",
+    "set": "set14",
+    "cardNumber": 4,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "RPH",
+    "author": "Federico Maria Cugliari",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3335
+  },
   "set14-d23-013": {
     "id": "set14-d23-013",
     "gameCardId": "j1u",
@@ -1634,6 +2092,67 @@
     "author": "César Vergara",
     "setRotationState": "CoreConstructed",
     "sortNumber": -3334
+  },
+  "set14-rph-002-challenge": {
+    "id": "set14-rph-002-challenge",
+    "gameCardId": "ABC",
+    "set": "set14",
+    "cardNumber": 2,
+    "rarity": "special",
+    "specialRarity": "challenge",
+    "promoSheetCode": "RPH",
+    "author": "Dani Fdez / Greg Shrader",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3332
+  },
+  "set14-rph-003-challenge": {
+    "id": "set14-rph-003-challenge",
+    "gameCardId": "jtO",
+    "set": "set14",
+    "cardNumber": 3,
+    "rarity": "special",
+    "specialRarity": "challenge",
+    "promoSheetCode": "RPH",
+    "author": "Leonardo Giammichele",
+    "flavorText": "\"You need a strong arm and a strong mind to craft these ink drops.\"\n—Merlin",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3331
+  },
+  "set14-rph-005-challenge": {
+    "id": "set14-rph-005-challenge",
+    "gameCardId": "3l2",
+    "set": "set14",
+    "cardNumber": 5,
+    "rarity": "special",
+    "specialRarity": "challenge",
+    "promoSheetCode": "RPH",
+    "author": "Otto Paredes",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3330
+  },
+  "set14-rph-006-challenge": {
+    "id": "set14-rph-006-challenge",
+    "gameCardId": "40a",
+    "set": "set14",
+    "cardNumber": 6,
+    "rarity": "special",
+    "specialRarity": "challenge",
+    "promoSheetCode": "RPH",
+    "author": "Caelys",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3329
+  },
+  "set14-rph-007-challenge": {
+    "id": "set14-rph-007-challenge",
+    "gameCardId": "9iJ",
+    "set": "set14",
+    "cardNumber": 7,
+    "rarity": "special",
+    "specialRarity": "challenge",
+    "promoSheetCode": "RPH",
+    "author": "Caelys",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3328
   },
   "set13-001": {
     "id": "set13-001",
@@ -3686,6 +4205,28 @@
     "setRotationState": "CoreConstructed",
     "sortNumber": -3045
   },
+  "set13-246-iconic": {
+    "id": "set13-246-iconic",
+    "gameCardId": "oJt",
+    "set": "set13",
+    "cardNumber": 246,
+    "rarity": "legendary",
+    "specialRarity": "iconic",
+    "author": "Kapik",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3044
+  },
+  "set13-247-iconic": {
+    "id": "set13-247-iconic",
+    "gameCardId": "rR4",
+    "set": "set13",
+    "cardNumber": 247,
+    "rarity": "super_rare",
+    "specialRarity": "iconic",
+    "author": "Mike Parker",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3043
+  },
   "set13-p3-058-promo": {
     "id": "set13-p3-058-promo",
     "gameCardId": "MVa",
@@ -3795,6 +4336,69 @@
     "author": "Therese Vildefall",
     "setRotationState": "CoreConstructed",
     "sortNumber": -3034
+  },
+  "set13-pd1-018-promo": {
+    "id": "set13-pd1-018-promo",
+    "gameCardId": "ozN",
+    "set": "set13",
+    "cardNumber": 18,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "PD1",
+    "author": "Simone Tentoni",
+    "flavorText": "\\Fearsome Glare\\ When you play this character, you may exert all cards in your inkwell.\n \n\\Riled Up\\ While all cards in your inkwell are exerted, this character gains <Rush>. (They can challenge the turn they're played.)",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3032
+  },
+  "set13-pd1-019-promo": {
+    "id": "set13-pd1-019-promo",
+    "gameCardId": "gBd",
+    "set": "set13",
+    "cardNumber": 19,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "PD1",
+    "author": "Mike Parker",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3031
+  },
+  "set13-dis-004-promo": {
+    "id": "set13-dis-004-promo",
+    "gameCardId": "7wt",
+    "set": "set13",
+    "cardNumber": 4,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "DIS",
+    "author": "Ornella Savarese",
+    "flavorText": "\"Such destruction! Look around—vines as far as the eye can see. And here we sit, at the heart of it.\"",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3030
+  },
+  "set13-dis-008-promo": {
+    "id": "set13-dis-008-promo",
+    "gameCardId": "KLm",
+    "set": "set13",
+    "cardNumber": 8,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "DIS",
+    "author": "Marcel Berg",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3029
+  },
+  "set13-dis-012-promo": {
+    "id": "set13-dis-012-promo",
+    "gameCardId": "rY8",
+    "set": "set13",
+    "cardNumber": 12,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "DIS",
+    "author": "Patri Balanovsky",
+    "flavorText": "\"Okay Scrump, now it's time for the finishing touches.\"",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3028
   },
   "set13-d23-012": {
     "id": "set13-d23-012",
@@ -5923,6 +6527,17 @@
     "author": "Jared Mathews",
     "setRotationState": "CoreConstructed",
     "sortNumber": -2778
+  },
+  "set12-243-iconic": {
+    "id": "set12-243-iconic",
+    "gameCardId": "vx2",
+    "set": "set12",
+    "cardNumber": 243,
+    "rarity": "legendary",
+    "specialRarity": "iconic",
+    "author": "Hyuna Lee",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -2777
   },
   "set12-p3-043-promo": {
     "id": "set12-p3-043-promo",
@@ -8126,6 +8741,17 @@
     "setRotationState": "CoreConstructed",
     "sortNumber": -2517
   },
+  "set11-243-iconic": {
+    "id": "set11-243-iconic",
+    "gameCardId": "vns",
+    "set": "set11",
+    "cardNumber": 243,
+    "rarity": "super_rare",
+    "specialRarity": "iconic",
+    "author": "Carlos Gomes Cabral",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -2516
+  },
   "set11-p3-031-promo": {
     "id": "set11-p3-031-promo",
     "gameCardId": "qT3",
@@ -10232,6 +10858,18 @@
     "setRotationState": "CoreConstructed",
     "sortNumber": -2256
   },
+  "set10-dis-006-promo": {
+    "id": "set10-dis-006-promo",
+    "gameCardId": "JOs",
+    "set": "set10",
+    "cardNumber": 6,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "DIS",
+    "author": "Lisa Parfenova",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -2255
+  },
   "set10-d23-014": {
     "id": "set10-d23-014",
     "gameCardId": "Wsv",
@@ -10303,6 +10941,54 @@
     "author": "Grace Tran",
     "setRotationState": "CoreConstructed",
     "sortNumber": -2247
+  },
+  "set10-c2-013-challenge": {
+    "id": "set10-c2-013-challenge",
+    "gameCardId": "zVx",
+    "set": "set10",
+    "cardNumber": 13,
+    "rarity": "special",
+    "specialRarity": "challenge",
+    "promoSheetCode": "C2",
+    "author": "Jared Mathews",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -2246
+  },
+  "set10-c2-017-challenge": {
+    "id": "set10-c2-017-challenge",
+    "gameCardId": "Idc",
+    "set": "set10",
+    "cardNumber": 17,
+    "rarity": "special",
+    "specialRarity": "challenge",
+    "promoSheetCode": "C2",
+    "author": "Jared Mathews",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -2245
+  },
+  "set10-c2-019-challenge": {
+    "id": "set10-c2-019-challenge",
+    "gameCardId": "Tgq",
+    "set": "set10",
+    "cardNumber": 19,
+    "rarity": "special",
+    "specialRarity": "challenge",
+    "promoSheetCode": "C2",
+    "author": "Max Ulichney",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -2244
+  },
+  "set10-c2-020-challenge": {
+    "id": "set10-c2-020-challenge",
+    "gameCardId": "0Lt",
+    "set": "set10",
+    "cardNumber": 20,
+    "rarity": "special",
+    "specialRarity": "challenge",
+    "promoSheetCode": "C2",
+    "author": "Max Ulichney",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -2243
   },
   "set9-000": {
     "id": "set9-000",
@@ -12428,6 +13114,32 @@
     "setRotationState": "CoreConstructed",
     "sortNumber": -1992
   },
+  "set9-dis-003-promo": {
+    "id": "set9-dis-003-promo",
+    "gameCardId": "2Mu",
+    "set": "set9",
+    "cardNumber": 3,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "DIS",
+    "author": "Simangaliso Sibaya",
+    "flavorText": "The best part about a beachside concert is that there’s always room for one more.",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -1991
+  },
+  "set9-cc2-004-promo": {
+    "id": "set9-cc2-004-promo",
+    "gameCardId": "8Hl",
+    "set": "set9",
+    "cardNumber": 4,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "CC2",
+    "author": "Ellie Horie",
+    "flavorText": "“The invaders are at our gates, mes amis! It’s time to show them what we’re made of.”",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -1987
+  },
   "set9-p3-003-challenge": {
     "id": "set9-p3-003-challenge",
     "gameCardId": "Gp0",
@@ -14485,6 +15197,18 @@
     "setRotationState": "InfinityConstructed",
     "sortNumber": -1749
   },
+  "set8-dis-011-promo": {
+    "id": "set8-dis-011-promo",
+    "gameCardId": "ZWK",
+    "set": "set8",
+    "cardNumber": 11,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "DIS",
+    "author": "Natalie Dombois",
+    "setRotationState": "InfinityConstructed",
+    "sortNumber": -1748
+  },
   "set8-d23-008": {
     "id": "set8-d23-008",
     "gameCardId": "l7d",
@@ -14581,6 +15305,30 @@
     "author": "LadyShalirin",
     "setRotationState": "InfinityConstructed",
     "sortNumber": -1739
+  },
+  "set8-c2-014-challenge": {
+    "id": "set8-c2-014-challenge",
+    "gameCardId": "nSH",
+    "set": "set8",
+    "cardNumber": 14,
+    "rarity": "special",
+    "specialRarity": "challenge",
+    "promoSheetCode": "C2",
+    "author": "Koni",
+    "setRotationState": "InfinityConstructed",
+    "sortNumber": -1737
+  },
+  "set8-c2-018-challenge": {
+    "id": "set8-c2-018-challenge",
+    "gameCardId": "cA9",
+    "set": "set8",
+    "cardNumber": 18,
+    "rarity": "special",
+    "specialRarity": "challenge",
+    "promoSheetCode": "C2",
+    "author": "Koni",
+    "setRotationState": "InfinityConstructed",
+    "sortNumber": -1735
   },
   "set7-001": {
     "id": "set7-001",
@@ -16707,6 +17455,32 @@
     "setRotationState": "InfinityConstructed",
     "sortNumber": -1465
   },
+  "set7-p2-24A-challenge": {
+    "id": "set7-p2-24A-challenge",
+    "gameCardId": "rGc",
+    "set": "set7",
+    "cardNumber": 24,
+    "collectorNumber": "24A",
+    "rarity": "special",
+    "specialRarity": "challenge",
+    "promoSheetCode": "P2",
+    "author": "Max Grecke",
+    "setRotationState": "InfinityConstructed",
+    "sortNumber": -1464
+  },
+  "set7-p2-24B-challenge": {
+    "id": "set7-p2-24B-challenge",
+    "gameCardId": "1tL",
+    "set": "set7",
+    "cardNumber": 24,
+    "collectorNumber": "24B",
+    "rarity": "special",
+    "specialRarity": "challenge",
+    "promoSheetCode": "P2",
+    "author": "Max Grecke",
+    "setRotationState": "InfinityConstructed",
+    "sortNumber": -1463
+  },
   "set7-c2-002-challenge": {
     "id": "set7-c2-002-challenge",
     "gameCardId": "OW7",
@@ -18542,6 +19316,31 @@
     "setRotationState": "InfinityConstructed",
     "sortNumber": -1230
   },
+  "set6-dis-010-promo": {
+    "id": "set6-dis-010-promo",
+    "gameCardId": "GpC",
+    "set": "set6",
+    "cardNumber": 10,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "DIS",
+    "author": "Jared Mathews",
+    "setRotationState": "InfinityConstructed",
+    "sortNumber": -1229
+  },
+  "set6-dis-013-promo": {
+    "id": "set6-dis-013-promo",
+    "gameCardId": "1iH",
+    "set": "set6",
+    "cardNumber": 13,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "DIS",
+    "author": "César Vergara",
+    "flavorText": "Always ready in an emergency—usually because he caused it.",
+    "setRotationState": "InfinityConstructed",
+    "sortNumber": -1228
+  },
   "set6-d23-006": {
     "id": "set6-d23-006",
     "gameCardId": "EB8",
@@ -20339,6 +21138,30 @@
     "author": "LadyShalirin",
     "setRotationState": "InfinityConstructed",
     "sortNumber": -993
+  },
+  "set5-dis-002-promo": {
+    "id": "set5-dis-002-promo",
+    "gameCardId": "n3y",
+    "set": "set5",
+    "cardNumber": 2,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "DIS",
+    "author": "César Vergara",
+    "setRotationState": "InfinityConstructed",
+    "sortNumber": -992
+  },
+  "set5-dis-007-promo": {
+    "id": "set5-dis-007-promo",
+    "gameCardId": "y2p",
+    "set": "set5",
+    "cardNumber": 7,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "DIS",
+    "author": "Lisanne Koeteeuw",
+    "setRotationState": "InfinityConstructed",
+    "sortNumber": -991
   },
   "set5-d23-005": {
     "id": "set5-d23-005",
@@ -22205,6 +23028,31 @@
     "setRotationState": "CoreConstructed",
     "sortNumber": -750
   },
+  "set4-dis-001-promo": {
+    "id": "set4-dis-001-promo",
+    "gameCardId": "VbY",
+    "set": "set4",
+    "cardNumber": 1,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "DIS",
+    "author": "Aubrey Archer",
+    "flavorText": "“Pascal! A new flower for the wall!”",
+    "setRotationState": "InfinityConstructed",
+    "sortNumber": -749
+  },
+  "set4-cc2-002-promo": {
+    "id": "set4-cc2-002-promo",
+    "gameCardId": "CDp",
+    "set": "set4",
+    "cardNumber": 2,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "CC2",
+    "author": "Sebastian Lozano",
+    "setRotationState": "InfinityConstructed",
+    "sortNumber": -747
+  },
   "set4-d23-004": {
     "id": "set4-d23-004",
     "gameCardId": "5dT",
@@ -22270,6 +23118,66 @@
     "flavorText": "Darkness calls to minions everywhere.",
     "setRotationState": "InfinityConstructed",
     "sortNumber": -710
+  },
+  "set3-04a": {
+    "id": "set3-04a",
+    "gameCardId": "iiq",
+    "set": "set3",
+    "cardNumber": 4,
+    "collectorNumber": "4a",
+    "rarity": "common",
+    "author": "Kapik",
+    "flavorText": "First they steal your heart. Then they steal your chair.",
+    "setRotationState": "InfinityConstructed",
+    "sortNumber": -709
+  },
+  "set3-04b": {
+    "id": "set3-04b",
+    "gameCardId": "9VQ",
+    "set": "set3",
+    "cardNumber": 4,
+    "collectorNumber": "4b",
+    "rarity": "common",
+    "author": "Kapik",
+    "flavorText": "First they steal your heart. Then they steal your chair.",
+    "setRotationState": "InfinityConstructed",
+    "sortNumber": -708
+  },
+  "set3-04c": {
+    "id": "set3-04c",
+    "gameCardId": "6RT",
+    "set": "set3",
+    "cardNumber": 4,
+    "collectorNumber": "4c",
+    "rarity": "common",
+    "author": "Kapik",
+    "flavorText": "First they steal your heart. Then they steal your chair.",
+    "setRotationState": "InfinityConstructed",
+    "sortNumber": -707
+  },
+  "set3-04d": {
+    "id": "set3-04d",
+    "gameCardId": "XG2",
+    "set": "set3",
+    "cardNumber": 4,
+    "collectorNumber": "4d",
+    "rarity": "common",
+    "author": "Kapik",
+    "flavorText": "First they steal your heart. Then they steal your chair.",
+    "setRotationState": "InfinityConstructed",
+    "sortNumber": -706
+  },
+  "set3-04e": {
+    "id": "set3-04e",
+    "gameCardId": "jSl",
+    "set": "set3",
+    "cardNumber": 4,
+    "collectorNumber": "4e",
+    "rarity": "common",
+    "author": "Kapik",
+    "flavorText": "First they steal your heart. Then they steal your chair.",
+    "setRotationState": "InfinityConstructed",
+    "sortNumber": -705
   },
   "set3-005": {
     "id": "set3-005",
@@ -25926,6 +26834,44 @@
     "setRotationState": "InfinityConstructed",
     "sortNumber": -255
   },
+  "set2-cc2-003-promo": {
+    "id": "set2-cc2-003-promo",
+    "gameCardId": "Pvp",
+    "set": "set2",
+    "cardNumber": 3,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "CC2",
+    "author": "LadyShalirin",
+    "flavorText": "She slips through the trees as easily as shadow.",
+    "setRotationState": "InfinityConstructed",
+    "sortNumber": -253
+  },
+  "set2-cc2-005-promo": {
+    "id": "set2-cc2-005-promo",
+    "gameCardId": "wQO",
+    "set": "set2",
+    "cardNumber": 5,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "CC2",
+    "author": "Gaku Kumatori",
+    "setRotationState": "InfinityConstructed",
+    "sortNumber": -252
+  },
+  "set2-cc2-006-promo": {
+    "id": "set2-cc2-006-promo",
+    "gameCardId": "VVE",
+    "set": "set2",
+    "cardNumber": 6,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "CC2",
+    "author": "LadyShalirin",
+    "flavorText": "\"It must be my destiny—to remain a beast forever.\"",
+    "setRotationState": "InfinityConstructed",
+    "sortNumber": -251
+  },
   "set2-d23-002": {
     "id": "set2-d23-002",
     "gameCardId": "4ya",
@@ -27852,6 +28798,110 @@
     "setRotationState": "InfinityConstructed",
     "sortNumber": -21
   },
+  "set1-dis-009-promo": {
+    "id": "set1-dis-009-promo",
+    "gameCardId": "EAG",
+    "set": "set1",
+    "cardNumber": 9,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "DIS",
+    "author": "Leonardo Giammichele",
+    "flavorText": "“Watch me dazzle like a diamond in the rough!”",
+    "setRotationState": "InfinityConstructed",
+    "sortNumber": -20
+  },
+  "set1-p1-001-promo": {
+    "id": "set1-p1-001-promo",
+    "gameCardId": "NFl",
+    "set": "set1",
+    "cardNumber": 1,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "P1",
+    "author": "Nicholas Kole",
+    "flavorText": "When defeat looms and victory hangs by a thread, a hero bolts to the rescue, patching things up through shear determination.",
+    "setRotationState": "InfinityConstructed",
+    "sortNumber": -19
+  },
+  "set1-p1-002-promo": {
+    "id": "set1-p1-002-promo",
+    "gameCardId": "KwS",
+    "set": "set1",
+    "cardNumber": 2,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "P1",
+    "author": "Simangaliso Sibaya",
+    "flavorText": "The best part about a beachside concert is that there’s always room for one more.",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -18
+  },
+  "set1-p1-003-promo": {
+    "id": "set1-p1-003-promo",
+    "gameCardId": "Dfd",
+    "set": "set1",
+    "cardNumber": 3,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "P1",
+    "author": "Nicholas Kole",
+    "flavorText": "Recreated by magical ink, Elsa found herself in an entirely new world. Fortunately, ice works the same way everywhere.",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -17
+  },
+  "set1-p1-004-promo": {
+    "id": "set1-p1-004-promo",
+    "gameCardId": "oOR",
+    "set": "set1",
+    "cardNumber": 4,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "P1",
+    "author": "Nicholas Kole",
+    "flavorText": "When she stops by, misery is company.",
+    "setRotationState": "InfinityConstructed",
+    "sortNumber": -16
+  },
+  "set1-p1-005-promo": {
+    "id": "set1-p1-005-promo",
+    "gameCardId": "N2w",
+    "set": "set1",
+    "cardNumber": 5,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "P1",
+    "author": "Luis Huerta",
+    "flavorText": "The ninth Rule of Villainy: When all else fails, turn into a dragon.",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -15
+  },
+  "set1-p1-006-promo": {
+    "id": "set1-p1-006-promo",
+    "gameCardId": "pvf",
+    "set": "set1",
+    "cardNumber": 6,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "P1",
+    "author": "John Loren",
+    "flavorText": "“We never rob. We just sort of borrow a bit from those who can afford it.”",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -14
+  },
+  "set1-p1-007-promo": {
+    "id": "set1-p1-007-promo",
+    "gameCardId": "e2l",
+    "set": "set1",
+    "cardNumber": 7,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "P1",
+    "author": "Marcel Berg",
+    "flavorText": "He loves to make light of a foe’s predicament.",
+    "setRotationState": "InfinityConstructed",
+    "sortNumber": -13
+  },
   "set1-d23-001": {
     "id": "set1-d23-001",
     "gameCardId": "dXc",
@@ -28017,6 +29067,18 @@
     "flavorText": "Shere Khan's business headquarters, home to an ink drop empire.",
     "setRotationState": "CoreConstructed",
     "sortNumber": -3387
+  },
+  "set14-pd1-017-promo": {
+    "id": "set14-pd1-017-promo",
+    "gameCardId": "0m7",
+    "set": "set14",
+    "cardNumber": 17,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "PD1",
+    "author": "Alyssa Lee",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3339
   },
   "set13-037": {
     "id": "set13-037",
@@ -29304,6 +30366,17 @@
     "setRotationState": "CoreConstructed",
     "sortNumber": -3389
   },
+  "set14-207-epic": {
+    "id": "set14-207-epic",
+    "gameCardId": "54y",
+    "set": "set14",
+    "cardNumber": 207,
+    "rarity": "epic",
+    "specialRarity": "epic",
+    "author": "Carlos Sallas",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3384
+  },
   "set13-036": {
     "id": "set13-036",
     "gameCardId": "0mK",
@@ -29365,7 +30438,7 @@
     "rarity": "uncommon",
     "author": "McKay Anderson",
     "flavorText": "\"Thanks for the adventure—now go have a new one! Love, Ellie\"",
-    "setRotationState": "CoreConstructed",
+    "setRotationState": "InfinityConstructed",
     "sortNumber": -3184
   },
   "set13-107": {
@@ -32013,6 +33086,63 @@
     "setRotationState": "CoreConstructed",
     "sortNumber": -3391
   },
+  "set14-216-epic": {
+    "id": "set14-216-epic",
+    "gameCardId": "yzm",
+    "set": "set14",
+    "cardNumber": 216,
+    "rarity": "epic",
+    "specialRarity": "epic",
+    "author": "Artie Rodriguez",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3375
+  },
+  "set14-225-enchanted": {
+    "id": "set14-225-enchanted",
+    "gameCardId": "6Vi",
+    "set": "set14",
+    "cardNumber": 225,
+    "rarity": "enchanted",
+    "specialRarity": "enchanted",
+    "author": "Pauline Voss",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3366
+  },
+  "set14-228-enchanted": {
+    "id": "set14-228-enchanted",
+    "gameCardId": "Gx9",
+    "set": "set14",
+    "cardNumber": 228,
+    "rarity": "enchanted",
+    "specialRarity": "enchanted",
+    "author": "Elodie Mondoloni",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3363
+  },
+  "set14-pd1-011-promo": {
+    "id": "set14-pd1-011-promo",
+    "gameCardId": "96v",
+    "set": "set14",
+    "cardNumber": 11,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "PD1",
+    "author": "Raquel Villanueva",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3343
+  },
+  "set14-rph-001-challenge": {
+    "id": "set14-rph-001-challenge",
+    "gameCardId": "fXh",
+    "set": "set14",
+    "cardNumber": 1,
+    "rarity": "special",
+    "specialRarity": "challenge",
+    "promoSheetCode": "RPH",
+    "author": "Julian del Rey",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3333
+  },
   "set13-032": {
     "id": "set13-032",
     "gameCardId": "3Jh",
@@ -32315,6 +33445,18 @@
     "author": "Andreas Rocha",
     "setRotationState": "CoreConstructed",
     "sortNumber": -3087
+  },
+  "set13-pd1-016-promo": {
+    "id": "set13-pd1-016-promo",
+    "gameCardId": "rU8",
+    "set": "set13",
+    "cardNumber": 16,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "PD1",
+    "author": "Cam Kendell",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -3033
   },
   "set13-p4-014-challenge": {
     "id": "set13-p4-014-challenge",
@@ -33754,6 +34896,18 @@
     "setRotationState": "CoreConstructed",
     "sortNumber": -2008
   },
+  "set9-cc2-001-promo": {
+    "id": "set9-cc2-001-promo",
+    "gameCardId": "V5k",
+    "set": "set9",
+    "cardNumber": 1,
+    "rarity": "special",
+    "specialRarity": "promo",
+    "promoSheetCode": "CC2",
+    "author": "Emily Abeydeera",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -1988
+  },
   "set9-p3-008-challenge": {
     "id": "set9-p3-008-challenge",
     "gameCardId": "Krz",
@@ -33766,6 +34920,30 @@
     "flavorText": "Tranquil as a forest\nBut on fire within",
     "setRotationState": "CoreConstructed",
     "sortNumber": -1982
+  },
+  "set9-c2-011-challenge": {
+    "id": "set9-c2-011-challenge",
+    "gameCardId": "osK",
+    "set": "set9",
+    "cardNumber": 11,
+    "rarity": "special",
+    "specialRarity": "challenge",
+    "promoSheetCode": "C2",
+    "author": "Kendall Hale",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -1978
+  },
+  "set9-c2-015-challenge": {
+    "id": "set9-c2-015-challenge",
+    "gameCardId": "JQz",
+    "set": "set9",
+    "cardNumber": 15,
+    "rarity": "special",
+    "specialRarity": "challenge",
+    "promoSheetCode": "C2",
+    "author": "Kendall Hale",
+    "setRotationState": "CoreConstructed",
+    "sortNumber": -1977
   },
   "set8-039": {
     "id": "set8-039",
@@ -34116,6 +35294,30 @@
     "author": "Mario Manzanares",
     "setRotationState": "InfinityConstructed",
     "sortNumber": -1743
+  },
+  "set8-c2-012-challenge": {
+    "id": "set8-c2-012-challenge",
+    "gameCardId": "9T1",
+    "set": "set8",
+    "cardNumber": 12,
+    "rarity": "special",
+    "specialRarity": "challenge",
+    "promoSheetCode": "C2",
+    "author": "Grace Tran",
+    "setRotationState": "InfinityConstructed",
+    "sortNumber": -1738
+  },
+  "set8-c2-016-challenge": {
+    "id": "set8-c2-016-challenge",
+    "gameCardId": "nn1",
+    "set": "set8",
+    "cardNumber": 16,
+    "rarity": "special",
+    "specialRarity": "challenge",
+    "promoSheetCode": "C2",
+    "author": "Grace Tran",
+    "setRotationState": "InfinityConstructed",
+    "sortNumber": -1736
   },
   "set7-038": {
     "id": "set7-038",

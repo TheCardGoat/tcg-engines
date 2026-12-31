@@ -5,11 +5,11 @@
   "scripts": {
     "ci-check": "pnpm -r run typecheck && pnpm -r run test",
     "ci-check-full": "pnpm -r run typecheck && pnpm -r run test && pnpm -r run build",
+    "refresh:cards": "node --experimental-strip-types tools/scraper/refresh.mjs",
     "scrape:cards": "pnpm --filter @tcg-engines/naruto-scraper run scrape"
   },
   "devDependencies": {
-    "typescript": "^5.9.2",
-    "vitest": "^4.1.11"
+    "typescript": "^5.9.2"
   },
   "engines": {
     "node": ">=24",

@@ -23,7 +23,7 @@ import {
   numericCounterFilterToken,
 } from "../costs/requirements.ts";
 import {
-  activationPaymentCandidates,
+  activationPaymentQuote,
   advanced,
   rejected,
   reverseActivation,
@@ -148,7 +148,7 @@ export function resumeFabActivationX(
       ? availableVariableBanishTargets(state, procedure, options)
       : Math.floor(
           (state.players[procedure.actorId]!.resourcePoints +
-            activationPaymentCandidates(
+            activationPaymentQuote(
               state,
               procedure.actorId,
               [
@@ -158,7 +158,7 @@ export function resumeFabActivationX(
                   : []),
               ],
               "resources",
-            ).reduce((total, candidate) => total + candidate.value, 0) -
+            ).total -
             procedure.xResourceCost!.plus) /
             procedure.xResourceCost!.multiplier,
         );
@@ -236,7 +236,7 @@ export function advanceFabActivationDeclarations(
         ? availableVariableBanishTargets(state, procedure, options)
         : Math.floor(
             (state.players[procedure.actorId]!.resourcePoints +
-              activationPaymentCandidates(
+              activationPaymentQuote(
                 state,
                 procedure.actorId,
                 [
@@ -246,7 +246,7 @@ export function advanceFabActivationDeclarations(
                     : []),
                 ],
                 "resources",
-              ).reduce((total, candidate) => total + candidate.value, 0) -
+              ).total -
               procedure.xResourceCost!.plus) /
               procedure.xResourceCost!.multiplier,
           );

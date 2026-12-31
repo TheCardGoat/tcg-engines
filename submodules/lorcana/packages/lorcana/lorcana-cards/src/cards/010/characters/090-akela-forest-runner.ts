@@ -35,8 +35,8 @@ export const akelaForestRunner: CharacterCard = {
   },
   text: [
     {
-      title: "AHEAD OF THE PACK 1",
-      description: "{I} — This character gets +1 {S} this turn.",
+      title: "AHEAD OF THE PACK",
+      description: "1 {I} — This character gets +1 {S} this turn.",
     },
   ],
   classifications: ["Storyborn", "Ally"],

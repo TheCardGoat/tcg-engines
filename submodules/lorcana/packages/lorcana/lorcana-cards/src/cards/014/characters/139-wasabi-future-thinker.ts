@@ -31,6 +31,7 @@ export const wasabiFutureThinker: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_5033cd4933af467c94ab06533c036f20",
+    tcgPlayer: "722489",
   },
   text: [
     {

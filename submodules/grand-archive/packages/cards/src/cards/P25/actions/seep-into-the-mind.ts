@@ -131,7 +131,9 @@ export const seepIntoTheMind: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
                     kind: "card",
                     zones: ["memory"],
                     relationship: "zone-of",
-                    player: "event-recipient-controller",
+                    player: {
+                      binding: "target-player",
+                    },
                   },
                 },
               },
@@ -150,7 +152,9 @@ export const seepIntoTheMind: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
                     kind: "card",
                     zones: ["memory"],
                     relationship: "zone-of",
-                    player: "event-recipient-controller",
+                    player: {
+                      binding: "target-player",
+                    },
                   },
                 },
                 effect: {

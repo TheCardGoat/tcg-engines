@@ -20,7 +20,7 @@ export const digALittleDeeperI18n: Record<Languages, I18nProperties> = {
       },
       {
         title:
-          "Schaue dir die obersten 7 Karten deines Decks an. Nimm 2 davon auf deine Hand. Lege die restlichen Karten in beliebiger Reihenfolge unter dein Deck.",
+          "Schaue dir die obersten 7 Karten deines Decks an. Nimm 2 davon auf deine Hand und lege die restlichen Karten in beliebiger Reihenfolge unter dein Deck.",
       },
     ],
   },
@@ -33,7 +33,7 @@ export const digALittleDeeperI18n: Record<Languages, I18nProperties> = {
       },
       {
         title:
-          "Regardez les 7 premières cartes de votre pioche. Ajoutez-en 2 à votre main, puis remettez le reste sous votre pioche, dans l'ordre de votre choix.",
+          "Regardez les 7 cartes du dessus de votre pioche. Ajoutez-en 2 à votre main, puis placez les autres sous votre pioche, dans l'ordre de votre choix.",
       },
     ],
   },
@@ -46,7 +46,7 @@ export const digALittleDeeperI18n: Record<Languages, I18nProperties> = {
       },
       {
         title:
-          "Guarda le prime 7 carte del tuo mazzo. Aggiungine 2 alla tua mano. Metti il resto in fondo al tuo mazzo in qualsiasi ordine.",
+          "Guarda le prime 7 carte del tuo mazzo. Aggiungine 2 alla tua mano e metti il resto in fondo al tuo mazzo in qualsiasi ordine.",
       },
     ],
   },

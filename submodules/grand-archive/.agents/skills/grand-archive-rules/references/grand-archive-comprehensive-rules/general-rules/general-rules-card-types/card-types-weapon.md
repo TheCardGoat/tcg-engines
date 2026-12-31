@@ -4,7 +4,6 @@ official_source:
   url: "https://rules.gatcg.com/general-rules/general-rules-card-types/card-types-weapon"
   relation: "current_index"
 ---
-
 # Card Types - Weapon
 
 #### General Rules
@@ -13,7 +12,7 @@ official_source:
 2. Weapons have reserve costs in the main deck. If they are in the material deck, weapon cards have the regalia supertype and will have memory costs instead of reserve costs.
 3. Weapons may only be played at slow speed.
 4. Weapon cards have a power and durability stat.
-   1. A weapon enters the field an object with [durability counters](/glossary/game-terms.md#durability-counters) equal to its printed durability stat.
+   1. A weapon enters the field an object with [durability counters](https://rules.gatcg.com/glossary/game-terms.md#durability-counters) equal to its printed durability stat.
    2. The durability of a weapon is the number of durability counters it currently has.
    3. A weapon can be wielded for attacks.
       1. When a weapon is wielded for an attack, a durability counter is removed in the damage step of the combat phase. Durability is still removed if the damage dealt is 0. Durability will not be lost if the damage step of combat is skipped.

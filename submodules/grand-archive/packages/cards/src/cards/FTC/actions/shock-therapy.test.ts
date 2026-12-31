@@ -1,3 +1,5 @@
+import { cardScenario } from "../../../testing/card-scenario.ts";
+import { slateWhetstone } from "../../P24/items/slate-whetstone.ts";
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 import { describe, expect, it } from "vitest";
 import { shockTherapy } from "./shock-therapy.ts";
@@ -7,6 +9,7 @@ import { jewelOfEnlightenment } from "../../DOA/items/jewel-of-enlightenment.ts"
 import {
   createClassBonusTestChampion,
   enableAllTestElements,
+  requireSingleFace,
 } from "../../../testing/class-bonus-test-champion.ts";
 import { passEffectsStack } from "../../../testing/decisions.ts";
 
@@ -70,11 +73,39 @@ describe("Shock Therapy counts only its controller's enlighten at resolution", (
           expect(game.state.objects[target.objectId]!.zone).toBe(
             damage >= 6 ? "graveyard" : "field",
           );
-          expect(game.state.objects[target.objectId]!.damage).toBe(damage >= 6 ? 0 : damage);
-          expect(game.state.objects[(own ? q : p).card(giantTortoise).objectId]!.damage).toBe(0);
+          expect(game.markedDamage(target.objectId)).toBe(damage >= 6 ? 0 : damage);
+          expect(game.markedDamage((own ? q : p).card(giantTortoise).objectId)).toBe(0);
           expect(game.state.objects[p.card(champion).objectId]!.counters.enlighten ?? 0).toBe(
             damage,
           );
           expect(game.state.objects[q.card(champion).objectId]!.counters.enlighten).toBe(1);
         });
 });
+
+/** @covers tyj2s3572j-a1 */
+for (const matching of [true, false])
+  for (const element of [true, false])
+    it(`checks both bonuses when memory payment banishes the card, class=${matching}, element=${element}`, () => {
+      const base = createClassBonusTestChampion(shockTherapy, matching, "activation-discount");
+      const champion = element
+        ? base
+        : {
+            ...base,
+            layout: {
+              kind: "single-faced" as const,
+              face: { ...requireSingleFace(base), elements: ["NORM"] as const },
+            },
+          };
+      const { p, game, object } = cardScenario(shockTherapy, {
+        champion,
+        phase: "materialize",
+        zones: { memory: [shockTherapy], "material-deck": [slateWhetstone] },
+      });
+      const source = p.card(shockTherapy),
+        hero = p.zone("field")[0]!;
+      p.materialize(slateWhetstone);
+      expect(object(source).zone).toBe("banishment");
+      expect(object(hero).counters.enlighten ?? 0).toBe(0);
+      passEffectsStack(game);
+      expect(object(hero).counters.enlighten ?? 0).toBe(matching && element ? 1 : 0);
+    });

@@ -87,16 +87,26 @@
 .mobileText {
   display: none;
 }
-.spotlight {
+.spotlightOverlay {
   position: fixed;
+  inset: 0;
   z-index: 3900;
-  box-sizing: border-box;
   pointer-events: none;
+  overflow: hidden;
+  contain: paint;
+}
+.spotlightDimmer {
+  position: absolute;
+  inset: 0;
+  background: #03070e99;
+}
+.spotlight {
+  position: absolute;
+  box-sizing: border-box;
   border: 4px solid #ffe63b;
   border-radius: 10px;
   background: transparent;
   box-shadow:
-    0 0 0 100vmax #03070e99,
     0 0 0 2px #090c12,
     0 0 26px 8px #ffe63bcc;
 }

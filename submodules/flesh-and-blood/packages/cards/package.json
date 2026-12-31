@@ -9,6 +9,16 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./catalog-lookup": {
+      "types": "./src/catalog-lookup.ts",
+      "tcg-backend": "./src/server/packed.ts",
+      "default": "./src/catalog-lookup.ts"
+    },
+    "./server-runtime": {
+      "types": "./src/server-runtime.ts",
+      "tcg-backend": "./src/server/packed.ts",
+      "default": "./src/server-runtime.ts"
+    },
     "./catalog": {
       "types": "./src/catalog.ts",
       "default": "./src/catalog.ts"
@@ -73,7 +83,7 @@
   },
   "scripts": {
     "build": "vp pack",
-    "check-types": "pnpm --dir ../types run build && pnpm run check:canonical-card-layout && pnpm run check:canonical-authoring && pnpm run check:card-identities && pnpm run check:canonical-card-manifest && pnpm run check:card-catalog-sync && pnpm run check:card-release-audit-consistency && pnpm run check:card-test-quality && pnpm run check:presentation && tsc -p tsconfig.json --noEmit",
+    "check-types": "pnpm --dir ../types run build && pnpm run check:canonical-card-layout && pnpm run check:canonical-authoring && pnpm run check:card-identities && pnpm run check:canonical-card-manifest && pnpm run check:card-catalog-sync && pnpm run check:card-release-audit-consistency && pnpm run check:card-test-quality && pnpm run check:presentation && bun check --no-script",
     "check:canonical-card-layout": "node --experimental-transform-types --no-warnings scripts/audit-canonical-card-layout.mjs",
     "check:card-catalog-sync": "node --experimental-transform-types --no-warnings scripts/audit-card-catalog-sync.mjs",
     "check:card-release-audit-consistency": "node --experimental-transform-types --no-warnings scripts/check-card-release-audit-consistency.mjs",
@@ -84,7 +94,7 @@
     "check:card-identities": "node --experimental-transform-types --no-warnings scripts/generate-card-identities.mjs --check",
     "generate:canonical-card-manifest": "node --experimental-transform-types --no-warnings scripts/generate-canonical-card-manifest.mjs",
     "check:canonical-card-manifest": "node --experimental-transform-types --no-warnings scripts/generate-canonical-card-manifest.mjs --check",
-    "generate:simulator-scenario-cards": "node --experimental-transform-types --no-warnings scripts/generate-simulator-scenario-cards.mjs && vp fmt scripts/generate-simulator-scenario-cards.mjs src/simulator-scenario-cards.generated.ts",
+    "generate:simulator-scenario-cards": "node --experimental-transform-types --no-warnings scripts/generate-simulator-scenario-cards.mjs && bun fmt --no-script scripts/generate-simulator-scenario-cards.mjs src/simulator-scenario-cards.generated.ts",
     "test:canonical-card-layout": "node --experimental-transform-types --no-warnings --test scripts/audit-canonical-card-layout.node-test.mjs",
     "test:canonical-card-manifest": "node --experimental-transform-types --no-warnings --test scripts/generate-canonical-card-manifest.node-test.mjs",
     "test:card-catalog-sync": "node --experimental-transform-types --no-warnings --test scripts/audit-card-catalog-sync.node-test.mjs",
@@ -104,6 +114,7 @@
     "@tcg/flesh-and-blood-engine": "workspace:*",
     "@types/node": "catalog:",
     "@typescript/native": "catalog:",
+    "bun-types": "catalog:",
     "typescript": "catalog:",
     "vite-plus": "catalog:",
     "vitest": "catalog:"

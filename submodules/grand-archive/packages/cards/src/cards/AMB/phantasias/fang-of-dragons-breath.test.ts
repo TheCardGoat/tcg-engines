@@ -106,3 +106,47 @@ describe("Fang of Dragon's Breath — Jin Bonus granted ability", () => {
     });
   }
 });
+
+import { enableAllTestElements } from "../../../testing/class-bonus-test-champion.ts";
+import { restoreImbuedEntry } from "../../../testing/imbued-entry.ts";
+for (const ownJin of [false, true])
+  for (const opposingJin of [false, true])
+    it(`an opposing Polearm gets the granted ability from attachment Jin=${ownJin}, not host Jin=${opposingJin}`, () => {
+      const own = enableAllTestElements(lineageTestChampion(ownJin ? "Jin" : "Other", 0)),
+        opposing = enableAllTestElements(lineageTestChampion(opposingJin ? "Jin" : "Other", 0));
+      const game = GrandArchiveTestEngine.startFixture({
+        playerOne: { champion: own, zones: { hand: [fangOfDragonsBreath, woodlandSquirrels] } },
+        playerTwo: { champion: opposing, zones: { field: [crescentGlaive] } },
+      });
+      const p = game.player("player-one"),
+        q = game.player("player-two"),
+        host = q.card(crescentGlaive),
+        target = p.card(own);
+      p.activate(fangOfDragonsBreath, {
+        targets: { "intrinsic-link-target": [host.objectId] },
+        reservePayment: [
+          { kind: "card", cardId: p.card(woodlandSquirrels, { zone: "hand" }).objectId },
+        ],
+      });
+      passEffectsStack(game);
+      p.pass();
+      const copy = restoreImbuedEntry(game);
+      for (const current of [game, copy]) {
+        const before = structuredClone(current.state),
+          activate = () =>
+            current.player(q.id).activateAbility(host, "granted-yyi36f-a1", {
+              targets: { "target-1": [target.objectId] },
+            });
+        if (!ownJin) {
+          expect(activate).toThrow();
+          expect(current.state).toEqual(before);
+          continue;
+        }
+        activate();
+        expect(current.state.objects[host.objectId]?.counters.durability).toBe(2);
+        expect(current.state.objects[host.objectId]?.states.has("rested")).toBe(true);
+        passEffectsStack(current);
+        expect(current.state.objects[target.objectId]?.damage).toBe(2);
+      }
+      expect(copy.state).toEqual(game.state);
+    });

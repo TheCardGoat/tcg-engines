@@ -30,6 +30,7 @@ describe("Justice Gundam (EX) (EB01-044)", () => {
     expect(p1.getBoardView().pendingChoice).toBeUndefined();
     expect(p2.getCardZone(enemyId)).toBe(`battleArea:${PLAYER_TWO}`);
   });
+  it("can still block with just one opponent", () => {
+    expectBlockerAbility(eb01JusticeGundamEx044);
+  });
 });
-
-expectBlockerAbility(eb01JusticeGundamEx044);

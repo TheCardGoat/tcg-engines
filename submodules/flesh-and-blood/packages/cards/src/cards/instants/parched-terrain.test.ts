@@ -1,4 +1,4 @@
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   expectFabCard,
   expectFabPlayer,
@@ -76,4 +76,28 @@ describe("Parched Terrain (SUP260) AAA", () => {
     expectFabCard(Bravo, parchedTerrainRed).toBeIn("arena").toHaveCounters(1, "sand");
     expectFabCard(Bravo, snatchRed).toBeIn("banished");
   });
+  it.each([0, 1, 2])(
+    "requires one red card per sand counter after adding the new one (%i available)",
+    (available) => {
+      const game = FabTestEngine.start(
+        {
+          hero: bravo,
+          arena: [{ card: parchedTerrainRed, state: { namedCounters: { sand: 1 } } }],
+          hand: [],
+          intellect: 0,
+          graveyard: [healingBalmBlue, ...[snatchRed, snatchRed].slice(0, available)],
+          deck: 6,
+        },
+        { hero: dash, hand: [], intellect: 0, deck: 6 },
+        FAB_MANUAL_HARNESS,
+      );
+      const Bravo = game.as(bravo);
+      Bravo.endTurn();
+      game.untilIdle({ optionals: "accept", entityTargets: "maximum" });
+      expectFabCard(Bravo, parchedTerrainRed).toBeIn(available === 2 ? "arena" : "graveyard");
+      expectFabCard(Bravo, healingBalmBlue).toBeIn("graveyard");
+      expect(Bravo.zone("banished")).toHaveLength(available === 2 ? 2 : 0);
+      if (available === 2) expectFabCard(Bravo, parchedTerrainRed).toHaveCounters(2, "sand");
+    },
+  );
 });

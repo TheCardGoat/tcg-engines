@@ -54,6 +54,7 @@ export const eb01DomGrossBeil055: UnitCard = {
           action: {
             action: "preventDamageToZone",
             protectedArea: { kind: "zone", zone: "shieldArea" },
+            damageType: "battle",
             unitFilter: { owner: "opponent", cardType: "unit" },
             duration: "permanent",
           },

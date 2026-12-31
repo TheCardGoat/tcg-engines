@@ -14,11 +14,11 @@ This differs from `fab-self-improve-bot`, whose benchmark player is deterministi
 
 Before starting **each** new game (and when resuming a run after a long gap), sync the playtest checkout to `origin/main` so evidence matches current code:
 
-1. In the monorepo root (`the-card-goat-online`): `git fetch origin main`.
+1. Run `git fetch origin main` from the repository root.
 2. If the working tree is clean: `git pull --ff-only origin main` (or reset soft only if the user explicitly allows discarding local commits — default is ff-only).
-3. Update submodules used by the simulator/FAB playtest (`git submodule update --init --recursive` as needed for `submodules/agnostic-simulator` and `submodules/flesh-and-blood`).
+3. Use `submodules/agnostic-simulator` and `submodules/flesh-and-blood` from this checkout. Git updates both directories with the repository.
 4. Rebuild prerequisites if the pull changed packages (at minimum `@tcg/flesh-and-blood-types` when its sources changed): from FAB `packages/types` run the package build, then ensure `vp run dev` / preview is restarted on the new tree.
-5. Record in `run.md` / the upcoming `games/game-NN.md`: sync time, `origin/main` SHA (and submodule SHAs if relevant), and whether the serving process was restarted.
+5. Record in `run.md` / the upcoming `games/game-NN.md`: sync time, `origin/main` SHA, and whether the serving process was restarted.
 6. If local uncommitted playtest reports or skill edits would block pull: stash or move report-only changes aside, pull, then restore. Never force-push. Never discard user/shared dirty product work without asking.
 
 Pace and clean games both require this sync. A game started on a stale checkout is diagnostic unless the ledger records an intentional pinned SHA.

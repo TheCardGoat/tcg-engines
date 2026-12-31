@@ -64,9 +64,27 @@ async function loadRiftboundHub(): Promise<TesterHubDescriptor> {
   return {
     title: "Riftbound tester hub",
     description:
-      "Inspect client-authoritative tabletop behavior, animation fixtures, and gateway-backed rooms.",
-    fixtureGroups: [{ id: "animation", label: "Tabletop animation" }],
+      "Inspect automated bot games, assisted tabletop behavior, animation fixtures, and hosted rooms.",
+    fixtureGroups: [
+      { id: "decisions", label: "Player decisions" },
+      { id: "animation", label: "Tabletop animation" },
+    ],
     fixtures: [
+      {
+        id: "prompts",
+        groupId: "decisions",
+        title: "User prompt catalog",
+        description:
+          "Open setup choices, engine decisions, card plays, and assisted tabletop cases.",
+        href: fixtureHref("riftbound", "prompts"),
+      },
+      {
+        id: "interactions",
+        groupId: "decisions",
+        title: "Interaction inventory",
+        description: "Inspect player moves, their controls, and board feedback.",
+        href: "/simulator-ui-fixtures/game-interactions/riftbound",
+      },
       {
         id: "tabletop-animation",
         groupId: "animation",
@@ -81,6 +99,21 @@ async function loadRiftboundHub(): Promise<TesterHubDescriptor> {
         id: "surfaces",
         title: "Testing surfaces",
         capabilities: [
+          {
+            id: "riftbound-human-bot",
+            kind: "practice",
+            title: "You versus bot",
+            description: "Play a local game with automated rules and a bot opponent.",
+            href: `${base("riftbound")}/practice?mode=bot`,
+          },
+          {
+            id: "riftbound-bots",
+            kind: "practice",
+            title: "Bot versus bot",
+            description:
+              "Step through automated decisions, review engine events, and export a local trace.",
+            href: `${base("riftbound")}/practice?mode=bots`,
+          },
           {
             id: "riftbound-rooms",
             kind: "live-match",
@@ -246,6 +279,13 @@ async function loadCyberpunkHub(): Promise<TesterHubDescriptor> {
             title: "Practice versus AI",
             description: "Start a local practice session.",
             href: `${base("cyberpunk")}/practice`,
+          },
+          {
+            id: "cyberpunk-fixtures",
+            kind: "fixtures",
+            title: "Cyberpunk route bench",
+            description: "Browse grouped fixtures and create a board state.",
+            href: `${base("cyberpunk")}/tests`,
           },
           {
             id: "cyberpunk-state",

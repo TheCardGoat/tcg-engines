@@ -3,6 +3,7 @@ import {
   type ReplayPlaybackV1,
   type ReplayTrust,
 } from "@tcg/game-page-contract";
+import { parseBrowserReplay } from "./legacy-lorcana-replay";
 import { withParticipantReplayChat } from "./replay-chat-fetch";
 
 const DB_NAME = "tcg-replays";
@@ -15,12 +16,19 @@ const LEGACY_DATABASES = [
   { name: "cyberpunk-replays", gameSlug: "cyberpunk" },
   { name: "gundam-replays", gameSlug: "gundam" },
 ] as const;
+const LEGACY_META_STORE = "replayMeta";
 let legacyMigration: Promise<void> | null = null;
 
+/**
+ * Expands `data`, stopping as soon as the output would pass `maxBytes`. Returns
+ * null when it stops, so a small compressed input cannot claim unbounded
+ * memory before its size is checked.
+ */
 async function decompressBytes(
   data: BlobPart,
   format: CompressionFormat,
-): Promise<Uint8Array<ArrayBuffer>> {
+  maxBytes: number,
+): Promise<Uint8Array<ArrayBuffer> | null> {
   const stream = new Blob([data])
     .stream()
     .pipeThrough(
@@ -29,7 +37,20 @@ async function decompressBytes(
         Uint8Array<ArrayBuffer>
       >,
     );
-  return new Uint8Array(await new Response(stream).arrayBuffer());
+  const reader = stream.getReader();
+  const chunks: Uint8Array<ArrayBuffer>[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  return concat(chunks);
 }
 
 export interface SavedBrowserReplay {
@@ -163,28 +184,48 @@ export function migrateLegacyBrowserReplays(): Promise<void> {
   return legacyMigration;
 }
 
+async function sharedReplayExists(db: IDBDatabase, gameSlug: string, gameId: string) {
+  const value = await requestToPromise(
+    db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).get([gameSlug, gameId]),
+  );
+  return value !== undefined;
+}
+
 async function migrateLegacyBrowserReplaysOnce(): Promise<void> {
   const databases = typeof indexedDB.databases === "function" ? await indexedDB.databases() : [];
   const knownNames = new Set(
     databases.flatMap((database) => (database.name ? [database.name] : [])),
   );
-  for (const legacy of LEGACY_DATABASES) {
-    if (!knownNames.has(legacy.name)) continue;
-    const db = await openNamedDatabase(legacy.name);
-    try {
-      if (!db.objectStoreNames.contains(STORE_NAME)) continue;
-      const records = (await requestToPromise(
-        db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).getAll(),
-      )) as Array<{ data?: ArrayBuffer }>;
-      for (const record of records) {
-        if (!(record.data instanceof ArrayBuffer)) continue;
-        const playback = await decodeLegacyCanonicalPayload(record.data);
-        if (!playback || playback.replay.gameType !== legacy.gameSlug) continue;
-        await saveReplayOnDevice(legacy.gameSlug, playback);
+  const shared = await openReplayDatabase();
+  try {
+    for (const legacy of LEGACY_DATABASES) {
+      if (!knownNames.has(legacy.name)) continue;
+      const db = await openNamedDatabase(legacy.name);
+      try {
+        if (!db.objectStoreNames.contains(STORE_NAME)) continue;
+        const records = (await requestToPromise(
+          db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).getAll(),
+        )) as Array<{ data?: ArrayBuffer; gameId?: unknown }>;
+        for (const record of records) {
+          if (!(record.data instanceof ArrayBuffer)) continue;
+          // Runs on every page load. The classic key is the game ID, so a save already
+          // copied here, or saved again from the cloud, is neither decoded nor replaced.
+          if (
+            typeof record.gameId === "string" &&
+            (await sharedReplayExists(shared, legacy.gameSlug, record.gameId))
+          )
+            continue;
+          const playback = await decodeLegacyCanonicalPayload(record.data);
+          if (!playback || playback.replay.gameType !== legacy.gameSlug) continue;
+          if (await sharedReplayExists(shared, legacy.gameSlug, playback.replay.gameId)) continue;
+          await saveReplayOnDevice(legacy.gameSlug, playback);
+        }
+      } finally {
+        db.close();
       }
-    } finally {
-      db.close();
     }
+  } finally {
+    shared.close();
   }
 }
 
@@ -197,12 +238,12 @@ function openNamedDatabase(name: string): Promise<IDBDatabase> {
 }
 
 async function decodeLegacyCanonicalPayload(buffer: ArrayBuffer): Promise<ReplayPlaybackV1 | null> {
-  let bytes = new Uint8Array(buffer);
-  if (bytes[0] === 0x1f && bytes[1] === 0x8b && typeof DecompressionStream !== "undefined") {
-    bytes = await decompressBytes(buffer, "gzip");
-  }
   try {
-    const parsed = ReplayPlaybackV1Schema.safeParse(JSON.parse(new TextDecoder().decode(bytes)));
+    let bytes = new Uint8Array(buffer);
+    if (bytes[0] === 0x1f && bytes[1] === 0x8b && typeof DecompressionStream !== "undefined") {
+      bytes = (await decompressBytes(buffer, "gzip", MAX_REPLAY_BYTES)) ?? new Uint8Array();
+    }
+    const parsed = parseBrowserReplay(JSON.parse(new TextDecoder().decode(bytes)));
     return parsed.success ? parsed.data : null;
   } catch {
     return null;
@@ -214,6 +255,48 @@ export async function deleteDeviceReplay(gameSlug: string, gameId: string): Prom
   try {
     const transaction = db.transaction(STORE_NAME, "readwrite");
     transaction.objectStore(STORE_NAME).delete([gameSlug, gameId]);
+    await transactionToPromise(transaction);
+  } finally {
+    db.close();
+  }
+  await deleteLegacyReplay(gameSlug, gameId);
+}
+
+/**
+ * Classic saves are copied into the shared store on every page load, so a
+ * replay the player deleted would come back unless its original goes too.
+ */
+async function deleteLegacyReplay(gameSlug: string, gameId: string): Promise<void> {
+  const legacy = LEGACY_DATABASES.find((candidate) => candidate.gameSlug === gameSlug);
+  if (!legacy || typeof indexedDB.databases !== "function") return;
+  // Opening a database that does not exist would create an empty one.
+  if (!(await indexedDB.databases()).some((database) => database.name === legacy.name)) return;
+  const db = await openNamedDatabase(legacy.name);
+  try {
+    if (!db.objectStoreNames.contains(STORE_NAME)) return;
+    const store = db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME);
+    const [keys, records] = await Promise.all([
+      requestToPromise(store.getAllKeys()),
+      requestToPromise(store.getAll()),
+    ]);
+    const doomed: IDBValidKey[] = [];
+    for (const [index, key] of Array.from(keys).entries()) {
+      const record = records[index] as { gameId?: unknown; data?: unknown } | undefined;
+      if (record?.gameId === gameId) doomed.push(key);
+      else if (record && typeof record.gameId !== "string" && record.data instanceof ArrayBuffer) {
+        // A record that lost its key field can only be matched through its payload.
+        const playback = await decodeLegacyCanonicalPayload(record.data);
+        if (playback?.replay.gameId === gameId) doomed.push(key);
+      }
+    }
+    if (doomed.length === 0) return;
+    // The classic Cyberpunk store keeps a metadata row beside each replay.
+    const stores = db.objectStoreNames.contains(LEGACY_META_STORE)
+      ? [STORE_NAME, LEGACY_META_STORE]
+      : [STORE_NAME];
+    const transaction = db.transaction(stores, "readwrite");
+    for (const key of doomed) transaction.objectStore(STORE_NAME).delete(key);
+    if (stores.length > 1) transaction.objectStore(LEGACY_META_STORE).delete(gameId);
     await transactionToPromise(transaction);
   } finally {
     db.close();
@@ -278,7 +361,7 @@ function crc32(bytes: Uint8Array): number {
   return (crc ^ 0xffffffff) >>> 0;
 }
 
-function concat(parts: Uint8Array[]): Uint8Array {
+function concat(parts: Uint8Array[]): Uint8Array<ArrayBuffer> {
   const output = new Uint8Array(parts.reduce((sum, part) => sum + part.byteLength, 0));
   let offset = 0;
   for (const part of parts) {
@@ -394,8 +477,12 @@ async function unzipReplay(bytes: Uint8Array): Promise<Record<string, Uint8Array
     const method = view.getUint16(cursor + 10, true);
     const compressedSize = view.getUint32(cursor + 20, true);
     const uncompressedSize = view.getUint32(cursor + 24, true);
-    totalUncompressedBytes += uncompressedSize;
-    if (uncompressedSize > MAX_REPLAY_BYTES || totalUncompressedBytes > MAX_REPLAY_BYTES) {
+    // A directory can understate what an entry expands to, so the claimed sizes
+    // only reject early. The running total counts decoded bytes instead.
+    if (
+      uncompressedSize > MAX_REPLAY_BYTES ||
+      totalUncompressedBytes + uncompressedSize > MAX_REPLAY_BYTES
+    ) {
       throw new ReplayArchiveError("Replay ZIP expands beyond the allowed size.");
     }
     const nameLength = view.getUint16(cursor + 28, true);
@@ -407,10 +494,18 @@ async function unzipReplay(bytes: Uint8Array): Promise<Record<string, Uint8Array
     const localExtraLength = view.getUint16(localOffset + 28, true);
     const start = localOffset + 30 + localNameLength + localExtraLength;
     const compressed = bytes.slice(start, start + compressedSize);
-    if (method === 0) files[name] = compressed;
+    let content: Uint8Array | null;
+    if (method === 0) content = compressed;
     else if (method === 8 && typeof DecompressionStream !== "undefined") {
-      files[name] = await decompressBytes(compressed, "deflate-raw");
+      content = await decompressBytes(
+        compressed,
+        "deflate-raw",
+        MAX_REPLAY_BYTES - totalUncompressedBytes,
+      );
     } else throw new ReplayArchiveError("Replay ZIP uses unsupported compression.");
+    if (!content) throw new ReplayArchiveError("Replay ZIP expands beyond the allowed size.");
+    totalUncompressedBytes += content.byteLength;
+    files[name] = content;
     cursor += 46 + nameLength + extraLength + commentLength;
   }
   return files;
@@ -446,7 +541,7 @@ async function decodeReplayFile(
       }
     }
   } else if (bytes[0] === 0x1f && bytes[1] === 0x8b && typeof DecompressionStream !== "undefined") {
-    jsonBytes = await decompressBytes(bytes, "gzip");
+    jsonBytes = (await decompressBytes(bytes, "gzip", MAX_REPLAY_BYTES)) ?? new Uint8Array();
   } else jsonBytes = bytes;
   if (jsonBytes.byteLength === 0 || jsonBytes.byteLength > MAX_REPLAY_BYTES) {
     throw new ReplayArchiveError("Replay JSON is missing or too large.");
@@ -460,7 +555,7 @@ async function decodeReplayFile(
 
 export async function parseReplayArchive(file: File, expectedGameSlug?: string) {
   const { value, manifest } = await decodeReplayFile(file);
-  const result = ReplayPlaybackV1Schema.safeParse(value);
+  const result = parseBrowserReplay(value);
   if (!result.success) {
     throw new ReplayArchiveError(
       "This legacy replay does not contain the complete canonical resources required for playback.",

@@ -116,8 +116,7 @@ export const forestCake: GrandArchiveCard<GrandArchiveAbilityDefinition, "card">
                   then: {
                     kind: "add-counter",
                     subject: {
-                      kind: "bound",
-                      binding: "target-1",
+                      kind: "event-subject",
                     },
                     counter: "buff",
                     amount: 1,

@@ -9,15 +9,8 @@ import { fabCardIdentitiesByCanonicalId } from "../../generated/card-identities/
  *   the active chain link deals 1 damage to the defending hero. If damage is
  *   dealt this way, the dagger has hit. Destroy the dagger.
  *
- * Model notes (hand-authored):
- * - Prior filter was English residue (You/Control/That/Isn't subtypes) on
- *   combat-chain — zero legal targets. Remodel: on-stack target dagger in
- *   controller weapon zones (not combat-chain = not on the active chain link).
- * - deal-damage.source is the chosen dagger; engine binds it + stamps
- *   damage-dealt-this-way when amount > 0; "has hit" is set-status hit → hit
- *   event. Destroy the dagger is unconditional after.
- * - ENGINE also fixed moveForZoneEvent to resolve catalog `weapon` via
- *   zoneRef.seat (weapon1/2) so effect destroy of weapons actually moves.
+ * Only an equipped dagger outside the active link is legal. The hit
+ * follows positive damage. Destruction does not depend on the hit.
  */
 export const dangerDigits = defineCard(fabCardIdentitiesByCanonicalId["kDCzjqmjjMT9hdnJTfRJb"], {
   abilities: {
@@ -33,6 +26,7 @@ export const dangerDigits = defineCard(fabCardIdentitiesByCanonicalId["kDCzjqmjj
         steps: [
           {
             type: "deal-damage",
+            sourceHitsIfDealt: true,
             damageType: "generic",
             amount: 1,
             target: {
@@ -44,27 +38,12 @@ export const dangerDigits = defineCard(fabCardIdentitiesByCanonicalId["kDCzjqmjj
               player: "controller",
               zones: ["weapon"],
               filter: {
+                hasStatus: "not-on-active-chain-link",
                 typeBox: {
                   subtypes: ["Dagger"],
                 },
               },
               count: 1,
-            },
-          },
-          {
-            type: "conditional",
-            condition: {
-              type: "binding-numeric",
-              binding: "damage-dealt-this-way",
-              comparison: { op: "gt", value: 0 },
-            },
-            then: {
-              type: "set-status",
-              status: "hit",
-              target: {
-                selector: "binding",
-                binding: "it",
-              },
             },
           },
           {

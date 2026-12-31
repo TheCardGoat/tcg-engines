@@ -3,10 +3,12 @@ official_source:
   publisher: "Legend Story Studios"
   url: "https://rules.fabtcg.com/en/trp/01-tournament-information/"
   relation: "exact_document"
-  retrieved_at: "2026-09-26"
+  retrieved_at: "2026-12-20"
 ---
 
 # 1 Tournament Information
+
+Project notes include a summary of the December 2026 review. Use the linked publisher document for exact wording.
 
 ## 1.1 Event and Tournament Types
 
@@ -28,9 +30,11 @@ Most tournaments are run under a single REL, but some tournaments may have multi
 
 ## 1.3 Formats
 
-Tournaments comprise one or more formats. There are three categories of tournament formats that Legend Story Studios supports: constructed, limited, and special. Constructed formats involve players preparing their card-pool beforehand and require players to provide their own cards for the format. Limited formats involve the Tournament Organizer providing the materials required for the format. Special formats vary and don't necessarily fit into the categories of constructed and limited.
+Tournaments comprise one or more formats. There are three categories of tournament formats that LSS supports: constructed, limited, and special. Constructed formats involve players preparing their card-pool beforehand and require players to provide their own cards for the format. In a limited format, build your pool from the cards the organizer provides. Special formats vary and don't necessarily fit into the categories of constructed and limited.
 
-Legend Story Studios currently supports the following official formats:
+Lock the card pool for each format at its registration deadline or when its first round starts, whichever comes first. See 3.7.
+
+LSS supports these formats:
 
 **Constructed**
 - Classic Constructed^[7.1]
@@ -61,9 +65,9 @@ Everyone is eligible to be a tournament official for a tournament, with the foll
 - Individuals who are currently suspended
 - Individuals who have already participated as a Player in the tournament, and the tournament is a Skirmish or is part of a tier 2+ event
 
-Employees and independent contractors of LSS are not eligible to participate in Professional tournaments unless a special dispensation has been granted in writing by Legend Story Studios. Whenever an employee or independent contractor of LSS attends a tournament, they must make their position known to the Tournament Organizer, who at their discretion, may deny them entry into the event.
+LSS personnel must tell the organizer about their connection to LSS. The organizer can refuse entry. Competition at Competitive or Professional REL requires written permission from LSS.
 
-Suspended individuals may not play in tier 2+ events or in tournaments with a competitive or professional REL. Suspended individuals may play casual REL tournaments as part of a tier 1 event, subject to the tournament organizer's approval. Suspended individuals may attend and spectate any Flesh and Blood event, but may not be tournament officials at those events.
+Suspended people may observe events. They cannot play or serve as tournament officials during the suspension.
 
 Banned individuals may not participate in, attend, spectate, or be tournament officials at any Flesh and Blood event. If a banned player attends a Flesh and Blood event, they should be asked to leave the venue.
 

@@ -57,6 +57,14 @@ export const swuFightersForFreedom = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//0132406en_Fighters_For_Freedom_HYP_Foil_7eb7c251aa.png",
     },
+    {
+      id: "3497416324",
+      artId: "swu-db:3497416324",
+      setCode: "SOR",
+      collectorNumber: "406",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/406.png",
+    },
   ],
   abilities: [
     {

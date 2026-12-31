@@ -101,24 +101,13 @@ export const manxomeArmoire: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
                     kind: "sequence",
                     effects: [
                       {
-                        kind: "banish",
-                        player: "controller",
-                        selection: {
-                          id: "new-omen",
-                          kind: "choice",
-                          declared: "resolution",
-                          chooser: "controller",
-                          count: {
-                            kind: "exactly",
-                            amount: 1,
-                          },
-                          candidates: {
-                            kind: "card",
-                            zones: ["hand"],
-                            relationship: "zone-of",
-                            player: "controller",
-                          },
+                        kind: "banish-object",
+                        subject: {
+                          kind: "bound",
+                          binding: "new-omen",
                         },
+                        from: "hand",
+                        bindResultAs: "new-omen",
                       },
                       {
                         kind: "add-counter",

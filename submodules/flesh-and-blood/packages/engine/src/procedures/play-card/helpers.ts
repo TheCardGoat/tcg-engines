@@ -4,7 +4,7 @@ import { createPlayProcedure } from "../../kernel/event-journal.ts";
 import type { FabObjectSnapshot, FabProcessId } from "../../rules/events.ts";
 import type { FabRulesProcess } from "../../rules/process.ts";
 import { snapshotObject } from "../../rules/snapshots.ts";
-import { buildFabRulesView } from "../../rules/state-rules-view.ts";
+import { quotePaymentPitches } from "../../kernel/replacements/collect.ts";
 import type { FabPlayTiming } from "../../rules/legality-quotes.ts";
 
 export function createProcedureProcess(
@@ -13,6 +13,7 @@ export function createProcedureProcess(
   object: FabObjectSnapshot,
   from: "hand" | "arsenal" | "banished" | "deck" | "graveyard",
   resourceCost: number,
+  variableCostBase: number | "free" | undefined,
   actionPointCost: number,
   playTiming: FabPlayTiming,
   attackTarget: FabAttackTarget | null,
@@ -28,6 +29,7 @@ export function createProcedureProcess(
   additionalAttackTargets: readonly FabAttackTarget[] = [],
   banishCostInstanceId: string | null = null,
   playPermissionId = "base",
+  playLimits?: readonly import("../../rules/ability-limits.ts").FabPlayLimit[],
 ): FabRulesProcess {
   return {
     processId,
@@ -62,6 +64,7 @@ export function createProcedureProcess(
       object,
       from,
       playPermissionId,
+      ...(playLimits ? { playLimits } : {}),
       stage: "announce",
       declaredModes: [],
       modesDeclared: false,
@@ -74,6 +77,7 @@ export function createProcedureProcess(
       pitchedInstanceIds: [],
       effectCostPaid: false,
       resourceCost,
+      ...(variableCostBase !== undefined ? { variableCostBase } : {}),
       actionPointCost,
       playTiming,
       boost,
@@ -123,21 +127,11 @@ export function attackTargetSnapshot(
     : null;
 }
 
-export function paymentCandidates(
+export function playPaymentQuote(
   state: FabMatchState,
   actorId: string,
   playedInstanceId: string,
   alreadyPitched: readonly string[],
-): { instanceId: string; value: number }[] {
-  const view = buildFabRulesView(state);
-  return state.containers.zonesByPlayerId[actorId]!.hand.flatMap((instanceId) => {
-    const object = state.objects[instanceId];
-    const evaluated = object
-      ? view.object({ instanceId: object.instanceId, incarnation: object.incarnation })
-      : null;
-    const value = evaluated?.current.numeric.pitch ?? 0;
-    return instanceId !== playedInstanceId && !alreadyPitched.includes(instanceId) && value > 0
-      ? [{ instanceId, value }]
-      : [];
-  });
+) {
+  return quotePaymentPitches(state, actorId, [playedInstanceId, ...alreadyPitched], "either");
 }

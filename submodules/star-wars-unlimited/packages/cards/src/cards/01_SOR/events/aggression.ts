@@ -51,6 +51,14 @@ export const swuAggression = {
       rarity: "legendary",
       imageUrl: "https://cdn.starwarsunlimited.com//0132418en_Aggression_HYP_Foil_5e8f263f52.png",
     },
+    {
+      id: "8420688171",
+      artId: "swu-db:8420688171",
+      setCode: "SOR",
+      collectorNumber: "418",
+      rarity: "legendary",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/418.png",
+    },
   ],
   abilities: [
     {

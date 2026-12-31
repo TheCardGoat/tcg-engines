@@ -6,10 +6,7 @@ export const camiloMadrigalCenterStageI18n: Record<Languages, I18nProperties> = 
     version: "Center Stage",
     text: [
       {
-        title: "ENCORE!",
-      },
-      {
-        title: "ENCORE!",
+        title: "ENCORE! ENCORE!",
         description:
           "When this character is banished in a challenge, return this card to your hand.",
       },
@@ -18,17 +15,34 @@ export const camiloMadrigalCenterStageI18n: Record<Languages, I18nProperties> = 
   de: {
     name: "Camilo Madrigal",
     version: "Bühnen-Mittelpunkt",
-    text: "Zugabe! Zugabe! Wenn dieser Charakter durch eine Herausforderung verbannt wird, nimm ihn zurück auf deine Hand.",
+    text: [
+      {
+        title: "Zugabe! Zugabe!",
+        description:
+          "Wenn dieser Charakter durch eine Herausforderung verbannt wird, nimm ihn zurück auf deine Hand.",
+      },
+    ],
   },
   fr: {
     name: "Camilo Madrigal",
     version: "Sur le devant de la scène",
-    text: "Bis! Bis! Lorsque ce personnage est banni via un défi, renvoyez-le dans votre main.",
+    text: [
+      {
+        title: "Bis! Bis!",
+        description: "Lorsque ce personnage est banni via un défi, renvoyez-le dans votre main.",
+      },
+    ],
   },
   it: {
     name: "Camilo Madrigal",
     version: "Al Centro dell'Attenzione",
-    text: "Bis! Bis! Quando questo personaggio viene esiliato in una sfida, riprendi in mano questa carta.",
+    text: [
+      {
+        title: "Bis! Bis!",
+        description:
+          "Quando questo personaggio viene esiliato in una sfida, riprendi in mano questa carta.",
+      },
+    ],
   },
   es: {
     name: "Camilo Madrigal",

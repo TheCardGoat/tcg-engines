@@ -5,14 +5,14 @@
   "provenance": {
     "source": "fab-cube",
     "sourceUrl": "https://github.com/the-fab-cube/flesh-and-blood-cards",
-    "sourceRef": "usurp-the-shadow-throne",
+    "sourceRef": "outbreak",
     "locale": "it-IT",
-    "fetchedAt": "2026-09-11T04:33:18.000Z",
-    "sourceVersion": "9fb8c73011311720bc7add61fb8eaab00b131bc3",
+    "fetchedAt": "2026-11-30T05:00:55.000Z",
+    "sourceVersion": "f30ed316a87721f16cdbf6c4dda539290d362f2d",
     "sha256": "fa7f8e51f67a18ea7db56457c73ff9bbef557173537eafae5d7c6c27eb59f002",
     "productionEligible": false
   },
-  "catalogSha256": "5d08485a19fdcbd7c82f048a8626027bf3703241c189905f41059eb2f19d4c64",
+  "catalogSha256": "4b9a31dce947232166ede60cd5774a8265c0c75d8fb8a6dc2169b53799bf5766",
   "sets": [
     {
       "setId": "1HP",

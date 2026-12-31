@@ -44,7 +44,7 @@ export const geniePowersUnleashedP1: CharacterCard = {
       title: "Evasive",
     },
     {
-      title: "Phenomenal Cosmic Power!",
+      title: "PHENOMENAL COSMIC POWER!",
       description:
         "Whenever this character quests, you may play an action with cost 5 or less for free.",
     },

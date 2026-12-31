@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { miguelRiveraAccomplishedMusicianI18n } from "./026-miguel-rivera-accomplished-musician.i18n";
+
 import { shift } from "../../../helpers/abilities/shift";
 
 export const miguelRiveraAccomplishedMusician: CharacterCard = {
@@ -30,12 +31,16 @@ export const miguelRiveraAccomplishedMusician: CharacterCard = {
   willpower: 5,
   lore: 1,
   inkable: false,
+  externalIds: {
+    lorcast: "crd_130f5e6949934b20b54de494e6b00fab",
+    tcgPlayer: "722376",
+  },
   text: [
     {
-      title: "Shift 3 {I}",
+      title: "Shift 3",
     },
     {
-      title: "Transcendent Performance",
+      title: "TRANSCENDENT PERFORMANCE",
       description:
         "When you play this character, return a character card from your discard to your hand.",
     },

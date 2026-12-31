@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 import { CardStack } from "./CardStack";
 import { CardFace } from "./CardFace";
+import { CardGrid } from "./CardGrid";
 import { CardZone } from "./CardZone";
 import { DeckStackZone } from "./DeckStackZone";
 import { DiscardPileZone } from "./DiscardPileZone";
@@ -13,7 +14,7 @@ import { ResourceCardZone } from "./ResourceCardZone";
 import { SingleCardZone } from "./SingleCardZone";
 import { TabletopActionButton } from "./TabletopActionButton";
 import { TurnIndicator } from "./TurnIndicator";
-import { createSimulatorAnimationScope, DefaultSimulatorEntityVisual } from "../animation";
+import { createSimulatorAnimationScope } from "../animation";
 
 const visibleEntity: SimulatorEntity = {
   id: "visible-card",
@@ -38,6 +39,42 @@ const hiddenEntity: SimulatorEntity = {
   stats: [],
   traits: [],
 };
+
+describe("CardGrid accessible names", () => {
+  test("uses the visible title once and ignores matching hidden cards", () => {
+    const markup = renderToStaticMarkup(
+      <CardGrid
+        onSelect={() => {}}
+        showTitles
+        animated={false}
+        getCardLabel={(entity) => entity.title}
+        entities={[visibleEntity, { ...hiddenEntity, title: visibleEntity.title }]}
+      />,
+    );
+    expect(markup.match(/<button[^>]*aria-label="Visible Card"/g)).toHaveLength(1);
+  });
+  test("keeps both visual descriptions available for same-title choices", () => {
+    const variants = ["Blue pitch", "Red pitch"].map((pitch, index) => ({
+      ...visibleEntity,
+      id: `variant-${index}`,
+      accessibilityDescription: pitch,
+    }));
+    const markup = renderToStaticMarkup(
+      <CardGrid
+        onSelect={() => {}}
+        showTitles
+        getCardLabel={(entity) => entity.title}
+        animated={false}
+        entities={variants}
+      />,
+    );
+    expect(markup).not.toMatch(/<button[^>]*aria-label=/);
+    for (const variant of variants)
+      expect(markup).toContain(
+        `aria-label="Visible Card, character, player, ${variant.accessibilityDescription}"`,
+      );
+  });
+});
 
 describe("HandZone registered visual rendering", () => {
   test("uses the provider renderer without a per-zone render callback", () => {
@@ -74,6 +111,7 @@ describe("shared card interaction visuals", () => {
         entities={[visibleEntity]}
         entityCount={1}
         interactionStateFor={() => ({ kind: "selected", actionCount: 1 })}
+        onSelect={() => {}}
       />,
     );
     const targetable = renderToStaticMarkup(
@@ -106,7 +144,9 @@ function renderToStaticMarkup(node: ReactNode): string {
         getEntity: (state) => state.entity,
         getZone: () => null,
       }}
-      entityRenderer={DefaultSimulatorEntityVisual}
+      entityRenderer={({ entity, density, faceProps }) => (
+        <CardFace entity={entity} as="div" density={density} {...faceProps} />
+      )}
       viewerSeatId="player"
       animationSpeed="off"
     >
@@ -128,6 +168,35 @@ function zone(layoutHint: SimulatorZone["layoutHint"]): SimulatorZone {
     ...(layoutHint ? { layoutHint } : {}),
   };
 }
+
+describe("CardGrid button names", () => {
+  test("showing a caption preserves the renderer's owner and card details", () => {
+    const card = { ...visibleEntity, accessibilityDescription: "Blue pitch" };
+    const markup = renderToStaticMarkup(
+      <CardGrid entities={[card]} showTitles onSelect={() => {}} />,
+    );
+
+    expect(markup).not.toMatch(/<button[^>]*aria-label=/);
+    expect(markup).toContain("player, Blue pitch");
+  });
+
+  test("only visible cards use the requested label", () => {
+    const markup = renderToStaticMarkup(
+      <CardGrid
+        onSelect={() => {}}
+        entities={[visibleEntity, hiddenEntity]}
+        showTitles
+        getCardLabel={(entity) => {
+          expect(entity.face).toBe("public");
+          return entity.title;
+        }}
+      />,
+    );
+
+    expect(markup).toMatch(/<button[^>]*aria-label="Visible Card"/);
+    expect(markup).toContain('aria-label="Hidden card"');
+  });
+});
 
 describe("CardZone layout dispatch", () => {
   test("renders fan, row, stack, and default grid layouts from zone hints", () => {
@@ -203,10 +272,8 @@ describe("CardFace privacy boundary", () => {
     expect(markup).toContain('data-card-image-mode="no-text"');
     expect(markup).toContain('data-slice="top"');
     expect(markup).toContain('data-slice="bottom"');
-    expect(markup).toContain("background-size:100% auto");
-    expect(markup).toContain("background-position:center top");
-    expect(markup).toContain("background-position:center bottom");
-    expect(markup).not.toContain("<img");
+    expect(markup.match(/<img /g)).toHaveLength(2);
+    expect(markup).toContain('data-card-face-state="loading"');
   });
 });
 

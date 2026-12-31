@@ -17,7 +17,7 @@ export const fabPitchFamilies: FabPitchFamilyCatalog = {
         subtypes: [],
       },
       cost: 2,
-      defense: 3,
+      defense: 2,
     },
     variants: {
       yellow: {

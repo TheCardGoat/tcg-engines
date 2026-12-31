@@ -130,6 +130,8 @@ export function resumeFabEffectResolution(
     } else {
       process.effectTargets[continuation.effectPath.join(".")] = answer;
     }
+  } else if (answer.kind === "ordering") {
+    process.effectPartitions[continuation.effectPath.join(".")] = { order: answer.orderedIds };
   } else if (answer.kind === "partition") {
     process.effectPartitions[continuation.effectPath.join(".")] = answer.groups;
   } else if (answer.kind === "group-choice") {

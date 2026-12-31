@@ -44,7 +44,7 @@ ASCII BOARD (visual target):
 ┌─ PERMANENTS / TOKENS ────────────────────────────────────────┐
 │ Ash ×3                          (token stack)                │
 │ Aether Ashwing  1{p}/1{h}        under: Ash ×1  [phantasm]   │
-│ Azvolai         6{p}/6{h}        under: Ash ×2  [phantasm][a │
+│ Azvolai         2{p}/3{h}        under: Ash ×2  [phantasm][a │
 │ ← dragons are full ally cards; ash under them is material    │
 └──────────────────────────────────────────────────────────────┘
 ┌─ BANISHED ───────────────────────────────────────────────────┐
@@ -332,7 +332,7 @@ ASCII BOARD (visual target):
 └──────────────────────────────────────────────────────────────┘
 ┌─ PERMANENTS / TOKENS ────────────────────────────────────────┐
 │ Figment of Triumph   (unawakened)                            │
-│ Figment of Tenacity  (awakened → angel ally)                 │
+│ Metis, Archangel of Tenacity  (awakened ally)                │
 │ Spectral Shield ×1                                           │
 └──────────────────────────────────────────────────────────────┘
 ┌─ BANISHED ───────────────────────────────────────────────────┐
@@ -475,7 +475,7 @@ ASCII BOARD (visual target):
 │ (combo board — tokens optional)                              │
 └──────────────────────────────────────────────────────────────┘
 ┌─ BANISHED ───────────────────────────────────────────────────┐
-│ • Flic Flak (combo) FACE-UP  [may play this turn]            │
+│ • Hundred Winds (combo) FACE-UP  [may play this turn]        │
 └──────────────────────────────────────────────────────────────┘
 ┌─ PILES ──────────────────────────────────────────────────────┐
 │ Arsenal: (empty / face-down)                                 │
@@ -567,7 +567,7 @@ ASCII BOARD (visual target):
 │ status: [top-deck-peek: visible]                             │
 └──────────────────────────────────────────────────────────────┘
 ┌─ PERMANENTS / TOKENS ────────────────────────────────────────┐
-│ Teklo Foundry Heart (item, arena)                            │
+│ Teklo Pounder (item, arena)                                  │
 │ Hyper Driver steam ●●                                        │
 └──────────────────────────────────────────────────────────────┘
 ┌─ BANISHED ───────────────────────────────────────────────────┐

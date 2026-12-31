@@ -12,7 +12,7 @@ import {
   sourceZone,
   process,
   rejected,
-  activationPaymentCandidates,
+  activationPaymentQuote,
   asInstantActivationWaiver,
   effectiveActivationLimit,
   activationLimitUsageKey,
@@ -32,6 +32,7 @@ import {
   selectActivatedAbility,
   applyActivationTargetScope,
 } from "./quote.ts";
+import { isAttackActivation } from "../../../rules/continuous/runtime.ts";
 import { advanceFabActivationDeclarations } from "./declarations.ts";
 
 export function beginFabActivationProcedure(
@@ -146,6 +147,7 @@ export function beginFabActivationProcedure(
         ),
     );
   }
+  const isAttack = isAttackActivation(ability);
   // Apply continuous-effect-driven cost modifications, matching quoteFabActivation.
   costs.resources = Math.max(
     0,
@@ -158,6 +160,7 @@ export function beginFabActivationProcedure(
           incarnation: objectRecord.incarnation,
         },
         actorId,
+        ability,
       ),
   );
   if ((costs.destroySelf || costs.banishSelf) && !activationSelfMoveZones(ability).includes(zone))
@@ -235,7 +238,6 @@ export function beginFabActivationProcedure(
       );
     }
   }
-  const isAttack = ability.abilityType === "attack" || ability.effect.type === "attack-with";
   // CR 8.1.1d as-though-instant waiver (Snap Shot ELE041-043, fused): while an
   // allow/activate rule carrying the activate-additional-as-instant marker is
   // live for this object, its action/attack abilities may be activated any
@@ -303,12 +305,12 @@ export function beginFabActivationProcedure(
     );
   const maximumResources =
     player.resourcePoints +
-    activationPaymentCandidates(
+    activationPaymentQuote(
       current,
       actorId,
       costs.selfMoveToDeck || costs.discardSelf ? [instanceId] : [],
       "resources",
-    ).reduce((total, candidate) => total + candidate.value, 0);
+    ).total;
   if (maximumResources < costs.resources) {
     return rejected(
       current,
@@ -318,12 +320,12 @@ export function beginFabActivationProcedure(
   }
   const maximumChi =
     player.chiPoints +
-    activationPaymentCandidates(
+    activationPaymentQuote(
       current,
       actorId,
       costs.selfMoveToDeck || costs.discardSelf ? [instanceId] : [],
       "chi",
-    ).reduce((total, candidate) => total + candidate.value, 0);
+    ).total;
   if (maximumChi < costs.chi) {
     return rejected(
       current,

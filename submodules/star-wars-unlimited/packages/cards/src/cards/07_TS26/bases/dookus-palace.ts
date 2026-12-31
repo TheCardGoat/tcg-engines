@@ -9,6 +9,7 @@ export const swuDookusPalace = {
   id: "4631699773",
   rarity: "rare",
   aspects: ["command"],
+  traits: ["serenno"],
   types: ["base"],
   setId: {
     set: "TS26",

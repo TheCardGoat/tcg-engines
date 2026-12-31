@@ -5,9 +5,9 @@
   border: 1px solid rgb(var(--side-accent-rgb, 245 230 66) / 24%);
   background: var(--board-zone, #090b0f);
   transition:
-    background 0.15s,
-    border-color 0.15s,
-    box-shadow 0.15s;
+    background var(--tcg-motion-control, 0.15s),
+    border-color var(--tcg-motion-control, 0.15s),
+    box-shadow var(--tcg-motion-control, 0.15s);
 }
 
 .interactive {
@@ -34,7 +34,7 @@
 
 .zone.dropOver {
   background: rgb(245 230 66 / 12%);
-  animation: zone-pulse 1.4s ease-in-out infinite;
+  animation: zone-pulse 1.4s ease-in-out var(--tcg-motion-repeat, infinite);
 }
 
 @keyframes zone-pulse {

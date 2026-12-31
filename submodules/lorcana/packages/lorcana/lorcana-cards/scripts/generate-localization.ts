@@ -392,7 +392,12 @@ function generateLocaleLocalization(
 
   // Load localized Ravensburger data
   const ravensburgerData = loadRavensburgerJson(locale);
-  const cards = getAllCards(ravensburgerData);
+  const expansions = new Set(
+    ravensburgerData.card_sets.filter((set) => set.type === "EXPANSION").map((set) => set.id),
+  );
+  const cards = getAllCards(ravensburgerData).filter((card) =>
+    card.card_sets.some((set) => expansions.has(set)),
+  );
   console.log(`  📊 ${cards.length} cards to process`);
 
   // Generate localization using culture_invariant_id

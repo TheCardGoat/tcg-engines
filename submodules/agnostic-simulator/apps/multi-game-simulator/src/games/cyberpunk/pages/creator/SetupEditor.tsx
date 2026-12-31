@@ -1,3 +1,7 @@
+import {
+  CyberpunkCardFace,
+  cyberpunkCatalogCardProps,
+} from "../../components/GameBoard/CyberpunkCardFace";
 import { useState } from "react";
 import {
   Button,
@@ -574,10 +578,7 @@ export function SetupEditor({
       <DragOverlay>
         {dragging && (
           <div className={classes.dragCard}>
-            <img
-              src={cardById.get(dragging.id)?.imageUrl}
-              alt={cardById.get(dragging.id)?.displayName}
-            />
+            <CyberpunkCardFace {...cyberpunkCatalogCardProps(cardById.get(dragging.id))} />
           </div>
         )}
       </DragOverlay>
@@ -617,7 +618,7 @@ function EditorCard({
         onClick={onSelect}
         style={{ opacity: drag.isDragging ? 0.35 : 1 }}
       >
-        <img src={card?.imageUrl} alt="" loading="lazy" draggable={false} />
+        <CyberpunkCardFace {...cyberpunkCatalogCardProps(card)} imageLoading="lazy" />
         <span>{card?.displayName}</span>
         {entry && (
           <small>
@@ -631,16 +632,17 @@ function EditorCard({
           </small>
         )}
       </button>
-      {entry?.gearIds.map((id, index) => (
-        <img
-          className={classes.gear}
-          key={`${id}-${index}`}
-          src={cardById.get(id)?.imageUrl}
-          alt={`Attached ${cardById.get(id)?.displayName}`}
-          title={cardById.get(id)?.displayName}
-          draggable={false}
-        />
-      ))}
+      {entry?.gearIds.map((id, index) => {
+        const attached = cardById.get(id);
+        return (
+          <div className={classes.gear} key={`${id}-${index}`} title={attached?.displayName}>
+            <CyberpunkCardFace
+              {...cyberpunkCatalogCardProps(attached, `Attached ${attached?.displayName}`)}
+              imageLoading="lazy"
+            />
+          </div>
+        );
+      })}
     </div>
   );
 }

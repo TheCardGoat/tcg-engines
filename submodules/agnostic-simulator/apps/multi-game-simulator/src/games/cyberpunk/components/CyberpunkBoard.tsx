@@ -124,7 +124,9 @@ export function CyberpunkBoard({ fixture, onSubmitInteraction }: SimulatorRender
             <AttackSelectionProvider>
               <MoveSelectionProvider>
                 <DragDropProvider>
-                  <CyberpunkCardContextController fixture={fixture}>
+                  {/* A seat change must discard the previous hand and card actions
+                      immediately. Exit animations only apply within the same seat. */}
+                  <CyberpunkCardContextController key={humanSide} fixture={fixture}>
                     <BoardCorrectionStrip />
                     <DropDispatchBridge />
                     <SelectionReset side={humanSide} />

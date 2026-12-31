@@ -1,17 +1,22 @@
 import { describe, expect, it } from "bun:test";
-import { LorcanaMultiplayerTestEngine } from "@tcg/lorcana-engine/testing";
+import { LorcanaMultiplayerTestEngine, createMockCharacter } from "@tcg/lorcana-engine/testing";
 import { snowWhiteLostInTheForest } from "./023-snow-white-lost-in-the-forest";
-import { gastonBaritoneBully } from "./008-gaston-baritone-bully";
+const damagedCharacter = createMockCharacter({
+  id: "snow-white-damaged-ally",
+  name: "Damaged ally",
+  cost: 1,
+  willpower: 5,
+});
 
 describe("Snow White - Lost in the Forest", () => {
   it("I WON'T HURT YOU - removes up to 2 damage from chosen character", () => {
     const testEngine = LorcanaMultiplayerTestEngine.createWithFixture({
-      play: [{ card: gastonBaritoneBully, damage: 3 }],
+      play: [{ card: damagedCharacter, damage: 3 }],
       hand: [{ card: snowWhiteLostInTheForest }],
-      inkwell: Array.from({ length: 5 }).map(() => ({ card: gastonBaritoneBully })),
+      inkwell: Array.from({ length: 5 }).map(() => ({ card: damagedCharacter })),
     });
 
-    const gastonId = testEngine.findCardInstanceId(gastonBaritoneBully, "play");
+    const damagedId = testEngine.findCardInstanceId(damagedCharacter, "play");
 
     expect(testEngine.asPlayerOne().playCard(snowWhiteLostInTheForest)).toBeSuccessfulCommand();
 
@@ -20,21 +25,21 @@ describe("Snow White - Lost in the Forest", () => {
     ).toBeSuccessfulCommand();
 
     expect(
-      testEngine.asPlayerOne().resolveNextPending({ targets: [gastonId] }),
+      testEngine.asPlayerOne().resolveNextPending({ targets: [damagedId] }),
     ).toBeSuccessfulCommand();
 
-    const gaston = testEngine.asServer().getCard(gastonId);
-    expect(gaston.damage).toBe(1); // 3 - 2 = 1
+    const damaged = testEngine.asServer().getCard(damagedId);
+    expect(damaged.damage).toBe(1); // 3 - 2 = 1
   });
 
   it("I WON'T HURT YOU - player may decline the optional effect", () => {
     const testEngine = LorcanaMultiplayerTestEngine.createWithFixture({
-      play: [{ card: gastonBaritoneBully, damage: 3 }],
+      play: [{ card: damagedCharacter, damage: 3 }],
       hand: [{ card: snowWhiteLostInTheForest }],
-      inkwell: Array.from({ length: 5 }).map(() => ({ card: gastonBaritoneBully })),
+      inkwell: Array.from({ length: 5 }).map(() => ({ card: damagedCharacter })),
     });
 
-    const gastonId = testEngine.findCardInstanceId(gastonBaritoneBully, "play");
+    const damagedId = testEngine.findCardInstanceId(damagedCharacter, "play");
 
     expect(testEngine.asPlayerOne().playCard(snowWhiteLostInTheForest)).toBeSuccessfulCommand();
 
@@ -48,7 +53,7 @@ describe("Snow White - Lost in the Forest", () => {
     ).toBeSuccessfulCommand();
 
     // Damage is unchanged because the player declined the optional
-    const gaston = testEngine.asServer().getCard(gastonId);
-    expect(gaston.damage).toBe(3);
+    const damaged = testEngine.asServer().getCard(damagedId);
+    expect(damaged.damage).toBe(3);
   });
 });

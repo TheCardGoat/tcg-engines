@@ -23,7 +23,6 @@ async function exercise(
   const previous = motionGlobal.__TCG_TEST_DISABLE_SIMULATOR_MOTION__;
   motionGlobal.__TCG_TEST_DISABLE_SIMULATOR_MOTION__ = mode === "reduced";
   vi.stubGlobal("requestAnimationFrame", () => 1);
-  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
     new DOMRect(100, 100, 80, 120),

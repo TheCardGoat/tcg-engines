@@ -88,7 +88,7 @@ export const silvieWildsWhisperer: GrandArchiveCard<GrandArchiveAbilityDefinitio
             },
             duration: {
               kind: "for-next-event",
-              event: "object-entered-field",
+              event: "card-activated",
               expires: {
                 kind: "this-turn",
               },

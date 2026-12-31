@@ -5,7 +5,7 @@ export const op03BellMere051: CharacterCard = {
   id: "OP03-051",
   canonicalId: "OP03-051",
   slug: "bell-mere/op03-051",
-  name: "Bell-mere",
+  name: "Bell-mère",
   printings: [
     {
       id: "OP03-051",

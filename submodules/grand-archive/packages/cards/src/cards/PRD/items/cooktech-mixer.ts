@@ -66,34 +66,56 @@ export const cooktechMixer: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
           text: "Sacrifice CookTech Mixer and a Powercell: Deal 3 damage to each champion and draw a card into your memory.",
           activation: "ability",
           cost: {
-            kind: "select-and-sacrifice",
-            player: "controller",
-            count: {
-              kind: "exactly",
-              amount: 1,
-            },
-            bindResultAs: "sacrificed-object",
-            filter: {
-              kind: "subtype",
-              oneOf: ["POWERCELL"],
-            },
-          },
-          effect: {
-            kind: "deal-damage",
-            source: {
-              kind: "source",
-            },
-            recipient: {
-              kind: "each",
-              collection: {
-                zones: ["field"],
-                filter: {
-                  kind: "type",
-                  oneOf: ["CHAMPION"],
+            kind: "all",
+            costs: [
+              {
+                kind: "sacrifice",
+                subject: {
+                  kind: "source",
                 },
               },
-            },
-            amount: 3,
+              {
+                kind: "select-and-sacrifice",
+                player: "controller",
+                count: {
+                  kind: "exactly",
+                  amount: 1,
+                },
+                bindResultAs: "sacrificed-object",
+                filter: {
+                  kind: "subtype",
+                  oneOf: ["POWERCELL"],
+                },
+              },
+            ],
+          },
+          effect: {
+            kind: "sequence",
+            effects: [
+              {
+                kind: "deal-damage",
+                source: {
+                  kind: "source",
+                },
+                recipient: {
+                  kind: "each",
+                  collection: {
+                    zones: ["field"],
+                    filter: {
+                      kind: "type",
+                      oneOf: ["CHAMPION"],
+                    },
+                  },
+                },
+                amount: 3,
+              },
+              {
+                kind: "draw",
+                player: "controller",
+                amount: 1,
+                to: "memory",
+              },
+            ],
           },
         },
       ],

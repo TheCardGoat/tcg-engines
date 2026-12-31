@@ -20,11 +20,8 @@ export const brandWithCinderclaw = definePitchFamily(fabPitchFamilies["brand-wit
         },
         duration: "this-combat-chain",
         appliesTo: {
-          next: {
-            typeBox: {
-              subtypes: ["Attack"],
-            },
-          },
+          next: {},
+          events: ["attack"],
         },
       },
     },

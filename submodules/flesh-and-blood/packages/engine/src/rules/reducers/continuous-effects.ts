@@ -132,9 +132,10 @@ export function reduceContinuousEffectEvent(
           ...future,
           remaining: event.data.latched ? future.remaining - 1 : future.remaining,
           observedSubjects: [...future.observedSubjects, event.data.subject],
-          latchedSubjects: event.data.latched
-            ? [...future.latchedSubjects, event.data.subject]
-            : future.latchedSubjects,
+          latchedSubjects:
+            event.data.latched && !event.data.paidActivation
+              ? [...future.latchedSubjects, event.data.subject]
+              : future.latchedSubjects,
         },
       };
       return { state };

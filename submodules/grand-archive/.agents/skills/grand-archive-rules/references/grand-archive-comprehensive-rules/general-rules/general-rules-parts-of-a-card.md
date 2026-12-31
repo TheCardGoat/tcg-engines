@@ -4,7 +4,6 @@ official_source:
   url: "https://rules.gatcg.com/general-rules/general-rules-parts-of-a-card"
   relation: "current_index"
 ---
-
 # General Rules - Parts of a Card
 
 General Rules:
@@ -14,10 +13,10 @@ General Rules:
 
 The following pages discuss these topics:
 
-* [Name](/general-rules/general-rules-parts-of-a-card/parts-of-a-card-name.md)
-* [Cost](/general-rules/general-rules-parts-of-a-card/parts-of-a-card-cost.md)
-* [Typeline](/general-rules/general-rules-parts-of-a-card/parts-of-a-card-typeline.md)
-* [Element](/general-rules/general-rules-parts-of-a-card/parts-of-a-card-element.md)
-* [Stats](/general-rules/general-rules-parts-of-a-card/parts-of-a-card-stats.md)
-* [Text Box](/general-rules/general-rules-parts-of-a-card/parts-of-a-card-text-box.md)
-* [Border Information](/general-rules/general-rules-parts-of-a-card/parts-of-a-card-border-information.md)
+* [Name](https://rules.gatcg.com/general-rules/general-rules-parts-of-a-card/parts-of-a-card-name.md)
+* [Cost](https://rules.gatcg.com/general-rules/general-rules-parts-of-a-card/parts-of-a-card-cost.md)
+* [Typeline](https://rules.gatcg.com/general-rules/general-rules-parts-of-a-card/parts-of-a-card-typeline.md)
+* [Element](https://rules.gatcg.com/general-rules/general-rules-parts-of-a-card/parts-of-a-card-element.md)
+* [Stats](https://rules.gatcg.com/general-rules/general-rules-parts-of-a-card/parts-of-a-card-stats.md)
+* [Text Box](https://rules.gatcg.com/general-rules/general-rules-parts-of-a-card/parts-of-a-card-text-box.md)
+* [Border Information](https://rules.gatcg.com/general-rules/general-rules-parts-of-a-card/parts-of-a-card-border-information.md)

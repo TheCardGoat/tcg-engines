@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { LorcanaMultiplayerTestEngine, createMockCharacter } from "@tcg/lorcana-engine/testing";
+import { mufasaBetrayedLeader } from "../../002/characters/014-mufasa-betrayed-leader";
 import { bodyguard } from "../../../helpers/abilities/bodyguard";
 import { meridaWispConjurer } from "./050-merida-wisp-conjurer";
 
@@ -151,6 +152,38 @@ describe("Merida - Wisp Conjurer", () => {
     ).toBeSuccessfulCommand();
 
     expect(testEngine.asPlayerOne()).toHaveZoneCounts({ play: 3, hand: 6, deck: 0 });
+  });
+
+  // CR 6.2.1–3. The turn restriction is part of the trigger condition.
+  it("does not offer Beckon when Mufasa plays a character on the opponent's turn", () => {
+    const attacker = createMockCharacter({
+      id: "beckon-attacker",
+      name: "Challenger",
+      cost: 3,
+      strength: 4,
+      willpower: 6,
+    });
+    const game = LorcanaMultiplayerTestEngine.createWithFixture(
+      { play: [attacker] },
+      {
+        play: [meridaWispConjurer, { card: mufasaBetrayedLeader, exerted: true }],
+        deck: [beckonDraw, bodyguardEntrant],
+      },
+    );
+    const defender = game.asPlayerTwo();
+    expect(game.asPlayerOne().challenge(attacker, mufasaBetrayedLeader)).toBeSuccessfulCommand();
+    expect(
+      defender.resolvePendingByCard(mufasaBetrayedLeader, { resolveOptional: true }),
+    ).toBeSuccessfulCommand();
+    expect(
+      defender.resolveNextPending({
+        destinations: [{ zone: "play", cards: [bodyguardEntrant] }],
+      }),
+    ).toBeSuccessfulCommand();
+    expect(defender.getCardZone(bodyguardEntrant)).toBe("play");
+    expect(defender.isExerted(bodyguardEntrant)).toBe(true);
+    expect(defender.getBagCount()).toBe(0);
+    expect(game.asServer().getCardZone(beckonDraw)).toBe("deck");
   });
 
   it("may draw a card when a Bodyguard character enters play exerted", () => {

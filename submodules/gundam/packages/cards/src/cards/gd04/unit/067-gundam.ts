@@ -57,7 +57,7 @@ export const gd04Gundam067: UnitCard = {
   hp: 4,
   linkCondition: "[Loran Cehack]",
   effect:
-    "【Activate･Main】【Once per Turn】①：Choose 1 Unit card with <Repair>/<Breach>/<First Strike>/<Support>/<High-Maneuver>/<Suppression>/<Blocker> from your trash. During this turn, this Unit gets AP+1 and all <Repair>/<Breach>/<First Strike>/<Support>/<High-Maneuver>/<Suppression>/<Blocker> on that Unit card.",
+    "【Activate･Main】【Once per Turn】①：Choose 1 Unit card with <Repair>/<Breach>/<First Strike>/<Support>/<High-Maneuver>/<Suppression>/<Blocker> from any player's trash. During this turn, this Unit gets AP+1 and all <Repair>/<Breach>/<First Strike>/<Support>/<High-Maneuver>/<Suppression>/<Blocker> on that Unit card.",
   effects: [
     {
       type: "activated",
@@ -90,7 +90,7 @@ export const gd04Gundam067: UnitCard = {
             action: "copyKeywordEffects",
             duration: "thisTurn",
             source: {
-              owner: "friendly",
+              owner: "any",
               cardType: "unit",
               zone: "trash",
               count: 1,
@@ -117,7 +117,7 @@ export const gd04Gundam067: UnitCard = {
         },
       ],
       sourceText:
-        "【Activate·Main】【Once per Turn】①：Choose 1 Unit card with <Repair>/<Breach>/<First Strike>/<Support>/<High-Maneuver>/<Suppression>/<Blocker> from your trash. During this turn, this Unit gets AP+1 and all <Repair>/<Breach>/<First Strike>/<Support>/<High-Maneuver>/<Suppression>/<Blocker> on that Unit card.",
+        "【Activate·Main】【Once per Turn】①：Choose 1 Unit card with <Repair>/<Breach>/<First Strike>/<Support>/<High-Maneuver>/<Suppression>/<Blocker> from any player's trash. During this turn, this Unit gets AP+1 and all <Repair>/<Breach>/<First Strike>/<Support>/<High-Maneuver>/<Suppression>/<Blocker> on that Unit card.",
     },
   ] as CardEffect[],
   keywordEffects: [],

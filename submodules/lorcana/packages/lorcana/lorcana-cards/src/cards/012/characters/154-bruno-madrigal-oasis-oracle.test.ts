@@ -123,7 +123,16 @@ describe("Bruno Madrigal - Oasis Oracle", () => {
       expect(
         testEngine
           .asPlayerOne()
-          .resolvePendingByCard(brunoMadrigalOasisOracle, { resolveOptional: false }),
+          .resolvePendingByCard(brunoMadrigalOasisOracle, { resolveOptional: true }),
+      ).toBeSuccessfulCommand();
+      // CR 6.1.1 and 6.1.13.2: declining does not consume a once-per-turn use.
+      expect(
+        testEngine.asPlayerOne().resolveNextPending({
+          destinations: [
+            { zone: "hand", cards: [secondCard] },
+            { zone: "deck-bottom", cards: [topCard] },
+          ],
+        }),
       ).toBeSuccessfulCommand();
       expect(testEngine.asPlayerOne().getBagCount()).toBe(0);
 

@@ -1,5 +1,24 @@
-import { hasFeature } from "../auth/features";
 import type { AuthUser } from "../auth/types";
+
+/** Guest accounts are eligible regardless of subscription metadata. */
+export function accountAllowsAds(
+  tier: unknown,
+  expiresAt?: unknown,
+  isAnonymous?: unknown,
+): boolean {
+  if (isAnonymous === true) return true;
+  if (tier === "free") return true;
+  // Unknown tiers and paid tiers without a valid expiration keep ads off.
+  if (tier !== "tier2" && tier !== "tier3" && tier !== "tier4") return false;
+
+  const expiration =
+    expiresAt instanceof Date
+      ? expiresAt.getTime()
+      : typeof expiresAt === "string"
+        ? Date.parse(expiresAt)
+        : NaN;
+  return expiration <= Date.now();
+}
 
 export type AdFreeUserState = {
   /** true = user should see ads; false = ad-free; undefined = not yet loaded */
@@ -15,8 +34,6 @@ export type AdFreeUserState = {
  * so ad scripts never attempt to mount. The client layout should compute this
  * via `$derived` from the hydrated `authSession`, keeping subscription state
  * consistent between SSR and CSR.
- *
- * Anonymous and free users see ads. Paid members are ad-free (see FEATURES.adFree).
  */
 export function computeAdFreeState(user: AuthUser | null, isLoading: boolean): AdFreeUserState {
   if (typeof window === "undefined") {
@@ -27,5 +44,10 @@ export function computeAdFreeState(user: AuthUser | null, isLoading: boolean): A
     return { showAds: undefined, isLoaded: false };
   }
 
-  return { showAds: !hasFeature(user, "adFree"), isLoaded: true };
+  return {
+    showAds:
+      !user ||
+      accountAllowsAds(user.subscriptionTier, user.subscriptionExpiresAt, user.isAnonymous),
+    isLoaded: true,
+  };
 }

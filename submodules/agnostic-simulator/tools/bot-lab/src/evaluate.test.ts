@@ -170,4 +170,25 @@ describe("unified evaluation", () => {
       "matching information policies",
     );
   });
+
+  test("an explicit cross-policy comparison runs diagnostically but never promotes", async () => {
+    const adapter = fakeAdapter();
+    adapter.getCandidateDescriptor = () => ({
+      ...publicStrategy("candidate"),
+      informationPolicy: "oracle",
+    });
+    const report = await evaluateCandidate({ adapter, manifest, allowCrossPolicy: true });
+    expect(report.verdict).toBe("inconclusive");
+    expect(report.verdictReasons.join("; ")).toContain("oracle differs from baseline public");
+    expect(report.verdictReasons.join("; ")).toContain("not a promotion input");
+    // The diagnostic statistics are still computed.
+    expect(report.summary.matches).toBe(4);
+    expect(report.summary.blocks).toBe(2);
+    expect(report.summary.meanPairedImprovement).toBeGreaterThan(0);
+    expect(report.summary.confidenceInterval.level).toBe(0.95);
+    // Promote must refuse the report through both of its independent guards.
+    expect(() => planPromotion({ adapter, report })).toThrow(
+      "Promotion information policies do not match",
+    );
+  });
 });

@@ -36,6 +36,22 @@ export const swuDathomiriMagicks = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010104_EN_Dathomiri_Magicks_4f142e543a.png",
     },
+    {
+      id: "2184488946",
+      artId: "swu-db:2184488946",
+      setCode: "ASH",
+      collectorNumber: "606",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/606.png",
+    },
+    {
+      id: "9712810145",
+      artId: "swu-db:9712810145",
+      setCode: "ASH",
+      collectorNumber: "368",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/368.png",
+    },
   ],
   abilities: [
     ability.action({

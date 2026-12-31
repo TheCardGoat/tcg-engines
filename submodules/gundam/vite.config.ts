@@ -4,13 +4,14 @@ import { defineConfig } from "vite-plus";
 const isWorkspaceRoot = resolve(process.cwd()) === import.meta.dirname;
 
 export default defineConfig({
-  staged: {
-    "*": "vp check --fix",
-  },
   fmt: {
-    ignorePatterns: ["**/dist/**", "**/build/**", "**/.turbo/**", "railway.json"],
+    ignorePatterns: [
+      "**/dist/**",
+      "**/build/**",
+      "**/.turbo/**",
+      "generated/tcg-knowledge-cards.json",
+    ],
   },
-  lint: { options: { typeAware: true, typeCheck: true } },
   test: {
     exclude: ["**/node_modules/**", "**/dist/**", "**/e2e/**"],
   },
@@ -18,7 +19,7 @@ export default defineConfig({
     ...(isWorkspaceRoot ? { cache: { tasks: true, scripts: false } } : {}),
     tasks: {
       "ci:check": {
-        command: "vp fmt --check && vp lint && pnpm exec turbo run test",
+        command: "bun fmt --no-script --check && bun lint --no-script && pnpm exec turbo run test",
         cache: false,
       },
       "ci:full": {

@@ -23,11 +23,8 @@ export const secondSwing = definePitchFamily(fabPitchFamilies["second-swing"], {
         },
         duration: "this-turn",
         appliesTo: {
-          next: {
-            typeBox: {
-              subtypes: ["Attack"],
-            },
-          },
+          next: {},
+          events: ["attack"],
         },
       },
     },

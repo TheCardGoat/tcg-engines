@@ -953,6 +953,8 @@ function hasValidDelayedTriggers(value: unknown): boolean {
       }
       const expiry = policy.expiresAt;
       switch (expiry.kind) {
+        case "game":
+          return true;
         case "turn":
           return typeof expiry.turnNumber === "number";
         case "phase":

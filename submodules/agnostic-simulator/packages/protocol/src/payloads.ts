@@ -54,6 +54,7 @@ export interface PlayerVisualSettings {
 }
 
 export interface PendingProposal {
+  reason?: string;
   actionType:
     | "cancel_match"
     | "undo"
@@ -62,7 +63,7 @@ export interface PendingProposal {
     | "disable_manual_mode";
   senderPlayerId: string;
   deadline: number;
-  undoScope?: "last_move" | "turn_start";
+  undoScope?: "last_move" | "turn_start" | "forward";
 }
 
 export interface GameJoinedPayload {
@@ -78,6 +79,8 @@ export interface GameJoinedPayload {
   players: { id: string; connected: boolean; disconnectedAt?: string }[];
   playerVisualSettings?: Record<string, PlayerVisualSettings>;
   pendingProposal?: PendingProposal;
+  /** Authoritative correction permission restored when a player rejoins. */
+  manualModeEnabled?: boolean;
   interactionView?: EngineInteractionView;
   /** Whether the seated recipient may undo the latest authoritative move. */
   undoable?: boolean;
@@ -348,13 +351,14 @@ export interface PlayerActivityPayload {
 // --- Proposal (bilateral consent) payloads ---
 
 export interface ProposalReceivedPayload {
+  reason?: string;
   gameId: string;
   matchId: string;
   actionType: string;
   senderPlayerId: string;
   deadline: number;
   /** Undo granularity. Omitted for non-undo and legacy last-move requests. */
-  undoScope?: "last_move" | "turn_start";
+  undoScope?: "last_move" | "turn_start" | "forward";
 }
 
 export interface ProposalResolvedPayload {
@@ -362,28 +366,29 @@ export interface ProposalResolvedPayload {
   matchId: string;
   actionType: string;
   resolution: "accepted" | "declined" | "failed";
-  undoScope?: "last_move" | "turn_start";
+  undoScope?: "last_move" | "turn_start" | "forward";
 }
 
 export interface ProposalExpiredPayload {
   gameId: string;
   matchId: string;
   actionType: string;
-  undoScope?: "last_move" | "turn_start";
+  undoScope?: "last_move" | "turn_start" | "forward";
 }
 
 /**
- * Tournament/event progression broadcast.
+ * Tournament/event progression message.
  *
- * Fired into every socket subscribed to `event:{eventId}` whenever the
- * `TournamentMessagingService` publishes a lifecycle event (round
- * started/completed, match result, bracket advancement, registration
- * change, etc.). The `messageType` discriminates the underlying state
- * change; `payload` carries the message-type-specific fields.
+ * The competition execution service sends this to the affected user's
+ * sockets (`general-api/src/modules/competition/execution-service.ts`) when
+ * it publishes a lifecycle notice (round started/completed, match result,
+ * tournament completed). The `messageType` discriminates the underlying
+ * state change; `payload` carries the message-type-specific fields.
  *
- * Clients on a live-event page should subscribe via `subscribe_event` on
- * connection, then dispatch on `messageType` to update bracket / standings
- * / "now playing" UI in real time.
+ * Delivery is per user. The legacy tournament module's fan-out into
+ * `event:{eventId}` rooms, and the subscribe/unsubscribe messages that
+ * joined them, are gone; clients refresh bracket / standings / "now playing"
+ * UI on receipt.
  */
 export interface TournamentUpdatePayload {
   eventId: string;
@@ -398,13 +403,6 @@ export interface TournamentUpdatePayload {
     | "registration_update";
   timestamp: string;
   payload: Record<string, unknown>;
-}
-
-/** Acknowledges a `subscribe_event` / `unsubscribe_event` call. */
-export interface EventSubscriptionAckPayload {
-  eventId: string;
-  subscribed: boolean;
-  correlationId: string;
 }
 
 export interface FriendMessagePayload {

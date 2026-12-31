@@ -35,7 +35,7 @@ export const ursulaDeceiverD23: CharacterCard = {
   },
   text: [
     {
-      title: "You'll Never Even Miss It",
+      title: "YOU'LL NEVER EVEN MISS IT",
       description:
         "When you play this character, chosen opponent reveals their hand and discards a song card of your choice.",
     },

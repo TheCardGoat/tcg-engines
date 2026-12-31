@@ -4,9 +4,8 @@
  */
 
 import type { PlayerId } from "@tcg-engines/naruto-engine";
-import { CardInteractionFrame } from "@tcg/simulator-ui";
+import { CardInteractionFrame, TabletopCounterBadge } from "@tcg/simulator-ui";
 
-import { cardImageUrl } from "../projection/labels.ts";
 import type { CharacterView } from "../projection/projectSimulator.ts";
 import { PillRow } from "./PillRow.tsx";
 import animations from "./animations.module.css";
@@ -65,44 +64,53 @@ export function CharacterCard({ character, owner, side, kit }: CharacterCardProp
         <CardInteractionFrame state={interactionState}>
           <NarutoCardImage
             className={classes.cardArt}
-            src={cardImageUrl(character.cardId)}
-            alt=""
-            draggable={false}
-            fallbackLabel={character.name}
+            cardId={character.cardId}
+            title={character.name}
           />
           <ActionBadges pills={availablePills} />
         </CardInteractionFrame>
-        {character.chainLink !== null ? (
-          <span
+        {character.chainLink !== null && (
+          <TabletopCounterBadge
+            variant="marker"
+            label="Chain"
+            value={character.chainLink}
             className={`${classes.statChip} ${classes.chainBadge}`}
             data-chain={character.chainLink}
-          >
-            {character.chainLink}
-          </span>
-        ) : null}
-        {character.powerBonus > 0 ? (
-          <span className={`${classes.statChip} ${classes.bonusBadge}`}>
-            +{character.powerBonus}
-          </span>
-        ) : null}
-        {character.damage > 0 ? (
-          <span
+          />
+        )}
+        {character.powerBonus > 0 && (
+          <TabletopCounterBadge
+            variant="marker"
+            label="Power bonus"
+            value={`+${character.powerBonus}`}
+            className={`${classes.statChip} ${classes.bonusBadge}`}
+          />
+        )}
+        {character.damage > 0 && (
+          <TabletopCounterBadge
+            variant="marker"
             key={character.damage}
+            label="Damage"
+            value={character.damage}
             className={`${classes.statChip} ${classes.damageBadge} ${animations.damagePop}`}
             data-damage={character.damage}
           >
             -{character.damage}
-          </span>
-        ) : null}
-        <span
+          </TabletopCounterBadge>
+        )}
+        <TabletopCounterBadge
+          variant="marker"
+          label="Power"
+          value={character.power}
           className={`${classes.statChip} ${classes.powerChip}`}
           data-testid={`naruto-power-${character.uid}`}
-        >
-          {character.power}
-        </span>
-        <span className={`${classes.statChip} ${classes.healthChip}`}>
-          {Math.max(0, character.health - character.damage)}/{character.health}
-        </span>
+        />
+        <TabletopCounterBadge
+          variant="marker"
+          label="Health"
+          value={`${Math.max(0, character.health - character.damage)}/${character.health}`}
+          className={`${classes.statChip} ${classes.healthChip}`}
+        />
         <span className={classes.cardName}>{character.name}</span>
       </button>
       <PillRow pills={pills} onPill={kit.onPill} />

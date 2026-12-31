@@ -6,8 +6,8 @@ export const akelaForestRunnerI18n: Record<Languages, I18nProperties> = {
     version: "Forest Runner",
     text: [
       {
-        title: "AHEAD OF THE PACK 1",
-        description: "{I} — This character gets +1 {S} this turn.",
+        title: "AHEAD OF THE PACK",
+        description: "1 {I} — This character gets +1 {S} this turn.",
       },
     ],
   },

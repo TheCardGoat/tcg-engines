@@ -35045,5 +35045,3789 @@
       "set": "set13",
       "cardNumber": 202
     }
+  },
+  "set14-001": {
+    "printingId": "set14-001",
+    "canonicalId": "ci_CJC",
+    "shortId": "CJC",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 1
+    }
+  },
+  "set14-002": {
+    "printingId": "set14-002",
+    "canonicalId": "ci_Qe1",
+    "shortId": "Qe1",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 2
+    }
+  },
+  "set14-003": {
+    "printingId": "set14-003",
+    "canonicalId": "ci_kSA",
+    "shortId": "kSA",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 3
+    }
+  },
+  "set14-004": {
+    "printingId": "set14-004",
+    "canonicalId": "ci_eeA",
+    "shortId": "eeA",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 4
+    }
+  },
+  "set14-005": {
+    "printingId": "set14-005",
+    "canonicalId": "ci_C4O",
+    "shortId": "C4O",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 5
+    }
+  },
+  "set14-006": {
+    "printingId": "set14-006",
+    "canonicalId": "ci_gjQ",
+    "shortId": "gjQ",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 6
+    }
+  },
+  "set14-007": {
+    "printingId": "set14-007",
+    "canonicalId": "ci_5Wa",
+    "shortId": "5Wa",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 7
+    }
+  },
+  "set14-008": {
+    "printingId": "set14-008",
+    "canonicalId": "ci_cuZ",
+    "shortId": "cuZ",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 8
+    }
+  },
+  "set14-009": {
+    "printingId": "set14-009",
+    "canonicalId": "ci_SRT",
+    "shortId": "SRT",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 9
+    }
+  },
+  "set14-010": {
+    "printingId": "set14-010",
+    "canonicalId": "ci_Xnj",
+    "shortId": "Xnj",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 10
+    }
+  },
+  "set14-011": {
+    "printingId": "set14-011",
+    "canonicalId": "ci_gFZ",
+    "shortId": "gFZ",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 11
+    }
+  },
+  "set14-012": {
+    "printingId": "set14-012",
+    "canonicalId": "ci_KR4",
+    "shortId": "KR4",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 12
+    }
+  },
+  "set14-013": {
+    "printingId": "set14-013",
+    "canonicalId": "ci_gFC",
+    "shortId": "gFC",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 13
+    }
+  },
+  "set14-014": {
+    "printingId": "set14-014",
+    "canonicalId": "ci_IsT",
+    "shortId": "IsT",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 14
+    }
+  },
+  "set14-015": {
+    "printingId": "set14-015",
+    "canonicalId": "ci_Hfj",
+    "shortId": "Hfj",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 15
+    }
+  },
+  "set14-016": {
+    "printingId": "set14-016",
+    "canonicalId": "ci_itE",
+    "shortId": "itE",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 16
+    }
+  },
+  "set14-017": {
+    "printingId": "set14-017",
+    "canonicalId": "ci_Vq1",
+    "shortId": "Vq1",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 17
+    }
+  },
+  "set14-018": {
+    "printingId": "set14-018",
+    "canonicalId": "ci_eff",
+    "shortId": "eff",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 18
+    }
+  },
+  "set14-019": {
+    "printingId": "set14-019",
+    "canonicalId": "ci_EoX",
+    "shortId": "EoX",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 19
+    }
+  },
+  "set14-020": {
+    "printingId": "set14-020",
+    "canonicalId": "ci_V8L",
+    "shortId": "V8L",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 20
+    }
+  },
+  "set14-021": {
+    "printingId": "set14-021",
+    "canonicalId": "ci_vuy",
+    "shortId": "vuy",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 21
+    }
+  },
+  "set14-022": {
+    "printingId": "set14-022",
+    "canonicalId": "ci_zex",
+    "shortId": "zex",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 22
+    }
+  },
+  "set14-023": {
+    "printingId": "set14-023",
+    "canonicalId": "ci_vC5",
+    "shortId": "vC5",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 23
+    }
+  },
+  "set14-024": {
+    "printingId": "set14-024",
+    "canonicalId": "ci_eUU",
+    "shortId": "eUU",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 24
+    }
+  },
+  "set14-025": {
+    "printingId": "set14-025",
+    "canonicalId": "ci_6lX",
+    "shortId": "6lX",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 25
+    }
+  },
+  "set14-026": {
+    "printingId": "set14-026",
+    "canonicalId": "ci_47o",
+    "shortId": "47o",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 26
+    }
+  },
+  "set14-035": {
+    "printingId": "set14-035",
+    "canonicalId": "ci_Ae0",
+    "shortId": "Ae0",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 35
+    }
+  },
+  "set14-036": {
+    "printingId": "set14-036",
+    "canonicalId": "ci_amS",
+    "shortId": "amS",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 36
+    }
+  },
+  "set14-037": {
+    "printingId": "set14-037",
+    "canonicalId": "ci_ljM",
+    "shortId": "ljM",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 37
+    }
+  },
+  "set14-038": {
+    "printingId": "set14-038",
+    "canonicalId": "ci_wsg",
+    "shortId": "wsg",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 38
+    }
+  },
+  "set14-039": {
+    "printingId": "set14-039",
+    "canonicalId": "ci_l5w",
+    "shortId": "l5w",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 39
+    }
+  },
+  "set14-040": {
+    "printingId": "set14-040",
+    "canonicalId": "ci_j6r",
+    "shortId": "j6r",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 40
+    }
+  },
+  "set14-041": {
+    "printingId": "set14-041",
+    "canonicalId": "ci_gzW",
+    "shortId": "gzW",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 41
+    }
+  },
+  "set14-042": {
+    "printingId": "set14-042",
+    "canonicalId": "ci_q7N",
+    "shortId": "q7N",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 42
+    }
+  },
+  "set14-043": {
+    "printingId": "set14-043",
+    "canonicalId": "ci_3tB",
+    "shortId": "3tB",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 43
+    }
+  },
+  "set14-044": {
+    "printingId": "set14-044",
+    "canonicalId": "ci_Nxf",
+    "shortId": "Nxf",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 44
+    }
+  },
+  "set14-045": {
+    "printingId": "set14-045",
+    "canonicalId": "ci_jhs",
+    "shortId": "jhs",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 45
+    }
+  },
+  "set14-046": {
+    "printingId": "set14-046",
+    "canonicalId": "ci_SDE",
+    "shortId": "SDE",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 46
+    }
+  },
+  "set14-047": {
+    "printingId": "set14-047",
+    "canonicalId": "ci_kjn",
+    "shortId": "kjn",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 47
+    }
+  },
+  "set14-048": {
+    "printingId": "set14-048",
+    "canonicalId": "ci_PJW",
+    "shortId": "PJW",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 48
+    }
+  },
+  "set14-049": {
+    "printingId": "set14-049",
+    "canonicalId": "ci_j86",
+    "shortId": "j86",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 49
+    }
+  },
+  "set14-050": {
+    "printingId": "set14-050",
+    "canonicalId": "ci_PkS",
+    "shortId": "PkS",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 50
+    }
+  },
+  "set14-051": {
+    "printingId": "set14-051",
+    "canonicalId": "ci_S0B",
+    "shortId": "S0B",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 51
+    }
+  },
+  "set14-052": {
+    "printingId": "set14-052",
+    "canonicalId": "ci_AtI",
+    "shortId": "AtI",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 52
+    }
+  },
+  "set14-053": {
+    "printingId": "set14-053",
+    "canonicalId": "ci_vb5",
+    "shortId": "vb5",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 53
+    }
+  },
+  "set14-054": {
+    "printingId": "set14-054",
+    "canonicalId": "ci_C4J",
+    "shortId": "C4J",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 54
+    }
+  },
+  "set14-055": {
+    "printingId": "set14-055",
+    "canonicalId": "ci_SHv",
+    "shortId": "SHv",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 55
+    }
+  },
+  "set14-056": {
+    "printingId": "set14-056",
+    "canonicalId": "ci_GzL",
+    "shortId": "GzL",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 56
+    }
+  },
+  "set14-057": {
+    "printingId": "set14-057",
+    "canonicalId": "ci_CTD",
+    "shortId": "CTD",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 57
+    }
+  },
+  "set14-058": {
+    "printingId": "set14-058",
+    "canonicalId": "ci_ONu",
+    "shortId": "ONu",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 58
+    }
+  },
+  "set14-059": {
+    "printingId": "set14-059",
+    "canonicalId": "ci_n2V",
+    "shortId": "n2V",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 59
+    }
+  },
+  "set14-069": {
+    "printingId": "set14-069",
+    "canonicalId": "ci_gha",
+    "shortId": "gha",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 69
+    }
+  },
+  "set14-070": {
+    "printingId": "set14-070",
+    "canonicalId": "ci_gNn",
+    "shortId": "gNn",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 70
+    }
+  },
+  "set14-071": {
+    "printingId": "set14-071",
+    "canonicalId": "ci_mgU",
+    "shortId": "mgU",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 71
+    }
+  },
+  "set14-072": {
+    "printingId": "set14-072",
+    "canonicalId": "ci_BTW",
+    "shortId": "BTW",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 72
+    }
+  },
+  "set14-073": {
+    "printingId": "set14-073",
+    "canonicalId": "ci_gvL",
+    "shortId": "gvL",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 73
+    }
+  },
+  "set14-074": {
+    "printingId": "set14-074",
+    "canonicalId": "ci_bVP",
+    "shortId": "bVP",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 74
+    }
+  },
+  "set14-075": {
+    "printingId": "set14-075",
+    "canonicalId": "ci_cSM",
+    "shortId": "cSM",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 75
+    }
+  },
+  "set14-076": {
+    "printingId": "set14-076",
+    "canonicalId": "ci_FRw",
+    "shortId": "FRw",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 76
+    }
+  },
+  "set14-077": {
+    "printingId": "set14-077",
+    "canonicalId": "ci_GBD",
+    "shortId": "GBD",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 77
+    }
+  },
+  "set14-078": {
+    "printingId": "set14-078",
+    "canonicalId": "ci_m0i",
+    "shortId": "m0i",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 78
+    }
+  },
+  "set14-079": {
+    "printingId": "set14-079",
+    "canonicalId": "ci_4Ao",
+    "shortId": "4Ao",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 79
+    }
+  },
+  "set14-080": {
+    "printingId": "set14-080",
+    "canonicalId": "ci_d5C",
+    "shortId": "d5C",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 80
+    }
+  },
+  "set14-081": {
+    "printingId": "set14-081",
+    "canonicalId": "ci_WJo",
+    "shortId": "WJo",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 81
+    }
+  },
+  "set14-082": {
+    "printingId": "set14-082",
+    "canonicalId": "ci_lBa",
+    "shortId": "lBa",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 82
+    }
+  },
+  "set14-083": {
+    "printingId": "set14-083",
+    "canonicalId": "ci_kg0",
+    "shortId": "kg0",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 83
+    }
+  },
+  "set14-084": {
+    "printingId": "set14-084",
+    "canonicalId": "ci_SMo",
+    "shortId": "SMo",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 84
+    }
+  },
+  "set14-085": {
+    "printingId": "set14-085",
+    "canonicalId": "ci_Mq1",
+    "shortId": "Mq1",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 85
+    }
+  },
+  "set14-086": {
+    "printingId": "set14-086",
+    "canonicalId": "ci_B6x",
+    "shortId": "B6x",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 86
+    }
+  },
+  "set14-087": {
+    "printingId": "set14-087",
+    "canonicalId": "ci_B2t",
+    "shortId": "B2t",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 87
+    }
+  },
+  "set14-088": {
+    "printingId": "set14-088",
+    "canonicalId": "ci_957",
+    "shortId": "957",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 88
+    }
+  },
+  "set14-089": {
+    "printingId": "set14-089",
+    "canonicalId": "ci_9qv",
+    "shortId": "9qv",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 89
+    }
+  },
+  "set14-090": {
+    "printingId": "set14-090",
+    "canonicalId": "ci_jz8",
+    "shortId": "jz8",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 90
+    }
+  },
+  "set14-091": {
+    "printingId": "set14-091",
+    "canonicalId": "ci_4EQ",
+    "shortId": "4EQ",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 91
+    }
+  },
+  "set14-092": {
+    "printingId": "set14-092",
+    "canonicalId": "ci_vFk",
+    "shortId": "vFk",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 92
+    }
+  },
+  "set14-093": {
+    "printingId": "set14-093",
+    "canonicalId": "ci_K86",
+    "shortId": "K86",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 93
+    }
+  },
+  "set14-103": {
+    "printingId": "set14-103",
+    "canonicalId": "ci_cPq",
+    "shortId": "cPq",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 103
+    }
+  },
+  "set14-104": {
+    "printingId": "set14-104",
+    "canonicalId": "ci_2oR",
+    "shortId": "2oR",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 104
+    }
+  },
+  "set14-105": {
+    "printingId": "set14-105",
+    "canonicalId": "ci_Yuz",
+    "shortId": "Yuz",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 105
+    }
+  },
+  "set14-106": {
+    "printingId": "set14-106",
+    "canonicalId": "ci_etZ",
+    "shortId": "etZ",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 106
+    }
+  },
+  "set14-107": {
+    "printingId": "set14-107",
+    "canonicalId": "ci_CaX",
+    "shortId": "CaX",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 107
+    }
+  },
+  "set14-108": {
+    "printingId": "set14-108",
+    "canonicalId": "ci_RwK",
+    "shortId": "RwK",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 108
+    }
+  },
+  "set14-109": {
+    "printingId": "set14-109",
+    "canonicalId": "ci_6CV",
+    "shortId": "6CV",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 109
+    }
+  },
+  "set14-110": {
+    "printingId": "set14-110",
+    "canonicalId": "ci_1O3",
+    "shortId": "1O3",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 110
+    }
+  },
+  "set14-111": {
+    "printingId": "set14-111",
+    "canonicalId": "ci_Wi0",
+    "shortId": "Wi0",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 111
+    }
+  },
+  "set14-112": {
+    "printingId": "set14-112",
+    "canonicalId": "ci_Qbi",
+    "shortId": "Qbi",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 112
+    }
+  },
+  "set14-113": {
+    "printingId": "set14-113",
+    "canonicalId": "ci_xel",
+    "shortId": "xel",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 113
+    }
+  },
+  "set14-114": {
+    "printingId": "set14-114",
+    "canonicalId": "ci_gR3",
+    "shortId": "gR3",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 114
+    }
+  },
+  "set14-115": {
+    "printingId": "set14-115",
+    "canonicalId": "ci_QLT",
+    "shortId": "QLT",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 115
+    }
+  },
+  "set14-116": {
+    "printingId": "set14-116",
+    "canonicalId": "ci_bUg",
+    "shortId": "bUg",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 116
+    }
+  },
+  "set14-117": {
+    "printingId": "set14-117",
+    "canonicalId": "ci_sWk",
+    "shortId": "sWk",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 117
+    }
+  },
+  "set14-118": {
+    "printingId": "set14-118",
+    "canonicalId": "ci_RzE",
+    "shortId": "RzE",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 118
+    }
+  },
+  "set14-119": {
+    "printingId": "set14-119",
+    "canonicalId": "ci_6oW",
+    "shortId": "6oW",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 119
+    }
+  },
+  "set14-120": {
+    "printingId": "set14-120",
+    "canonicalId": "ci_OkB",
+    "shortId": "OkB",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 120
+    }
+  },
+  "set14-121": {
+    "printingId": "set14-121",
+    "canonicalId": "ci_72S",
+    "shortId": "72S",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 121
+    }
+  },
+  "set14-122": {
+    "printingId": "set14-122",
+    "canonicalId": "ci_wf5",
+    "shortId": "wf5",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 122
+    }
+  },
+  "set14-123": {
+    "printingId": "set14-123",
+    "canonicalId": "ci_qWA",
+    "shortId": "qWA",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 123
+    }
+  },
+  "set14-124": {
+    "printingId": "set14-124",
+    "canonicalId": "ci_H1h",
+    "shortId": "H1h",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 124
+    }
+  },
+  "set14-125": {
+    "printingId": "set14-125",
+    "canonicalId": "ci_j34",
+    "shortId": "j34",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 125
+    }
+  },
+  "set14-126": {
+    "printingId": "set14-126",
+    "canonicalId": "ci_DKz",
+    "shortId": "DKz",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 126
+    }
+  },
+  "set14-127": {
+    "printingId": "set14-127",
+    "canonicalId": "ci_BqG",
+    "shortId": "BqG",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 127
+    }
+  },
+  "set14-137": {
+    "printingId": "set14-137",
+    "canonicalId": "ci_n4y",
+    "shortId": "n4y",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 137
+    }
+  },
+  "set14-138": {
+    "printingId": "set14-138",
+    "canonicalId": "ci_WDr",
+    "shortId": "WDr",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 138
+    }
+  },
+  "set14-139": {
+    "printingId": "set14-139",
+    "canonicalId": "ci_bzr",
+    "shortId": "bzr",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 139
+    }
+  },
+  "set14-140": {
+    "printingId": "set14-140",
+    "canonicalId": "ci_y2o",
+    "shortId": "y2o",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 140
+    }
+  },
+  "set14-141": {
+    "printingId": "set14-141",
+    "canonicalId": "ci_1Eu",
+    "shortId": "1Eu",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 141
+    }
+  },
+  "set14-142": {
+    "printingId": "set14-142",
+    "canonicalId": "ci_xtK",
+    "shortId": "xtK",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 142
+    }
+  },
+  "set14-143": {
+    "printingId": "set14-143",
+    "canonicalId": "ci_DRn",
+    "shortId": "DRn",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 143
+    }
+  },
+  "set14-144": {
+    "printingId": "set14-144",
+    "canonicalId": "ci_ATK",
+    "shortId": "ATK",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 144
+    }
+  },
+  "set14-145": {
+    "printingId": "set14-145",
+    "canonicalId": "ci_4C8",
+    "shortId": "4C8",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 145
+    }
+  },
+  "set14-146": {
+    "printingId": "set14-146",
+    "canonicalId": "ci_vTV",
+    "shortId": "vTV",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 146
+    }
+  },
+  "set14-147": {
+    "printingId": "set14-147",
+    "canonicalId": "ci_FYs",
+    "shortId": "FYs",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 147
+    }
+  },
+  "set14-148": {
+    "printingId": "set14-148",
+    "canonicalId": "ci_3j6",
+    "shortId": "3j6",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 148
+    }
+  },
+  "set14-149": {
+    "printingId": "set14-149",
+    "canonicalId": "ci_kE4",
+    "shortId": "kE4",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 149
+    }
+  },
+  "set14-150": {
+    "printingId": "set14-150",
+    "canonicalId": "ci_EvA",
+    "shortId": "EvA",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 150
+    }
+  },
+  "set14-151": {
+    "printingId": "set14-151",
+    "canonicalId": "ci_sMn",
+    "shortId": "sMn",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 151
+    }
+  },
+  "set14-152": {
+    "printingId": "set14-152",
+    "canonicalId": "ci_oBC",
+    "shortId": "oBC",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 152
+    }
+  },
+  "set14-153": {
+    "printingId": "set14-153",
+    "canonicalId": "ci_o4Z",
+    "shortId": "o4Z",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 153
+    }
+  },
+  "set14-154": {
+    "printingId": "set14-154",
+    "canonicalId": "ci_dyQ",
+    "shortId": "dyQ",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 154
+    }
+  },
+  "set14-155": {
+    "printingId": "set14-155",
+    "canonicalId": "ci_n5b",
+    "shortId": "n5b",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 155
+    }
+  },
+  "set14-156": {
+    "printingId": "set14-156",
+    "canonicalId": "ci_1wB",
+    "shortId": "1wB",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 156
+    }
+  },
+  "set14-157": {
+    "printingId": "set14-157",
+    "canonicalId": "ci_aqW",
+    "shortId": "aqW",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 157
+    }
+  },
+  "set14-158": {
+    "printingId": "set14-158",
+    "canonicalId": "ci_07k",
+    "shortId": "07k",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 158
+    }
+  },
+  "set14-159": {
+    "printingId": "set14-159",
+    "canonicalId": "ci_TcQ",
+    "shortId": "TcQ",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 159
+    }
+  },
+  "set14-160": {
+    "printingId": "set14-160",
+    "canonicalId": "ci_OBX",
+    "shortId": "OBX",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 160
+    }
+  },
+  "set14-161": {
+    "printingId": "set14-161",
+    "canonicalId": "ci_gXx",
+    "shortId": "gXx",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 161
+    }
+  },
+  "set14-171": {
+    "printingId": "set14-171",
+    "canonicalId": "ci_Kk7",
+    "shortId": "Kk7",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 171
+    }
+  },
+  "set14-172": {
+    "printingId": "set14-172",
+    "canonicalId": "ci_DrF",
+    "shortId": "DrF",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 172
+    }
+  },
+  "set14-173": {
+    "printingId": "set14-173",
+    "canonicalId": "ci_S04",
+    "shortId": "S04",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 173
+    }
+  },
+  "set14-174": {
+    "printingId": "set14-174",
+    "canonicalId": "ci_7EL",
+    "shortId": "7EL",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 174
+    }
+  },
+  "set14-175": {
+    "printingId": "set14-175",
+    "canonicalId": "ci_ruw",
+    "shortId": "ruw",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 175
+    }
+  },
+  "set14-176": {
+    "printingId": "set14-176",
+    "canonicalId": "ci_Imr",
+    "shortId": "Imr",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 176
+    }
+  },
+  "set14-177": {
+    "printingId": "set14-177",
+    "canonicalId": "ci_VHh",
+    "shortId": "VHh",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 177
+    }
+  },
+  "set14-178": {
+    "printingId": "set14-178",
+    "canonicalId": "ci_iOz",
+    "shortId": "iOz",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 178
+    }
+  },
+  "set14-179": {
+    "printingId": "set14-179",
+    "canonicalId": "ci_t66",
+    "shortId": "t66",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 179
+    }
+  },
+  "set14-180": {
+    "printingId": "set14-180",
+    "canonicalId": "ci_nR2",
+    "shortId": "nR2",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 180
+    }
+  },
+  "set14-181": {
+    "printingId": "set14-181",
+    "canonicalId": "ci_omF",
+    "shortId": "omF",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 181
+    }
+  },
+  "set14-182": {
+    "printingId": "set14-182",
+    "canonicalId": "ci_yL5",
+    "shortId": "yL5",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 182
+    }
+  },
+  "set14-183": {
+    "printingId": "set14-183",
+    "canonicalId": "ci_SUz",
+    "shortId": "SUz",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 183
+    }
+  },
+  "set14-184": {
+    "printingId": "set14-184",
+    "canonicalId": "ci_JzV",
+    "shortId": "JzV",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 184
+    }
+  },
+  "set14-185": {
+    "printingId": "set14-185",
+    "canonicalId": "ci_ctj",
+    "shortId": "ctj",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 185
+    }
+  },
+  "set14-186": {
+    "printingId": "set14-186",
+    "canonicalId": "ci_4NQ",
+    "shortId": "4NQ",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 186
+    }
+  },
+  "set14-187": {
+    "printingId": "set14-187",
+    "canonicalId": "ci_B3j",
+    "shortId": "B3j",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 187
+    }
+  },
+  "set14-188": {
+    "printingId": "set14-188",
+    "canonicalId": "ci_EmK",
+    "shortId": "EmK",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 188
+    }
+  },
+  "set14-189": {
+    "printingId": "set14-189",
+    "canonicalId": "ci_pP7",
+    "shortId": "pP7",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 189
+    }
+  },
+  "set14-190": {
+    "printingId": "set14-190",
+    "canonicalId": "ci_LCo",
+    "shortId": "LCo",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 190
+    }
+  },
+  "set14-191": {
+    "printingId": "set14-191",
+    "canonicalId": "ci_mVf",
+    "shortId": "mVf",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 191
+    }
+  },
+  "set14-192": {
+    "printingId": "set14-192",
+    "canonicalId": "ci_zac",
+    "shortId": "zac",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 192
+    }
+  },
+  "set14-193": {
+    "printingId": "set14-193",
+    "canonicalId": "ci_GHQ",
+    "shortId": "GHQ",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 193
+    }
+  },
+  "set14-194": {
+    "printingId": "set14-194",
+    "canonicalId": "ci_PXK",
+    "shortId": "PXK",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 194
+    }
+  },
+  "set14-195": {
+    "printingId": "set14-195",
+    "canonicalId": "ci_lux",
+    "shortId": "lux",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 195
+    }
+  },
+  "set14-196": {
+    "printingId": "set14-196",
+    "canonicalId": "ci_j6f",
+    "shortId": "j6f",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 196
+    }
+  },
+  "set14-241-iconic": {
+    "printingId": "set14-241-iconic",
+    "canonicalId": "ci_vC5",
+    "shortId": "EDT",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 241
+    }
+  },
+  "set14-242-iconic": {
+    "printingId": "set14-242-iconic",
+    "canonicalId": "ci_aqW",
+    "shortId": "QzF",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 242
+    }
+  },
+  "set14-d23-013": {
+    "printingId": "set14-d23-013",
+    "canonicalId": "ci_72S",
+    "shortId": "j1u",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 13
+    }
+  },
+  "set13-208-epic": {
+    "printingId": "set13-208-epic",
+    "canonicalId": "ci_uWS",
+    "shortId": "lmd",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set13",
+      "cardNumber": 208
+    }
+  },
+  "set13-209-epic": {
+    "printingId": "set13-209-epic",
+    "canonicalId": "ci_vlw",
+    "shortId": "0JR",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set13",
+      "cardNumber": 209
+    }
+  },
+  "set13-210-epic": {
+    "printingId": "set13-210-epic",
+    "canonicalId": "ci_m2j",
+    "shortId": "t89",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set13",
+      "cardNumber": 210
+    }
+  },
+  "set13-211-epic": {
+    "printingId": "set13-211-epic",
+    "canonicalId": "ci_HAa",
+    "shortId": "Dkv",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set13",
+      "cardNumber": 211
+    }
+  },
+  "set13-212-epic": {
+    "printingId": "set13-212-epic",
+    "canonicalId": "ci_FIF",
+    "shortId": "5p0",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set13",
+      "cardNumber": 212
+    }
+  },
+  "set13-214-epic": {
+    "printingId": "set13-214-epic",
+    "canonicalId": "ci_v11",
+    "shortId": "vvC",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set13",
+      "cardNumber": 214
+    }
+  },
+  "set13-215-epic": {
+    "printingId": "set13-215-epic",
+    "canonicalId": "ci_kl5",
+    "shortId": "Vdq",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set13",
+      "cardNumber": 215
+    }
+  },
+  "set13-217-epic": {
+    "printingId": "set13-217-epic",
+    "canonicalId": "ci_sQP",
+    "shortId": "JL2",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set13",
+      "cardNumber": 217
+    }
+  },
+  "set13-218-epic": {
+    "printingId": "set13-218-epic",
+    "canonicalId": "ci_wnn",
+    "shortId": "Ruz",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set13",
+      "cardNumber": 218
+    }
+  },
+  "set13-219-epic": {
+    "printingId": "set13-219-epic",
+    "canonicalId": "ci_ABg",
+    "shortId": "M9r",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set13",
+      "cardNumber": 219
+    }
+  },
+  "set13-220-epic": {
+    "printingId": "set13-220-epic",
+    "canonicalId": "ci_Ush",
+    "shortId": "ZAT",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set13",
+      "cardNumber": 220
+    }
+  },
+  "set13-221-epic": {
+    "printingId": "set13-221-epic",
+    "canonicalId": "ci_zgm",
+    "shortId": "7xG",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set13",
+      "cardNumber": 221
+    }
+  },
+  "set13-223-epic": {
+    "printingId": "set13-223-epic",
+    "canonicalId": "ci_Vy6",
+    "shortId": "DUt",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set13",
+      "cardNumber": 223
+    }
+  },
+  "set13-225-epic": {
+    "printingId": "set13-225-epic",
+    "canonicalId": "ci_uDC",
+    "shortId": "BQF",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set13",
+      "cardNumber": 225
+    }
+  },
+  "set13-p3-058-promo": {
+    "printingId": "set13-p3-058-promo",
+    "canonicalId": "ci_Vn7",
+    "shortId": "MVa",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set13",
+      "cardNumber": 58
+    }
+  },
+  "set13-p3-060-promo": {
+    "printingId": "set13-p3-060-promo",
+    "canonicalId": "ci_oR5",
+    "shortId": "hai",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set13",
+      "cardNumber": 60
+    }
+  },
+  "set13-p4-012-promo": {
+    "printingId": "set13-p4-012-promo",
+    "canonicalId": "ci_OKL",
+    "shortId": "ZlG",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set13",
+      "cardNumber": 12
+    }
+  },
+  "set13-d23-012": {
+    "printingId": "set13-d23-012",
+    "canonicalId": "ci_Bqs",
+    "shortId": "CGk",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set13",
+      "cardNumber": 12
+    }
+  },
+  "set13-p4-013-challenge": {
+    "printingId": "set13-p4-013-challenge",
+    "canonicalId": "ci_WGT",
+    "shortId": "U0y",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set13",
+      "cardNumber": 13
+    }
+  },
+  "set12-p3-056-promo": {
+    "printingId": "set12-p3-056-promo",
+    "canonicalId": "ci_xen",
+    "shortId": "O3U",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set12",
+      "cardNumber": 56
+    }
+  },
+  "set12-p3-057-promo": {
+    "printingId": "set12-p3-057-promo",
+    "canonicalId": "ci_Gb4",
+    "shortId": "H3x",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set12",
+      "cardNumber": 57
+    }
+  },
+  "set12-pd1-015-promo": {
+    "printingId": "set12-pd1-015-promo",
+    "canonicalId": "ci_t4R",
+    "shortId": "Frn",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set12",
+      "cardNumber": 15
+    }
+  },
+  "set12-d23-009": {
+    "printingId": "set12-d23-009",
+    "canonicalId": "ci_sCi",
+    "shortId": "Cl1",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set12",
+      "cardNumber": 9
+    }
+  },
+  "set12-d23-015": {
+    "printingId": "set12-d23-015",
+    "canonicalId": "ci_Y1z",
+    "shortId": "Dnw",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set12",
+      "cardNumber": 15
+    }
+  },
+  "set11-d23-010": {
+    "printingId": "set11-d23-010",
+    "canonicalId": "ci_HaX",
+    "shortId": "nNw",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set11",
+      "cardNumber": 10
+    }
+  },
+  "set11-d23-011": {
+    "printingId": "set11-d23-011",
+    "canonicalId": "ci_o0i",
+    "shortId": "jHK",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set11",
+      "cardNumber": 11
+    }
+  },
+  "set10-d23-014": {
+    "printingId": "set10-d23-014",
+    "canonicalId": "ci_Imt",
+    "shortId": "Wsv",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set10",
+      "cardNumber": 14
+    }
+  },
+  "set9-cc1-004-promo": {
+    "printingId": "set9-cc1-004-promo",
+    "canonicalId": "ci_9XN",
+    "shortId": "2T9",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set9",
+      "cardNumber": 4
+    }
+  },
+  "set9-cc1-006-promo": {
+    "printingId": "set9-cc1-006-promo",
+    "canonicalId": "ci_6gQ",
+    "shortId": "KmG",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set9",
+      "cardNumber": 6
+    }
+  },
+  "set8-cc1-005-promo": {
+    "printingId": "set8-cc1-005-promo",
+    "canonicalId": "ci_wSF",
+    "shortId": "X9e",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set8",
+      "cardNumber": 5
+    }
+  },
+  "set7-cc1-002-promo": {
+    "printingId": "set7-cc1-002-promo",
+    "canonicalId": "ci_DdM",
+    "shortId": "n1z",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set7",
+      "cardNumber": 2
+    }
+  },
+  "set6-cc1-003-promo": {
+    "printingId": "set6-cc1-003-promo",
+    "canonicalId": "ci_Iyt",
+    "shortId": "ZXz",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set6",
+      "cardNumber": 3
+    }
+  },
+  "set1-p2-036-promo": {
+    "printingId": "set1-p2-036-promo",
+    "canonicalId": "ci_mvj",
+    "shortId": "Eq1",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set1",
+      "cardNumber": 36
+    }
+  },
+  "set1-cc1-001-promo": {
+    "printingId": "set1-cc1-001-promo",
+    "canonicalId": "ci_Z4N",
+    "shortId": "2Iz",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set1",
+      "cardNumber": 1
+    }
+  },
+  "set14-034": {
+    "printingId": "set14-034",
+    "canonicalId": "ci_iKo",
+    "shortId": "iKo",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 34
+    }
+  },
+  "set14-068": {
+    "printingId": "set14-068",
+    "canonicalId": "ci_12o",
+    "shortId": "12o",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 68
+    }
+  },
+  "set14-102": {
+    "printingId": "set14-102",
+    "canonicalId": "ci_JEn",
+    "shortId": "JEn",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 102
+    }
+  },
+  "set14-135": {
+    "printingId": "set14-135",
+    "canonicalId": "ci_6s8",
+    "shortId": "6s8",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 135
+    }
+  },
+  "set14-136": {
+    "printingId": "set14-136",
+    "canonicalId": "ci_mjT",
+    "shortId": "mjT",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 136
+    }
+  },
+  "set14-170": {
+    "printingId": "set14-170",
+    "canonicalId": "ci_HMj",
+    "shortId": "HMj",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 170
+    }
+  },
+  "set14-203": {
+    "printingId": "set14-203",
+    "canonicalId": "ci_AUI",
+    "shortId": "AUI",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 203
+    }
+  },
+  "set14-204": {
+    "printingId": "set14-204",
+    "canonicalId": "ci_RAI",
+    "shortId": "RAI",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 204
+    }
+  },
+  "set13-222-epic": {
+    "printingId": "set13-222-epic",
+    "canonicalId": "ci_gIc",
+    "shortId": "qR2",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set13",
+      "cardNumber": 222
+    }
+  },
+  "set14-031": {
+    "printingId": "set14-031",
+    "canonicalId": "ci_6Lu",
+    "shortId": "6Lu",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 31
+    }
+  },
+  "set14-032": {
+    "printingId": "set14-032",
+    "canonicalId": "ci_UTF",
+    "shortId": "UTF",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 32
+    }
+  },
+  "set14-033": {
+    "printingId": "set14-033",
+    "canonicalId": "ci_wya",
+    "shortId": "wya",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 33
+    }
+  },
+  "set14-066": {
+    "printingId": "set14-066",
+    "canonicalId": "ci_DCF",
+    "shortId": "DCF",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 66
+    }
+  },
+  "set14-067": {
+    "printingId": "set14-067",
+    "canonicalId": "ci_XgC",
+    "shortId": "XgC",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 67
+    }
+  },
+  "set14-100": {
+    "printingId": "set14-100",
+    "canonicalId": "ci_h3H",
+    "shortId": "h3H",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 100
+    }
+  },
+  "set14-101": {
+    "printingId": "set14-101",
+    "canonicalId": "ci_LdD",
+    "shortId": "LdD",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 101
+    }
+  },
+  "set14-132": {
+    "printingId": "set14-132",
+    "canonicalId": "ci_aWq",
+    "shortId": "aWq",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 132
+    }
+  },
+  "set14-133": {
+    "printingId": "set14-133",
+    "canonicalId": "ci_6g2",
+    "shortId": "6g2",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 133
+    }
+  },
+  "set14-134": {
+    "printingId": "set14-134",
+    "canonicalId": "ci_uvh",
+    "shortId": "uvh",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 134
+    }
+  },
+  "set14-166": {
+    "printingId": "set14-166",
+    "canonicalId": "ci_FkS",
+    "shortId": "FkS",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 166
+    }
+  },
+  "set14-167": {
+    "printingId": "set14-167",
+    "canonicalId": "ci_oxw",
+    "shortId": "oxw",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 167
+    }
+  },
+  "set14-168": {
+    "printingId": "set14-168",
+    "canonicalId": "ci_PsC",
+    "shortId": "PsC",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 168
+    }
+  },
+  "set14-169": {
+    "printingId": "set14-169",
+    "canonicalId": "ci_E31",
+    "shortId": "E31",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 169
+    }
+  },
+  "set14-201": {
+    "printingId": "set14-201",
+    "canonicalId": "ci_lTH",
+    "shortId": "lTH",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 201
+    }
+  },
+  "set14-202": {
+    "printingId": "set14-202",
+    "canonicalId": "ci_osH",
+    "shortId": "osH",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 202
+    }
+  },
+  "set14-027": {
+    "printingId": "set14-027",
+    "canonicalId": "ci_uqv",
+    "shortId": "uqv",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 27
+    }
+  },
+  "set14-028": {
+    "printingId": "set14-028",
+    "canonicalId": "ci_x16",
+    "shortId": "x16",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 28
+    }
+  },
+  "set14-029": {
+    "printingId": "set14-029",
+    "canonicalId": "ci_v5B",
+    "shortId": "v5B",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 29
+    }
+  },
+  "set14-030": {
+    "printingId": "set14-030",
+    "canonicalId": "ci_WDL",
+    "shortId": "WDL",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 30
+    }
+  },
+  "set14-060": {
+    "printingId": "set14-060",
+    "canonicalId": "ci_nOm",
+    "shortId": "nOm",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 60
+    }
+  },
+  "set14-061": {
+    "printingId": "set14-061",
+    "canonicalId": "ci_rWy",
+    "shortId": "rWy",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 61
+    }
+  },
+  "set14-062": {
+    "printingId": "set14-062",
+    "canonicalId": "ci_o6L",
+    "shortId": "o6L",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 62
+    }
+  },
+  "set14-063": {
+    "printingId": "set14-063",
+    "canonicalId": "ci_7PJ",
+    "shortId": "7PJ",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 63
+    }
+  },
+  "set14-064": {
+    "printingId": "set14-064",
+    "canonicalId": "ci_ShR",
+    "shortId": "ShR",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 64
+    }
+  },
+  "set14-065": {
+    "printingId": "set14-065",
+    "canonicalId": "ci_mqz",
+    "shortId": "mqz",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 65
+    }
+  },
+  "set14-094": {
+    "printingId": "set14-094",
+    "canonicalId": "ci_s22",
+    "shortId": "s22",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 94
+    }
+  },
+  "set14-095": {
+    "printingId": "set14-095",
+    "canonicalId": "ci_ojw",
+    "shortId": "ojw",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 95
+    }
+  },
+  "set14-096": {
+    "printingId": "set14-096",
+    "canonicalId": "ci_FIu",
+    "shortId": "FIu",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 96
+    }
+  },
+  "set14-097": {
+    "printingId": "set14-097",
+    "canonicalId": "ci_5lt",
+    "shortId": "5lt",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 97
+    }
+  },
+  "set14-098": {
+    "printingId": "set14-098",
+    "canonicalId": "ci_IpT",
+    "shortId": "IpT",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 98
+    }
+  },
+  "set14-099": {
+    "printingId": "set14-099",
+    "canonicalId": "ci_M4n",
+    "shortId": "M4n",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 99
+    }
+  },
+  "set14-128": {
+    "printingId": "set14-128",
+    "canonicalId": "ci_zN3",
+    "shortId": "zN3",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 128
+    }
+  },
+  "set14-129": {
+    "printingId": "set14-129",
+    "canonicalId": "ci_Tuy",
+    "shortId": "Tuy",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 129
+    }
+  },
+  "set14-130": {
+    "printingId": "set14-130",
+    "canonicalId": "ci_dTt",
+    "shortId": "dTt",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 130
+    }
+  },
+  "set14-131": {
+    "printingId": "set14-131",
+    "canonicalId": "ci_XHF",
+    "shortId": "XHF",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 131
+    }
+  },
+  "set14-162": {
+    "printingId": "set14-162",
+    "canonicalId": "ci_DSF",
+    "shortId": "DSF",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 162
+    }
+  },
+  "set14-163": {
+    "printingId": "set14-163",
+    "canonicalId": "ci_UNK",
+    "shortId": "UNK",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 163
+    }
+  },
+  "set14-164": {
+    "printingId": "set14-164",
+    "canonicalId": "ci_7qV",
+    "shortId": "7qV",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 164
+    }
+  },
+  "set14-165": {
+    "printingId": "set14-165",
+    "canonicalId": "ci_PdU",
+    "shortId": "PdU",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 165
+    }
+  },
+  "set14-197": {
+    "printingId": "set14-197",
+    "canonicalId": "ci_iRc",
+    "shortId": "iRc",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 197
+    }
+  },
+  "set14-198": {
+    "printingId": "set14-198",
+    "canonicalId": "ci_Ati",
+    "shortId": "Ati",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 198
+    }
+  },
+  "set14-199": {
+    "printingId": "set14-199",
+    "canonicalId": "ci_PuN",
+    "shortId": "PuN",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 199
+    }
+  },
+  "set14-200": {
+    "printingId": "set14-200",
+    "canonicalId": "ci_cie",
+    "shortId": "cie",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 200
+    }
+  },
+  "set13-p4-014-challenge": {
+    "printingId": "set13-p4-014-challenge",
+    "canonicalId": "ci_3Jh",
+    "shortId": "O5K",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set13",
+      "cardNumber": 14
+    }
+  },
+  "set14-205-epic": {
+    "printingId": "set14-205-epic",
+    "canonicalId": "ci_6lX",
+    "shortId": "VOK",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 205
+    }
+  },
+  "set14-206-epic": {
+    "printingId": "set14-206-epic",
+    "canonicalId": "ci_eUU",
+    "shortId": "wMx",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 206
+    }
+  },
+  "set14-208-epic": {
+    "printingId": "set14-208-epic",
+    "canonicalId": "ci_3tB",
+    "shortId": "Yj6",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 208
+    }
+  },
+  "set14-209-epic": {
+    "printingId": "set14-209-epic",
+    "canonicalId": "ci_jhs",
+    "shortId": "LTM",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 209
+    }
+  },
+  "set14-210-epic": {
+    "printingId": "set14-210-epic",
+    "canonicalId": "ci_ONu",
+    "shortId": "1NP",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 210
+    }
+  },
+  "set14-211-epic": {
+    "printingId": "set14-211-epic",
+    "canonicalId": "ci_BTW",
+    "shortId": "zY8",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 211
+    }
+  },
+  "set14-212-epic": {
+    "printingId": "set14-212-epic",
+    "canonicalId": "ci_cSM",
+    "shortId": "7qN",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 212
+    }
+  },
+  "set14-213-epic": {
+    "printingId": "set14-213-epic",
+    "canonicalId": "ci_Mq1",
+    "shortId": "dGm",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 213
+    }
+  },
+  "set14-214-epic": {
+    "printingId": "set14-214-epic",
+    "canonicalId": "ci_qWA",
+    "shortId": "NAO",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 214
+    }
+  },
+  "set14-215-epic": {
+    "printingId": "set14-215-epic",
+    "canonicalId": "ci_sWk",
+    "shortId": "K0n",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 215
+    }
+  },
+  "set14-217-epic": {
+    "printingId": "set14-217-epic",
+    "canonicalId": "ci_kE4",
+    "shortId": "k9K",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 217
+    }
+  },
+  "set14-218-epic": {
+    "printingId": "set14-218-epic",
+    "canonicalId": "ci_bzr",
+    "shortId": "ac5",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 218
+    }
+  },
+  "set14-219-epic": {
+    "printingId": "set14-219-epic",
+    "canonicalId": "ci_3j6",
+    "shortId": "ZUQ",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 219
+    }
+  },
+  "set14-220-epic": {
+    "printingId": "set14-220-epic",
+    "canonicalId": "ci_Imr",
+    "shortId": "Cyg",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 220
+    }
+  },
+  "set14-221-epic": {
+    "printingId": "set14-221-epic",
+    "canonicalId": "ci_yL5",
+    "shortId": "RXH",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 221
+    }
+  },
+  "set14-222-epic": {
+    "printingId": "set14-222-epic",
+    "canonicalId": "ci_Kk7",
+    "shortId": "FoM",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 222
+    }
+  },
+  "set14-223-enchanted": {
+    "printingId": "set14-223-enchanted",
+    "canonicalId": "ci_EoX",
+    "shortId": "XuL",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 223
+    }
+  },
+  "set14-224-enchanted": {
+    "printingId": "set14-224-enchanted",
+    "canonicalId": "ci_vuy",
+    "shortId": "2Lf",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 224
+    }
+  },
+  "set14-226-enchanted": {
+    "printingId": "set14-226-enchanted",
+    "canonicalId": "ci_SHv",
+    "shortId": "d56",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 226
+    }
+  },
+  "set14-227-enchanted": {
+    "printingId": "set14-227-enchanted",
+    "canonicalId": "ci_CTD",
+    "shortId": "gQc",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 227
+    }
+  },
+  "set14-229-enchanted": {
+    "printingId": "set14-229-enchanted",
+    "canonicalId": "ci_9qv",
+    "shortId": "eUp",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 229
+    }
+  },
+  "set14-230-enchanted": {
+    "printingId": "set14-230-enchanted",
+    "canonicalId": "ci_jz8",
+    "shortId": "GmM",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 230
+    }
+  },
+  "set14-231-enchanted": {
+    "printingId": "set14-231-enchanted",
+    "canonicalId": "ci_kg0",
+    "shortId": "fNE",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 231
+    }
+  },
+  "set14-232-enchanted": {
+    "printingId": "set14-232-enchanted",
+    "canonicalId": "ci_etZ",
+    "shortId": "Ago",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 232
+    }
+  },
+  "set14-233-enchanted": {
+    "printingId": "set14-233-enchanted",
+    "canonicalId": "ci_6oW",
+    "shortId": "YbT",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 233
+    }
+  },
+  "set14-234-enchanted": {
+    "printingId": "set14-234-enchanted",
+    "canonicalId": "ci_BqG",
+    "shortId": "n8a",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 234
+    }
+  },
+  "set14-235-enchanted": {
+    "printingId": "set14-235-enchanted",
+    "canonicalId": "ci_oBC",
+    "shortId": "vmv",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 235
+    }
+  },
+  "set14-236-enchanted": {
+    "printingId": "set14-236-enchanted",
+    "canonicalId": "ci_1wB",
+    "shortId": "XxK",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 236
+    }
+  },
+  "set14-237-enchanted": {
+    "printingId": "set14-237-enchanted",
+    "canonicalId": "ci_07k",
+    "shortId": "m0T",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 237
+    }
+  },
+  "set14-238-enchanted": {
+    "printingId": "set14-238-enchanted",
+    "canonicalId": "ci_B3j",
+    "shortId": "raC",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 238
+    }
+  },
+  "set14-239-enchanted": {
+    "printingId": "set14-239-enchanted",
+    "canonicalId": "ci_j6f",
+    "shortId": "816",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 239
+    }
+  },
+  "set14-240-enchanted": {
+    "printingId": "set14-240-enchanted",
+    "canonicalId": "ci_VHh",
+    "shortId": "Dmd",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 240
+    }
+  },
+  "set14-p4-001-promo": {
+    "printingId": "set14-p4-001-promo",
+    "canonicalId": "ci_1O3",
+    "shortId": "xq8",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 1
+    }
+  },
+  "set14-pd1-009-promo": {
+    "printingId": "set14-pd1-009-promo",
+    "canonicalId": "ci_gFZ",
+    "shortId": "Ewi",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 9
+    }
+  },
+  "set14-pd1-010-promo": {
+    "printingId": "set14-pd1-010-promo",
+    "canonicalId": "ci_AtI",
+    "shortId": "Nid",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 10
+    }
+  },
+  "set14-pd1-012-promo": {
+    "printingId": "set14-pd1-012-promo",
+    "canonicalId": "ci_Yuz",
+    "shortId": "1Pt",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 12
+    }
+  },
+  "set14-pd1-013-promo": {
+    "printingId": "set14-pd1-013-promo",
+    "canonicalId": "ci_dyQ",
+    "shortId": "cDW",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 13
+    }
+  },
+  "set14-pd1-014-promo": {
+    "printingId": "set14-pd1-014-promo",
+    "canonicalId": "ci_4NQ",
+    "shortId": "WfD",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 14
+    }
+  },
+  "set14-dis-005-promo": {
+    "printingId": "set14-dis-005-promo",
+    "canonicalId": "ci_Mq1",
+    "shortId": "hJO",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 5
+    }
+  },
+  "set14-rph-004-promo": {
+    "printingId": "set14-rph-004-promo",
+    "canonicalId": "ci_n5b",
+    "shortId": "fgr",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 4
+    }
+  },
+  "set14-rph-002-challenge": {
+    "printingId": "set14-rph-002-challenge",
+    "canonicalId": "ci_wf5",
+    "shortId": "ABC",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 2
+    }
+  },
+  "set14-rph-003-challenge": {
+    "printingId": "set14-rph-003-challenge",
+    "canonicalId": "ci_ctj",
+    "shortId": "jtO",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 3
+    }
+  },
+  "set14-rph-005-challenge": {
+    "printingId": "set14-rph-005-challenge",
+    "canonicalId": "ci_6lX",
+    "shortId": "3l2",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 5
+    }
+  },
+  "set14-rph-006-challenge": {
+    "printingId": "set14-rph-006-challenge",
+    "canonicalId": "ci_K86",
+    "shortId": "40a",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 6
+    }
+  },
+  "set14-rph-007-challenge": {
+    "printingId": "set14-rph-007-challenge",
+    "canonicalId": "ci_K86",
+    "shortId": "9iJ",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 7
+    }
+  },
+  "set13-246-iconic": {
+    "printingId": "set13-246-iconic",
+    "canonicalId": "ci_JX3",
+    "shortId": "oJt",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set13",
+      "cardNumber": 246
+    }
+  },
+  "set13-247-iconic": {
+    "printingId": "set13-247-iconic",
+    "canonicalId": "ci_Fqd",
+    "shortId": "rR4",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set13",
+      "cardNumber": 247
+    }
+  },
+  "set13-pd1-018-promo": {
+    "printingId": "set13-pd1-018-promo",
+    "canonicalId": "ci_hUj",
+    "shortId": "ozN",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set13",
+      "cardNumber": 18
+    }
+  },
+  "set13-pd1-019-promo": {
+    "printingId": "set13-pd1-019-promo",
+    "canonicalId": "ci_Fqd",
+    "shortId": "gBd",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set13",
+      "cardNumber": 19
+    }
+  },
+  "set13-dis-004-promo": {
+    "printingId": "set13-dis-004-promo",
+    "canonicalId": "ci_cU7",
+    "shortId": "7wt",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set13",
+      "cardNumber": 4
+    }
+  },
+  "set13-dis-008-promo": {
+    "printingId": "set13-dis-008-promo",
+    "canonicalId": "ci_cAP",
+    "shortId": "KLm",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set13",
+      "cardNumber": 8
+    }
+  },
+  "set13-dis-012-promo": {
+    "printingId": "set13-dis-012-promo",
+    "canonicalId": "ci_ZT4",
+    "shortId": "rY8",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set13",
+      "cardNumber": 12
+    }
+  },
+  "set12-243-iconic": {
+    "printingId": "set12-243-iconic",
+    "canonicalId": "ci_qoz",
+    "shortId": "vx2",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set12",
+      "cardNumber": 243
+    }
+  },
+  "set11-243-iconic": {
+    "printingId": "set11-243-iconic",
+    "canonicalId": "ci_JOj",
+    "shortId": "vns",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set11",
+      "cardNumber": 243
+    }
+  },
+  "set10-dis-006-promo": {
+    "printingId": "set10-dis-006-promo",
+    "canonicalId": "ci_qnB",
+    "shortId": "JOs",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set10",
+      "cardNumber": 6
+    }
+  },
+  "set10-c2-013-challenge": {
+    "printingId": "set10-c2-013-challenge",
+    "canonicalId": "ci_OVf",
+    "shortId": "zVx",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set10",
+      "cardNumber": 13
+    }
+  },
+  "set10-c2-017-challenge": {
+    "printingId": "set10-c2-017-challenge",
+    "canonicalId": "ci_OVf",
+    "shortId": "Idc",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set10",
+      "cardNumber": 17
+    }
+  },
+  "set10-c2-019-challenge": {
+    "printingId": "set10-c2-019-challenge",
+    "canonicalId": "ci_8af",
+    "shortId": "Tgq",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set10",
+      "cardNumber": 19
+    }
+  },
+  "set10-c2-020-challenge": {
+    "printingId": "set10-c2-020-challenge",
+    "canonicalId": "ci_8af",
+    "shortId": "0Lt",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set10",
+      "cardNumber": 20
+    }
+  },
+  "set9-dis-003-promo": {
+    "printingId": "set9-dis-003-promo",
+    "canonicalId": "ci_x45",
+    "shortId": "2Mu",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set9",
+      "cardNumber": 3
+    }
+  },
+  "set9-cc2-004-promo": {
+    "printingId": "set9-cc2-004-promo",
+    "canonicalId": "ci_fE7",
+    "shortId": "8Hl",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set9",
+      "cardNumber": 4
+    }
+  },
+  "set8-dis-011-promo": {
+    "printingId": "set8-dis-011-promo",
+    "canonicalId": "ci_axI",
+    "shortId": "ZWK",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set8",
+      "cardNumber": 11
+    }
+  },
+  "set8-c2-014-challenge": {
+    "printingId": "set8-c2-014-challenge",
+    "canonicalId": "ci_01E",
+    "shortId": "nSH",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set8",
+      "cardNumber": 14
+    }
+  },
+  "set8-c2-018-challenge": {
+    "printingId": "set8-c2-018-challenge",
+    "canonicalId": "ci_01E",
+    "shortId": "cA9",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set8",
+      "cardNumber": 18
+    }
+  },
+  "set7-p2-24A-challenge": {
+    "printingId": "set7-p2-24A-challenge",
+    "canonicalId": "ci_TaU",
+    "shortId": "rGc",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set7",
+      "cardNumber": 24
+    }
+  },
+  "set7-p2-24B-challenge": {
+    "printingId": "set7-p2-24B-challenge",
+    "canonicalId": "ci_TaU",
+    "shortId": "1tL",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set7",
+      "cardNumber": 24
+    }
+  },
+  "set6-dis-010-promo": {
+    "printingId": "set6-dis-010-promo",
+    "canonicalId": "ci_OXn",
+    "shortId": "GpC",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set6",
+      "cardNumber": 10
+    }
+  },
+  "set6-dis-013-promo": {
+    "printingId": "set6-dis-013-promo",
+    "canonicalId": "ci_Yiv",
+    "shortId": "1iH",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set6",
+      "cardNumber": 13
+    }
+  },
+  "set5-dis-002-promo": {
+    "printingId": "set5-dis-002-promo",
+    "canonicalId": "ci_gl4",
+    "shortId": "n3y",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set5",
+      "cardNumber": 2
+    }
+  },
+  "set5-dis-007-promo": {
+    "printingId": "set5-dis-007-promo",
+    "canonicalId": "ci_BaR",
+    "shortId": "y2p",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set5",
+      "cardNumber": 7
+    }
+  },
+  "set4-dis-001-promo": {
+    "printingId": "set4-dis-001-promo",
+    "canonicalId": "ci_Mbz",
+    "shortId": "VbY",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set4",
+      "cardNumber": 1
+    }
+  },
+  "set4-cc2-002-promo": {
+    "printingId": "set4-cc2-002-promo",
+    "canonicalId": "ci_R9W",
+    "shortId": "CDp",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set4",
+      "cardNumber": 2
+    }
+  },
+  "set3-04a": {
+    "printingId": "set3-04a",
+    "canonicalId": "ci_kvV",
+    "shortId": "iiq",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set3",
+      "cardNumber": 4
+    }
+  },
+  "set3-04b": {
+    "printingId": "set3-04b",
+    "canonicalId": "ci_kvV",
+    "shortId": "9VQ",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set3",
+      "cardNumber": 4
+    }
+  },
+  "set3-04c": {
+    "printingId": "set3-04c",
+    "canonicalId": "ci_kvV",
+    "shortId": "6RT",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set3",
+      "cardNumber": 4
+    }
+  },
+  "set3-04d": {
+    "printingId": "set3-04d",
+    "canonicalId": "ci_kvV",
+    "shortId": "XG2",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set3",
+      "cardNumber": 4
+    }
+  },
+  "set3-04e": {
+    "printingId": "set3-04e",
+    "canonicalId": "ci_kvV",
+    "shortId": "jSl",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set3",
+      "cardNumber": 4
+    }
+  },
+  "set2-cc2-003-promo": {
+    "printingId": "set2-cc2-003-promo",
+    "canonicalId": "ci_df2",
+    "shortId": "Pvp",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set2",
+      "cardNumber": 3
+    }
+  },
+  "set2-cc2-005-promo": {
+    "printingId": "set2-cc2-005-promo",
+    "canonicalId": "ci_E5w",
+    "shortId": "wQO",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set2",
+      "cardNumber": 5
+    }
+  },
+  "set2-cc2-006-promo": {
+    "printingId": "set2-cc2-006-promo",
+    "canonicalId": "ci_VVb",
+    "shortId": "VVE",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set2",
+      "cardNumber": 6
+    }
+  },
+  "set1-dis-009-promo": {
+    "printingId": "set1-dis-009-promo",
+    "canonicalId": "ci_Z2D",
+    "shortId": "EAG",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set1",
+      "cardNumber": 9
+    }
+  },
+  "set1-p1-001-promo": {
+    "printingId": "set1-p1-001-promo",
+    "canonicalId": "ci_vrS",
+    "shortId": "NFl",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set1",
+      "cardNumber": 1
+    }
+  },
+  "set1-p1-002-promo": {
+    "printingId": "set1-p1-002-promo",
+    "canonicalId": "ci_x45",
+    "shortId": "KwS",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set1",
+      "cardNumber": 2
+    }
+  },
+  "set1-p1-003-promo": {
+    "printingId": "set1-p1-003-promo",
+    "canonicalId": "ci_77P",
+    "shortId": "Dfd",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set1",
+      "cardNumber": 3
+    }
+  },
+  "set1-p1-004-promo": {
+    "printingId": "set1-p1-004-promo",
+    "canonicalId": "ci_UCh",
+    "shortId": "oOR",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set1",
+      "cardNumber": 4
+    }
+  },
+  "set1-p1-005-promo": {
+    "printingId": "set1-p1-005-promo",
+    "canonicalId": "ci_C6t",
+    "shortId": "N2w",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set1",
+      "cardNumber": 5
+    }
+  },
+  "set1-p1-006-promo": {
+    "printingId": "set1-p1-006-promo",
+    "canonicalId": "ci_h2F",
+    "shortId": "pvf",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set1",
+      "cardNumber": 6
+    }
+  },
+  "set1-p1-007-promo": {
+    "printingId": "set1-p1-007-promo",
+    "canonicalId": "ci_ZXl",
+    "shortId": "e2l",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set1",
+      "cardNumber": 7
+    }
+  },
+  "set14-pd1-017-promo": {
+    "printingId": "set14-pd1-017-promo",
+    "canonicalId": "ci_JEn",
+    "shortId": "0m7",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 17
+    }
+  },
+  "set14-207-epic": {
+    "printingId": "set14-207-epic",
+    "canonicalId": "ci_6Lu",
+    "shortId": "54y",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 207
+    }
+  },
+  "set14-216-epic": {
+    "printingId": "set14-216-epic",
+    "canonicalId": "ci_XHF",
+    "shortId": "yzm",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 216
+    }
+  },
+  "set14-225-enchanted": {
+    "printingId": "set14-225-enchanted",
+    "canonicalId": "ci_v5B",
+    "shortId": "6Vi",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 225
+    }
+  },
+  "set14-228-enchanted": {
+    "printingId": "set14-228-enchanted",
+    "canonicalId": "ci_7PJ",
+    "shortId": "Gx9",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 228
+    }
+  },
+  "set14-pd1-011-promo": {
+    "printingId": "set14-pd1-011-promo",
+    "canonicalId": "ci_ojw",
+    "shortId": "96v",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 11
+    }
+  },
+  "set14-rph-001-challenge": {
+    "printingId": "set14-rph-001-challenge",
+    "canonicalId": "ci_nOm",
+    "shortId": "fXh",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set14",
+      "cardNumber": 1
+    }
+  },
+  "set13-pd1-016-promo": {
+    "printingId": "set13-pd1-016-promo",
+    "canonicalId": "ci_QV6",
+    "shortId": "rU8",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set13",
+      "cardNumber": 16
+    }
+  },
+  "set9-cc2-001-promo": {
+    "printingId": "set9-cc2-001-promo",
+    "canonicalId": "ci_XYl",
+    "shortId": "V5k",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set9",
+      "cardNumber": 1
+    }
+  },
+  "set9-c2-011-challenge": {
+    "printingId": "set9-c2-011-challenge",
+    "canonicalId": "ci_h90",
+    "shortId": "osK",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set9",
+      "cardNumber": 11
+    }
+  },
+  "set9-c2-015-challenge": {
+    "printingId": "set9-c2-015-challenge",
+    "canonicalId": "ci_h90",
+    "shortId": "JQz",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set9",
+      "cardNumber": 15
+    }
+  },
+  "set8-c2-012-challenge": {
+    "printingId": "set8-c2-012-challenge",
+    "canonicalId": "ci_AvD",
+    "shortId": "9T1",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set8",
+      "cardNumber": 12
+    }
+  },
+  "set8-c2-016-challenge": {
+    "printingId": "set8-c2-016-challenge",
+    "canonicalId": "ci_AvD",
+    "shortId": "nn1",
+    "status": "active",
+    "firstSeen": {
+      "source": "cards.aux.printing-metadata.json",
+      "set": "set8",
+      "cardNumber": 16
+    }
   }
 }

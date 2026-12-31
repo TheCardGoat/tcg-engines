@@ -34,7 +34,8 @@ export const seethingIntercession: GrandArchiveCard<GrandArchiveAbilityDefinitio
             kind: "sequence",
             effects: [
               {
-                kind: "choose",
+                kind: "banish",
+                player: "controller",
                 selection: {
                   id: "banished-top-cards",
                   kind: "choice",
@@ -44,7 +45,6 @@ export const seethingIntercession: GrandArchiveCard<GrandArchiveAbilityDefinitio
                     kind: "exactly",
                     amount: 3,
                   },
-                  unique: true,
                   candidates: {
                     kind: "card",
                     zones: ["main-deck"],
@@ -53,26 +53,18 @@ export const seethingIntercession: GrandArchiveCard<GrandArchiveAbilityDefinitio
                     fromTop: true,
                   },
                 },
-                effect: {
-                  kind: "move",
-                  subject: {
-                    kind: "bound",
-                    binding: "banished-top-cards",
-                  },
-                  from: "main-deck",
-                  destination: {
-                    zone: "banishment",
-                  },
-                },
+                bindResultAs: "banished-top-cards",
               },
               {
                 kind: "rule-modification",
-                mode: "allow",
                 action: "activate",
+                actor: "controller",
+                fromZone: "banishment",
                 subject: {
                   kind: "bound",
                   binding: "banished-top-cards",
                 },
+                affectedSet: "locked",
                 duration: {
                   kind: "while-subjects-in-zone",
                   subjects: {
@@ -82,15 +74,28 @@ export const seethingIntercession: GrandArchiveCard<GrandArchiveAbilityDefinitio
                   zone: "banishment",
                   scope: "per-object",
                 },
+                mode: "allow",
               },
               {
                 kind: "rule-modification",
-                mode: "add-cost",
                 action: "activate",
+                actor: "controller",
+                fromZone: "banishment",
                 subject: {
                   kind: "bound",
                   binding: "banished-top-cards",
                 },
+                affectedSet: "locked",
+                duration: {
+                  kind: "while-subjects-in-zone",
+                  subjects: {
+                    kind: "bound",
+                    binding: "banished-top-cards",
+                  },
+                  zone: "banishment",
+                  scope: "per-object",
+                },
+                mode: "add-cost",
                 cost: {
                   kind: "take-damage",
                   subject: {
@@ -99,15 +104,6 @@ export const seethingIntercession: GrandArchiveCard<GrandArchiveAbilityDefinitio
                   },
                   amount: 2,
                   preventable: false,
-                },
-                duration: {
-                  kind: "while-subjects-in-zone",
-                  subjects: {
-                    kind: "bound",
-                    binding: "banished-top-cards",
-                  },
-                  zone: "banishment",
-                  scope: "per-object",
                 },
               },
             ],

@@ -1,11 +1,12 @@
 import { goAgain } from "../shared/keywords.ts";
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/electrify.generated.ts";
 
 export const electrify = definePitchFamily(fabPitchFamilies["electrify"], {
+  parameters: pitchMap({ red: 3, yellow: 2, blue: 1 }),
   keywords: [goAgain],
 
-  abilities: () => ({
+  abilities: (damage) => ({
     onHitDealDamage: {
       kind: "resolution",
       effect: {
@@ -45,7 +46,7 @@ export const electrify = definePitchFamily(fabPitchFamilies["electrify"], {
           effect: {
             type: "deal-damage",
             damageType: "generic",
-            amount: 3,
+            amount: damage,
             target: {
               selector: "defending-hero",
             },

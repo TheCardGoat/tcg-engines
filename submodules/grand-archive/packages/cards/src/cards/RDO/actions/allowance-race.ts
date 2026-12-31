@@ -63,6 +63,13 @@ export const allowanceRace: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
                         oneOf: ["ALLY"],
                       },
                       {
+                        kind: "not",
+                        filter: {
+                          kind: "object-state",
+                          state: "rested",
+                        },
+                      },
+                      {
                         kind: "subtype",
                         oneOf: ["HORSE"],
                       },

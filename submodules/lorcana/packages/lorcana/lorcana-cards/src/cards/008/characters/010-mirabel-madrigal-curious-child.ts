@@ -35,9 +35,9 @@ export const mirabelMadrigalCuriousChild: CharacterCard = {
   },
   text: [
     {
-      title: "YOU ARE",
+      title: "YOU ARE A WONDER",
       description:
-        "A WONDER When you play this character, you may reveal a song card in your hand to gain 1 lore.",
+        "When you play this character, you may reveal a song card in your hand to gain 1 lore.",
     },
   ],
   classifications: ["Storyborn", "Hero", "Madrigal"],

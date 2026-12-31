@@ -56,7 +56,7 @@ export const overpoweringDefense: GrandArchiveCard<GrandArchiveAbilityDefinition
                         state: "attacking",
                       },
                       {
-                        kind: "subtype",
+                        kind: "class",
                         oneOf: ["GUARDIAN"],
                       },
                     ],

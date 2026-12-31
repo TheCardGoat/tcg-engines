@@ -614,7 +614,7 @@ describe("bot last-resort progress", () => {
         hero: briar,
         hand: [sonataGalaxiaRed],
         deck: [runebloodIncantation, snatchRed, snatchRed, snatchRed],
-        resourcePoints: 1,
+        resourcePoints: 2,
         actionPoints: 1,
       },
       { hero: dash, deck: 6 },

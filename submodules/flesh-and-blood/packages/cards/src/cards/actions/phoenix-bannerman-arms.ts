@@ -12,6 +12,7 @@ export const phoenixBannermanArms = definePitchFamily(fabPitchFamilies["phoenix-
         steps: [
           {
             type: "search",
+            reveal: true,
             zones: ["deck"],
             filter: {
               name: "Phoenix Flame",

@@ -28,9 +28,13 @@ export const daisyDuckSavvyInvestor: CharacterCard = {
   willpower: 3,
   lore: 1,
   inkable: false,
+  externalIds: {
+    lorcast: "crd_c3c29c47bd444c8ca344d7acedec3a15",
+    tcgPlayer: "722499",
+  },
   text: [
     {
-      title: "Save for the Future",
+      title: "SAVE FOR THE FUTURE",
       description:
         "When you play this character, you may put a card from your hand into your inkwell facedown and exerted.",
     },

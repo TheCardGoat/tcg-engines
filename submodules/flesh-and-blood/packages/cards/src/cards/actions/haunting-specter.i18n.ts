@@ -5,7 +5,8 @@ export const hauntingSpecterI18n = defineFamilyI18n(hauntingSpecter, {
   en: {
     name: "Haunting Specter",
     typeText: "Illusionist Action - Aura",
-    text: "When this leaves the arena, create a Spectral Shield token, then if you control no other Illusionist auras, put a +1{p} counter on it.\nWard 4",
+    text: (wardAmount) =>
+      `When this leaves the arena, create a Spectral Shield token, then if you control no other Illusionist auras, put a +1{p} counter on it.\nWard ${wardAmount}`,
   },
 });
 

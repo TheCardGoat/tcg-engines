@@ -9,7 +9,7 @@ export const jimHawkinsRiggingSpecialistI18n: Record<Languages, I18nProperties> 
         title: "Shift 3",
       },
       {
-        title: "BATTLE STATION",
+        title: "BATTLE STATIONS",
         description:
           "When you play this character, you may deal 1 damage to chosen character or location.",
       },
@@ -68,7 +68,7 @@ export const jimHawkinsRiggingSpecialistI18n: Record<Languages, I18nProperties> 
         title: "Shift 3",
       },
       {
-        title: "ESTACIÓN DE BATALLA",
+        title: "PUESTOS DE COMBATE",
         description:
           "Cuando juegas con este personaje, puedes causar 1 daño al personaje o ubicación elegida.",
       },

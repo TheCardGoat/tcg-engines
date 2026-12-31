@@ -524,17 +524,25 @@ const FIXTURES: readonly PromptFixture[] = [
 export default function InteractionPromptFixturesPage() {
   const location = useLocation();
   const selectedId = readFixtureId(location.search);
+  const fixtureLink = (state: PromptFixtureSelectionId) => {
+    const params = new URLSearchParams(location.search);
+    params.set("state", state);
+    return buildMountedHref("/simulator-ui-fixtures/interaction-prompt?" + params.toString());
+  };
   const fixture =
     selectedId === "all" ? undefined : FIXTURES.find((candidate) => candidate.id === selectedId);
   const title = fixture ? fixture.label : "All states";
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    setReady(true);
     document.title = `Interactive prompt fixtures · ${title}`;
   }, [title]);
 
   return (
     <main
       className="min-h-svh bg-[#080d18] px-4 py-5 text-[#e7edf8] sm:px-6 lg:px-8"
+      data-fixture-ready={ready}
       data-fixture-state={selectedId}
     >
       <div className="mx-auto max-w-[1180px]">
@@ -560,7 +568,7 @@ export default function InteractionPromptFixturesPage() {
             className="flex snap-x gap-1.5 overflow-x-auto rounded-xl border border-[#2a3a53] bg-[#0d1421] p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:sticky lg:top-6 lg:grid lg:max-h-[calc(100svh-3rem)] lg:content-start lg:overflow-y-auto"
           >
             <a
-              href={`${buildMountedHref("/simulator-ui-fixtures/interaction-prompt")}?state=all`}
+              href={fixtureLink("all")}
               aria-current={selectedId === "all" ? "page" : undefined}
               className={`min-w-max snap-start rounded-lg px-3 py-2.5 transition lg:min-w-0 lg:py-3 ${
                 selectedId === "all"
@@ -578,7 +586,7 @@ export default function InteractionPromptFixturesPage() {
               return (
                 <a
                   key={candidate.id}
-                  href={`${buildMountedHref("/simulator-ui-fixtures/interaction-prompt")}?state=${candidate.id}`}
+                  href={fixtureLink(candidate.id)}
                   aria-current={selected ? "page" : undefined}
                   className={`min-w-max snap-start rounded-lg px-3 py-2.5 transition lg:min-w-0 lg:py-3 ${
                     selected

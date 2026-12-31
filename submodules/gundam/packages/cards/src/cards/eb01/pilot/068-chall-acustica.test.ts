@@ -43,7 +43,7 @@ function destroyLinkedUnit(acceptReturn: boolean) {
   if (optional?.kind !== "optional") throw new Error("Expected Chall's destroyed choice");
   expectSuccess(p1.resolveEffect({ optionalAnswers: { [optional.directiveIndex]: acceptReturn } }));
 
-  return { p1, hostId, challId };
+  return { p1, hostId, challId, engine };
 }
 
 describe("Chall Acustica (EB01-068)", () => {
@@ -71,11 +71,14 @@ describe("Chall Acustica (EB01-068)", () => {
   });
 
   it("may return itself from a destroyed linked Unit to the top of its owner's deck", () => {
-    const { p1, hostId, challId } = destroyLinkedUnit(true);
+    const { p1, hostId, challId, engine } = destroyLinkedUnit(true);
 
     expect(p1.getCardZone(hostId)).toBe(`trash:${PLAYER_ONE}`);
-    expect(p1.getCardZone(challId)).toBe(`deck:${PLAYER_ONE}`);
-    expect(p1.getCardsInZone("deck").at(-1)).toBe(challId);
+    expect(p1.deckCount()).toBe(6);
+    expect(p1.getCardsInZone("trash")).not.toContain(challId);
+    passTurnThroughPublicMoves(engine, PLAYER_TWO);
+    expect(p1.getHand()).toContain(challId);
+    expect(p1.deckCount()).toBe(5);
   });
 
   it("leaves itself in trash when the destroyed choice is declined", () => {

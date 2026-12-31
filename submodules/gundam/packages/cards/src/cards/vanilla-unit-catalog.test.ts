@@ -3,12 +3,15 @@ import type { Card, UnitCard } from "@tcg/gundam-types";
 import {
   GundamTestEngine,
   PLAYER_ONE,
+  PLAYER_TWO,
   activeResources,
+  createMockUnit,
   expectFailure,
   expectSuccess,
   restedResources,
 } from "@tcg/gundam-engine";
 import * as cardExports from "./index.ts";
+import { restUnitsByAttackingDirectly } from "../test-helpers/legal-gameplay-test-helpers.ts";
 
 function isCard(value: unknown): value is Card {
   return (
@@ -52,8 +55,8 @@ const vanillaUnitTokens = [...canonicalCards.values()]
   .sort((a, b) => a.cardNumber.localeCompare(b.cardNumber, "en", { numeric: true }));
 
 describe("canonical vanilla Unit catalog", () => {
-  it("contains all 117 canonical non-token vanilla Units", () => {
-    expect(vanillaUnits).toHaveLength(117);
+  it("contains all 140 canonical non-token vanilla Units", () => {
+    expect(vanillaUnits).toHaveLength(140);
   });
 
   describe.each(vanillaUnits)("$name ($cardNumber)", (card) => {
@@ -95,8 +98,8 @@ describe("canonical vanilla Unit catalog", () => {
 });
 
 describe("canonical vanilla Unit token catalog", () => {
-  it("contains all 19 canonical vanilla Unit tokens", () => {
-    expect(vanillaUnitTokens).toHaveLength(19);
+  it("contains all 23 canonical vanilla Unit tokens", () => {
+    expect(vanillaUnitTokens).toHaveLength(23);
   });
 
   describe.each(vanillaUnitTokens)("$name ($cardNumber)", (card) => {
@@ -118,5 +121,52 @@ describe("canonical vanilla Unit token catalog", () => {
       expectSuccess(player.enterBattle(tokenId!, "direct"));
       expect(player.getBoardView().pendingCombat).toMatchObject({ attackerId: tokenId });
     });
+  });
+});
+
+// Setup reminders describe the shared rules. Every printing must work with
+// the same resource payment and shield-area damage actions as the defaults.
+describe("setup and resource catalog", () => {
+  const resources = [...canonicalCards.values()].filter((card) => card.type === "resource");
+  const bases = [...canonicalCards.values()].filter(
+    (card) => card.type === "base" && /^EXBP?-/.test(card.cardNumber),
+  );
+
+  it.each(resources)("pays one resource with $cardNumber under rule 5-17-3-2-3", (card) => {
+    const unit = createMockUnit({ level: 1, cost: 1 });
+    const isToken = /^EXRP?-/.test(card.cardNumber);
+    const p = GundamTestEngine.create({ resourceArea: [{ card, isToken }], hand: [unit] }).asPlayer(
+      PLAYER_ONE,
+    );
+    const resource = p.getCardsInZone("resourceArea")[0]!;
+    expectSuccess(p.deployUnit(unit, { paymentResourceIds: [resource] }));
+    expect(p.getCardsInZone("battleArea")).toHaveLength(1);
+    if (isToken) {
+      expect(p.getCardsInZone("resourceArea")).toEqual([]);
+      expect(p.getCardZone(resource)).toBeUndefined();
+    } else {
+      expect(p.getCardsInZone("resourceArea")).toEqual([resource]);
+      expect(p.isExhausted(resource)).toBe(true);
+    }
+  });
+
+  it.each(bases)("lets $cardNumber absorb three damage before the Shield (5-17-3-1-1)", (card) => {
+    const engine = GundamTestEngine.create(
+      {
+        play: [createMockUnit({ ap: 2 }), createMockUnit({ ap: 1 })],
+      },
+      { baseSection: [{ card, isToken: true }], shieldArea: [createMockUnit()] },
+    );
+    const p = engine.asPlayer(PLAYER_ONE),
+      op = engine.asPlayer(PLAYER_TWO);
+    const base = op.getCardsInZone("baseSection")[0]!;
+    const [first, second] = p.getCardsInZone("battleArea");
+    restUnitsByAttackingDirectly(engine, PLAYER_ONE, [first!]);
+    expect(op.getDamage(base)).toBe(2);
+    expect(op.getCardsInZone("baseSection")).toEqual([base]);
+    restUnitsByAttackingDirectly(engine, PLAYER_ONE, [second!]);
+    expect(op.getCardsInZone("baseSection")).toEqual([]);
+    expect(op.getCardZone(base)).toBeUndefined();
+    expect(op.shieldCount()).toBe(1);
   });
 });

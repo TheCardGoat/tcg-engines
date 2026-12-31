@@ -1,7 +1,6 @@
 import { CyberpunkGameSettingsSchema } from "@tcg/game-page-contract/settings";
 import { apiUrl } from "../../../runtime/gameRuntimeApi";
 import { useSimulatorAuth } from "../../../simulator/providers";
-import { SIMULATOR_SOUND_PACK_SEEDED_KEY, useSimulatorSettings } from "../../../simulator/settings";
 import {
   createContext,
   useCallback,
@@ -135,23 +134,11 @@ const UserConfigContext = createContext<UserConfigContextValue | null>(null);
 // Both sides save gameSettings.cyberpunk.simulator; keep defaults and choices aligned.
 export function UserConfigProvider({ children }: { children: ReactNode }) {
   const auth = useSimulatorAuth();
-  const { setSoundPack } = useSimulatorSettings();
   const editVersion = useRef(0);
   const saveQueue = useRef(Promise.resolve());
 
   const [config, setConfigState] = useState<UserConfig>(loadConfig);
   const [visual, setVisualState] = useState<CyberpunkVisualSelection>(loadVisualSelection);
-
-  // Cyberpunk ships with the Signal sci-fi pack as its primary sound set.
-  // The flag (not the pack value) marks seeding, so a player who later picks
-  // "Original" explicitly keeps their choice.
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const storage = window.localStorage;
-    if (storage.getItem(SIMULATOR_SOUND_PACK_SEEDED_KEY) !== null) return;
-    storage.setItem(SIMULATOR_SOUND_PACK_SEEDED_KEY, "cyberpunk-signal");
-    setSoundPack("signal");
-  }, [setSoundPack]);
 
   useEffect(() => {
     if (!auth.isAuthenticated) return;

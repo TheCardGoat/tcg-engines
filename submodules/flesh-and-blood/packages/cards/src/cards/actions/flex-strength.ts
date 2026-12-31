@@ -2,8 +2,10 @@ import { definePitchFamily } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/flex-strength.generated.ts";
 export const flexStrength = definePitchFamily(fabPitchFamilies["flex-strength"], {
   abilities: () => ({
-    resolutionCompareAmountModifyNumericPower: {
-      kind: "resolution",
+    // CR 6.2.3d and 6.3.2a. A later reaction can meet the condition.
+    increasePowerWhileAtLeastSix: {
+      kind: "static",
+      staticKind: "while",
       condition: {
         type: "compare-amount",
         amount: {
@@ -22,7 +24,7 @@ export const flexStrength = definePitchFamily(fabPitchFamilies["flex-strength"],
         target: {
           selector: "self",
         },
-        duration: "this-turn",
+        duration: "permanent",
       },
     },
   }),

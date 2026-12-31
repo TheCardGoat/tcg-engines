@@ -43,15 +43,6 @@ export const swuPrototypeTieAdvanced = {
         "https://cdn.starwarsunlimited.com//04010136_EN_Prototype_TIE_Advanced_0d010986dd.png",
     },
     {
-      id: "LAW_175",
-      artId: "20151",
-      setCode: "LAW",
-      collectorNumber: "175",
-      rarity: "common",
-      imageUrl:
-        "https://cdn.starwarsunlimited.com//04010136_EN_Prototype_TIE_Advanced_0d010986dd.png",
-    },
-    {
       id: "6546034368",
       artId: "20151",
       setCode: "JTL",
